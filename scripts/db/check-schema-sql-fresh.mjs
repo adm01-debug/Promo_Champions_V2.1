@@ -254,7 +254,7 @@ function objetosNaoFuncao(sql) {
 
   // CREATE INDEX: o dump traz pg_get_indexdef, entao o corpo do indice bate.
   const reIndice =
-    /\bcreate\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?("?[A-Za-z_][\w$]*"?)\s+on\s+([\s\S]*?);/gi;
+    /(?:^|;)\s*create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?("?[A-Za-z_][\w$]*"?)\s+on\s+([\s\S]*?);/gim;
   for (const m of limpo.matchAll(reIndice)) {
     const nome = m[1].replace(/"/g, '').toLowerCase();
     itens.push({ rotulo: `indice ${nome}`, nome, tipo: 'indice', corpo: normal(m[0]) });
@@ -262,7 +262,7 @@ function objetosNaoFuncao(sql) {
 
   // CREATE TRIGGER: idem, pg_get_triggerdef.
   const reTrigger =
-    /\bcreate\s+(?:or\s+replace\s+)?(?:constraint\s+)?trigger\s+("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gi;
+    /(?:^|;)\s*create\s+(?:or\s+replace\s+)?(?:constraint\s+)?trigger\s+("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
   for (const m of limpo.matchAll(reTrigger)) {
     const nome = m[1].replace(/"/g, '').toLowerCase();
     itens.push({ rotulo: `trigger ${nome}`, nome, tipo: 'trigger', corpo: normal(m[0]) });
@@ -271,7 +271,7 @@ function objetosNaoFuncao(sql) {
   // CREATE VIEW: o dump traz pg_get_viewdef; aqui nao ha corpo dollar-quoted,
   // entao compara-se a definicao normalizada depois de tirar espacos.
   const reView =
-    /\bcreate\s+(?:or\s+replace\s+)?(?:materialized\s+)?view\s+("?[A-Za-z_][\w$]*"?)(?:\s*\.\s*("?[A-Za-z_][\w$]*"?))?\s+as\s+([\s\S]*?);/gi;
+    /(?:^|;)\s*create\s+(?:or\s+replace\s+)?(?:materialized\s+)?view\s+("?[A-Za-z_][\w$]*"?)(?:\s*\.\s*("?[A-Za-z_][\w$]*"?))?\s+as\s+([\s\S]*?);/gim;
   for (const m of limpo.matchAll(reView)) {
     const schema = m[2] ? m[2].replace(/"/g, '') : null;
     const nome = m[1].replace(/"/g, '').toLowerCase();
@@ -281,14 +281,15 @@ function objetosNaoFuncao(sql) {
 
   // ALTER TABLE ... ADD COLUMN: o dump lista a coluna no CREATE TABLE.
   const reColuna =
-    /\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?("?[A-Za-z_][\w$]*"?)(?:\s*\.\s*("?[A-Za-z_][\w$]*"?))?\s+([\s\S]*?);/gi;
+    /(?:^|;)\s*alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
   for (const m of limpo.matchAll(reColuna)) {
+    if (!/\badd\s+(?:column\s+)?/i.test(m[3])) continue;
     const partes = m[3].split(/\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?/i);
     for (const parte of partes) {
       const col = /^("?[A-Za-z_][\w$]*"?)\s+[A-Za-z]/i.exec(parte.trim());
       if (!col) continue;
       const nome = col[1].replace(/"/g, '').toLowerCase();
-      const tabela = (m[2] ? m[2].replace(/"/g, '') + '.' : 'public.') + m[1].replace(/"/g, '');
+      const tabela = m[2].replace(/"/g, '');
       itens.push({ rotulo: `coluna ${tabela}.${nome}`, nome, tabela, tipo: 'coluna' });
     }
   }
@@ -301,7 +302,7 @@ function objetoEstaNoSchema(schemaSql, item) {
   if (item.tipo === 'coluna') {
     // O dump declara a coluna dentro do CREATE TABLE da tabela.
     const reTabela = new RegExp(
-      `\\bcreate\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:public\\.|"public"\\.)?${item.tabela.split('.').pop()}\\b`,
+      `\\bcreate\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:public\\.|"public"\\.)?${item.tabela}\\b`,
       'i'
     );
     const m = reTabela.exec(schemaSql);
@@ -323,9 +324,18 @@ function objetoEstaNoSchema(schemaSql, item) {
   if (!corpo) return false;
   // `create index if not exists` / `create or replace view` nao contam como
   // diferenca: sao a mesma definicao escrita de outro jeito.
-  return normalizar(semIfNotExiste(corpo)).replace(/\s+/g, '').includes(
-    normalizar(semIfNotExiste(item.corpo)).replace(/\s+/g, '').slice(0, 80)
-  );
+  // O dump escreve `CREATE INDEX nome ON public.tabela USING btree (col)`;
+  // a migration escreve a mesma coisa com outro espacamento e sem `USING`.
+  // Compara os tokens, e nao o texto: ordem e pontuacao nao contam.
+  const tokens = t =>
+    normalizar(semIfNotExiste(t))
+      .replace(/[();,]/g, ' ')
+      .replace(/\bpublic\s*\.\s*/g, '')
+      .split(/\s+/)
+      .filter(Boolean);
+  const daBase = new Set(tokens(corpo));
+  const daMigration = tokens(item.corpo);
+  return daMigration.every(t => daBase.has(t));
 }
 
 /** Espacos e caixa nao contam como diferenca de corpo. */
