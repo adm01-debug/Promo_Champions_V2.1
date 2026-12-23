@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)",
    "chore(main): release 1.18.0 (#1748)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)",
    "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)",
-   "chore(db): registra no ledger a versao 20270262000000 da PR 1751 (#1752)",
-   "chore: atualiza o grafo do Graphify [auto] (#1755)"
+   "chore(db): registra no ledger a versao 20270262000000 da PR 1751 (#1752)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

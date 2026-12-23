@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d645442dc79e240dce89d60cce5d69a1a7ef70b8",
+  "commit": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
   "branch": "main",
-  "data_commit": "2026-12-23T09:02:32-03:00",
+  "data_commit": "2026-12-23T10:02:52-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "390e984",
+    "data": "2026-12-23",
+    "assunto": "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)"
+   },
    {
     "sha": "d645442",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "f17b97e",
     "data": "2026-12-22",
     "assunto": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)"
-   },
-   {
-    "sha": "4d7fd19",
-    "data": "2026-12-22",
-    "assunto": "feat(ui): cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor (#1625)"
    }
   ],
-  "arquivos_mudados_7d": 530,
+  "arquivos_mudados_7d": 527,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4936,
+  "arquivos_total": 4937,
   "arquivos_codigo": 3484,
   "linhas_codigo": 568805,
   "rotas": 186,
@@ -331,7 +331,7 @@
   "testes": 733,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 305
+  "docs_md": 306
  },
  "por_pasta": {
   "commitlint.config.js": {

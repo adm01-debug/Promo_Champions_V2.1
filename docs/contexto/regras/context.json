@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "d645442dc79e240dce89d60cce5d69a1a7ef70b8",
+  "sha": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 12:03 UTC",
-  "files_total": 4941,
+  "generated_at": "2026-12-23 14:00 UTC",
+  "files_total": 4942,
   "code_files": 4492,
   "code_lines": 636084
  },
@@ -379040,10 +379040,19 @@
   }
  },
  "git": {
-  "sha": "d645442dc79e240dce89d60cce5d69a1a7ef70b8",
+  "sha": "390e9847cb2266eecf1a5eb2829a847ea946fe5c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "390e984",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)",
+    "files": [
+     "docs/auditoria-design/RELATORIO-SESSAO-261223.md"
+    ]
+   },
    {
     "sha": "d645442",
     "date": "2026-12-23",
@@ -379441,20 +379450,6 @@
     "files": [
      "docs/dependabots-pendentes.md"
     ]
-   },
-   {
-    "sha": "97cd6fc",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
-     "src/hooks/dashboard/useROIDashboard.ts",
-     "src/hooks/sales/useCommissionRate.ts",
-     "src/pages/ROIDashboard.test.tsx",
-     "src/pages/ROIDashboard.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -379476,7 +379471,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    4
+    3
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -379489,6 +379484,10 @@
    [
     "supabase/tests/canonical_post_migration_assertions.sql",
     2
+   ],
+   [
+    "docs/auditoria-design/RELATORIO-SESSAO-261223.md",
+    1
    ],
    [
     ".release-please-manifest.json",
@@ -379532,10 +379531,6 @@
    ],
    [
     "tests/e2e/quote-to-sale-invalid-total.spec.ts",
-    1
-   ],
-   [
-    "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
     1
    ]
   ]

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d645442dc79e240dce89d60cce5d69a1a7ef70b8` (2026-12-23T09:02:32-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `390e9847cb2266eecf1a5eb2829a847ea946fe5c` (2026-12-23T10:02:52-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3383), SQL (1008), Markdown (305), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3383), SQL (1008), Markdown (306), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4936 |
+| arquivos_total | 4937 |
 | arquivos_codigo | 3484 |
 | linhas_codigo | 568805 |
 | rotas | 186 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 733 |
 | workflows | 35 |
 | scripts | 89 |
-| docs_md | 305 |
+| docs_md | 306 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -671,8 +671,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34994 nós · 98525 arestas · 1661 comunidades · grafo do commit `d645442d`
-- comunidades maiores: Card (1188), Button (861), schema.sql (599), Parcial (501) (495), Skeleton (401), Índice (395), public (360), vitest (346), Badge (330), public.sales (329), TabsTrigger (325), @tanstack/react-query (324)
+- 35001 nós · 98535 arestas · 1652 comunidades · grafo do commit `390e9847`
+- comunidades maiores: Card (1015), Button (900), react (876), schema.sql (605), Parcial (501) (495), getCorsHeaders (395), Índice (395), public (361), @tanstack/react-query (359), public.sales (347), Badge (343), lucide-react (332)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -683,7 +683,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (32)
 - deno.lock (24)
 - src/integrations/supabase/types.ts (20)
-- docs/qa/05-PROGRESSO.md (13)
+- docs/qa/05-PROGRESSO.md (12)
 - .github/workflows/pr-checks.yml (10)
 - scripts/automation.config.json (7)
 - src/routes/AppRoutes.tsx (7)
@@ -874,10 +874,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (4), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.18.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.17.0...promo-champions-v2-v1.18.0) (2026-12-23)
 
 ## Últimos commits
+- 2026-12-23 `390e984` docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)
 - 2026-12-23 `d645442` chore(main): release 1.18.0 (#1748)
 - 2026-12-23 `ac28e75` chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)
 - 2026-12-23 `cefdb48` fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)
@@ -892,7 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `16e926a` chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)
 - 2026-12-22 `135d332` chore(deps): bump es-toolkit from 1.49.0 to 1.54.0 (#1744)
 - 2026-12-22 `4b59909` chore(deps): bump @sentry/react from 11.24.0 to 11.27.0 (#1704)
-- 2026-12-22 `62fcd16` fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
