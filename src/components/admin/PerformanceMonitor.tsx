@@ -185,9 +185,7 @@ export const PerformanceMonitor = memo(function PerformanceMonitor({
               <span className="text-muted-foreground flex items-center gap-1">
                 <Wifi className="h-3 w-3" /> DOM Nodes
               </span>
-              <span className="tabular-nums">
-                {metrics.domNodes.toLocaleString('pt-BR')}
-              </span>
+              <span className="tabular-nums">{metrics.domNodes.toLocaleString()}</span>
             </div>
             <div className="pt-1 border-t mt-1">
               <p className="text-[10px] text-muted-foreground">

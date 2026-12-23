@@ -361,7 +361,7 @@ const FollowUpInteligente = memo(() => {
         duration={400}
       >
         <PageTransition>
-          <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
+          <div className="space-y-6">
             <FollowUpHeader
               selectedCount={selectedLeads.size}
               onBulkCreate={() => createBulkTasks.mutate()}
