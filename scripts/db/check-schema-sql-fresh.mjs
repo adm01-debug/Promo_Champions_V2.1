@@ -32,7 +32,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { MARCADOR_SEM_DDL, avaliarIsencao } from './migration-ddl.mjs';
+import { MARCADOR_SEM_DDL, avaliarIsencao, declaraDdl, semComentarios } from './migration-ddl.mjs';
 
 const SCHEMA = 'supabase/schema.sql';
 const MIGRATIONS_DIR = 'supabase/migrations/';
@@ -90,6 +90,156 @@ try {
 const tocouMigration = files.some(f => f.startsWith(MIGRATIONS_DIR));
 const tocouSchema = files.includes(SCHEMA);
 
+const schemaSql = readFileSync(SCHEMA, 'utf8');
+
+/**
+ * Regra (1), com uma segunda forma de isencao: a migration cria ou substitui um
+ * objeto (`create or replace function`, `create function`) cujo corpo ja esta no
+ * schema.sql, identico byte a byte. Isso acontece quando o objeto foi aplicado
+ * em producao antes de o arquivo entrar no repo (o dump ja o trouxe): regenerar
+ * o schema.sql sairia igual, e reprovar so trava a PR. So vale quando TODOS os
+ * objetos do arquivo batem E nao sobra DDL fora de bloco dollar-quoted.
+ */
+function objetosDeDdl(sql) {
+  const limpo = semComentarios(sql);
+  // Tira os blocos dollar-quoted (corpo das funcoes, DO $$ ... $$). O que sobra
+  // e o cabecalho da funcao e os comandos de fora; nao pode haver DDL de outro
+  // objeto ali.
+  const foraDeBlocos = limpo.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
+  const objeto =
+    /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:MATERIALIZED\s+)?(?:FOREIGN\s+)?(?:TABLE|VIEW|TRIGGER|INDEX|TYPE|POLICY|SEQUENCE|SCHEMA|EXTENSION|PUBLICATION|SUBSCRIPTION|DOMAIN|RULE|AGGREGATE|OPERATOR|CAST|SERVER|ROLE|USER|DATABASE|TABLESPACE|COLLATION|STATISTICS)\b/i;
+  const funcao = /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/i;
+  if (objeto.test(foraDeBlocos)) return null;
+  const funcoesFora = foraDeBlocos.match(funcao) ?? [];
+  if (declaraDdl(sql) === false) return null;
+
+  const criados = [];
+  const re =
+    /\bcreate\s+(?:or\s+replace\s+)?(?:function|procedure)\s+((?:"[^"]+"|[A-Za-z_][\w$]*)(?:\s*\.\s*(?:"[^"]+"|[A-Za-z_][\w$]*))?)\s*\(/gi;
+  for (const m of sql.matchAll(re)) {
+    // `create function` e DDL da funcao nova. `create or replace` da mesma
+    // assinatura nao cria nada: reescreve o corpo, e o corpo tem que bater.
+    const criarNovo = !/\bor\s+replace\b/i.test(m[0]);
+    const nome = m[1].replace(/"| /g, '').toLowerCase();
+    const assinatura = assinaturaDaFuncao(sql, m.index + m[0].length - 1);
+    const corpo = recortarObjeto(sql, m.index);
+    if (!assinatura || !corpo) return null;
+    const doSchema = recortarDoSchema(schemaSql, nome, assinatura);
+    if (!doSchema) {
+      criados.push(`${nome}(${assinatura}): nao esta no ${SCHEMA}`);
+      continue;
+    }
+    if (normalizar(doSchema) !== normalizar(corpo)) {
+      criados.push(`${nome}(${assinatura}): corpo difere do ${SCHEMA}`);
+      continue;
+    }
+    criados.push(
+      `${nome}(${assinatura}): ${criarNovo ? 'ja existe no' : 'identico ao'} ${SCHEMA}`
+    );
+  }
+  // `alter`/`drop function` fora de bloco nao tem como ser conferido por corpo.
+  if (funcoesFora.length > criados.length) return null;
+  if (criados.length === 0) return null;
+  return criados;
+}
+
+/** Texto entre os parenteses balanceados que comecam em `inicio`. */
+function dentroDosParenteses(sql, inicio) {
+  let nivel = 0;
+  for (let i = inicio; i < sql.length; i += 1) {
+    if (sql[i] === '(') nivel += 1;
+    if (sql[i] === ')') {
+      nivel -= 1;
+      if (nivel === 0) return sql.slice(inicio + 1, i);
+    }
+  }
+  return null;
+}
+
+/** Tipos dos argumentos, sem nome e sem default, separados por virgula. */
+function assinaturaDaFuncao(sql, abreParenteses) {
+  const dentro = dentroDosParenteses(sql, abreParenteses);
+  if (dentro === null) return null;
+  const comComentariosFora = dentro.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
+  return comComentariosFora
+    .split(',')
+    .map(p => p.split(/\bdefault\b/i)[0].trim())
+    .filter(Boolean)
+    .map(p => {
+      const partes = p.split(/\s+/);
+      return partes.length > 1 ? partes.slice(1).join(' ') : partes[0];
+    })
+    .join(', ')
+    .replace(/\s+/g, '')
+    .toLowerCase();
+}
+
+/** Da posicao do `create` ate o `;` que fecha o comando. */
+function recortarObjeto(sql, inicio) {
+  let i = inicio;
+  while (i < sql.length) {
+    if (sql[i] === '$') {
+      const marca = /^\$([A-Za-z_]*)\$/.exec(sql.slice(i));
+      if (marca) {
+        const fecha = sql.indexOf(marca[0], i + marca[0].length);
+        if (fecha === -1) break;
+        i = fecha + marca[0].length;
+        continue;
+      }
+    }
+    if (sql[i] === ';') return sql.slice(inicio, i + 1);
+    i += 1;
+  }
+  return null;
+}
+
+/** O mesmo objeto dentro do schema.sql, se estiver la. */
+function recortarDoSchema(schemaSql, nome, assinatura) {
+  const re =
+    /\bcreate\s+(?:or\s+replace\s+)?(?:function|procedure)\s+((?:"[^"]+"|[A-Za-z_][\w$]*)(?:\s*\.\s*(?:"[^"]+"|[A-Za-z_][\w$]*))?)\s*\(/gi;
+  for (const m of schemaSql.matchAll(re)) {
+    if (m[1].replace(/"| /g, '').toLowerCase() !== nome) continue;
+    const abre = m.index + m[0].length - 1;
+    if (assinaturaDaFuncao(schemaSql, abre) !== assinatura) continue;
+    return recortarObjeto(schemaSql, m.index);
+  }
+  return null;
+}
+
+/** Espacos e caixa nao contam como diferenca de corpo. */
+function normalizar(texto) {
+  return texto.replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+function conferirMigration(caminho, sql) {
+  const simples = avaliarIsencao(caminho, sql);
+  if (simples.isenta) {
+    return { isenta: true, motivo: `${caminho}: ${simples.motivo}.` };
+  }
+  if (!simples.motivo.includes('declara DDL')) return simples;
+
+  const objetos = objetosDeDdl(sql);
+  if (!objetos) {
+    return {
+      isenta: false,
+      motivo: `${caminho}: declara DDL fora de bloco dollar-quoted; regenere o ${SCHEMA}.`,
+    };
+  }
+  const faltando = objetos.filter(
+    o => !o.includes('identico ao') && !o.includes('ja existe no')
+  );
+  if (faltando.length > 0) {
+    return {
+      isenta: false,
+      motivo: `${caminho}: ${faltando.join('; ')}. Regenere o ${SCHEMA}.`,
+    };
+  }
+  return {
+    isenta: true,
+    motivo: `${caminho}: objeto ja no ${SCHEMA} com corpo identico (${objetos.join('; ')}).`,
+  };
+}
+
 if (tocouMigration && !tocouSchema) {
   const migrations = files.filter(f => f.startsWith(MIGRATIONS_DIR));
 
@@ -100,13 +250,12 @@ if (tocouMigration && !tocouSchema) {
   // (migration apagada) nao pode ser conferido, entao nao isenta.
   const avaliacoes = migrations.map(caminho =>
     existsSync(caminho)
-      ? avaliarIsencao(caminho, readFileSync(caminho, 'utf8'))
+      ? conferirMigration(caminho, readFileSync(caminho, 'utf8'))
       : { isenta: false, motivo: `${caminho}: arquivo nao esta no disco para conferir.` }
   );
   if (avaliacoes.every(a => a.isenta)) {
     console.log(
-      `check-schema-sql-fresh: ${migrations.length} migration(s) isenta(s) da regra (1) ` +
-        `(marcador \`${MARCADOR_SEM_DDL}\` e nenhuma DDL encontrada):\n` +
+      `check-schema-sql-fresh: ${migrations.length} migration(s) isenta(s) da regra (1):\n` +
         avaliacoes.map(a => `  - ${a.motivo}`).join('\n')
     );
   } else {
@@ -128,6 +277,10 @@ if (tocouMigration && !tocouSchema) {
         '',
         `Se a migration realmente nao muda estrutura (so dado, cron ou backfill), escreva a`,
         `linha \`${MARCADOR_SEM_DDL}\` nela: o gate confere e isenta.`,
+        '',
+        'Se a funcao/objeto que a migration cria ja esta no schema.sql (a base foi',
+        'aplicada antes de o arquivo entrar no repo), o gate isenta sozinho quando o',
+        'corpo bate; confira se o objeto conferido e o mesmo.',
       ].join('\n')
     );
     process.exit(1);
@@ -151,7 +304,6 @@ const relevantes = politicas.filter(
   p => ['public', 'private'].includes(p.schema) && p.nome
 );
 
-const schemaSql = readFileSync(SCHEMA, 'utf8');
 const faltando = relevantes.filter(p => !schemaSql.includes(`POLICY "${p.nome}"`));
 
 let baseline = [];
