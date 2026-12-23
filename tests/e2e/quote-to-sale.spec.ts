@@ -21,7 +21,10 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import {
+  aprovarComProvaNoStatus,
+  cleanupQuote,
+} from './helpers/quote-to-sale-helpers';
 
 test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
   test.skip(!HAS_AUTH, `Sessão E2E ausente: ${skipReason()}`);
@@ -49,7 +52,8 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
         title: 'E2E Orçamento Convert',
         total_value: total,
         subtotal: total,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
       })
       .select('id')
@@ -65,6 +69,16 @@ test.describe('Fluxo: aprovar orçamento e converter em venda', () => {
       total_price: total,
     });
     if (iErr) throw new Error(`Falha ao criar quote_items: ${iErr.message}`);
+
+    // Vai direto para 'won' (com prova, via helper) só depois dos itens (o
+    // guard anti-sync-race pula approved sem items) para exercitar o path que
+    // emite ORC-*: em 'approved' o trigger legado trg_convert_quote_to_order já
+    // cria PED-* e a RPC reusa essa order.
+    //
+    // Uma transição só: as duas variantes do helper anexam a prova com o mesmo
+    // file_sha256, e uniq_quote_approval_evidence_sha (quote_id, file_sha256)
+    // recusa a segunda.
+    await aprovarComProvaNoStatus(client, quoteId, 'won');
   });
 
   test.afterAll(async () => {

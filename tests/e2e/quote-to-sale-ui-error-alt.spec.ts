@@ -39,6 +39,7 @@ test.describe('UI alternativa: TOTAL_MISMATCH via ação do card', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const { data: q, error } = await client
       .from('quotes')
@@ -49,6 +50,10 @@ test.describe('UI alternativa: TOTAL_MISMATCH via ação do card', () => {
         subtotal: 90,
         status: 'sent',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
@@ -98,9 +103,28 @@ test.describe('UI alternativa: TOTAL_MISMATCH via ação do card', () => {
       'xpath=ancestor::div[.//button[contains(normalize-space(.), "Detalhes")]][1]'
     );
 
-    await card.getByRole('button', { name: /^Aprovar$/i }).click();
+    await card.getByRole('button', { name: /Registrar aprovação/i }).click();
+
+    // RN-24: a aprovação só vale com o e-mail corporativo do cliente. Preenche
+    // o diálogo e registra a prova, em vez de clicar num "Aprovar" que não
+    // existe mais (o antigo era recusado pela guarda do banco).
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    // O botão "Confirmar" só nasce depois que a prova está anexada: o fluxo
+    // real é escolher o arquivo, informar o remetente e clicar "Anexar prova".
+    await dialog.getByLabel(/Arquivo \(\.eml, \.msg ou PDF do e-mail\)/i).setInputFiles({
+      name: 'aprovacao-cliente.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nE2E approval proof\n%%EOF\n'),
+    });
+    await dialog.getByLabel(/E-mail de quem aprovou/i).fill('compras@cliente-corporativo.com.br');
+    await dialog.getByRole('button', { name: /^Anexar prova$/i }).click();
+    await dialog.getByRole('button', { name: /Confirmar: este e-mail é a aprovação/i }).click({
+      timeout: 20_000,
+    });
+    await expect(dialog).toBeHidden({ timeout: 15_000 });
     // Aguarda a transição de status concluir (botão some do card).
-    await expect(card.getByRole('button', { name: /^Aprovar$/i })).toHaveCount(0, {
+    await expect(card.getByRole('button', { name: /Registrar aprovação/i })).toHaveCount(0, {
       timeout: 15_000,
     });
 

@@ -19,7 +19,12 @@ import {
   SUPABASE_ANON,
   SUPABASE_URL,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import {
+  aprovarComProvaNoStatus,
+  aprovarQuoteComProva,
+  cleanupQuote,
+  type StatusAprovado,
+} from './helpers/quote-to-sale-helpers';
 
 type RpcResult = {
   sale_id: string;
@@ -66,8 +71,15 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
   async function seedQuote(opts: {
     total: number;
     items?: Array<{ qty: number; unit: number; total: number }>;
-    status?: string;
+    status?: StatusAprovado;
+    /** 'won' = so a RPC converte (produz ORC-*). 'approved' = o trigger legado
+     *  ja cria PED-* na aprovacao e a RPC reusa essa order. */
+    targetStatus?: 'approved' | 'won';
   }): Promise<string> {
+    // A policy quote_approval_evidence_insert (RN-24) exige orçamento do próprio
+    // vendedor; sem created_by o UPDATE para aprovado morre em
+    // [APPROVAL_EVIDENCE_REQUIRED].
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
     const { data: quote, error } = await client
       .from('quotes')
       .insert({
@@ -75,8 +87,14 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         title: `E2E Validation ${Date.now()}-${Math.random()}`,
         total_value: opts.total,
         subtotal: opts.total,
-        status: opts.status ?? 'approved',
+        // Nasce 'draft' e só depois dos itens vai para o status aprovado: a
+        // guarda da RN-24 recusa INSERT já aprovado sem prova anexada.
+        status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para aprovado morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
@@ -93,6 +111,15 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
       }));
       const { error: iErr } = await client.from('quote_items').insert(rows);
       if (iErr) throw new Error(`seed items: ${iErr.message}`);
+    }
+
+    // Uma única transição por orçamento: as duas variantes anexam a prova com
+    // o mesmo file_sha256, e uniq_quote_approval_evidence_sha
+    // (quote_id, file_sha256) recusa a segunda.
+    if (opts.targetStatus === 'won') {
+      await aprovarComProvaNoStatus(client, quote.id, 'won');
+    } else {
+      await aprovarQuoteComProva(client, quote.id, opts.status ?? 'approved');
     }
     return quote.id;
   }
@@ -142,6 +169,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         { qty: 1, unit: 33.33, total: 33.33 },
         { qty: 1, unit: 33.33, total: 33.33 },
       ],
+      targetStatus: 'won',
     });
     const { data, error } = await callRpc(qid);
     expect(error).toBeNull();
@@ -184,7 +212,10 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         title: 'E2E FORBIDDEN',
         total_value: 50,
         subtotal: 50,
-        status: 'approved',
+        // 'draft': este teste só roda para caller não-admin (test.skip acima),
+        // e [FORBIDDEN] é levantado antes da checagem de status. Aprovar exigiria
+        // a prova da RN-24, que a RLS não deixa anexar a orçamento alheio.
+        status: 'draft',
         source: 'manual',
         created_by: foreignSp,
       })
@@ -210,6 +241,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         seedQuote({
           total: 10,
           items: [{ qty: 1, unit: 10, total: 10 }],
+          targetStatus: 'won',
         })
       )
     );

@@ -8,7 +8,7 @@ import {
   SUPABASE_URL,
   skipReason,
 } from './helpers/auth';
-import { cleanupQuote } from './helpers/quote-to-sale-helpers';
+import { aprovarQuoteComProva, cleanupQuote } from './helpers/quote-to-sale-helpers';
 
 /**
  * E2E: Concorrência UI + RPC direta no mesmo quote.
@@ -38,6 +38,7 @@ test.describe('Concorrência: UI + RPC direta no mesmo quote', () => {
       global: { headers: { Authorization: `Bearer ${session.access_token}` } },
     });
     await client.auth.setSession(session);
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
 
     const total = 480;
     const { data: q, error } = await client
@@ -47,8 +48,13 @@ test.describe('Concorrência: UI + RPC direta no mesmo quote', () => {
         title: 'E2E UI+RPC Convert',
         total_value: total,
         subtotal: total,
-        status: 'approved',
+        // Nasce 'draft': a guarda da RN-24 recusa INSERT já aprovado sem prova.
+        status: 'draft',
         source: 'manual',
+        // A policy da RN-24 exige orçamento do próprio vendedor para anexar
+        // a prova; sem created_by o UPDATE para 'approved' morre em
+        // [APPROVAL_EVIDENCE_REQUIRED].
+        created_by: spId,
       })
       .select('id')
       .single();
@@ -62,6 +68,10 @@ test.describe('Concorrência: UI + RPC direta no mesmo quote', () => {
       unit_price: 240,
       total_price: total,
     });
+
+    // Aprova com a prova da RN-24 só depois dos itens (o guard anti-sync-race
+    // pula approved sem items).
+    await aprovarQuoteComProva(client, quoteId, 'approved');
   });
 
   test.afterAll(async () => {
