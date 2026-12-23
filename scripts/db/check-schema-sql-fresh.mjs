@@ -129,11 +129,15 @@ function objetosDeDdl(sql) {
       criados.push(`${nome}(${assinatura}): nao esta no ${SCHEMA}`);
       continue;
     }
-    if (normalizar(doSchema) !== normalizar(corpo)) {
+    const corpoSchema = corpoDoObjeto(doSchema);
+    // Sem corpo dollar-quoted (linguagem C, SQL puro sem AS) so o cabecalho
+    // importa: compara o objeto inteiro.
+    const a = corpoSchema === null ? normalizar(doSchema) : normalizar(corpoSchema);
+    const b = corpoSchema === null ? normalizar(corpo) : normalizar(corpoDoObjeto(corpo) ?? corpo);
+    if (a !== b) {
       criados.push(`${nome}(${assinatura}): corpo difere do ${SCHEMA}`);
       continue;
-    }
-    criados.push(
+    }    criados.push(
       `${nome}(${assinatura}): ${criarNovo ? 'ja existe no' : 'identico ao'} ${SCHEMA}`
     );
   }
