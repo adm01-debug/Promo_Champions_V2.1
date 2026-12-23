@@ -167,7 +167,13 @@ function assinaturaDaFuncao(sql, abreParenteses) {
     .filter(Boolean)
     .map(p => {
       const partes = p.split(/\s+/);
-      return partes.length > 1 ? partes.slice(1).join(' ') : partes[0];
+      const tipo = partes.length > 1 ? partes.slice(1).join(' ') : partes[0];
+      return tipo
+        .replace(/^public\./i, '')
+        .replace(/^integer$/i, 'int')
+        .replace(/^bigint$/i, 'int8')
+        .replace(/^boolean$/i, 'bool')
+        .replace(/^double precision$/i, 'float8');
     })
     .join(', ')
     .replace(/\s+/g, '')
