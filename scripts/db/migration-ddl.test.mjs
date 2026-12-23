@@ -109,9 +109,9 @@ function rodarGuard(migration) {
   execFileSync('git', ['-C', dir, 'config', 'user.email', 't@t']);
   execFileSync('git', ['-C', dir, 'config', 'user.name', 't']);
   const raiz = process.cwd();
-  for (const p of ['scripts', 'supabase', 'docs/estado']) {
-    execFileSync('cp', ['-r', join(raiz, p), join(dir, p)]);
-  }
+  execFileSync('bash', ['-c', 'cp -r "$0"/scripts "$0"/supabase "$0"/docs/estado "$1"/', raiz, dir]);
+  execFileSync('mkdir', ['-p', join(dir, 'docs/estado')]);
+  execFileSync('bash', ['-c', 'cp -r "$0"/docs/estado/. "$1"/docs/estado/', raiz, dir]);
   writeFileSync(join(dir, 'supabase/schema.sql'), SCHEMA);
   execFileSync('git', ['-C', dir, 'add', '-A']);
   execFileSync('git', ['-C', dir, 'commit', '-q', '-m', 'base']);
