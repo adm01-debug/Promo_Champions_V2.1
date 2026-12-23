@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-22. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-23. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -7463,7 +7463,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (931)
+-- 7.2 INDEXES (932)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -8399,7 +8399,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (551)
+-- 8. FUNCOES (556)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -18178,6 +18178,7 @@ AS $function$
 declare
   v_id uuid;
   v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
+  v_tem_destino boolean;
 begin
   -- Sem chave de negócio não há idempotência: publicar assim é o caminho do
   -- pagamento em dobro. Recusar é mais barato que descobrir depois.
@@ -18188,20 +18189,13 @@ begin
     raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023';
   end if;
 
-  -- Sem destino ativo que assine o tipo não há o que entregar: registrar a
-  -- tentativa e sair SEM gravar na outbox (era aqui que o evento se perdia em
-  -- silêncio). Devolve null; o motivo fica em evento_publicacao_falha e aparece
-  -- na coluna `sem_destino` de evento_fila_saude.
-  if not exists (
+  select exists (
     select 1 from public.evento_destinos d
      where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
-  ) then
-    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
-    values (p_tipo, v_chave, p_origem, 'sem_destino');
-    raise warning 'sem_destino_ativo: %', p_tipo;
-    return null;
-  end if;
+  ) into v_tem_destino;
 
+  -- O evento nasce SEMPRE, com ou sem destino ativo. A falha é registrada para
+  -- aparecer em `evento_fila_saude`, mas não impede a gravação.
   insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica)
   values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave)
   on conflict (tipo, chave_unica) where chave_unica is not null do nothing
@@ -18211,6 +18205,13 @@ begin
     select o.evento_id into v_id from public.outbox o
       where o.tipo = p_tipo and o.chave_unica = v_chave;
     return v_id;                                       -- já publicado: nada novo a entregar
+  end if;
+
+  if not v_tem_destino then
+    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo)
+    values (p_tipo, v_chave, p_origem, 'sem_destino');
+    raise warning 'sem_destino_ativo: % (evento % guardado na outbox)', p_tipo, v_id;
+    return v_id;
   end if;
 
   insert into public.outbox_entregas (evento_id, destino)
@@ -23785,6 +23786,8 @@ CREATE OR REPLACE FUNCTION public.origem_de_embed_permitida(_permitidos text[], 
  SET search_path TO 'public', 'pg_temp'
 AS $function$
   WITH ctx AS (
+    -- Equivale a new URL(origem).hostname: sem esquema não há host (o
+    -- TypeScript devolve false porque new URL lança), e a porta fica de fora.
     SELECT substring(lower(COALESCE(_origem, '')) FROM '^[a-z][a-z0-9+.-]*://([^/?#:]+)') AS host
   )
   SELECT CASE
@@ -23798,6 +23801,8 @@ AS $function$
          AND NULLIF(lower(d.dominio), '') IS NOT NULL
          AND (
            ctx.host = lower(d.dominio)
+           -- right()/length() em vez de LIKE: domínio com '_' ou '%' não pode
+           -- virar curinga e liberar origem alheia.
            OR right(ctx.host, length(d.dominio) + 1) = '.' || lower(d.dominio)
          )
     )
@@ -27979,6 +27984,45 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.tg_supply_outbox_vinculo_singu()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_empresa text;
+  v_contato text;
+BEGIN
+  IF NEW.order_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+
+  IF NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL
+     OR NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN
+    SELECT NULLIF(btrim(o.singu_empresa_id), ''),
+           NULLIF(btrim(o.singu_contato_id), '')
+      INTO v_empresa, v_contato
+      FROM public.orders o
+     WHERE o.id = NEW.order_id;
+
+    IF v_empresa IS NOT NULL
+       AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_empresa_id', '')), '') IS NULL THEN
+      NEW.payload := COALESCE(NEW.payload, '{}'::jsonb)
+                     || jsonb_build_object('singu_empresa_id', v_empresa);
+    END IF;
+
+    IF v_contato IS NOT NULL
+       AND NULLIF(btrim(COALESCE(NEW.payload ->> 'singu_contato_id', '')), '') IS NULL THEN
+      NEW.payload := COALESCE(NEW.payload, '{}'::jsonb)
+                     || jsonb_build_object('singu_contato_id', v_contato);
+    END IF;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.tg_webhook_outbox_from_approval()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -29238,7 +29282,6 @@ BEGIN
     END IF;
   END IF;
 
-  -- Only allow updating own sales
   UPDATE public.sales SET
     client_name = COALESCE(p_client_name, client_name),
     product_name = COALESCE(p_product_name, product_name),
@@ -29890,7 +29933,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (347)
+-- 9. TRIGGERS (350)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30133,6 +30176,7 @@ CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
 CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao();
 CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
+CREATE TRIGGER trg_supply_outbox_vinculo_singu BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_vinculo_singu();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_task_assignments_updated BEFORE UPDATE ON public.task_assignments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -30684,7 +30728,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1082)
+-- 11. POLICIES (1084)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -32173,7 +32217,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1862)
+-- 12. GRANTS (1869)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32555,7 +32599,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.feed_reactions TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.feed_reactions TO service_role;
 GRANT SELECT, INSERT, DELETE, MAINTAIN ON TABLE public.follow_up_audit_logs TO authenticated;
-GRANT UPDATE (status, retry_count) ON TABLE public.follow_up_audit_logs TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.follow_up_audit_view TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.follow_up_audit_view TO service_role;
@@ -33354,6 +33397,8 @@ GRANT EXECUTE ON FUNCTION public.canonical_phone_key(p_phone text) TO authentica
 GRANT EXECUTE ON FUNCTION public.canonical_phone_key(p_phone text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.capture_salesperson_telemetry() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.capture_salesperson_telemetry() TO service_role;
+GRANT EXECUTE ON FUNCTION public.carimbar_decisor_excecao() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.carimbar_decisor_excecao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.channel_credentials_limpa_segredos() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.channel_credentials_limpa_segredos() TO service_role;
 GRANT EXECUTE ON FUNCTION public.check_2fa_failed_attempts(p_user_id uuid) TO authenticated;
@@ -33949,6 +33994,7 @@ GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO authenti
 GRANT EXECUTE ON FUNCTION public.tg_supply_enqueue_from_order_item() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_personalizacao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_produto_sku() TO service_role;
+GRANT EXECUTE ON FUNCTION public.tg_supply_outbox_vinculo_singu() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_approval() TO service_role;
 GRANT EXECUTE ON FUNCTION public.tg_webhook_outbox_from_client() TO authenticated;
@@ -34072,7 +34118,7 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves t
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4669)
+-- 14. COMENTARIOS (4676)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -38671,7 +38717,6 @@ COMMENT ON FUNCTION public.audit_scrub(p_data jsonb) IS 'Redige colunas sensíve
 COMMENT ON FUNCTION public.audit_trigger() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.audit_trigger_func() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.auto_pause_cadence_on_response() IS 'Regra viva de parada por resposta: pausa a inscricao e descarta as tarefas pendentes SO quando cadences.stop_on_reply e true. Ligada em trg_auto_pause_cadence_on_response (public.channel_interactions).';
-COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.award_sale_xp(p_sale_id uuid) IS 'Credita XP de venda com amount derivado do banco (nunca do cliente). Idempotente por sale_id. Grava historico em xp_history E o agregado em salesperson_xp (UPSERT: antes era UPDATE puro e nao criava a linha do vendedor sem agregado). Caller que nao e dono/admin recebe retorno minimo; service_role chama em nome do dono.';
 COMMENT ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: atividades por dia no fuso da operacao. Substitui a leitura de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:177 (useActivityTrend), que truncava em 1000 linhas.';
 COMMENT ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) IS 'Etapa 162: contagem de atividades e desfechos por vendedor na janela. Substitui o select("*") de public.activities em src/hooks/sales/useSalespersonActivityReport.ts:70, que truncava em 1000 linhas.';
@@ -38693,6 +38738,7 @@ COMMENT ON FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcom
 COMMENT ON FUNCTION public.calculate_deal_risk_score(p_sale_id uuid) IS 'Wrapper público de private.calculate_deal_risk_score: valida que o chamador é dono/closer da venda ou admin/manager e devolve {score, level, signals, positive_indicators, updated_at}.';
 COMMENT ON FUNCTION public.calendario_feriado_importar(_feriados jsonb, _origem text) IS 'Upsert em lote de feriados por (data, uf). Exige papel admin ou gestor quando chamada por usuário autenticado.';
 COMMENT ON FUNCTION public.capture_salesperson_telemetry() IS 'Captura a telemetria diária (ligações, e-mails, reuniões, WhatsApp das últimas 24h) por vendedor. Idempotente no dia.';
+COMMENT ON FUNCTION public.carimbar_decisor_excecao() IS 'Preenche comercial_excecao.decidido_por/decidido_em com auth.uid()/now() quando a decisao e registrada ou alterada, sem sobrescrever valor informado na mesma escrita.';
 COMMENT ON FUNCTION public.check_report_embed_rate(_token_id uuid) IS 'Consome uma vaga da janela do token de embed e registra o acesso na mesma transação. Estado em tabela (não em memória do isolate): o limite vale para todas as instâncias da edge. Etapa 031.';
 COMMENT ON FUNCTION public.check_webhook_rate_limit(_subscription_id uuid) IS 'Consome uma vaga da janela da assinatura e registra o disparo na mesma chamada, sob FOR UPDATE da assinatura: contar e reservar sao atomicos. false = estourou o limite, o disparo deve ser abortado.';
 COMMENT ON FUNCTION public.claim_email_bulk_drafts_for_retry(p_now timestamp with time zone, p_limit integer, p_lease interval) IS 'Reserva atômica (FOR UPDATE SKIP LOCKED) dos rascunhos de email_bulk_drafts elegíveis a retentativa. A reserva é a própria next_retry_at empurrada por p_lease, para dois executores simultâneos não reenviarem o mesmo e-mail. Só service_role executa.';
@@ -38720,6 +38766,7 @@ COMMENT ON FUNCTION public.fn_itens_do_orcamento_para_item(p_order_id uuid, p_pr
 COMMENT ON FUNCTION public.fn_slo_burn_rate(_window interval) IS 'Taxa de falha das entregas operacionais (webhooks winloss + emails) numa janela. SECURITY DEFINER para leitura cross-RLS; só service_role executa.';
 COMMENT ON FUNCTION public.get_dashboard_kpis(start_date date, end_date date) IS 'KPIs do dashboard. SECURITY INVOKER: respeita RLS de sales/daily_metrics. Admins/managers veem o agregado global; vendedores veem apenas seus proprios dados. Venda ganha e definida por deal_status = ''completed'' (cobre completed/won/closed). newClients/conversionRate ficam 0 para roles sem acesso a daily_metrics (esperado).';
 COMMENT ON FUNCTION public.get_deleted_records(p_table_name text, p_limit integer) IS 'Lista registros deletados (soft delete)';
+COMMENT ON FUNCTION public.get_embedded_report_by_token(_token uuid, _origem text, _em_iframe boolean) IS 'Resolve o link interno de relatório. Recusa com "Domínio de origem não autorizado" quando o token tem allowed_domains e a página está embutida em origem fora da lista; nesse caso não conta visualização.';
 COMMENT ON FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer) IS 'Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.';
 COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim "email" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.';
 COMMENT ON FUNCTION public.get_salesperson_activity_report(p_start timestamp with time zone, p_end timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: contagens de atividades por vendedor/tipo no periodo, agregadas no banco. Substitui o select(*) paginado em 1000 do PostgREST.';
@@ -38741,6 +38788,7 @@ COMMENT ON FUNCTION public.manage_stock_on_sale() IS 'Debita estoque uma unica v
 COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempotente e serializado; ordenação muda por semana.';
 COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).';
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
+COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
