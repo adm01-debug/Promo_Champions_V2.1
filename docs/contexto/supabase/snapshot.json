@@ -91831,9 +91831,13 @@
             {
               "file": "supabase/functions/receive-credit-decision/index.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -108795,8 +108799,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -149597,6 +149606,11 @@
         "name": "supply_outbox_leva_empresa_do_singu",
         "statements": null,
         "version": "20270263000000"
+      },
+      {
+        "name": "sales_outbox_constraint_quarentena_e_historico",
+        "statements": null,
+        "version": "20270264000000"
       }
     ],
     "policies": [

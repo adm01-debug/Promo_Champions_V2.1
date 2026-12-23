@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 17:04 UTC
+
+- **functions** alterado (2): `public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text)`, `public.tg_supply_outbox_vinculo_singu()`
+- **migrations** adicionado (1): `20270264000000_sales_outbox_constraint_quarentena_e_historico`
+
 ## 2026-12-23 11:27 UTC
 
 - **functions** adicionado (1): `public.tg_supply_outbox_vinculo_singu()`
