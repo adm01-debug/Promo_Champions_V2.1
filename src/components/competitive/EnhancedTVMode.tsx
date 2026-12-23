@@ -316,7 +316,7 @@ function EnhancedTVModeComponent() {
                             i === 0 ? 'text-rank-gold' : 'text-primary'
                           )}
                         >
-                          {(sp.xp || 0).toLocaleString()}{' '}
+                          {(sp.xp || 0).toLocaleString('pt-BR')}{' '}
                           <span className="text-[10px] font-black uppercase tracking-widest opacity-60">
                             XP
                           </span>
@@ -512,7 +512,7 @@ function EnhancedTVModeComponent() {
                               LVL {sp.level || 1}
                             </div>
                             <div className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em] opacity-60">
-                              {(sp.xp || 0).toLocaleString()} TOTAL XP
+                              {(sp.xp || 0).toLocaleString('pt-BR')} TOTAL XP
                             </div>
                           </div>
                         </CardContent>

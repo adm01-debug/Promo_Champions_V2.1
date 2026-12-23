@@ -13,7 +13,7 @@ export default function Calendario() {
             content="Visualize e reagende atividades no calendário com drag-and-drop"
           />
         </Helmet>
-        <div className="p-4 lg:p-8">
+        <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8">
           <ActivityCalendar />
         </div>
       </>

@@ -108,7 +108,7 @@ export function CompactGamificationCard({
         <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-0.5">
             <Zap className="h-2.5 w-2.5 text-xp" />
-            <span className="font-bold text-xp">{totalXP.toLocaleString()}</span>
+            <span className="font-bold text-xp">{totalXP.toLocaleString('pt-BR')}</span>
           </span>
           {streak > 0 && (
             <span className="flex items-center gap-0.5">

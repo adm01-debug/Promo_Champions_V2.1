@@ -46,7 +46,7 @@ export const BIProductCard = ({
           <div className="flex items-center gap-2">
             {sales !== undefined && (
               <p className="text-[10px] text-muted-foreground font-medium">
-                {sales.toLocaleString()} vendidos / 90d
+                {sales.toLocaleString('pt-BR')} vendidos / 90d
               </p>
             )}
             {confidence !== undefined && (
