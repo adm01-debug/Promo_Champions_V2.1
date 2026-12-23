@@ -18,6 +18,12 @@
 --
 -- Reaplicável: `create or replace` da mesma assinatura.
 
+--
+-- SEM DDL: INTENCIONAL
+-- A funcao `eventos_publicar` publicada aqui ja esta identica em supabase/schema.sql
+-- desde a #1757 (pg_dump de producao sincronizado). Nao ha estrutura nova a
+-- regenerar: o guard `check-schema-sql-fresh` so compara diff de arquivo, e o
+-- diff aqui sairia vazio. O corpo e o mesmo texto do schema.sql, linha a linha.
 create or replace function public.eventos_publicar(
   p_tipo text,
   p_origem text,
