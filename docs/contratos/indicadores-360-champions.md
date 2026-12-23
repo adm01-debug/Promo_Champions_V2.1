@@ -31,11 +31,11 @@ Medido em produção em 23/12/2026:
 
 | Pede a etapa 116/117 | Estado | Falta |
 | --- | --- | --- |
-| Motivo de perda obrigatório | `quotes.rejection_reason` existe mas está **0 de 43** rejeitados preenchidos; `orders.cancellation_reason` está **0 de 25** cancelados | tornar obrigatório no fluxo de rejeição |
-| Data do evento do cliente | coluna não existe em `orders` nem em `quotes` | coluna nova + obrigatoriedade no pedido |
+| Motivo de perda obrigatório | **resolvido na operação real**: as 43 rejeições sem motivo são todas massa de teste (`eh_teste=true`); rejeição real é 0 e a guarda `rejeicaoValida` já recusa gravar sem motivo (`useQuotes.ts:251`, desde 16/12). Os 25 cancelados sem motivo são seed (R$ 0,00, sem cliente) | nada no fluxo de rejeição |
+| Data do evento do cliente | **implementado** (migration `20270266000000`): `orders.data_evento` e `quotes.data_evento`, com cópia na conversão e propagação; campo no formulário e no detalhe | amostra real (0 pedidos ainda têm o dado) |
 | Empresa emissora no pedido | `orders.singu_empresa_id` é a empresa **do Singu**, não a emissora do Q54/Q65 | coluna própria |
 | Comissão "fica firme em" | `commissions.fica_firme_em` existe, **79 de 944** preenchidos | regra que grava a data |
-| Separar venda de teste | não há marcação | coluna/flags |
+| Separar venda de teste | marcado em 23/12: 268 pedidos e 101 clientes de teste isolados, 717 pedidos reais e R$ 76.230,00 de receita confirmada preservados | limpar os dados de teste |
 
 `P01.F4.I04` (dias na etapa) e `P02.F1.I07` (motivos de perda) dependem dos itens acima.
 
