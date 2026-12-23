@@ -774,6 +774,7 @@ Uso e tamanho em `stats.md`.
 | public.order_status_events | order_status_events_pkey | btree | id | sim | sim |  |
 | public.orders | idx_orders_client_id | btree | client_id | não | sim |  |
 | public.orders | idx_orders_credit_status | btree | credit_status | não | sim | `(credit_status = 'aguardando_credito'::text)` |
+| public.orders | idx_orders_data_evento | btree | data_evento | não | sim | `(data_evento IS NOT NULL)` |
 | public.orders | idx_orders_salesperson_id | btree | salesperson_id | não | sim |  |
 | public.orders | idx_orders_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.orders | idx_orders_status_created | btree | status, created_at | não | sim |  |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db194c6e27d3cbd3ac4addc7b663db1bd085c4f4",
+  "commit": "c98ec64608fffcaa97926566d4b4866b4334aa4a",
   "branch": "main",
-  "data_commit": "2026-12-23T17:44:47Z",
+  "data_commit": "2026-12-23T18:50:26Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c98ec64",
+    "data": "2026-12-23",
+    "assunto": "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)"
+   },
    {
     "sha": "db194c6",
     "data": "2026-12-23",
@@ -126,14 +131,9 @@
     "sha": "931b021",
     "data": "2026-12-22",
     "assunto": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)"
-   },
-   {
-    "sha": "5af6e94",
-    "data": "2026-12-22",
-    "assunto": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)"
    }
   ],
-  "arquivos_mudados_7d": 569,
+  "arquivos_mudados_7d": 568,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -223,11 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 10
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 7
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -251,6 +247,10 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 6
    },
    {
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 4940,
   "arquivos_codigo": 3485,
-  "linhas_codigo": 568966,
+  "linhas_codigo": 569125,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -720,7 +720,7 @@
   },
   "tests/e2e": {
    "arquivos": 55,
-   "linhas": 8184
+   "linhas": 8343
   },
   "tests/migrations": {
    "arquivos": 3,

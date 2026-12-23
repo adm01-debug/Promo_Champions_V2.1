@@ -5856,9 +5856,9 @@
   {
    "arquivo": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
    "tipo": "e2e",
-   "linhas": 154,
+   "linhas": 313,
    "testa": [],
-   "casos": 18
+   "casos": 19
   },
   {
    "arquivo": "tests/e2e/pages-navigation.spec.ts",

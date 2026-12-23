@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "db194c6e27d3cbd3ac4addc7b663db1bd085c4f4",
+  "sha": "c98ec64608fffcaa97926566d4b4866b4334aa4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 18:39 UTC",
+  "generated_at": "2026-12-23 19:33 UTC",
   "files_total": 4945,
   "code_files": 4495,
-  "code_lines": 636388
+  "code_lines": 636547
  },
  "version": "1.3.2",
- "facts_hash": "368e129f39feba30",
+ "facts_hash": "9fc4aa644fb9d78c",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -128960,7 +128960,7 @@
   {
    "module": "tests",
    "files": 60,
-   "lines": 9135,
+   "lines": 9294,
    "tables": [
     "accounts",
     "audit_logs",
@@ -213582,6 +213582,10 @@
    {
     "file": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
     "name": "Sequências: "
+   },
+   {
+    "file": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
+    "name": "Aviso gamificado aparece ao resgatar desafio diário (#1500)"
    },
    {
     "file": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
@@ -377438,28 +377442,43 @@
   },
   "tests/e2e/pages-ligacoes-orfaos.spec.ts": {
    "path": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
-   "lines": 154,
+   "lines": 313,
    "is_test": true,
    "env": [
     "E2E_TEST_EMAIL",
     "E2E_TEST_PASSWORD"
    ],
+   "params": [
+    {
+     "name": "ID_E2E",
+     "value": "'00000000-0000-4000-8000-00000000e2e1'"
+    },
+    {
+     "name": "ID_E2E_2",
+     "value": "'00000000-0000-4000-8000-00000000e2e2'"
+    }
+   ],
    "temporal": [
     ".poll(async () => Number((await total.innerText()).trim()), { timeout: 20_000 })",
     "await expect(badge).not.toHaveText('carregando', { timeout: 20_000 });",
     "await expect(botao).toBeVisible({ timeout: 20_000 });",
+    "await expect(coletar).toBeVisible({ timeout: 30_000 });",
     "await expect(page).not.toHaveURL(/\\/auth$/, { timeout: 30_000 });",
-    "await expect(primeira.or(vazio)).toBeVisible({ timeout: 30_000 });",
-    "await expect(rotulo.or(vazio).or(negado)).toBeVisible({ timeout: 30_000 });",
+    "await expect(page.getByText('+10 XP Ganhos!')).toBeVisible({ timeout: 10_000 });",
+    "await expect(primeira).toBeVisible({ timeout: 30_000 });",
+    "await expect(rotulo.or(negado)).toBeVisible({ timeout: 30_000 });",
+    "await expect.poll(() => leituras.length, { timeout: 20_000 }).toBeGreaterThan(0);",
     "await expect.poll(() => quadros.length, { timeout: 30_000 }).toBeGreaterThan(0);",
     "await page.goto(rota, { waitUntil: 'domcontentloaded', timeout: 30_000 });",
     "timeout: 20_000,",
-    "timeout: 30_000,"
+    "timeout: 30_000,",
+    "{ timeout: 20_000 }"
    ],
    "tests": [
     "Ligações da varredura de código sem uso",
     "login consulta o portão de IP (#1498)",
     "Sequências: ",
+    "Aviso gamificado aparece ao resgatar desafio diário (#1500)",
     "Admin: card Performance Queries mede consultas reais (#1429)",
     "Celebração de XP assina salesperson_xp no realtime (#1427)",
     "Perfil gamer lê o XP real do vendedor (#1500)",
@@ -379129,10 +379148,19 @@
   }
  },
  "git": {
-  "sha": "db194c6e27d3cbd3ac4addc7b663db1bd085c4f4",
+  "sha": "c98ec64608fffcaa97926566d4b4866b4334aa4a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c98ec64",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)",
+    "files": [
+     "tests/e2e/pages-ligacoes-orfaos.spec.ts"
+    ]
+   },
    {
     "sha": "db194c6",
     "date": "2026-12-23",
@@ -379509,21 +379537,6 @@
      "supabase/migrations/20270251000000_reaplica_guarda_de_papel_no_import_de_feriado.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "f17b97e",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): botão PDF do Win/Loss passa a entregar PDF de verdade (#1619)",
-    "files": [
-     "deno.lock",
-     "src/components/win-loss/ExportPdfButton.test.tsx",
-     "src/components/win-loss/ExportPdfButton.tsx",
-     "supabase/functions/export-winloss-pdf/index.ts",
-     "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql",
-     "supabase/schema.sql",
-     "supabase/tests/canonical_post_migration_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -379532,20 +379545,24 @@
     10
    ],
    [
-    "supabase/schema.sql",
-    10
-   ],
-   [
     "package.json",
     9
    ],
    [
+    "supabase/schema.sql",
+    9
+   ],
+   [
     "deno.lock",
-    8
+    7
    ],
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    "tests/e2e/pages-ligacoes-orfaos.spec.ts",
+    2
    ],
    [
     ".release-please-manifest.json",
@@ -379568,16 +379585,8 @@
     2
    ],
    [
-    "supabase/tests/canonical_post_migration_assertions.sql",
-    2
-   ],
-   [
     "inventario/estado/rotas.json",
     2
-   ],
-   [
-    "tests/e2e/pages-ligacoes-orfaos.spec.ts",
-    1
    ],
    [
     "supabase/functions/webauthn/index.ts",
@@ -379605,6 +379614,10 @@
    ],
    [
     "src/components/dashboard/modules/BIProductCard.tsx",
+    1
+   ],
+   [
+    "src/components/email/EmailTrackingDashboard.tsx",
     1
    ]
   ]

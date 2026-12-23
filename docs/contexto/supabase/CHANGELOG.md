@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-23 19:39 UTC
+
+- **colunas** adicionado (2): `public.orders.data_evento`, `public.quotes.data_evento`
+- **functions** adicionado (2): `public.tg_orders_copia_data_evento()`, `public.tg_quotes_propaga_data_evento()`
+- **indexes** adicionado (1): `public.idx_orders_data_evento`
+- **migrations** adicionado (1): `20270266000000_data_do_evento_do_cliente`
+- **triggers** adicionado (2): `public.orders.trg_orders_copia_data_evento`, `public.quotes.trg_quotes_propaga_data_evento`
+
 ## 2026-12-23 18:39 UTC
 
 - **colunas** adicionado (7): `public.indicadores_360_chaves.ativo`, `public.indicadores_360_chaves.chave_hash`, `public.indicadores_360_chaves.criado_em`, `public.indicadores_360_chaves.empresa_id`, `public.indicadores_360_chaves.expira_em`, `public.indicadores_360_chaves.id`, `public.indicadores_360_chaves.nome`

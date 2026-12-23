@@ -961,3 +961,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270263000000 | [supply_outbox_leva_empresa_do_singu](migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql) | 0 |
 | 20270264000000 | [sales_outbox_constraint_quarentena_e_historico](migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
 | 20270265000000 | [porta_indicadores_360_champions](migrations/20270265000000_porta_indicadores_360_champions.sql) | 0 |
+| 20270266000000 | [data_do_evento_do_cliente](migrations/20270266000000_data_do_evento_do_cliente.sql) | 0 |

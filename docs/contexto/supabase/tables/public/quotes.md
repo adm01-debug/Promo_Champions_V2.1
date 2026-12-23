@@ -69,6 +69,7 @@
 | 48 | `cadencia_id` | `uuid` | sim |  |  | Cadência de follow-up escolhida para este orçamento. Vazio = aplica a cadência padrão e abre tarefa ao vendedor. |
 | 49 | `singu_empresa_id` | `text` | sim |  |  | Id da empresa no Singu (dono do cadastro de clientes), enviado pelo Promo Gifts no webhook do orçamento. |
 | 50 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook. |
+| 51 | `data_evento` | `date` | sim |  |  | Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo. |
 
 
 ## Constraints
@@ -198,6 +199,7 @@
 | trg_convert_quote_to_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.convert_quote_to_order |
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
 | trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
+| trg_quotes_propaga_data_evento | AFTER | UPDATE | ROW | enabled | public.tg_quotes_propaga_data_evento |
 | trg_webhook_outbox_from_quote_approval | AFTER | UPDATE | ROW | enabled | public.tg_webhook_outbox_from_quote_approval |
 | update_quotes_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

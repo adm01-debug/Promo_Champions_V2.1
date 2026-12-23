@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `db194c6e27d3cbd3ac4addc7b663db1bd085c4f4` (2026-12-23T17:44:47Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `c98ec64608fffcaa97926566d4b4866b4334aa4a` (2026-12-23T18:50:26Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4940 |
 | arquivos_codigo | 3485 |
-| linhas_codigo | 568966 |
+| linhas_codigo | 569125 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -671,8 +671,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35013 nós · 98552 arestas · 1682 comunidades · grafo do commit `db194c6e`
-- comunidades maiores: schema.sql (1455), Card (1071), Button (888), CardHeader (656), public (614), public.sales (556), Parcial (501) (496), @tanstack/react-query (425), TabsTrigger (339), Parcial (325) (325), react (269), getCorsHeaders (266)
+- 35014 nós · 98553 arestas · 1663 comunidades · grafo do commit `c98ec646`
+- comunidades maiores: cn (669), schema.sql (618), Card (615), Button (613), Parcial (501) (495), Badge (466), @tanstack/react-query (435), CardTitle (414), Índice (395), getCorsHeaders (343), public (336), Parcial (325) (324)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -683,14 +683,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (34)
 - deno.lock (25)
 - src/integrations/supabase/types.ts (20)
-- .github/workflows/pr-checks.yml (10)
-- docs/qa/05-PROGRESSO.md (7)
+- .github/workflows/pr-checks.yml (9)
 - scripts/automation.config.json (7)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
 - CHANGELOG.md (6)
 - docs/FUNCIONALIDADES_SEM_UI.md (6)
 - docs/estado/policies-snapshot.json (6)
+- docs/qa/05-PROGRESSO.md (6)
 - scripts/run-sql-tests.sh (6)
 
 ## Workflows
@@ -878,6 +878,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.19.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.18.0...promo-champions-v2-v1.19.0) (2026-12-23)
 
 ## Últimos commits
+- 2026-12-23 `c98ec64` test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)
 - 2026-12-23 `db194c6` test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)
 - 2026-12-23 `77db847` chore(main): release 1.19.0 (#1760)
 - 2026-12-23 `901e6bb` chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)
@@ -892,7 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `f38f74e` docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)
 - 2026-12-22 `42c1021` chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)
 - 2026-12-22 `8daab2d` chore(deps-dev): bump the testing group with 2 updates (#1692)
-- 2026-12-22 `ab11584` chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

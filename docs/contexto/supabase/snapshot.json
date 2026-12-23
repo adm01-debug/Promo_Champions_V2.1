@@ -32961,6 +32961,19 @@
         "type": "text"
       },
       {
+        "comment": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "data_evento",
+        "nullable": true,
+        "position": 27,
+        "schema": "public",
+        "table": "orders",
+        "type": "date"
+      },
+      {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -40200,6 +40213,19 @@
         "schema": "public",
         "table": "quotes",
         "type": "text"
+      },
+      {
+        "comment": "Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "data_evento",
+        "nullable": true,
+        "position": 51,
+        "schema": "public",
+        "table": "quotes",
+        "type": "date"
       },
       {
         "comment": "Coluna id da tabela public.quotes_inbound. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -108506,6 +108532,38 @@
       {
         "args": "",
         "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_orders_copia_data_evento"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "4dcb6ab7c5929237",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_copia_data_evento",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
           "code": [
             {
               "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
@@ -108759,6 +108817,38 @@
         "returns": "trigger",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_propaga_data_evento"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "e642cd7306a2cd77",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_quotes_propaga_data_evento",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -128606,6 +128696,20 @@
         "method": "btree",
         "name": "idx_orders_credit_status",
         "predicate": "(credit_status = 'aguardando_credito'::text)",
+        "schema": "public",
+        "table": "orders"
+      },
+      {
+        "columns": [
+          "data_evento"
+        ],
+        "definition": "CREATE INDEX idx_orders_data_evento ON public.orders USING btree (data_evento) WHERE (data_evento IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_orders_data_evento",
+        "predicate": "(data_evento IS NOT NULL)",
         "schema": "public",
         "table": "orders"
       },
@@ -149817,6 +149921,11 @@
         "name": "porta_indicadores_360_champions",
         "statements": null,
         "version": "20270265000000"
+      },
+      {
+        "name": "data_do_evento_do_cliente",
+        "statements": null,
+        "version": "20270266000000"
       }
     ],
     "policies": [
@@ -172148,6 +172257,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id, data_evento ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_data_evento()",
+        "events": "INSERT OR UPDATE",
+        "function": "public.tg_orders_copia_data_evento",
+        "level": "ROW",
+        "name": "trg_orders_copia_data_evento",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_orders_copia_vinculo_singu",
@@ -172575,6 +172695,17 @@
         "status": "enabled",
         "table": "quotes",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento()",
+        "events": "UPDATE",
+        "function": "public.tg_quotes_propaga_data_evento",
+        "level": "ROW",
+        "name": "trg_quotes_propaga_data_evento",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER trg_webhook_outbox_from_quote_approval AFTER UPDATE OF status ON quotes FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_quote_approval()",
