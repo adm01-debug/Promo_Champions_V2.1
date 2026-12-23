@@ -280,7 +280,7 @@ const Produtos = () => {
                             <h3 className="text-section-title group-hover:text-primary transition-colors">
                               {product.name}
                             </h3>
-                            <p className="text-xs font-mono text-muted-foreground/60">
+                            <p className="text-[10px] font-mono text-muted-foreground/60">
                               SKU: {product.sku || 'N/A'}
                             </p>
                           </div>

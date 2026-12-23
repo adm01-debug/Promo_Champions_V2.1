@@ -127,7 +127,7 @@ export default function Cadencias() {
           duration={400}
         >
           <div className="min-h-screen bg-background">
-            <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
+            <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
               {/* Header */}
               <div
                 className="opacity-0 animate-fade-in-up"
@@ -157,7 +157,7 @@ export default function Cadencias() {
               {/* Tabs System */}
               <Tabs defaultValue="monitoring" className="space-y-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <TabsList className="bg-muted/50 border border-border/40 p-1 max-w-full justify-start overflow-x-auto">
+                  <TabsList className="bg-muted/50 border border-border/40 p-1">
                     <TabsTrigger
                       value="monitoring"
                       className="data-[state=active]:bg-background"

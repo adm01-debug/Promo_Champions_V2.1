@@ -145,13 +145,13 @@ const Clientes = () => {
                   <div>
                     <h1 className="text-page-title uppercase italic">Clientes</h1>
                     <div className="flex items-center gap-3 mt-1">
-                      <p className="text-xs text-primary font-bold uppercase tracking-wider">
+                      <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
                         {totalItems} UNIDADES CADASTRADAS
                       </p>
                       <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
                       <div className="flex items-center gap-1">
                         <Zap className="h-2.5 w-2.5 text-amber-500 fill-amber-500" />
-                        <p className="text-xs text-amber-500 font-bold uppercase tracking-wider">
+                        <p className="text-[10px] text-amber-500 font-bold uppercase tracking-wider">
                           {
                             Object.values(predictions).filter(p => p.urgency === 'high')
                               .length
@@ -165,7 +165,7 @@ const Clientes = () => {
                 <div className="flex flex-wrap gap-3">
                   <AIEmailComposerButton
                     variant="outline"
-                    className="h-11 px-5 rounded-xl border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
+                    className="h-11 px-5 rounded-xl border-primary/20 bg-primary/5 text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
                   />
                   <CreateClientDialog />
                 </div>
@@ -263,7 +263,7 @@ const Clientes = () => {
                                   {client.name}
                                 </h3>
                                 <div className="flex items-center gap-2">
-                                  <p className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest truncate">
+                                  <p className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest truncate">
                                     {client.company || 'OPERATIVA INDEPENDENTE'}
                                   </p>
                                   <ICPBadge icpData={icpMap.get(client.id)} size="sm" />
@@ -303,7 +303,7 @@ const Clientes = () => {
                                   />
                                 </div>
                                 <div>
-                                  <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
                                     Previsão
                                   </p>
                                   <p className="text-xs font-bold">
@@ -315,7 +315,7 @@ const Clientes = () => {
                                 {prediction.riskOfChurn &&
                                   prediction.riskOfChurn > 30 && (
                                     <div className="flex flex-col items-center">
-                                      <span className="text-xs font-black text-rose-500">
+                                      <span className="text-[8px] font-black text-rose-500">
                                         CHURN RISK
                                       </span>
                                       <span className="text-xs font-black text-rose-500">
@@ -324,7 +324,7 @@ const Clientes = () => {
                                     </div>
                                   )}
                                 <div className="ml-auto text-right">
-                                  <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                                  <p className="text-[9px] font-black uppercase tracking-widest text-muted-foreground">
                                     Confiança
                                   </p>
                                   <p className="text-xs font-bold text-primary">
@@ -354,14 +354,14 @@ const Clientes = () => {
                             <div className="pt-4 border-t border-border/10">
                               <div className="flex justify-between items-end">
                                 <div className="space-y-0.5">
-                                  <span className="text-xs font-black text-muted-foreground/50 uppercase tracking-[0.2em]">
+                                  <span className="text-[9px] font-black text-muted-foreground/50 uppercase tracking-[0.2em]">
                                     LTV Total
                                   </span>
                                   <div className="flex items-baseline gap-1">
                                     <TotalValueDisplay
                                       value={Number(client.total_value || 0)}
                                     />
-                                    <span className="text-xs font-bold text-emerald-500 uppercase">
+                                    <span className="text-[9px] font-bold text-emerald-500 uppercase">
                                       Valorizado
                                     </span>
                                   </div>
@@ -370,12 +370,12 @@ const Clientes = () => {
                                   {prediction && prediction.confidence > 0.8 && (
                                     <Badge
                                       variant="outline"
-                                      className="animate-pulse bg-primary/10 border-primary/30 text-primary text-xs font-black h-5 px-1.5"
+                                      className="animate-pulse bg-primary/10 border-primary/30 text-primary text-[8px] font-black h-5 px-1.5"
                                     >
                                       <Sparkles className="h-2.5 w-2.5 mr-1" /> IA VIP
                                     </Badge>
                                   )}
-                                  <div className="px-2 py-1 rounded-md bg-primary/5 text-xs font-black text-primary uppercase border border-primary/10">
+                                  <div className="px-2 py-1 rounded-md bg-primary/5 text-[9px] font-black text-primary uppercase border border-primary/10">
                                     Rank Elite
                                   </div>
                                 </div>
