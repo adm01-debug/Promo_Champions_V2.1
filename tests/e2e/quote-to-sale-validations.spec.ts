@@ -68,6 +68,10 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
     items?: Array<{ qty: number; unit: number; total: number }>;
     status?: string;
   }): Promise<string> {
+    // A policy quote_approval_evidence_insert (RN-24) exige orçamento do próprio
+    // vendedor; sem created_by o UPDATE para aprovado morre em
+    // [APPROVAL_EVIDENCE_REQUIRED].
+    const { data: spId } = await client.rpc('get_current_salesperson_id');
     const { data: quote, error } = await client
       .from('quotes')
       .insert({
@@ -77,6 +81,7 @@ test.describe('Conversão de orçamento — validações e concorrência', () =>
         subtotal: opts.total,
         status: opts.status ?? 'approved',
         source: 'manual',
+        created_by: spId,
       })
       .select('id')
       .single();
