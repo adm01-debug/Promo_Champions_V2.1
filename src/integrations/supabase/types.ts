@@ -10520,6 +10520,37 @@ export type Database = {
           },
         ]
       }
+      indicadores_360_chaves: {
+        Row: {
+          ativo: boolean
+          chave_hash: string
+          criado_em: string
+          empresa_id: string | null
+          expira_em: string | null
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          chave_hash: string
+          criado_em?: string
+          empresa_id?: string | null
+          expira_em?: string | null
+          id?: string
+          nome: string
+        }
+        Update: {
+          ativo?: boolean
+          chave_hash?: string
+          criado_em?: string
+          empresa_id?: string | null
+          expira_em?: string | null
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
       integration_autotest_jobs: {
         Row: {
           failed: number | null
@@ -27674,6 +27705,7 @@ export type Database = {
         Args: { _column: string; _delta?: number }
         Returns: undefined
       }
+      indicadores_360_champions: { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
         Returns: {
