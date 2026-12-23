@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.19.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.18.0...promo-champions-v2-v1.19.0) (2026-12-23)
+
+
+### Funcionalidades
+
+* **eventos:** pedido.criado do supply_outbox leva o vinculo do Singu ([#1756](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1756)) ([52f06a6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/52f06a63d2840b0a56a3c5195fe16b0342ee8955))
+
+
+### Correções
+
+* aplica as 12 primeiras etapas de refinamento de design ([#1754](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1754)) ([aa0d9a7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/aa0d9a719cae9c49c79cc9c6a14746fcf462daa6))
+
 ## [1.18.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.17.0...promo-champions-v2-v1.18.0) (2026-12-23)
 
 
