@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
+  "commit": "cefdb48802f7bd7bafc15439d699b2b24183cc15",
   "branch": "main",
-  "data_commit": "2026-12-23T06:44:34Z",
+  "data_commit": "2026-12-23T08:09:13-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "cefdb48",
+    "data": "2026-12-23",
+    "assunto": "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)"
+   },
+   {
+    "sha": "1dabcb3",
+    "data": "2026-12-23",
+    "assunto": "chore(db): registra no ledger a versao 20270262000000 da PR 1751 (#1752)"
+   },
    {
     "sha": "7195a5e",
     "data": "2026-12-23",
@@ -121,19 +131,9 @@
     "sha": "fb3b0dc",
     "data": "2026-12-22",
     "assunto": "docs: triagem byte a byte das branches de resgate sem PR aberta (#1741)"
-   },
-   {
-    "sha": "18de8e7",
-    "data": "2026-12-22",
-    "assunto": "feat(db): liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor (#1674)"
-   },
-   {
-    "sha": "94a88a1",
-    "data": "2026-12-22",
-    "assunto": "docs: registra o bloqueio real dos dependabots e do release-please (#1740)"
    }
   ],
-  "arquivos_mudados_7d": 516,
+  "arquivos_mudados_7d": 530,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "pasta": "src/components/pipeline",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 16
+    "mudancas": 14
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 6
    },
@@ -263,10 +267,6 @@
    },
    {
     "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 5
    },
    {
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4933,
-  "arquivos_codigo": 3483,
-  "linhas_codigo": 568413,
+  "arquivos_total": 4936,
+  "arquivos_codigo": 3484,
+  "linhas_codigo": 568805,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,9 +326,9 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 446,
-  "migrations": 952,
+  "migrations": 953,
   "cron_jobs": 74,
-  "testes": 731,
+  "testes": 733,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 305
@@ -695,8 +695,8 @@
    "linhas": 1671
   },
   "src/test": {
-   "arquivos": 29,
-   "linhas": 2693
+   "arquivos": 30,
+   "linhas": 2831
   },
   "src/types": {
    "arquivos": 4,
@@ -720,7 +720,7 @@
   },
   "tests/e2e": {
    "arquivos": 54,
-   "linhas": 7776
+   "linhas": 8030
   },
   "tests/migrations": {
    "arquivos": 3,

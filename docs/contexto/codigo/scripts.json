@@ -816,7 +816,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 332,
+   "linhas": 338,
    "env": [],
    "npm_scripts": [
     "test:sql"

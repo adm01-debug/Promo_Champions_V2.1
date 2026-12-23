@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 731,
+ "total": 733,
  "por_tipo": {
   "contrato": 9,
   "e2e": 54,
   "pytest": 2,
   "qa": 2,
-  "unit": 616
+  "unit": 617
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 598
+   "arquivos": 599
   },
   {
    "padrao": "tests/",
@@ -5341,6 +5341,13 @@
    "casos": 5
   },
   {
+   "arquivo": "src/test/quote-to-sale-seed-rn24.test.ts",
+   "tipo": "unit",
+   "linhas": 138,
+   "testa": [],
+   "casos": 8
+  },
+  {
    "arquivo": "src/test/reduced-motion.test.ts",
    "tipo": "unit",
    "linhas": 84,
@@ -5786,7 +5793,7 @@
   {
    "arquivo": "tests/e2e/helpers/quote-to-sale-helpers.ts",
    "tipo": "e2e",
-   "linhas": 353,
+   "linhas": 477,
    "testa": [],
    "casos": 0
   },
@@ -5877,7 +5884,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
    "tipo": "e2e",
-   "linhas": 120,
+   "linhas": 124,
    "testa": [],
    "casos": 4
   },
@@ -5933,7 +5940,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
    "tipo": "e2e",
-   "linhas": 177,
+   "linhas": 184,
    "testa": [
     "src/hooks/quoteErrorMessages.ts"
    ],
@@ -5942,7 +5949,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-forbidden.spec.ts",
    "tipo": "e2e",
-   "linhas": 108,
+   "linhas": 114,
    "testa": [],
    "casos": 4
   },
@@ -5956,7 +5963,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-invalid-total.spec.ts",
    "tipo": "e2e",
-   "linhas": 87,
+   "linhas": 96,
    "testa": [],
    "casos": 2
   },
@@ -5970,7 +5977,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
    "tipo": "e2e",
-   "linhas": 171,
+   "linhas": 182,
    "testa": [],
    "casos": 2
   },
@@ -5998,7 +6005,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
    "tipo": "e2e",
-   "linhas": 136,
+   "linhas": 160,
    "testa": [
     "src/hooks/quoteErrorMessages.ts"
    ],
@@ -6007,7 +6014,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-ui-error.spec.ts",
    "tipo": "e2e",
-   "linhas": 120,
+   "linhas": 133,
    "testa": [
     "src/hooks/quoteErrorMessages.ts"
    ],
@@ -6016,14 +6023,14 @@
   {
    "arquivo": "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts",
    "tipo": "e2e",
-   "linhas": 166,
+   "linhas": 176,
    "testa": [],
    "casos": 2
   },
   {
    "arquivo": "tests/e2e/quote-to-sale-validations.spec.ts",
    "tipo": "e2e",
-   "linhas": 230,
+   "linhas": 262,
    "testa": [],
    "casos": 7
   },
@@ -6037,7 +6044,7 @@
   {
    "arquivo": "tests/e2e/quote-to-sale.spec.ts",
    "tipo": "e2e",
-   "linhas": 147,
+   "linhas": 161,
    "testa": [],
    "casos": 2
   },
@@ -6128,6 +6135,7 @@
  ],
  "sql": [
   "supabase/tests/anon-grant-estado.sql",
+  "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
   "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
   "supabase/tests/auto_enroll_log_assertions.sql",
   "supabase/tests/auto_pause_cadence_on_response_assertions.sql",

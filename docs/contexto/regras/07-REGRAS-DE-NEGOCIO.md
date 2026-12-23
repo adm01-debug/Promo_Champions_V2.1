@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7195a5e71c` · branch `main` · 2026-12-23 07:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cefdb48802` · branch `main` · 2026-12-23 11:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -582,7 +582,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE |
 | `prospect_cadences` | `(tabela)` | constraint prospect_cadences_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL |
 | `cadence_tasks` | `id` | PK; default gen_random_uuid() |
-| `cadence_tasks` | `prospect_cadence_id` | obrigatório; FK → prospect_cadences.id ON DELETE RESTRICT |
+| `cadence_tasks` | `prospect_cadence_id` | obrigatório; FK → prospect_cadences.id ON DELETE CASCADE |
 | `cadence_tasks` | `cadence_step_id` | obrigatório; FK → cadence_steps.id ON DELETE RESTRICT |
 | `cadence_tasks` | `scheduled_date` | obrigatório |
 | `cadence_tasks` | `status` | default 'pending'::text |
@@ -593,7 +593,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_tasks` | `tentativa` | default 1 |
 | `cadence_tasks` | `(tabela)` | constraint cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text]))) |
 | `cadence_tasks` | `(tabela)` | constraint cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE RESTRICT |
-| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT |
+| `cadence_tasks` | `(tabela)` | constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE |
 | `activity_goals` | `id` | PK; default gen_random_uuid() |
 | `activity_goals` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE RESTRICT |
 | `activity_goals` | `calls_goal` | default 30 |
@@ -4913,7 +4913,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4837 testes em 649 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4843 testes em 650 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5217,7 +5217,7 @@ _nenhum item encontrado_
 | `src/hooks/crm/client360Ganhas.test.ts` | 6 | apenasVendasGanhas · mantém os três status de venda ganha, inclusive closed · descarta perdida, cancelada e tudo que ainda está em aberto · não soma no LTV o valor de proposta perdida nem de pedido cancelado … |
 | `src/hooks/customer-success/useFilteredCS360Data.test.ts` | 6 | buildWhitespaceAnalysis (F0083) · marca como lacuna a categoria do catalogo que a conta nunca comprou · ordena pela receita na mesa: conta sem compra fica a frente · ignora pedido sem conta e soma receita do periodo … |
 | `src/hooks/gamification/apostasHelpers.test.ts` | 6 | situacaoDaAposta · classifica como a função de banco · meta batida vence prazo vencido · xpDaLiquidacao e resumo … |
-| … +349 linhas — lista completa em `context.json` | | |
+| … +350 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

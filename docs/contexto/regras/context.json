@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
+  "sha": "cefdb48802f7bd7bafc15439d699b2b24183cc15",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 07:14 UTC",
-  "files_total": 4938,
-  "code_files": 4489,
-  "code_lines": 635548
+  "generated_at": "2026-12-23 11:15 UTC",
+  "files_total": 4941,
+  "code_files": 4492,
+  "code_lines": 636084
  },
  "version": "1.3.2",
- "facts_hash": "ca4f4c82de91e2c8",
+ "facts_hash": "a333800646837227",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,8 +470,8 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1780,
-   ".ts": 1601,
-   ".sql": 1006,
+   ".ts": 1602,
+   ".sql": 1008,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -2702,7 +2702,7 @@
      {
       "name": "prospect_cadence_id",
       "type": "uuid not null",
-      "fk": "prospect_cadences.id ON DELETE RESTRICT",
+      "fk": "prospect_cadences.id ON DELETE CASCADE",
       "generated": "",
       "src": "supabase/schema.sql"
      },
@@ -2794,7 +2794,7 @@
     "constraints": [
      "constraint cadence_tasks_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'completed'::text, 'skipped'::text, 'failed'::text])))",
      "constraint cadence_tasks_cadence_step_id_fkey FOREIGN KEY (cadence_step_id) REFERENCES cadence_steps(id) ON DELETE RESTRICT",
-     "constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT"
+     "constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE"
     ],
     "src": "supabase/schema.sql",
     "comment": "Ações agendadas e resultados de execução das etapas de uma cadência.",
@@ -13875,7 +13875,7 @@
      {
       "name": "prospect_cadence_id",
       "type": "uuid not null",
-      "fk": "prospect_cadences.id ON DELETE RESTRICT",
+      "fk": "prospect_cadences.id ON DELETE CASCADE",
       "generated": "",
       "src": "supabase/schema.sql"
      },
@@ -13898,7 +13898,7 @@
      "constraint cadence_ab_assignments_ab_test_id_prospect_cadence_id_key UNIQUE (ab_test_id, prospect_cadence_id)",
      "constraint cadence_ab_assignments_variant_check CHECK ((variant = ANY (ARRAY['a'::text, 'b'::text])))",
      "constraint cadence_ab_assignments_ab_test_id_fkey FOREIGN KEY (ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE CASCADE",
-     "constraint cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT"
+     "constraint cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE"
     ],
     "src": "supabase/schema.sql",
     "comment": "Tabela public.cadence_ab_assignments. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), ab_test_id uuid NOT NULL, prospect_cadence_id uuid NOT NULL, variant text NOT NULL, assigned_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: ab_test_id → public.cadence_ab_tests(id); prospect_cadence_id → public.prospect_cadences(id).",
@@ -35070,7 +35070,7 @@
      {
       "name": "quote_id",
       "type": "uuid not null",
-      "fk": "quotes.id ON DELETE RESTRICT",
+      "fk": "quotes.id ON DELETE CASCADE",
       "generated": "",
       "src": "supabase/schema.sql"
      },
@@ -35266,7 +35266,7 @@
      "constraint quote_approval_evidence_sha256_check CHECK (((file_sha256 IS NULL) OR (file_sha256 ~ '^[0-9a-f]{64}$'::text)))",
      "constraint quote_approval_evidence_source_check CHECK ((source = ANY (ARRAY['fuxico'::text, 'manual_upload'::text])))",
      "constraint quote_client_approval_evidence_crm_contact_id_fkey FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL",
-     "constraint quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT"
+     "constraint quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE"
     ],
     "src": "supabase/schema.sql",
     "comment": "RN-24: prova (e-mail do cliente) que sustenta a aprovação de um orçamento. Imutável para usuário; override de e-mail gratuito só pela RPC override_quote_approval_free_email.",
@@ -76088,9 +76088,11 @@
    "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
    "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+   "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
+   "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
    "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
@@ -128222,9 +128224,10 @@
   },
   {
    "module": "src/test",
-   "files": 29,
-   "lines": 2693,
+   "files": 30,
+   "lines": 2831,
    "tables": [
+    "quotes",
     "sales"
    ],
    "exports": [
@@ -128282,6 +128285,7 @@
     "src/test/icon-button-names.test.ts",
     "src/test/quote-conversion-errors.test.ts",
     "src/test/quote-error-messages.test.ts",
+    "src/test/quote-to-sale-seed-rn24.test.ts",
     "src/test/reduced-motion.test.ts",
     "src/test/regressions.test.ts",
     "src/test/sale-status.test.ts",
@@ -128734,8 +128738,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 952,
-   "lines": 89392,
+   "files": 953,
+   "lines": 89504,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -128835,8 +128839,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 48,
-   "lines": 5891,
+   "files": 49,
+   "lines": 5923,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -128844,6 +128848,7 @@
    "imports_modules": [],
    "file_list": [
     "supabase/tests/anon-grant-estado.sql",
+    "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
     "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
     "supabase/tests/auto_enroll_log_assertions.sql",
     "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
@@ -128896,11 +128901,12 @@
   {
    "module": "tests",
    "files": 59,
-   "lines": 8727,
+   "lines": 8981,
    "tables": [
     "accounts",
     "audit_logs",
     "orders",
+    "prospect_cadences",
     "quote_client_approval_evidence",
     "quote_items",
     "quotes",
@@ -128914,7 +128920,7 @@
     "page-helpers.ts: test, expect, it, restoreSession, loadPage, withConsoleErrorGuard",
     "quote-to-sale-failure-reporter.ts: QuoteToSaleFailureReporter",
     "quote-to-sale-fixtures.ts: RUN_ID, test",
-    "quote-to-sale-helpers.ts: ORDER_NUMBER_REGEX, ORC_PATTERN, PED_PATTERN, ConversionPayload, SeedResult, seedQuote"
+    "quote-to-sale-helpers.ts: ORDER_NUMBER_REGEX, ORC_PATTERN, PED_PATTERN, ConversionPayload, SeedResult, StatusAprovado"
    ],
    "docs": [
     "routes.ts: Onda Q — Curadoria de rotas críticas para sweep a11y com axe-core. Cada rota declara: - path: URL relativa - name: identificador humano (aparece no summary do CI) - requiresAuth: se true, será skipada quando LOVABLE_BROWSER_AUTH_STATUS !== 'injected' - waitFor: selector-âncora aguardado antes do axe …",
@@ -131971,7 +131977,8 @@
      "src/hooks/cadences/useQuoteCadenceComparison.ts",
      "src/hooks/cadences/useQuoteCadenceConversion.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
-     "supabase/functions/auto-enroll-cadence/index.ts"
+     "supabase/functions/auto-enroll-cadence/index.ts",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ],
     "ref": [
      "src/hooks/cadences/useProspectCadenceMutations.ts"
@@ -132170,6 +132177,9 @@
      "tests/e2e/helpers/quote-to-sale-helpers.ts",
      "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
      "tests/e2e/quote-to-sale-race-trigger-vs-rpc.spec.ts"
+    ],
+    "ref": [
+     "src/test/quote-to-sale-seed-rn24.test.ts"
     ],
     "delete": [
      "tests/e2e/helpers/quote-to-sale-helpers.ts"
@@ -135563,6 +135573,7 @@
     "id",
     "order_number",
     "quote_id",
+    "sale_id",
     "status",
     "total",
     "user_id"
@@ -135790,6 +135801,7 @@
     "salesperson_id"
    ],
    "quote_client_approval_evidence": [
+    "file_sha256",
     "id",
     "quote_id"
    ],
@@ -138304,7 +138316,13 @@
     "src/hooks/tasks/useTaskMutations.ts",
     "src/hooks/useNPSSurveys.ts",
     "src/services/salesService.ts",
-    "tests/e2e/helpers/quote-to-sale-helpers.ts"
+    "tests/e2e/helpers/quote-to-sale-helpers.ts",
+    "tests/e2e/quote-to-sale-invalid-total.spec.ts",
+    "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
+    "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
+    "tests/e2e/quote-to-sale-ui-error.spec.ts",
+    "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts",
+    "tests/e2e/quote-to-sale-validations.spec.ts"
    ],
    "get_dashboard_kpis": [
     "src/components/dashboard/DevKpiDebugPanel.tsx",
@@ -139364,6 +139382,8 @@
     "playbook_progress",
     "lead_scores",
     "prospect_cadences",
+    "cadence_tasks",
+    "cadence_ab_assignments",
     "deal_chat_history",
     "email_tracking_events",
     "commissions",
@@ -139505,7 +139525,14 @@
    ],
    "quotes": [
     "prospect_cadences",
-    "quote_items"
+    "cadence_tasks",
+    "cadence_ab_assignments",
+    "quote_items",
+    "quote_client_approval_evidence"
+   ],
+   "prospect_cadences": [
+    "cadence_tasks",
+    "cadence_ab_assignments"
    ],
    "teams": [
     "team_closers",
@@ -139904,6 +139931,10 @@
    {
     "table": "race_cars",
     "column": "season_id"
+   },
+   {
+    "table": "orders",
+    "column": "sale_id"
    },
    {
     "table": "tasks",
@@ -152685,7 +152716,7 @@
    {
     "table": "cadence_tasks",
     "column": "prospect_cadence_id",
-    "rule": "obrigatório; FK → prospect_cadences.id ON DELETE RESTRICT"
+    "rule": "obrigatório; FK → prospect_cadences.id ON DELETE CASCADE"
    },
    {
     "table": "cadence_tasks",
@@ -152740,7 +152771,7 @@
    {
     "table": "cadence_tasks",
     "column": "(tabela)",
-    "rule": "constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT"
+    "rule": "constraint cadence_tasks_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE"
    },
    {
     "table": "activity_goals",
@@ -159270,7 +159301,7 @@
    {
     "table": "cadence_ab_assignments",
     "column": "prospect_cadence_id",
-    "rule": "obrigatório; FK → prospect_cadences.id ON DELETE RESTRICT"
+    "rule": "obrigatório; FK → prospect_cadences.id ON DELETE CASCADE"
    },
    {
     "table": "cadence_ab_assignments",
@@ -159300,7 +159331,7 @@
    {
     "table": "cadence_ab_assignments",
     "column": "(tabela)",
-    "rule": "constraint cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE RESTRICT"
+    "rule": "constraint cadence_ab_assignments_prospect_cadence_id_fkey FOREIGN KEY (prospect_cadence_id) REFERENCES prospect_cadences(id) ON DELETE CASCADE"
    },
    {
     "table": "call_recordings",
@@ -172185,7 +172216,7 @@
    {
     "table": "quote_client_approval_evidence",
     "column": "quote_id",
-    "rule": "obrigatório; FK → quotes.id ON DELETE RESTRICT"
+    "rule": "obrigatório; FK → quotes.id ON DELETE CASCADE"
    },
    {
     "table": "quote_client_approval_evidence",
@@ -172265,7 +172296,7 @@
    {
     "table": "quote_client_approval_evidence",
     "column": "(tabela)",
-    "rule": "constraint quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT"
+    "rule": "constraint quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE"
    },
    {
     "table": "cadence_versions",
@@ -211053,6 +211084,30 @@
    {
     "file": "src/test/quote-error-messages.test.ts",
     "name": "mensagens críticas contêm keywords esperadas"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "suíte quote-to-sale respeita a guarda da RN-24"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "encontra os specs da suíte"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "%s não escreve status aprovado em quotes sem a prova da RN-24"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "o helper anexa a prova e só então muda o status"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "a prova usa e-mail corporativo (gratuito exigiria liberação de coordenador)"
+   },
+   {
+    "file": "src/test/quote-to-sale-seed-rn24.test.ts",
+    "name": "o cleanup confere que prova e cadências não ficaram órfãs"
    },
    {
     "file": "src/test/reduced-motion.test.ts",
@@ -283868,6 +283923,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `sale_id` usada no código não existe no schema de `orders`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `assigned_to` usada no código não existe no schema de `tasks`",
     "where": []
    },
@@ -349965,6 +350025,32 @@
     "mensagens críticas contêm keywords esperadas"
    ]
   },
+  "src/test/quote-to-sale-seed-rn24.test.ts": {
+   "path": "src/test/quote-to-sale-seed-rn24.test.ts",
+   "lines": 138,
+   "is_test": true,
+   "tables": [
+    {
+     "table": "quotes",
+     "op": "ref"
+    },
+    {
+     "table": "quotes",
+     "op": "ref"
+    }
+   ],
+   "rule_comments": [
+    "* Remove comentários: eles citam os status de propósito, ao explicar a regra. */"
+   ],
+   "tests": [
+    "suíte quote-to-sale respeita a guarda da RN-24",
+    "encontra os specs da suíte",
+    "%s não escreve status aprovado em quotes sem a prova da RN-24",
+    "o helper anexa a prova e só então muda o status",
+    "a prova usa e-mail corporativo (gratuito exigiria liberação de coordenador)",
+    "o cleanup confere que prova e cadências não ficaram órfãs"
+   ]
+  },
   "src/test/reduced-motion.test.ts": {
    "path": "src/test/reduced-motion.test.ts",
    "lines": 84,
@@ -376360,9 +376446,18 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql": {
+   "path": "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
+   "lines": 112
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
+   "is_test": true
+  },
+  "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql": {
+   "path": "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
+   "lines": 32,
    "is_test": true
   },
   "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql": {
@@ -377342,7 +377437,7 @@
   },
   "tests/e2e/quote-to-sale-api-forbidden.spec.ts": {
    "path": "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
-   "lines": 120,
+   "lines": 124,
    "is_test": true,
    "tables": [
     {
@@ -377381,7 +377476,9 @@
    "rule_comments": [
     "* E2E: Chamada HTTP direta na REST API (PostgREST) sem permissão.",
     "1. O status HTTP é 403 (ou 400 com prefixo [FORBIDDEN] no body,",
-    "2. O corpo contém o código padronizado `[FORBIDDEN]`."
+    "2. O corpo contém o código padronizado `[FORBIDDEN]`.",
+    "quote-to-sale-forbidden.spec.ts: [FORBIDDEN] é levantado antes da",
+    "checagem de status, e a prova da RN-24 não pode ser anexada a"
    ],
    "tests": [
     "API: 403 + [FORBIDDEN] via chamada REST direta",
@@ -377661,7 +377758,7 @@
   },
   "tests/e2e/quote-to-sale-error-payload-ui.spec.ts": {
    "path": "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
-   "lines": 177,
+   "lines": 184,
    "is_test": true,
    "tables": [
     {
@@ -377699,7 +377796,10 @@
     }
    ],
    "rule_comments": [
-    "* Para TOTAL_MISMATCH e FORBIDDEN valida:"
+    "* Para TOTAL_MISMATCH e FORBIDDEN valida:",
+    "'draft' de propósito — ver quote-to-sale-forbidden.spec.ts:",
+    "[FORBIDDEN] é levantado antes da checagem de status, e a prova da",
+    "RN-24 não pode ser anexada a orçamento alheio."
    ],
    "temporal": [
     "timeout: 8000,"
@@ -377712,7 +377812,7 @@
   },
   "tests/e2e/quote-to-sale-forbidden.spec.ts": {
    "path": "tests/e2e/quote-to-sale-forbidden.spec.ts",
-   "lines": 108,
+   "lines": 114,
    "is_test": true,
    "tables": [
     {
@@ -377755,7 +377855,8 @@
    "rule_comments": [
     "* E2E: Bloqueio por permissão — `[FORBIDDEN]`.",
     "deve rejeitar com prefixo padronizado `[FORBIDDEN]` e nenhum registro",
-    "skipado com aviso — nesse caso a cobertura de FORBIDDEN vive na suíte"
+    "skipado com aviso — nesse caso a cobertura de FORBIDDEN vive na suíte",
+    "falta: fn_convert_quote_to_sale checa [FORBIDDEN] (schema.sql:"
    ],
    "tests": [
     "Validação: conversão sem permissão retorna [FORBIDDEN]",
@@ -377813,7 +377914,7 @@
   },
   "tests/e2e/quote-to-sale-invalid-total.spec.ts": {
    "path": "tests/e2e/quote-to-sale-invalid-total.spec.ts",
-   "lines": 87,
+   "lines": 96,
    "is_test": true,
    "tables": [
     {
@@ -377837,7 +377938,8 @@
     ]
    },
    "rpc": [
-    "fn_convert_quote_to_sale"
+    "fn_convert_quote_to_sale",
+    "get_current_salesperson_id"
    ],
    "errors": [
     "Falha ao criar quote: ${error?.message}"
@@ -377896,7 +377998,7 @@
   },
   "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts": {
    "path": "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
-   "lines": 171,
+   "lines": 182,
    "is_test": true,
    "tables": [
     {
@@ -377944,7 +378046,8 @@
     ]
    },
    "rpc": [
-    "fn_convert_quote_to_sale"
+    "fn_convert_quote_to_sale",
+    "get_current_salesperson_id"
    ],
    "errors": [
     "Falha ao criar quote: ${error?.message}"
@@ -378088,7 +378191,7 @@
   },
   "tests/e2e/quote-to-sale-ui-error-alt.spec.ts": {
    "path": "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
-   "lines": 136,
+   "lines": 160,
    "is_test": true,
    "tables": [
     {
@@ -378118,6 +378221,9 @@
      "quote_id"
     ]
    },
+   "rpc": [
+    "get_current_salesperson_id"
+   ],
    "errors": [
     "Falha ao criar quote: ${error?.message}"
    ],
@@ -378125,9 +378231,11 @@
     "converter via dialog — deve exibir a mesma mensagem PT-BR mapeada"
    ],
    "temporal": [
+    "await expect(dialog).toBeHidden({ timeout: 15_000 });",
     "await row.waitFor({ state: 'visible', timeout: 15_000 });",
     "timeout: 10_000,",
-    "timeout: 15_000,"
+    "timeout: 15_000,",
+    "timeout: 20_000,"
    ],
    "tests": [
     "UI alternativa: TOTAL_MISMATCH via ação do card",
@@ -378136,7 +378244,7 @@
   },
   "tests/e2e/quote-to-sale-ui-error.spec.ts": {
    "path": "tests/e2e/quote-to-sale-ui-error.spec.ts",
-   "lines": 120,
+   "lines": 133,
    "is_test": true,
    "tables": [
     {
@@ -378163,14 +378271,19 @@
      "status"
     ],
     "orders": [
-     "quote_id"
+     "quote_id",
+     "sale_id"
     ]
    },
+   "rpc": [
+    "get_current_salesperson_id"
+   ],
    "errors": [
     "Falha ao criar quote: ${error?.message}"
    ],
    "rule_comments": [
-    "* E2E: Frontend deve renderizar EXATAMENTE a mensagem PT-BR mapeada para"
+    "* E2E: Frontend deve renderizar EXATAMENTE a mensagem PT-BR mapeada para",
+    "A order pré-existente não pode ganhar sale_id."
    ],
    "temporal": [
     "await quoteCard.waitFor({ state: 'visible', timeout: 15_000 });",
@@ -378183,7 +378296,7 @@
   },
   "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts": {
    "path": "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts",
-   "lines": 166,
+   "lines": 176,
    "is_test": true,
    "tables": [
     {
@@ -378227,7 +378340,8 @@
     ]
    },
    "rpc": [
-    "fn_convert_quote_to_sale"
+    "fn_convert_quote_to_sale",
+    "get_current_salesperson_id"
    ],
    "errors": [
     "Falha ao criar quote: ${error?.message}"
@@ -378242,7 +378356,7 @@
   },
   "tests/e2e/quote-to-sale-validations.spec.ts": {
    "path": "tests/e2e/quote-to-sale-validations.spec.ts",
-   "lines": 230,
+   "lines": 262,
    "is_test": true,
    "tables": [
     {
@@ -378276,6 +378390,7 @@
    },
    "rpc": [
     "fn_convert_quote_to_sale",
+    "get_current_salesperson_id",
     "has_role"
    ],
    "errors": [
@@ -378285,7 +378400,8 @@
    "rule_comments": [
     "• FORBIDDEN        — RLS/verificação de owner bloqueia caller não-dono.",
     "Se o caller for admin no seed, o teste apenas verifica que o código",
-    "FORBIDDEN existe e é parseável — não falsifica o role."
+    "FORBIDDEN existe e é parseável — não falsifica o role.",
+    "e [FORBIDDEN] é levantado antes da checagem de status. Aprovar exigiria"
    ],
    "temporal": [
     "timeout: 8_000,"
@@ -378311,7 +378427,7 @@
   },
   "tests/e2e/quote-to-sale.spec.ts": {
    "path": "tests/e2e/quote-to-sale.spec.ts",
-   "lines": 147,
+   "lines": 161,
    "is_test": true,
    "tables": [
     {
@@ -378602,7 +378718,7 @@
   },
   "tests/e2e/helpers/quote-to-sale-helpers.ts": {
    "path": "tests/e2e/helpers/quote-to-sale-helpers.ts",
-   "lines": 353,
+   "lines": 477,
    "is_test": true,
    "exports": [
     "const ORDER_NUMBER_REGEX",
@@ -378610,6 +378726,10 @@
     "const PED_PATTERN",
     "type ConversionPayload",
     "type SeedResult",
+    "type StatusAprovado",
+    "function anexarProvaDeAprovacao",
+    "function aprovarQuoteComProva",
+    "function aprovarComProvaNoStatus",
     "function seedQuote",
     "function cleanupQuote",
     "function getSeqLast",
@@ -378618,11 +378738,15 @@
    "tables": [
     {
      "table": "quotes",
-     "op": "insert,select"
+     "op": "select"
     },
     {
-     "table": "quote_items",
-     "op": "insert"
+     "table": "quotes",
+     "op": "update"
+    },
+    {
+     "table": "quote_client_approval_evidence",
+     "op": "select"
     },
     {
      "table": "quote_client_approval_evidence",
@@ -378631,6 +378755,14 @@
     {
      "table": "quotes",
      "op": "update"
+    },
+    {
+     "table": "quotes",
+     "op": "insert,select"
+    },
+    {
+     "table": "quote_items",
+     "op": "insert"
     },
     {
      "table": "orders",
@@ -378674,7 +378806,11 @@
     },
     {
      "table": "quotes",
-     "op": "delete"
+     "op": "delete,select"
+    },
+    {
+     "table": "quotes",
+     "op": "select"
     },
     {
      "table": "quotes",
@@ -378687,15 +378823,26 @@
     {
      "table": "sales",
      "op": "select"
+    },
+    {
+     "table": "quote_client_approval_evidence",
+     "op": "select"
+    },
+    {
+     "table": "prospect_cadences",
+     "op": "select"
     }
    ],
    "table_cols": {
     "quotes": [
+     "created_by",
      "id",
      "sale_id"
     ],
     "quote_client_approval_evidence": [
-     "id"
+     "file_sha256",
+     "id",
+     "quote_id"
     ],
     "orders": [
      "id",
@@ -378716,6 +378863,9 @@
     ],
     "quote_items": [
      "quote_id"
+    ],
+    "prospect_cadences": [
+     "quote_id"
     ]
    },
    "dyn_from": 1,
@@ -378725,9 +378875,12 @@
     "get_current_salesperson_id"
    ],
    "errors": [
+    "anexarProvaDeAprovacao: falha ao anexar prova: ${error?.message}",
+    "aprovarQuoteComProva: falha ao aprovar quote: ${error.message}",
     "cleanupQuote: falha ao deletar account ${conta.name}: ${dErr.message}",
     "cleanupQuote: falha ao deletar orders: ${oErr.message}",
     "cleanupQuote: falha ao deletar quote: ${qErr.message}",
+    "cleanupQuote: falha ao deletar quote: 0 linhas afetadas (RLS/GRANT de DELETE em quotes)",
     "cleanupQuote: falha ao deletar quote_items: ${iErr.message}",
     "cleanupQuote: falha ao deletar sales: ${error.message}",
     "cleanupQuote: falha ao limpar ${t}: ${error.message}",
@@ -378735,14 +378888,20 @@
     "cleanupQuote: falha ao listar sales ",
     "cleanupQuote: falha ao nullificar sale_id: ${error.message}",
     "cleanupQuote: orders órfãs para ${quoteId}",
+    "cleanupQuote: prospect_cadences órfãs para ${quoteId}",
+    "cleanupQuote: prova de aprovação órfã para ${quoteId}",
     "cleanupQuote: quote ${quoteId} não removido",
     "cleanupQuote: sales órfãs para ${quoteId}",
     "getSeqLast: ${error.message}",
     "getSeqLast: retorno inválido ${data}",
-    "seedQuote: falha ao anexar prova de aprovacao: ${eErr?.message}",
-    "seedQuote: falha ao aprovar quote: ${uErr.message}",
     "seedQuote: falha ao criar quote: ${error?.message}",
     "seedQuote: falha ao inserir item: ${iErr.message}"
+   ],
+   "enums": [
+    {
+     "name": "StatusAprovado",
+     "values": "approved | accepted | won"
+    }
    ],
    "calc_fns": [
     {
@@ -378784,10 +378943,43 @@
   }
  },
  "git": {
-  "sha": "7195a5e71c82b54a420c52f4cf0f44a9ee3821ea",
+  "sha": "cefdb48802f7bd7bafc15439d699b2b24183cc15",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "cefdb48",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "src/test/quote-to-sale-seed-rn24.test.ts",
+     "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
+     "supabase/schema.sql",
+     "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
+     "tests/e2e/helpers/quote-to-sale-helpers.ts",
+     "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
+     "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
+     "tests/e2e/quote-to-sale-forbidden.spec.ts",
+     "tests/e2e/quote-to-sale-invalid-total.spec.ts",
+     "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
+     "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
+     "tests/e2e/quote-to-sale-ui-error.spec.ts",
+     "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts",
+     "tests/e2e/quote-to-sale-validations.spec.ts",
+     "tests/e2e/quote-to-sale.spec.ts"
+    ]
+   },
+   {
+    "sha": "1dabcb3",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "chore(db): registra no ledger a versao 20270262000000 da PR 1751 (#1752)",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt"
+    ]
+   },
    {
     "sha": "7195a5e",
     "date": "2026-12-23",
@@ -379181,51 +379373,12 @@
      "scripts/db/migration-ddl.mjs",
      "scripts/db/migration-ddl.test.mjs"
     ]
-   },
-   {
-    "sha": "1b98d7c",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "feat(produto): integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 (#1737)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/analytics/LeadSourceBudgetManager.test.tsx",
-     "src/components/analytics/LeadSourceBudgetManager.tsx",
-     "src/components/analytics/WeightedForecastDashboard.tsx",
-     "src/components/cadences/TodaysCadenceTasks.test.tsx",
-     "src/components/cadences/TodaysCadenceTasks.tsx",
-     "src/components/clients/clientInteractionsEscritor.guard.test.ts",
-     "src/components/pricing/CompetitorPriceEntryDialog.tsx",
-     "src/components/pricing/CompetitorRadarCard.tsx",
-     "src/components/sales/cadence/CadenceOutcomeConfig.test.tsx",
-     "src/components/sales/cadence/CadenceOutcomeConfig.tsx",
-     "src/hooks/comercial/useAlcadaDesconto.ts",
-     "src/hooks/pricing/useCompetitorsPricing.test.ts",
-     "src/hooks/pricing/useCompetitorsPricing.ts",
-     "src/hooks/useLeadSourceAnalysis.ts",
-     "src/hooks/useLeadSourceConfigs.ts",
-     "src/hooks/useRegistrarPerda.test.ts",
-     "src/hooks/useRegistrarPerda.ts",
-     "src/integrations/supabase/contracts.test.ts",
-     "src/pages/ClientHealthScore.tsx",
-     "src/pages/FonteLeads.tsx",
-     "supabase/functions/send-quote-to-client/index.ts"
-    ]
-   },
-   {
-    "sha": "79261f5",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "chore(db): snapshot de policies acompanha o resgate de lead_source_configs e competitors_pricing (#1739)",
-    "files": [
-     "docs/estado/policies-snapshot.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    10
+    11
    ],
    [
     "deno.lock",
@@ -379241,7 +379394,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    6
+    5
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -379252,55 +379405,55 @@
     2
    ],
    [
-    "docs/estado/policies-snapshot.json",
-    2
-   ],
-   [
     "supabase/tests/canonical_post_migration_assertions.sql",
     2
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "scripts/run-sql-tests.sh",
     1
    ],
    [
-    "graphify-out/manifest.json",
+    "src/test/quote-to-sale-seed-rn24.test.ts",
     1
    ],
    [
-    "docs/auditoria-design/AUDITORIA.md",
+    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
     1
    ],
    [
-    "docs/auditoria-design/BRIEFING.md",
+    "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
     1
    ],
    [
-    "docs/auditoria-design/PADRAO-ALVO.md",
+    "tests/e2e/helpers/quote-to-sale-helpers.ts",
     1
    ],
    [
-    "docs/auditoria-design/PLANO-150.md",
+    "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
     1
    ],
    [
-    "src/components/admin/connections/ConnectionsOverviewTable.tsx",
+    "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
     1
    ],
    [
-    "src/components/admin/connections/IntegrationHealthCard.tsx",
+    "tests/e2e/quote-to-sale-forbidden.spec.ts",
     1
    ],
    [
-    "src/hooks/admin/useIntegrationConnections.ts",
+    "tests/e2e/quote-to-sale-invalid-total.spec.ts",
     1
    ],
    [
-    ".github/workflows/graphify-diario.yml",
+    "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
     1
    ],
    [
-    "src/components/pipeline/DealCard.test.tsx",
+    "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
+    1
+   ],
+   [
+    "tests/e2e/quote-to-sale-ui-error.spec.ts",
     1
    ]
   ]

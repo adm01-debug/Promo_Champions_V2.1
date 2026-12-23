@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `7195a5e71c` · branch `main` · 2026-12-23 07:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cefdb48802` · branch `main` · 2026-12-23 11:15 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -442,6 +442,7 @@
 | coluna | coluna `notes` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `segment` usada no código não existe no schema de `clients` |  |
 | coluna | coluna `season_id` usada no código não existe no schema de `race_cars` |  |
+| coluna | coluna `sale_id` usada no código não existe no schema de `orders` |  |
 | coluna | coluna `assigned_to` usada no código não existe no schema de `tasks` |  |
 | coluna | coluna `is_completed` usada no código não existe no schema de `tasks` |  |
 | coluna | coluna `client_id` usada no código não existe no schema de `lead_scores` |  |
