@@ -199,6 +199,24 @@ function recortarObjeto(sql, inicio) {
   return null;
 }
 
+/**
+ * O corpo da funcao (entre a tag dollar-quoted), sem cabecalho. O cabecalho do
+ * dump (`AS $function$`, `SET search_path TO 'public'`, `DEFAULT NULL::text`,
+ * ordem das palavras-chave) nunca bate com o texto escrito a mao, mas nao muda
+ * comportamento: o que importa e o que roda.
+ */
+function corpoDoObjeto(objeto) {
+  const marca = /\bAS\s+(\$[A-Za-z_]*\$)/i.exec(objeto);
+  if (!marca) return null;
+  const tag = marca[1];
+  const inicio = objeto.indexOf(tag, marca.index + marca[0].length - tag.length);
+  if (inicio === -1) return null;
+  const corpoInicio = inicio + tag.length;
+  const corpoFim = objeto.indexOf(tag, corpoInicio);
+  if (corpoFim === -1) return null;
+  return objeto.slice(corpoInicio, corpoFim);
+}
+
 /** O mesmo objeto dentro do schema.sql, se estiver la. */
 function recortarDoSchema(schemaSql, nome, assinatura) {
   const re =
