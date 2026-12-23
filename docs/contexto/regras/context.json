@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "901e6bb7b4c713500f261b529385c3b2612b076f",
+  "sha": "77db8476e502dff3fa9938608b7199fe0284c6ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 15:02 UTC",
+  "generated_at": "2026-12-23 18:29 UTC",
   "files_total": 4944,
   "code_files": 4494,
   "code_lines": 636234
@@ -379068,10 +379068,22 @@
   }
  },
  "git": {
-  "sha": "901e6bb7b4c713500f261b529385c3b2612b076f",
+  "sha": "77db8476e502dff3fa9938608b7199fe0284c6ed",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "77db847",
+    "date": "2026-12-23",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.19.0 (#1760)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "901e6bb",
     "date": "2026-12-23",
@@ -379457,65 +379469,6 @@
      "supabase/migrations/20270256000000_supplier_order_items_update_delete.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "7321c24",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "feat(ia): o chat das funções passa da OpenRouter para o DeepSeek (#1712)",
-    "files": [
-     ".env.example",
-     "docs/SECRETS_ROTATION.md",
-     "supabase/functions/_shared/ai-gateway.ts",
-     "supabase/functions/_shared/ai-gateway_test.ts",
-     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
-     "supabase/functions/ai-agent-orchestrator/index.ts",
-     "supabase/functions/ai-copilot/index.ts",
-     "supabase/functions/ai-email-composer/index.ts",
-     "supabase/functions/analyze-call/index.ts",
-     "supabase/functions/analyze-conversation/index.ts",
-     "supabase/functions/analyze-pipeline-coverage/index.ts",
-     "supabase/functions/analyze-sentiment-timeline/index.ts",
-     "supabase/functions/analyze-skill-gaps/index.ts",
-     "supabase/functions/analyze-stage-conversion/index.ts",
-     "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/behavioral-analysis/index.ts",
-     "supabase/functions/calculate-deal-health/index.ts",
-     "supabase/functions/coaching-session-prep/index.ts",
-     "supabase/functions/detect-at-risk-deals/index.ts",
-     "supabase/functions/detect-coaching-opportunities/index.ts",
-     "supabase/functions/detect-critical-moments/index.ts",
-     "supabase/functions/diarize-call-recording/index.ts",
-     "supabase/functions/email-composer-bulk/index.ts",
-     "supabase/functions/extract-coaching-actions/index.ts",
-     "supabase/functions/extract-committee-from-call/index.ts",
-     "supabase/functions/extract-deal-stakeholders/index.ts",
-     "supabase/functions/forecast-narrative/index.ts",
-     "supabase/functions/generate-coaching-actions/index.ts",
-     "supabase/functions/generate-executive-briefing/index.ts",
-     "supabase/functions/generate-loss-coaching/index.ts",
-     "supabase/functions/generate-revenue-forecast/index.ts",
-     "supabase/functions/mine-win-loss-patterns/index.ts",
-     "supabase/functions/next-best-action/index.ts",
-     "supabase/functions/nlq-query/index.ts",
-     "supabase/functions/personal-assistant-stream/index.ts",
-     "supabase/functions/predict-deal-velocity/index.ts",
-     "supabase/functions/predict-quota-attainment/index.ts",
-     "supabase/functions/predictive-intelligence/index.ts",
-     "supabase/functions/predictive-scoring-explain/index.ts",
-     "supabase/functions/purchase-intelligence-forecast/index.ts",
-     "supabase/functions/qbr-generator/index.ts",
-     "supabase/functions/race-commentary/index.ts",
-     "supabase/functions/revenue-forecast-ai/index.ts",
-     "supabase/functions/sales-assistant-chat/index.ts",
-     "supabase/functions/salesperson-coaching/index.ts",
-     "supabase/functions/secrets-health/index.ts",
-     "supabase/functions/semantic-search-universal/index.ts",
-     "supabase/functions/semantic-search/index.ts",
-     "supabase/functions/summarize-call-recording/index.ts",
-     "supabase/functions/transcribe-call-recording/index.ts",
-     "supabase/functions/visual-search/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -379525,14 +379478,14 @@
    ],
    [
     "package-lock.json",
+    10
+   ],
+   [
+    "package.json",
     9
    ],
    [
     "deno.lock",
-    8
-   ],
-   [
-    "package.json",
     8
    ],
    [
@@ -379542,6 +379495,14 @@
    [
     "src/integrations/supabase/types.ts",
     3
+   ],
+   [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
    ],
    [
     "docs/auditoria-design/PLANO-150.md",
@@ -379589,14 +379550,6 @@
    ],
    [
     "src/components/email/EmailTrackingDashboard.tsx",
-    1
-   ],
-   [
-    "src/components/gamification/CompactGamificationCard.tsx",
-    1
-   ],
-   [
-    "src/components/gamification/GamificationCard.tsx",
     1
    ]
   ]

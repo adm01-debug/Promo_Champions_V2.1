@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "901e6bb7b4c713500f261b529385c3b2612b076f",
+  "commit": "77db8476e502dff3fa9938608b7199fe0284c6ed",
   "branch": "main",
-  "data_commit": "2026-12-23T11:12:56-03:00",
+  "data_commit": "2026-12-23T17:41:06Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "77db847",
+    "data": "2026-12-23",
+    "assunto": "chore(main): release 1.19.0 (#1760)"
+   },
    {
     "sha": "901e6bb",
     "data": "2026-12-23",
@@ -126,11 +131,6 @@
     "sha": "d15339e",
     "data": "2026-12-22",
     "assunto": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)"
-   },
-   {
-    "sha": "61ebda2",
-    "data": "2026-12-22",
-    "assunto": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)"
    }
   ],
   "arquivos_mudados_7d": 568,
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "deno.lock",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 9
+    "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -240,6 +240,10 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 7
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 6
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
@@ -263,10 +267,6 @@
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "CHANGELOG.md",
     "mudancas": 5
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 253
+    "commits": 252
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 16
+    "commits": 17
    }
   ]
  },
