@@ -234,6 +234,100 @@ function recortarDoSchema(schemaSql, nome, assinatura) {
   return null;
 }
 
+/**
+ * Objetos de DDL que nao sao funcao (coluna, indice, trigger, view, tabela) e
+ * que a regra (1) sabe conferir no schema.sql quando a migration foi aplicada
+ * antes de o arquivo entrar no repo. Sem isso o gate reprova PR cujo dump ja
+ * esta na base: regenerar sairia identico e nao ha o que commitar.
+ *
+ * Cada item devolve { rotulo, presente } ou null quando o comando nao tem forma
+ * conferivel (o chamador entao trata como nao isento).
+ */
+function semIfNotExiste(t) {
+  return t.replace(/\bIF\s+NOT\s+EXISTS\b/i, '').replace(/\bIF\s+EXISTS\b/i, '');
+}
+
+function objetosNaoFuncao(sql) {
+  const limpo = semComentarios(sql);
+  const itens = [];
+  const normal = t => normalizar(t).replace(/\s*;\s*$/, '');
+
+  // CREATE INDEX: o dump traz pg_get_indexdef, entao o corpo do indice bate.
+  const reIndice =
+    /\bcreate\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?("?[A-Za-z_][\w$]*"?)\s+on\s+([\s\S]*?);/gi;
+  for (const m of limpo.matchAll(reIndice)) {
+    const nome = m[1].replace(/"/g, '').toLowerCase();
+    itens.push({ rotulo: `indice ${nome}`, nome, tipo: 'indice', corpo: normal(m[0]) });
+  }
+
+  // CREATE TRIGGER: idem, pg_get_triggerdef.
+  const reTrigger =
+    /\bcreate\s+(?:or\s+replace\s+)?(?:constraint\s+)?trigger\s+("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gi;
+  for (const m of limpo.matchAll(reTrigger)) {
+    const nome = m[1].replace(/"/g, '').toLowerCase();
+    itens.push({ rotulo: `trigger ${nome}`, nome, tipo: 'trigger', corpo: normal(m[0]) });
+  }
+
+  // CREATE VIEW: o dump traz pg_get_viewdef; aqui nao ha corpo dollar-quoted,
+  // entao compara-se a definicao normalizada depois de tirar espacos.
+  const reView =
+    /\bcreate\s+(?:or\s+replace\s+)?(?:materialized\s+)?view\s+("?[A-Za-z_][\w$]*"?)(?:\s*\.\s*("?[A-Za-z_][\w$]*"?))?\s+as\s+([\s\S]*?);/gi;
+  for (const m of limpo.matchAll(reView)) {
+    const schema = m[2] ? m[2].replace(/"/g, '') : null;
+    const nome = m[1].replace(/"/g, '').toLowerCase();
+    if (schema && schema.toLowerCase() !== 'public' && schema.toLowerCase() !== 'private') continue;
+    itens.push({ rotulo: `view ${nome}`, nome, tipo: 'view', corpo: normal(m[0]) });
+  }
+
+  // ALTER TABLE ... ADD COLUMN: o dump lista a coluna no CREATE TABLE.
+  const reColuna =
+    /\balter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?("?[A-Za-z_][\w$]*"?)(?:\s*\.\s*("?[A-Za-z_][\w$]*"?))?\s+([\s\S]*?);/gi;
+  for (const m of limpo.matchAll(reColuna)) {
+    const partes = m[3].split(/\badd\s+(?:column\s+)?(?:if\s+not\s+exists\s+)?/i);
+    for (const parte of partes) {
+      const col = /^("?[A-Za-z_][\w$]*"?)\s+[A-Za-z]/i.exec(parte.trim());
+      if (!col) continue;
+      const nome = col[1].replace(/"/g, '').toLowerCase();
+      const tabela = (m[2] ? m[2].replace(/"/g, '') + '.' : 'public.') + m[1].replace(/"/g, '');
+      itens.push({ rotulo: `coluna ${tabela}.${nome}`, nome, tabela, tipo: 'coluna' });
+    }
+  }
+
+  return itens;
+}
+
+/** A mesma DDL dentro do schema.sql? Confere por nome e, quando ha, por corpo. */
+function objetoEstaNoSchema(schemaSql, item) {
+  if (item.tipo === 'coluna') {
+    // O dump declara a coluna dentro do CREATE TABLE da tabela.
+    const reTabela = new RegExp(
+      `\\bcreate\\s+table\\s+(?:if\\s+not\\s+exists\\s+)?(?:public\\.|"public"\\.)?${item.tabela.split('.').pop()}\\b`,
+      'i'
+    );
+    const m = reTabela.exec(schemaSql);
+    if (!m) return false;
+    const corpo = recortarObjeto(schemaSql, m.index);
+    if (!corpo) return false;
+    return new RegExp(`["\\s(,]"?${item.nome}"?\\s+[A-Za-z]`, 'i').test(corpo);
+  }
+  const nomeLimpo = item.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re =
+    item.tipo === 'indice'
+      ? new RegExp(`\\bcreate\\s+(?:unique\\s+)?index\\s+"?${nomeLimpo}"?\\b`, 'i')
+      : item.tipo === 'trigger'
+        ? new RegExp(`\\bcreate\\s+trigger\\s+"?${nomeLimpo}"?\\b`, 'i')
+        : new RegExp(`\\bcreate\\s+(?:or\\s+replace\\s+)?(?:materialized\\s+)?view\\s+"?${nomeLimpo}"?\\b`, 'i');
+  const m = re.exec(schemaSql);
+  if (!m) return false;
+  const corpo = recortarObjeto(schemaSql, m.index);
+  if (!corpo) return false;
+  // `create index if not exists` / `create or replace view` nao contam como
+  // diferenca: sao a mesma definicao escrita de outro jeito.
+  return normalizar(semIfNotExiste(corpo)).replace(/\s+/g, '').includes(
+    normalizar(semIfNotExiste(item.corpo)).replace(/\s+/g, '').slice(0, 80)
+  );
+}
+
 /** Espacos e caixa nao contam como diferenca de corpo. */
 function normalizar(texto) {
   return texto.replace(/\s+/g, ' ').trim().toLowerCase();
@@ -248,6 +342,28 @@ function conferirMigration(caminho, sql) {
 
   const objetos = objetosDeDdl(sql);
   if (!objetos) {
+    // Sem funcao conferivel: a migration pode ainda so criar coluna, indice,
+    // trigger ou view. Se TODOS esses objetos ja estao no schema.sql (a base
+    // recebeu a migration antes de o arquivo entrar no repo), regenerar sairia
+    // identico e nao ha o que commitar: isenta.
+    const naoFuncao = objetosNaoFuncao(sql);
+    if (naoFuncao.length > 0) {
+      const ausentes = naoFuncao.filter(i => !objetoEstaNoSchema(schemaSql, i));
+      if (ausentes.length === 0) {
+        return {
+          isenta: true,
+          motivo: `${caminho}: objeto ja no ${SCHEMA} (${naoFuncao
+            .map(i => i.rotulo)
+            .join('; ')}).`,
+        };
+      }
+      return {
+        isenta: false,
+        motivo: `${caminho}: ${ausentes
+          .map(i => i.rotulo)
+          .join('; ')} nao esta(o) no ${SCHEMA}. Regenere o ${SCHEMA}.`,
+      };
+    }
     return {
       isenta: false,
       motivo: `${caminho}: declara DDL fora de bloco dollar-quoted; regenere o ${SCHEMA}.`,
