@@ -252,3 +252,8 @@
 # orfa e travava o gate em toda PR aberta. Remover esta linha quando a #1751
 # entrar na main.
 20270262000000
+
+# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi
+# aplicada em producao junto com esta PR (o barramento descartava eventos sem
+# destino ativo). Remover esta linha depois do merge.
+20270262000000
