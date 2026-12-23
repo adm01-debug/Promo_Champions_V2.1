@@ -129,11 +129,15 @@ function objetosDeDdl(sql) {
       criados.push(`${nome}(${assinatura}): nao esta no ${SCHEMA}`);
       continue;
     }
-    if (normalizar(doSchema) !== normalizar(corpo)) {
+    const corpoSchema = corpoDoObjeto(doSchema);
+    // Sem corpo dollar-quoted (linguagem C, SQL puro sem AS) so o cabecalho
+    // importa: compara o objeto inteiro.
+    const a = corpoSchema === null ? normalizar(doSchema) : normalizar(corpoSchema);
+    const b = corpoSchema === null ? normalizar(corpo) : normalizar(corpoDoObjeto(corpo) ?? corpo);
+    if (a !== b) {
       criados.push(`${nome}(${assinatura}): corpo difere do ${SCHEMA}`);
       continue;
-    }
-    criados.push(
+    }    criados.push(
       `${nome}(${assinatura}): ${criarNovo ? 'ja existe no' : 'identico ao'} ${SCHEMA}`
     );
   }
@@ -197,6 +201,24 @@ function recortarObjeto(sql, inicio) {
     i += 1;
   }
   return null;
+}
+
+/**
+ * O corpo da funcao (entre a tag dollar-quoted), sem cabecalho. O cabecalho do
+ * dump (`AS $function$`, `SET search_path TO 'public'`, `DEFAULT NULL::text`,
+ * ordem das palavras-chave) nunca bate com o texto escrito a mao, mas nao muda
+ * comportamento: o que importa e o que roda.
+ */
+function corpoDoObjeto(objeto) {
+  const marca = /\bAS\s+(\$[A-Za-z_]*\$)/i.exec(objeto);
+  if (!marca) return null;
+  const tag = marca[1];
+  const inicio = objeto.indexOf(tag, marca.index + marca[0].length - tag.length);
+  if (inicio === -1) return null;
+  const corpoInicio = inicio + tag.length;
+  const corpoFim = objeto.indexOf(tag, corpoInicio);
+  if (corpoFim === -1) return null;
+  return objeto.slice(corpoInicio, corpoFim);
 }
 
 /** O mesmo objeto dentro do schema.sql, se estiver la. */
