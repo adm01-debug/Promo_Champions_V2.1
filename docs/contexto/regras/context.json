@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "42c102169861a92dcb59b4ee5397d7b138ded19f",
+  "sha": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-22 22:16 UTC",
-  "files_total": 4934,
+  "generated_at": "2026-12-23 04:15 UTC",
+  "files_total": 4938,
   "code_files": 4489,
   "code_lines": 635548
  },
@@ -378784,10 +378784,22 @@
   }
  },
  "git": {
-  "sha": "42c102169861a92dcb59b4ee5397d7b138ded19f",
+  "sha": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f38f74e",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)",
+    "files": [
+     "docs/auditoria-design/AUDITORIA.md",
+     "docs/auditoria-design/BRIEFING.md",
+     "docs/auditoria-design/PADRAO-ALVO.md",
+     "docs/auditoria-design/PLANO-150.md"
+    ]
+   },
    {
     "sha": "42c1021",
     "date": "2026-12-22",
@@ -379208,38 +379220,12 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "c35614f",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "feat(db): aplica as 11 migrations resgatadas das PRs travadas na fila do CI (#1736)",
-    "files": [
-     "docs/decisions/ADR-023-increment-combo-obsoleta.md",
-     "docs/decisions/ADR-024-modelo-de-cs-por-cliente-esta-morto-vale-o-por-conta.md",
-     "docs/integracoes/outbox-kit-champions.md",
-     "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
-     "supabase/migrations/20270230000000_produtor_status_do_pedido_no_barramento.sql",
-     "supabase/migrations/20270235000000_cadencia_reagendar_tentativa.sql",
-     "supabase/migrations/20270242000000_orcamento_por_origem_de_lead_ganha_escrita.sql",
-     "supabase/migrations/20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql",
-     "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
-     "supabase/migrations/20270246000000_espelha_atividade_na_conta.sql",
-     "supabase/migrations/20270247000000_preco_de_concorrente_ganha_quem_escreve.sql",
-     "supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql",
-     "supabase/migrations/20270249000000_cron_eventos_despachante.sql",
-     "supabase/migrations/20270250000000_registra_desfecho_da_venda.sql",
-     "supabase/schema.sql",
-     "supabase/tests/aviso_venda_fechada_trigger_assertions.sql",
-     "supabase/tests/desfecho_da_venda_assertions.sql",
-     "supabase/tests/sync_weekly_xp_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    12
+    11
    ],
    [
     "deno.lock",
@@ -379274,6 +379260,22 @@
     2
    ],
    [
+    "docs/auditoria-design/AUDITORIA.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/BRIEFING.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/PADRAO-ALVO.md",
+    1
+   ],
+   [
+    "docs/auditoria-design/PLANO-150.md",
+    1
+   ],
+   [
     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
     1
    ],
@@ -379299,22 +379301,6 @@
    ],
    [
     "src/components/pipeline/DealCard.valorInline.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/sales/useUpdateOwnSale.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/sales/useUpdateOwnSale.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
-    1
-   ],
-   [
-    "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
     1
    ]
   ]

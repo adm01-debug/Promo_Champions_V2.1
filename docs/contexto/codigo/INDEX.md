@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `42c102169861a92dcb59b4ee5397d7b138ded19f` (2026-12-22T19:15:58-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f38f74ef9f37da86135a0a164cef7d228e033ca8` (2026-12-23T00:29:32-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3382), SQL (1006), Markdown (301), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3382), SQL (1006), Markdown (305), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4929 |
+| arquivos_total | 4933 |
 | arquivos_codigo | 3483 |
 | linhas_codigo | 568413 |
 | rotas | 186 |
@@ -51,7 +51,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | testes | 731 |
 | workflows | 35 |
 | scripts | 89 |
-| docs_md | 301 |
+| docs_md | 305 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -671,8 +671,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 34726 nós · 98237 arestas · 1598 comunidades · grafo do commit `42c10216`
-- comunidades maiores: Button (897), CardContent (758), Card (629), schema.sql (583), Parcial (501) (496), react (403), Badge (383), public (348), @tanstack/react-query (333), Parcial (325) (323), getCorsHeaders (304), public.sales (301)
+- 34972 nós · 98483 arestas · 1648 comunidades · grafo do commit `f38f74ef`
+- comunidades maiores: Card (997), Button (822), schema.sql (611), Parcial (501) (495), react (492), Badge (381), lucide-react (362), getCorsHeaders (353), public (345), Parcial (325) (324), public.sales (323), formatBRL (307)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -688,10 +688,10 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/automation.config.json (7)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
-- .github/workflows/deploy.yml (6)
 - docs/FUNCIONALIDADES_SEM_UI.md (6)
 - docs/estado/policies-snapshot.json (6)
 - supabase/functions/receive-quote-webhook/index.ts (6)
+- .github/workflows/deploy.yml (5)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -874,10 +874,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (4), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 ## Últimos commits
+- 2026-12-23 `f38f74e` docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)
 - 2026-12-22 `42c1021` chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)
 - 2026-12-22 `8daab2d` chore(deps-dev): bump the testing group with 2 updates (#1692)
 - 2026-12-22 `ab11584` chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)
@@ -892,7 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-22 `931b021` fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)
 - 2026-12-22 `5af6e94` fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)
 - 2026-12-22 `d15339e` fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)
-- 2026-12-22 `61ebda2` fix(db): exceção comercial passa a registrar quem decidiu (#1614)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

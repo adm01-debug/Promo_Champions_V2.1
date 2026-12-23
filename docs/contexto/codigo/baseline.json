@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "42c102169861a92dcb59b4ee5397d7b138ded19f",
+  "commit": "f38f74ef9f37da86135a0a164cef7d228e033ca8",
   "branch": "main",
-  "data_commit": "2026-12-22T19:15:58-03:00",
+  "data_commit": "2026-12-23T00:29:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f38f74e",
+    "data": "2026-12-23",
+    "assunto": "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)"
+   },
    {
     "sha": "42c1021",
     "data": "2026-12-22",
@@ -126,14 +131,9 @@
     "sha": "97cd6fc",
     "data": "2026-12-22",
     "assunto": "fix(dashboard): ROI por Vendedor usa a taxa de comissao que o banco paga (#1661)"
-   },
-   {
-    "sha": "3d3e8a3",
-    "data": "2026-12-22",
-    "assunto": "feat(seguranca): aviso de e-mail de login em dispositivo novo (resgate 1616/1666) (#1733)"
    }
   ],
-  "arquivos_mudados_7d": 528,
+  "arquivos_mudados_7d": 516,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -242,10 +242,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".github/workflows/deploy.yml",
-    "mudancas": 6
-   },
-   {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
@@ -256,6 +252,10 @@
    {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": ".github/workflows/deploy.yml",
+    "mudancas": 5
    },
    {
     "arquivo": ".github/workflows/qa-exhaustive.yml",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4929,
+  "arquivos_total": 4933,
   "arquivos_codigo": 3483,
   "linhas_codigo": 568413,
   "rotas": 186,
@@ -331,7 +331,7 @@
   "testes": 731,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 301
+  "docs_md": 305
  },
  "por_pasta": {
   "commitlint.config.js": {
