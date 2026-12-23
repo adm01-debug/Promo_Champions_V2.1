@@ -6,7 +6,7 @@
 -- consegue casar a compra com a empresa do cadastro (dono = Singu) e o evento
 -- sai incompleto. Medido antes desta migration: ultimo payload real
 --   {"os_id": ..., "empresa": null, "os_number": "ORD-000133", ...}
--- sem nenhuma chave de Singu (0 de 279 linhas tinham o vinculo).
+-- sem nenhuma chave de Singu.
 --
 -- Como: mesmo padrao do trg_supply_outbox_produto_sku (20261219730000) - um
 -- BEFORE INSERT que enriquece o payload, em vez de reescrever
