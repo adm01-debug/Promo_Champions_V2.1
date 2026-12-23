@@ -30,7 +30,7 @@ export function LeadScoringHeader({
           <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
         </div>
         <div>
-          <h1 className="text-page-title uppercase italic">Lead Scoring</h1>
+          <h1 className="text-page-title uppercase italic">Lead Intelligence</h1>
           <div className="flex items-center gap-3 mt-1">
             <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
               {totalLeads} COMBATANTS DETECTED

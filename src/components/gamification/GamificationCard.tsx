@@ -190,7 +190,7 @@ function GamificationCardImpl({
             <div className="flex items-center gap-1 mt-1.5">
               <Zap className="h-3 w-3 text-xp" />
               <span className="text-xs font-display font-bold text-xp">
-                {totalXP.toLocaleString('pt-BR')} XP
+                {totalXP.toLocaleString()} XP
               </span>
             </div>
           </div>
@@ -214,8 +214,7 @@ function GamificationCardImpl({
             {!isMaxLevel && (
               <div className="flex items-center justify-between text-[10px] text-muted-foreground">
                 <span>
-                  {xpProgress.toLocaleString('pt-BR')} /{' '}
-                  {xpToNext.toLocaleString('pt-BR')}
+                  {xpProgress.toLocaleString()} / {xpToNext.toLocaleString()}
                 </span>
                 <span className="flex items-center gap-1 text-primary font-medium">
                   <TrendingUp className="h-2.5 w-2.5" />

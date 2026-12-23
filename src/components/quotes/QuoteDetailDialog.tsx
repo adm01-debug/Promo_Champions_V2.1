@@ -81,7 +81,7 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center justify-between gap-4">
             <div>
               <DialogTitle className="text-section-title flex items-center gap-2">
                 {quote.quote_number ? `Orçamento ${quote.quote_number}` : quote.title}

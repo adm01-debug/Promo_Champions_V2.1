@@ -58,19 +58,19 @@ function StockStatusBadge({
     return (
       <Badge
         variant="destructive"
-        className="font-black uppercase tracking-widest text-xs"
+        className="font-black uppercase tracking-widest text-[10px]"
       >
         CRITICAL
       </Badge>
     );
   if (current <= reorder)
     return (
-      <Badge className="bg-amber-500/20 text-amber-500 border-none font-black uppercase tracking-widest text-xs">
+      <Badge className="bg-amber-500/20 text-amber-500 border-none font-black uppercase tracking-widest text-[10px]">
         LOW STOCK
       </Badge>
     );
   return (
-    <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black uppercase tracking-widest text-xs">
+    <Badge className="bg-emerald-500/10 text-emerald-500 border-none font-black uppercase tracking-widest text-[10px]">
       OPTIMAL
     </Badge>
   );
@@ -180,13 +180,13 @@ export default function Estoque() {
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
               </div>
               <div>
-                <h1 className="text-page-title uppercase italic">Estoque</h1>
+                <h1 className="text-page-title uppercase italic">Logistics Command</h1>
                 <div className="flex items-center gap-3 mt-1">
-                  <span className="text-xs font-black text-muted-foreground uppercase tracking-widest leading-none">
+                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none">
                     Inventory Engine v3.5
                   </span>
                   <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                  <p className="text-xs text-primary font-bold uppercase tracking-wider">
+                  <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
                     {totalItems.toLocaleString('pt-BR')} UNITS UNDER CONTROL
                   </p>
                 </div>
@@ -195,7 +195,7 @@ export default function Estoque() {
 
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>
-                <Button className="h-11 px-6 rounded-xl bg-primary text-xs font-black uppercase tracking-widest hover:scale-105 transition-all shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
+                <Button className="h-11 px-6 rounded-xl bg-primary text-[10px] font-black uppercase tracking-widest hover:scale-105 transition-all shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
                   <Plus className="h-4 w-4 mr-2" />
                   Deploy Movement
                 </Button>
@@ -210,7 +210,7 @@ export default function Estoque() {
 
                 <div className="space-y-4 pt-4">
                   <div className="space-y-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                       Target Unit
                     </p>
                     <Select
@@ -231,7 +231,7 @@ export default function Estoque() {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                         Type
                       </p>
                       <Select
@@ -264,7 +264,7 @@ export default function Estoque() {
                       </Select>
                     </div>
                     <div className="space-y-2">
-                      <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                         Quantity
                       </p>
                       <Input
@@ -277,7 +277,7 @@ export default function Estoque() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+                    <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                       Operational Briefing
                     </p>
                     <Input
@@ -291,7 +291,7 @@ export default function Estoque() {
                   <Button
                     onClick={handleSubmit}
                     disabled={addMovement.isPending}
-                    className="w-full bg-primary text-xs font-black uppercase tracking-widest h-12 rounded-xl mt-2"
+                    className="w-full bg-primary text-[10px] font-black uppercase tracking-widest h-12 rounded-xl mt-2"
                   >
                     {addMovement.isPending ? 'Syncing...' : 'Confirm Deployment'}
                   </Button>
@@ -307,14 +307,16 @@ export default function Estoque() {
                   <Package className="h-6 w-6 text-primary" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
+                  <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
                     Global Stock
                   </p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="font-display font-black text-3xl tracking-tighter">
                       {totalItems.toLocaleString('pt-BR')}
                     </span>
-                    <span className="text-xs font-bold text-primary italic">UNITS</span>
+                    <span className="text-[10px] font-bold text-primary italic">
+                      UNITS
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -327,14 +329,16 @@ export default function Estoque() {
                   <AlertTriangle className="h-6 w-6 text-rose-500" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
+                  <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
                     Critical Units
                   </p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="font-display font-black text-3xl tracking-tighter text-rose-500">
                       {criticalCount}
                     </span>
-                    <span className="text-xs font-bold text-rose-500 italic">ALERTS</span>
+                    <span className="text-[10px] font-bold text-rose-500 italic">
+                      ALERTS
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -347,14 +351,14 @@ export default function Estoque() {
                   <TrendingUp className="h-6 w-6 text-amber-500" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
+                  <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
                     Low Supply
                   </p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="font-display font-black text-3xl tracking-tighter text-amber-500">
                       {lowCount}
                     </span>
-                    <span className="text-xs font-bold text-amber-500 italic">
+                    <span className="text-[10px] font-bold text-amber-500 italic">
                       WARNING
                     </span>
                   </div>
@@ -369,14 +373,16 @@ export default function Estoque() {
                   <ArrowUpCircle className="h-6 w-6 text-emerald-500" />
                 </div>
                 <div className="space-y-1">
-                  <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
+                  <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest leading-none">
                     Recent Intake
                   </p>
                   <div className="flex items-baseline gap-1.5">
                     <span className="font-display font-black text-3xl tracking-tighter text-emerald-500">
                       {entriesCount}
                     </span>
-                    <span className="text-xs font-bold text-emerald-500 italic">TX</span>
+                    <span className="text-[10px] font-bold text-emerald-500 italic">
+                      TX
+                    </span>
                   </div>
                 </div>
               </CardContent>
@@ -388,21 +394,21 @@ export default function Estoque() {
             <TabsList className="bg-muted/20 border border-border/10 p-1 rounded-xl h-12">
               <TabsTrigger
                 value="inventory"
-                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs font-black uppercase tracking-widest px-6 h-full"
+                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full"
               >
                 <Package className="h-3.5 w-3.5 mr-2" />
                 Equipment
               </TabsTrigger>
               <TabsTrigger
                 value="forecast"
-                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs font-black uppercase tracking-widest px-6 h-full"
+                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full"
               >
                 <Sparkles className="h-3.5 w-3.5 mr-2" />
                 Forecast Intelligence
               </TabsTrigger>
               <TabsTrigger
                 value="movements"
-                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-xs font-black uppercase tracking-widest px-6 h-full"
+                className="rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full"
               >
                 <History className="h-3.5 w-3.5 mr-2" />
                 Tactical Log
@@ -415,7 +421,7 @@ export default function Estoque() {
                   <CardTitle className="text-section-title font-black uppercase tracking-tighter italic">
                     Strategic Inventory
                   </CardTitle>
-                  <div className="px-3 py-1 rounded-lg bg-primary/5 border border-primary/10 text-xs font-black text-primary uppercase tracking-widest">
+                  <div className="px-3 py-1 rounded-lg bg-primary/5 border border-primary/10 text-[10px] font-black text-primary uppercase tracking-widest">
                     Live Monitoring
                   </div>
                 </CardHeader>
@@ -448,16 +454,16 @@ export default function Estoque() {
                       <table className="w-full">
                         <thead>
                           <tr className="border-b border-border/10 text-left bg-muted/20">
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Equipment
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Stock Level
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Condition
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest text-right">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-right">
                               Last Sync
                             </th>
                           </tr>
@@ -478,7 +484,7 @@ export default function Estoque() {
                                     <span className="font-display font-black text-sm uppercase tracking-tighter group-hover:text-primary transition-colors">
                                       {item.products?.name || 'UNIDENTIFIED UNIT'}
                                     </span>
-                                    <span className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">
+                                    <span className="text-[10px] font-bold text-muted-foreground/60 uppercase tracking-widest">
                                       SKU:{' '}
                                       {(item.products as { sku?: string })?.sku || '—'}
                                     </span>
@@ -491,7 +497,7 @@ export default function Estoque() {
                                         <span className="font-display font-black text-lg">
                                           {item.current_stock}
                                         </span>
-                                        <span className="text-xs font-bold text-muted-foreground/40 uppercase">
+                                        <span className="text-[10px] font-bold text-muted-foreground/40 uppercase">
                                           / {item.max_stock_level}
                                         </span>
                                       </div>
@@ -505,7 +511,7 @@ export default function Estoque() {
                                         )}
                                         <span
                                           className={cn(
-                                            'text-xs font-black uppercase tracking-tight',
+                                            'text-[10px] font-black uppercase tracking-tight',
                                             pct < 20
                                               ? 'text-rose-500'
                                               : pct > 80
@@ -551,16 +557,16 @@ export default function Estoque() {
                                     reorder={item.reorder_point}
                                   />
                                   <div className="flex flex-col">
-                                    <span className="text-xs font-black text-muted-foreground/40 uppercase leading-none">
+                                    <span className="text-[9px] font-black text-muted-foreground/40 uppercase leading-none">
                                       Min: {item.min_stock_level}
                                     </span>
-                                    <span className="text-xs font-black text-primary/40 uppercase leading-none mt-1">
+                                    <span className="text-[9px] font-black text-primary/40 uppercase leading-none mt-1">
                                       Reorder: {item.reorder_point}
                                     </span>
                                   </div>
                                 </td>
                                 <td className="p-4 text-right">
-                                  <span className="text-xs font-black text-muted-foreground uppercase tabular-nums">
+                                  <span className="text-[10px] font-black text-muted-foreground uppercase tabular-nums">
                                     {item.last_restock_date
                                       ? format(
                                           new Date(item.last_restock_date),
@@ -628,7 +634,7 @@ export default function Estoque() {
                               <Badge
                                 variant="outline"
                                 className={cn(
-                                  'text-xs font-black uppercase tracking-widest',
+                                  'text-[10px] font-black uppercase tracking-widest',
                                   item.urgency === 'critical'
                                     ? 'bg-rose-500/20 text-rose-500 border-rose-500/40'
                                     : item.urgency === 'warning'
@@ -653,16 +659,16 @@ export default function Estoque() {
                           <CardContent className="p-5 pt-0 space-y-4">
                             <div className="flex justify-between items-end">
                               <div>
-                                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
+                                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
                                   Daily Velocity
                                 </p>
                                 <p className="font-display font-black text-xl">
                                   {item.dailyVelocity.toFixed(2)}{' '}
-                                  <span className="text-xs italic">UN/DAY</span>
+                                  <span className="text-[10px] italic">UN/DAY</span>
                                 </p>
                               </div>
                               <div className="text-right">
-                                <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">
+                                <p className="text-[10px] font-black text-muted-foreground/60 uppercase tracking-widest">
                                   Est. Out of Stock
                                 </p>
                                 <p
@@ -681,7 +687,7 @@ export default function Estoque() {
                             </div>
 
                             <div className="space-y-1.5 pt-2 border-t border-border/10">
-                              <div className="flex justify-between text-xs font-black uppercase tracking-widest">
+                              <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
                                 <span className="text-muted-foreground">
                                   Repletion Status
                                 </span>
@@ -709,7 +715,7 @@ export default function Estoque() {
                             {item.expectedOutOfStockDate && (
                               <div className="flex items-center gap-2 mt-4 p-2 rounded-lg bg-black/20 border border-white/5">
                                 <Clock className="h-3 w-3 text-muted-foreground" />
-                                <p className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
                                   Expected Zero-Day:{' '}
                                   {format(item.expectedOutOfStockDate, 'dd/MM/yyyy')}
                                 </p>
@@ -732,7 +738,7 @@ export default function Estoque() {
                   </CardTitle>
                   <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-accent/30 border border-white/5">
                     <div className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                    <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
+                    <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                       Live Flow
                     </span>
                   </div>
@@ -765,19 +771,19 @@ export default function Estoque() {
                       <table className="w-full">
                         <thead>
                           <tr className="border-b border-border/10 text-left bg-muted/20">
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Time
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Type
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Equipment
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Quantity
                             </th>
-                            <th className="p-4 text-xs font-black text-muted-foreground uppercase tracking-widest">
+                            <th className="p-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                               Briefing
                             </th>
                           </tr>
@@ -788,7 +794,7 @@ export default function Estoque() {
                               key={move.id}
                               className="group hover:bg-white/5 transition-colors"
                             >
-                              <td className="p-4 text-xs font-black text-muted-foreground uppercase tabular-nums">
+                              <td className="p-4 text-[10px] font-black text-muted-foreground uppercase tabular-nums">
                                 {format(new Date(move.created_at), 'dd/MM HH:mm', {
                                   locale: ptBR,
                                 })}
@@ -796,7 +802,7 @@ export default function Estoque() {
                               <td className="p-4">
                                 <Badge
                                   className={cn(
-                                    'text-xs font-black uppercase tracking-widest',
+                                    'text-[10px] font-black uppercase tracking-widest',
                                     move.movement_type === 'entry'
                                       ? 'bg-emerald-500/20 text-emerald-500 border-emerald-500/30'
                                       : move.movement_type === 'exit'

@@ -346,15 +346,12 @@ export const DealCard = ({
                 <span className="font-display font-bold text-sm gradient-text">
                   {formatBRLCompact(deal.amount)}
                 </span>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
+                <Edit2
+                  className="h-2.5 w-2.5 opacity-0 group-hover/edit:opacity-100 cursor-pointer transition-opacity"
                   aria-label={`Corrigir valor do negócio ${deal.client_name}`}
+                  role="button"
                   onClick={abrirEdicaoDeValor}
-                  className="opacity-0 transition-opacity group-hover/edit:opacity-100 focus-visible:opacity-100"
-                >
-                  <Edit2 className="h-4 w-4" />
-                </Button>
+                />
               </div>
             )}
           </div>
