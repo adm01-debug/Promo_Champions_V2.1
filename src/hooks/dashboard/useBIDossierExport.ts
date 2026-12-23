@@ -65,10 +65,10 @@ export const useBIDossierExport = (
 
       // KPI Boxes (Simulated with Rects)
       const kpis = [
-        { label: 'LTV', value: `R$ ${biData.customer360.ltv.toLocaleString()}` },
+        { label: 'LTV', value: `R$ ${biData.customer360.ltv.toLocaleString('pt-BR')}` },
         {
           label: 'Ticket Médio',
-          value: `R$ ${biData.customer360.avgTicket.toLocaleString()}`,
+          value: `R$ ${biData.customer360.avgTicket.toLocaleString('pt-BR')}`,
         },
         { label: 'Recência', value: `${biData.customer360.recency} dias` },
         { label: 'Total Pedidos', value: biData.customer360.orderCount.toString() },
@@ -94,7 +94,7 @@ export const useBIDossierExport = (
         const orders = biData.customer360.lastOrders.map(
           (o: { date: string; value: number; status?: string }) => [
             format(new Date(o.date), 'dd/MM/yyyy'),
-            `R$ ${o.value.toLocaleString()}`,
+            `R$ ${o.value.toLocaleString('pt-BR')}`,
             o.status === 'delivered' ? 'Entregue' : (o.status ?? '—'),
           ]
         );

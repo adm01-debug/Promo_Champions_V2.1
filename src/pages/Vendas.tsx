@@ -127,7 +127,7 @@ const Vendas = () => {
                   <div>
                     <h1 className="text-page-title uppercase italic">Vendas</h1>
                     <div className="flex items-center gap-3 mt-1">
-                      <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
+                      <p className="text-xs text-primary font-bold uppercase tracking-wider">
                         {totalItems} DEALS ATIVOS
                       </p>
                     </div>
@@ -188,13 +188,13 @@ const Vendas = () => {
 
                 {/* Resumo de rentabilidade da seleção atual */}
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-border/10 pt-3">
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                  <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
                     Markup s/ receita
                   </span>
                   <span className="text-sm font-bold text-foreground tabular-nums">
                     {formatMarkupPct(markupSummary.average)}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     (mediana {formatMarkupPct(markupSummary.median)} ·{' '}
                     {markupSummary.withCost}/{markupSummary.total} com custo)
                   </span>
@@ -207,7 +207,7 @@ const Vendas = () => {
                           setMarkupFilter(markupFilter === tier.value ? '' : tier.value)
                         }
                         aria-pressed={markupFilter === tier.value}
-                        className={`rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider transition-colors ${
+                        className={`rounded-full border px-2.5 py-1 text-xs font-bold uppercase tracking-wider transition-colors ${
                           markupFilter === tier.value
                             ? 'bg-primary/15 border-primary/40 text-primary'
                             : 'bg-muted/40 border-border/40 text-muted-foreground hover:bg-muted/70'

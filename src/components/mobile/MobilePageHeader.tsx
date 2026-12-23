@@ -56,7 +56,7 @@ export const MobilePageHeader: FC<MobilePageHeaderProps> = memo(
                 size="icon"
                 aria-label="Voltar"
                 onClick={handleBack}
-                className="h-11 w-11 shrink-0 -ml-2 hover:bg-accent/10 active:scale-90 transition-transform touch-none"
+                className="h-11 w-11 shrink-0 -ml-2 hover:bg-accent/10 touch-none"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
