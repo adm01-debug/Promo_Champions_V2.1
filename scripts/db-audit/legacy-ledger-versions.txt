@@ -258,3 +258,4 @@
 # passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
 # la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
 20270263000000
+20270264000000
