@@ -731,16 +731,6 @@
   },
   {
     "schema": "public",
-    "tabela": "bitrix24_sync_logs",
-    "nome": "Admins and managers can view sync logs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "blocked_ips",
     "nome": "Admins can manage blocked_ips",
     "permissiva": "PERMISSIVE",

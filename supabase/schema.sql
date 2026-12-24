@@ -161,7 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (438)
+-- 4. TABELAS (437)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -562,19 +562,6 @@ CREATE TABLE IF NOT EXISTS public.battle_participants (
     "team_name" text,
     "current_score" integer default 0 not null,
     "joined_at" timestamp with time zone default now() not null
-);
-CREATE TABLE IF NOT EXISTS public.bitrix24_sync_logs (
-    "id" uuid default gen_random_uuid() not null primary key,
-    "sync_type" text default 'sync-all'::text not null,
-    "status" text default 'success'::text not null,
-    "companies_from_bitrix" integer default 0,
-    "companies_to_bitrix" integer default 0,
-    "deals_from_bitrix" integer default 0,
-    "deals_to_bitrix" integer default 0,
-    "error_message" text,
-    "duration_ms" integer,
-    "triggered_by" text default 'manual'::text,
-    "created_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.blocked_ips (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -2492,7 +2479,6 @@ CREATE TABLE IF NOT EXISTS public.icp_data (
     "capital_social" numeric(15,2),
     "num_colaboradores" integer,
     "is_icp_match" boolean default false,
-    "bitrix_id" text,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null,
     "icp_score" integer default 0,
@@ -7510,7 +7496,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (935)
+-- 7.2 INDEXES (932)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7606,7 +7592,6 @@ CREATE INDEX idx_backup_codes_used ON public.user_2fa_backup_codes USING btree (
 CREATE INDEX idx_backup_codes_user ON public.user_2fa_backup_codes USING btree (user_id);
 CREATE INDEX idx_battle_participants_battle_id ON public.battle_participants USING btree (battle_id);
 CREATE INDEX idx_bcm_sale ON public.buying_committee_members USING btree (sale_id);
-CREATE INDEX idx_bitrix24_sync_logs_created_at ON public.bitrix24_sync_logs USING btree (created_at DESC);
 CREATE INDEX idx_blocked_ips_address ON public.blocked_ips USING btree (ip_address);
 CREATE INDEX idx_blocked_ips_blocked_by ON public.blocked_ips USING btree (blocked_by);
 CREATE INDEX idx_blocked_ips_expires ON public.blocked_ips USING btree (expires_at);
@@ -7899,7 +7884,6 @@ CREATE INDEX idx_geo_access_logs_created_at ON public.geo_access_logs USING btre
 CREATE INDEX idx_geo_blocked_regions_blocked_by ON public.geo_blocked_regions USING btree (blocked_by);
 CREATE INDEX idx_geo_blocked_regions_country_code ON public.geo_blocked_regions USING btree (country_code);
 CREATE INDEX idx_health_conn_time ON public.integration_health_checks USING btree (connection_id, checked_at DESC);
-CREATE INDEX idx_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
 CREATE INDEX idx_icp_data_client_id ON public.icp_data USING btree (client_id);
 CREATE INDEX idx_icp_data_grupo ON public.icp_data USING btree (grupo_nicho);
 CREATE INDEX idx_icp_data_ramo ON public.icp_data USING btree (ramo_atividade);
@@ -8437,7 +8421,6 @@ CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btr
 CREATE UNIQUE INDEX uq_wlp_type_label ON public.win_loss_patterns USING btree (pattern_type, label);
 CREATE UNIQUE INDEX ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_clients_phone ON public.clients USING btree (phone) WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL));
-CREATE UNIQUE INDEX ux_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
 CREATE UNIQUE INDEX ux_orders_quote_id ON public.orders USING btree (quote_id) WHERE (quote_id IS NOT NULL);
 CREATE UNIQUE INDEX ux_quotes_external_quote_id ON public.quotes USING btree (external_quote_id) WHERE (external_quote_id IS NOT NULL);
 CREATE UNIQUE INDEX ux_quotes_quote_number_ativo ON public.quotes USING btree (quote_number) WHERE ((quote_number IS NOT NULL) AND (deleted_at IS NULL));
@@ -17323,11 +17306,12 @@ CREATE OR REPLACE FUNCTION public.decide_commercial_approval(p_request_id uuid, 
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_req    public.commercial_approval_requests;
-  v_uid    uuid := auth.uid();
-  v_actor  uuid;
-  v_amount numeric;
-  v_rate   numeric;
+  v_req      public.commercial_approval_requests;
+  v_uid      uuid := auth.uid();
+  v_actor    uuid;
+  v_amount   numeric;
+  v_rate     numeric;
+  v_afetadas integer;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
@@ -17361,24 +17345,43 @@ BEGIN
   IF p_status = 'approved' THEN
     IF v_req.type = 'goal' THEN
       v_amount := (v_req.new_values ->> 'amount')::numeric;
+      IF v_amount IS NULL THEN
+        RAISE EXCEPTION 'valor_ausente: new_values.amount' USING ERRCODE = 'not_null_violation';
+      END IF;
       INSERT INTO public.sales_goals (salesperson_id, month, goal_amount)
       VALUES (v_req.entity_id, v_req.competence_month, v_amount)
       ON CONFLICT (salesperson_id, month)
       DO UPDATE SET goal_amount = EXCLUDED.goal_amount;
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 
     ELSIF v_req.type = 'commission' THEN
       v_rate := (v_req.new_values ->> 'rate')::numeric;
+      IF v_rate IS NULL THEN
+        RAISE EXCEPTION 'valor_ausente: new_values.rate' USING ERRCODE = 'not_null_violation';
+      END IF;
       INSERT INTO public.salesperson_commission_configs (salesperson_id, month, rate)
       VALUES (v_req.entity_id, v_req.competence_month, v_rate)
       ON CONFLICT (salesperson_id, month)
       DO UPDATE SET rate = EXCLUDED.rate, updated_at = now();
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 
     ELSIF v_req.type = 'scoring_rule' THEN
+      -- `COALESCE(..., coluna_atual)`: `new_values` pode ser PARCIAL (a tela
+      -- manda so o campo alterado). Sem isso, o campo nao enviado vira NULL e
+      -- esbarra no NOT NULL de points_per_unit -- ou seja, a RPC derrubava a
+      -- transacao e a aprovacao nunca era aplicada.
       UPDATE public.race_scoring_rules
-         SET weight          = (v_req.new_values ->> 'weight')::numeric,
-             points_per_unit = (v_req.new_values ->> 'points_per_unit')::numeric,
-             label           = v_req.new_values ->> 'label'
+         SET weight          = COALESCE((v_req.new_values ->> 'weight')::numeric, weight),
+             points_per_unit = COALESCE((v_req.new_values ->> 'points_per_unit')::numeric,
+                                        points_per_unit),
+             label           = COALESCE(v_req.new_values ->> 'label', label)
        WHERE id = v_req.entity_id;
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
+
+      IF v_afetadas = 0 THEN
+        RAISE EXCEPTION 'sem_efeito: regra de pontuacao % nao existe',
+          v_req.entity_id USING ERRCODE = 'no_data_found';
+      END IF;
 
     ELSE
       RAISE EXCEPTION 'tipo_desconhecido: %', v_req.type USING ERRCODE = 'check_violation';
@@ -24790,47 +24793,26 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"},
-    {"t":"duplicate_block_logs",     "c":"created_at"},
-    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
-    {"t":"query_telemetry",          "c":"created_at"},
-    {"t":"error_logs",               "c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"}
   ]'::jsonb;
-  rec jsonb;
-  n bigint;
-  total bigint := 0;
-  per_table jsonb := '{}'::jsonb;
+  item jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
+  affected bigint;
 BEGIN
-  IF _retention_days < 7 THEN
-    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
+  IF _retention_days < 1 THEN
+    RAISE EXCEPTION 'retention_days must be >= 1';
   END IF;
 
-  BEGIN
-    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
-      EXECUTE format(
-        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
-        rec->>'t', rec->>'c'
-      ) INTO n USING cutoff;
-      table_name := rec->>'t';
-      rows_deleted := n;
-      total := total + n;
-      per_table := per_table || jsonb_build_object(rec->>'t', n);
-      RETURN NEXT;
-    END LOOP;
-
-    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
-    VALUES ('purge_old_telemetry', 'completed', now(), total,
-            jsonb_build_object('retention_days', _retention_days,
-                               'cutoff', cutoff,
-                               'per_table', per_table));
-  EXCEPTION WHEN OTHERS THEN
-    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
-    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
-            jsonb_build_object('retention_days', _retention_days,
-                               'cutoff', cutoff,
-                               'per_table_before_failure', per_table));
-  END;
+  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
+    EXECUTE format(
+      'DELETE FROM public.%I WHERE %I < $1',
+      item->>'t', item->>'c'
+    ) USING cutoff;
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    table_name := item->>'t';
+    rows_deleted := affected;
+    RETURN NEXT;
+  END LOOP;
 END;
 $function$;
 
@@ -30247,7 +30229,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (354)
+-- 9. TRIGGERS (353)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30376,7 +30358,6 @@ CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON public.sale
 CREATE TRIGGER trg_award_xp_on_quote_approved_via_cadence AFTER UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.award_xp_on_quote_approved_via_cadence();
 CREATE TRIGGER trg_award_xp_on_quote_cadence_task_complete AFTER UPDATE ON public.cadence_tasks FOR EACH ROW EXECUTE FUNCTION private.award_xp_on_quote_cadence_task_complete();
 CREATE TRIGGER trg_bcm_updated_at BEFORE UPDATE ON public.buying_committee_members FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER trg_bitrix24_sync_logs_updated_at BEFORE UPDATE ON public.bitrix24_sync_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION broadcast_sale_completed();
 CREATE TRIGGER trg_cadence_steps_nova_versao AFTER INSERT OR DELETE OR UPDATE ON public.cadence_steps FOR EACH ROW EXECUTE FUNCTION incrementar_versao_cadencia_por_passo();
 CREATE TRIGGER trg_cadence_versions_append_only BEFORE DELETE OR UPDATE ON public.cadence_versions FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_historico_cadencia();
@@ -30638,7 +30619,6 @@ ALTER TABLE IF EXISTS public.automation_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.automation_workflows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.available_spins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.battle_participants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS public.bitrix24_sync_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.blocked_ips ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.buying_committee ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.buying_committee_members ENABLE ROW LEVEL SECURITY;
@@ -31047,7 +31027,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1084)
+-- 11. POLICIES (1083)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -31154,7 +31134,6 @@ CREATE POLICY "Admins can add battle participants" ON public.battle_participants
 CREATE POLICY "Admins can update participants" ON public.battle_participants AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated can read battle_participants" ON public.battle_participants AS PERMISSIVE FOR SELECT TO public USING ((auth.uid() IS NOT NULL));
 CREATE POLICY "Users can join battles as self" ON public.battle_participants AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = get_current_salesperson_id()));
-CREATE POLICY "Admins and managers can view sync logs" ON public.bitrix24_sync_logs AS PERMISSIVE FOR SELECT TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins can manage blocked_ips" ON public.blocked_ips AS PERMISSIVE FOR ALL TO public USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Users can manage committee for their sales" ON public.buying_committee AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
    FROM sales
@@ -31493,7 +31472,7 @@ CREATE POLICY "Insert health scores for accessible sales" ON public.deal_health_
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND (s.salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))))));
 CREATE POLICY "System can manage deal health" ON public.deal_health_scores AS PERMISSIVE FOR ALL TO public USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
-CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
+CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "View health via sale access" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
@@ -32536,7 +32515,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1885)
+-- 12. GRANTS (1883)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32610,8 +32589,6 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_janelas TO
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_janelas TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_vendas TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_vendas TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bitrix24_sync_logs TO authenticated;
-GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bitrix24_sync_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.blocked_ips TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.blocked_ips TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.buying_committee TO authenticated;
@@ -34458,7 +34435,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4683)
+-- 14. COMENTARIOS (4669)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34494,7 +34471,6 @@ COMMENT ON TABLE public.available_spins IS 'Saldo de giros da roleta de premios.
 COMMENT ON TABLE public.battle_participants IS 'Participantes e pontuação atual em disputas comerciais.';
 COMMENT ON VIEW public.bi_abc_janelas IS 'Etapa 164 (A-24): curva ABC por cliente nas janelas recente (365d) e anterior, ancoradas na venda ganha mais recente.';
 COMMENT ON VIEW public.bi_abc_vendas IS 'Etapa 164 (A-24): receita e vendas por produto e por cliente sobre as vendas ganhas. Substitui a agregacao de public.sales feita no navegador em src/hooks/bi/useABCAnalysis.ts.';
-COMMENT ON TABLE public.bitrix24_sync_logs IS 'Histórico de execuções de sincronização com o Bitrix24.';
 COMMENT ON TABLE public.blocked_ips IS 'Lista de endereços IP bloqueados e informações sobre duração e motivo do bloqueio.';
 COMMENT ON TABLE public.buying_committee IS 'Tabela public.buying_committee. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, contact_name text NOT NULL, role text NOT NULL, sentiment text NULLABLE DEFAULT ''neutral''::text, influence_level integer NULLABLE DEFAULT 3, notes text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
 COMMENT ON TABLE public.buying_committee_members IS 'Tabela public.buying_committee_members. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, contact_name text NOT NULL, contact_email text NULLABLE, job_title text NULLABLE, committee_role text NOT NULL DEFAULT ''user''::text, influence_level integer NOT NULL DEFAULT 3, sentiment text NOT NULL DEFAULT ''neutral''::text, is_single_threaded boolean NULLABLE DEFAULT false, notes text NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
@@ -34855,7 +34831,6 @@ COMMENT ON TABLE public.user_mfa_settings IS 'Configurações de autenticação 
 COMMENT ON TABLE public.user_roles IS 'Papéis atribuídos a usuários para controle de autorização na aplicação.';
 COMMENT ON TABLE public.user_winloss_preferences IS 'Tabela public.user_winloss_preferences. Estrutura registrada no catálogo do PostgreSQL: user_id uuid NOT NULL, layout jsonb NOT NULL DEFAULT ''[]''::jsonb, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON INDEX public.ux_clients_email IS 'E-mail único por cliente ativo (case-insensitive). Auditoria integridade [UNIQUE].';
-COMMENT ON INDEX public.ux_icp_data_bitrix_id IS 'bitrix_id único quando preenchido (NULLs permitidos). Habilita o upsert onConflict do bitrix24-sync.';
 COMMENT ON INDEX public.ux_sales_source_external_deal IS 'Uma sale por deal externo por origem; NULLs não conflitam (mantém vendas manuais livres).';
 COMMENT ON TABLE public.v4_callback_alert_settings IS 'Tabela public.v4_callback_alert_settings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), singleton boolean NOT NULL DEFAULT true, is_active boolean NOT NULL DEFAULT true, failure_rate_threshold numeric NOT NULL DEFAULT 20, exhausted_threshold_24h integer NOT NULL DEFAULT 5, pending_threshold integer NOT NULL DEFAULT 50, window_minutes integer NOT NULL DEFAULT 60, min_events integer NOT NULL DEFAULT 10, suppress_minutes integer NOT NULL DEFAULT 30, updated_at timestamp with time zone NOT NULL DEFAULT now(), updated_by uuid NULLABLE.';
 COMMENT ON TABLE public.v4_callback_alerts IS 'Tabela public.v4_callback_alerts. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), kind text NOT NULL, details jsonb NOT NULL DEFAULT ''{}''::jsonb, fired_at timestamp with time zone NOT NULL DEFAULT now(), acknowledged_at timestamp with time zone NULLABLE, acknowledged_by uuid NULLABLE.';
@@ -35226,17 +35201,6 @@ COMMENT ON COLUMN public.battle_participants.id IS 'Identificador único da part
 COMMENT ON COLUMN public.battle_participants.joined_at IS 'Data e hora em que o vendedor entrou na disputa.';
 COMMENT ON COLUMN public.battle_participants.salesperson_id IS 'Vendedor participante.';
 COMMENT ON COLUMN public.battle_participants.team_name IS 'Nome da equipe associado à participação, quando informado.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.companies_from_bitrix IS 'Quantidade de empresas recebidas do Bitrix24.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.companies_to_bitrix IS 'Quantidade de empresas enviadas ao Bitrix24.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.created_at IS 'Data e hora de criação do registro de sincronização.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.deals_from_bitrix IS 'Quantidade de negócios recebidos do Bitrix24.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.deals_to_bitrix IS 'Quantidade de negócios enviados ao Bitrix24.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.duration_ms IS 'Duração da sincronização em milissegundos.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.error_message IS 'Mensagem de erro da sincronização, quando aplicável.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.id IS 'Identificador único da execução de sincronização.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.status IS 'Resultado ou estado da sincronização.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.sync_type IS 'Tipo de sincronização executada.';
-COMMENT ON COLUMN public.bitrix24_sync_logs.triggered_by IS 'Origem que iniciou a sincronização, quando informada.';
 COMMENT ON COLUMN public.blocked_ips.block_count IS 'Quantidade de vezes que o endereço foi bloqueado.';
 COMMENT ON COLUMN public.blocked_ips.blocked_at IS 'Data e hora em que o bloqueio foi aplicado.';
 COMMENT ON COLUMN public.blocked_ips.blocked_by IS 'Usuário que aplicou o bloqueio, quando identificado.';
@@ -36675,7 +36639,6 @@ COMMENT ON COLUMN public.geocode_cache.lat IS 'Coluna lat da tabela public.geoco
 COMMENT ON COLUMN public.geocode_cache.lng IS 'Coluna lng da tabela public.geocode_cache. Tipo PostgreSQL: double precision. Aceita NULL.';
 COMMENT ON COLUMN public.geocode_cache.provider IS 'Coluna provider da tabela public.geocode_cache. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''nominatim''::text.';
 COMMENT ON COLUMN public.geocode_cache.query_key IS 'Coluna query_key da tabela public.geocode_cache. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
-COMMENT ON COLUMN public.icp_data.bitrix_id IS 'Identificador do cliente no Bitrix24, quando disponível.';
 COMMENT ON COLUMN public.icp_data.capital_social IS 'Capital social declarado pelo cliente, em BRL.';
 COMMENT ON COLUMN public.icp_data.client_id IS 'Cliente ao qual os dados ICP pertencem.';
 COMMENT ON COLUMN public.icp_data.created_at IS 'Data e hora de criação do registro ICP.';
