@@ -253,6 +253,7 @@
 # entrar na main.
 20270262000000
 
+<<<<<<< HEAD
 # 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
 # foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
 # de quarentena e historico que o despachante ja grava). O arquivo vive na branch
@@ -272,3 +273,10 @@
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
 20270267000000
+=======
+# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi
+# aplicada em producao junto com esta PR (o barramento descartava eventos sem
+# destino ativo). Remover esta linha depois do merge.
+20270262000000
+20270263000000
+>>>>>>> 1eb290dde (chore(db): registra no ledger a 20270263000000 ate a #1756 entrar na main)
