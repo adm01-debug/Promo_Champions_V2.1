@@ -334,3 +334,10 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 # aprovacao comercial que so marca depois de aplicar). Os arquivos vivem na branch
 # da #1766; qualquer outra branch que toque migrations ve a base como "drift".
 # Remover estas linhas quando a #1766 entrar na main.
+
+# 24/12/2026: a 20270271000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao para fechar o resgate da PR #1758 (a branch original
+# ficou com a versao abaixo da cabeca e travou o gate). O arquivo vive na PR
+# #1781; ate ela entrar na main a base fica com a versao sem arquivo aqui, e
+# qualquer outra PR que toque migrations ve a base como "drift".
+# Remover estas duas linhas quando a #1781 entrar na main.
