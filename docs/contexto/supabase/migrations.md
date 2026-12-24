@@ -971,3 +971,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270275000000 | [aprovacao_so_marca_com_efeito](migrations/20270275000000_aprovacao_so_marca_com_efeito.sql) | 0 |
 | 20270277000000 | [bitrix_fora_de_verdade](migrations/20270277000000_bitrix_fora_de_verdade.sql) | 0 |
 | 20270279000000 | [sales_outbox_constraint_quarentena_e_historico](migrations/20270279000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
+| 20270280000000 | [20270280000000_process_weekly_league_reset_so_gestor](migrations/20270280000000_20270280000000_process_weekly_league_reset_so_gestor.sql) | 0 |

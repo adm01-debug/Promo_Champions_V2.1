@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 13:14 UTC
+
+- **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
+- **migrations** adicionado (1): `20270280000000_20270280000000_process_weekly_league_reset_so_gestor`
+
 ## 2026-12-24 11:06 UTC
 
 - **migrations** adicionado (2): `20270271000000_sales_outbox_constraint_quarentena_e_historico`, `20270279000000_sales_outbox_constraint_quarentena_e_historico`

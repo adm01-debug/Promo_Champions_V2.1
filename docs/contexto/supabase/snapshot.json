@@ -103617,6 +103617,7 @@
             "public.pedido_prazo_registrar",
             "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
+            "public.process_weekly_league_reset",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
             "public.register_voice_recording_consent",
@@ -103825,6 +103826,7 @@
             "public.pedido_prazo_registrar",
             "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
+            "public.process_weekly_league_reset",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
             "public.register_voice_recording_consent",
@@ -106075,12 +106077,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "3214bc37c52a1543",
+        "definition_sha": "1d4b159f22759970",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -150295,6 +150297,11 @@
         "name": "sales_outbox_constraint_quarentena_e_historico",
         "statements": null,
         "version": "20270279000000"
+      },
+      {
+        "name": "20270280000000_process_weekly_league_reset_so_gestor",
+        "statements": null,
+        "version": "20270280000000"
       }
     ],
     "policies": [
