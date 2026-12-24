@@ -284,3 +284,12 @@ copilot/chore-bitrix-fora-de-verdade-241223-0100, que ficou sem PR). Ela apaga
 bitrix24_sync_logs (836 linhas de erro, dump em docs/arquivo/) e icp_data.bitrix_id,
 e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na main.
 20270277000000
+
+# 24/12/2026: as 20270273000000, 20270274000000 e 20270275000000 foram aplicadas
+# em producao junto com a PR #1766 (comissao com a taxa cadastrada, auditoria e
+# aprovacao comercial que so marca depois de aplicar). Os arquivos vivem na branch
+# da #1766; qualquer outra branch que toque migrations ve a base como "drift".
+# Remover estas linhas quando a #1766 entrar na main.
+20270273000000
+20270274000000
+20270275000000
