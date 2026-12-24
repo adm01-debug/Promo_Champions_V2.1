@@ -303,3 +303,10 @@
 # com salespeople e 0 com auth.users. Mesma instrucao: remover do arquivo depois
 # que a PR entrar na main.
 20270274000000
+
+# 24/12/2026: a 20270275000000_aprovacao_so_marca_com_efeito.sql tambem foi
+# aplicada em producao nesta branch. Ela faz decide_commercial_approval parar de
+# marcar "aprovado" sem aplicar a mudanca (etapa 047 / A-136): cada ramo de
+# aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
+# campos nao enviados em new_values. Remover depois que a PR entrar na main.
+20270275000000
