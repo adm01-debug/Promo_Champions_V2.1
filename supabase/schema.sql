@@ -31493,7 +31493,7 @@ CREATE POLICY "Insert health scores for accessible sales" ON public.deal_health_
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND (s.salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))))));
 CREATE POLICY "System can manage deal health" ON public.deal_health_scores AS PERMISSIVE FOR ALL TO public USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
-CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
+CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "View health via sale access" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
