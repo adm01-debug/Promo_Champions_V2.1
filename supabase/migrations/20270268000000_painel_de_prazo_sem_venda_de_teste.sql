@@ -5,6 +5,12 @@
 -- no prazo, entao com teste dentro a taxa de pontualidade do dono sai errada.
 --
 -- SEM DDL: INTENCIONAL -- o corpo novo e o antigo mais o filtro eh_teste.
+--
+-- Corrige tambem um erro que derrubava o painel inteiro: a media de atraso dos
+-- fornecedores fazia (timestamptz - timestamptz)::numeric, que no Postgres da
+-- 'cannot cast type interval to numeric'. Com isso public.prazo_pontualidade_painel
+-- levantava excecao para qualquer admin/gestor. Medido em 23/12/2026: a chamada
+-- direta em producao retornava esse erro. Passa a dividir a diferenca por 1 dia.
 CREATE OR REPLACE FUNCTION public.prazo_pontualidade_painel(_dias integer DEFAULT 180)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -59,7 +65,7 @@ BEGIN
           SELECT s.name AS fornecedor,
                  count(*)::integer AS pedidos,
                  count(*) FILTER (WHERE so.actual_delivery <= so.expected_delivery)::integer AS no_prazo,
-                 round(avg(so.actual_delivery - so.expected_delivery)::numeric, 1) AS atraso_medio
+                 round(avg(extract(epoch FROM (so.actual_delivery - so.expected_delivery)) / 86400.0)::numeric, 1) AS atraso_medio
             FROM public.supplier_orders so
             JOIN public.suppliers s ON s.id = so.supplier_id
            WHERE so.expected_delivery IS NOT NULL
