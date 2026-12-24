@@ -35,8 +35,6 @@ async function entrar(page: Page): Promise<void> {
 }
 
 test.describe('Ligações com dado real em produção', () => {
-  test.describe.configure({ mode: 'serial' });
-
   test('inscreve 1 contato numa sequência temporária (#1428)', async ({ page }) => {
     test.skip(!LIBERADO, MOTIVO);
     const nome = `E2E temporária ${Date.now()}`;
@@ -75,6 +73,7 @@ test.describe('Ligações com dado real em produção', () => {
       await cartao.getByRole('button').last().click();
       const apagou = await remocao;
       anotar('limpeza rest/v1/sequences', `HTTP ${apagou.status()}`);
+      await expect(cartao).toHaveCount(0, { timeout: 20_000 });
     }
   });
 
@@ -105,8 +104,26 @@ test.describe('Ligações com dado real em produção', () => {
 
     try {
       await expect(page.getByText(nome).first()).toBeVisible({ timeout: 20_000 });
-      const ativar = page.getByRole('button', { name: 'Ativar' }).first();
-      if (await ativar.isVisible()) await ativar.click();
+      const cartaoDaLista = page
+        .locator('div')
+        .filter({ has: page.getByText(nome, { exact: true }) })
+        .filter({ has: page.getByRole('button', { name: 'Ativar' }) })
+        .last();
+      const ativacao = page.waitForResponse(
+        r => r.url().includes('/rest/v1/experiments') && r.request().method() === 'PATCH',
+        { timeout: 20_000 }
+      );
+      await cartaoDaLista.getByRole('button', { name: 'Ativar' }).click();
+      const ativou = await ativacao;
+      anotar('ativação rest/v1/experiments', `HTTP ${ativou.status()}`);
+      expect(ativou.ok()).toBe(true);
+      await expect(
+        page
+          .locator('div')
+          .filter({ has: page.getByText(nome, { exact: true }) })
+          .filter({ has: page.getByRole('button', { name: 'Encerrar' }) })
+          .last()
+      ).toBeVisible({ timeout: 20_000 });
       await expect.poll(() => atribuicoes.length, { timeout: 30_000 }).toBeGreaterThan(0);
       anotar('rest/v1/experiment_assignments', atribuicoes.join(', '));
       expect(atribuicoes.every(a => /\s2\d\d$/.test(a))).toBe(true);
@@ -124,6 +141,9 @@ test.describe('Ligações com dado real em produção', () => {
       await page.getByRole('button', { name: `Excluir ${nome}` }).click();
       const apagou = await remocao;
       anotar('limpeza rest/v1/experiments', `HTTP ${apagou.status()}`);
+      await expect(page.getByText(nome, { exact: true })).toHaveCount(0, {
+        timeout: 20_000,
+      });
     }
   });
 
