@@ -278,6 +278,12 @@
 20270266000000
 20270269000000
 
+# 23/12/2026: a 20270268000000_painel_de_prazo_sem_venda_de_teste.sql foi aplicada
+# em producao junto com a PR #1767 (painel de prazo sem massa de teste; corrige o
+# cast interval->numeric que derrubava a funcao). O arquivo vive na branch da PR
+# ate o merge; enquanto isso a versao ficaria orfa e trava o gate. Remover depois.
+20270268000000
+
 # 23/12/2026: a 20270267000000_marca_de_venda_de_teste.sql foi aplicada em
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
