@@ -18,7 +18,9 @@
 -- (que era mantido pela edge bitrix24-sync) para o trigger nativo em clients.
 --
 -- O que esta migracao faz:
---   1. `icp_data.bitrix_id` sai. Ela so servia para casar a sincronizacao com o
+--   1. `icp_data.bitrix_id` sai, junto com o indice unico
+--      `ux_icp_data_bitrix_id` (criado em 20261001190000 so para habilitar o
+--      `onConflict` do upsert do bitrix24-sync). Ela so servia para casar a
 --      portal; o ICP agora e identificado por client_id.
 --   2. `bitrix24_sync_logs` e apagada junto com o indice — 836 linhas de erro
 --      de uma integracao que nao existe mais. O historico fica no git (edge
@@ -33,6 +35,8 @@
 --
 -- Reverter: as estruturas voltam, mas os dados nao (o dump esta no commit
 -- anterior). Reverter NAO deve ser feito sem o dono decidir.
+
+DROP INDEX IF EXISTS public.ux_icp_data_bitrix_id;
 
 DROP INDEX IF EXISTS public.idx_bitrix24_sync_logs_created_at;
 
