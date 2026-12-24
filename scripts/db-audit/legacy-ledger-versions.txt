@@ -310,3 +310,10 @@
 # aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
 # campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
+# 20270277: bitrix24_sync_logs e icp_data.bitrix_id saem do banco (PR #1776).
+# 20270279: constraint sales_outbox_status_check com os 6 status reais (PR #1781).
+# 20270280: process_weekly_league_reset exige admin ou gestor (PR #1785).
+# Aplicadas em producao por outras branches. Remover quando as tres entrarem na main.
+20270277000000
+20270279000000
+20270280000000
