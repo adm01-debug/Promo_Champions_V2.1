@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-25. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-24. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -5800,7 +5800,7 @@ ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))));
-ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])));
+ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_subtotal_non_negative CHECK (((subtotal IS NULL) OR (subtotal >= (0)::numeric)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_total_value_non_negative CHECK (((total_value IS NULL) OR (total_value >= (0)::numeric)));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_client_name_len CHECK (((client_name IS NULL) OR (char_length(client_name) <= 512)));
@@ -5850,7 +5850,6 @@ ALTER TABLE ONLY public.role_permissions ADD CONSTRAINT role_permissions_role_pe
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_amount_positive CHECK ((amount >= (0)::numeric));
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text])));
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text]))));
-ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text])));
 ALTER TABLE ONLY public.sales_goals ADD CONSTRAINT sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_order_event_key UNIQUE (order_id, event);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text])));
@@ -6270,9 +6269,8 @@ ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_attainme
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_crm_contact_id_fkey FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID;
+ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_evidence_id_fkey FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT;
@@ -13246,6 +13244,9 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
+  _base_amount numeric;
+  _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -13277,19 +13278,35 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -13299,7 +13316,8 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    SELECT count(*) INTO _total_sales FROM public.sales
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -13323,11 +13341,31 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
+  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
+  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
+  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
+  IF _bonus.bonus_kind = 'percentage' THEN
+    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
+    _pct := COALESCE(_bonus.bonus_amount, 0);
+    _valor := round(_base_amount * _pct / 100.0, 2);
+  ELSE
+    _pct := NULL;
+    _base_amount := NULL;
+    _valor := COALESCE(_bonus.bonus_amount, 0);
+  END IF;
+
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
+    bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
+    _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;
@@ -17187,7 +17225,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -17204,10 +17242,6 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -17248,7 +17282,6 @@ BEGIN
     RETURN v_request;
   END IF;
 
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -17261,7 +17294,6 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;
@@ -20118,8 +20150,7 @@ BEGIN
   ) RETURNING id INTO v_id;
 
   RETURN v_id;
-END
-$function$;
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.fn_sales_outbox_payload(p_order_id uuid)
  RETURNS jsonb
@@ -24683,18 +24714,11 @@ DECLARE
     member_record RECORD;
     next_league_id UUID;
     prev_league_id UUID;
+    total_members INT;
     top_slots INT;
     bottom_slots INT;
     current_rank INT;
 BEGIN
-    -- Etapa 072: reset de liga vale para a empresa inteira, então quem chama
-    -- precisa ser gestor. Sem esta checagem o vendedor zera o próprio placar
-    -- (e o de todos) chamando a RPC pelo console.
-    IF NOT public.is_admin_or_manager(auth.uid()) THEN
-        RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas'
-          USING ERRCODE = 'insufficient_privilege';
-    END IF;
-
     -- 1. Salvar histórico da semana anterior
     INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date)
     SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE
@@ -24702,15 +24726,17 @@ BEGIN
 
     -- 2. Processar Ligas Individualmente (Promoção/Rebaixamento)
     FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP
+        -- Pegar configurações da liga
         top_slots := league_record.promotion_slots;
         bottom_slots := league_record.demotion_slots;
 
         current_rank := 1;
-        FOR member_record IN
-            SELECT * FROM public.league_members
-            WHERE league_id = league_record.id
-            ORDER BY weekly_xp DESC
+        FOR member_record IN 
+            SELECT * FROM public.league_members 
+            WHERE league_id = league_record.id 
+            ORDER BY weekly_xp DESC 
         LOOP
+            -- Determinar Próxima Liga
             IF current_rank <= top_slots AND league_record.tier < 5 THEN
                 SELECT id INTO next_league_id FROM public.leagues WHERE tier = league_record.tier + 1;
                 IF next_league_id IS NOT NULL THEN
@@ -24725,9 +24751,9 @@ BEGIN
                 END IF;
             END IF;
 
-            UPDATE public.league_history SET rank_achieved = current_rank
+            UPDATE public.league_history SET rank_achieved = current_rank 
             WHERE salesperson_id = member_record.salesperson_id AND season_date = (CURRENT_DATE - INTERVAL '1 day')::DATE;
-
+            
             current_rank := current_rank + 1;
         END LOOP;
     END LOOP;
@@ -30209,7 +30235,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (353)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30233,6 +30259,7 @@ CREATE TRIGGER call_recording_ingest_jobs_updated_at BEFORE UPDATE ON public.cal
 CREATE TRIGGER check_mood_value BEFORE INSERT OR UPDATE ON public.mood_entries FOR EACH ROW EXECUTE FUNCTION validate_mood_value();
 CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_registra();
 CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
+CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
 CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON public.follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
@@ -34414,7 +34441,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4670)
+-- 14. COMENTARIOS (4669)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -39081,7 +39108,6 @@ COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
-COMMENT ON FUNCTION public.process_weekly_league_reset() IS 'Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.';
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
