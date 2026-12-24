@@ -169,3 +169,13 @@ retroativo é necessário ou recomendado: mudaria valores já pagos.
 - **034** (camada de e-mail) — decisão de negócio: configurar provedor ou
   desligar de vez.
 - **037** e **039** — gates de CI. Tocar em `.github/workflows` é regra 8.
+
+## Terceira leva — etapas de front conferidas no código
+
+| Etapa | O que a etapa pedia | Onde se prova | Veredito |
+|---|---|---|---|
+| 063 | definição única de data de fechamento | `src/components/analytics/RevenueForecast.tsx:71-95` filtra por `closed_at`, nunca por `created_at` | **resolvida** |
+| 064 | fuso de corte de período | `src/utils/dateHelpers.ts:4` — `YYYY-MM-DD` no fuso `America/Sao_Paulo`, não no do navegador | **resolvida** |
+| 246 | filtro de status do LTV | `src/components/analytics/LTVBySegment.tsx:63` usa `.in('status', WON_SALE_STATUSES)`, não `= 'completed'` | **resolvida** |
+| 248 | contradição do `ranking-api` | `supabase/functions/ranking-api/` tem só `index.ts` e `time.ts`, sem referência a Bitrix | **resolvida** |
+| 247 | escritas de sistema na máquina de estados | `20270249000000` e `20270260000000` passam por `trigger_internal_edge_job`, não por `pg_net` direto | **resolvida** |
