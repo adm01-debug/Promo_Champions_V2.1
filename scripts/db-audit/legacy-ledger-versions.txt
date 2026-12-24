@@ -271,10 +271,35 @@
 20270265000000
 
 # 23/12/2026: a 20270266000000_data_do_evento_do_cliente.sql foi aplicada em
-# producao junto com a PR #1766 (data do evento do cliente). Remover depois do merge.
+# producao junto com a PR #1766 (data do evento do cliente). Renomeada para
+# 20270269000000 porque a versao 20270266000000 ja estava reservada pela PR #1768
+# (destinos saem do placeholder): o ledger registra cada versao uma vez so e a
+# segunda a mergear seria pulada em silencio. Remover depois do merge.
 20270266000000
+20270269000000
+
+# 23/12/2026: a 20270268000000_painel_de_prazo_sem_venda_de_teste.sql foi aplicada
+# em producao junto com a PR #1767 (painel de prazo sem massa de teste; corrige o
+# cast interval->numeric que derrubava a funcao). O arquivo vive na branch da PR
+# ate o merge; enquanto isso a versao ficaria orfa e trava o gate. Remover depois.
+20270268000000
 
 # 23/12/2026: a 20270267000000_marca_de_venda_de_teste.sql foi aplicada em
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
 20270267000000
+
+# 24/12/2026: a 20270273000000_comissao_regra_da_taxa_cadastrada.sql foi aplicada
+# em producao na branch copilot/feat-data-do-evento-do-cliente-231223-1630
+# (popula commission_rules com a taxa de salespeople.commission_rate, que estava
+# vazia e prendia 781 provisoes em needs_review). Enquanto a PR nao entra na main
+# a versao fica orfa e trava o gate. Remover depois do merge.
+20270273000000
+
+# 24/12/2026: a 20270274000000_deal_health_scores_compara_com_o_vendedor.sql
+# tambem foi aplicada em producao nesta branch. Ela corrige a policy "Users see
+# own deal health" (etapa 020), que comparava owner_id com auth.uid() mesmo a
+# coluna guardando salespeople.id: medido no catalogo, 900 de 900 linhas casam
+# com salespeople e 0 com auth.users. Mesma instrucao: remover do arquivo depois
+# que a PR entrar na main.
+20270274000000
