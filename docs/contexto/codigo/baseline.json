@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a322fbc3864fae85143026cf36db5ad96377b14b",
+  "commit": "a2c284c03cd274e17af53d0846b4d36f5323e017",
   "branch": "main",
-  "data_commit": "2026-12-23T22:47:24-03:00",
+  "data_commit": "2026-12-24T03:50:26Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a2c284c",
+    "data": "2026-12-24",
+    "assunto": "chore(main): release 1.20.0 (#1769)"
+   },
    {
     "sha": "a322fbc",
     "data": "2026-12-23",
@@ -126,11 +131,6 @@
     "sha": "135d332",
     "data": "2026-12-22",
     "assunto": "chore(deps): bump es-toolkit from 1.49.0 to 1.54.0 (#1744)"
-   },
-   {
-    "sha": "4b59909",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump @sentry/react from 11.24.0 to 11.27.0 (#1704)"
    }
   ],
   "arquivos_mudados_7d": 567,
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 35
    },
    {
     "arquivo": "deno.lock",
@@ -226,6 +226,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 7
    },
@@ -236,10 +240,6 @@
    {
     "arquivo": "supabase/config.toml",
     "mudancas": 7
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 6
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 252
+    "commits": 251
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 17
+    "commits": 18
    }
   ]
  },

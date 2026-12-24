@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.20.0 (#1769)",
    "feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)",
    "fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)",
    "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)",
-   "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)",
-   "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)"
+   "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

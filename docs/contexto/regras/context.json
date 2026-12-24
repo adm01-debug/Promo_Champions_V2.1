@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a322fbc3864fae85143026cf36db5ad96377b14b",
+  "sha": "a2c284c03cd274e17af53d0846b4d36f5323e017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-24 02:13 UTC",
+  "generated_at": "2026-12-24 05:10 UTC",
   "files_total": 4950,
   "code_files": 4499,
   "code_lines": 637422
@@ -380053,10 +380053,22 @@
   }
  },
  "git": {
-  "sha": "a322fbc3864fae85143026cf36db5ad96377b14b",
+  "sha": "a2c284c03cd274e17af53d0846b4d36f5323e017",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a2c284c",
+    "date": "2026-12-24",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.20.0 (#1769)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "a322fbc",
     "date": "2026-12-23",
@@ -380428,35 +380440,32 @@
      "supabase/schema.sql",
      "supabase/tests/origem_de_embed_permitida_assertions.sql"
     ]
-   },
-   {
-    "sha": "5af6e94",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): limita UPDATE da auditoria de follow-up a status e retry_count (#1627)",
-    "files": [
-     "src/test/security/follow-up-audit-logs-immutability.test.ts",
-     "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    10
+    11
    ],
    [
     "package.json",
-    9
-   ],
-   [
-    "supabase/schema.sql",
-    7
+    10
    ],
    [
     "deno.lock",
     7
+   ],
+   [
+    "supabase/schema.sql",
+    6
+   ],
+   [
+    ".release-please-manifest.json",
+    3
+   ],
+   [
+    "CHANGELOG.md",
+    3
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
@@ -380476,14 +380485,6 @@
    ],
    [
     "tests/e2e/pages-ligacoes-orfaos.spec.ts",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
     2
    ],
    [

@@ -97202,7 +97202,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8ff89ea748c48384",
+        "definition_sha": "f3164065f2e3fafb",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,

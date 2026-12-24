@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 05:07 UTC
+
+- **functions** alterado (1): `public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text)`
+
 ## 2026-12-24 04:12 UTC
 
 - **functions** alterado (6): `public.dias_uteis_entre(_de date, _ate date, _uf text)`, `public.fn_marcar_dados_de_teste_existentes()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.tg_orders_herda_marca_de_teste()`, `public.tg_quotes_herda_marca_de_teste()`
