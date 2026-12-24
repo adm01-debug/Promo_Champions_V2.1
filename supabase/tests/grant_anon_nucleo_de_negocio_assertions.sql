@@ -5,9 +5,14 @@
 -- as etapas 025, 026 e 027 se desfazem sozinhas com o tempo.
 --
 -- Este teste é um RATCHET, não um gate total: a allowlist abaixo cresce
--- conforme as etapas 028 e 191-198 forem fechando mais tabelas. Hoje 405
--- tabelas ainda têm INSERT/UPDATE/DELETE para `anon`; travar isso de uma vez
--- no CI derrubaria o pipeline inteiro sem corrigir nada.
+-- conforme as etapas 028 e 191-198 forem fechando mais tabelas.
+--
+-- Medido no catálogo em 2026-12-24: das 438 tabelas de `public`, 437 não têm
+-- NENHUM grant para `anon`; a única restante é `error_logs`, que expõe só
+-- INSERT de propósito (o front anônimo grava o próprio erro) e tem leitura
+-- presa a admin/admin_or_manager por policy. O event trigger
+-- `revoga_anon_em_ddl_public` revoga `ALL` de `anon` em toda tabela nova de
+-- `public`, qualquer que seja o papel criador.
 --
 -- pre-migration: SELECT CASE WHEN NOT has_table_privilege('anon', 'public.report_embed_tokens', 'SELECT') THEN 1 ELSE 0 END
 --
