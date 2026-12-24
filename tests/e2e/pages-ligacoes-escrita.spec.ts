@@ -90,6 +90,12 @@ test.describe('Ligações com dado real em produção', () => {
       .first()
       .click();
     await page.locator('#exp-nome').fill(nome);
+    const atribuicoes: string[] = [];
+    page.on('response', r => {
+      if (r.url().includes('/rest/v1/experiment_assignments')) {
+        atribuicoes.push(`${r.request().method()} ${r.status()}`);
+      }
+    });
     await page.getByRole('button', { name: /Criar experimento/i }).click();
     const cartao = page
       .locator('div')
@@ -101,13 +107,9 @@ test.describe('Ligações com dado real em produção', () => {
       await expect(page.getByText(nome).first()).toBeVisible({ timeout: 20_000 });
       const ativar = page.getByRole('button', { name: 'Ativar' }).first();
       if (await ativar.isVisible()) await ativar.click();
-      const atribuicao = page.waitForResponse(
-        r => r.url().includes('/rest/v1/experiment_assignments'),
-        { timeout: 30_000 }
-      );
-      const resposta = await atribuicao;
-      anotar('rest/v1/experiment_assignments', `HTTP ${resposta.status()}`);
-      expect(resposta.ok()).toBe(true);
+      await expect.poll(() => atribuicoes.length, { timeout: 30_000 }).toBeGreaterThan(0);
+      anotar('rest/v1/experiment_assignments', atribuicoes.join(', '));
+      expect(atribuicoes.every(a => /\s2\d\d$/.test(a))).toBe(true);
       const badge = cartao
         .getByText('Sua variante')
         .locator('xpath=following-sibling::*[1]');
