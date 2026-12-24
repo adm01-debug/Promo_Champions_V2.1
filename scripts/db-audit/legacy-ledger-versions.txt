@@ -309,3 +309,7 @@ na branch copilot/chore-bitrix-restos-241224-0540 (retoma a branch
 copilot/chore-bitrix-fora-de-verdade-241223-0100, que ficou sem PR). Ela apaga
 bitrix24_sync_logs (836 linhas de erro, dump em docs/arquivo/) e icp_data.bitrix_id,
 e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na main.
+20270277000000
+20270273000000
+20270274000000
+20270275000000
