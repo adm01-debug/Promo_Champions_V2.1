@@ -11,6 +11,7 @@ erDiagram
   CLIENTS ||--o{ SALES : "client_id"
   PRODUCTS ||--o{ SALES : "product_id"
   COMPETITORS_REGISTRY ||--o{ SALES : "lost_to_competitor_id"
+  TERRITORIES ||--o{ SALES : "territory_id"
   SALESPEOPLE ||--o{ SALES : "sdr_id"
   SALESPEOPLE ||--o{ SALES : "closer_id"
   SQUADS ||--o{ SALESPEOPLE : "squad_id"
@@ -23,6 +24,7 @@ erDiagram
   SALES ||--o{ ACTIVITIES : "sale_id"
   SALESPEOPLE ||--o{ ACTIVITIES : "salesperson_id"
   CLIENTS ||--o{ ACTIVITIES : "client_id"
+  CADENCES ||--o{ CADENCES : "origem_id"
   SALES ||--o{ PROSPECT_CADENCES : "sale_id"
   CADENCES ||--o{ PROSPECT_CADENCES : "cadence_id"
   SALESPEOPLE ||--o{ PROSPECT_CADENCES : "salesperson_id"
@@ -42,6 +44,7 @@ erDiagram
   SALES ||--o{ QUOTES : "sale_id"
   SALESPEOPLE ||--o{ QUOTES : "created_by"
   CLIENTS ||--o{ QUOTES : "client_id"
+  CADENCES ||--o{ QUOTES : "cadencia_id"
   SALESPEOPLE ||--o{ VICTORY_FEED : "salesperson_id"
   SALESPEOPLE ||--o{ SALES_BATTLES : "cancelled"
   SALESPEOPLE ||--o{ SALES_BATTLES : "created_by"
@@ -51,21 +54,16 @@ erDiagram
   SALESPEOPLE ||--o{ COMPETITIVE_CHAT_MESSAGES : "salesperson_id"
   SALESPEOPLE ||--o{ COMPETITIVE_CHAT_MESSAGES : "target_salesperson_id"
   WEEKLY_MATCHUPS ||--o{ COMPETITIVE_CHAT_MESSAGES : "matchup_id"
-  SALESPEOPLE ||--o{ TOURNAMENTS : "created_by"
-  TOURNAMENTS ||--o{ TOURNAMENT_MATCHES : "tournament_id"
   SALESPEOPLE ||--o{ TOURNAMENT_MATCHES : "player1_id"
   SALESPEOPLE ||--o{ TOURNAMENT_MATCHES : "player2_id"
   SALESPEOPLE ||--o{ TOURNAMENT_MATCHES : "winner_id"
-  SALESPEOPLE ||--o{ CHANNEL_INTERACTIONS : "salesperson_id"
-  SALES ||--o{ CHANNEL_INTERACTIONS : "deal_id"
   SALES ||--o{ COMMISSIONS : "sale_id"
   SALESPEOPLE ||--o{ COMMISSIONS : "salesperson_id"
-  SALESPEOPLE ||--o{ AGENDA_EVENTS : "salesperson_id"
-  SALES ||--o{ AGENDA_EVENTS : "sale_id"
-  CLIENTS ||--o{ AGENDA_EVENTS : "client_id"
+  ORDERS ||--o{ COMMISSIONS : "pedido_id"
   SALES ||--o{ APPROVAL_REQUESTS : "deal_id"
-  SALES ||--o{ LEAD_ASSIGNMENTS : "sale_id"
-  SALESPEOPLE ||--o{ LEAD_ASSIGNMENTS : "salesperson_id"
+  QUOTES ||--o{ APPROVAL_REQUESTS : "quote_id"
+  CADENCES ||--o{ CADENCE_AB_TESTS : "variant_a_id"
+  CADENCES ||--o{ CADENCE_AB_TESTS : "variant_b_id"
   SALESPEOPLE ||--o{ CALL_RECORDINGS : "salesperson_id"
   SALES ||--o{ CALL_RECORDINGS : "sale_id"
   CLIENTS ||--o{ CALL_RECORDINGS : "client_id"
@@ -77,6 +75,7 @@ erDiagram
   QUOTES ||--o{ ORDERS : "quote_id"
   CLIENTS ||--o{ ORDERS : "client_id"
   SALESPEOPLE ||--o{ ORDERS : "salesperson_id"
+  SALESPEOPLE ||--o{ TERRITORIES : "current_owner_id"
 
   ACCOUNTS {
     UUID id PK
@@ -101,18 +100,6 @@ erDiagram
     TIMESTAMPTZ created_at
     UUID client_id FK
   }
-  AGENDA_EVENTS {
-    UUID id PK
-    UUID salesperson_id FK
-    UUID sale_id FK
-    UUID client_id FK
-    TEXT title
-    TEXT description
-    TEXT event_type
-    TEXT status
-    TEXT priority
-    TIMESTAMPTZ scheduled_at
-  }
   APPROVAL_REQUESTS {
     UUID id PK
     UUID workflow_id FK
@@ -124,6 +111,18 @@ erDiagram
     NUMERIC discount_percentage
     TEXT justification
     TEXT status
+    uuid quote_id FK
+  }
+  CADENCE_AB_TESTS {
+    UUID id PK
+    TEXT name
+    TEXT description
+    UUID variant_a_id FK
+    UUID variant_b_id FK
+    INTEGER traffic_split
+    TEXT status
+    TEXT hypothesis
+    TEXT winner_variant
   }
   CADENCES {
     UUID id PK
@@ -134,6 +133,7 @@ erDiagram
     TIMESTAMP updated_at
     UUID created_by FK
     cadence_type cadence_type
+    uuid origem_id FK
   }
   CALL_RECORDINGS {
     UUID id PK
@@ -146,18 +146,6 @@ erDiagram
     TIMESTAMPTZ recorded_at
     TEXT status
     JSONB participants
-  }
-  CHANNEL_INTERACTIONS {
-    UUID id PK
-    UUID salesperson_id FK
-    TEXT channel
-    TEXT direction
-    TEXT contact_name
-    TEXT contact_info
-    TEXT message_preview
-    TEXT status
-    UUID template_id FK
-    UUID deal_id FK
   }
   CLIENT_PORTFOLIO {
     UUID id PK
@@ -192,6 +180,7 @@ erDiagram
     TEXT status
     TIMESTAMPTZ approved_at
     UUID approved_by
+    uuid pedido_id FK
   }
   COMPETITIVE_CHAT_MESSAGES {
     UUID id PK
@@ -233,14 +222,14 @@ erDiagram
     timestamptz added_at
     timestamptz completed_at
   }
-  LEAD_ASSIGNMENTS {
+  EXPERIMENTS {
     UUID id PK
-    UUID sale_id FK
-    UUID salesperson_id FK
-    UUID rule_id FK
-    TEXT strategy_used
-    TIMESTAMPTZ assigned_at
-    JSONB metadata
+    TEXT name
+    TEXT description
+    BOOLEAN is_active
+    TIMESTAMP start_date
+    TIMESTAMP end_date
+    TIMESTAMP created_at
   }
   LEAD_ROUTING_LOG {
     UUID id PK
@@ -262,6 +251,7 @@ erDiagram
     UUID quote_id FK
     UUID client_id FK
     UUID salesperson_id FK
+    uuid prazo_avaliacao_id FK
   }
   PLAYBOOK_ITEMS {
     UUID id PK
@@ -326,6 +316,8 @@ erDiagram
     TEXT external_reference
     UUID created_by FK
     UUID client_id FK
+    uuid approval_evidence_id FK
+    uuid cadencia_id FK
   }
   RACE_CARS {
     UUID id PK
@@ -457,6 +449,15 @@ erDiagram
     TIMESTAMP updated_at
     TIMESTAMP deleted_at
   }
+  TERRITORIES {
+    UUID id PK
+    TEXT name
+    UUID current_owner_id FK
+    NUMERIC total_revenue
+    INTEGER total_deals
+    TIMESTAMP conquered_at
+    TIMESTAMP updated_at
+  }
   TOURNAMENT_MATCHES {
     UUID id PK
     UUID tournament_id FK
@@ -469,16 +470,6 @@ erDiagram
     UUID winner_id FK
     TEXT status
     TIMESTAMPTZ started_at
-  }
-  TOURNAMENTS {
-    UUID id PK
-    TEXT name
-    TEXT description
-    TEXT status
-    TEXT bracket_type
-    TEXT metric_type
-    INTEGER round_duration_days
-    UUID created_by FK
   }
   VICTORY_FEED {
     UUID id PK
@@ -513,6 +504,15 @@ erDiagram
     INTEGER xp_reward
     TIMESTAMPTZ created_at
   }
+  WINLOSS_WEBHOOK_SUBSCRIPTIONS {
+    UUID id PK
+    TEXT url
+    TEXT events
+    BOOLEAN active
+    TEXT secret
+    TIMESTAMPTZ last_dispatch_at
+    INT last_status
+  }
 ```
 
-_358 FKs declaradas no total; 71 exibidas._
+_383 FKs declaradas no total; 70 exibidas._
