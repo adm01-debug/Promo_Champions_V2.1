@@ -24725,11 +24725,18 @@ DECLARE
     member_record RECORD;
     next_league_id UUID;
     prev_league_id UUID;
-    total_members INT;
     top_slots INT;
     bottom_slots INT;
     current_rank INT;
 BEGIN
+    -- Etapa 072: reset de liga vale para a empresa inteira, então quem chama
+    -- precisa ser gestor. Sem esta checagem o vendedor zera o próprio placar
+    -- (e o de todos) chamando a RPC pelo console.
+    IF NOT public.is_admin_or_manager(auth.uid()) THEN
+        RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas'
+          USING ERRCODE = 'insufficient_privilege';
+    END IF;
+
     -- 1. Salvar histórico da semana anterior
     INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date)
     SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE

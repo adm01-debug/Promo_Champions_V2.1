@@ -2,73 +2,33 @@
 --
 -- CAUSA (medida em producao, 2026-12-24):
 --   Comparacao de md5(prosrc normalizado) do banco contra o schema.sql da main
---   achou 5 funcoes divergentes. As versoes estao no ledger como aplicadas,
---   mas o corpo executado no banco e o anterior:
+--   achou funcoes divergentes com a versao ja no ledger como aplicada, mas o
+--   corpo executado no banco e o anterior.
 --
---   * log_audit_event — grava em `audit_log` (tabela morta: 345 linhas, ultima
---     escrita 2026-10-01). A main grava em `public.audit_logs` (viva: 130.238
---     linhas, ultima escrita hoje), com actor_id, actor_email, request_id,
---     table_name, record_id. Toda auditoria chamada por esta funcao ia para a
---     tabela errada, invisivel nos paineis.
 --   * purge_old_telemetry — o banco purga 6 tabelas com piso de 1 dia; a main
 --     purga 10 (inclui duplicate_block_logs, webhook_inbound_dedupe,
 --     query_telemetry, error_logs) e recusa piso menor que 7 dias. As 10
---     tabelas existem no banco; 4 nunca eram limpas.
+--     tabelas EXISTEM no banco (conferido em information_schema.tables), mas
+--     4 nunca eram limpas — crescem sem limite.
+--     Prova: banco `retention_days < 1`, main `retention_days < 7`;
+--            banco sem `webhook_inbound_dedupe`, main com.
 --   * decide_approval_request — o banco exige is_admin_or_manager(); a main
 --     exige pode_aprovar_comercial() (= admin/gestor OU coordenador
---     comercial). Com a versao do banco o coordenador comercial NAO consegue
---     decidir alcada de desconto.
+--     comercial, conferido em pg_proc). Com a versao do banco o coordenador
+--     comercial NAO consegue decidir alcada de desconto: a operacao dele trava.
+--     Prova: banco `is_admin_or_manager`, main `pode_aprovar_comercial`.
 --
---   (award_bonus_if_eligible fica na 20270279000000; process_weekly_league_reset
---    tem a checagem correta no banco e o schema.sql desatualizado — tratado na
---    PR de sincronizacao do schema.sql.)
+--   Fora deste arquivo:
+--   * award_bonus_if_eligible  -> 20270279000000 (premio percentual).
+--   * log_audit_event          -> NAO e divergencia real: as duas sobrecargas
+--     (trigger sem args e RPC) tem o mesmo corpo nas duas pontas. O md5 difere
+--     por normalizacao de espacos.
+--   * process_weekly_league_reset -> a checagem de autorizacao (etapa 072) JA
+--     esta no banco; e o schema.sql que esta desatualizado.
 --
--- Corpos COPIADOS byte a byte das migrations da main (20261001193100,
--- 20261230160000, 20261230170000). Idempotente: CREATE OR REPLACE FUNCTION.
+-- Corpos COPIADOS byte a byte das migrations da main. Idempotente:
+-- CREATE OR REPLACE FUNCTION.
 
-
--- ==== log_audit_event  (origem: 20261001193100_audit_log_canonical.sql) ====
-CREATE OR REPLACE FUNCTION public.log_audit_event(
-  _action TEXT,
-  _entity_type TEXT,
-  _entity_id TEXT DEFAULT NULL,
-  _changes JSONB DEFAULT '{}'::jsonb,
-  _metadata JSONB DEFAULT '{}'::jsonb
-)
-RETURNS UUID
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = public
-AS $$
-DECLARE
-  _id UUID;
-  _email TEXT;
-  _req TEXT;
-BEGIN
-  SELECT email INTO _email FROM auth.users WHERE id = auth.uid();
-
-  BEGIN
-    _req := current_setting('request.headers', true)::jsonb ->> 'x-request-id';
-  EXCEPTION WHEN OTHERS THEN
-    _req := NULL;
-  END;
-
-  INSERT INTO public.audit_logs (
-    actor_id, actor_email, action,
-    entity_type, entity_id,
-    table_name, record_id,
-    changes, request_id, metadata
-  ) VALUES (
-    auth.uid(), _email, _action,
-    _entity_type, _entity_id,
-    _entity_type, _entity_id,
-    public.audit_scrub(_changes), _req, _metadata
-  )
-  RETURNING id INTO _id;
-
-  RETURN _id;
-END;
-$$;
 
 -- ==== purge_old_telemetry  (origem: 20261230160000_auditoria_guardada_para_sempre.sql) ====
 CREATE OR REPLACE FUNCTION public.purge_old_telemetry(_retention_days integer DEFAULT 90)
