@@ -1,0 +1,75 @@
+# As 119 etapas `[A]` do `05-PROGRESSO.md` — verificação de 24/12/2026
+
+Medição feita contra o banco oficial (`usyxfpqlsspldubptrdl`) e contra `origin/main`,
+por marcador observável (policy, constraint, função, cron, coluna) — nunca pelo
+texto da etapa.
+
+## Método
+
+1. Extraídas as 119 linhas `- [A]` e as PRs que cada uma cita.
+2. Estado de cada PR pelo GitHub: **todas as 19 citadas estão `CLOSED` com
+   `mergedAt: null`**. As 43 PRs fechadas sem merge estão em
+   `PRS-FECHADAS-SEM-MERGE-24-12-2026.md`.
+3. Para cada PR, `git merge-base` + `git rev-parse <ref>:<arquivo>` comparado com
+   `origin/main:<arquivo>` (hash de blob). Nome de commit não prova nada.
+4. Para cada migration ausente da main, medição do **efeito** no banco oficial.
+
+## Resultado
+
+### Resolvidas — o efeito está na main e em produção
+
+| Etapas | Fonte real | Marcador medido |
+|---|---|---|
+| 191-198 (revogar grant anon) | `20261220000900`-`20261220001900` | 2 grants anon restantes, ambos intencionais |
+| 199-205 (gatilhos/índices duplicados) | idem + `20270283000000` | 0 pares (tabela, função); 0 índices com `indexdef` idêntico |
+| 223, 224, 244, 249, 253 (CI) | `release-please.yml:37`, `deploy.yml:241`, `pr-checks.yml:173` | já na main, `[A]` desatualizado |
+| 031, 078 | `20261217090000`, `20261219365000` | `quotes_status_check` com `converted`, validada |
+| 042, 043, 044, 046, 047, 048, 049 | ver abaixo | fns, cron e constraints em produção |
+| 027, 028 | — | policies permissivas fechadas |
+
+### Resgatadas nesta sessão — PR #1789
+
+As PRs #1186, #1199, #1202, #1205, #1209, #1210, #1211 e #1212 foram
+**fechadas sem merge e nenhuma migration chegou à main**. Oito migrations foram
+resgatadas, aplicadas em produção em transação única e verificadas:
+
+| Migration | Etapa | Efeito medido antes |
+|---|---|---|
+| `20270284000000_award_bonus_valida_trigger_condition` | 018 | efeito já em produção; arquivo faltava |
+| `20270285000000_separa_arquivado_de_ganho` | 043 | **`archived` recusado pelo CHECK — coluna "Arquivado" do quadro quebrada** |
+| `20270286000000_aplica_quorum_e_prazo_de_aprovacao` | 046 | fns existiam; arquivo faltava |
+| `20270287000000_fk_quote_conversion_audit` | 085 | 1 FK de 3 |
+| `20270288000000_remove_indices_exatamente_duplicados` | 084 | 0 duplicados (efeito por outro caminho) |
+| `20270289000000_remove_gatilhos_duplicados_updated_at` | 083 | 0 pares (efeito por outro caminho) |
+| `20270290000000_check_is_first_activation_ignora_venda_excluida` | 045 | efeito já em produção |
+| `20270291000000_threshold_alert_sdr_para_numeric` | 047 | coluna já `numeric` |
+
+### Fechadas em produção nesta sessão
+
+- **Etapa 078** — `ALTER TABLE public.quotes VALIDATE CONSTRAINT quotes_status_check`.
+  A constraint estava `NOT VALID` desde `20261219365000`. As 3.846 cotações
+  passaram na validação (`convalidated = true`).
+
+## Pendências que são decisão do dono
+
+### 1. 1.024 linhas de auditoria com `quote_id` órfão
+
+`public.quote_conversion_audit` tem 1.066 linhas e **1.024 apontam para um
+`quote_id` que não existe** — a cotação foi apagada e o log de auditoria ficou.
+As FKs entraram como `NOT VALID`: escrita nova é validada, histórico não é
+varrido. Consertar significa escolher entre:
+
+- (a) manter como está — auditoria preservada, FK só para o futuro;
+- (b) preencher `quote_id` com `NULL` nos órfãos — mantém a linha e o
+  `sale_id`, perde o vínculo com a cotação que já não existe;
+- (c) apagar as 1.024 linhas — **destrói prova de auditoria**.
+
+**Recomendação: (a)**. A FK já impede órfão novo, e log de auditoria com buraco
+é pior que log com referência pendente.
+
+### 2. Etapas 168/169 — medição de consultas lentas
+
+`pg_stat_statements` exige sessão autenticada no banco e a credencial foi
+recusada em 13/12. **Com a credencial atual o acesso funciona** — a medição
+agora é possível e é o que falta para a 169 (criar os índices que a medição
+apontar). Nenhum índice deve nascer de palpite.
