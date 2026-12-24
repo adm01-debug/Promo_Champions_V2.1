@@ -24744,7 +24744,6 @@ BEGIN
 
     -- 2. Processar Ligas Individualmente (Promoção/Rebaixamento)
     FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP
-        -- Pegar configurações da liga
         top_slots := league_record.promotion_slots;
         bottom_slots := league_record.demotion_slots;
 
@@ -24754,7 +24753,6 @@ BEGIN
             WHERE league_id = league_record.id 
             ORDER BY weekly_xp DESC 
         LOOP
-            -- Determinar Próxima Liga
             IF current_rank <= top_slots AND league_record.tier < 5 THEN
                 SELECT id INTO next_league_id FROM public.leagues WHERE tier = league_record.tier + 1;
                 IF next_league_id IS NOT NULL THEN
