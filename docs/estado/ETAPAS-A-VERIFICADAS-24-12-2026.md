@@ -179,3 +179,84 @@ retroativo é necessário ou recomendado: mudaria valores já pagos.
 | 246 | filtro de status do LTV | `src/components/analytics/LTVBySegment.tsx:63` usa `.in('status', WON_SALE_STATUSES)`, não `= 'completed'` | **resolvida** |
 | 248 | contradição do `ranking-api` | `supabase/functions/ranking-api/` tem só `index.ts` e `time.ts`, sem referência a Bitrix | **resolvida** |
 | 247 | escritas de sistema na máquina de estados | `20270249000000` e `20270260000000` passam por `trigger_internal_edge_job`, não por `pg_net` direto | **resolvida** |
+
+---
+
+## Etapa 074 — premio percentual gravava o percentual, nao o valor
+
+**Veredito: QUEBRADO EM PRODUCAO (latente). Corrigido na PR #1796.**
+
+O teste `supabase/tests/award_bonus_if_eligible_assertions.sql` falha na CI:
+
+```
+FAIL(147.15): premio percentual gravou 5.00 -- esperado 100,00 (5% de 2000,00)
+```
+
+### Causa medida
+
+Nao e o teste que esta errado, e nem a migration que falta na `main`. A migration
+`20261221130000_premio_rank_top_mesma_regra_da_tela.sql` **esta na main**, esta no ledger
+de producao com 4 statements e o `schema.sql` da main tem o corpo correto. Mesmo assim,
+`pg_get_functiondef('public.award_bonus_if_eligible')` em producao devolve o **corpo antigo**:
+
+| Campo | Producao (errado) | Correto |
+|---|---|---|
+| `computed_amount` | `_bonus.bonus_amount` = **5.00** (o percentual) | `round(base * pct / 100)` = **100.00** |
+| `base_amount` | `NULL`, nunca gravado | **2000.00** |
+| `bonus_percentage` | `NULL`, nunca gravado | **5** |
+
+Uma unica sobrecarga da funcao, sem ambiguidade. As colunas `base_amount` e
+`bonus_percentage` existem na tabela — a funcao e que nao as usa.
+
+A `20261220002300` (que documenta a mesma correcao) esta no ledger com
+`statements = NULL` — reconciliacao manual, sem texto gravado. O resultado liquido no banco
+e a versao anterior.
+
+### Impacto no negocio
+
+Premio de 5% sobre R$ 2.000 entraria como **R$ 5,00** a pagar, nao R$ 100,00.
+
+**Nao ha valor errado gravado**: `commission_bonus_awards` tem **0 linhas** desde
+2026-10-01. A falha e latente — ninguem recebeu premio errado, mas o proximo receberia.
+
+### Prova
+
+Teste real em `BEGIN / ROLLBACK` contra producao:
+
+```
+ANTES da migration:
+  ok(147.1-147.7): definicao em producao confere
+  ERROR: FAIL(147.15): premio percentual gravou 5.00 -- esperado 100,00 (5% de 2000,00)
+
+DEPOIS da migration:
+  ok(147.1-147.7): definicao em producao confere
+  ok(147.8-147.15): 7 casos comportamentais conferem
+```
+
+Correcao na **PR #1796**: `20270279000000_premio_percentual_reaplicado.sql`, corpo copiado
+byte a byte de `20261221130000` (`cmp` identico, 6.139 bytes). DDL — fica aberta para o dono.
+
+### Licao para as outras etapas
+
+**Ledger com a versao nao prova que o corpo esta no banco.** Para funcao/RPC, o unico
+veredito confiavel e `pg_get_functiondef(...)` comparado com o `schema.sql`. As etapas
+que eu marquei como `[A]` conferindo so o ledger precisam desse segundo olhar.
+
+## Drift de `types.ts` — onde esta e o que falta
+
+`Supabase Types Drift` falha na PR #1790. A geracao **funcionou** (nao e token revogado);
+e drift real. `src/integrations/supabase/types.ts` na main esta defasado desde o #1764.
+
+Sobrando no `types.ts` e ausente no banco:
+- bloco inteiro de `bitrix24_sync_logs` (tabela nao existe)
+- `bitrix_id` em 3 pontos (`icp_data` e mais dois)
+
+Faltando no `types.ts` e presente no banco:
+- FK `quote_conversion_audit_quote_id_fkey` (`quote_id` -> `quotes.id`)
+- mais uma FK
+
+**12 PRs abertas tocam `types.ts`.** Regenerar agora gera conflito em todas. As PRs
+#1776, #1780 e #1786 ja removem `bitrix_id` e `bitrix24_sync_logs` — metade do drift
+sai por elas. A FK de `quote_conversion_audit` **ninguem cobre**: precisa de uma
+regeneracao depois que essas PRs entrarem, senao o gate continua vermelho.
+
