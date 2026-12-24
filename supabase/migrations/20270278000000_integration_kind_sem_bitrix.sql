@@ -73,3 +73,26 @@ BEGIN
 END $$;
 
 COMMIT;
+
+-- Os tres CHECKs de coluna de origem tambem aceitavam 'bitrix24'. Nenhum dado
+-- os usa: medido em 24/12/2026 no projeto oficial, external_seller_map tem 11
+-- linhas gift_store + 1 promogifts; quote_sync_inbound_log tem 2.800 v4;
+-- quotes_inbound tem 2 gift_store + 154 promogifts. Zero linhas bitrix24.
+BEGIN;
+
+ALTER TABLE public.external_seller_map DROP CONSTRAINT IF EXISTS chk_external_seller_map_source_allowed;
+ALTER TABLE public.external_seller_map
+  ADD CONSTRAINT chk_external_seller_map_source_allowed
+  CHECK (external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text]));
+
+ALTER TABLE public.quote_sync_inbound_log DROP CONSTRAINT IF EXISTS chk_qs_inbound_log_source_allowed;
+ALTER TABLE public.quote_sync_inbound_log
+  ADD CONSTRAINT chk_qs_inbound_log_source_allowed
+  CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text]));
+
+ALTER TABLE public.quotes_inbound DROP CONSTRAINT IF EXISTS chk_quotes_inbound_source_allowed;
+ALTER TABLE public.quotes_inbound
+  ADD CONSTRAINT chk_quotes_inbound_source_allowed
+  CHECK (source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text]));
+
+COMMIT;
