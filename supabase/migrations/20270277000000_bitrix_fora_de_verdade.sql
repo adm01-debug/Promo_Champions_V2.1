@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Bitrix24 sai do ecossistema de dados: remove o que sobrou de estrutura.
 -- Retoma o trabalho da branch copilot/chore-bitrix-fora-de-verdade-241223-0100
 -- (commit a9cbd3e4b), que ficou sem PR. Duas coisas mudaram desde entao e o
