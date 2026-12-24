@@ -5287,7 +5287,7 @@
   {
    "arquivo": "src/test/factories.ts",
    "tipo": "unit",
-   "linhas": 254,
+   "linhas": 255,
    "testa": [
     "src/lib/supabase/typed-payloads.ts",
     "src/types/index.ts"

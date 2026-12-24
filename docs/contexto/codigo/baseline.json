@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
+  "commit": "a57e98a83d3789176aef2b4f2a3a9e23ecbdbc2b",
   "branch": "main",
-  "data_commit": "2026-12-24T04:33:04Z",
+  "data_commit": "2026-12-24T08:00:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a57e98a",
+    "data": "2026-12-24",
+    "assunto": "feat(pedidos): data do evento do cliente e comissao com a taxa cadastrada (#1766)"
+   },
    {
     "sha": "3dcae37",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "6f87293",
     "data": "2026-12-22",
     "assunto": "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)"
-   },
-   {
-    "sha": "16e926a",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)"
    }
   ],
-  "arquivos_mudados_7d": 567,
+  "arquivos_mudados_7d": 541,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -176,11 +176,11 @@
     "mudancas": 58
    },
    {
-    "pasta": "src/hooks/sales",
-    "mudancas": 54
+    "pasta": "supabase/schema.sql",
+    "mudancas": 55
    },
    {
-    "pasta": "supabase/schema.sql",
+    "pasta": "src/hooks/sales",
     "mudancas": 54
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 54
+    "mudancas": 55
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -230,10 +230,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
@@ -250,7 +246,15 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 6
    },
    {
@@ -262,15 +266,15 @@
     "mudancas": 5
    },
    {
+    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
     "mudancas": 5
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 5
    },
    {
@@ -286,15 +290,11 @@
     "mudancas": 5
    },
    {
+    "arquivo": "src/pages/Orcamentos.tsx",
+    "mudancas": 5
+   },
+   {
     "arquivo": "src/pages/PoliticaFrete.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/RaceSpectator.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/admin/AdminComercial.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4945,
+  "arquivos_total": 4949,
   "arquivos_codigo": 3485,
-  "linhas_codigo": 569791,
+  "linhas_codigo": 569814,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 447,
-  "migrations": 957,
+  "migrations": 961,
   "cron_jobs": 74,
   "testes": 736,
   "workflows": 35,
@@ -652,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1574,
-   "linhas": 238057
+   "linhas": 238062
   },
   "src/config": {
    "arquivos": 7,
@@ -668,7 +668,7 @@
   },
   "src/hooks": {
    "arquivos": 771,
-   "linhas": 92434
+   "linhas": 92436
   },
   "src/integrations": {
    "arquivos": 5,
@@ -684,7 +684,7 @@
   },
   "src/pages": {
    "arquivos": 245,
-   "linhas": 57637
+   "linhas": 57652
   },
   "src/routes": {
    "arquivos": 5,
@@ -696,7 +696,7 @@
   },
   "src/test": {
    "arquivos": 30,
-   "linhas": 2831
+   "linhas": 2832
   },
   "src/types": {
    "arquivos": 4,
@@ -789,16 +789,16 @@
    "linhas": 924
   },
   {
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 871
+  },
+  {
    "arquivo": "scripts/maintenance/lib.mjs",
    "linhas": 859
   },
   {
    "arquivo": "src/pages/AccountBasedSelling.tsx",
    "linhas": 857
-  },
-  {
-   "arquivo": "src/pages/Orcamentos.tsx",
-   "linhas": 856
   },
   {
    "arquivo": "src/pages/AutomationBuilder.tsx",

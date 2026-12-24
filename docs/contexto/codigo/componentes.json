@@ -12533,7 +12533,7 @@
     "QuoteDetailDialog"
    ],
    "export_default": null,
-   "linhas": 350,
+   "linhas": 355,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useConvertQuoteToSale"
@@ -22092,7 +22092,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 856,
+   "linhas": 871,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",

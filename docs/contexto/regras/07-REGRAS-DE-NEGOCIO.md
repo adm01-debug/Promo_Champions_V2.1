@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `3dcae37be5` · branch `main` · 2026-12-24 05:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a57e98a83d` · branch `main` · 2026-12-24 09:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1053,6 +1053,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
 | `decide_commercial_approval` | not_authorized | `supabase/schema.sql` |
 | `decide_commercial_approval` | solicitacao_ja_decidida: % | `supabase/schema.sql` |
+| `decide_commercial_approval` | valor_ausente: new_values.amount | `supabase/schema.sql` |
+| `decide_commercial_approval` | valor_ausente: new_values.rate | `supabase/schema.sql` |
+| `decide_commercial_approval` | sem_efeito: regra de pontuacao % nao existe | `supabase/schema.sql` |
 | `decide_commercial_approval` | tipo_desconhecido: % | `supabase/schema.sql` |
 | `declare_step_winner` | Not authorized | `supabase/schema.sql` |
 | `declare_step_winner` | Variant not found | `supabase/schema.sql` |
@@ -1226,10 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
-| `update_call_recording_summary` | Recording not found | `supabase/schema.sql` |
-| `update_call_recording_summary` | Not authorized | `supabase/schema.sql` |
-| `update_call_recording_summary` | Invalid sentiment value | `supabase/schema.sql` |
-| … +19 linhas — lista completa em `context.json` | | |
+| … +22 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 

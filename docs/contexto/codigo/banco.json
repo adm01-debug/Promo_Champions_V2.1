@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 957,
+ "migrations": 961,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -682,6 +682,7 @@
   "tg_order_items_personalizacao_gifts",
   "tg_order_items_sku_gifts",
   "tg_order_marca_primeira_venda",
+  "tg_orders_copia_data_evento",
   "tg_orders_copia_vinculo_singu",
   "tg_orders_herda_marca_de_teste",
   "tg_provisao_comissao_na_formalizacao",
@@ -691,6 +692,7 @@
   "tg_quote_items_sku_gifts",
   "tg_quotes_guard_client_approval",
   "tg_quotes_herda_marca_de_teste",
+  "tg_quotes_propaga_data_evento",
   "tg_sales_outbox_from_order",
   "tg_sales_outbox_touch_updated_at",
   "tg_supply_enqueue_from_order_item",
@@ -2064,6 +2066,13 @@
    "evento": "insert or update of client_id",
    "tabela": "quotes",
    "funcao": "tg_quotes_herda_marca_de_teste"
+  },
+  {
+   "nome": "trg_quotes_propaga_data_evento",
+   "quando": "after",
+   "evento": "update of data_evento",
+   "tabela": "quotes",
+   "funcao": "tg_quotes_propaga_data_evento"
   },
   {
    "nome": "trg_webhook_outbox_from_quote_approval",
@@ -19383,7 +19392,7 @@
     {
      "nome": "Users see own deal health",
      "comando": "select",
-     "para": "public",
+     "para": "authenticated",
      "tipo": "permissive"
     },
     {
@@ -30701,6 +30710,13 @@
      "default": "'nao_aplicavel'",
      "ref": null
     },
+    "data_evento": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "eh_teste": {
      "tipo": "boolean",
      "nn": true,
@@ -30871,6 +30887,11 @@
     {
      "nome": "idx_orders_credit_status",
      "colunas": "credit_status",
+     "unico": false
+    },
+    {
+     "nome": "idx_orders_data_evento",
+     "colunas": "data_evento",
      "unico": false
     },
     {
@@ -36847,6 +36868,13 @@
      "default": "'BRL'",
      "ref": null
     },
+    "data_evento": {
+     "tipo": "date",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "description": {
      "tipo": "text",
      "nn": false,
@@ -37195,6 +37223,7 @@
     "trg_enqueue_v4_callback",
     "trg_quotes_guard_client_approval",
     "trg_quotes_herda_marca_de_teste",
+    "trg_quotes_propaga_data_evento",
     "trg_webhook_outbox_from_quote_approval",
     "update_quotes_updated_at"
    ],

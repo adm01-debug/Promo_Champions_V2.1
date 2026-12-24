@@ -12639,7 +12639,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 513,
+   "linhas": 515,
    "dominio": "hooks",
    "tabelas": [
     "quotes",

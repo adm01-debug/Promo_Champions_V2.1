@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
+  "sha": "a57e98a83d3789176aef2b4f2a3a9e23ecbdbc2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-24 05:57 UTC",
-  "files_total": 4950,
-  "code_files": 4499,
-  "code_lines": 637422
+  "generated_at": "2026-12-24 09:28 UTC",
+  "files_total": 4954,
+  "code_files": 4503,
+  "code_lines": 637787
  },
  "version": "1.3.2",
- "facts_hash": "d49df3a581ec1295",
+ "facts_hash": "2279d8fb6fc0ad9f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1603,
-   ".sql": 1014,
+   ".sql": 1018,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -44283,6 +44283,16 @@
     "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
    },
    {
+    "name": "Users see own deal health",
+    "table": "deal_health_scores",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -45290,16 +45300,6 @@
     "mode": "permissive",
     "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
     "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "Users see own deal health",
-    "table": "deal_health_scores",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-    "check": "",
     "src": "supabase/schema.sql"
    },
    {
@@ -57704,7 +57704,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_req public.commercial_approval_requests; v_uid uuid := auth.uid(); v_actor uuid; v_amount numeric; v_rate numeric; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF p_status NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'status_invalido: %', p_status USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_req FROM public.commercial_approval_requests WHERE id = p_request_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'solicitacao_nao_encontrada: %', p_request_id USING ERRCODE = 'no_data_found'; END IF; IF NOT public.is_admin_or_manager() AND v_req.requester_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTION 'not_authorized' U …",
+    "body": "DECLARE v_req public.commercial_approval_requests; v_uid uuid := auth.uid(); v_actor uuid; v_amount numeric; v_rate numeric; v_afetadas integer; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF p_status NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'status_invalido: %', p_status USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_req FROM public.commercial_approval_requests WHERE id = p_request_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'solicitacao_nao_encontrada: %', p_request_id USING ERRCODE = 'no_data_found'; END IF; IF NOT public.is_admin_or_manager() AND v_req.requester_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTIO …",
     "raises": [
      "not_authenticated",
      "status_invalido: %",
@@ -57712,6 +57712,9 @@
      "not_authorized",
      "not_authorized",
      "solicitacao_ja_decidida: %",
+     "valor_ausente: new_values.amount",
+     "valor_ausente: new_values.rate",
+     "sem_efeito: regra de pontuacao % nao existe",
      "tipo_desconhecido: %"
     ],
     "tables": [
@@ -59654,6 +59657,34 @@
      "clients"
     ]
    },
+   "tg_orders_copia_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "quotes"
+    ]
+   },
+   "tg_quotes_propaga_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "orders"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -59699,34 +59730,6 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
-    ]
-   },
-   "tg_orders_copia_data_evento": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "quotes"
-    ]
-   },
-   "tg_quotes_propaga_data_evento": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "OLD",
-     "orders"
     ]
    },
    "como": {
@@ -67370,6 +67373,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql"
+   },
+   {
+    "name": "idx_orders_data_evento",
+    "table": "orders",
+    "columns": "data_evento",
+    "unique": false,
+    "where": "WHERE data_evento IS NOT NULL",
+    "src": "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql"
    },
    {
     "name": "approval_requests_quote_idx",
@@ -76376,6 +76387,10 @@
    "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
    "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
    "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
+   "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
+   "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
+   "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
+   "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -105086,6 +105101,21 @@
    },
    {
     "function": "decide_commercial_approval",
+    "msg": "valor_ausente: new_values.amount",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
+    "msg": "valor_ausente: new_values.rate",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
+    "msg": "sem_efeito: regra de pontuacao % nao existe",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
     "msg": "tipo_desconhecido: %",
     "src": "supabase/schema.sql"
    },
@@ -106248,6 +106278,8 @@
    "column:orders.eh_teste": "Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:quotes.eh_teste": "Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:clients.eh_teste": "Cliente de teste/demonstracao (massa de dados, sondas de integracao).",
+   "column:quotes.data_evento": "Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.",
+   "column:orders.data_evento": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -108773,7 +108805,6 @@
    "column:orders.cancellation_reason": "Coluna cancellation_reason da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.",
    "column:orders.client_id": "Coluna client_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.clients(id).",
    "column:orders.created_at": "Coluna created_at da tabela public.orders. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
-   "column:orders.data_evento": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
    "column:orders.id": "Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
    "column:orders.metadata": "Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: '{}'::jsonb.",
    "column:orders.notes": "Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.",
@@ -109246,7 +109277,6 @@
    "column:quotes.created_at": "Data e hora de criação do orçamento.",
    "column:quotes.created_by": "Vendedor que criou o orçamento, quando informado.",
    "column:quotes.currency": "Código da moeda do orçamento; o padrão informado no projeto é BRL.",
-   "column:quotes.data_evento": "Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.",
    "column:quotes.delete_reason": "Motivo informado para marcar o orçamento como excluído.",
    "column:quotes.deleted_at": "Soft delete: preenchido marca o registro como excluído sem remoção física.",
    "column:quotes.deleted_by": "Coluna deleted_by da tabela public.quotes. Tipo PostgreSQL: uuid. Aceita NULL.",
@@ -127375,7 +127405,7 @@
   {
    "module": "src/components",
    "files": 1574,
-   "lines": 238056,
+   "lines": 238061,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -127722,7 +127752,7 @@
   {
    "module": "src/hooks",
    "files": 771,
-   "lines": 92434,
+   "lines": 92436,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -128458,7 +128488,7 @@
   {
    "module": "src/pages",
    "files": 245,
-   "lines": 57637,
+   "lines": 57652,
    "tables": [
     "achievements",
     "activities",
@@ -128750,7 +128780,7 @@
   {
    "module": "src/test",
    "files": 30,
-   "lines": 2831,
+   "lines": 2832,
    "tables": [
     "quotes",
     "sales"
@@ -129263,8 +129293,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 957,
-   "lines": 90010,
+   "files": 961,
+   "lines": 90347,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -129365,7 +129395,7 @@
   {
    "module": "supabase/tests",
    "files": 51,
-   "lines": 6048,
+   "lines": 6053,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -223776,6 +223806,16 @@
     "src": "supabase/migrations/20270254000000_winloss_reports_aceita_pdf.sql"
    },
    {
+    "name": "Users see own deal health",
+    "table": "deal_health_scores",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "owner_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql"
+   },
+   {
     "name": "cron_job_policy",
     "table": "cron.job",
     "cmd": "ALL",
@@ -224783,16 +224823,6 @@
     "mode": "permissive",
     "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
     "check": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "Users see own deal health",
-    "table": "deal_health_scores",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-    "check": "",
     "src": "supabase/schema.sql"
    },
    {
@@ -237197,7 +237227,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_req public.commercial_approval_requests; v_uid uuid := auth.uid(); v_actor uuid; v_amount numeric; v_rate numeric; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF p_status NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'status_invalido: %', p_status USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_req FROM public.commercial_approval_requests WHERE id = p_request_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'solicitacao_nao_encontrada: %', p_request_id USING ERRCODE = 'no_data_found'; END IF; IF NOT public.is_admin_or_manager() AND v_req.requester_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTION 'not_authorized' U …",
+    "body": "DECLARE v_req public.commercial_approval_requests; v_uid uuid := auth.uid(); v_actor uuid; v_amount numeric; v_rate numeric; v_afetadas integer; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF p_status NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'status_invalido: %', p_status USING ERRCODE = 'check_violation'; END IF; SELECT * INTO v_req FROM public.commercial_approval_requests WHERE id = p_request_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'solicitacao_nao_encontrada: %', p_request_id USING ERRCODE = 'no_data_found'; END IF; IF NOT public.is_admin_or_manager() AND v_req.requester_id IS DISTINCT FROM v_uid THEN RAISE EXCEPTIO …",
     "raises": [
      "not_authenticated",
      "status_invalido: %",
@@ -237205,6 +237235,9 @@
      "not_authorized",
      "not_authorized",
      "solicitacao_ja_decidida: %",
+     "valor_ausente: new_values.amount",
+     "valor_ausente: new_values.rate",
+     "sem_efeito: regra de pontuacao % nao existe",
      "tipo_desconhecido: %"
     ],
     "tables": [
@@ -239147,6 +239180,34 @@
      "clients"
     ]
    },
+   "tg_orders_copia_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "quotes"
+    ]
+   },
+   "tg_quotes_propaga_data_evento": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "OLD",
+     "orders"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -239192,34 +239253,6 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
-    ]
-   },
-   "tg_orders_copia_data_evento": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.data_evento IS NULL AND NEW.quote_id IS NOT NULL THEN SELECT q.data_evento INTO NEW.data_evento FROM public.quotes q WHERE q.id = NEW.quote_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "quotes"
-    ]
-   },
-   "tg_quotes_propaga_data_evento": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.data_evento IS DISTINCT FROM OLD.data_evento AND NEW.data_evento IS NOT NULL THEN UPDATE public.orders o SET data_evento = NEW.data_evento WHERE o.quote_id = NEW.id AND (o.data_evento IS NULL OR o.data_evento = OLD.data_evento); END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "OLD",
-     "orders"
     ]
    },
    "como": {
@@ -240058,6 +240091,21 @@
    {
     "function": "decide_commercial_approval",
     "msg": "solicitacao_ja_decidida: %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
+    "msg": "valor_ausente: new_values.amount",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
+    "msg": "valor_ausente: new_values.rate",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "decide_commercial_approval",
+    "msg": "sem_efeito: regra de pontuacao % nao existe",
     "src": "supabase/schema.sql"
    },
    {
@@ -249012,8 +249060,8 @@
    "deal_health_scores": {
     "rls": "enabled",
     "SELECT": [
+     "authenticated: owner_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())",
      "public: (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
-     "public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
      "public: (EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = deal_health_scores.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR"
     ],
     "INSERT": [
@@ -304788,7 +304836,7 @@
   },
   "src/components/quotes/QuoteDetailDialog.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.tsx",
-   "lines": 350,
+   "lines": 355,
    "exports": [
     "function QuoteDetailDialog"
    ],
@@ -317777,7 +317825,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 513,
+   "lines": 515,
    "exports": [
     "interface Quote",
     "interface QuoteItem",
@@ -346935,7 +346983,7 @@
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 856,
+   "lines": 871,
    "exports": [
     "function Orcamentos"
    ],
@@ -350939,7 +350987,7 @@
   },
   "src/test/factories.ts": {
    "path": "src/test/factories.ts",
-   "lines": 254,
+   "lines": 255,
    "is_test": true,
    "exports": [
     "function nextTestId",
@@ -377505,6 +377553,22 @@
    "path": "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
    "lines": 89
   },
+  "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql": {
+   "path": "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
+   "lines": 77
+  },
+  "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql": {
+   "path": "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
+   "lines": 65
+  },
+  "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql": {
+   "path": "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
+   "lines": 41
+  },
+  "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql": {
+   "path": "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
+   "lines": 154
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -377637,7 +377701,7 @@
   },
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql": {
    "path": "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
-   "lines": 81,
+   "lines": 86,
    "is_test": true,
    "uses_service_role": true
   },
@@ -380053,10 +380117,31 @@
   }
  },
  "git": {
-  "sha": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
+  "sha": "a57e98a83d3789176aef2b4f2a3a9e23ecbdbc2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a57e98a",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "feat(pedidos): data do evento do cliente e comissao com a taxa cadastrada (#1766)",
+    "files": [
+     "docs/contratos/indicadores-360-champions.md",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "src/components/quotes/QuoteDetailDialog.tsx",
+     "src/hooks/useQuotes.ts",
+     "src/pages/Orcamentos.tsx",
+     "src/test/factories.ts",
+     "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
+     "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
+     "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
+     "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
+     "supabase/schema.sql",
+     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql"
+    ]
+   },
    {
     "sha": "3dcae37",
     "date": "2026-12-24",
@@ -380418,23 +380503,6 @@
     "files": [
      ".github/workflows/graphify-diario.yml"
     ]
-   },
-   {
-    "sha": "74e62ad",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): editor rápido de valor no card do Pipeline passa a gravar (#1653)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/pipeline/DealCard.test.tsx",
-     "src/components/pipeline/DealCard.tsx",
-     "src/components/pipeline/DealCard.valorInline.test.tsx",
-     "src/hooks/sales/useUpdateOwnSale.test.tsx",
-     "src/hooks/sales/useUpdateOwnSale.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -380455,6 +380523,14 @@
     6
    ],
    [
+    "scripts/db-audit/legacy-ledger-versions.txt",
+    4
+   ],
+   [
+    "docs/contratos/indicadores-360-champions.md",
+    3
+   ],
+   [
     ".release-please-manifest.json",
     3
    ],
@@ -380463,19 +380539,15 @@
     3
    ],
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
-    3
+    "src/components/quotes/QuoteDetailDialog.tsx",
+    2
    ],
    [
-    "docs/contratos/indicadores-360-champions.md",
+    "src/pages/Orcamentos.tsx",
     2
    ],
    [
     "scripts/db/check-schema-sql-fresh.mjs",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -380487,35 +380559,31 @@
     2
    ],
    [
-    "src/components/pipeline/DealCard.tsx",
-    2
-   ],
-   [
-    "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+    "docs/qa/05-PROGRESSO.md",
     1
    ],
    [
-    "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
+    "src/hooks/useQuotes.ts",
     1
    ],
    [
-    "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
+    "src/test/factories.ts",
     1
    ],
    [
-    "supabase/tests/porta_indicadores_360_assertions.sql",
+    "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
     1
    ],
    [
-    "scripts/db/migration-ddl.test.mjs",
+    "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
     1
    ],
    [
-    "supabase/functions/webauthn/index.ts",
+    "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
     1
    ],
    [
-    "src/components/admin/PerformanceMonitor.tsx",
+    "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
     1
    ]
   ]
