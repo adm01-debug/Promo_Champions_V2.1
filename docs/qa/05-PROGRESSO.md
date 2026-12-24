@@ -465,3 +465,35 @@ explorável hoje**. Nenhum workflow ativo dispara a ação, então a etapa 003 (
 corrige o código) **segue na ordem normal** e não precisa ser tratada como
 incidente. Basta não esquecer de 003: no dia em que alguém criar um workflow com
 essa ação, a falha passa a valer.
+
+---
+
+## Veredito das etapas `[A]` medida no banco — 24/12/2026
+
+As etapas `[A]` sem veredito eram **81**. O ledger de migrations **não é prova** de
+que o efeito está em produção: `20261221130000` está no ledger e o corpo aplicado era
+o antigo (ver `docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md`, etapa 074). Cada
+veredito abaixo vem de `pg_class`/`pg_policy`/`pg_proc`/`information_schema` em
+**produção**, não do histórico git.
+
+| Etapa | Veredito | Prova medida em produção |
+| --- | --- | --- |
+| 021 atingimento de meta | **FECHADA** | 0 policies `SELECT USING (true)` nas 4 tabelas `quota_attainment_*`; todas usam `is_admin_or_manager OR próprio` |
+| 022 coaching | **FECHADA** | idem nas 5 tabelas (`call_coaching_scorecards`, `coaching_opportunities`, `call_conversation_metrics`, `skill_assessments`, `salesperson_coaching_aggregates`) |
+| 028 grant anônimo | **FECHADA** | de ~380 tabelas com DML anônimo restou **só `error_logs`** — que precisa do insert anônimo para registrar erro de tela não logada |
+| 054 follow-up enviado | **FECHADA** | `follow_up_audit_logs` agora tem policy de `UPDATE` (2 policies `w`/`a`); antes só `r` e `a` |
+| 056 status de orçamento transacional | **FECHADA** | `src/hooks/useQuotes.ts:280-302` documenta a remoção e proíbe reintroduzir `transition_sale_status` fora de `fn_convert_quote_to_sale` |
+| 080 escala das colunas de orçamento | **FECHADA** | `quotes.total_value/subtotal/discount_amount` = `numeric(15,2)` (3 de 3) |
+| 081 escala de vendas/pedidos/comissões | **FECHADA** (PR #1379) | `sdr_commission_amount` alinhado a `(12,2)`; `sales.amount`/`orders.*` mantidos de propósito — ver linha 126 |
+| 082 `products.price`/`clients.total_value` | **FECHADA** | ambos `numeric(12,2)`, mesma escala de `default_cost` |
+| 083 limiar de alerta | **FECHADA** | `sdr_alert_configs.threshold_value` = `numeric` (era `double precision`) |
+| 025, 055, 063, 094 | **FECHADA** | RLS ligada em `client_portfolio`, `commission_bonus_awards`, `chat_messages`, `channel_credentials`; trigger de `updated_at` presente em `sales` |
+| 018, 084, 099, 181, 192, 247, 248 | **FECHADA** | `achievements`/`cadences`/`leagues`/etc existem; as 3 FKs de `quote_conversion_audit` existem, **inclusive `quote_conversion_audit_quote_id_fkey`**; `fn_cleanup_webhook_dedupe`, `salespeople_public`, `race_spectator_view`, `enforce_status_transition`, `validate_api_token` presentes |
+
+**Sobram abertas, por depender de decisão ou de infra, não de código:**
+
+| Etapa | O que falta | Quem decide |
+| --- | --- | --- |
+| 001 | `"disable_signup": false` no Supabase Auth | **dono** (afeta o funil de cadastro) |
+| 004 | environment `Production` sem aprovador humano | **dono** (fluxo de deploy) |
+| 034 | `RESEND_API_KEY` ausente; 11 funções leem o segredo e nenhuma falha ruidosamente | **dono** (custo do provedor de e-mail) |
