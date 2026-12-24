@@ -1,25 +1,12 @@
 name: Quote-to-Sale Guard Rails
 
 on:
-  pull_request:
-    paths:
-      - 'src/hooks/useQuotes.ts'
-      - 'src/hooks/quoteErrorMessages.ts'
-      - 'src/pages/*Quote*'
-      - 'src/components/quotes/**'
-      - 'tests/e2e/quote-to-sale-*'
-      # Sem sufixo: o glob acima não cobre quote-to-sale.spec.ts.
-      - 'tests/e2e/quote-to-sale.spec.ts'
-      - 'tests/e2e/helpers/quote-to-sale-*'
-      - 'scripts/verify-quote-to-sale-invariants.ts'
-      # Mudanças na config da suíte ou no próprio workflow também devem
-      # rodar os guard rails que eles controlam.
-      - 'playwright.config.ts'
-      - '.github/workflows/quote-to-sale-e2e.yml'
-      - 'supabase/migrations/**convert**'
-      - 'supabase/migrations/**quote**'
-      - 'supabase/functions/**'
-      - 'supabase/tests/quote-to-sale-stress.sql'
+  # O gatilho `pull_request` foi removido em 24/12/2026: os dois jobs que
+  # dependiam de credencial (`e2e-quote-to-sale` e `invariants`) gravam na
+  # base oficial, então rodavam a cada push de PR e gravavam produção.
+  # `unit-tests` continua coberto pelo vitest completo de pr-checks.yml
+  # ("Run Unit Tests (with coverage gate + retry)", sem filtro de arquivo).
+  # Para religar em PRs é preciso um projeto Supabase descartável.
   workflow_dispatch:
 
 permissions:
@@ -60,9 +47,16 @@ jobs:
     # Roda DEPOIS da suíte E2E: o check bate em produção e sales mid-flight
     # de specs em execução apareceriam como órfãs falsas.
     needs: [unit-tests, e2e-quote-to-sale]
-    # Somente PRs internas — evita expor credenciais em fork PRs.
-    # always() garante execução mesmo se a suíte E2E falhar.
-    if: always() && (github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository))
+    # Somente disparo manual: a suíte bate na base OFICIAL (os secrets
+    # VITE_SUPABASE_URL apontam para o projeto de produção) e cria/apaga
+    # cotações, pedidos, vendas e comissões reais. Medido em 24/12/2026:
+    # 13.323 vendas, 13.605 pedidos e 8.793 comissões "E2E ..." criados e
+    # apagados — 31 por hora em média — e 1.024 linhas de
+    # quote_conversion_audit com quote_id órfão. Mesmo critério do job
+    # `e2e` de pr-checks.yml, desligado em PRs pelo commit 460622417.
+    # always() mantido: no disparo manual o invariants deve conferir
+    # produção mesmo que a suíte E2E falhe.
+    if: always() && github.event_name == 'workflow_dispatch'
     environment: pr-preview
     env:
       HUSKY: 0
@@ -101,9 +95,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: unit-tests
-    # Somente PRs internas (não forks, não Dependabot) — guard que faltava.
-    # Parênteses explícitos eliminam ambiguidade de precedência (&&/||).
-    if: (github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository) || github.event_name == 'workflow_dispatch'
+    # DESLIGADO em PRs pelo mesmo motivo do job `invariants` acima: os
+    # secrets de integração apontam para a base oficial e cada execução
+    # gravava dados reais, apagando-os em seguida. Religar exige antes um
+    # projeto Supabase descartável com secrets próprios.
+    if: github.event_name == 'workflow_dispatch'
     environment: pr-preview
     env:
       HUSKY: 0
