@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2c284c03cd274e17af53d0846b4d36f5323e017",
+  "commit": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
   "branch": "main",
-  "data_commit": "2026-12-24T03:50:26Z",
+  "data_commit": "2026-12-24T04:33:04Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3dcae37",
+    "data": "2026-12-24",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1771)"
+   },
    {
     "sha": "a2c284c",
     "data": "2026-12-24",
@@ -126,11 +131,6 @@
     "sha": "16e926a",
     "data": "2026-12-22",
     "assunto": "chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)"
-   },
-   {
-    "sha": "135d332",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump es-toolkit from 1.49.0 to 1.54.0 (#1744)"
    }
   ],
   "arquivos_mudados_7d": 567,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "src/components/race",
-    "mudancas": 115
+    "mudancas": 114
    },
    {
     "pasta": "src/components/analytics",
@@ -180,11 +180,11 @@
     "mudancas": 54
    },
    {
-    "pasta": "src/components/deal-intelligence",
-    "mudancas": 53
+    "pasta": "supabase/schema.sql",
+    "mudancas": 54
    },
    {
-    "pasta": "supabase/schema.sql",
+    "pasta": "src/components/deal-intelligence",
     "mudancas": 53
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 53
+    "mudancas": 54
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 251
+    "commits": 250
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 18
+    "commits": 19
    }
   ]
  },

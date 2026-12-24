@@ -65,10 +65,15 @@ BEGIN
       GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 
     ELSIF v_req.type = 'scoring_rule' THEN
+      -- `COALESCE(..., coluna_atual)`: `new_values` pode ser PARCIAL (a tela
+      -- manda so o campo alterado). Sem isso, o campo nao enviado vira NULL e
+      -- esbarra no NOT NULL de points_per_unit -- ou seja, a RPC derrubava a
+      -- transacao e a aprovacao nunca era aplicada.
       UPDATE public.race_scoring_rules
-         SET weight          = (v_req.new_values ->> 'weight')::numeric,
-             points_per_unit = (v_req.new_values ->> 'points_per_unit')::numeric,
-             label           = v_req.new_values ->> 'label'
+         SET weight          = COALESCE((v_req.new_values ->> 'weight')::numeric, weight),
+             points_per_unit = COALESCE((v_req.new_values ->> 'points_per_unit')::numeric,
+                                        points_per_unit),
+             label           = COALESCE(v_req.new_values ->> 'label', label)
        WHERE id = v_req.entity_id;
       GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 

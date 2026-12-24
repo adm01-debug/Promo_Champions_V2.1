@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a2c284c03cd274e17af53d0846b4d36f5323e017",
+  "sha": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-24 05:10 UTC",
+  "generated_at": "2026-12-24 05:57 UTC",
   "files_total": 4950,
   "code_files": 4499,
   "code_lines": 637422
@@ -380053,10 +380053,19 @@
   }
  },
  "git": {
-  "sha": "a2c284c03cd274e17af53d0846b4d36f5323e017",
+  "sha": "3dcae37be5fedca2ba414d688b1fcdd2db4ccc9c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3dcae37",
+    "date": "2026-12-24",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1771)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "a2c284c",
     "date": "2026-12-24",
@@ -380426,20 +380435,6 @@
      "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "931b021",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): link de relatório passa a recusar origem fora dos domínios permitidos (#1645)",
-    "files": [
-     "src/hooks/reporting/useLinksInternosDeRelatorio.test.tsx",
-     "src/hooks/reporting/useLinksInternosDeRelatorio.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
-     "supabase/schema.sql",
-     "supabase/tests/origem_de_embed_permitida_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -380472,15 +380467,15 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "docs/contratos/indicadores-360-champions.md",
     2
    ],
    [
     "scripts/db/check-schema-sql-fresh.mjs",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     2
    ],
    [

@@ -97202,7 +97202,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "f3164065f2e3fafb",
+        "definition_sha": "c434f55b5c8229df",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -150508,6 +150508,11 @@
         "name": "deal_health_scores_compara_com_o_vendedor",
         "statements": null,
         "version": "20270274000000"
+      },
+      {
+        "name": "aprovacao_so_marca_com_efeito",
+        "statements": null,
+        "version": "20270275000000"
       }
     ],
     "policies": [

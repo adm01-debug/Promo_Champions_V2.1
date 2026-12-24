@@ -966,3 +966,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270268000000 | [painel_de_prazo_sem_venda_de_teste](migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql) | 0 |
 | 20270273000000 | [20270273000000_comissao_regra_da_taxa_cadastrada](migrations/20270273000000_20270273000000_comissao_regra_da_taxa_cadastrada.sql) | 0 |
 | 20270274000000 | [deal_health_scores_compara_com_o_vendedor](migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql) | 0 |
+| 20270275000000 | [aprovacao_so_marca_com_efeito](migrations/20270275000000_aprovacao_so_marca_com_efeito.sql) | 0 |

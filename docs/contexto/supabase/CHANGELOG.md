@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 05:57 UTC
+
+- **functions** alterado (1): `public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text)`
+- **migrations** adicionado (1): `20270275000000_aprovacao_so_marca_com_efeito`
+
 ## 2026-12-24 05:07 UTC
 
 - **functions** alterado (1): `public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text)`
