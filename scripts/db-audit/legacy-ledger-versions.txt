@@ -313,3 +313,12 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 20270273000000
 20270274000000
 20270275000000
+
+# 24/12/2026: a 20270271000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao para fechar o resgate da PR #1758 (a branch original
+# ficou com a versao abaixo da cabeca e travou o gate). O arquivo vive na PR
+# #1781; ate ela entrar na main a base fica com a versao sem arquivo aqui, e
+# qualquer outra PR que toque migrations ve a base como "drift".
+# Remover estas duas linhas quando a #1781 entrar na main.
+20270271000000
+20270279000000
