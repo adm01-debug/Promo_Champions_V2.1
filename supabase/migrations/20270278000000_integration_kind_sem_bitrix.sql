@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Ultima estrutura do Bitrix24 no banco: o valor 'bitrix24' do enum public.
 -- integration_kind, usado so pela coluna integration_connections.kind.
 --
