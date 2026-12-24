@@ -310,7 +310,6 @@
 # aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
 # campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
-
 20270284000000
 20270285000000
 20270286000000
@@ -323,3 +322,4 @@
 20270277000000
 20270279000000
 20270280000000
+20270283000000
