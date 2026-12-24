@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-23. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-24. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -17323,11 +17323,12 @@ CREATE OR REPLACE FUNCTION public.decide_commercial_approval(p_request_id uuid, 
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_req    public.commercial_approval_requests;
-  v_uid    uuid := auth.uid();
-  v_actor  uuid;
-  v_amount numeric;
-  v_rate   numeric;
+  v_req      public.commercial_approval_requests;
+  v_uid      uuid := auth.uid();
+  v_actor    uuid;
+  v_amount   numeric;
+  v_rate     numeric;
+  v_afetadas integer;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
@@ -17361,24 +17362,43 @@ BEGIN
   IF p_status = 'approved' THEN
     IF v_req.type = 'goal' THEN
       v_amount := (v_req.new_values ->> 'amount')::numeric;
+      IF v_amount IS NULL THEN
+        RAISE EXCEPTION 'valor_ausente: new_values.amount' USING ERRCODE = 'not_null_violation';
+      END IF;
       INSERT INTO public.sales_goals (salesperson_id, month, goal_amount)
       VALUES (v_req.entity_id, v_req.competence_month, v_amount)
       ON CONFLICT (salesperson_id, month)
       DO UPDATE SET goal_amount = EXCLUDED.goal_amount;
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 
     ELSIF v_req.type = 'commission' THEN
       v_rate := (v_req.new_values ->> 'rate')::numeric;
+      IF v_rate IS NULL THEN
+        RAISE EXCEPTION 'valor_ausente: new_values.rate' USING ERRCODE = 'not_null_violation';
+      END IF;
       INSERT INTO public.salesperson_commission_configs (salesperson_id, month, rate)
       VALUES (v_req.entity_id, v_req.competence_month, v_rate)
       ON CONFLICT (salesperson_id, month)
       DO UPDATE SET rate = EXCLUDED.rate, updated_at = now();
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
 
     ELSIF v_req.type = 'scoring_rule' THEN
+      -- `COALESCE(..., coluna_atual)`: `new_values` pode ser PARCIAL (a tela
+      -- manda so o campo alterado). Sem isso, o campo nao enviado vira NULL e
+      -- esbarra no NOT NULL de points_per_unit -- ou seja, a RPC derrubava a
+      -- transacao e a aprovacao nunca era aplicada.
       UPDATE public.race_scoring_rules
-         SET weight          = (v_req.new_values ->> 'weight')::numeric,
-             points_per_unit = (v_req.new_values ->> 'points_per_unit')::numeric,
-             label           = v_req.new_values ->> 'label'
+         SET weight          = COALESCE((v_req.new_values ->> 'weight')::numeric, weight),
+             points_per_unit = COALESCE((v_req.new_values ->> 'points_per_unit')::numeric,
+                                        points_per_unit),
+             label           = COALESCE(v_req.new_values ->> 'label', label)
        WHERE id = v_req.entity_id;
+      GET DIAGNOSTICS v_afetadas = ROW_COUNT;
+
+      IF v_afetadas = 0 THEN
+        RAISE EXCEPTION 'sem_efeito: regra de pontuacao % nao existe',
+          v_req.entity_id USING ERRCODE = 'no_data_found';
+      END IF;
 
     ELSE
       RAISE EXCEPTION 'tipo_desconhecido: %', v_req.type USING ERRCODE = 'check_violation';
@@ -31493,7 +31513,7 @@ CREATE POLICY "Insert health scores for accessible sales" ON public.deal_health_
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND (s.salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)))))));
 CREATE POLICY "System can manage deal health" ON public.deal_health_scores AS PERMISSIVE FOR ALL TO public USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
-CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING (((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
+CREATE POLICY "Users see own deal health" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "View health via sale access" ON public.deal_health_scores AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
    FROM sales s
   WHERE ((s.id = deal_health_scores.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
