@@ -92,7 +92,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 DO $$ BEGIN
-  CREATE TYPE public.integration_kind AS ENUM ('database', 'bitrix24', 'n8n', 'mcp', 'webhook', 'other');
+  CREATE TYPE public.integration_kind AS ENUM ('database', 'n8n', 'mcp', 'webhook', 'other');
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 DO $$ BEGIN
@@ -36697,7 +36697,7 @@ COMMENT ON COLUMN public.integration_connections.created_at IS 'Coluna created_a
 COMMENT ON COLUMN public.integration_connections.created_by IS 'Coluna created_by da tabela public.integration_connections. Tipo PostgreSQL: uuid. Aceita NULL.';
 COMMENT ON COLUMN public.integration_connections.enabled IS 'Coluna enabled da tabela public.integration_connections. Tipo PostgreSQL: boolean. Não aceita NULL. Valor padrão: true.';
 COMMENT ON COLUMN public.integration_connections.id IS 'Coluna id da tabela public.integration_connections. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
-COMMENT ON COLUMN public.integration_connections.kind IS 'Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: ''database'', ''bitrix24'', ''n8n'', ''mcp'', ''webhook'', ''other''.';
+COMMENT ON COLUMN public.integration_connections.kind IS 'Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: ''database'', ''n8n'', ''mcp'', ''webhook'', ''other''.';
 COMMENT ON COLUMN public.integration_connections.label IS 'Coluna label da tabela public.integration_connections. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.integration_connections.secret_refs IS 'Coluna secret_refs da tabela public.integration_connections. Tipo PostgreSQL: text[]. Não aceita NULL. Valor padrão: ARRAY[]::text[].';
 COMMENT ON COLUMN public.integration_connections.source IS 'Coluna source da tabela public.integration_connections. Tipo PostgreSQL: integration_source. Não aceita NULL. Valor padrão: ''db''::integration_source. Valores do enum: ''db'', ''env'', ''secret''.';
