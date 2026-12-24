@@ -159,6 +159,7 @@ export function buildQuote(over: Over<TableRow<'quotes'>> = {}): TableRow<'quote
     total_value: 1000,
     updated_at: BASE_TS,
     valid_until: null,
+    data_evento: null,
     ...over,
   } as TableRow<'quotes'>;
 }
