@@ -97452,9 +97452,13 @@
             {
               "file": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.prazo_politica_avaliar",
@@ -99995,8 +99999,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -103742,7 +103751,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 237,
+          "code_total_files": 238,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103950,7 +103959,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 237,
+          "code_total_files": 238,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -109034,8 +109043,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -109288,8 +109302,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -150479,6 +150498,16 @@
         "name": "painel_de_prazo_sem_venda_de_teste",
         "statements": null,
         "version": "20270268000000"
+      },
+      {
+        "name": "20270273000000_comissao_regra_da_taxa_cadastrada",
+        "statements": null,
+        "version": "20270273000000"
+      },
+      {
+        "name": "deal_health_scores_compara_com_o_vendedor",
+        "statements": null,
+        "version": "20270274000000"
       }
     ],
     "policies": [
@@ -154209,11 +154238,11 @@
         "name": "Users see own deal health",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "deal_health_scores",
-        "using": "((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+        "using": "((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -175225,7 +175254,18 @@
         ]
       }
     ],
-    "vault": [],
+    "vault": [
+      {
+        "created_at": "2026-12-24T01:57:58.494400+00:00",
+        "description": "",
+        "name": "promo_url_inbox_singu"
+      },
+      {
+        "created_at": "2026-12-24T01:57:57.983623+00:00",
+        "description": "",
+        "name": "promo_url_inbox_zapp"
+      }
+    ],
     "views": [
       {
         "comment": null,

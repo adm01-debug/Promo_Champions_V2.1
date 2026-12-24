@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 04:12 UTC
+
+- **functions** alterado (6): `public.dias_uteis_entre(_de date, _ate date, _uf text)`, `public.fn_marcar_dados_de_teste_existentes()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.tg_orders_herda_marca_de_teste()`, `public.tg_quotes_herda_marca_de_teste()`
+- **migrations** adicionado (2): `20270273000000_20270273000000_comissao_regra_da_taxa_cadastrada`, `20270274000000_deal_health_scores_compara_com_o_vendedor`
+- **policies (RLS)** alterado (1): `public.deal_health_scores.Users see own deal health`
+- **vault secrets (nomes)** adicionado (2): `promo_url_inbox_singu`, `promo_url_inbox_zapp`
+
 ## 2026-12-24 00:48 UTC
 
 - **functions** alterado (1): `public.prazo_pontualidade_painel(_dias integer)`
