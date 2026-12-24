@@ -28630,6 +28630,7 @@ export type Database = {
       integration_health_status: "success" | "failure" | "degraded" | "pending"
       integration_kind:
         | "database"
+        | "bitrix24"
         | "n8n"
         | "mcp"
         | "webhook"
@@ -28841,6 +28842,7 @@ export const Constants = {
       integration_health_status: ["success", "failure", "degraded", "pending"],
       integration_kind: [
         "database",
+        "bitrix24",
         "n8n",
         "mcp",
         "webhook",
