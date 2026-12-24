@@ -288,3 +288,10 @@
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
 20270267000000
+
+# 24/12/2026: a 20270273000000_comissao_regra_da_taxa_cadastrada.sql foi aplicada
+# em producao na branch copilot/feat-data-do-evento-do-cliente-231223-1630
+# (popula commission_rules com a taxa de salespeople.commission_rate, que estava
+# vazia e prendia 781 provisoes em needs_review). Enquanto a PR nao entra na main
+# a versao fica orfa e trava o gate. Remover depois do merge.
+20270273000000
