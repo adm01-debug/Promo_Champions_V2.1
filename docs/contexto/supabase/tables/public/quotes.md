@@ -85,7 +85,7 @@
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quotes_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | quotes_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
-| quotes_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])) NOT VALID` |  |  | não |
+| quotes_status_check | CHECK | `CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))` |  |  | sim |
 | quotes_subtotal_non_negative | CHECK | `CHECK (subtotal IS NULL OR subtotal >= 0::numeric)` |  |  | sim |
 | quotes_total_value_non_negative | CHECK | `CHECK (total_value IS NULL OR total_value >= 0::numeric)` |  |  | sim |
 
@@ -98,6 +98,7 @@
 | public.orders | orders_quote_id_fkey | quote_id | SET NULL |
 | public.prospect_cadences | prospect_cadences_quote_id_fkey | quote_id | CASCADE |
 | public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | CASCADE |
+| public.quote_conversion_audit | quote_conversion_audit_quote_id_fkey | quote_id | RESTRICT |
 | public.quote_items | quote_items_quote_id_fkey | quote_id | CASCADE |
 | public.v4_callback_dead_letters | v4_callback_dead_letters_quote_id_fkey | quote_id | SET NULL |
 

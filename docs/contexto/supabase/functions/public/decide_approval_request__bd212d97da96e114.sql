@@ -13,7 +13,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.pode_aprovar_comercial() THEN
+  IF NOT public.is_admin_or_manager(auth.uid()) THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -30,6 +30,10 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
+  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
+  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
+  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
+  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -70,6 +74,7 @@ BEGIN
     RETURN v_request;
   END IF;
 
+  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -82,6 +87,7 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
+  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;

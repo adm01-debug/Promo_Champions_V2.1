@@ -973,3 +973,11 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270279000000 | [sales_outbox_constraint_quarentena_e_historico](migrations/20270279000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
 | 20270280000000 | [20270280000000_process_weekly_league_reset_so_gestor](migrations/20270280000000_20270280000000_process_weekly_league_reset_so_gestor.sql) | 0 |
 | 20270283000000 | [saved_filters_nao_dispara_duas_vezes](migrations/20270283000000_saved_filters_nao_dispara_duas_vezes.sql) | 1 |
+| 20270284000000 | [20270284000000_award_bonus_valida_trigger_condition_no_servidor](migrations/20270284000000_20270284000000_award_bonus_valida_trigger_condition_no_servidor.sql) | 0 |
+| 20270285000000 | [20270285000000_separa_arquivado_de_ganho](migrations/20270285000000_20270285000000_separa_arquivado_de_ganho.sql) | 0 |
+| 20270286000000 | [20270286000000_aplica_quorum_e_prazo_de_aprovacao](migrations/20270286000000_20270286000000_aplica_quorum_e_prazo_de_aprovacao.sql) | 0 |
+| 20270287000000 | [20270287000000_fk_quote_conversion_audit](migrations/20270287000000_20270287000000_fk_quote_conversion_audit.sql) | 0 |
+| 20270288000000 | [20270288000000_remove_indices_exatamente_duplicados](migrations/20270288000000_20270288000000_remove_indices_exatamente_duplicados.sql) | 0 |
+| 20270289000000 | [20270289000000_remove_gatilhos_duplicados_updated_at](migrations/20270289000000_20270289000000_remove_gatilhos_duplicados_updated_at.sql) | 0 |
+| 20270290000000 | [20270290000000_check_is_first_activation_ignora_venda_excluida](migrations/20270290000000_20270290000000_check_is_first_activation_ignora_venda_excluida.sql) | 0 |
+| 20270291000000 | [20270291000000_threshold_alert_sdr_para_numeric](migrations/20270291000000_20270291000000_threshold_alert_sdr_para_numeric.sql) | 0 |

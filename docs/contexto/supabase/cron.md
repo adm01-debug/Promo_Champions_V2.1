@@ -72,7 +72,6 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 286 | recompute-stage-baselines-daily | `0 4 * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('recompute-stage-baselines');` |
 | 288 | snapshot-forecast-hourly | `15 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('snapshot-forecast');` |
 | 289 | winloss-webhook-dispatcher-5min | `2,7,12,17,22,27,32,37,42,47,52,57 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');` |
-| 290 | expire-pending-approval-requests | `*/15 * * * *` | sim | postgres | postgres | `SELECT public.expire_pending_approval_requests();` |
 | 291 | retry-pending-internal-edge-jobs-2min | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.retry_pending_internal_edge_jobs();` |
 | 292 | webhook-deliveries-reenvio | `*/5 * * * *` | sim | postgres | postgres | `   SELECT net.http_post(     url := (SELECT value FROM public._internal_secrets WHERE key = 'functions_base_url') \|\| '/dispatch-webhook-retry',     headers := jsonb_build_object(       'Content-Type', 'application/json',       'apikey', (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'Authorization', 'Bearer ' \|\| (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'X-Cron-Secret', (SELECT value FROM public._internal_secrets WHERE key = 'coaching_cron_secret')     ),     body := jsonb_build_object('trigger', 'cron')   );   ` |
 | 293 | error-log-alerter-10min | `*/10 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('error-log-alerter');` |
@@ -83,3 +82,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 309 | refresh-product-usage-summary-daily | `37 5 * * *` | sim | postgres | postgres | `SELECT public.refresh_product_usage_summary();` |
 | 311 | run-integration-autotests-5min | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('run-integration-autotests');` |
 | 312 | eventos-despachante-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('eventos-despachante');` |
+| 314 | expire-pending-approval-requests | `*/15 * * * *` | sim | postgres | postgres | `SELECT public.expire_pending_approval_requests();` |

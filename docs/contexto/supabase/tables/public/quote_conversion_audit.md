@@ -41,9 +41,10 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| quote_conversion_audit_order_id_fkey | FOREIGN KEY | `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quote_conversion_audit_order_id_fkey | FOREIGN KEY | `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID` | SET NULL | NO ACTION | não |
 | quote_conversion_audit_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
-| quote_conversion_audit_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quote_conversion_audit_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID` | RESTRICT | NO ACTION | não |
+| quote_conversion_audit_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID` | SET NULL | NO ACTION | não |
 
 
 ## Índices

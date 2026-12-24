@@ -20,9 +20,6 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
-  _base_amount numeric;
-  _pct numeric;
-  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -54,35 +51,19 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
-    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
-    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
-    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
-    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
-    -- sobre toda venda criada no mes, de qualquer status e inclusive de
-    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
-    -- gravado (ou o contrario).
-    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
-    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id,
-             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
-      FROM public.sales s
-      WHERE status IN ('completed', 'won', 'closed')
-        AND deleted_at IS NULL
-        AND COALESCE(closed_at, updated_at) >= _period_start
-        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
+      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
+      FROM public.sales
+      WHERE created_at >= _period_start
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id AND _sp_id IN (
-      SELECT id FROM public.salespeople WHERE is_active = true
-    );
+    WHERE salesperson_id = _sp_id;
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -92,8 +73,7 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales
-    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
+    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -117,31 +97,11 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
-  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
-  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
-  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
-  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
-  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
-  IF _bonus.bonus_kind = 'percentage' THEN
-    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
-    FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL;
-    _pct := COALESCE(_bonus.bonus_amount, 0);
-    _valor := round(_base_amount * _pct / 100.0, 2);
-  ELSE
-    _pct := NULL;
-    _base_amount := NULL;
-    _valor := COALESCE(_bonus.bonus_amount, 0);
-  END IF;
-
+  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
-    bonus_percentage, base_amount
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
   ) VALUES (
-    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
-    _pct, _base_amount
+    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;

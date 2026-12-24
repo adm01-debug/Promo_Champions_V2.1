@@ -296,6 +296,7 @@
 | public.quote_client_approval_evidence | crm_contact_id | public.account_contacts | id | SET NULL | NO ACTION |
 | public.quote_client_approval_evidence | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.quote_conversion_audit | order_id | public.orders | id | SET NULL | NO ACTION |
+| public.quote_conversion_audit | quote_id | public.quotes | id | RESTRICT | NO ACTION |
 | public.quote_conversion_audit | sale_id | public.sales | id | SET NULL | NO ACTION |
 | public.quote_items | product_id | public.products | id | SET NULL | NO ACTION |
 | public.quote_items | quote_id | public.quotes | id | CASCADE | NO ACTION |

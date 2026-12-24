@@ -2,6 +2,15 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 17:09 UTC
+
+- **constraints** adicionado (2): `public.quote_conversion_audit.quote_conversion_audit_quote_id_fkey`, `public.sales.sales_status_check`
+- **constraints** alterado (3): `public.quote_conversion_audit.quote_conversion_audit_order_id_fkey`, `public.quote_conversion_audit.quote_conversion_audit_sale_id_fkey`, `public.quotes.quotes_status_check`
+- **cron jobs** adicionado (1): `314:expire-pending-approval-requests`
+- **cron jobs** removido (1): `290:expire-pending-approval-requests`
+- **functions** alterado (6): `public.award_bonus_if_eligible(_bonus_id uuid, _computed_amount numeric, _bonus_kind text)`, `public.decide_approval_request(p_request_id uuid, p_decision text, p_comments text)`, `public.expire_pending_approval_requests()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.pode_aprovar_comercial()`
+- **migrations** adicionado (8): `20270284000000_20270284000000_award_bonus_valida_trigger_condition_no_servidor`, `20270285000000_20270285000000_separa_arquivado_de_ganho`, `20270286000000_20270286000000_aplica_quorum_e_prazo_de_aprovacao`, `20270287000000_20270287000000_fk_quote_conversion_audit`, `20270288000000_20270288000000_remove_indices_exatamente_duplicados`, `20270289000000_20270289000000_remove_gatilhos_duplicados_updated_at`, `20270290000000_20270290000000_check_is_first_activation_ignora_venda_excluida`, `20270291000000_20270291000000_threshold_alert_sdr_para_numeric`
+
 ## 2026-12-24 15:42 UTC
 
 - **functions** alterado (1): `public.ensure_single_default_filter()`

@@ -79322,7 +79322,7 @@
           "order_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL",
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID",
         "name": "quote_conversion_audit_order_id_fkey",
         "on_delete": "SET NULL",
         "on_update": "NO ACTION",
@@ -79334,7 +79334,7 @@
         "schema": "public",
         "table": "quote_conversion_audit",
         "type": "FOREIGN KEY",
-        "validated": true
+        "validated": false
       },
       {
         "columns": [
@@ -79355,10 +79355,29 @@
       },
       {
         "columns": [
+          "quote_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID",
+        "name": "quote_conversion_audit_quote_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "quotes",
+        "schema": "public",
+        "table": "quote_conversion_audit",
+        "type": "FOREIGN KEY",
+        "validated": false
+      },
+      {
+        "columns": [
           "sale_id"
         ],
         "deferrable": false,
-        "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL",
+        "definition": "FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID",
         "name": "quote_conversion_audit_sale_id_fkey",
         "on_delete": "SET NULL",
         "on_update": "NO ACTION",
@@ -79370,7 +79389,7 @@
         "schema": "public",
         "table": "quote_conversion_audit",
         "type": "FOREIGN KEY",
-        "validated": true
+        "validated": false
       },
       {
         "columns": [
@@ -79731,7 +79750,7 @@
           "status"
         ],
         "deferrable": false,
-        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])) NOT VALID",
+        "definition": "CHECK (status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))",
         "name": "quotes_status_check",
         "on_delete": null,
         "on_update": null,
@@ -79741,7 +79760,7 @@
         "schema": "public",
         "table": "quotes",
         "type": "CHECK",
-        "validated": false
+        "validated": true
       },
       {
         "columns": [
@@ -81897,6 +81916,23 @@
         "schema": "public",
         "table": "sales",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text]))",
+        "name": "sales_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "sales",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -88775,15 +88811,6 @@
         },
         {
           "active": true,
-          "command": "SELECT public.expire_pending_approval_requests();",
-          "database": "postgres",
-          "jobid": 290,
-          "jobname": "expire-pending-approval-requests",
-          "schedule": "*/15 * * * *",
-          "username": "postgres"
-        },
-        {
-          "active": true,
           "command": "SELECT public.retry_pending_internal_edge_jobs();",
           "database": "postgres",
           "jobid": 291,
@@ -88870,6 +88897,15 @@
           "jobid": 312,
           "jobname": "eventos-despachante-1min",
           "schedule": "* * * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT public.expire_pending_approval_requests();",
+          "database": "postgres",
+          "jobid": 314,
+          "jobname": "expire-pending-approval-requests",
+          "schedule": "*/15 * * * *",
           "username": "postgres"
         }
       ]
@@ -93196,7 +93232,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8935711fdfd92a2d",
+        "definition_sha": "4dcf2d39c4695ed0",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -96990,7 +97026,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "71e4e0948ed292ad",
+        "definition_sha": "9d20e3c12561b6df",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98118,7 +98154,7 @@
           ],
           "code_total_files": 1,
           "cron": [
-            "290:expire-pending-approval-requests"
+            "314:expire-pending-approval-requests"
           ],
           "db": [],
           "triggers": [],
@@ -103601,6 +103637,7 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
@@ -103810,6 +103847,7 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
+            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
@@ -105608,8 +105646,7 @@
             "public.comercial_alcada_historico",
             "public.comercial_desconto_decidir",
             "public.comercial_desconto_fila",
-            "public.comercial_desconto_solicitar",
-            "public.decide_approval_request"
+            "public.comercial_desconto_solicitar"
           ],
           "triggers": [],
           "views": []
@@ -150307,6 +150344,46 @@
         "statements": 1,
         "statements_sha": "1f18b719f848a1be",
         "version": "20270283000000"
+      },
+      {
+        "name": "20270284000000_award_bonus_valida_trigger_condition_no_servidor",
+        "statements": null,
+        "version": "20270284000000"
+      },
+      {
+        "name": "20270285000000_separa_arquivado_de_ganho",
+        "statements": null,
+        "version": "20270285000000"
+      },
+      {
+        "name": "20270286000000_aplica_quorum_e_prazo_de_aprovacao",
+        "statements": null,
+        "version": "20270286000000"
+      },
+      {
+        "name": "20270287000000_fk_quote_conversion_audit",
+        "statements": null,
+        "version": "20270287000000"
+      },
+      {
+        "name": "20270288000000_remove_indices_exatamente_duplicados",
+        "statements": null,
+        "version": "20270288000000"
+      },
+      {
+        "name": "20270289000000_remove_gatilhos_duplicados_updated_at",
+        "statements": null,
+        "version": "20270289000000"
+      },
+      {
+        "name": "20270290000000_check_is_first_activation_ignora_venda_excluida",
+        "statements": null,
+        "version": "20270290000000"
+      },
+      {
+        "name": "20270291000000_threshold_alert_sdr_para_numeric",
+        "statements": null,
+        "version": "20270291000000"
       }
     ],
     "policies": [
