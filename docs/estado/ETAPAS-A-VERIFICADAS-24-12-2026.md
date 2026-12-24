@@ -73,3 +73,28 @@ varrido. Consertar significa escolher entre:
 recusada em 13/12. **Com a credencial atual o acesso funciona** — a medição
 agora é possível e é o que falta para a 169 (criar os índices que a medição
 apontar). Nenhum índice deve nascer de palpite.
+
+## Achado fora das 119 etapas: a suíte E2E gravava em produção
+
+Enquanto media as consultas lentas (`etapa 168`), `pg_stat_statements`
+apontou `SELECT row_to_json(t) FROM public.audit_logs` levando 267 s numa
+chamada. Foi o rastro do problema real.
+
+`audit_logs` guardava **13.323 vendas, 13.605 pedidos, 16.813 cotações e
+8.793 comissões** criadas e apagadas desde 01/10/2026, a um ritmo de **31
+vendas por hora**. Todas com nome de cliente de teste (`E2E Validation`,
+`E2E Race Trigger vs RPC`, `E2E Concurrent x5`, …) — **nenhuma venda real
+foi perdida**: estado conferido em 24/12, 960 vendas vivas, 0 soft-deleted,
+R$ 6.086.715,14.
+
+Origem: `.github/workflows/quote-to-sale-e2e.yml` rodava em **todo push de
+PR** usando os secrets de integração, que apontam para o projeto oficial. O
+job `e2e` de `pr-checks.yml` já tinha sido desligado de PRs no commit
+`460622417`; este workflow ficou de fora.
+
+Efeito colateral medido: `quote_conversion_audit` tem 1.024 de 1.066 linhas
+com `quote_id` órfão — a venda de teste foi apagada, o log de auditoria ficou.
+
+Correção na PR #1790: os dois jobs que usam credencial passam a rodar só em
+`workflow_dispatch`, e o gatilho `pull_request` sai inteiro. Nada de
+cobertura é perdido: `pr-checks.yml` roda `vitest run` sem filtro em toda PR.
