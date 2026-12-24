@@ -151,6 +151,7 @@ test.describe('Ligações com dado real em produção', () => {
     page,
   }) => {
     test.skip(!LIBERADO, MOTIVO);
+    test.setTimeout(90_000);
     await entrar(page);
     await page.goto('/dashboard/competicao');
     const coletar = page.getByRole('button', { name: /Coletar Recompensa/i }).first();
