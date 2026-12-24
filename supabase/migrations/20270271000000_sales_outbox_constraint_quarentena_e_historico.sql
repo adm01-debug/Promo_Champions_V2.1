@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Alinha a constraint de `sales_outbox` entre o repositorio e producao.
 --
 -- Causa (docs/integracoes/outbox-kit-champions.md, secao 2): producao aceita
