@@ -282,3 +282,14 @@
 20270280000000
 20270263000000
 20270271000000
+
+# Numeracao anterior da mesma migration da #1758 (20270264000000): ja foi
+# aplicada em producao pelo pipeline da PR antes da renumeracao para 20270271.
+# O arquivo vive so na branch, entao a base fica com essa versao sem arquivo no
+# repo e o drift reprova toda PR aberta. Remover quando a #1758 entrar na main.
+20270264000000
+
+# 20270266000000_destinos_saem_do_placeholder.sql esta aplicada em producao e o
+# arquivo vive na branch da PR #1766 (ainda aberta). Sem esta linha o drift da
+# base reprova toda PR aberta. Remover quando a #1766 entrar na main.
+20270266000000
