@@ -104,7 +104,11 @@ export function ApiIntegrationSettings() {
                   <Label htmlFor="company-name">Nome da Companhia/Integração</Label>
                   <Input
                     id="company-name"
+<<<<<<< HEAD
                     placeholder="Ex: Sistema ERP, Singu..."
+=======
+                    placeholder="Ex: Sistema ERP, Promo Gifts..."
+>>>>>>> da5f1ed74 (chore(ui): tira Bitrix24 dos textos que ainda sobram na interface)
                     value={companyName}
                     onChange={e => setCompanyName(e.target.value)}
                   />
