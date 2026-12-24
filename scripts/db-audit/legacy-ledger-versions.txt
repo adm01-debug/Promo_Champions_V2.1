@@ -339,3 +339,7 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 20270289000000
 20270290000000
 20270291000000
+
+# 24/12/2026: a 20270278000000_integration_kind_sem_bitrix.sql (PR #1780) foi aplicada em producao por esta branch.
+# Remover esta linha depois que esta PR entrar na main.
+20270278000000
