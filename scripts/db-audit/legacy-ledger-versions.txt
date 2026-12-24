@@ -316,3 +316,19 @@
 # 24/12/2026: a 20270271000000_sales_outbox_constraint_quarentena_e_historico.sql
 # (PR #1758) esta aplicada em producao e o arquivo vive nesta branch.
 # Remover quando a #1758 entrar na main.
+# 24/12/2026: versoes aplicadas em producao que moram em OUTRAS branches
+# abertas (#1776, #1781, #1785, #1788 e a #1789 de resgate). Enquanto
+# nenhuma delas entrar na main, o job "Repo vs supabase_migrations" de
+# qualquer PR reprova. Remover este bloco quando as PRs entrarem.
+20270277000000
+20270279000000
+20270280000000
+20270283000000
+20270284000000
+20270285000000
+20270286000000
+20270287000000
+20270288000000
+20270289000000
+20270290000000
+20270291000000
