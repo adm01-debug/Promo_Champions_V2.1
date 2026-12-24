@@ -322,3 +322,16 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 # Remover estas duas linhas quando a #1781 entrar na main.
 20270271000000
 20270279000000
+
+# 24/12/2026: quatro versoes aplicadas em producao cujos arquivos vivem nas
+# branches de PRs ainda abertas. O gate "Repo vs supabase_migrations" compara a
+# base com O REPO DA BRANCH: enquanto as PRs nao entram na main, cada versao fica
+# orfa e o gate fica vermelho em TODA PR aberta, escondendo falha de verdade.
+# Registradas aqui uma vez so, com a PR dona do arquivo. Remover do arquivo
+# todas as linhas abaixo depois que TODAS essas PRs entrarem na main.
+#
+# 20270271000000 -> PR #1758 (sales_outbox aceita quarentena e historico)
+# 20270277000000 -> PR #1776/#1780 (bitrix fora de verdade)
+# 20270279000000 -> PR #1781 (sales_outbox versao alinhada)
+# 20270280000000 -> PR #1785 (reset de liga semanal so gestor)
+20270280000000
