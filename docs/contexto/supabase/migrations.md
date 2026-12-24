@@ -963,3 +963,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270265000000 | [porta_indicadores_360_champions](migrations/20270265000000_porta_indicadores_360_champions.sql) | 0 |
 | 20270266000000 | [data_do_evento_do_cliente](migrations/20270266000000_data_do_evento_do_cliente.sql) | 0 |
 | 20270267000000 | [marca_de_venda_de_teste](migrations/20270267000000_marca_de_venda_de_teste.sql) | 0 |
+| 20270268000000 | [painel_de_prazo_sem_venda_de_teste](migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql) | 0 |

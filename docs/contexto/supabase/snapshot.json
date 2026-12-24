@@ -106037,7 +106037,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "cfe19a68c16d8090",
+        "definition_sha": "194a0bfacb7c691e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -150474,6 +150474,11 @@
         "name": "marca_de_venda_de_teste",
         "statements": null,
         "version": "20270267000000"
+      },
+      {
+        "name": "painel_de_prazo_sem_venda_de_teste",
+        "statements": null,
+        "version": "20270268000000"
       }
     ],
     "policies": [

@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 00:48 UTC
+
+- **functions** alterado (1): `public.prazo_pontualidade_painel(_dias integer)`
+- **migrations** adicionado (1): `20270268000000_painel_de_prazo_sem_venda_de_teste`
+
 ## 2026-12-23 21:33 UTC
 
 - **functions** alterado (1): `public.indicadores_360_champions(p_chave text)`

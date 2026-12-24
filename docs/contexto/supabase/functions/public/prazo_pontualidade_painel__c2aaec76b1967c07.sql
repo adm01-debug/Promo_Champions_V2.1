@@ -20,6 +20,7 @@ BEGIN
       FROM public.orders o
      WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1))
        AND o.status <> 'cancelled'
+       AND o.eh_teste = false
   ), clas AS (
     SELECT *,
            CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar'
@@ -51,7 +52,7 @@ BEGIN
           SELECT s.name AS fornecedor,
                  count(*)::integer AS pedidos,
                  count(*) FILTER (WHERE so.actual_delivery <= so.expected_delivery)::integer AS no_prazo,
-                 round(avg(so.actual_delivery - so.expected_delivery)::numeric, 1) AS atraso_medio
+                 round(avg(extract(epoch FROM (so.actual_delivery - so.expected_delivery)) / 86400.0)::numeric, 1) AS atraso_medio
             FROM public.supplier_orders so
             JOIN public.suppliers s ON s.id = so.supplier_id
            WHERE so.expected_delivery IS NOT NULL
