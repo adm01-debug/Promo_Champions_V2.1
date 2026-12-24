@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 09:52 UTC
+
+- **functions** alterado (5): `public.get_current_salesperson_id()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.tg_orders_copia_data_evento()`, `public.tg_quotes_propaga_data_evento()`
+- **migrations** adicionado (1): `20270269000000_20270269000000_data_do_evento_do_cliente`
+
 ## 2026-12-24 07:48 UTC
 
 - **colunas** removido (12): `public.bitrix24_sync_logs.companies_from_bitrix`, `public.bitrix24_sync_logs.companies_to_bitrix`, `public.bitrix24_sync_logs.created_at`, `public.bitrix24_sync_logs.deals_from_bitrix`, `public.bitrix24_sync_logs.deals_to_bitrix`, `public.bitrix24_sync_logs.duration_ms`, `public.bitrix24_sync_logs.error_message`, `public.bitrix24_sync_logs.id`, `public.bitrix24_sync_logs.status`, `public.bitrix24_sync_logs.sync_type`, `public.bitrix24_sync_logs.triggered_by`, `public.icp_data.bitrix_id`

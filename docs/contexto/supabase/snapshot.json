@@ -101339,7 +101339,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 108,
+          "code_total_files": 109,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103578,7 +103578,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 238,
+          "code_total_files": 240,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103786,7 +103786,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 238,
+          "code_total_files": 240,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -108801,8 +108801,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -109166,8 +109171,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -150250,6 +150260,11 @@
         "name": "painel_de_prazo_sem_venda_de_teste",
         "statements": null,
         "version": "20270268000000"
+      },
+      {
+        "name": "20270269000000_data_do_evento_do_cliente",
+        "statements": null,
+        "version": "20270269000000"
       },
       {
         "name": "20270273000000_comissao_regra_da_taxa_cadastrada",
