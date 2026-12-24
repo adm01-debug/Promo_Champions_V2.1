@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 955,
+ "migrations": 957,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -231,6 +231,7 @@
   "v_rate_limit_blocked_sellers",
   "v_security_definer_exposure",
   "v_web_vitals_p75",
+  "vw_pedidos_reais",
   "web_vitals_p75_last7d"
  ],
  "funcoes": [
@@ -454,6 +455,7 @@
   "fn_icp_sync_client",
   "fn_itens_do_orcamento_para_item",
   "fn_list_cron_jobs",
+  "fn_marcar_dados_de_teste_existentes",
   "fn_normalize_quotes_inbound",
   "fn_notify_victory",
   "fn_purge_rollback_snapshots",
@@ -681,12 +683,14 @@
   "tg_order_items_sku_gifts",
   "tg_order_marca_primeira_venda",
   "tg_orders_copia_vinculo_singu",
+  "tg_orders_herda_marca_de_teste",
   "tg_provisao_comissao_na_formalizacao",
   "tg_publica_pedido_formalizado",
   "tg_publica_status_do_pedido",
   "tg_quote_approval_evidence_before_insert",
   "tg_quote_items_sku_gifts",
   "tg_quotes_guard_client_approval",
+  "tg_quotes_herda_marca_de_teste",
   "tg_sales_outbox_from_order",
   "tg_sales_outbox_touch_updated_at",
   "tg_supply_enqueue_from_order_item",
@@ -1824,6 +1828,13 @@
    "funcao": "tg_order_marca_primeira_venda"
   },
   {
+   "nome": "trg_orders_herda_marca_de_teste",
+   "quando": "before",
+   "evento": "insert or update of client_id",
+   "tabela": "orders",
+   "funcao": "tg_orders_herda_marca_de_teste"
+  },
+  {
    "nome": "trg_provisao_comissao_na_formalizacao",
    "quando": "after",
    "evento": "insert or update of status",
@@ -2046,6 +2057,13 @@
    "evento": "insert or update of status",
    "tabela": "quotes",
    "funcao": "tg_quotes_guard_client_approval"
+  },
+  {
+   "nome": "trg_quotes_herda_marca_de_teste",
+   "quando": "before",
+   "evento": "insert or update of client_id",
+   "tabela": "quotes",
+   "funcao": "tg_quotes_herda_marca_de_teste"
   },
   {
    "nome": "trg_webhook_outbox_from_quote_approval",
@@ -12977,6 +12995,13 @@
      "pk": false,
      "default": null,
      "ref": "auth"
+    },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
     },
     "email": {
      "tipo": "text",
@@ -30676,6 +30701,13 @@
      "default": "'nao_aplicavel'",
      "ref": null
     },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "id": {
      "tipo": "uuid",
      "nn": true,
@@ -30842,6 +30874,11 @@
      "unico": false
     },
     {
+     "nome": "idx_orders_eh_teste",
+     "colunas": "eh_teste",
+     "unico": false
+    },
+    {
      "nome": "idx_orders_salesperson_id",
      "colunas": "salesperson_id",
      "unico": false
@@ -30884,6 +30921,7 @@
     "trg_log_order_creation",
     "trg_log_order_status_change",
     "trg_order_marca_primeira_venda",
+    "trg_orders_herda_marca_de_teste",
     "trg_provisao_comissao_na_formalizacao",
     "trg_publica_pedido_formalizado",
     "trg_publica_status_do_pedido"
@@ -36830,6 +36868,13 @@
      "default": null,
      "ref": null
     },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "exchange_rate": {
      "tipo": "numeric(15,6)",
      "nn": false,
@@ -37066,6 +37111,11 @@
      "unico": false
     },
     {
+     "nome": "idx_quotes_eh_teste",
+     "colunas": "eh_teste",
+     "unico": false
+    },
+    {
      "nome": "idx_quotes_external_quote_id",
      "colunas": "external_quote_id",
      "unico": false
@@ -37144,6 +37194,7 @@
     "trg_convert_quote_to_order",
     "trg_enqueue_v4_callback",
     "trg_quotes_guard_client_approval",
+    "trg_quotes_herda_marca_de_teste",
     "trg_webhook_outbox_from_quote_approval",
     "update_quotes_updated_at"
    ],

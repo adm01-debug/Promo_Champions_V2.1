@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
+  "commit": "a322fbc3864fae85143026cf36db5ad96377b14b",
   "branch": "main",
-  "data_commit": "2026-12-23T18:56:36-03:00",
+  "data_commit": "2026-12-23T22:47:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a322fbc",
+    "data": "2026-12-23",
+    "assunto": "feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)"
+   },
+   {
+    "sha": "4f86e2a",
+    "data": "2026-12-23",
+    "assunto": "fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)"
+   },
    {
     "sha": "425e992",
     "data": "2026-12-23",
@@ -121,19 +131,9 @@
     "sha": "4b59909",
     "data": "2026-12-22",
     "assunto": "chore(deps): bump @sentry/react from 11.24.0 to 11.27.0 (#1704)"
-   },
-   {
-    "sha": "62fcd16",
-    "data": "2026-12-22",
-    "assunto": "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)"
-   },
-   {
-    "sha": "30d848e",
-    "data": "2026-12-22",
-    "assunto": "infra: regera o grafo do Graphify todo dia e entrega por PR (#1721)"
    }
   ],
-  "arquivos_mudados_7d": 570,
+  "arquivos_mudados_7d": 567,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -185,7 +185,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "pasta": "src/components/pipeline",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 52
+    "mudancas": 53
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -262,7 +262,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
     "mudancas": 5
    },
    {
@@ -294,7 +294,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/VendedorDashboard.tsx",
+    "arquivo": "src/pages/admin/AdminComercial.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4943,
+  "arquivos_total": 4945,
   "arquivos_codigo": 3485,
-  "linhas_codigo": 569665,
+  "linhas_codigo": 569791,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 447,
-  "migrations": 955,
+  "migrations": 957,
   "cron_jobs": 74,
   "testes": 736,
   "workflows": 35,
@@ -480,7 +480,7 @@
   },
   "scripts/db": {
    "arquivos": 5,
-   "linhas": 928
+   "linhas": 1054
   },
   "scripts/db-audit": {
    "arquivos": 3,
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 93
+  "arquivos_acima_500_linhas": 94
  },
  "todos": [
   {

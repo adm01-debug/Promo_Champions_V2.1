@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
+  "sha": "a322fbc3864fae85143026cf36db5ad96377b14b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-23 22:02 UTC",
-  "files_total": 4948,
-  "code_files": 4497,
-  "code_lines": 637069
+  "generated_at": "2026-12-24 02:13 UTC",
+  "files_total": 4950,
+  "code_files": 4499,
+  "code_lines": 637422
  },
  "version": "1.3.2",
- "facts_hash": "310725a550b6584f",
+ "facts_hash": "d49df3a581ec1295",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1603,
-   ".sql": 1012,
+   ".sql": 1014,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -58629,7 +58629,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue_em IS NOT NULL THEN pu …",
+    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' AND o.eh_teste = false ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue …",
     "raises": [
      "sem_permissao"
     ],
@@ -59611,6 +59611,49 @@
      "vw_pedidos_reais"
     ]
    },
+   "fn_marcar_dados_de_teste_existentes": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "orders",
+     "quotes"
+    ]
+   },
+   "tg_orders_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -59658,21 +59701,6 @@
      "v_id"
     ]
    },
-   "fn_marcar_dados_de_teste_existentes": {
-    "args": "",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
-    "raises": [],
-    "tables": [
-     "clients",
-     "orders",
-     "quotes"
-    ]
-   },
    "tg_orders_copia_data_evento": {
     "args": "",
     "returns": "trigger",
@@ -59685,34 +59713,6 @@
     "tables": [
      "NEW",
      "quotes"
-    ]
-   },
-   "tg_orders_herda_marca_de_teste": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "clients"
-    ]
-   },
-   "tg_quotes_herda_marca_de_teste": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "clients"
     ]
    },
    "tg_quotes_propaga_data_evento": {
@@ -67354,6 +67354,22 @@
     "unique": false,
     "where": "WHERE arquivado_em IS NULL",
     "src": "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql"
+   },
+   {
+    "name": "idx_orders_eh_teste",
+    "table": "orders",
+    "columns": "eh_teste",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql"
+   },
+   {
+    "name": "idx_quotes_eh_teste",
+    "table": "quotes",
+    "columns": "eh_teste",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql"
    },
    {
     "name": "approval_requests_quote_idx",
@@ -76358,6 +76374,8 @@
    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
    "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
    "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
+   "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+   "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -106227,6 +106245,9 @@
    "column:cadence_steps.arquivado_por": "auth.uid() de quem arquivou o passo.",
    "column:cadence_steps.arquivado_motivo": "Motivo opcional informado no arquivamento do passo.",
    "table:indicadores_360_chaves": "Chaves de leitura da porta indicadores-360 (Q70). Uma por consumidor; guarda so o hash sha256.",
+   "column:orders.eh_teste": "Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.",
+   "column:quotes.eh_teste": "Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio.",
+   "column:clients.eh_teste": "Cliente de teste/demonstracao (massa de dados, sondas de integracao).",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -107416,7 +107437,6 @@
    "column:clients.activated_at": "Data e hora da ativação do cliente.",
    "column:clients.company": "Empresa associada ao cliente, quando informada.",
    "column:clients.created_at": "Data e hora de criação do cadastro do cliente.",
-   "column:clients.eh_teste": "Cliente de teste/demonstracao (massa de dados, sondas de integracao).",
    "column:clients.email": "Endereço de e-mail do cliente, quando informado.",
    "column:clients.email_verified": "Indica se o endereço de e-mail foi verificado.",
    "column:clients.id": "Identificador único do cliente.",
@@ -108754,7 +108774,6 @@
    "column:orders.client_id": "Coluna client_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.clients(id).",
    "column:orders.created_at": "Coluna created_at da tabela public.orders. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
    "column:orders.data_evento": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
-   "column:orders.eh_teste": "Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:orders.id": "Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
    "column:orders.metadata": "Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: '{}'::jsonb.",
    "column:orders.notes": "Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.",
@@ -109234,7 +109253,6 @@
    "column:quotes.description": "Descrição do orçamento.",
    "column:quotes.discount_amount": "Valor monetário do desconto, em BRL.",
    "column:quotes.discount_percent": "Percentual de desconto informado no orçamento; a escala não é fixada por constraint.",
-   "column:quotes.eh_teste": "Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio.",
    "column:quotes.exchange_rate": "Taxa de câmbio associada ao orçamento, conforme definida pela integração ou aplicação.",
    "column:quotes.external_quote_id": "Identificador do orçamento no sistema externo, quando disponível.",
    "column:quotes.external_reference": "Referência do orçamento em sistema externo, quando disponível.",
@@ -127103,7 +127121,7 @@
   {
    "module": "scripts",
    "files": 117,
-   "lines": 28583,
+   "lines": 28709,
    "tables": [
     "a",
     "achievements",
@@ -129245,8 +129263,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 955,
-   "lines": 89783,
+   "files": 957,
+   "lines": 90010,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -238104,7 +238122,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue_em IS NOT NULL THEN pu …",
+    "body": "DECLARE v_resumo jsonb; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'sem_permissao'; END IF; WITH base AS ( SELECT o.id, o.prazo_prometido, (SELECT min(e.created_at)::date FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'delivered') AS entregue_em FROM public.orders o WHERE o.created_at >= (current_date - GREATEST(COALESCE(_dias, 180), 1)) AND o.status <> 'cancelled' AND o.eh_teste = false ), clas AS ( SELECT *, CASE WHEN prazo_prometido IS NULL THEN 'a_confirmar' WHEN entregue_em IS NULL THEN 'em_aberto' WHEN entregue_em <= prazo_prometido THEN 'no_prazo' ELSE 'atrasado' END AS situacao, CASE WHEN prazo_prometido IS NOT NULL AND entregue …",
     "raises": [
      "sem_permissao"
     ],
@@ -239086,6 +239104,49 @@
      "vw_pedidos_reais"
     ]
    },
+   "fn_marcar_dados_de_teste_existentes": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
+    "raises": [],
+    "tables": [
+     "clients",
+     "orders",
+     "quotes"
+    ]
+   },
+   "tg_orders_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
+   "tg_quotes_herda_marca_de_teste": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
+    "raises": [],
+    "tables": [
+     "NEW",
+     "clients"
+    ]
+   },
    "bi_vendas_ganhas_por_cliente": {
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
@@ -239133,21 +239194,6 @@
      "v_id"
     ]
    },
-   "fn_marcar_dados_de_teste_existentes": {
-    "args": "",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN UPDATE public.clients SET eh_teste = true WHERE eh_teste = false AND (email ILIKE '%@empresademo%' OR email ILIKE '%@test.com' OR email ILIKE '%@probe.test'); UPDATE public.orders o SET eh_teste = true WHERE o.eh_teste = false AND ( EXISTS (SELECT 1 FROM public.clients c WHERE c.id = o.client_id AND c.eh_teste) OR o.metadata->>'client_email' ILIKE '%empresademo%' OR o.metadata->>'client_email' ILIKE '%@test.com' OR o.metadata->>'client_email' ILIKE '%@probe.test' OR o.order_number ILIKE 'TESTE-%' ); UPDATE public.quotes q SET eh_teste = true WHERE q.eh_teste = false AND q.client_id IN (SELECT id FROM public.clients WHERE eh_teste); END;",
-    "raises": [],
-    "tables": [
-     "clients",
-     "orders",
-     "quotes"
-    ]
-   },
    "tg_orders_copia_data_evento": {
     "args": "",
     "returns": "trigger",
@@ -239160,34 +239206,6 @@
     "tables": [
      "NEW",
      "quotes"
-    ]
-   },
-   "tg_orders_herda_marca_de_teste": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "clients"
-    ]
-   },
-   "tg_quotes_herda_marca_de_teste": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN SELECT c.eh_teste INTO NEW.eh_teste FROM public.clients c WHERE c.id = NEW.client_id; END IF; RETURN NEW; END;",
-    "raises": [],
-    "tables": [
-     "NEW",
-     "clients"
     ]
    },
    "tg_quotes_propaga_data_evento": {
@@ -287988,7 +288006,7 @@
   },
   "scripts/db/check-schema-sql-fresh.mjs": {
    "path": "scripts/db/check-schema-sql-fresh.mjs",
-   "lines": 375,
+   "lines": 501,
    "params": [
     {
      "name": "SCHEMA",
@@ -288008,6 +288026,7 @@
     "Policies de producao que ja faltavam quando a regra (2) entrou. O gate",
     "* Regra (1), com uma segunda forma de isencao: a migration cria ou substitui um",
     "e o cabecalho da funcao e os comandos de fora; nao pode haver DDL de outro",
+    "que a regra (1) sabe conferir no schema.sql quando a migration foi aplicada",
     "apenas quando TODOS os arquivos de migration da PR trazem o marcador E a",
     "(migration apagada) nao pode ser conferido, entao nao isenta.",
     "---- regra (2): schema.sql cobre as policies de producao ----"
@@ -377478,6 +377497,14 @@
    "path": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
    "lines": 206
   },
+  "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql": {
+   "path": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+   "lines": 138
+  },
+  "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql": {
+   "path": "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
+   "lines": 89
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -380026,10 +380053,31 @@
   }
  },
  "git": {
-  "sha": "425e9920e1d017bd8ba2534b22f70577b2bf910b",
+  "sha": "a322fbc3864fae85143026cf36db5ad96377b14b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a322fbc",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)",
+    "files": [
+     "docs/contratos/indicadores-360-champions.md",
+     "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+     "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "4f86e2a",
+    "date": "2026-12-23",
+    "author": "adm01-debug",
+    "subject": "fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)",
+    "files": [
+     "scripts/db/check-schema-sql-fresh.mjs"
+    ]
+   },
    {
     "sha": "425e992",
     "date": "2026-12-23",
@@ -380391,34 +380439,6 @@
      "supabase/migrations/20270257000000_auditoria_followup_so_status_e_retry.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "d15339e",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): devolve a saída da etapa de cadência, arquivando em vez de excluir (#1622)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/cadences/CadenceStepRow.tsx",
-     "src/components/cadences/EditCadenceDialog.tsx",
-     "src/hooks/cadences/arquivarPassoCadencia.test.tsx",
-     "src/hooks/cadences/useCadenceMutations.ts",
-     "src/hooks/cadences/useCadenceQueries.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/auto-enroll-cadence/index.ts",
-     "supabase/migrations/20270255000000_cadencia_arquivar_passo.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "61ebda2",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(db): exceção comercial passa a registrar quem decidiu (#1614)",
-    "files": [
-     "supabase/migrations/20270253000000_excecao_comercial_carimba_decisor.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -380432,19 +380452,27 @@
    ],
    [
     "supabase/schema.sql",
-    8
+    7
    ],
    [
     "deno.lock",
     7
    ],
    [
-    "src/integrations/supabase/types.ts",
-    4
-   ],
-   [
     "scripts/db-audit/legacy-ledger-versions.txt",
     3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "docs/contratos/indicadores-360-champions.md",
+    2
+   ],
+   [
+    "scripts/db/check-schema-sql-fresh.mjs",
+    2
    ],
    [
     "tests/e2e/pages-ligacoes-orfaos.spec.ts",
@@ -380467,11 +380495,11 @@
     2
    ],
    [
-    "inventario/estado/rotas.json",
-    2
+    "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
+    1
    ],
    [
-    "docs/contratos/indicadores-360-champions.md",
+    "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
     1
    ],
    [
@@ -380480,10 +380508,6 @@
    ],
    [
     "supabase/tests/porta_indicadores_360_assertions.sql",
-    1
-   ],
-   [
-    "scripts/db/check-schema-sql-fresh.mjs",
     1
    ],
    [
@@ -380496,10 +380520,6 @@
    ],
    [
     "src/components/admin/PerformanceMonitor.tsx",
-    1
-   ],
-   [
-    "src/components/analytics/ObjectionsLibrary.tsx",
     1
    ]
   ]
