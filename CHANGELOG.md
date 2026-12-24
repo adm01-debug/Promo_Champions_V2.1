@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
+
+
+### Funcionalidades
+
+* **indicadores:** marca venda de teste e tira do calculo de negocio ([#1767](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1767)) ([a322fbc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a322fbc3864fae85143026cf36db5ad96377b14b))
+* **indicadores:** porta indicadores-360 do Champions para o Promo 360 ([#1764](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1764)) ([425e992](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/425e9920e1d017bd8ba2534b22f70577b2bf910b))
+
+
+### Correções
+
+* **db:** isentar migration cujo objeto ja esta no schema.sql com corpo identico ([#1762](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1762)) ([d7c6c20](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d7c6c20776224af1873809119e207a75d704a918))
+* **gate:** isenta migration cujos objetos ja estao no schema.sql ([#1770](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1770)) ([4f86e2a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4f86e2aff57216d693b4e6a385dd9a5d456882a8))
+
 ## [1.19.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.18.0...promo-champions-v2-v1.19.0) (2026-12-23)
 
 
