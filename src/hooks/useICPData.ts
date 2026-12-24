@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 export interface ICPData {
   id: string;
   client_id: string;
-  bitrix_id: string | null;
   ramo_atividade: string | null;
   grupo_nicho: string | null;
   capital_social: number | null;
