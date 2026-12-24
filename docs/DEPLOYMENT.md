@@ -75,12 +75,12 @@ Antes de mexer numa function:
 
 ## 5. Secrets e variáveis (configuração manual)
 
-| Onde                                                      | O que                                                 | Exemplos                                                                                                                                               |
-| --------------------------------------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Onde                                                      | O que                                                 | Exemplos                                                                                                                                                       |
+| --------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Supabase → Edge Functions → Secrets                       | Chaves usadas pelas functions                         | `RESEND_API_KEY`, `ELEVENLABS_API_KEY`, `TWILIO_AUTH_TOKEN`, `OPENROUTER_API_KEY`, `LOVABLE_API_KEY`, `SLACK_WEBHOOK_URL`, `V4_CALLBACK_*`, `*_WEBHOOK_SECRET` |
-| Vercel → Environment Variables                            | Vars do frontend (`VITE_*`) — **nunca deixar vazias** | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`                                                                                                   |
-| GitHub → Settings → Secrets                               | Credenciais de CI                                     | `VITE_SUPABASE_*`, `E2E_*`, `SUPABASE_ACCESS_TOKEN`                                                                                                    |
-| Tabela `provider_credentials` / `integration_connections` | Conectores configurados na UI admin `/admin/conexoes` | Meta Cloud, Z-API, Twilio, n8n, bancos externos                                                                                                        |
+| Vercel → Environment Variables                            | Vars do frontend (`VITE_*`) — **nunca deixar vazias** | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`                                                                                                           |
+| GitHub → Settings → Secrets                               | Credenciais de CI                                     | `VITE_SUPABASE_*`, `E2E_*`, `SUPABASE_ACCESS_TOKEN`                                                                                                            |
+| Tabela `provider_credentials` / `integration_connections` | Conectores configurados na UI admin `/admin/conexoes` | Meta Cloud, Z-API, Twilio, n8n, bancos externos                                                                                                                |
 
 Referência de envs do frontend em `.env.example` (só o que o código lê).
 
