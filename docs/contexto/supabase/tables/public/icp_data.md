@@ -25,7 +25,6 @@
 | 5 | `capital_social` | `numeric(15,2)` | sim |  |  | Capital social declarado pelo cliente, em BRL. |
 | 6 | `num_colaboradores` | `integer` | sim |  |  | Número de colaboradores declarado ou estimado. |
 | 7 | `is_icp_match` | `boolean` | sim | `false` |  | Indica se o cliente corresponde aos critérios de perfil de cliente ideal. |
-| 8 | `bitrix_id` | `text` | sim |  |  | Identificador do cliente no Bitrix24, quando disponível. |
 | 9 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação do registro ICP. |
 | 10 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização do registro ICP. |
 | 11 | `icp_score` | `integer` | sim | `0` |  | Pontuação de aderência do cliente ao perfil ICP; a escala é definida pela aplicação. |
@@ -47,11 +46,9 @@
 |---|---|---|---|---|---|---|
 | icp_data_client_id_key | btree | client_id | sim | sim |  | `CREATE UNIQUE INDEX icp_data_client_id_key ON public.icp_data USING btree (client_id)` |
 | icp_data_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX icp_data_pkey ON public.icp_data USING btree (id)` |
-| idx_icp_data_bitrix_id | btree | bitrix_id | não | sim |  | `CREATE INDEX idx_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id)` |
 | idx_icp_data_client_id | btree | client_id | não | sim |  | `CREATE INDEX idx_icp_data_client_id ON public.icp_data USING btree (client_id)` |
 | idx_icp_data_grupo | btree | grupo_nicho | não | sim |  | `CREATE INDEX idx_icp_data_grupo ON public.icp_data USING btree (grupo_nicho)` |
 | idx_icp_data_ramo | btree | ramo_atividade | não | sim |  | `CREATE INDEX idx_icp_data_ramo ON public.icp_data USING btree (ramo_atividade)` |
-| ux_icp_data_bitrix_id | btree | bitrix_id | sim | sim |  | `CREATE UNIQUE INDEX ux_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id)` |
 
 
 ## Policies (RLS)

@@ -74,8 +74,6 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.bi_abc_janelas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.bi_abc_vendas | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.bi_abc_vendas | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.bitrix24_sync_logs | authenticated | DELETE, INSERT, SELECT, UPDATE |
-| public.bitrix24_sync_logs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.blocked_ips | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.blocked_ips | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.buying_committee | authenticated | DELETE, INSERT, SELECT, UPDATE |

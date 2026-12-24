@@ -125,8 +125,6 @@ Uso e tamanho em `stats.md`.
 | public.battle_participants | battle_participants_pkey | btree | id | sim | sim |  |
 | public.battle_participants | idx_battle_participants_battle_id | btree | battle_id | não | sim |  |
 | public.battle_participants | idx_champ_battle_participants_salesperson_id | btree | salesperson_id | não | sim |  |
-| public.bitrix24_sync_logs | bitrix24_sync_logs_pkey | btree | id | sim | sim |  |
-| public.bitrix24_sync_logs | idx_bitrix24_sync_logs_created_at | btree | created_at | não | sim |  |
 | public.blocked_ips | blocked_ips_ip_address_key | btree | ip_address | sim | sim |  |
 | public.blocked_ips | blocked_ips_pkey | btree | id | sim | sim |  |
 | public.blocked_ips | idx_blocked_ips_address | btree | ip_address | não | sim |  |
@@ -636,11 +634,9 @@ Uso e tamanho em `stats.md`.
 | public.geocode_cache | geocode_cache_pkey | btree | query_key | sim | sim |  |
 | public.icp_data | icp_data_client_id_key | btree | client_id | sim | sim |  |
 | public.icp_data | icp_data_pkey | btree | id | sim | sim |  |
-| public.icp_data | idx_icp_data_bitrix_id | btree | bitrix_id | não | sim |  |
 | public.icp_data | idx_icp_data_client_id | btree | client_id | não | sim |  |
 | public.icp_data | idx_icp_data_grupo | btree | grupo_nicho | não | sim |  |
 | public.icp_data | idx_icp_data_ramo | btree | ramo_atividade | não | sim |  |
-| public.icp_data | ux_icp_data_bitrix_id | btree | bitrix_id | sim | sim |  |
 | public.icp_parameters | icp_parameters_pkey | btree | id | sim | sim |  |
 | public.inbound_reply_events | idx_inbound_reply_events_from_email | btree |  | não | sim |  |
 | public.inbound_reply_events | idx_inbound_reply_events_matched_enrollment_id | btree | matched_enrollment_id | não | sim |  |

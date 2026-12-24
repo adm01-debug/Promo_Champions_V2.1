@@ -2,6 +2,19 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 07:48 UTC
+
+- **colunas** removido (12): `public.bitrix24_sync_logs.companies_from_bitrix`, `public.bitrix24_sync_logs.companies_to_bitrix`, `public.bitrix24_sync_logs.created_at`, `public.bitrix24_sync_logs.deals_from_bitrix`, `public.bitrix24_sync_logs.deals_to_bitrix`, `public.bitrix24_sync_logs.duration_ms`, `public.bitrix24_sync_logs.error_message`, `public.bitrix24_sync_logs.id`, `public.bitrix24_sync_logs.status`, `public.bitrix24_sync_logs.sync_type`, `public.bitrix24_sync_logs.triggered_by`, `public.icp_data.bitrix_id`
+- **constraints** removido (1): `public.bitrix24_sync_logs.bitrix24_sync_logs_pkey`
+- **functions** alterado (2): `public.purge_old_telemetry(_retention_days integer)`, `public.update_updated_at_column()`
+- **grants** removido (2): `public.bitrix24_sync_logs:authenticated`, `public.bitrix24_sync_logs:service_role`
+- **indexes** removido (4): `public.bitrix24_sync_logs_pkey`, `public.idx_bitrix24_sync_logs_created_at`, `public.idx_icp_data_bitrix_id`, `public.ux_icp_data_bitrix_id`
+- **lints** removido (1): `policy_auth_fn_not_wrapped:public.bitrix24_sync_logs.Admins and managers can view sync logs`
+- **migrations** adicionado (1): `20270277000000_bitrix_fora_de_verdade`
+- **policies (RLS)** removido (1): `public.bitrix24_sync_logs.Admins and managers can view sync logs`
+- **tabelas** removido (1): `public.bitrix24_sync_logs`
+- **triggers** removido (1): `public.bitrix24_sync_logs.trg_bitrix24_sync_logs_updated_at`
+
 ## 2026-12-24 05:57 UTC
 
 - **functions** alterado (1): `public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text)`

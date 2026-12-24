@@ -13,46 +13,25 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"},
-    {"t":"duplicate_block_logs",     "c":"created_at"},
-    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
-    {"t":"query_telemetry",          "c":"created_at"},
-    {"t":"error_logs",               "c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"}
   ]'::jsonb;
-  rec jsonb;
-  n bigint;
-  total bigint := 0;
-  per_table jsonb := '{}'::jsonb;
+  item jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
+  affected bigint;
 BEGIN
-  IF _retention_days < 7 THEN
-    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
+  IF _retention_days < 1 THEN
+    RAISE EXCEPTION 'retention_days must be >= 1';
   END IF;
 
-  BEGIN
-    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
-      EXECUTE format(
-        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
-        rec->>'t', rec->>'c'
-      ) INTO n USING cutoff;
-      table_name := rec->>'t';
-      rows_deleted := n;
-      total := total + n;
-      per_table := per_table || jsonb_build_object(rec->>'t', n);
-      RETURN NEXT;
-    END LOOP;
-
-    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
-    VALUES ('purge_old_telemetry', 'completed', now(), total,
-            jsonb_build_object('retention_days', _retention_days,
-                               'cutoff', cutoff,
-                               'per_table', per_table));
-  EXCEPTION WHEN OTHERS THEN
-    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
-    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
-            jsonb_build_object('retention_days', _retention_days,
-                               'cutoff', cutoff,
-                               'per_table_before_failure', per_table));
-  END;
+  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
+    EXECUTE format(
+      'DELETE FROM public.%I WHERE %I < $1',
+      item->>'t', item->>'c'
+    ) USING cutoff;
+    GET DIAGNOSTICS affected = ROW_COUNT;
+    table_name := item->>'t';
+    rows_deleted := affected;
+    RETURN NEXT;
+  END LOOP;
 END;
 $function$
