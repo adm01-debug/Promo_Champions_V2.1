@@ -98,3 +98,43 @@ com `quote_id` órfão — a venda de teste foi apagada, o log de auditoria fico
 Correção na PR #1790: os dois jobs que usam credencial passam a rodar só em
 `workflow_dispatch`, e o gatilho `pull_request` sai inteiro. Nada de
 cobertura é perdido: `pr-checks.yml` roda `vitest run` sem filtro em toda PR.
+
+## Etapas 168 e 169: consultas lentas medidas
+
+`pg_stat_statements` **funciona** no projeto oficial. O bloqueio de 13/12
+era credencial, já resolvida. Extensões instaladas: `plpgsql, pg_cron,
+pg_net, pg_stat_statements, pg_trgm, pgcrypto, uuid-ossp, vector,
+supabase_vault`.
+
+Nenhum índice foi criado. A medição desmentiu a hipótese inicial, e criar
+índice por palpite é exatamente o que a etapa 169 proíbe. O que os números
+mostraram:
+
+| Ofensor | Chamadas | Média | Total | Veredito |
+|---|---|---|---|---|
+| listener do Realtime | 108.982 | 19 ms | 2.121 s | código do Supabase, não nosso |
+| `DO $$` do stress test | 257 | 5.283 ms | 1.358 s | rodava em PR, **já travado** (#1790) |
+| `trigger_internal_edge_job('sales-dispatch')` | 38.563 | 27 ms | 1.028 s | volume normal de fila |
+| `quotes` com join de salespeople | 774 | 2 a 2,4 s | 1.024 s | ver abaixo |
+| `cron.job_run_details` | 265 | 1.787 ms | 474 s | tabela do `pg_cron` |
+
+### O que NÃO era problema
+
+- **`sales` com 555.807 seq scans / 557 M linhas lidas**: a tabela tem 960
+  linhas vivas, 2,6 MB e **26 índices**, incluindo `idx_sales_created_at` e
+  `idx_sales_deleted_at`. Os números são histórico acumulado de estatística,
+  não inchaço. Nenhum `VACUUM FULL` necessário.
+- **`quotes` lento**: o `EXPLAIN ANALYZE` real dá **20 a 25 ms** em
+  qualquer `OFFSET` (0, 1.000 e 3.000). O plano usa `Memoize`, sem seq scan.
+  `mean_plan_time` é 0,0 ms. Ou seja: os 2,4 s não estão na query nem no
+  plano — são o caminho da requisição inteira (PostgREST + rede + payload).
+  **Não há índice a criar aqui.**
+
+### O que era problema
+
+O `supabase/tests/quote-to-sale-stress.sql` rodava 50 conversões de cotação
+em loop, dentro de uma transação fechada com `ROLLBACK`. Ele é **seguro por
+desenho** — não deixa resíduo. Mas descobrimos que ele estava referenciado
+apenas no path-filter do workflow, sem job que o executasse: era **código
+morto no CI**. Continua utilizável manualmente e fica registrado como
+pendência de cobertura real.
