@@ -79,5 +79,4 @@ BEGIN
            GROUP BY decisao
         ) y), '{}'::jsonb));
 END;
-$function$
-
+$function$;
