@@ -150267,6 +150267,11 @@
         "version": "20270269000000"
       },
       {
+        "name": "sales_outbox_constraint_quarentena_e_historico",
+        "statements": null,
+        "version": "20270271000000"
+      },
+      {
         "name": "20270273000000_comissao_regra_da_taxa_cadastrada",
         "statements": null,
         "version": "20270273000000"
@@ -150285,6 +150290,11 @@
         "name": "bitrix_fora_de_verdade",
         "statements": null,
         "version": "20270277000000"
+      },
+      {
+        "name": "sales_outbox_constraint_quarentena_e_historico",
+        "statements": null,
+        "version": "20270279000000"
       }
     ],
     "policies": [

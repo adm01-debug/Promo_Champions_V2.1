@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a57e98a83d3789176aef2b4f2a3a9e23ecbdbc2b",
+  "commit": "f0996487d4536360b3054e5aed6fbd6577c4ce17",
   "branch": "main",
-  "data_commit": "2026-12-24T08:00:31Z",
+  "data_commit": "2026-12-24T09:45:52Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f099648",
+    "data": "2026-12-24",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1777)"
+   },
    {
     "sha": "a57e98a",
     "data": "2026-12-24",
@@ -126,14 +131,9 @@
     "sha": "8715deb",
     "data": "2026-12-22",
     "assunto": "chore(deps): bump lucide-react from 1.89.0 to 1.92.0 (#1702)"
-   },
-   {
-    "sha": "6f87293",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)"
    }
   ],
-  "arquivos_mudados_7d": 541,
+  "arquivos_mudados_7d": 535,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 249
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 19
+    "commits": 20
    }
   ]
  },

@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 11:06 UTC
+
+- **migrations** adicionado (2): `20270271000000_sales_outbox_constraint_quarentena_e_historico`, `20270279000000_sales_outbox_constraint_quarentena_e_historico`
+
 ## 2026-12-24 09:52 UTC
 
 - **functions** alterado (5): `public.get_current_salesperson_id()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.tg_orders_copia_data_evento()`, `public.tg_quotes_propaga_data_evento()`
