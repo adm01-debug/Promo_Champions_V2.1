@@ -353,3 +353,26 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 # 20270277000000 -> PR #1776/#1780 (bitrix fora de verdade)
 # 20270279000000 -> PR #1781 (sales_outbox versao alinhada)
 # 20270280000000 -> PR #1785 (reset de liga semanal so gestor)
+
+# 24/12/2026: a 20270273000000_comissao_regra_da_taxa_cadastrada.sql foi aplicada
+# em producao na branch copilot/feat-data-do-evento-do-cliente-231223-1630
+# (popula commission_rules com a taxa de salespeople.commission_rate, que estava
+# vazia e prendia 781 provisoes em needs_review). Enquanto a PR nao entra na main
+# a versao fica orfa e trava o gate. Remover depois do merge.
+
+# 24/12/2026: a 20270274000000_deal_health_scores_compara_com_o_vendedor.sql
+# tambem foi aplicada em producao nesta branch. Ela corrige a policy "Users see
+# own deal health" (etapa 020), que comparava owner_id com auth.uid() mesmo a
+# coluna guardando salespeople.id: medido no catalogo, 900 de 900 linhas casam
+# com salespeople e 0 com auth.users. Mesma instrucao: remover do arquivo depois
+# que a PR entrar na main.
+
+# 24/12/2026: a 20270275000000_aprovacao_so_marca_com_efeito.sql tambem foi
+# aplicada em producao nesta branch. Ela faz decide_commercial_approval parar de
+# marcar "aprovado" sem aplicar a mudanca (etapa 047 / A-136): cada ramo de
+# aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
+# campos nao enviados em new_values. Remover depois que a PR entrar na main.
+# Migracoes aplicadas em producao por esta PR (resgate das PRs #1186-#1215,
+# fechadas sem merge). Remover estas linhas depois que a PR entrar na main —
+# elas so existem para o job "Repo vs supabase_migrations" nao reprovar
+# enquanto a migration esta em producao e ainda nao esta na main.
