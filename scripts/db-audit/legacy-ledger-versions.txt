@@ -258,6 +258,7 @@
 # passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
 # la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
 20270263000000
+<<<<<<< HEAD
 
 # 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
 # foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
@@ -278,3 +279,6 @@
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
 20270267000000
+=======
+20270264000000
+>>>>>>> 8098da86d (fix(db): sales_outbox aceita quarentena e historico tambem no repo)
