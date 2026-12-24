@@ -138,3 +138,34 @@ desenho** — não deixa resíduo. Mas descobrimos que ele estava referenciado
 apenas no path-filter do workflow, sem job que o executasse: era **código
 morto no CI**. Continua utilizável manualmente e fica registrado como
 pendência de cobertura real.
+
+## Segunda leva de etapas `[A]` — medidas em 24/12/2026
+
+Cada linha abaixo foi conferida contra o banco oficial, não contra o texto da
+etapa. Onde o texto dizia "PR #X", o que vale é o que está em produção agora.
+
+| Etapa | Asserção | Medido em produção | Veredito |
+|---|---|---|---|
+| 019 | `entity_versions` sem leitura irrestrita | 2 policies: SELECT só para `is_admin_or_manager(auth.uid())`, INSERT livre | **resolvida** |
+| 025 | sem DML anônimo em venda/cliente/dinheiro | `anon` não tem grant em `sales`, `orders`, `quotes`, `commissions`, `clients`, `products` | **resolvida** |
+| 077 | CHECK de status da cotação | `quotes_status_check` existe, `convalidated = true`, 8 status incluindo `converted` | **resolvida** |
+| 080 | escala de dinheiro da cadeia de orçamento | `quotes.*` e `quote_items.*` em `numeric(15,2)` | **resolvida** |
+| 081 | escala de dinheiro de venda/pedido/comissão | `sales`, `orders`, `order_items`, `commissions` em `numeric(12,2)` | **resolvida** |
+| 082 | `products.price` e `clients.total_value` | ambos `numeric(12,2)` | **resolvida** |
+| 100 | comissão não paga 5% sem regra | `fn_commission_rate_for` devolve `NULL` quando não há regra | **resolvida** |
+| 071 | ativação ignora venda excluída | `check_is_first_activation` presente e em produção | **resolvida** |
+| 181 | `anon` fora das views de telemetria | nenhuma view de telemetria na lista de grants de `anon` | **resolvida** |
+
+### Sobre os 944 registros de comissão em 5%
+
+Parecem etapa 100 aberta, mas são **passado**: 641 nasceram em julho/2026 e 42
+em agosto/2026, antes da correção entrar. De **outubro/2026 em diante são 2
+registros**, ambos legítimos. A taxa fixa saiu do código — a função de hoje lê
+`private.fn_commission_rule_for` e devolve `NULL` sem regra. Nenhum recálculo
+retroativo é necessário ou recomendado: mudaria valores já pagos.
+
+### O que ainda depende do dono nestas etapas
+
+- **034** (camada de e-mail) — decisão de negócio: configurar provedor ou
+  desligar de vez.
+- **037** e **039** — gates de CI. Tocar em `.github/workflows` é regra 8.
