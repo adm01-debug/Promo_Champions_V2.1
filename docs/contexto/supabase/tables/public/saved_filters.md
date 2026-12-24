@@ -105,7 +105,6 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| ensure_single_default_filter_trigger | BEFORE | INSERT OR UPDATE | ROW | enabled | public.ensure_single_default_filter |
 | trigger_single_default_filter | BEFORE | INSERT OR UPDATE | ROW | enabled | public.ensure_single_default_filter |
 | update_saved_filters_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

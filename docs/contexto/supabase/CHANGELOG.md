@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-24 15:42 UTC
+
+- **functions** alterado (1): `public.ensure_single_default_filter()`
+- **migrations** adicionado (1): `20270283000000_saved_filters_nao_dispara_duas_vezes`
+- **triggers** removido (1): `public.saved_filters.ensure_single_default_filter_trigger`
+
 ## 2026-12-24 13:14 UTC
 
 - **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`

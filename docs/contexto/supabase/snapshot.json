@@ -97809,7 +97809,6 @@
           "cron": [],
           "db": [],
           "triggers": [
-            "public.saved_filters.ensure_single_default_filter_trigger",
             "public.saved_filters.trigger_single_default_filter"
           ],
           "views": []
@@ -150302,6 +150301,12 @@
         "name": "20270280000000_process_weekly_league_reset_so_gestor",
         "statements": null,
         "version": "20270280000000"
+      },
+      {
+        "name": "saved_filters_nao_dispara_duas_vezes",
+        "statements": 1,
+        "statements_sha": "1f18b719f848a1be",
+        "version": "20270283000000"
       }
     ],
     "policies": [
@@ -173846,17 +173851,6 @@
         "schema": "public",
         "status": "enabled",
         "table": "salesperson_xp",
-        "timing": "BEFORE"
-      },
-      {
-        "definition": "CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter()",
-        "events": "INSERT OR UPDATE",
-        "function": "public.ensure_single_default_filter",
-        "level": "ROW",
-        "name": "ensure_single_default_filter_trigger",
-        "schema": "public",
-        "status": "enabled",
-        "table": "saved_filters",
         "timing": "BEFORE"
       },
       {

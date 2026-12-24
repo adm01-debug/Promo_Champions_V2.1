@@ -1,0 +1,1 @@
+DROP TRIGGER IF EXISTS ensure_single_default_filter_trigger ON public.saved_filters
