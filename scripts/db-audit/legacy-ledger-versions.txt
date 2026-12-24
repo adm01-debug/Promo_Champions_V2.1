@@ -376,3 +376,6 @@ e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na 
 # fechadas sem merge). Remover estas linhas depois que a PR entrar na main —
 # elas so existem para o job "Repo vs supabase_migrations" nao reprovar
 # enquanto a migration esta em producao e ainda nao esta na main.
+
+# 24/12/2026: a 20270277000000_bitrix_fora_de_verdade.sql (PR #1776) foi aplicada em producao por esta branch.
+# Remover esta linha depois que esta PR entrar na main.
