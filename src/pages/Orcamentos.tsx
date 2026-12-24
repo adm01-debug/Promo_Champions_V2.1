@@ -71,6 +71,7 @@ const INITIAL_FORM = {
   total_value: '0',
   external_reference: '',
   valid_until: '',
+  data_evento: '',
   notes: '',
   sale_id: '',
   subtotal: '0',
@@ -284,6 +285,7 @@ export default function Orcamentos() {
         total_value: avaliacao.total,
         external_reference: form.external_reference || undefined,
         valid_until: form.valid_until || undefined,
+        data_evento: form.data_evento || undefined,
         notes: form.notes || undefined,
         sale_id: form.sale_id || undefined,
         created_by: salesperson?.id,
@@ -479,6 +481,19 @@ export default function Orcamentos() {
                             setForm(f => ({ ...f, valid_until: e.target.value }))
                           }
                         />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Data do evento do cliente</Label>
+                        <Input
+                          type="date"
+                          value={form.data_evento}
+                          onChange={e =>
+                            setForm(f => ({ ...f, data_evento: e.target.value }))
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Quando o cliente precisa receber. Define a folga de prazo.
+                        </p>
                       </div>
                       <div className="space-y-2">
                         <Label>ID Externo (ERP/Ref)</Label>

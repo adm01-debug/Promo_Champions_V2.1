@@ -271,8 +271,18 @@
 20270265000000
 
 # 23/12/2026: a 20270266000000_data_do_evento_do_cliente.sql foi aplicada em
-# producao junto com a PR #1766 (data do evento do cliente). Remover depois do merge.
+# producao junto com a PR #1766 (data do evento do cliente). Renomeada para
+# 20270269000000 porque a versao 20270266000000 ja estava reservada pela PR #1768
+# (destinos saem do placeholder): o ledger registra cada versao uma vez so e a
+# segunda a mergear seria pulada em silencio. Remover depois do merge.
 20270266000000
+20270269000000
+
+# 23/12/2026: a 20270268000000_painel_de_prazo_sem_venda_de_teste.sql foi aplicada
+# em producao junto com a PR #1767 (painel de prazo sem massa de teste; corrige o
+# cast interval->numeric que derrubava a funcao). O arquivo vive na branch da PR
+# ate o merge; enquanto isso a versao ficaria orfa e trava o gate. Remover depois.
+20270268000000
 
 # 23/12/2026: a 20270267000000_marca_de_venda_de_teste.sql foi aplicada em
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).

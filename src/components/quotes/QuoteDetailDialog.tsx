@@ -212,6 +212,11 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
                 Válido até {format(new Date(quote.valid_until), 'dd/MM/yyyy')}
               </p>
             )}
+            {quote.data_evento && (
+              <p className="text-xs text-muted-foreground">
+                Evento do cliente {format(new Date(quote.data_evento), 'dd/MM/yyyy')}
+              </p>
+            )}
           </Card>
         </div>
 
