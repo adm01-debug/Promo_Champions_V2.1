@@ -361,10 +361,18 @@ export function ObjectionsLibrary() {
                             className="gap-1 bg-primary/10 text-primary border-primary/20"
                           >
                             {tag}
-                            <X
-                              className="h-3 w-3 cursor-pointer hover:text-destructive"
+                            <span
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`Remover a etiqueta ${tag}`}
+                              className="flex h-6 w-6 -mr-1 cursor-pointer items-center justify-center rounded hover:text-destructive"
                               onClick={() => removeTag(tag)}
-                            />
+                              onKeyDown={e => {
+                                if (e.key === 'Enter' || e.key === ' ') removeTag(tag);
+                              }}
+                            >
+                              <X className="h-4 w-4" />
+                            </span>
                           </Badge>
                         ))}
                       </div>

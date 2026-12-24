@@ -84,7 +84,7 @@ export function DealContextSelector({
     setSearchQuery('');
   };
 
-  const handleClear = (e: React.MouseEvent) => {
+  const handleClear = (e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
     onSelectDeal(null);
   };
@@ -107,10 +107,18 @@ export function DealContextSelector({
           {selectedDeal ? (
             <>
               <span className="max-w-[120px] truncate">{selectedDeal.client_name}</span>
-              <X
-                className="h-3.5 w-3.5 text-muted-foreground hover:text-foreground"
+              <span
+                role="button"
+                tabIndex={0}
+                aria-label="Limpar contexto de deal"
+                className="flex h-6 w-6 -mr-1 items-center justify-center rounded text-muted-foreground hover:text-foreground"
                 onClick={handleClear}
-              />
+                onKeyDown={e => {
+                  if (e.key === 'Enter' || e.key === ' ') handleClear(e);
+                }}
+              >
+                <X className="h-4 w-4" />
+              </span>
             </>
           ) : (
             <span>Contexto de Deal</span>

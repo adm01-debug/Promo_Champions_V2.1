@@ -1,5 +1,51 @@
 # Changelog
 
+## [1.19.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.18.0...promo-champions-v2-v1.19.0) (2026-12-23)
+
+
+### Funcionalidades
+
+* **eventos:** pedido.criado do supply_outbox leva o vinculo do Singu ([#1756](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1756)) ([52f06a6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/52f06a63d2840b0a56a3c5195fe16b0342ee8955))
+
+
+### Correções
+
+* aplica as 12 primeiras etapas de refinamento de design ([#1754](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1754)) ([aa0d9a7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/aa0d9a719cae9c49c79cc9c6a14746fcf462daa6))
+
+## [1.18.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.17.0...promo-champions-v2-v1.18.0) (2026-12-23)
+
+
+### Funcionalidades
+
+* **coaching:** mostra na tela a régua do time que a edge já calculava ([#1647](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1647)) ([4e7ddef](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4e7ddef7d91cf863dfe963790970a73205431a3e))
+* **db:** aplica as 11 migrations resgatadas das PRs travadas na fila do CI ([#1736](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1736)) ([c35614f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/c35614f3d4d8b336dadd9fa0575deb49e78fbf09))
+* **db:** gate de DDL respeita migrations (resgate da [#1616](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1616)) ([#1723](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1723)) ([dc44bf2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/dc44bf2f55846d2bf8fe435b816d188121c35058))
+* **db:** liga o produtor do auto-teste de integrações, que gravava em tabela sem escritor ([#1674](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1674)) ([18de8e7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/18de8e73414df27aff2956095edde105072191cb))
+* **db:** pedido formalizado avisa o Singu pelo barramento (pedido.formalizado) ([#1711](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1711)) ([4fe8490](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4fe8490f33209a97557835ce73f51e3a687d44b9))
+* **ia:** o chat das funções passa da OpenRouter para o DeepSeek ([#1712](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1712)) ([7321c24](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7321c2453c560c9c6b7497c5ebcffbfd92665b23))
+* **produto:** integra o codigo dos resgates 1612 1626 1665 1675 1678 1679 1681 1682 ([#1737](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1737)) ([1b98d7c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1b98d7ce0466623d8eb8113609b8cd9c1448d5f3))
+* **seguranca:** aviso de e-mail de login em dispositivo novo (resgate 1616/1666) ([#1733](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1733)) ([3d3e8a3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/3d3e8a3952f48d5521c2f15cb596224c53d8db31))
+* **ui:** cadastro de pedido de compra, o escritor que faltava aos painéis de fornecedor ([#1625](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1625)) ([4d7fd19](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4d7fd19cab79e5624d88876febbbfcb7323a6c6d))
+
+
+### Correções
+
+* **ci:** gate de migrations passa a recusar versão já ocupada por PR aberta ([#1677](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1677)) ([15eab07](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/15eab07ac4f84d7e1a9a5d46e2483b0836c47df6))
+* **ci:** main volta a passar no SQL Suites (asserção por nome + snapshot de policies) ([#1743](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1743)) ([62fcd16](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/62fcd1684eac3a8a8a095ebfd253f17848ce8c86))
+* **dashboard:** ROI por Vendedor usa a taxa de comissao que o banco paga ([#1661](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1661)) ([97cd6fc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/97cd6fc194d97916cec4fc27c56f2c15e1faa641))
+* **db:** botão PDF do Win/Loss passa a entregar PDF de verdade ([#1619](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1619)) ([f17b97e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f17b97e1e42d35941e81ebb289ccb0de7a511671))
+* **db:** devolve a saída da etapa de cadência, arquivando em vez de excluir ([#1622](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1622)) ([d15339e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d15339e3f796740627ffa40db62293019385159b))
+* **db:** editor rápido de valor no card do Pipeline passa a gravar ([#1653](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1653)) ([74e62ad](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/74e62adcc44326710e3a22dca1dc0a5da3813603))
+* **db:** exceção comercial passa a registrar quem decidiu ([#1614](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1614)) ([61ebda2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/61ebda21e3550b71be619177452b8be01410152f))
+* **db:** exclusao de orcamento leva junto a prova da RN-24 e a cadencia ([#1746](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1746)) ([cefdb48](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cefdb48802f7bd7bafc15439d699b2b24183cc15))
+* **db:** limita UPDATE da auditoria de follow-up a status e retry_count ([#1627](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1627)) ([5af6e94](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5af6e945b75634d64f1c4da172b4ca4e61b345e6))
+* **db:** link de relatório passa a recusar origem fora dos domínios permitidos ([#1645](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1645)) ([931b021](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/931b021e098a1dd32e0d09d1c622d12fa750c4aa))
+* **db:** reaplica a guarda de papel do import de feriado, que ficou só no repo ([#1591](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1591)) ([da1d2b0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/da1d2b007c0b97e7d36a85725407509950687f0c))
+* destrava o aviso de conta bloqueada na tela de login ([#1592](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1592)) ([1ee4aac](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1ee4aac532b720f8e85da7aef9875b74a1e49580))
+* **hooks:** horário de silêncio do push passa a valer para o aviso do navegador ([#1650](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1650)) ([26c6195](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/26c619563acbfa15b3461a231a587b4810c03102))
+* **ui:** botão de timestamp da Inteligência Conversacional passa a mover o áudio ([#1652](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1652)) ([7be1f23](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7be1f231d43bdb10b48c1c8cb7d8d2b3507f3574))
+* **ui:** limiar de alerta do SDR passa a ser lido e comparado com a taxa real ([#1657](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1657)) ([e4b69ef](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e4b69ef30e9443abfcca513147ce9a0dfa6d99e7))
+
 ## [1.17.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.16.0...promo-champions-v2-v1.17.0) (2026-12-17)
 
 

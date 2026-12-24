@@ -245,16 +245,31 @@
 # nova roda de novo e e idempotente.
 20261208540000
 
-# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi aplicada
+# 23/12/2026: a 20270270000000_evento_sem_destino_fica_na_outbox.sql foi aplicada
 # em producao junto com a PR #1751 (o barramento descartava eventos sem destino
 # ativo; o acumulado a partir de agora fica guardado na outbox). O arquivo vive na
 # branch da PR ate o dono aprovar o merge; enquanto isso esta versao ficaria
 # orfa e travava o gate em toda PR aberta. Remover esta linha quando a #1751
 # entrar na main.
-20270262000000
+# Renumerada de 20270262000000 para 20270270000000 (a #1758 e a #1767 ocupam 274 e 268).
+20270270000000
 
-# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi
-# aplicada em producao junto com esta PR (o barramento descartava eventos sem
-# destino ativo). Remover esta linha depois do merge.
-20270262000000
-20270263000000
+# 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
+# de quarentena e historico que o despachante ja grava). O arquivo vive na branch
+# da PR ate o dono aprovar o merge; ate la fica orfa. Remover esta linha depois.
+20270264000000
+
+# 23/12/2026: a 20270265000000_porta_indicadores_360_champions.sql foi aplicada
+# em producao junto com a PR #1764 (porta de indicadores que o Promo 360 consome).
+# Remover esta linha quando a #1764 entrar na main.
+20270265000000
+
+# 23/12/2026: a 20270266000000_data_do_evento_do_cliente.sql foi aplicada em
+# producao junto com a PR #1766 (data do evento do cliente). Remover depois do merge.
+20270266000000
+
+# 23/12/2026: a 20270267000000_marca_de_venda_de_teste.sql foi aplicada em
+# producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
+# Remover depois do merge.
+20270267000000
