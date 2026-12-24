@@ -1,8 +1,19 @@
 # PRs fechadas sem merge — auditoria byte a byte (24/12/2026)
 
-**Resultado: nenhum trabalho perdido.** 47 PRs foram fechadas em `adm01-debug/Promo_Champions_V2.1`
-sem merge, e 43 tiveram a branch apagada. Todas foram rastreadas até `refs/pull/<n>/head`, que o
-GitHub mantém mesmo depois de a branch sumir, e conferidas contra `origin/main`.
+**Resultado: corrigido.** A primeira versão deste documento concluiu "nenhum trabalho perdido".
+**Estava errada.** A conferência olhou o *diff* das PRs contra a `main`, mas não perguntou se as
+migrations de cada uma existiam no banco. Quando a pergunta foi feita — comparando o ledger de
+`supabase_migrations.schema_migrations` com o repositório — apareceram **19 PRs cujas migrations
+estavam aplicadas em produção e ausentes da `main`**.
+
+Isso significa que a `main` não conseguia reconstruir o banco. Qualquer `supabase db reset`, qualquer
+ambiente novo ou qualquer restauração de backup produziria um schema diferente do real. As 19 foram
+resgatadas na **PR #1789** e o resgate está registrado em
+`docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md`.
+
+47 PRs foram fechadas em `adm01-debug/Promo_Champions_V2.1` sem merge, e 43 tiveram a branch
+apagada. Todas foram rastreadas até `refs/pull/<n>/head`, que o GitHub mantém mesmo depois de a
+branch sumir.
 
 ## Como foi medido
 
