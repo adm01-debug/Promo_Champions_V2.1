@@ -310,3 +310,8 @@
 # aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
 # campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
+20270283000000
+# 24/12/2026: a 20270283000000_saved_filters_nao_dispara_duas_vezes.sql (PR #1788)
+# tambem foi aplicada em producao nesta branch antes do merge: o DROP TRIGGER foi
+# rodado dentro de transacao e o ledger registra a versao. Sem esta linha o job
+# `Repo vs supabase_migrations` acusa drift. Remover depois que a PR entrar na main.
