@@ -310,3 +310,10 @@
 # aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
 # campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
+# 20270279: constraint sales_outbox_status_check com os 6 status que a producao
+# ja usa (quarentena, historico). Resgate da PR #1758 na PR #1781 — o arquivo
+# vive la. Remover as duas linhas quando a #1781 entrar na main.
+20270279000000
+# 20270280: process_weekly_league_reset passa a exigir admin ou gestor
+# (etapa 072). Aplicada em producao nesta branch. Remover depois do merge.
+20270280000000
