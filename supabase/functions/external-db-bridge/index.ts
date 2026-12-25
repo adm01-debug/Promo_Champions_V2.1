@@ -110,8 +110,8 @@ const ALLOWED_COLUMNS: Record<string, readonly string[]> = {
     'ramo_atividade', 'total_value', 'updated_at', 'user_id'
   ],
   icp_data: [
-    'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score',
-    'id', 'is_icp_match', 'num_colaboradores', 'ramo_atividade', 'updated_at'
+    'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_match_override',
+    'icp_score', 'id', 'is_icp_match', 'num_colaboradores', 'ramo_atividade', 'updated_at'
   ],
   notifications: [
     'action_label', 'action_url', 'archived_at', 'category', 'created_at', 'expires_at',
