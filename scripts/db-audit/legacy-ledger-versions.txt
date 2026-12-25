@@ -313,4 +313,8 @@
 20270277000000
 20270279000000
 20270280000000
+<<<<<<< HEAD
 20270283000000
+=======
+20270281000000
+>>>>>>> 6ead7c257 (fix(db): reaplica funcoes divergentes entre main e producao)
