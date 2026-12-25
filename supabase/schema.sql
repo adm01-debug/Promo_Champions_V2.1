@@ -30209,7 +30209,11 @@ $function$;
 
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 9. TRIGGERS (352)
+=======
+-- 9. TRIGGERS (353)
+>>>>>>> bfe388ac8f (chore(db): restos do bitrix24 saem do banco e do codigo)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -34414,7 +34418,11 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
+<<<<<<< HEAD
 -- 14. COMENTARIOS (4670)
+=======
+-- 14. COMENTARIOS (4669)
+>>>>>>> bfe388ac8f (chore(db): restos do bitrix24 saem do banco e do codigo)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
