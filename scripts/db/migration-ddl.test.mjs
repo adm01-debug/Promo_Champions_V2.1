@@ -136,7 +136,7 @@ test('migration com a funcao que ja esta no schema.sql (mesmo corpo) e isenta', 
   p_chave_unica text default null,
   p_versao int default 1
 )
-returns uuid
+returns text
 language plpgsql
 security definer
 set search_path = ''
@@ -152,7 +152,7 @@ test('migration com corpo diferente do schema.sql reprova', () => {
   p_tipo text, p_origem text, p_dados jsonb default '{}'::jsonb,
   p_ids jsonb default '{}'::jsonb, p_chave_unica text default null, p_versao int default 1
 )
-returns uuid language plpgsql security definer set search_path = ''
+returns text language plpgsql security definer set search_path = ''
 as $$
 begin
   return null;
