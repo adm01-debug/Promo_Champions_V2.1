@@ -226,7 +226,7 @@ COMMENT ON FUNCTION public.indicadores_360_champions() IS
 REVOKE ALL ON FUNCTION public.indicadores_360_champions() FROM PUBLIC, authenticated;
 GRANT EXECUTE ON FUNCTION public.indicadores_360_champions() TO anon;
 
--- A chave de leitura do Promo 360 foi gerada dentro do cofre dele; aqui entra so o sha256.
+-- A chave de leitura do Promo 360 fica so no cofre dele; aqui entra so o sha256.
 INSERT INTO public.indicadores_360_chaves (nome, chave_hash)
-VALUES ('promo_360', '')
+VALUES ('promo_360', 'af9af5676f56f8a5beaebf805b9ddb781ce98d247dce013e11cf7fe230287bc3')
 ON CONFLICT (chave_hash) DO NOTHING;
