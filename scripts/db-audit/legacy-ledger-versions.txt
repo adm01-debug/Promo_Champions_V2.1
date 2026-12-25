@@ -1,53 +1,23 @@
 
-# (destinos saem do placeholder): o ledger registra cada versao uma vez so e a
-# (popula commission_rules com a taxa de salespeople.commission_rate, que estava
 # 04/12/2026: a duplicata 20261208540000_conquista_e_conversao_usam_deal_status.sql
 # 20261209050000). Registrada aqui para o drift nao ficar cego; a versao mais
-# 20270269000000 porque a versao 20270266000000 ja estava reservada pela PR #1768
 # 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi aplicada
 # 23/12/2026: a 20270263000000_supply_outbox_leva_empresa_do_singu.sql foi
 # 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
-# 23/12/2026: a 20270265000000_porta_indicadores_360_champions.sql foi aplicada
-# 23/12/2026: a 20270266000000_data_do_evento_do_cliente.sql foi aplicada em
-# 23/12/2026: a 20270267000000_marca_de_venda_de_teste.sql foi aplicada em
-# 23/12/2026: a 20270268000000_painel_de_prazo_sem_venda_de_teste.sql foi aplicada
-# 24/12/2026: a 20270273000000_comissao_regra_da_taxa_cadastrada.sql foi aplicada
-# 24/12/2026: a 20270274000000_deal_health_scores_compara_com_o_vendedor.sql
-# 24/12/2026: a 20270275000000_aprovacao_so_marca_com_efeito.sql tambem foi
-# Remover depois do merge.
-# Remover esta linha quando a #1764 entrar na main.
-# a versao fica orfa e trava o gate. Remover depois do merge.
-# aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
+# Remover esta linha depois do merge da #1758.
 # aplicada em producao junto com a PR #1756 (o pedido.criado do supply_outbox
-# aplicada em producao nesta branch. Ela faz decide_commercial_approval parar de
-# ate o merge; enquanto isso a versao ficaria orfa e trava o gate. Remover depois.
 # ativo; o acumulado a partir de agora fica guardado na outbox). O arquivo vive na
 # branch da PR ate o dono aprovar o merge; enquanto isso esta versao ficaria
-# campos nao enviados em new_values. Remover depois que a PR entrar na main.
-# cast interval->numeric que derrubava a funcao). O arquivo vive na branch da PR
-# coluna guardando salespeople.id: medido no catalogo, 900 de 900 linhas casam
-# com salespeople e 0 com auth.users. Mesma instrucao: remover do arquivo depois
-# da PR ate o dono aprovar o merge; ate la fica orfa. Remover esta linha depois.
-# de quarentena e historico que o despachante ja grava). O arquivo vive na branch
+# declarava). O arquivo entra na main junto com a PR; ate la a versao ficaria orfa.
 # em producao junto com a PR #1751 (o barramento descartava eventos sem destino
-# em producao junto com a PR #1764 (porta de indicadores que o Promo 360 consome).
-# em producao junto com a PR #1767 (painel de prazo sem massa de teste; corrige o
-# em producao na branch copilot/feat-data-do-evento-do-cliente-231223-1630
 # entrar na main.
 # foi aplicada direto na base (o arquivo saiu do repo quando a migration virou
-# foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
+# foi aplicada em producao junto com a PR #1758 (a constraint sales_outbox_status_check
 # la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
-# marcar "aprovado" sem aplicar a mudanca (etapa 047 / A-136): cada ramo de
 # nova roda de novo e e idempotente.
 # orfa e travava o gate em toda PR aberta. Remover esta linha quando a #1751
-# own deal health" (etapa 020), que comparava owner_id com auth.uid() mesmo a
 # passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
-# producao junto com a PR #1766 (data do evento do cliente). Renomeada para
-# producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
-# que a PR entrar na main.
-# segunda a mergear seria pulada em silencio. Remover depois do merge.
-# tambem foi aplicada em producao nesta branch. Ela corrige a policy "Users see
-# vazia e prendia 781 provisoes em needs_review). Enquanto a PR nao entra na main
+# passou a aceitar quarentena e historico, que ja existiam na base mas so o schema.sql
 20260511141832
 20260511141925
 20260511142013
@@ -298,8 +268,22 @@
 20270267000000
 20270268000000
 20270269000000
+20270271000000
 20270273000000
 20270274000000
 20270275000000
+20270277000000
+20270278000000
 20270279000000
+20270280000000
 20270281000000
+20270283000000
+20270284000000
+20270285000000
+20270286000000
+20270287000000
+20270288000000
+20270289000000
+20270290000000
+20270291000000
+20270296000000

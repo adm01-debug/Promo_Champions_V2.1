@@ -60,6 +60,9 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const MIGRATIONS_DIR = 'supabase/migrations';
+// Mantido em sincronia com o filtro do job `Repo vs supabase_migrations`
+// (.github/workflows/migrations-drift.yml), que j? usa este arquivo.
+const LEDGER_DE_VERSOES_LEGADAS = 'scripts/db-audit/legacy-ledger-versions.txt';
 const NAME_PATTERN = /^\d{8,14}_.*\.sql$/;
 const CREATE_TABLE = /\bCREATE\s+TABLE\b/i;
 const ENABLE_RLS = /\bENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i;
@@ -293,6 +296,24 @@ if (baseRef) {
       0n,
     );
 
+    // Vers?es registradas como legadas aplicadas em produ??o sem arquivo na base
+    // (scripts/db-audit/legacy-ledger-versions.txt). Quando uma PR traz de volta o
+    // ARQUIVO de uma delas, ele ? reconstru??o hist?rica: a vers?o j? est? no ledger
+    // supabase_migrations.schema_migrations, ent?o n?o h? risco de colis?o nem de
+    // reaplica??o, e a regra de vers?o crescente (que existe para garantir ordem de
+    // aplica??o em banco novo) n?o se aplica ? vers?o j? consumida.
+    const versoesLegadas = new Set();
+    try {
+      for (const linha of readFileSync(LEDGER_DE_VERSOES_LEGADAS, 'utf8').split('\n')) {
+        const limpa = linha.split('#')[0].trim();
+        if (/^\d{8,14}$/.test(limpa)) versoesLegadas.add(limpa);
+      }
+    } catch {
+      warnings.push(
+        `n?o foi poss?vel ler ${LEDGER_DE_VERSOES_LEGADAS} ? migrations legadas ser?o tratadas como novas`,
+      );
+    }
+
     // Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff
     // (qualquer status — M, A, R —, não só nas migrations). O padrão evita
     // casar outro caminho que só contenha "supabase/schema.sql" como trecho.
@@ -336,7 +357,7 @@ if (baseRef) {
 
       const version = versionOf(name);
       versoesAdicionadas.set(version, name);
-      if (BigInt(version) <= maxBaseVersion) {
+      if (BigInt(version) <= maxBaseVersion && !versoesLegadas.has(version)) {
         fail(
           `${target}: versão '${version}' não é estritamente maior que a maior versão da base ('${maxBaseVersion}')`,
         );

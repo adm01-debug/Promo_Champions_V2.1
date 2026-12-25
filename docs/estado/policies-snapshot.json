@@ -731,16 +731,6 @@
   },
   {
     "schema": "public",
-    "tabela": "bitrix24_sync_logs",
-    "nome": "Admins and managers can view sync logs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
-  },
-  {
-    "schema": "public",
     "tabela": "blocked_ips",
     "nome": "Admins can manage blocked_ips",
     "permissiva": "PERMISSIVE",
@@ -3105,8 +3095,8 @@
     "nome": "Users see own deal health",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
-    "roles": "public",
-    "using": "((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))",
+    "roles": "authenticated",
+    "using": "((owner_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
