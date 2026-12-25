@@ -101,7 +101,7 @@ export const WebhookContracts = {
     crmEvent: z.object({
       event_id: z.string().uuid({ message: "O ID do evento deve ser um UUID válido" }),
       timestamp: z.string().datetime(),
-      source: z.enum(["bitrix24", "salesforce", "hubspot", "custom"]),
+      source: z.enum(["salesforce", "hubspot", "custom"]),
       payload: z.record(z.unknown()),
     }),
     leadUpdate: z.object({
@@ -114,7 +114,7 @@ export const WebhookContracts = {
     crmEvent: z.object({
       event_id: z.string().uuid({ message: "O ID do evento deve ser um UUID válido" }),
       timestamp: z.string().datetime({ message: "Timestamp deve ser ISO 8601" }),
-      source: z.enum(["bitrix24", "salesforce", "hubspot", "custom"]),
+      source: z.enum(["salesforce", "hubspot", "custom"]),
       payload: z.record(z.unknown()),
       schema_version: z.literal("2.0.0").default("2.0.0"),
       metadata: z.object({
@@ -134,7 +134,7 @@ export const WebhookContracts = {
   crmEvent: z.object({
     event_id: z.string().uuid({ message: "O ID do evento deve ser um UUID válido" }),
     timestamp: z.string().datetime({ message: "O timestamp deve estar no formato ISO 8601" }),
-    source: z.enum(["bitrix24", "salesforce", "hubspot", "custom"], {
+    source: z.enum(["salesforce", "hubspot", "custom"], {
       errorMap: () => ({ message: "Fonte do evento inválida" })
     }),
     payload: z.record(z.unknown()),
