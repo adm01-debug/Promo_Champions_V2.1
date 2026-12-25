@@ -1,3 +1,4 @@
+import { AVISO_COMISSAO_DP } from '@/lib/comissao';
 import { useEffect } from 'react';
 import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -21,12 +22,6 @@ import { toBusinessMonthStart } from '@/lib/date';
 import { useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
 
 const goalEditSchema = z.object({
-  commission_rate: z
-    .string()
-    .min(1, 'Taxa de comissão é obrigatória')
-    .refine(val => !isNaN(parseFloat(val)), 'Taxa inválida')
-    .refine(val => parseFloat(val) >= 0, 'Taxa deve ser positiva')
-    .refine(val => parseFloat(val) <= 100, 'Taxa deve ser no máximo 100%'),
   goal_amount: z
     .string()
     .min(1, 'Meta é obrigatória')
@@ -57,7 +52,6 @@ export function GoalEditDialog({ open, onOpenChange, salesperson }: GoalEditDial
   const form = useForm<GoalEditFormData>({
     resolver: zodResolver(goalEditSchema),
     defaultValues: {
-      commission_rate: '0',
       goal_amount: '0',
     },
   });
@@ -65,23 +59,14 @@ export function GoalEditDialog({ open, onOpenChange, salesperson }: GoalEditDial
   useEffect(() => {
     if (salesperson) {
       form.reset({
-        commission_rate: salesperson.commission_rate.toString(),
         goal_amount: salesperson.goalAmount.toString(),
       });
     }
   }, [salesperson, form]);
 
   const updateMutation = useMutation({
-    mutationFn: async (data: { commission_rate: number; goal_amount: number }) => {
+    mutationFn: async (data: { goal_amount: number }) => {
       if (!salesperson) throw new Error('Vendedor não selecionado');
-
-      // Update salesperson commission rate
-      const { error: spError } = await supabase
-        .from('salespeople')
-        .update({ commission_rate: data.commission_rate })
-        .eq('id', salesperson.id);
-
-      if (spError) throw spError;
 
       // Upsert goal for current month
       const currentMonth = toBusinessMonthStart();
@@ -119,7 +104,6 @@ export function GoalEditDialog({ open, onOpenChange, salesperson }: GoalEditDial
 
   const onSubmit = (data: GoalEditFormData) => {
     updateMutation.mutate({
-      commission_rate: parseFloat(data.commission_rate),
       goal_amount: parseFloat(data.goal_amount),
     });
   };
@@ -138,26 +122,7 @@ export function GoalEditDialog({ open, onOpenChange, salesperson }: GoalEditDial
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 mt-4">
-            <FormField
-              control={form.control}
-              name="commission_rate"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Taxa de Comissão (%)</FormLabel>
-                  <FormControl>
-                    <Input
-                      {...field}
-                      type="number"
-                      step="0.5"
-                      min="0"
-                      max="100"
-                      className="bg-background/50 border-border/50"
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <p className="text-xs text-muted-foreground">{AVISO_COMISSAO_DP}</p>
             <FormField
               control={form.control}
               name="goal_amount"

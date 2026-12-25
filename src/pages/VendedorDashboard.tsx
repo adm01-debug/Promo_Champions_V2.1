@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useParams, Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
@@ -142,7 +143,7 @@ const VendedorDashboard = () => {
     allSales: [] as Sale[],
   };
 
-  const effectiveCommissionRate = bankCommissionRate ?? salesperson?.commission_rate ?? 0;
+  const effectiveCommissionRate = bankCommissionRate ?? COMISSAO_PADRAO_PCT;
 
   const {
     totalRevenue,
@@ -236,7 +237,7 @@ const VendedorDashboard = () => {
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
               <VendedorHeader
-                salesperson={salesperson}
+                salesperson={{ ...salesperson, commission_rate: effectiveCommissionRate }}
                 goalProgress={goalProgress}
                 salespersonId={id}
               />

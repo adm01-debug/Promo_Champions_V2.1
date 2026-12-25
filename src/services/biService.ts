@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { supabase } from '@/integrations/supabase/client';
 import {
   startOfMonth,
@@ -317,12 +318,12 @@ export const biService = {
     // Etapa 042 (A-122): a comissao do painel do vendedor passa a usar a taxa
     // que o banco aplica de fato (`fn_commission_rate_for`), nao o valor
     // digitado em `salespeople.commission_rate`. Sem regra ativa a RPC devolve
-    // null e caimos na taxa cadastrada, para nao zerar um numero ja exibido.
+    // null (ou falha) e vale o padrao de 4%.
     const { data: bankRate } = await supabase.rpc('fn_commission_rate_for', {
       p_salesperson_id: salesperson.id,
     });
     const effectiveCommissionRate =
-      bankRate == null ? salesperson.commission_rate : Number(bankRate);
+      bankRate == null ? COMISSAO_PADRAO_PCT : Number(bankRate);
 
     const totalRevenue = currentSales.reduce((sum, s) => sum + Number(s.amount), 0);
     const previousRevenue = previousSales.reduce((sum, s) => sum + Number(s.amount), 0);

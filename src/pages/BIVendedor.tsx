@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { Helmet } from 'react-helmet-async';
 import { useBIVendedor } from '@/hooks/bi/useBIVendedor';
 import { useAuth } from '@/contexts/AuthContext';
@@ -194,7 +195,7 @@ const BIVendedor = () => {
 
               <RunRateProjectionCard
                 salespersonId={salesperson?.id}
-                commissionRate={salesperson?.commission_rate}
+                commissionRate={COMISSAO_PADRAO_PCT}
               />
 
               {/* KPI Stats */}

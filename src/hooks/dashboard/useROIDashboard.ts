@@ -1,4 +1,5 @@
-﻿import { useQuery } from '@tanstack/react-query';
+﻿import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
@@ -11,7 +12,7 @@ interface SalespersonROI {
   role: string;
   commission_rate: number;
   /** De onde veio a taxa acima: regra vigente no banco ou cadastro do vendedor. */
-  commissionRateSource: 'regra' | 'cadastro';
+  commissionRateSource: 'regra' | 'padrao';
   // Revenue metrics
   totalRevenue: number;
   totalDeals: number;
@@ -156,11 +157,11 @@ export function useROIDashboard(periodMonths: number = 3) {
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);
 
         // Fora do mapa = nenhuma regra ativa casa com o vendedor. Nao e 0%:
-        // cai no cadastro e a tela diz que esse numero veio do cadastro.
+        // entra com o padrao de 4% e a tela avisa.
         const taxaDaRegra = taxasDoBanco?.get(sp.id);
-        const commissionRateSource: 'regra' | 'cadastro' =
-          taxaDaRegra == null ? 'cadastro' : 'regra';
-        const commissionRate = taxaDaRegra ?? (Number(sp.commission_rate) || 10);
+        const commissionRateSource: 'regra' | 'padrao' =
+          taxaDaRegra == null ? 'padrao' : 'regra';
+        const commissionRate = taxaDaRegra ?? COMISSAO_PADRAO_PCT;
 
         const commissionPaid = totalRevenue * (commissionRate / 100);
         const estimatedCost = salarioBaseMensal * periodMonths + commissionPaid;
@@ -255,7 +256,7 @@ export function useROIDashboard(periodMonths: number = 3) {
     // vigente, e se a leitura da regra falhou. A tela avisa em vez de deixar o
     // dono ler como "esta e a comissao que eu pago".
     comissao: {
-      semRegra: roiData.filter(r => r.commissionRateSource === 'cadastro').length,
+      semRegra: roiData.filter(r => r.commissionRateSource === 'padrao').length,
       total: roiData.length,
       falhou: erroTaxas,
     },

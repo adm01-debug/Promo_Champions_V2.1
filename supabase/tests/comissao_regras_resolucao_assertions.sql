@@ -1,3 +1,4 @@
+-- pre-migration: SELECT count(*) FROM pg_trigger WHERE tgname = 'trg_trava_percentual_comissao_fechada'
 -- Etapa 146 do docs/qa/04-PLANO.md — casos de contrato da comissao.
 -- Achado A-147: o calculo de comissao nao tinha nenhum teste.
 --
@@ -21,18 +22,18 @@ BEGIN
     RAISE EXCEPTION 'comissao_ignora_commission_rules';
   END IF;
 
-  -- Caso 1 (prioridade e faixa): desde a etapa 120 a ordenacao e o filtro por
-  -- faixa vivem em private.fn_commission_rule_for -- a funcao do gatilho so
-  -- consome o resolvedor. Conferir isso no corpo do gatilho testaria o vazio.
+  -- Comissao unica de 4% (20270298000000): o resolvedor nao le mais as tabelas
+  -- locais; o percentual por pessoa/cargo passa a ser gerido no DP.
   SELECT pg_get_functiondef('private.fn_commission_rule_for(uuid,text,numeric,date)'::regprocedure)
     INTO v_rule_def;
-  IF position('(r.salesperson_id = p_salesperson_id) DESC' in v_rule_def) = 0
-     OR position('(r.category IS NOT NULL) DESC' in v_rule_def) = 0
-     OR position('r.priority DESC' in v_rule_def) = 0 THEN
-    RAISE EXCEPTION 'comissao_perdeu_prioridade_da_regra';
+  IF position('4.00::numeric' in v_rule_def) = 0
+     OR position('commission_rules' in v_rule_def) > 0 THEN
+    RAISE EXCEPTION 'comissao_voltou_a_ser_decidida_localmente';
   END IF;
-  IF position('min_amount' in v_rule_def) = 0 OR position('max_amount' in v_rule_def) = 0 THEN
-    RAISE EXCEPTION 'comissao_ignora_faixa_de_valor_da_regra';
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger WHERE tgname = 'trg_trava_percentual_comissao_fechada'
+  ) THEN
+    RAISE EXCEPTION 'comissao_aprovada_sem_trava_de_percentual';
   END IF;
 
   -- Caso 1 (faixa): amount respeita min_amount/max_amount da regra.
