@@ -13246,6 +13246,9 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
+  _base_amount numeric;
+  _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -13277,19 +13280,35 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -13299,7 +13318,8 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    SELECT count(*) INTO _total_sales FROM public.sales
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -13323,11 +13343,31 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
+  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
+  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
+  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
+  IF _bonus.bonus_kind = 'percentage' THEN
+    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
+    _pct := COALESCE(_bonus.bonus_amount, 0);
+    _valor := round(_base_amount * _pct / 100.0, 2);
+  ELSE
+    _pct := NULL;
+    _base_amount := NULL;
+    _valor := COALESCE(_bonus.bonus_amount, 0);
+  END IF;
+
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
+    bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
+    _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;
@@ -17187,7 +17227,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -17204,10 +17244,6 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -17248,7 +17284,6 @@ BEGIN
     RETURN v_request;
   END IF;
 
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -17261,7 +17296,6 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;
@@ -24773,26 +24807,47 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"},
+    {"t":"duplicate_block_logs",     "c":"created_at"},
+    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
+    {"t":"query_telemetry",          "c":"created_at"},
+    {"t":"error_logs",               "c":"created_at"}
   ]'::jsonb;
-  item jsonb;
+  rec jsonb;
+  n bigint;
+  total bigint := 0;
+  per_table jsonb := '{}'::jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
-  affected bigint;
 BEGIN
-  IF _retention_days < 1 THEN
-    RAISE EXCEPTION 'retention_days must be >= 1';
+  IF _retention_days < 7 THEN
+    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
   END IF;
 
-  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
-    EXECUTE format(
-      'DELETE FROM public.%I WHERE %I < $1',
-      item->>'t', item->>'c'
-    ) USING cutoff;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    table_name := item->>'t';
-    rows_deleted := affected;
-    RETURN NEXT;
-  END LOOP;
+  BEGIN
+    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
+        rec->>'t', rec->>'c'
+      ) INTO n USING cutoff;
+      table_name := rec->>'t';
+      rows_deleted := n;
+      total := total + n;
+      per_table := per_table || jsonb_build_object(rec->>'t', n);
+      RETURN NEXT;
+    END LOOP;
+
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
+    VALUES ('purge_old_telemetry', 'completed', now(), total,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table', per_table));
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
+    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table_before_failure', per_table));
+  END;
 END;
 $function$;
 
