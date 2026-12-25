@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
+  "commit": "f8be620018f3370afa85fa47dde30934d30bf4cf",
   "branch": "main",
-  "data_commit": "2026-12-24T21:17:39-03:00",
+  "data_commit": "2026-12-24T22:06:38-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f8be620",
+    "data": "2026-12-24",
+    "assunto": "docs: roteiro da migração de formato das chaves do Supabase (#1792)"
+   },
+   {
+    "sha": "cfb4028",
+    "data": "2026-12-25",
+    "assunto": "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)"
+   },
    {
     "sha": "d8289f1",
     "data": "2026-12-24",
@@ -121,16 +131,6 @@
     "sha": "7195a5e",
     "data": "2026-12-23",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#1755)"
-   },
-   {
-    "sha": "f38f74e",
-    "data": "2026-12-23",
-    "assunto": "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)"
-   },
-   {
-    "sha": "42c1021",
-    "data": "2026-12-22",
-    "assunto": "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)"
    }
   ],
   "arquivos_mudados_7d": 527,
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",

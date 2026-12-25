@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
+  "sha": "f8be620018f3370afa85fa47dde30934d30bf4cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 00:47 UTC",
+  "generated_at": "2026-12-25 01:24 UTC",
   "files_total": 4955,
   "code_files": 4504,
   "code_lines": 637965
@@ -380170,10 +380170,28 @@
   }
  },
  "git": {
-  "sha": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
+  "sha": "f8be620018f3370afa85fa47dde30934d30bf4cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f8be620",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "docs: roteiro da migração de formato das chaves do Supabase (#1792)",
+    "files": [
+     "docs/SECRETS_ROTATION.md"
+    ]
+   },
+   {
+    "sha": "cfb4028",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)",
+    "files": [
+     ".github/workflows/pr-checks.yml"
+    ]
+   },
    {
     "sha": "d8289f1",
     "date": "2026-12-24",
@@ -380539,50 +380557,28 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "6f87293",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump @xyflow/react from 13.0.3 to 13.1.0 (#1699)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "16e926a",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump react-resizable-panels from 4.27.2 to 4.27.4 (#1700)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    9
+    7
    ],
    [
     "package.json",
-    9
+    7
    ],
    [
     "supabase/schema.sql",
     6
    ],
    [
-    "deno.lock",
-    6
-   ],
-   [
     "scripts/db-audit/legacy-ledger-versions.txt",
     5
+   ],
+   [
+    "deno.lock",
+    4
    ],
    [
     "docs/contratos/indicadores-360-champions.md",
@@ -380633,15 +380629,15 @@
     2
    ],
    [
+    "docs/SECRETS_ROTATION.md",
+    1
+   ],
+   [
+    ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
     "supabase/functions/_shared/webhook-validator.ts",
-    1
-   ],
-   [
-    "supabase/functions/run-retry-tests/contract_test.ts",
-    1
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
     1
    ]
   ]

@@ -100074,7 +100074,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "57cc0e57ee4ebb98",
+        "definition_sha": "031b125c4e652275",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,

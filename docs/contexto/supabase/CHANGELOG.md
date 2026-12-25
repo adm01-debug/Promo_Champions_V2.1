@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 01:43 UTC
+
+- **functions** alterado (1): `public.fn_record_conversion_attempt(_quote_id uuid, _sale_id uuid, _order_id uuid, _order_number text, _previous_status text, _new_status text, _reused_order boolean, _idempotent boolean, _success boolean, _error_code text, _error_message text, _latency_ms integer, _request_id text)`
+
 ## 2026-12-24 17:09 UTC
 
 - **constraints** adicionado (2): `public.quote_conversion_audit.quote_conversion_audit_quote_id_fkey`, `public.sales.sales_status_check`

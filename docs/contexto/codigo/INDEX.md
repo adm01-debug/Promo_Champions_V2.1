@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d8289f1cad10ede4d0ad2bcce9345a39be38d8e9` (2026-12-24T21:17:39-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f8be620018f3370afa85fa47dde30934d30bf4cf` (2026-12-24T22:06:38-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -671,8 +671,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35088 nós · 98713 arestas · 1647 comunidades · grafo do commit `d8289f1c`
-- comunidades maiores: react (626), schema.sql (609), Badge (530), Parcial (501) (496), Input (410), Índice (395), lucide-react (379), public (368), CardHeader (366), CardContent (335), Card (325), Parcial (325) (323)
+- 35090 nós · 98715 arestas · 1642 comunidades · grafo do commit `f8be6200`
+- comunidades maiores: schema.sql (633), Button (584), react (517), Skeleton (516), Card (511), Parcial (501) (495), Badge (467), Índice (395), public (375), CardDescription (365), getCorsHeaders (363), @tanstack/react-query (341)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -683,7 +683,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (35)
 - deno.lock (25)
 - src/integrations/supabase/types.ts (21)
-- .github/workflows/pr-checks.yml (9)
+- .github/workflows/pr-checks.yml (10)
 - CHANGELOG.md (7)
 - docs/estado/policies-snapshot.json (7)
 - src/routes/AppRoutes.tsx (7)
@@ -852,7 +852,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/RUNBOOK.md` — 🚀 Runbook Operacional — Promo Champions (495 linhas)
 - `docs/SCHEMA_CONVENTIONS.md` — SCHEMA CONVENTIONS — Convenções de banco (Promo Champions V2.1) (122 linhas)
 - `docs/SEC-08_SERVICE_ROLE_AUDIT.md` — SEC-08 · Auditoria de uso de `SUPABASE_SERVICE_ROLE_KEY` (109 linhas)
-- `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (138 linhas)
+- `docs/SECRETS_ROTATION.md` — Rotação de Secrets — Inventário e Política (184 linhas)
 - `docs/SECURITY.md` — Security Guidelines (154 linhas)
 - `docs/SECURITY_HARDENING.md` — Hardening de Segurança — SECURITY DEFINER, RLS, Edge Functions & WAL (240 linhas)
 - `docs/SECURITY_HEADERS.md` — Headers de segurança — hosting e edge functions (48 linhas)
@@ -878,6 +878,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
 
 ## Últimos commits
+- 2026-12-24 `f8be620` docs: roteiro da migração de formato das chaves do Supabase (#1792)
+- 2026-12-25 `cfb4028` fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)
 - 2026-12-24 `d8289f1` chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)
 - 2026-12-24 `4a33d0d` docs(crm): fecha a etapa 043 com a medicao em producao (#1784)
 - 2026-12-24 `9b8d80a` test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)
@@ -891,8 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `d7c6c20` fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)
 - 2026-12-23 `c98ec64` test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)
 - 2026-12-23 `db194c6` test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)
-- 2026-12-23 `77db847` chore(main): release 1.19.0 (#1760)
-- 2026-12-23 `901e6bb` chore(deps): bump @simplewebauthn/server de 14.2.0 para 14.2.1 (#1749)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

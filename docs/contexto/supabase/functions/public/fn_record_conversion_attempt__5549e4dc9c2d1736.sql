@@ -11,6 +11,12 @@ BEGIN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] auth.uid() ausente';
   END IF;
 
+  -- A auditoria so registra conversao de orcamento que existe. Sem esta
+  -- checagem, um uuid valido e inexistente virava linha orfa.
+  IF NOT EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = _quote_id) THEN
+    RAISE EXCEPTION '[QUOTE_NAO_ENCONTRADA] quote_id % nao existe em public.quotes', _quote_id;
+  END IF;
+
   INSERT INTO public.quote_conversion_audit (
     quote_id, sale_id, order_id, order_number,
     previous_status, new_status, reused_order, idempotent,
@@ -22,4 +28,5 @@ BEGIN
   ) RETURNING id INTO v_id;
 
   RETURN v_id;
-END $function$
+END
+$function$
