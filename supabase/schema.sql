@@ -24735,6 +24735,7 @@ BEGIN
     -- 3. Zerar XP Semanal
     UPDATE public.league_members SET weekly_xp = 0, last_reset_xp = weekly_xp, updated_at = now();
 END;
+
 $function$;
 
 CREATE OR REPLACE FUNCTION public.protect_pa_nudge_content()
