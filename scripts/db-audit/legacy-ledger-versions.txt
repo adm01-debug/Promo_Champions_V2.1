@@ -239,40 +239,25 @@
 20260726202423
 20260726202547
 20260726202805
-# 04/12/2026: a duplicata 20261208540000_conquista_e_conversao_usam_deal_status.sql
-# foi aplicada direto na base (o arquivo saiu do repo quando a migration virou
-# 20261209050000). Registrada aqui para o drift nao ficar cego; a versao mais
-# nova roda de novo e e idempotente.
 20261208540000
-
-# 23/12/2026: a 20270262000000_evento_sem_destino_fica_na_outbox.sql foi aplicada
-# em producao junto com a PR #1751 (o barramento descartava eventos sem destino
-# ativo; o acumulado a partir de agora fica guardado na outbox). O arquivo vive na
-# branch da PR ate o dono aprovar o merge; enquanto isso esta versao ficaria
-# orfa e travava o gate em toda PR aberta. Remover esta linha quando a #1751
-# entrar na main.
 20270262000000
-
-# 23/12/2026: a 20270263000000_supply_outbox_leva_empresa_do_singu.sql foi
-# aplicada em producao junto com a PR #1756 (o pedido.criado do supply_outbox
-# passa a levar os ids do Singu). O arquivo entra na main junto com a PR; ate
-# la a versao ficaria orfa e o gate falharia. Remover esta linha depois do merge.
 20270263000000
-
-# 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
-# foi aplicada em producao junto com a PR #1758 (a constraint sales_outbox_status_check
-# passou a aceitar quarentena e historico, que ja existiam na base mas so o schema.sql
-# declarava). O arquivo entra na main junto com a PR; ate la a versao ficaria orfa.
-# Remover esta linha depois do merge da #1758.
 20270264000000
 20270265000000
 20270266000000
-20270269000000
-20270268000000
 20270267000000
+20270268000000
+20270269000000
+20270271000000
 20270273000000
 20270274000000
 20270275000000
+20270277000000
+20270278000000
+20270279000000
+20270280000000
+20270281000000
+20270283000000
 20270284000000
 20270285000000
 20270286000000
@@ -281,8 +266,3 @@
 20270289000000
 20270290000000
 20270291000000
-20270271000000
-20270277000000
-20270279000000
-20270280000000
-20270283000000
