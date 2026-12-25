@@ -92,7 +92,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 DO $$ BEGIN
-  CREATE TYPE public.integration_kind AS ENUM ('database', 'bitrix24', 'n8n', 'mcp', 'webhook', 'other');
+  CREATE TYPE public.integration_kind AS ENUM ('database', 'n8n', 'mcp', 'webhook', 'other');
 EXCEPTION WHEN duplicate_object THEN null;
 END $$;
 DO $$ BEGIN
@@ -2539,7 +2539,7 @@ CREATE TABLE IF NOT EXISTS public.integration_autotest_settings (
 );
 CREATE TABLE IF NOT EXISTS public.integration_connections (
     "id" uuid default gen_random_uuid() not null primary key,
-    "kind" integration_kind not null,
+    "kind" integration_kind default 'other'::integration_kind not null,
     "label" text not null,
     "config" jsonb default '{}'::jsonb not null,
     "secret_refs" text[] default ARRAY[]::text[] not null,
@@ -5691,7 +5691,7 @@ ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_b
 ALTER TABLE ONLY public.executive_briefings ADD CONSTRAINT executive_briefings_generated_by_check CHECK ((generated_by = ANY (ARRAY['auto'::text, 'manual'::text])));
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_email_format CHECK (((external_email IS NULL) OR (external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)));
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_external_id_len CHECK (((char_length(external_id) >= 1) AND (char_length(external_id) <= 128)));
-ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])));
+ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])));
 ALTER TABLE ONLY public.external_seller_map ADD CONSTRAINT external_seller_map_external_source_external_id_key UNIQUE (external_source, external_id);
 ALTER TABLE ONLY public.feature_flags ADD CONSTRAINT feature_flags_key_key UNIQUE (key);
 ALTER TABLE ONLY public.feature_flags ADD CONSTRAINT feature_flags_rollout_percentage_check CHECK (((rollout_percentage >= 0) AND (rollout_percentage <= 100)));
@@ -5796,7 +5796,7 @@ ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_total_price_non_n
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_unit_price_non_negative CHECK ((unit_price >= (0)::numeric));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_http_status_range CHECK (((http_status >= 100) AND (http_status <= 599)));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_payload_size CHECK ((pg_column_size(payload) <= 262144));
-ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])));
+ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])));
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))));
@@ -5807,7 +5807,7 @@ ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_client_
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_quote_number_len CHECK (((quote_number IS NULL) OR (char_length(quote_number) <= 128)));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_raw_payload_size CHECK ((pg_column_size(raw_payload) <= 262144));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_seller_email_format CHECK (((seller_email IS NULL) OR (seller_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)));
-ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])));
+ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_status_allowed CHECK (((status IS NULL) OR (status = ANY (ARRAY['draft'::text, 'pending'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'converted'::text, 'cancelled'::text, 'won'::text, 'lost'::text, 'open'::text, 'created'::text, 'updated'::text]))));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT quotes_inbound_quote_id_key UNIQUE (quote_id);
 ALTER TABLE ONLY public.race_badges ADD CONSTRAINT race_badges_salesperson_id_badge_code_season_id_key UNIQUE (salesperson_id, badge_code, season_id);
@@ -13246,6 +13246,9 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
+  _base_amount numeric;
+  _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -13277,19 +13280,35 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -13299,7 +13318,8 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    SELECT count(*) INTO _total_sales FROM public.sales
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -13323,11 +13343,31 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
+  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
+  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
+  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
+  IF _bonus.bonus_kind = 'percentage' THEN
+    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
+    _pct := COALESCE(_bonus.bonus_amount, 0);
+    _valor := round(_base_amount * _pct / 100.0, 2);
+  ELSE
+    _pct := NULL;
+    _base_amount := NULL;
+    _valor := COALESCE(_bonus.bonus_amount, 0);
+  END IF;
+
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
+    bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
+    _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;
@@ -17187,7 +17227,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -17204,10 +17244,6 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -17248,7 +17284,6 @@ BEGIN
     RETURN v_request;
   END IF;
 
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -17261,7 +17296,6 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;
@@ -24773,26 +24807,47 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"},
+    {"t":"duplicate_block_logs",     "c":"created_at"},
+    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
+    {"t":"query_telemetry",          "c":"created_at"},
+    {"t":"error_logs",               "c":"created_at"}
   ]'::jsonb;
-  item jsonb;
+  rec jsonb;
+  n bigint;
+  total bigint := 0;
+  per_table jsonb := '{}'::jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
-  affected bigint;
 BEGIN
-  IF _retention_days < 1 THEN
-    RAISE EXCEPTION 'retention_days must be >= 1';
+  IF _retention_days < 7 THEN
+    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
   END IF;
 
-  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
-    EXECUTE format(
-      'DELETE FROM public.%I WHERE %I < $1',
-      item->>'t', item->>'c'
-    ) USING cutoff;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    table_name := item->>'t';
-    rows_deleted := affected;
-    RETURN NEXT;
-  END LOOP;
+  BEGIN
+    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
+        rec->>'t', rec->>'c'
+      ) INTO n USING cutoff;
+      table_name := rec->>'t';
+      rows_deleted := n;
+      total := total + n;
+      per_table := per_table || jsonb_build_object(rec->>'t', n);
+      RETURN NEXT;
+    END LOOP;
+
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
+    VALUES ('purge_old_telemetry', 'completed', now(), total,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table', per_table));
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
+    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table_before_failure', per_table));
+  END;
 END;
 $function$;
 
@@ -36484,7 +36539,7 @@ COMMENT ON COLUMN public.external_seller_map.created_at IS 'Coluna created_at da
 COMMENT ON COLUMN public.external_seller_map.external_email IS 'Coluna external_email da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (external_email IS NULL OR external_email ~* ''^[^@\s]+@[^@\s]+\.[^@\s]+$''::text).';
 COMMENT ON COLUMN public.external_seller_map.external_id IS 'Coluna external_id da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (char_length(external_id) >= 1 AND char_length(external_id) <= 128).';
 COMMENT ON COLUMN public.external_seller_map.external_name IS 'Coluna external_name da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL.';
-COMMENT ON COLUMN public.external_seller_map.external_source IS 'Coluna external_source da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''gift_store''::text. Validação CHECK: CHECK (external_source = ANY (ARRAY[''bitrix24''::text, ''gift_store''::text, ''promogifts''::text, ''n8n''::text, ''manual''::text, ''api''::text])).';
+COMMENT ON COLUMN public.external_seller_map.external_source IS 'Origem do cadastro do vendedor externo. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026, quando o Bitrix24 saiu do ecossistema.';
 COMMENT ON COLUMN public.external_seller_map.id IS 'Coluna id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
 COMMENT ON COLUMN public.external_seller_map.salesperson_id IS 'Coluna salesperson_id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.salespeople(id).';
 COMMENT ON COLUMN public.external_seller_map.updated_at IS 'Coluna updated_at da tabela public.external_seller_map. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
@@ -36670,7 +36725,7 @@ COMMENT ON COLUMN public.integration_connections.created_at IS 'Coluna created_a
 COMMENT ON COLUMN public.integration_connections.created_by IS 'Coluna created_by da tabela public.integration_connections. Tipo PostgreSQL: uuid. Aceita NULL.';
 COMMENT ON COLUMN public.integration_connections.enabled IS 'Coluna enabled da tabela public.integration_connections. Tipo PostgreSQL: boolean. Não aceita NULL. Valor padrão: true.';
 COMMENT ON COLUMN public.integration_connections.id IS 'Coluna id da tabela public.integration_connections. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
-COMMENT ON COLUMN public.integration_connections.kind IS 'Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: ''database'', ''bitrix24'', ''n8n'', ''mcp'', ''webhook'', ''other''.';
+COMMENT ON COLUMN public.integration_connections.kind IS 'Tipo de conexao externa. O valor bitrix24 foi removido do enum integration_kind em 24/12/2026 (substituicao do Bitrix24 pelos sistemas proprios).';
 COMMENT ON COLUMN public.integration_connections.label IS 'Coluna label da tabela public.integration_connections. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.integration_connections.secret_refs IS 'Coluna secret_refs da tabela public.integration_connections. Tipo PostgreSQL: text[]. Não aceita NULL. Valor padrão: ARRAY[]::text[].';
 COMMENT ON COLUMN public.integration_connections.source IS 'Coluna source da tabela public.integration_connections. Tipo PostgreSQL: integration_source. Não aceita NULL. Valor padrão: ''db''::integration_source. Valores do enum: ''db'', ''env'', ''secret''.';
@@ -37487,7 +37542,7 @@ COMMENT ON COLUMN public.quote_sync_inbound_log.id IS 'Coluna id da tabela publi
 COMMENT ON COLUMN public.quote_sync_inbound_log.payload IS 'Coluna payload da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: ''{}''::jsonb. Validação CHECK: CHECK (pg_column_size(payload) <= 262144).';
 COMMENT ON COLUMN public.quote_sync_inbound_log.quote_id IS 'Coluna quote_id da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: uuid. Aceita NULL.';
 COMMENT ON COLUMN public.quote_sync_inbound_log.received_at IS 'Coluna received_at da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
-COMMENT ON COLUMN public.quote_sync_inbound_log.source IS 'Coluna source da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''v4''::text. Validação CHECK: CHECK (source = ANY (ARRAY[''gift_store''::text, ''promogifts''::text, ''bitrix24''::text, ''manual''::text, ''api''::text, ''webhook''::text, ''n8n''::text, ''v4''::text])).';
+COMMENT ON COLUMN public.quote_sync_inbound_log.source IS 'Origem do lote de sincronizacao. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.';
 COMMENT ON COLUMN public.quote_sync_inbound_log.status IS 'Coluna status da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (status = ANY (ARRAY[''accepted''::text, ''duplicate''::text, ''rejected''::text, ''error''::text, ''ignored''::text, ''processed''::text, ''method_not_allowed''::text, ''unauthorized''::text, ''not_found''::text, ''bad_request''::text])).';
 COMMENT ON COLUMN public.quote_sync_logs.action IS 'Coluna action da tabela public.quote_sync_logs. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.quote_sync_logs.created_at IS 'Coluna created_at da tabela public.quote_sync_logs. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
@@ -37562,7 +37617,7 @@ COMMENT ON COLUMN public.quotes_inbound.quote_number IS 'Coluna quote_number da 
 COMMENT ON COLUMN public.quotes_inbound.raw_payload IS 'Coluna raw_payload da tabela public.quotes_inbound. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: ''{}''::jsonb. Validação CHECK: CHECK (pg_column_size(raw_payload) <= 262144).';
 COMMENT ON COLUMN public.quotes_inbound.received_at IS 'Coluna received_at da tabela public.quotes_inbound. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.quotes_inbound.seller_email IS 'Coluna seller_email da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (seller_email IS NULL OR seller_email ~* ''^[^@\s]+@[^@\s]+\.[^@\s]+$''::text).';
-COMMENT ON COLUMN public.quotes_inbound.source IS 'Coluna source da tabela public.quotes_inbound. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''promogifts''::text. Validação CHECK: CHECK (source = ANY (ARRAY[''gift_store''::text, ''bitrix24''::text, ''manual''::text, ''api''::text, ''webhook''::text, ''promogifts''::text])).';
+COMMENT ON COLUMN public.quotes_inbound.source IS 'Origem da cotacao recebida. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.';
 COMMENT ON COLUMN public.quotes_inbound.source_updated_at IS 'Coluna source_updated_at da tabela public.quotes_inbound. Tipo PostgreSQL: timestamp with time zone. Aceita NULL.';
 COMMENT ON COLUMN public.quotes_inbound.status IS 'Coluna status da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (status IS NULL OR (status = ANY (ARRAY[''draft''::text, ''pending''::text, ''sent''::text, ''approved''::text, ''rejected''::text, ''expired''::text, ''converted''::text, ''cancelled''::text, ''won''::text, ''lost''::text, ''open''::text, ''created''::text, ''updated''::text]))).';
 COMMENT ON COLUMN public.quotes_inbound.total IS 'Coluna total da tabela public.quotes_inbound. Tipo PostgreSQL: numeric(14,2). Aceita NULL.';
