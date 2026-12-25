@@ -288,18 +288,41 @@
 # producao junto com a PR #1767 (separa venda de teste da real nos indicadores).
 # Remover depois do merge.
 20270267000000
-24/12/2026: a 20270277000000_bitrix_fora_de_verdade.sql foi aplicada em producao
-na branch copilot/chore-bitrix-restos-241224-0540 (retoma a branch
-copilot/chore-bitrix-fora-de-verdade-241223-0100, que ficou sem PR). Ela apaga
-bitrix24_sync_logs (836 linhas de erro, dump em docs/arquivo/) e icp_data.bitrix_id,
-e reescreve purge_old_telemetry sem a tabela. Remover depois que a PR entrar na main.
-20270277000000
 
-# 24/12/2026: as 20270273000000, 20270274000000 e 20270275000000 foram aplicadas
-# em producao junto com a PR #1766 (comissao com a taxa cadastrada, auditoria e
-# aprovacao comercial que so marca depois de aplicar). Os arquivos vivem na branch
-# da #1766; qualquer outra branch que toque migrations ve a base como "drift".
-# Remover estas linhas quando a #1766 entrar na main.
+# 24/12/2026: a 20270273000000_comissao_regra_da_taxa_cadastrada.sql foi aplicada
+# em producao na branch copilot/feat-data-do-evento-do-cliente-231223-1630
+# (popula commission_rules com a taxa de salespeople.commission_rate, que estava
+# vazia e prendia 781 provisoes em needs_review). Enquanto a PR nao entra na main
+# a versao fica orfa e trava o gate. Remover depois do merge.
 20270273000000
+
+# 24/12/2026: a 20270274000000_deal_health_scores_compara_com_o_vendedor.sql
+# tambem foi aplicada em producao nesta branch. Ela corrige a policy "Users see
+# own deal health" (etapa 020), que comparava owner_id com auth.uid() mesmo a
+# coluna guardando salespeople.id: medido no catalogo, 900 de 900 linhas casam
+# com salespeople e 0 com auth.users. Mesma instrucao: remover do arquivo depois
+# que a PR entrar na main.
 20270274000000
+
+# 24/12/2026: a 20270275000000_aprovacao_so_marca_com_efeito.sql tambem foi
+# aplicada em producao nesta branch. Ela faz decide_commercial_approval parar de
+# marcar "aprovado" sem aplicar a mudanca (etapa 047 / A-136): cada ramo de
+# aplicacao passa a exigir efeito, e o ramo scoring_rule passou a preservar os
+# campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
+# Migracoes aplicadas em producao por esta PR (resgate das PRs #1186-#1215,
+# fechadas sem merge). Remover estas linhas depois que a PR entrar na main —
+# elas so existem para o job "Repo vs supabase_migrations" nao reprovar
+# enquanto a migration esta em producao e ainda nao esta na main.
+20270284000000
+20270285000000
+20270286000000
+20270287000000
+20270288000000
+20270289000000
+20270290000000
+20270291000000
+
+# 24/12/2026: a 20270278000000_integration_kind_sem_bitrix.sql (PR #1780) foi aplicada em producao por esta branch.
+# Remover esta linha depois que esta PR entrar na main.
+20270278000000
