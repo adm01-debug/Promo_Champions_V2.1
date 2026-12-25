@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a",
+  "commit": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
   "branch": "main",
-  "data_commit": "2026-12-25T12:34:53Z",
+  "data_commit": "2026-12-25T12:39:08Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6174a9c",
+    "data": "2026-12-25",
+    "assunto": "fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)"
+   },
    {
     "sha": "fe7be4b",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "d7c6c20",
     "data": "2026-12-23",
     "assunto": "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)"
-   },
-   {
-    "sha": "c98ec64",
-    "data": "2026-12-23",
-    "assunto": "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)"
    }
   ],
-  "arquivos_mudados_7d": 440,
+  "arquivos_mudados_7d": 443,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -250,6 +250,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
@@ -275,10 +279,6 @@
    },
    {
     "arquivo": ".env.example",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 5
    },
    {
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4956,
+  "arquivos_total": 4959,
   "arquivos_codigo": 3486,
   "linhas_codigo": 570074,
   "rotas": 186,
@@ -326,12 +326,12 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 447,
-  "migrations": 964,
+  "migrations": 965,
   "cron_jobs": 74,
-  "testes": 738,
+  "testes": 739,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 309
+  "docs_md": 310
  },
  "por_pasta": {
   "commitlint.config.js": {

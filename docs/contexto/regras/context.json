@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a",
+  "sha": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 12:39 UTC",
-  "files_total": 4961,
-  "code_files": 4508,
-  "code_lines": 638248
+  "generated_at": "2026-12-25 13:05 UTC",
+  "files_total": 4964,
+  "code_files": 4510,
+  "code_lines": 638388
  },
  "version": "1.3.2",
- "facts_hash": "e9ce2658da5393a4",
+ "facts_hash": "2cf4ed78aaa3a181",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1022,
+   ".sql": 1024,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -76353,6 +76353,7 @@
    "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
    "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
    "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
+   "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
    "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
    "supabase/schema.sql",
@@ -76391,6 +76392,7 @@
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/porta_indicadores_360_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
+   "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
    "supabase/tests/quorum_aprovacao_assertions.sql",
    "supabase/tests/quote-to-sale-stress.sql",
    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
@@ -129239,8 +129241,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 964,
-   "lines": 90468,
+   "files": 965,
+   "lines": 90557,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -129340,8 +129342,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 52,
-   "lines": 6101,
+   "files": 53,
+   "lines": 6152,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -129382,6 +129384,7 @@
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/porta_indicadores_360_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
+    "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
@@ -139090,7 +139093,8 @@
     "src/components/sales/cadence/CadenceSimulationDialog.tsx"
    ],
    "process_weekly_league_reset": [
-    "src/pages/CompetitiveSeasonsAdmin.tsx"
+    "src/pages/CompetitiveSeasonsAdmin.tsx",
+    "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql"
    ],
    "r1": [
     "scripts/ai-context/cenarios.mjs",
@@ -377557,6 +377561,13 @@
    "path": "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
    "lines": 154
   },
+  "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql": {
+   "path": "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
+   "lines": 89,
+   "rpc": [
+    "process_weekly_league_reset"
+   ]
+  },
   "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql": {
    "path": "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
    "lines": 77,
@@ -377767,6 +377778,11 @@
     "(sp_e, 'D084 X3', 'Produto', 900000000, 'completed', v_antes, v_base + interval '4 days');",
     "v_antes timestamptz := v_base + interval '2 days';"
    ]
+  },
+  "supabase/tests/process_weekly_league_reset_guard_assertions.sql": {
+   "path": "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
+   "lines": 51,
+   "is_test": true
   },
   "supabase/tests/quorum_aprovacao_assertions.sql": {
    "path": "supabase/tests/quorum_aprovacao_assertions.sql",
@@ -380152,10 +380168,22 @@
   }
  },
  "git": {
-  "sha": "fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a",
+  "sha": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6174a9c",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)",
+    "files": [
+     "docs/estado/BRANCHES-ORFAS-24-12-2026.md",
+     "docs/qa/05-PROGRESSO.md",
+     "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
+     "supabase/tests/process_weekly_league_reset_guard_assertions.sql"
+    ]
+   },
    {
     "sha": "fe7be4b",
     "date": "2026-12-25",
@@ -380507,27 +380535,20 @@
      "src/pages/Vendas.tsx",
      "src/pages/admin/WebhookTimelinePage.tsx"
     ]
-   },
-   {
-    "sha": "52f06a6",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)",
-    "files": [
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
-     "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    7
+    6
    ],
    [
     "supabase/schema.sql",
     6
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    3
    ],
    [
     "scripts/db/check-schema-sql-fresh.mjs",
@@ -380558,10 +380579,6 @@
     2
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
     "src/components/quotes/QuoteDetailDialog.tsx",
     2
    ],
@@ -380582,23 +380599,23 @@
     2
    ],
    [
+    "docs/estado/BRANCHES-ORFAS-24-12-2026.md",
+    1
+   ],
+   [
+    "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
+    1
+   ],
+   [
+    "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
+    1
+   ],
+   [
     "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
     1
    ],
    [
     "supabase/tests/sales_outbox_constraint_assertions.sql",
-    1
-   ],
-   [
-    "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
-    1
-   ],
-   [
-    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
-    1
-   ],
-   [
-    "scripts/check-migrations.mjs",
     1
    ]
   ]
