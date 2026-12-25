@@ -37,6 +37,18 @@ BEGIN
   INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
   VALUES (v_vendedor, NEW.amount, NEW.source, v_origem, NEW.reason);
 
+  -- sync_total_xp soma o total mas nao o nivel, que os rankings leem. Mesma
+  -- regua de award_sale_xp; o nivel so sobe.
+  UPDATE public.salesperson_xp x
+     SET current_level = GREATEST(x.current_level, (
+           SELECT count(*)::int
+             FROM jsonb_array_elements_text(COALESCE(
+                    (SELECT value FROM public.app_config WHERE key = 'xp.level_thresholds'),
+                    '[0,100,250,500,850,1300,1900,2700,3700,5000,6500,8500,11000,14000,18000,23000,30000,40000,55000,75000]'::jsonb
+                  )) AS t(v)
+            WHERE v::numeric <= x.total_xp))
+   WHERE x.salesperson_id = v_vendedor;
+
   RETURN NEW;
 END;
 $function$;

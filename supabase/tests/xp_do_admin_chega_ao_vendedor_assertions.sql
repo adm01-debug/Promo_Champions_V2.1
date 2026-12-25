@@ -27,6 +27,10 @@ BEGIN
     RAISE EXCEPTION 'xp_do_admin_nao_chegou: %', v_total;
   END IF;
 
+  IF (SELECT current_level FROM public.salesperson_xp WHERE salesperson_id = v_vendedor) < 2 THEN
+    RAISE EXCEPTION 'nivel_nao_acompanhou_o_xp';
+  END IF;
+
   -- Mesma tarefa aprovada duas vezes soma uma so vez.
   INSERT INTO public.task_catalog (title, description, xp_reward)
   VALUES ('tarefa de teste', 'x', 30) RETURNING id INTO v_catalogo;
