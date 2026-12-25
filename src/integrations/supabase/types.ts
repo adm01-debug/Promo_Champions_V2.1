@@ -27920,7 +27920,9 @@ export type Database = {
         Args: { _column: string; _delta?: number }
         Returns: undefined
       }
-      indicadores_360_champions: { Args: { p_chave: string }; Returns: Json }
+      indicadores_360_champions:
+        | { Args: Record<PropertyKey, never>; Returns: Json }
+        | { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
         Returns: {
