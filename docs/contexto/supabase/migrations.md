@@ -972,6 +972,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270277000000 | [bitrix_fora_de_verdade](migrations/20270277000000_bitrix_fora_de_verdade.sql) | 0 |
 | 20270279000000 | [sales_outbox_constraint_quarentena_e_historico](migrations/20270279000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
 | 20270280000000 | [20270280000000_process_weekly_league_reset_so_gestor](migrations/20270280000000_20270280000000_process_weekly_league_reset_so_gestor.sql) | 0 |
+| 20270281000000 | [funcoes_divergentes_reaplicadas](migrations/20270281000000_funcoes_divergentes_reaplicadas.sql) | 0 |
 | 20270283000000 | [saved_filters_nao_dispara_duas_vezes](migrations/20270283000000_saved_filters_nao_dispara_duas_vezes.sql) | 1 |
 | 20270284000000 | [20270284000000_award_bonus_valida_trigger_condition_no_servidor](migrations/20270284000000_20270284000000_award_bonus_valida_trigger_condition_no_servidor.sql) | 0 |
 | 20270285000000 | [20270285000000_separa_arquivado_de_ganho](migrations/20270285000000_20270285000000_separa_arquivado_de_ganho.sql) | 0 |
@@ -982,3 +983,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270290000000 | [20270290000000_check_is_first_activation_ignora_venda_excluida](migrations/20270290000000_20270290000000_check_is_first_activation_ignora_venda_excluida.sql) | 0 |
 | 20270291000000 | [20270291000000_threshold_alert_sdr_para_numeric](migrations/20270291000000_20270291000000_threshold_alert_sdr_para_numeric.sql) | 0 |
 | 20270292000000 | [20270292000000_auditoria_conversao_so_com_quote_existente](migrations/20270292000000_20270292000000_auditoria_conversao_so_com_quote_existente.sql) | 0 |
+| 20270293000000 | [20270293000000_saved_filters_nao_dispara_duas_vezes](migrations/20270293000000_20270293000000_saved_filters_nao_dispara_duas_vezes.sql) | 0 |

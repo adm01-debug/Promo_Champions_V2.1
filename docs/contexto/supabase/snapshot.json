@@ -93232,7 +93232,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4dcf2d39c4695ed0",
+        "definition_sha": "8935711fdfd92a2d",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -97026,7 +97026,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "9d20e3c12561b6df",
+        "definition_sha": "71e4e0948ed292ad",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -103637,7 +103637,6 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
-            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
@@ -103847,7 +103846,6 @@
             "public.create_activities_from_action_items",
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
-            "public.decide_approval_request",
             "public.decide_commercial_approval",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
@@ -105646,7 +105644,8 @@
             "public.comercial_alcada_historico",
             "public.comercial_desconto_decidir",
             "public.comercial_desconto_fila",
-            "public.comercial_desconto_solicitar"
+            "public.comercial_desconto_solicitar",
+            "public.decide_approval_request"
           ],
           "triggers": [],
           "views": []
@@ -106200,7 +106199,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "5fd7ae56b0eace09",
+        "definition_sha": "568f3bf22d4f7583",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -150340,6 +150339,11 @@
         "version": "20270280000000"
       },
       {
+        "name": "funcoes_divergentes_reaplicadas",
+        "statements": null,
+        "version": "20270281000000"
+      },
+      {
         "name": "saved_filters_nao_dispara_duas_vezes",
         "statements": 1,
         "statements_sha": "1f18b719f848a1be",
@@ -150389,6 +150393,11 @@
         "name": "20270292000000_auditoria_conversao_so_com_quote_existente",
         "statements": null,
         "version": "20270292000000"
+      },
+      {
+        "name": "20270293000000_saved_filters_nao_dispara_duas_vezes",
+        "statements": null,
+        "version": "20270293000000"
       }
     ],
     "policies": [
