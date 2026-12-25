@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "29953eada376ab19640b39a8fe439554fdbb1fa7",
+  "sha": "9a100121cfe146884a190a3bf5f027e5988f2abc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 02:31 UTC",
+  "generated_at": "2026-12-25 02:57 UTC",
   "files_total": 4957,
   "code_files": 4505,
   "code_lines": 638042
  },
  "version": "1.3.2",
- "facts_hash": "e56f1e7df3afcec7",
+ "facts_hash": "6146db0e4d1e79f0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -445,7 +445,6 @@
     "file": ".github/workflows/quote-to-sale-e2e.yml",
     "name": "Quote-to-Sale Guard Rails",
     "triggers": [
-     "pull_request",
      "workflow_dispatch"
     ]
    },
@@ -380196,10 +380195,19 @@
   }
  },
  "git": {
-  "sha": "29953eada376ab19640b39a8fe439554fdbb1fa7",
+  "sha": "9a100121cfe146884a190a3bf5f027e5988f2abc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9a10012",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)",
+    "files": [
+     ".github/workflows/quote-to-sale-e2e.yml"
+    ]
+   },
    {
     "sha": "29953ea",
     "date": "2026-12-24",
@@ -380571,17 +380579,6 @@
      "src/hooks/admin/useIntegrationConnections.ts",
      "supabase/functions/_shared/integration-probes.ts"
     ]
-   },
-   {
-    "sha": "8daab2d",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump the testing group with 2 updates (#1692)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -380595,11 +380592,11 @@
    ],
    [
     "package-lock.json",
-    5
+    4
    ],
    [
     "package.json",
-    5
+    4
    ],
    [
     "docs/contratos/indicadores-360-champions.md",
@@ -380646,12 +380643,12 @@
     2
    ],
    [
-    "deno.lock",
+    "docs/auditoria-design/PLANO-150.md",
     2
    ],
    [
-    "docs/auditoria-design/PLANO-150.md",
-    2
+    ".github/workflows/quote-to-sale-e2e.yml",
+    1
    ],
    [
     ".env.example",

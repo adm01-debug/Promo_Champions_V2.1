@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "29953eada376ab19640b39a8fe439554fdbb1fa7",
+  "commit": "9a100121cfe146884a190a3bf5f027e5988f2abc",
   "branch": "main",
-  "data_commit": "2026-12-25T01:32:32Z",
+  "data_commit": "2026-12-25T02:06:08Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9a10012",
+    "data": "2026-12-25",
+    "assunto": "infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)"
+   },
    {
     "sha": "29953ea",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "ac28e75",
     "data": "2026-12-23",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)"
-   },
-   {
-    "sha": "cefdb48",
-    "data": "2026-12-23",
-    "assunto": "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)"
    }
   ],
-  "arquivos_mudados_7d": 530,
+  "arquivos_mudados_7d": 531,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -274,10 +274,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": ".github/workflows/qa-exhaustive.yml",
-    "mudancas": 5
-   },
-   {
     "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 5
    },
@@ -296,16 +292,20 @@
    {
     "arquivo": "src/pages/GamifiedProfilePage.tsx",
     "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/ImportExport.tsx",
+    "mudancas": 5
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 249
+    "commits": 250
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 31
+    "commits": 30
    },
    {
     "autor": "github-actions[bot]",

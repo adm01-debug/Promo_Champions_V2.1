@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `29953eada376ab19640b39a8fe439554fdbb1fa7` (2026-12-25T01:32:32Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9a100121cfe146884a190a3bf5f027e5988f2abc` (2026-12-25T02:06:08Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -671,8 +671,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35100 nós · 98728 arestas · 1646 comunidades · grafo do commit `29953ead`
-- comunidades maiores: schema.sql (594), Parcial (501) (495), Input (434), Badge (409), getCorsHeaders (395), @tanstack/react-query (390), cn (381), public (375), Label (357), Parcial (325) (325), public.sales (309), date-fns (303)
+- 35098 nós · 98726 arestas · 1656 comunidades · grafo do commit `9a100121`
+- comunidades maiores: schema.sql (1504), public (674), Card (650), cn (570), Parcial (501) (495), Button (430), public.sales (401), Badge (399), @tanstack/react-query (356), Parcial (325) (325), public.clients (323), getCorsHeaders (288)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -726,7 +726,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `provisionar-secret-supply-webhook.yml` — Provisionar secret do webhook Promo Supply (workflow_dispatch)
 - `public-surface.yml` — Public Surface (pull_request, push, schedule, workflow_dispatch; cron 30 7 * * *)
 - `qa-exhaustive.yml` — QA Exhaustive (Weekly) (schedule, workflow_dispatch; cron 0 3 * * 1)
-- `quote-to-sale-e2e.yml` — Quote-to-Sale Guard Rails (pull_request, workflow_dispatch)
+- `quote-to-sale-e2e.yml` — Quote-to-Sale Guard Rails (workflow_dispatch)
 - `release-please.yml` — Release Please (push, workflow_dispatch)
 - `types-sync.yml` — types-sync (push, schedule, workflow_dispatch; cron 49 5 * * 1)
 
@@ -878,6 +878,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
 
 ## Últimos commits
+- 2026-12-25 `9a10012` infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)
 - 2026-12-25 `29953ea` chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)
 - 2026-12-25 `4aa4116` fix(db): auditoria de conversao recusa orcamento inexistente (#1798)
 - 2026-12-24 `f8be620` docs: roteiro da migração de formato das chaves do Supabase (#1792)
@@ -892,7 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `a322fbc` feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)
 - 2026-12-23 `4f86e2a` fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)
 - 2026-12-23 `425e992` feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)
-- 2026-12-23 `d7c6c20` fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -150384,6 +150384,11 @@
         "name": "20270291000000_threshold_alert_sdr_para_numeric",
         "statements": null,
         "version": "20270291000000"
+      },
+      {
+        "name": "20270292000000_auditoria_conversao_so_com_quote_existente",
+        "statements": null,
+        "version": "20270292000000"
       }
     ],
     "policies": [

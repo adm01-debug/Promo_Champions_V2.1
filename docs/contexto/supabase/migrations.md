@@ -981,3 +981,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270289000000 | [20270289000000_remove_gatilhos_duplicados_updated_at](migrations/20270289000000_20270289000000_remove_gatilhos_duplicados_updated_at.sql) | 0 |
 | 20270290000000 | [20270290000000_check_is_first_activation_ignora_venda_excluida](migrations/20270290000000_20270290000000_check_is_first_activation_ignora_venda_excluida.sql) | 0 |
 | 20270291000000 | [20270291000000_threshold_alert_sdr_para_numeric](migrations/20270291000000_20270291000000_threshold_alert_sdr_para_numeric.sql) | 0 |
+| 20270292000000 | [20270292000000_auditoria_conversao_so_com_quote_existente](migrations/20270292000000_20270292000000_auditoria_conversao_so_com_quote_existente.sql) | 0 |

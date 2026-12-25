@@ -1164,7 +1164,6 @@
    "arquivo": ".github/workflows/quote-to-sale-e2e.yml",
    "nome": "Quote-to-Sale Guard Rails",
    "gatilhos": [
-    "pull_request",
     "workflow_dispatch"
    ],
    "crons": [],

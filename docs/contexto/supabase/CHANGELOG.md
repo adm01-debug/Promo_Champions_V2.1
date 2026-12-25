@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 02:57 UTC
+
+- **migrations** adicionado (1): `20270292000000_20270292000000_auditoria_conversao_so_com_quote_existente`
+
 ## 2026-12-25 01:43 UTC
 
 - **functions** alterado (1): `public.fn_record_conversion_attempt(_quote_id uuid, _sale_id uuid, _order_id uuid, _order_number text, _previous_status text, _new_status text, _reused_order boolean, _idempotent boolean, _success boolean, _error_code text, _error_message text, _latency_ms integer, _request_id text)`
