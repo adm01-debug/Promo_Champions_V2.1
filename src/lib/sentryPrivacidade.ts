@@ -13,7 +13,22 @@
  * código: errar para o lado de esconder é o comportamento desejado.
  */
 
+const ROTAS_COM_CODIGO =
+  /(\/(?:embed\/report|relatorios-custom\/link|race-arena\/spectator)\/)[^/?#\s"'<>)]+/g;
+
 const PADROES: Array<[RegExp, string]> = [
+  // Rotas em que o próprio endereço é o código de acesso (`routes/AppRoutes.tsx`).
+  [ROTAS_COM_CODIGO, '$1[codigo]'],
+  // Arquivo do Storage: o caminho depois do balde leva o nome que a pessoa deu.
+  [
+    /(\/storage\/v1\/(?:object|render\/image)\/(?:(?:sign|public|authenticated|upload\/sign|info)\/)?[^/\s"'?#]+\/)[^\s"'?#]+/g,
+    '$1[arquivo]',
+  ],
+  // Nome de arquivo solto, com as palavras em maiúscula que o antecedem.
+  [
+    /(?:\p{Lu}[\p{L}\d]*[ _-]+(?:(?:da|de|do|dos|das|e)[ _-]+)?)*[^\s/\\"'=(:[\]]+\.(pdf|docx?|xlsx?|csv|jpe?g|png|webp|heic|mp3|m4a|ogg|wav|mp4|webm|zip|xml)\b/giu,
+    '[arquivo].$1',
+  ],
   // Token JWT (sessão do Supabase) — nunca pode sair.
   [/eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g, '[token]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[email]'],
@@ -21,7 +36,7 @@ const PADROES: Array<[RegExp, string]> = [
   // O valor entre parênteses é dado de cadastro, qualquer que seja a coluna.
   [/\)=\([^)]{1,200}\)/g, ')=([valor])'],
   // `Failing row contains (...)`: o Postgres copia a linha inteira do cadastro.
-  [/(Failing row contains )\(.*\)/g, '$1([valor])'],
+  [/(Failing row contains )\([\s\S]*\)/g, '$1([valor])'],
   // CNPJ: a regra da casa (`lib/log/pii.ts`) também o esconde.
   [/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/g, '[cnpj]'],
   // CPF com ou sem pontuação.
@@ -31,6 +46,10 @@ const PADROES: Array<[RegExp, string]> = [
   [/\+?\b55[\s.-]?\(?[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
   // Telefone brasileiro: +55, DDD e 8 ou 9 dígitos.
   [/(?:\+?55\s?)?\(?\b[1-9]\d\)?[\s.-]?9?\d{4}[\s.-]?\d{4}\b/g, '[telefone]'],
+  // Query string de endereço citado no meio do texto: leva filtro, busca e token.
+  // Fica por último, para os formatos acima ainda verem o DDD e o resto do contexto.
+  // O trecho com `&` depois de um espaço é o resto de uma query não codificada.
+  [/((?:\/[^\s"'<>?#/]*)+)[?#][^\s"'<>]+(?:\s+[^\s"'<>]*&[^\s"'<>]*)*/g, '$1'],
 ];
 
 /** Troca e-mail, CPF, telefone, token e valor de chave do Postgres por marcadores. */
@@ -41,6 +60,9 @@ export function mascararTexto(texto: string): string {
 }
 
 const PROFUNDIDADE_MAXIMA = 6;
+/** Campo cujo valor é segredo, qualquer que seja o formato. */
+const CHAVE_DE_SEGREDO =
+  /token|senha|password|passwd|secret|authorization|api[-_]?key|cookie|credential/i;
 
 /**
  * Aplica `mascararTexto` em todo texto de um valor qualquer. Abaixo da
@@ -54,7 +76,9 @@ export function mascararValor(valor: unknown, profundidade = 0): unknown {
     return valor.map(item => mascararValor(item, profundidade + 1));
   const saida: Record<string, unknown> = {};
   for (const [chave, item] of Object.entries(valor as Record<string, unknown>)) {
-    saida[chave] = mascararValor(item, profundidade + 1);
+    saida[chave] = CHAVE_DE_SEGREDO.test(chave)
+      ? '[oculto]'
+      : mascararValor(item, profundidade + 1);
   }
   return saida;
 }
@@ -99,7 +123,7 @@ export function semQueryString(url: string): string {
  * tem formato para a máscara: o valor do atributo sai, o nome do atributo fica.
  */
 export function semRotulos(texto: string): string {
-  return texto.replace(/\[(aria-label|title|alt|name)="(?:(?!"\]).)*"\]/gs, '[$1]');
+  return texto.replace(/\[(aria-label|title|alt|name)="(?:(?!"\]).)*(?:"\]|$)/gs, '[$1]');
 }
 
 /** Atributos de span que carregam só a query string ou o fragmento. */
@@ -122,6 +146,7 @@ export function limparSpan<
   const atributos: Record<string, unknown> = {};
   for (const [chave, valor] of Object.entries(span.attributes ?? {})) {
     if (ATRIBUTOS_DESCARTADOS.test(chave) || DADOS_DO_USUARIO.test(chave)) continue;
+    if (/header\.referer/i.test(chave) || CHAVE_DE_SEGREDO.test(chave)) continue;
     if (typeof valor === 'string') {
       const texto = semRotulos(valor);
       atributos[chave] = mascararTexto(
@@ -160,6 +185,8 @@ export function limparTrilha<T extends Trilha>(trilha: T): T | null {
   return trilha;
 }
 
+type Quadro = { filename?: string; abs_path?: string };
+
 type Evento = {
   message?: string;
   transaction?: string;
@@ -177,7 +204,12 @@ type Evento = {
     data?: unknown;
   };
   exception?: {
-    values?: Array<{ type?: string; value?: string; mechanism?: { data?: unknown } }>;
+    values?: Array<{
+      type?: string;
+      value?: string;
+      mechanism?: { data?: unknown };
+      stacktrace?: { frames?: Quadro[] };
+    }>;
   };
 };
 
@@ -199,6 +231,16 @@ export function limparEvento<T extends Evento>(entrada: T): T {
   if (evento.logentry) evento.logentry = mascararValor(evento.logentry);
   for (const excecao of evento.exception?.values ?? []) {
     if (typeof excecao.value === 'string') excecao.value = mascararTexto(excecao.value);
+    for (const quadro of excecao.stacktrace?.frames ?? []) {
+      for (const chave of ['filename', 'abs_path'] as const) {
+        const endereco = quadro[chave];
+        if (endereco)
+          quadro[chave] = semQueryString(endereco).replace(
+            ROTAS_COM_CODIGO,
+            '$1[codigo]'
+          );
+      }
+    }
     if (excecao.mechanism?.data) {
       excecao.mechanism.data = mascararValor(excecao.mechanism.data);
     }
