@@ -260,7 +260,11 @@ function semIfNotExiste(t) {
     .replace(/\bALTER\s+TABLE\s+ONLY\b/i, 'ALTER TABLE')
     // `NOT VALID` so adia a checagem: o dump traz a constraint ja validada,
     // com a mesma definicao. Nao e diferenca de schema.
-    .replace(/\bNOT\s+VALID\b/i, '');
+    .replace(/\bNOT\s+VALID\b/i, '')
+    // O dump escreve o cast explicito (`::text[]`); a migration pode omiti-lo
+    // quando o destino ja e text[]. Mesma constraint.
+    .replace(/::\s*text\s*\[\s*\]/gi, '')
+    .replace(/::\s*text\b/gi, '');
 }
 
 function objetosNaoFuncao(sql) {
@@ -373,8 +377,15 @@ function objetoEstaNoSchema(schemaSql, item) {
       .replace(/\bpublic\s*\.\s*/g, '')
       .split(/\s+/)
       .filter(Boolean);
-  const daBase = new Set(tokens(corpo));
-  const daMigration = tokens(item.corpo);
+  // A constraint no dump vem como `ADD CONSTRAINT nome ...;` e na migration
+  // como `ALTER TABLE tab ADD CONSTRAINT nome ...`: o prefixo ALTER TABLE
+  // varia e nao faz parte da definicao. Compara do CONSTRAINT em diante.
+  const soDefinicao = t =>
+    item.tipo === 'constraint'
+      ? t.slice(Math.max(0, t.search(/\bconstraint\b/i)))
+      : t;
+  const daBase = new Set(tokens(soDefinicao(corpo)));
+  const daMigration = tokens(soDefinicao(item.corpo));
   return daMigration.every(t => daBase.has(t));
 }
 
