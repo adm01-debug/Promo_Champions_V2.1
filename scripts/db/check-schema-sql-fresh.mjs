@@ -131,7 +131,8 @@ function objetosDeDdl(sql) {
     const nome = m[1].replace(/"| /g, '').toLowerCase();
     const assinatura = assinaturaDaFuncao(sql, m.index + m[0].length - 1);
     const corpo = recortarObjeto(sql, m.index);
-    if (!assinatura || !corpo) return null;
+    // `''` e assinatura legitima (funcao sem parametro); so `null` e falha.
+    if (assinatura === null || !corpo) return null;
     const doSchema = recortarDoSchema(schemaSql, nome, assinatura);
     if (!doSchema) {
       criados.push(`${nome}(${assinatura}): nao esta no ${SCHEMA}`);
