@@ -9,8 +9,9 @@
 -- Cenários: (1) pedido herda empresa e contato do Singu do orçamento e marca o cliente;
 -- (2) entrar em `confirmed` publica pedido.formalizado com ids e dados do contrato;
 -- (3) avançar de etapa e repetir o status não publicam de novo; (4) sem contato do Singu ou sem
--- prova do aceite: não publica e registra o motivo; (5) destino inativo: registra sem_destino;
--- (6) usuário logado não executa as funções.
+-- prova do aceite: não publica e registra o motivo; (5) destino inativo: registra sem_destino COM o
+-- fato (dados e ids) e o fato FICA na outbox, sem entrega (kit 0.20.7 +
+-- private.champions_fato_publicar, 20270299000000); (6) usuário logado não executa as funções.
 BEGIN;
 
 DO $t$
@@ -29,8 +30,9 @@ BEGIN
     (v_q1, 'Prova E102', 'completo',     'sent', v_cli, 'GIFTS-ORC-1', 'emp-singu-1', 'cont-singu-1'),
     (v_q2, 'Prova E102', 'sem contato',  'sent', v_cli, 'GIFTS-ORC-2', 'emp-singu-1', NULL),
     (v_q3, 'Prova E102', 'sem prova',    'sent', v_cli, 'GIFTS-ORC-3', 'emp-singu-1', 'cont-singu-1');
-  INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
-  VALUES (v_q1, 'manual_upload', 'compras@cliente.example') RETURNING id INTO v_ev;
+  -- manual_upload exige o arquivo, na pasta do orçamento (quote_approval_evidence_arquivo_check e _path_check)
+  INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email, storage_path, file_sha256)
+  VALUES (v_q1, 'manual_upload', 'compras@cliente.example', v_q1::text || '/aceite.eml', repeat('0', 64)) RETURNING id INTO v_ev;
   UPDATE public.quotes SET approval_evidence_id = v_ev WHERE id = v_q1;
   INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
   VALUES (v_q2, 'fuxico', 'compras@cliente.example') RETURNING id INTO v_ev;
@@ -43,6 +45,20 @@ BEGIN
                   WHERE tipo = 'pedido.formalizado' AND motivo = 'sem_destino'
                     AND chave_negocio = 'pedido:' || v_p4 || ':formalizado') THEN
     RAISE EXCEPTION 'destino inativo deveria registrar sem_destino';
+  END IF;
+  -- Champions: sem destino ativo o fato não some, fica na outbox (sem entrega) e a tentativa guarda o fato
+  IF to_regprocedure('private.champions_fato_publicar(text,text,jsonb,jsonb,text,integer)') IS NOT NULL THEN
+    IF NOT EXISTS (SELECT 1 FROM public.evento_publicacao_falha
+                    WHERE tipo = 'pedido.formalizado' AND motivo = 'sem_destino'
+                      AND chave_negocio = 'pedido:' || v_p4 || ':formalizado'
+                      AND dados->>'numero' = 'PED-E102-0' AND ids->>'champions_pedido_id' = v_p4::text) THEN
+      RAISE EXCEPTION 'tentativa sem destino deveria guardar o fato (dados e ids)';
+    END IF;
+    SELECT * INTO r FROM public.outbox WHERE tipo = 'pedido.formalizado' AND chave_unica = 'pedido:' || v_p4 || ':formalizado';
+    IF NOT FOUND THEN RAISE EXCEPTION 'fato sem destino ativo deveria ficar na outbox'; END IF;
+    IF EXISTS (SELECT 1 FROM public.outbox_entregas WHERE evento_id = r.evento_id) THEN
+      RAISE EXCEPTION 'fato sem destino ativo não deveria ter entrega';
+    END IF;
   END IF;
   UPDATE public.orders SET quote_id = NULL WHERE id = v_p4;  -- libera o orçamento (1 pedido por orçamento)
 
@@ -109,6 +125,10 @@ BEGIN
   IF has_function_privilege('authenticated', 'public.tg_publica_pedido_formalizado()', 'execute')
      OR has_function_privilege('anon', 'public.tg_orders_copia_vinculo_singu()', 'execute') THEN
     RAISE EXCEPTION 'função de gatilho executável por usuário';
+  END IF;
+  IF has_function_privilege('authenticated', 'public.eventos_publicar(text,text,jsonb,jsonb,text,integer)', 'execute')
+     OR has_function_privilege('anon', 'public.eventos_publicar(text,text,jsonb,jsonb,text,integer)', 'execute') THEN
+    RAISE EXCEPTION 'eventos_publicar executável por usuário';
   END IF;
 END;
 $t$;
