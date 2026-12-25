@@ -12,8 +12,9 @@
 --
 -- Cadastra tambem o Promo 360 como consumidor (so o hash da chave).
 --
--- Quem chama usa GET /rest/v1/rpc/indicadores_360_champions, sem argumento. A versao com
--- argumento continua sendo o calculo, mas ninguem de fora a executa mais.
+-- Quem chama usa GET /rest/v1/rpc/indicadores_360_champions. O Promo 360 manda `?desde=` a partir da
+-- segunda leitura: sem esse parametro na funcao, o PostgREST responderia 404. A versao com a chave
+-- como argumento continua sendo o calculo, mas ninguem de fora a executa mais.
 --
 -- types-drift: pre-migration
 
@@ -208,7 +209,7 @@ $$;
 
 REVOKE ALL ON FUNCTION public.indicadores_360_champions(text) FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.indicadores_360_champions()
+CREATE OR REPLACE FUNCTION public.indicadores_360_champions(desde timestamptz DEFAULT NULL)
 RETURNS jsonb
 LANGUAGE sql
 STABLE
@@ -220,11 +221,11 @@ AS $$
   );
 $$;
 
-COMMENT ON FUNCTION public.indicadores_360_champions() IS
-  'Porta indicadores-360 (Q70): GET sem argumento, chave no cabecalho X-Indicadores-Chave. Chave ausente ou invalida: 401.';
+COMMENT ON FUNCTION public.indicadores_360_champions(timestamptz) IS
+  'Porta indicadores-360 (Q70): GET, chave no cabecalho X-Indicadores-Chave. Chave ausente ou invalida: 401. `desde` e aceito e ignorado: a resposta e sempre completa.';
 
-REVOKE ALL ON FUNCTION public.indicadores_360_champions() FROM PUBLIC, authenticated;
-GRANT EXECUTE ON FUNCTION public.indicadores_360_champions() TO anon;
+REVOKE ALL ON FUNCTION public.indicadores_360_champions(timestamptz) FROM PUBLIC, authenticated;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(timestamptz) TO anon;
 
 -- A chave de leitura do Promo 360 fica so no cofre dele; aqui entra so o sha256.
 INSERT INTO public.indicadores_360_chaves (nome, chave_hash)

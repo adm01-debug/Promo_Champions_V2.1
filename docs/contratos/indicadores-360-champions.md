@@ -2,7 +2,7 @@
 
 Contrato do Promo 360, decisão Q70 (23/12/2026). Modelo: `Promo_360_V1/docs/contratos/indicadores-360/_modelo.md`.
 
-Porta: `GET /rest/v1/rpc/indicadores_360_champions`, sem argumento. Somente leitura.
+Porta: `GET /rest/v1/rpc/indicadores_360_champions`. Somente leitura. `?desde=` é aceito e ignorado: a resposta é sempre completa.
 Cabeçalhos: `apikey` e `Authorization: Bearer` com a chave **publicável** do projeto, e a chave de leitura em `X-Indicadores-Chave`.
 A chave nunca vai no endereço. Uma por consumidor em `public.indicadores_360_chaves` (guarda só o hash sha256).
 Chave ausente ou inválida → **401**.

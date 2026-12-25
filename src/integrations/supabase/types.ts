@@ -27921,7 +27921,7 @@ export type Database = {
         Returns: undefined
       }
       indicadores_360_champions:
-        | { Args: Record<PropertyKey, never>; Returns: Json }
+        | { Args: { desde?: string }; Returns: Json }
         | { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
