@@ -1,3 +1,5 @@
+-- SEM DDL: INTENCIONAL
+-- So UPDATE em evento_destinos (dado): o schema.sql nao muda.
 -- Troca o endereço de rascunho dos destinos pelo real. Não liga nenhum destino.
 -- O endereço vem do cofre (vault): migration não carrega URL de projeto.
 -- Antes de aplicar, o cofre precisa de `promo_url_inbox_zapp` e `promo_url_inbox_singu`.
