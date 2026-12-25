@@ -339,7 +339,9 @@ function objetoEstaNoSchema(schemaSql, item) {
       ? new RegExp(`\\bcreate\\s+(?:unique\\s+)?index\\s+"?${nomeLimpo}"?\\b`, 'i')
       : item.tipo === 'trigger'
         ? new RegExp(`\\bcreate\\s+trigger\\s+"?${nomeLimpo}"?\\b`, 'i')
-        : new RegExp(`\\bcreate\\s+(?:or\\s+replace\\s+)?(?:materialized\\s+)?view\\s+"?${nomeLimpo}"?\\b`, 'i');
+        : item.tipo === 'constraint'
+          ? new RegExp(`\\badd\\s+constraint\\s+"?${nomeLimpo}"?\\b`, 'i')
+          : new RegExp(`\\bcreate\\s+(?:or\\s+replace\\s+)?(?:materialized\\s+)?view\\s+"?${nomeLimpo}"?\\b`, 'i');
   const m = re.exec(schemaSql);
   if (!m) return false;
   const corpo = recortarObjeto(schemaSql, m.index);
