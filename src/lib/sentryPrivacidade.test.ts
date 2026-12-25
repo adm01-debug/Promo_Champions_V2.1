@@ -59,7 +59,7 @@ describe('bateria de cenários: dado de pessoa nunca passa', () => {
         `${d.slice(0, 9)}-${d.slice(9)}`,
       ];
       for (const cpf of formatos) {
-        const saida = mascararTexto(frases[i % frases.length](cpf));
+        const saida = mascararTexto(frases[i % frases.length]!(cpf));
         expect(saida, cpf).not.toContain(cpf);
         expect(saida, cpf).not.toMatch(/\d{5,}/);
         conferidos += 1;
@@ -83,7 +83,7 @@ describe('bateria de cenários: dado de pessoa nunca passa', () => {
         `${ddd}.9${a}.${b}`,
       ];
       for (const fone of formatos) {
-        const saida = mascararTexto(frases[ddd % frases.length](fone));
+        const saida = mascararTexto(frases[ddd % frases.length]!(fone));
         // 11 dígitos colados também têm formato de CPF: o rótulo pode ser um ou outro.
         expect(saida, fone).toMatch(/\[(telefone|cpf)\]|^GET \/rest\/v1\/tabela$/);
         expect(saida, fone).not.toContain(b);
@@ -112,7 +112,7 @@ describe('bateria de cenários: dado de pessoa nunca passa', () => {
     let conferidos = 0;
     for (let i = 0; i < 120; i += 1) {
       const email = `${nomes[i % nomes.length]}${i}@${dominios[i % dominios.length]}`;
-      const saida = mascararTexto(frases[i % frases.length](email));
+      const saida = mascararTexto(frases[i % frases.length]!(email));
       expect(saida, email).not.toContain('@');
       expect(saida, email).toMatch(/\[email\]|^GET \/rest\/v1\/tabela$/);
       conferidos += 1;

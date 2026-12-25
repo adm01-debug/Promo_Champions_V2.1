@@ -321,7 +321,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAdminStats",
@@ -4876,7 +4876,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 72,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -5547,7 +5547,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -6012,7 +6012,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 91,
+      "arquivos_lidos": 92,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -7164,7 +7164,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 228,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7666,7 +7666,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7791,7 +7791,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 228,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -11599,7 +11599,7 @@
           "rotulo": "Notificações"
         }
       ],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -12787,7 +12787,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15135,7 +15135,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 89,
+      "arquivos_lidos": 90,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15725,7 +15725,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16295,7 +16295,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 63,
       "hooks": [
         {
           "nome": "useAuth",
