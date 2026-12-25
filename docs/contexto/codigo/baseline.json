@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "af28268bed8bdf7a75ff9a01d8715e05943437ad",
+  "commit": "67572f9065f6cd3da76f4ce23632df9e4fdb1c83",
   "branch": "main",
-  "data_commit": "2026-12-25T03:08:31Z",
+  "data_commit": "2026-12-25T04:42:23-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "67572f9",
+    "data": "2026-12-25",
+    "assunto": "docs: reauditoria técnica das 20 dimensões (nota 6,2, era 6,0) (#1803)"
+   },
+   {
+    "sha": "921c52d",
+    "data": "2026-12-25",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1802)"
+   },
    {
     "sha": "af28268",
     "data": "2026-12-25",
@@ -121,19 +131,9 @@
     "sha": "aa0d9a7",
     "data": "2026-12-23",
     "assunto": "fix: aplica as 12 primeiras etapas de refinamento de design (#1754)"
-   },
-   {
-    "sha": "52f06a6",
-    "data": "2026-12-23",
-    "assunto": "feat(eventos): pedido.criado do supply_outbox leva o vinculo do Singu (#1756)"
-   },
-   {
-    "sha": "390e984",
-    "data": "2026-12-23",
-    "assunto": "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)"
    }
   ],
-  "arquivos_mudados_7d": 531,
+  "arquivos_mudados_7d": 460,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 251
+    "commits": 250
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 21
+    "commits": 22
    }
   ]
  },
