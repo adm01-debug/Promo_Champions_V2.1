@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `08a300cca56944c1f587b1849642fab510df1710` (2026-12-25T15:53:34Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `2830912dff3a173373dd37a1666ef80b71c492e1` (2026-12-25T15:24:51-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3385), SQL (1025), Markdown (310), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3385), SQL (1029), Markdown (310), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4960 |
+| arquivos_total | 4965 |
 | arquivos_codigo | 3486 |
-| linhas_codigo | 570074 |
+| linhas_codigo | 570076 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -45,8 +45,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | componentes | 1433 |
 | hooks | 588 |
 | edge_functions | 190 |
-| tabelas | 447 |
-| migrations | 966 |
+| tabelas | 446 |
+| migrations | 970 |
 | cron_jobs | 74 |
 | testes | 739 |
 | workflows | 35 |
@@ -671,20 +671,20 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35216 nós · 98854 arestas · 1669 comunidades · grafo do commit `08a300cc`
-- comunidades maiores: Card (1230), Button (914), schema.sql (601), Badge (510), Parcial (501) (495), getCorsHeaders (408), Índice (395), @tanstack/react-query (385), public (373), Parcial (325) (323), vitest (307), public.sales (283)
+- 35225 nós · 98874 arestas · 1661 comunidades · grafo do commit `2830912d`
+- comunidades maiores: react (636), schema.sql (596), Badge (525), Parcial (501) (495), Button (434), Índice (395), Card (386), public (374), vitest (367), getCorsHeaders (354), SelectContent (344), Parcial (325) (324)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (58)
+- supabase/schema.sql (60)
 - inventario/estado/rotas.json (43)
 - package.json (37)
 - package-lock.json (36)
 - deno.lock (25)
-- src/integrations/supabase/types.ts (22)
+- src/integrations/supabase/types.ts (23)
 - .github/workflows/pr-checks.yml (10)
-- scripts/db-audit/legacy-ledger-versions.txt (9)
+- scripts/db-audit/legacy-ledger-versions.txt (10)
 - CHANGELOG.md (8)
 - docs/estado/policies-snapshot.json (7)
 - src/routes/AppRoutes.tsx (7)
@@ -828,7 +828,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (230 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (421 linhas)
-- `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (112 linhas)
+- `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (116 linhas)
 - `docs/DESIGN_SYSTEM.md` — Design System - Promo Champions (1183 linhas)
 - `docs/DOCUMENTACAO_SISTEMA.md` — 📋 Documentação Completa do Sistema — Promo Champions (Sales Arena) (1746 linhas)
 - `docs/DR_PLAN.md` — Plano de Recuperação de Desastres (DR Plan) (127 linhas)
@@ -878,6 +878,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-25 `2830912` fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)
+- 2026-12-25 `cb88bcb` feat(db): resgata a saida definitiva do Bitrix24 do banco (#1776 + #1795) (#1804)
 - 2026-12-25 `08a300c` fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)
 - 2026-12-25 `e92de54` chore(main): release 1.21.0 (#1778)
 - 2026-12-25 `559f418` chore(db): pausa rotinas de expurgo (#1806)
@@ -891,8 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `921c52d` chore: atualiza o grafo do Graphify [auto] (#1802)
 - 2026-12-25 `af28268` docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)
 - 2026-12-25 `00efd8d` chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)
-- 2026-12-25 `9a10012` infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)
-- 2026-12-25 `29953ea` chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a300cca5` · branch `main` · 2026-12-25 18:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2830912dff` · branch `main` · 2026-12-25 20:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -38,7 +38,6 @@
 | `automation_workflows` | Definições de automações comerciais acionadas por eventos ou horários. | 13 colunas | migration |
 | `available_spins` | Saldo de giros da roleta de premios. Leitura: o proprio vendedor e admin/gestor. Escrita: SOMENTE pelas funcoes SECURITY DEFINER spin_prize_wheel, maintain_sales_streaks e auto_victory_post. A policy ALL "Own spins manage" foi removida em 20261202150000 porque tinha WITH CHECK nulo e deixava o vendedor gravar o proprio saldo. | 4 colunas | migration |
 | `battle_participants` | Participantes e pontuação atual em disputas comerciais. | 6 colunas | migration |
-| `bitrix24_sync_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `blocked_ips` | Lista de endereços IP bloqueados e informações sobre duração e motivo do bloqueio. | 10 colunas | migration |
 | `buying_committee` | Tabela public.buying_committee. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, contact_name text NOT NULL, role text NOT NULL, sentiment text NULLABLE DEFAULT 'neutral'::text, influence_level integer NULLABLE DEFAULT 3, notes text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id). | 9 colunas | migration |
 | `buying_committee_members` | Tabela public.buying_committee_members. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, contact_name text NOT NULL, contact_email text NULLABLE, job_title text NULLABLE, committee_role text NOT NULL DEFAULT 'user'::text, influence_level integer NOT NULL DEFAULT 3, sentiment text NOT NULL DEFAULT 'neutral'::text, is_single_threaded boolean NULLABLE DEFAULT false, notes text NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id). | 13 colunas | migration |
@@ -307,6 +306,7 @@
 | `race_daily_snapshots` | Tabela public.race_daily_snapshots. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, snapshot_date date NOT NULL DEFAULT ((now() AT TIME ZONE 'America/Sao_Paulo'::text))::date, rank integer NOT NULL, progress numeric NOT NULL DEFAULT 0, total_sales numeric NOT NULL DEFAULT 0, deals_count integer NOT NULL DEFAULT 0, score numeric NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: season_id → public.race_seasons(id). | 10 colunas | migration |
 | `race_events` | Tabela public.race_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, event_type text NOT NULL, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 6 colunas | migration |
 | `race_overlay_telemetry` | Tabela public.race_overlay_telemetry. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, overlay_name text NOT NULL, viewed_count integer NOT NULL DEFAULT 1, last_viewed_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
+| `race_powerups` | Tabela public.race_powerups. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), season_id uuid NOT NULL, salesperson_id uuid NOT NULL, powerup_type text NOT NULL, collected_at timestamp with time zone NOT NULL DEFAULT now(), used_at timestamp with time zone NULLABLE, effect_data jsonb NOT NULL DEFAULT '{}'::jsonb. Relacionamentos FK: salesperson_id → public.salespeople(id); season_id → public.race_seasons(id). | 7 colunas | migration |
 | … +484 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
@@ -558,7 +558,6 @@
 - `products.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `circuit_breaker_events.previous_state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `circuit_breaker_events.new_state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- `bitrix24_sync_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `email_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `suppliers.state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `migration_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -644,7 +643,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 22/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `bitrix24_sync_logs`, `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico` …
+- 21/442 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

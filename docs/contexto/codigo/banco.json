@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 966,
+ "migrations": 970,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "78 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "79 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -97,6 +97,13 @@
   "integration_kind": [
    "database",
    "bitrix24",
+   "n8n",
+   "mcp",
+   "webhook",
+   "other"
+  ],
+  "integration_kind_novo": [
+   "database",
    "n8n",
    "mcp",
    "webhook",
@@ -959,13 +966,6 @@
    "quando": "before",
    "evento": "update",
    "tabela": "automation_workflows",
-   "funcao": "update_updated_at_column"
-  },
-  {
-   "nome": "trg_bitrix24_sync_logs_updated_at",
-   "quando": "before",
-   "evento": "update",
-   "tabela": "bitrix24_sync_logs",
    "funcao": "update_updated_at_column"
   },
   {
@@ -7309,112 +7309,6 @@
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
-  },
-  "bitrix24_sync_logs": {
-   "colunas": {
-    "companies_from_bitrix": {
-     "tipo": "integer",
-     "nn": false,
-     "pk": false,
-     "default": "0",
-     "ref": null
-    },
-    "companies_to_bitrix": {
-     "tipo": "integer",
-     "nn": false,
-     "pk": false,
-     "default": "0",
-     "ref": null
-    },
-    "created_at": {
-     "tipo": "timestamp with time zone",
-     "nn": true,
-     "pk": false,
-     "default": "now()",
-     "ref": null
-    },
-    "deals_from_bitrix": {
-     "tipo": "integer",
-     "nn": false,
-     "pk": false,
-     "default": "0",
-     "ref": null
-    },
-    "deals_to_bitrix": {
-     "tipo": "integer",
-     "nn": false,
-     "pk": false,
-     "default": "0",
-     "ref": null
-    },
-    "duration_ms": {
-     "tipo": "integer",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "error_message": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
-    "id": {
-     "tipo": "uuid",
-     "nn": true,
-     "pk": true,
-     "default": "gen_random_uuid()",
-     "ref": null
-    },
-    "status": {
-     "tipo": "text",
-     "nn": true,
-     "pk": false,
-     "default": "'success'",
-     "ref": null
-    },
-    "sync_type": {
-     "tipo": "text",
-     "nn": true,
-     "pk": false,
-     "default": "'sync-all'",
-     "ref": null
-    },
-    "triggered_by": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": "'manual'",
-     "ref": null
-    }
-   },
-   "rls": true,
-   "policies": [
-    {
-     "nome": "Admins and managers can view sync logs",
-     "comando": "select",
-     "para": "public",
-     "tipo": "permissive"
-    }
-   ],
-   "indices": [
-    {
-     "nome": "idx_bitrix24_sync_logs_created_at",
-     "colunas": "created_at DESC",
-     "unico": false
-    }
-   ],
-   "fks": [],
-   "criada_em": "20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql",
-   "usada_no_front": 0,
-   "usada_em_edges": [],
-   "triggers": [
-    "trg_bitrix24_sync_logs_updated_at"
-   ],
-   "sem_rls": false,
-   "nao_usada": true
   },
   "blocked_ips": {
    "colunas": {
@@ -25599,13 +25493,6 @@
   },
   "icp_data": {
    "colunas": {
-    "bitrix_id": {
-     "tipo": "text",
-     "nn": false,
-     "pk": false,
-     "default": null,
-     "ref": null
-    },
     "capital_social": {
      "tipo": "decimal(15,2)",
      "nn": false,
@@ -25707,11 +25594,6 @@
    ],
    "indices": [
     {
-     "nome": "idx_icp_data_bitrix_id",
-     "colunas": "bitrix_id",
-     "unico": false
-    },
-    {
      "nome": "idx_icp_data_client_id",
      "colunas": "client_id",
      "unico": false
@@ -25725,11 +25607,6 @@
      "nome": "idx_icp_data_ramo",
      "colunas": "ramo_atividade",
      "unico": false
-    },
-    {
-     "nome": "ux_icp_data_bitrix_id",
-     "colunas": "bitrix_id",
-     "unico": true
     }
    ],
    "fks": [
@@ -26226,7 +26103,7 @@
      "tipo": "public",
      "nn": true,
      "pk": false,
-     "default": null,
+     "default": "'other'::public.integration_kind",
      "ref": null
     },
     "label": {

@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 20:07 UTC
+
+- **functions** adicionado (1): `public.indicadores_360_champions(desde timestamp with time zone)`
+- **functions** alterado (1): `public.indicadores_360_champions(p_chave text)`
+- **lints** adicionado (1): `rpc_anon_executable:public.indicadores_360_champions(desde timestamp with time zone)`
+- **lints** removido (1): `rpc_anon_executable:public.indicadores_360_champions(p_chave text)`
+- **migrations** adicionado (1): `20270295000000_20270295000000_porta_360_no_contrato`
+
 ## 2026-12-25 16:46 UTC
 
 - **cron jobs** alterado (6): `11:gc-call-recording-ingest-jobs`, `14:purge-rollback-snapshots-daily`, `15:purge_old_telemetry_daily`, `294:csp-reports-purge-diario`, `7:cleanup-stale-logs-daily`, `8:purge-telemetry-retention-daily`

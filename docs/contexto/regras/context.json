@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "08a300cca56944c1f587b1849642fab510df1710",
+  "sha": "2830912dff3a173373dd37a1666ef80b71c492e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 18:19 UTC",
-  "files_total": 4965,
-  "code_files": 4511,
-  "code_lines": 638423
+  "generated_at": "2026-12-25 20:08 UTC",
+  "files_total": 4970,
+  "code_files": 4515,
+  "code_lines": 638944
  },
  "version": "1.3.2",
- "facts_hash": "21d22cb3507f6676",
+ "facts_hash": "ffaf2ba6ad9dd6cc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1025,
+   ".sql": 1029,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -4104,91 +4104,6 @@
     ],
     "src": "supabase/schema.sql",
     "comment": "Tabela public.portfolio_settings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), setting_key text NOT NULL, setting_value text NOT NULL, description text NULLABLE, updated_at timestamp with time zone NOT NULL DEFAULT now().",
-    "origin": "migration"
-   },
-   "bitrix24_sync_logs": {
-    "columns": [
-     {
-      "name": "id",
-      "type": "UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "sync_type",
-      "type": "TEXT NOT NULL DEFAULT 'sync-all'",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "status",
-      "type": "TEXT NOT NULL DEFAULT 'success'",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "companies_from_bitrix",
-      "type": "INTEGER DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "companies_to_bitrix",
-      "type": "INTEGER DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "deals_from_bitrix",
-      "type": "INTEGER DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "deals_to_bitrix",
-      "type": "INTEGER DEFAULT 0",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "error_message",
-      "type": "TEXT",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "duration_ms",
-      "type": "INTEGER",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "triggered_by",
-      "type": "TEXT DEFAULT 'manual'",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     },
-     {
-      "name": "created_at",
-      "type": "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql",
-    "comment": "",
     "origin": "migration"
    },
    "sdr_alert_history": {
@@ -26748,7 +26663,7 @@
      },
      {
       "name": "kind",
-      "type": "integration_kind not null",
+      "type": "integration_kind default 'other'::integration_kind not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -30772,7 +30687,7 @@
     "constraints": [
      "constraint chk_external_seller_map_email_format CHECK (((external_email IS NULL) OR (external_email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text)))",
      "constraint chk_external_seller_map_external_id_len CHECK (((char_length(external_id) >= 1) AND (char_length(external_id) <= 128)))",
-     "constraint chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])))",
+     "constraint chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])))",
      "constraint external_seller_map_external_source_external_id_key UNIQUE (external_source, external_id)",
      "constraint external_seller_map_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE"
     ],
@@ -31229,7 +31144,7 @@
     "constraints": [
      "constraint chk_qs_inbound_log_http_status_range CHECK (((http_status >= 100) AND (http_status <= 599)))",
      "constraint chk_qs_inbound_log_payload_size CHECK ((pg_column_size(payload) <= 262144))",
-     "constraint chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])))",
+     "constraint chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])))",
      "constraint chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])))"
     ],
     "src": "supabase/schema.sql",
@@ -31363,7 +31278,7 @@
      "constraint chk_quotes_inbound_quote_number_len CHECK (((quote_number IS NULL) OR (char_length(quote_number) <= 128)))",
      "constraint chk_quotes_inbound_raw_payload_size CHECK ((pg_column_size(raw_payload) <= 262144))",
      "constraint chk_quotes_inbound_seller_email_format CHECK (((seller_email IS NULL) OR (seller_email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text)))",
-     "constraint chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])))",
+     "constraint chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])))",
      "constraint chk_quotes_inbound_status_allowed CHECK (((status IS NULL) OR (status = ANY (ARRAY['draft'::text, 'pending'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'converted'::text, 'cancelled'::text, 'won'::text, 'lost'::text, 'open'::text, 'created'::text, 'updated':: …",
      "constraint quotes_inbound_quote_id_key UNIQUE (quote_id)"
     ],
@@ -48188,15 +48103,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "trg_bitrix24_sync_logs_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "bitrix24_sync_logs",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql"
-   },
-   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -59587,15 +59493,17 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; c_site constant text := 'https://promo-champions-v2-1.vercel.app'; c_na_jornada constant text[] := ARRAY['confirmed','preparing','shipped']; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico n …",
     "raises": [
      "chave invalida para indicadores-360"
     ],
     "tables": [
+     "base",
      "commissions",
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
+     "unnest",
      "v_meta",
      "v_n_pedidos",
      "v_nome",
@@ -59936,6 +59844,13 @@
    "integration_trigger": [
     "manual",
     "auto"
+   ],
+   "integration_kind_novo": [
+    "database",
+    "n8n",
+    "mcp",
+    "webhook",
+    "other"
    ]
   },
   "indexes": [
@@ -76357,10 +76272,14 @@
    "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
    "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
    "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
+   "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql",
+   "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
    "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
    "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
    "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql",
+   "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
+   "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -89162,6 +89081,30 @@
     "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC, authenticated",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -101550,7 +101493,7 @@
     "privs": "execute",
     "object": "indicadores_360_champions",
     "objkind": "function",
-    "roles": "authenticated",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -106246,6 +106189,10 @@
    "column:clients.eh_teste": "Cliente de teste/demonstracao (massa de dados, sondas de integracao).",
    "column:quotes.data_evento": "Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo.",
    "column:orders.data_evento": "Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.",
+   "column:external_seller_map.external_source": "Origem do cadastro do vendedor externo. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026, quando o Bitrix24 saiu do ecossistema.",
+   "column:integration_connections.kind": "Tipo de conexao externa. O valor bitrix24 foi removido do enum integration_kind em 24/12/2026 (substituicao do Bitrix24 pelos sistemas proprios).",
+   "column:quote_sync_inbound_log.source": "Origem do lote de sincronizacao. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.",
+   "column:quotes_inbound.source": "Origem da cotacao recebida. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
    "table:access_denied_logs": "Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.",
    "table:account_activities": "Atividades registradas no relacionamento com contas e seus contatos.",
@@ -108220,7 +108167,6 @@
    "column:external_seller_map.external_email": "Coluna external_email da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (external_email IS NULL OR external_email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text).",
    "column:external_seller_map.external_id": "Coluna external_id da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (char_length(external_id) >= 1 AND char_length(external_id) <= 128).",
    "column:external_seller_map.external_name": "Coluna external_name da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL.",
-   "column:external_seller_map.external_source": "Coluna external_source da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'gift_store'::text. Validação CHECK: CHECK (external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])).",
    "column:external_seller_map.id": "Coluna id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
    "column:external_seller_map.salesperson_id": "Coluna salesperson_id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.salespeople(id).",
    "column:external_seller_map.updated_at": "Coluna updated_at da tabela public.external_seller_map. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
@@ -108405,7 +108351,6 @@
    "column:integration_connections.created_by": "Coluna created_by da tabela public.integration_connections. Tipo PostgreSQL: uuid. Aceita NULL.",
    "column:integration_connections.enabled": "Coluna enabled da tabela public.integration_connections. Tipo PostgreSQL: boolean. Não aceita NULL. Valor padrão: true.",
    "column:integration_connections.id": "Coluna id da tabela public.integration_connections. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
-   "column:integration_connections.kind": "Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: 'database', 'bitrix24', 'n8n', 'mcp', 'webhook', 'other'.",
    "column:integration_connections.label": "Coluna label da tabela public.integration_connections. Tipo PostgreSQL: text. Não aceita NULL.",
    "column:integration_connections.secret_refs": "Coluna secret_refs da tabela public.integration_connections. Tipo PostgreSQL: text[]. Não aceita NULL. Valor padrão: ARRAY[]::text[].",
    "column:integration_connections.source": "Coluna source da tabela public.integration_connections. Tipo PostgreSQL: integration_source. Não aceita NULL. Valor padrão: 'db'::integration_source. Valores do enum: 'db', 'env', 'secret'.",
@@ -109208,7 +109153,6 @@
    "column:quote_sync_inbound_log.payload": "Coluna payload da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '{}'::jsonb. Validação CHECK: CHECK (pg_column_size(payload) <= 262144).",
    "column:quote_sync_inbound_log.quote_id": "Coluna quote_id da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: uuid. Aceita NULL.",
    "column:quote_sync_inbound_log.received_at": "Coluna received_at da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
-   "column:quote_sync_inbound_log.source": "Coluna source da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'v4'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])).",
    "column:quote_sync_inbound_log.status": "Coluna status da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])).",
    "column:quote_sync_logs.action": "Coluna action da tabela public.quote_sync_logs. Tipo PostgreSQL: text. Não aceita NULL.",
    "column:quote_sync_logs.created_at": "Coluna created_at da tabela public.quote_sync_logs. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
@@ -109272,7 +109216,6 @@
    "column:quotes_inbound.raw_payload": "Coluna raw_payload da tabela public.quotes_inbound. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '{}'::jsonb. Validação CHECK: CHECK (pg_column_size(raw_payload) <= 262144).",
    "column:quotes_inbound.received_at": "Coluna received_at da tabela public.quotes_inbound. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().",
    "column:quotes_inbound.seller_email": "Coluna seller_email da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (seller_email IS NULL OR seller_email ~* '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'::text).",
-   "column:quotes_inbound.source": "Coluna source da tabela public.quotes_inbound. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'promogifts'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])).",
    "column:quotes_inbound.source_updated_at": "Coluna source_updated_at da tabela public.quotes_inbound. Tipo PostgreSQL: timestamp with time zone. Aceita NULL.",
    "column:quotes_inbound.status": "Coluna status da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (status IS NULL OR (status = ANY (ARRAY['draft'::text, 'pending'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'converted'::text, 'cancelled'::text, 'won'::text, 'lost'::text, 'open'::text, 'created'::text, 'updated'::text]))).",
    "column:quotes_inbound.total": "Coluna total da tabela public.quotes_inbound. Tipo PostgreSQL: numeric(14,2). Aceita NULL.",
@@ -129246,8 +129189,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 966,
-   "lines": 90592,
+   "files": 970,
+   "lines": 91084,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -129348,7 +129291,7 @@
   {
    "module": "supabase/tests",
    "files": 53,
-   "lines": 6152,
+   "lines": 6181,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -140355,7 +140298,6 @@
   "tables_only_in_schema": [
    "approval_decisions",
    "audit_log",
-   "bitrix24_sync_logs",
    "buying_signals",
    "call_tracking",
    "client_renewals",
@@ -154035,51 +153977,6 @@
     "table": "portfolio_settings",
     "column": "(tabela)",
     "rule": "constraint portfolio_settings_setting_key_key UNIQUE (setting_key)"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "id",
-    "rule": "PK; default gen_random_uuid()"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "sync_type",
-    "rule": "default 'sync-all'"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "status",
-    "rule": "default 'success'"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "companies_from_bitrix",
-    "rule": "default 0"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "companies_to_bitrix",
-    "rule": "default 0"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "deals_from_bitrix",
-    "rule": "default 0"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "deals_to_bitrix",
-    "rule": "default 0"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "triggered_by",
-    "rule": "default 'manual'"
-   },
-   {
-    "table": "bitrix24_sync_logs",
-    "column": "created_at",
-    "rule": "default now()"
    },
    {
     "table": "sdr_alert_history",
@@ -167974,7 +167871,7 @@
    {
     "table": "integration_connections",
     "column": "kind",
-    "rule": "obrigatório"
+    "rule": "default 'other'::integration_kind"
    },
    {
     "table": "integration_connections",
@@ -170234,7 +170131,7 @@
    {
     "table": "external_seller_map",
     "column": "(tabela)",
-    "rule": "constraint chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])))"
+    "rule": "constraint chk_external_seller_map_source_allowed CHECK ((external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])))"
    },
    {
     "table": "external_seller_map",
@@ -170514,7 +170411,7 @@
    {
     "table": "quote_sync_inbound_log",
     "column": "(tabela)",
-    "rule": "constraint chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])))"
+    "rule": "constraint chk_qs_inbound_log_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])))"
    },
    {
     "table": "quote_sync_inbound_log",
@@ -170579,7 +170476,7 @@
    {
     "table": "quotes_inbound",
     "column": "(tabela)",
-    "rule": "constraint chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])))"
+    "rule": "constraint chk_quotes_inbound_source_allowed CHECK ((source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])))"
    },
    {
     "table": "quotes_inbound",
@@ -227709,15 +227606,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "trg_bitrix24_sync_logs_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "bitrix24_sync_logs",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql"
-   },
-   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -239108,15 +238996,17 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; c_site constant text := 'https://promo-champions-v2-1.vercel.app'; c_na_jornada constant text[] := ARRAY['confirmed','preparing','shipped']; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico n …",
     "raises": [
      "chave invalida para indicadores-360"
     ],
     "tables": [
+     "base",
      "commissions",
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
+     "unnest",
      "v_meta",
      "v_n_pedidos",
      "v_nome",
@@ -239457,6 +239347,13 @@
    "integration_trigger": [
     "manual",
     "auto"
+   ],
+   "integration_kind_novo": [
+    "database",
+    "n8n",
+    "mcp",
+    "webhook",
+    "other"
    ]
   },
   "db_raises": [
@@ -243021,14 +242918,6 @@
      ],
      "default": "inactive",
      "type": "text default 'inactive'::text not null"
-    },
-    {
-     "table": "bitrix24_sync_logs",
-     "column": "status",
-     "enum": "",
-     "allowed": [],
-     "default": "success",
-     "type": "TEXT NOT NULL DEFAULT 'success'"
     },
     {
      "table": "email_logs",
@@ -247666,15 +247555,6 @@
     "UPDATE": [
      "authenticated: public.is_admin_or_manager(auth.uid())"
     ],
-    "DELETE": []
-   },
-   "bitrix24_sync_logs": {
-    "rls": "enabled",
-    "SELECT": [
-     "public: is_admin_or_manager(auth.uid())"
-    ],
-    "INSERT": [],
-    "UPDATE": [],
     "DELETE": []
    },
    "blocked_ips": {
@@ -266665,6 +266545,30 @@
     "src": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql"
    },
    {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "PUBLIC, authenticated",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "indicadores_360_champions",
+    "objkind": "function",
+    "roles": "anon",
+    "src": "supabase/migrations/20270295000000_porta_360_no_contrato.sql"
+   },
+   {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "_internal_secrets",
@@ -279053,7 +278957,7 @@
     "privs": "execute",
     "object": "indicadores_360_champions",
     "objkind": "function",
-    "roles": "authenticated",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -282511,9 +282415,6 @@
    "portfolio_settings": [
     "updated_at"
    ],
-   "bitrix24_sync_logs": [
-    "created_at"
-   ],
    "sdr_alert_history": [
     "created_at"
    ],
@@ -285690,7 +285591,6 @@
    "`products.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`circuit_breaker_events.previous_state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`circuit_breaker_events.new_state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "`bitrix24_sync_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`email_logs.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`suppliers.state` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`migration_log.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -285776,7 +285676,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "22/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `bitrix24_sync_logs`, `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico` …",
+   "21/442 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -377570,6 +377470,14 @@
    "path": "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
    "lines": 154
   },
+  "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql": {
+   "path": "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql",
+   "lines": 128
+  },
+  "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql": {
+   "path": "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
+   "lines": 99
+  },
   "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql": {
    "path": "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
    "lines": 89,
@@ -377591,6 +377499,14 @@
   "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql": {
    "path": "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql",
    "lines": 35
+  },
+  "supabase/migrations/20270295000000_porta_360_no_contrato.sql": {
+   "path": "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
+   "lines": 234
+  },
+  "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql": {
+   "path": "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
+   "lines": 31
   },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
@@ -377778,7 +377694,7 @@
   },
   "supabase/tests/porta_indicadores_360_assertions.sql": {
    "path": "supabase/tests/porta_indicadores_360_assertions.sql",
-   "lines": 55,
+   "lines": 84,
    "is_test": true
   },
   "supabase/tests/premio_rank_top_mesma_regra_assertions.sql": {
@@ -380181,10 +380097,38 @@
   }
  },
  "git": {
-  "sha": "08a300cca56944c1f587b1849642fab510df1710",
+  "sha": "2830912dff3a173373dd37a1666ef80b71c492e1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2830912",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)",
+    "files": [
+     "docs/contratos/indicadores-360-champions.md",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
+     "supabase/schema.sql",
+     "supabase/tests/porta_indicadores_360_assertions.sql"
+    ]
+   },
+   {
+    "sha": "cb88bcb",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "feat(db): resgata a saida definitiva do Bitrix24 do banco (#1776 + #1795) (#1804)",
+    "files": [
+     "docs/DEPLOYMENT.md",
+     "docs/arquivo/bitrix24_sync_logs_2026-12-24.json",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql",
+     "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
+     "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "08a300c",
     "date": "2026-12-25",
@@ -380483,51 +380427,32 @@
      "supabase/schema.sql",
      "supabase/tests/porta_indicadores_360_assertions.sql"
     ]
-   },
-   {
-    "sha": "d7c6c20",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)",
-    "files": [
-     "scripts/db/check-schema-sql-fresh.mjs",
-     "scripts/db/migration-ddl.test.mjs"
-    ]
-   },
-   {
-    "sha": "c98ec64",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)",
-    "files": [
-     "tests/e2e/pages-ligacoes-orfaos.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    9
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    6
+    7
+   ],
+   [
+    "docs/contratos/indicadores-360-champions.md",
+    4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
     "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
-    "scripts/db/check-schema-sql-fresh.mjs",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
-    "docs/contratos/indicadores-360-champions.md",
-    3
+    "supabase/tests/porta_indicadores_360_assertions.sql",
+    2
    ],
    [
     "supabase/functions/external-db-bridge/index.ts",
@@ -380550,6 +380475,10 @@
     2
    ],
    [
+    "scripts/db/check-schema-sql-fresh.mjs",
+    2
+   ],
+   [
     "graphify-out/GRAPH_REPORT.md",
     2
    ],
@@ -380558,31 +380487,27 @@
     2
    ],
    [
-    "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql",
+    "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
     1
    ],
    [
-    "docs/estado/BRANCHES-ORFAS-24-12-2026.md",
+    "docs/DEPLOYMENT.md",
     1
    ],
    [
-    "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
+    "docs/arquivo/bitrix24_sync_logs_2026-12-24.json",
     1
    ],
    [
-    "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
+    "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql",
     1
    ],
    [
-    "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
+    "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
     1
    ],
    [
-    "supabase/tests/sales_outbox_constraint_assertions.sql",
-    1
-   ],
-   [
-    "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
+    "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
     1
    ]
   ]

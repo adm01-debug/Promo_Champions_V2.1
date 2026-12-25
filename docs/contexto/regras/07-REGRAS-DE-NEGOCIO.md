@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `08a300cca5` · branch `main` · 2026-12-25 18:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2830912dff` · branch `main` · 2026-12-25 20:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
-| … +4028 linhas — lista completa em `context.json` | | |
+| … +4019 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,7 +634,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -923,7 +922,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
 | update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
 | update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
-| … +44 linhas — lista completa em `context.json` | | | | |
+| update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
+| … +43 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1255,7 +1255,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `circuit_breaker_events` | `previous_state` | **livre (sem enum/CHECK)** |  |
 | `circuit_breaker_events` | `new_state` | **livre (sem enum/CHECK)** |  |
 | `client_portfolio` | `status` | `active`, `at_risk`, `churned`, `inactive`, `nurturing` | `inactive` |
-| `bitrix24_sync_logs` | `status` | **livre (sem enum/CHECK)** | `success` |
 | `email_logs` | `status` | **livre (sem enum/CHECK)** | `sent` |
 | `suppliers` | `state` | **livre (sem enum/CHECK)** |  |
 | `supplier_orders` | `status` | `cancelled`, `confirmed`, `delivered`, `pending`, `shipped` | `pending` |
@@ -1727,6 +1726,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | integration_source | `db`, `env`, `secret` | banco |
 | integration_health_status | `success`, `failure`, `degraded`, `pending` | banco |
 | integration_trigger | `manual`, `auto` | banco |
+| integration_kind_novo | `database`, `n8n`, `mcp`, `webhook`, `other` | banco |
 | SituacaoDoDuelo | atras \| empatado \| a_frente | `src/components/activities/duelo.ts` |
 | Severidade | morta \| atrasada \| processando \| na_fila | `src/components/admin/filasTravadas.ts` |
 | CredentialsSource | all \| db \| env \| secret | `src/components/admin/connections/CredentialsSourceContext.ts` |
@@ -2012,8 +2012,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | NOTIFICATION_PRIORITIES | "low", "medium", "high", "critical", | `supabase/functions/_shared/notification-categories.ts` |
 | SuppressReason | category \| quiet_hours | `supabase/functions/_shared/push-preferences.ts` |
 | WON_SALE_STATUSES | "completed", "won", "closed" | `supabase/functions/_shared/sale-statuses.ts` |
-| LOST_SALE_STATUSES | "lost", "cancelled" | `supabase/functions/_shared/sale-statuses.ts` |
-| … +41 linhas — lista completa em `context.json` | | |
+| … +42 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 

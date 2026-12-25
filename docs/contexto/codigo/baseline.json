@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "08a300cca56944c1f587b1849642fab510df1710",
+  "commit": "2830912dff3a173373dd37a1666ef80b71c492e1",
   "branch": "main",
-  "data_commit": "2026-12-25T15:53:34Z",
+  "data_commit": "2026-12-25T15:24:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2830912",
+    "data": "2026-12-25",
+    "assunto": "fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)"
+   },
+   {
+    "sha": "cb88bcb",
+    "data": "2026-12-25",
+    "assunto": "feat(db): resgata a saida definitiva do Bitrix24 do banco (#1776 + #1795) (#1804)"
+   },
    {
     "sha": "08a300c",
     "data": "2026-12-25",
@@ -121,19 +131,9 @@
     "sha": "a57e98a",
     "data": "2026-12-24",
     "assunto": "feat(pedidos): data do evento do cliente e comissao com a taxa cadastrada (#1766)"
-   },
-   {
-    "sha": "3dcae37",
-    "data": "2026-12-24",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1771)"
-   },
-   {
-    "sha": "a2c284c",
-    "data": "2026-12-24",
-    "assunto": "chore(main): release 1.20.0 (#1769)"
    }
   ],
-  "arquivos_mudados_7d": 442,
+  "arquivos_mudados_7d": 448,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -172,11 +172,11 @@
     "mudancas": 65
    },
    {
-    "pasta": "src/hooks/race",
-    "mudancas": 58
+    "pasta": "supabase/schema.sql",
+    "mudancas": 60
    },
    {
-    "pasta": "supabase/schema.sql",
+    "pasta": "src/hooks/race",
     "mudancas": 58
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 58
+    "mudancas": 60
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 22
+    "mudancas": 23
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -227,7 +227,7 @@
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4960,
+  "arquivos_total": 4965,
   "arquivos_codigo": 3486,
-  "linhas_codigo": 570074,
+  "linhas_codigo": 570076,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,8 +325,8 @@
   "componentes": 1433,
   "hooks": 588,
   "edge_functions": 190,
-  "tabelas": 447,
-  "migrations": 966,
+  "tabelas": 446,
+  "migrations": 970,
   "cron_jobs": 74,
   "testes": 739,
   "workflows": 35,
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29308
+   "linhas": 29310
   },
   "src/lib": {
    "arquivos": 170,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28896
+   "linhas": 28898
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

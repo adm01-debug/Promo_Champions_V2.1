@@ -4,10 +4,10 @@
  "stack": {
   "linguagens": [
    "TypeScript (3385)",
-   "SQL (1025)",
+   "SQL (1029)",
    "Markdown (310)",
    "JavaScript (97)",
-   "JSON (39)",
+   "JSON (40)",
    "YAML (37)",
    "Shell (7)",
    "Python (6)"
@@ -1416,7 +1416,7 @@
   {
    "arquivo": "docs/DEPLOYMENT.md",
    "titulo": "Deploy — Promo Champions V2.1",
-   "linhas": 112
+   "linhas": 116
   },
   {
    "arquivo": "docs/DESIGN_SYSTEM.md",

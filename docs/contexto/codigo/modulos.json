@@ -19842,7 +19842,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 28926,
+   "linhas": 28928,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

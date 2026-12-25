@@ -103384,10 +103384,50 @@
         "volatility": "volatile"
       },
       {
+        "args": "desde timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Porta indicadores-360 (Q70): GET, chave no cabecalho X-Indicadores-Chave. Chave ausente ou invalida: 401. `desde` e aceito e ignorado: a resposta e sempre completa.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "508fddd7fe374256",
+        "execute_api_roles": "anon, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "indicadores_360_champions",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_chave text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -103398,8 +103438,8 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "3c4899d6555f2fd6",
-        "execute_api_roles": "anon, authenticated, service_role",
+        "definition_sha": "e1aa5b4b26865f2e",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -145380,7 +145420,7 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.indicadores_360_champions(p_chave text)",
+        "object": "public.indicadores_360_champions(desde timestamp with time zone)",
         "severity": "INFO"
       },
       {
@@ -150412,6 +150452,11 @@
         "name": "20270294000000_pausa_rotinas_de_expurgo",
         "statements": null,
         "version": "20270294000000"
+      },
+      {
+        "name": "20270295000000_porta_360_no_contrato",
+        "statements": null,
+        "version": "20270295000000"
       },
       {
         "name": "comentarios_sem_bitrix",
