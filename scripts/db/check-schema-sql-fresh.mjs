@@ -279,6 +279,23 @@ function objetosNaoFuncao(sql) {
     itens.push({ rotulo: `view ${nome}`, nome, tipo: 'view', corpo: normal(m[0]) });
   }
 
+  // ALTER TABLE ... ADD CONSTRAINT: o dump traz o mesmo ALTER TABLE no fim.
+  const reConstraint =
+    /(?:^|;)\s*alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
+  for (const m of limpo.matchAll(reConstraint)) {
+    const nomeConstraint = /\badd\s+constraint\s+("?[A-Za-z_][\w$]*"?)/i.exec(m[3]);
+    if (!nomeConstraint) continue;
+    const nome = nomeConstraint[1].replace(/"/g, '').toLowerCase();
+    const tabela = m[2].replace(/"/g, '');
+    itens.push({
+      rotulo: `constraint ${tabela}.${nome}`,
+      nome,
+      tabela,
+      tipo: 'constraint',
+      corpo: normal(m[0]),
+    });
+  }
+
   // ALTER TABLE ... ADD COLUMN: o dump lista a coluna no CREATE TABLE.
   const reColuna =
     /(?:^|;)\s*alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
@@ -288,6 +305,11 @@ function objetosNaoFuncao(sql) {
     for (const parte of partes) {
       const col = /^("?[A-Za-z_][\w$]*"?)\s+[A-Za-z]/i.exec(parte.trim());
       if (!col) continue;
+      // `ADD CONSTRAINT nome CHECK (...)` nao cria coluna: o primeiro
+      // identificador e o CONSTRAINT, que nao vive no CREATE TABLE do dump.
+      // Sem esta guarda o rotulo virava "coluna tabela.constraint" e o gate
+      // reprovava PR cujo CHECK ja estava no schema.sql.
+      if (col[1].replace(/"/g, '').toLowerCase() === 'constraint') continue;
       const nome = col[1].replace(/"/g, '').toLowerCase();
       const tabela = m[2].replace(/"/g, '');
       itens.push({ rotulo: `coluna ${tabela}.${nome}`, nome, tabela, tipo: 'coluna' });
