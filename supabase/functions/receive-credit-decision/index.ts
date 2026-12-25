@@ -14,7 +14,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
-import { validateWebhookPayload } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload, validationFailureResponse } from "../_shared/webhook-validator.ts";
 import {
   CREDIT_DECISION_EVENT,
   CreditDecisionPayloadSchema,
@@ -92,16 +92,9 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
     });
   }
 
-  const recusarFormato = (v: { error?: string; contract_version?: string; details?: unknown[] }) =>
-    errorEnvelope("BAD_REQUEST", v.error ?? "invalid_payload", {
-      status: 422,
-      requestId: ctx.requestId,
-      details: { contract_version: v.contract_version, issues: v.details ?? [] },
-    });
-
   if (event === FISCAL_MODE_EVENT) {
     const mudanca = validateWebhookPayload(FiscalModePayloadSchema, payload);
-    if (!mudanca.success || !mudanca.data) return recusarFormato(mudanca);
+    if (!mudanca.success || !mudanca.data) return validationFailureResponse(mudanca, { requestId: ctx.requestId });
     // Sem reserva em webhook_inbound_dedupe: a versao guardada no pedido ja faz a repeticao nao mudar
     // nada, e uma recusa repetida precisa devolver a mesma recusa, nao "duplicado".
     const { data, error } = await supabase.rpc("aplicar_modo_fiscal" as never, {
@@ -135,7 +128,10 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
   }
 
   const validation = validateWebhookPayload(CreditDecisionPayloadSchema, payload);
-  if (!validation.success || !validation.data) return recusarFormato(validation);
+  if (!validation.success || !validation.data) {
+    return validationFailureResponse(validation, { requestId: ctx.requestId });
+  }
+
   const decision = validation.data;
 
   const { data: reservation, error: dedupeErr } = await supabase
