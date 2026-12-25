@@ -83,8 +83,7 @@ export interface Deal {
   interaction_history?: number[]; // Etapa 4: Sparklines
 }
 
-// Status reais de `sales` (trigger sales_status_no_vocabulario_trg, que
-// substituiu o CHECK sales_status_check na etapa 045) que não têm coluna
+// Status reais de `sales` (CHECK sales_status_check) que não têm coluna
 // própria no board padrão. Sem este mapa, `completed` (venda concluída pelo
 // cadastro manual) e `cancelled` caíam na coluna "Ativação (SDR)".
 // `pending`/`prospecting` são estágios abertos iniciais (OPEN_SALE_STATUSES,

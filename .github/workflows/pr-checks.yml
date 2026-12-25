@@ -237,13 +237,8 @@ jobs:
       - name: Validate migrations
         # GITHUB_TOKEN: só a regra 9 usa (colisão de versão com PRs abertas).
         # Sem ele a regra vira ::warning:: e o gate segue — rede não reprova PR.
-        # GITHUB_REF: a regra 9 exclui a PR atual da comparação lendo
-        # refs/pull/<n>/merge. Sem a variável, `prAtual` fica indefinido e a PR
-        # colide com ela mesma: toda PR cuja migration já estava em outra PR
-        # aberta reprovava por "versão ocupada pela #<ela mesma>".
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REF: ${{ github.ref }}
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
             node scripts/check-migrations.mjs --base "origin/${{ github.base_ref }}"
