@@ -15,7 +15,7 @@ import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
-import { createValidationErrorResponse, validateWebhookPayload } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload, validationFailureResponse } from "../_shared/webhook-validator.ts";
 import { DesignPayloadSchema, rowFromParsed } from "./mapping.ts";
 
 const encoder = new TextEncoder();
@@ -119,12 +119,11 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_design" }, withRequestId
   const p = payload as Record<string, unknown>;
   const validation = validateWebhookPayload(DesignPayloadSchema, p);
   if (!validation.success || !validation.data) {
-    return createValidationErrorResponse(
-      validation.error ?? "invalid_payload",
-      validation.details ?? [],
-      validation.contract_version,
-      getCorsHeaders(req),
-    );
+    // CT-01: toda falha de validação sai no envelope único 422.
+    return validationFailureResponse(validation, {
+      requestId: ctx.requestId,
+      corsHeaders: getCorsHeaders(req),
+    });
   }
   const row = rowFromParsed(validation.data);
   const designId = row.design_id;

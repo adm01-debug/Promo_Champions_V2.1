@@ -3,6 +3,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import {
   validateWebhookPayload,
+  validationFailureResponse,
   WebhookContracts,
 } from '../_shared/webhook-validator.ts';
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
@@ -11,7 +12,7 @@ import { callAi, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { OPEN_SALE_STATUSES_QUERY } from '../_shared/sale-statuses.ts';
 
 
-Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
+Deno.serve(withRequestId('ai-copilot', async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -56,16 +57,11 @@ Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
       console.error(
         `[Contract Violation] AI Copilot failed validation: ${validation.error}`
       );
-      return new Response(
-        JSON.stringify({
-          error: validation.error,
-          contract_version: validation.contract_version,
-        }),
-        {
-          status: validation.statusCode,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      );
+      // CT-01: toda falha de validação sai no envelope único 422.
+      return validationFailureResponse(validation, {
+        requestId: ctx.requestId,
+        corsHeaders,
+      });
     }
 
     const { context, salespersonId, action } = validation.data;

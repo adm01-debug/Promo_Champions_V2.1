@@ -2,8 +2,8 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.4
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from '../_shared/request-id.ts';
 import {
-  createValidationErrorResponse,
   validateWebhookPayload,
+  validationFailureResponse,
   WebhookContracts,
 } from '../_shared/webhook-validator.ts';
 import { classifySuppression } from '../_shared/unsubscribe.ts';
@@ -241,12 +241,11 @@ Deno.serve(
         '1.1.0'
       );
       if (!validation.success) {
-        return createValidationErrorResponse(
-          validation.error ?? 'Payload inválido',
-          validation.details ?? [],
-          validation.contract_version,
-          getCorsHeaders(req)
-        );
+        // CT-01: toda falha de validação sai no envelope único 422.
+        return validationFailureResponse(validation, {
+          requestId: ctx.requestId,
+          corsHeaders: getCorsHeaders(req),
+        });
       }
     }
 

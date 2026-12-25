@@ -1,6 +1,6 @@
 ﻿import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
-import { validateWebhookPayload, WebhookContracts } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload, validationFailureResponse, WebhookContracts } from "../_shared/webhook-validator.ts";
 import { getUserClient, getServiceClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { buildActivityRow, buildNotificationArgs, buildTaskRow } from "./actions.ts";
 
@@ -33,7 +33,7 @@ const evaluateCondition = (payload: Record<string, unknown>, cond: ConditionDef)
   }
 };
 
-Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
+Deno.serve(withRequestId('execute-workflow', async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
@@ -65,10 +65,8 @@ Deno.serve(withRequestId('execute-workflow', async (req, _ctx) => {
     const validation = validateWebhookPayload(WebhookContracts.workflowExecution, rawBody, "1.0.0");
     if (!validation.success) {
       console.error(`[Contract Violation] Workflow execution failed validation: ${validation.error}`);
-      return new Response(
-        JSON.stringify({ error: validation.error, contract_version: validation.contract_version }),
-        { status: validation.statusCode, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      // CT-01: toda falha de validação sai no envelope único 422.
+      return validationFailureResponse(validation, { requestId: ctx.requestId, corsHeaders });
     }
 
     const { workflow_id, trigger_payload } = validation.data;

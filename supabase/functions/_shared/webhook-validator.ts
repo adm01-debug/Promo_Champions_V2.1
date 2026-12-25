@@ -1,8 +1,11 @@
 import { z } from "npm:zod@3";
+import { errorEnvelope, validationErrorEnvelope } from "./http-envelope.ts";
 
 export interface WebhookValidationError {
   field: string;
   message: string;
+  /** Código do issue do zod (`invalid_type`, `too_small`, ...) quando houver. */
+  code?: string;
 }
 
 export interface WebhookValidationResult<T> {
@@ -15,27 +18,70 @@ export interface WebhookValidationResult<T> {
 }
 
 /**
- * Standardizes 422 Unprocessable Entity responses across the system.
+ * CT-01 — Resposta única de falha de validação (422).
+ *
+ * Delega para `validationErrorEnvelope` (_shared/http-envelope.ts): corpo
+ * `{ ok:false, error:{ code:"VALIDATION_ERROR", message, fields[] }, ... }`,
+ * com `details` espelhando a forma anterior para quem já lia essa chave.
  */
 export function createValidationErrorResponse(
   error: string,
   details: WebhookValidationError[],
   contractVersion: string,
-  corsHeaders: Record<string, string>
+  corsHeaders: Record<string, string>,
+  requestId?: string
 ): Response {
-  return new Response(
-    JSON.stringify({
-      error,
-      code: "VALIDATION_ERROR",
-      details,
-      contract_version: contractVersion,
-      timestamp: new Date().toISOString()
-    }),
-    { 
-      status: 422, 
-      headers: { ...corsHeaders, "Content-Type": "application/json" } 
+  return validationErrorEnvelope(
+    details.map((d) => ({ field: d.field, message: d.message, code: d.code ?? "invalid" })),
+    {
+      requestId: requestId ?? crypto.randomUUID(),
+      contractVersion,
+      message: error,
+      extraHeaders: corsHeaders,
     }
   );
+}
+
+/**
+ * CT-01 — Recusa um payload a partir do resultado de `validateWebhookPayload`,
+ * sempre na mesma forma, qualquer que seja o motivo.
+ *
+ * Substitui os `new Response(JSON.stringify({ error, contract_version }))`
+ * espalhados pelos handlers: payload que não é objeto (statusCode 400) e
+ * payload que não casa com o schema (422) saem na mesma forma, sempre 422 —
+ * os dois são o emissor mandando corpo que o contrato não aceita.
+ *
+ * Falha interna do validador (statusCode 500) NÃO vira 422: 422 diz "conserte
+ * o payload", e nesse caso o defeito é do servidor. Sai como INTERNAL_ERROR.
+ */
+export function validationFailureResponse(
+  result: WebhookValidationResult<unknown>,
+  opts: { requestId: string; corsHeaders?: Record<string, string> }
+): Response {
+  if (result.statusCode === 500) {
+    return errorEnvelope("INTERNAL_ERROR", result.error ?? "validation_error", {
+      requestId: opts.requestId,
+    });
+  }
+  const fields = (result.details ?? []).map((d) => ({
+    field: d.field,
+    message: d.message,
+    code: d.code ?? "invalid",
+  }));
+  // Sem detalhe por campo (corpo não é objeto): o campo reprovado é a raiz.
+  const campos = fields.length > 0
+    ? fields
+    : [{
+      field: "_root",
+      message: result.error ?? "Payload inválido",
+      code: "invalid_body",
+    }];
+  return validationErrorEnvelope(campos, {
+    requestId: opts.requestId,
+    contractVersion: result.contract_version,
+    message: result.error ?? "Payload inválido",
+    extraHeaders: opts.corsHeaders,
+  });
 }
 
 /**
@@ -60,8 +106,10 @@ export function validateWebhookPayload<T extends z.ZodTypeAny>(
 
     if (!result.success) {
       const details = result.error.issues.map((i) => ({
-        field: i.path.join("."),
+        // Campo vazio = a raiz do payload reprovou (ex.: refine no objeto todo).
+        field: i.path.length > 0 ? i.path.join(".") : "_root",
         message: i.message,
+        code: String(i.code),
       }));
       
       const errorMsg = details.map(d => `${d.field}: ${d.message}`).join(", ");
