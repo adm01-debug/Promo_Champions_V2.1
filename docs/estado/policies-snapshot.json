@@ -1,25 +1,5 @@
 [
   {
-    "schema": "cron",
-    "tabela": "job",
-    "nome": "cron_job_policy",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "public",
-    "using": "(username = CURRENT_USER)",
-    "with_check": ""
-  },
-  {
-    "schema": "cron",
-    "tabela": "job_run_details",
-    "nome": "cron_job_run_details_policy",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "public",
-    "using": "(username = CURRENT_USER)",
-    "with_check": ""
-  },
-  {
     "schema": "public",
     "tabela": "_internal_secrets",
     "nome": "Deny all access to _internal_secrets",
@@ -748,16 +728,6 @@
     "roles": "authenticated",
     "using": "",
     "with_check": "(salesperson_id = get_current_salesperson_id())"
-  },
-  {
-    "schema": "public",
-    "tabela": "bitrix24_sync_logs",
-    "nome": "Admins and managers can view sync logs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "public",
-    "using": "is_admin_or_manager(auth.uid())",
-    "with_check": ""
   },
   {
     "schema": "public",
@@ -4640,6 +4610,26 @@
     "with_check": "has_role(auth.uid(), 'admin'::app_role)"
   },
   {
+    "schema": "cron",
+    "tabela": "job",
+    "nome": "cron_job_policy",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "public",
+    "using": "(username = CURRENT_USER)",
+    "with_check": ""
+  },
+  {
+    "schema": "cron",
+    "tabela": "job_run_details",
+    "nome": "cron_job_run_details_policy",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "public",
+    "using": "(username = CURRENT_USER)",
+    "with_check": ""
+  },
+  {
     "schema": "public",
     "tabela": "known_devices",
     "nome": "Users can delete own devices",
@@ -5140,6 +5130,26 @@
     "with_check": ""
   },
   {
+    "schema": "realtime",
+    "tabela": "messages",
+    "nome": "Authenticated users can use realtime",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "realtime",
+    "tabela": "messages",
+    "nome": "Scoped realtime subscriptions",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))",
+    "with_check": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))"
+  },
+  {
     "schema": "public",
     "tabela": "mfa_verification_attempts",
     "nome": "Users can view own MFA attempts",
@@ -5468,6 +5478,186 @@
     "roles": "authenticated",
     "using": "true",
     "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Authenticated users can upload their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Quote approval evidence: owner or management read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Quote approval evidence: owner or management upload",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople delete own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople read own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Salespeople upload own call audio",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'call-recordings'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Service role can update quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "service_role",
+    "using": "(bucket_id = 'quote-pdfs'::text)",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Service role can upload quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "service_role",
+    "using": "",
+    "with_check": "(bucket_id = 'quote-pdfs'::text)"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can delete own quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can delete their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "DELETE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can list their own avatars",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can read own quote PDFs",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "Users can update their own avatar",
+    "permissiva": "PERMISSIVE",
+    "comando": "UPDATE",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "owner can read own report snapshots",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text)))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "report_owners_can_read_exports",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "report_owners_can_write_exports",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "winloss_reports_owner_read",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((bucket_id = 'winloss-reports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
+    "with_check": ""
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
+    "nome": "winloss_reports_owner_write",
+    "permissiva": "PERMISSIVE",
+    "comando": "INSERT",
+    "roles": "authenticated",
+    "using": "",
+    "with_check": "((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
   },
   {
     "schema": "public",
@@ -10638,205 +10828,5 @@
     "roles": "authenticated",
     "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
-  },
-  {
-    "schema": "realtime",
-    "tabela": "messages",
-    "nome": "Authenticated users can use realtime",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "true",
-    "with_check": "true"
-  },
-  {
-    "schema": "realtime",
-    "tabela": "messages",
-    "nome": "Scoped realtime subscriptions",
-    "permissiva": "PERMISSIVE",
-    "comando": "ALL",
-    "roles": "authenticated",
-    "using": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))",
-    "with_check": "((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Authenticated users can upload their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Quote approval evidence: owner or management read",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Quote approval evidence: owner or management upload",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1 FROM quotes q WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id())))))))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople delete own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople read own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'call-recordings'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Salespeople upload own call audio",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'call-recordings'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Service role can update quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "service_role",
-    "using": "(bucket_id = 'quote-pdfs'::text)",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Service role can upload quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "service_role",
-    "using": "",
-    "with_check": "(bucket_id = 'quote-pdfs'::text)"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can delete own quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can delete their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "DELETE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can list their own avatars",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can read own quote PDFs",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'quote-pdfs'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "Users can update their own avatar",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "owner can read own report snapshots",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'report-snapshots'::text) AND (is_admin_or_manager(auth.uid()) OR ((storage.foldername(name))[1] = (auth.uid())::text)))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "report_owners_can_read_exports",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'report-exports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "report_owners_can_write_exports",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'report-exports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "winloss_reports_owner_read",
-    "permissiva": "PERMISSIVE",
-    "comando": "SELECT",
-    "roles": "authenticated",
-    "using": "((bucket_id = 'winloss-reports'::text) AND (((auth.uid())::text = (storage.foldername(name))[1]) OR is_admin_or_manager(auth.uid())))",
-    "with_check": ""
-  },
-  {
-    "schema": "storage",
-    "tabela": "objects",
-    "nome": "winloss_reports_owner_write",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1]))"
   }
 ]
