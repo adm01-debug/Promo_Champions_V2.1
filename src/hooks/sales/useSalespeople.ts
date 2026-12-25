@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { WON_SALE_STATUSES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
@@ -157,12 +158,12 @@ export function useSalespeopleRanking(period: PeriodFilter = 'month') {
         }
 
         const goalProgress = adjustedGoal > 0 ? (totalSales / adjustedGoal) * 100 : 0;
-        const taxaEfetiva = taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate);
+        const taxaEfetiva = taxaPorVendedor.get(sp.id) ?? COMISSAO_PADRAO_PCT;
         const commission = totalSales * (taxaEfetiva / 100);
 
         return {
           ...sp,
-          commission_rate: taxaPorVendedor.get(sp.id) ?? Number(sp.commission_rate),
+          commission_rate: taxaPorVendedor.get(sp.id) ?? COMISSAO_PADRAO_PCT,
           totalSales,
           completedSales: vendasDoVendedor.deals,
           goalAmount: adjustedGoal,

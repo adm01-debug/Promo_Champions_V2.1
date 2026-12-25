@@ -35,6 +35,15 @@ function montar(onOpenChange = vi.fn()) {
 
 afterEach(() => setConfirmHandler(null));
 
+describe('GoalEditDialog — comissão', () => {
+  it('não deixa digitar comissão aqui: ela vem do Departamento Pessoal', () => {
+    montar();
+
+    expect(screen.queryByLabelText(/comissão/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/definida no Departamento Pessoal/i)).toBeInTheDocument();
+  });
+});
+
 describe('GoalEditDialog — guarda de descarte', () => {
   it('Esc fecha direto quando nada foi alterado', async () => {
     const perguntou = vi.fn(() => Promise.resolve(true));
