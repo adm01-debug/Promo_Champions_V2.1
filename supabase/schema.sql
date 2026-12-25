@@ -13246,6 +13246,9 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
+  _base_amount numeric;
+  _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -13277,19 +13280,35 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -13299,7 +13318,8 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    SELECT count(*) INTO _total_sales FROM public.sales
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -13323,11 +13343,31 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
+  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
+  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
+  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
+  IF _bonus.bonus_kind = 'percentage' THEN
+    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
+    _pct := COALESCE(_bonus.bonus_amount, 0);
+    _valor := round(_base_amount * _pct / 100.0, 2);
+  ELSE
+    _pct := NULL;
+    _base_amount := NULL;
+    _valor := COALESCE(_bonus.bonus_amount, 0);
+  END IF;
+
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
+    bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
+    _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;
@@ -17187,7 +17227,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -17204,10 +17244,6 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -17248,7 +17284,6 @@ BEGIN
     RETURN v_request;
   END IF;
 
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -17261,7 +17296,6 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;
@@ -22460,6 +22494,17 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.indicadores_360_champions(desde timestamp with time zone DEFAULT NULL::timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+  SELECT public.indicadores_360_champions(
+    NULLIF(current_setting('request.headers', true), '')::jsonb ->> 'x-indicadores-chave'
+  );
+$function$;
+
 CREATE OR REPLACE FUNCTION public.indicadores_360_champions(p_chave text)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -22470,6 +22515,11 @@ DECLARE
   -- Data de estreia (Q55): antes dela o dado nao e real e nao entra na conta.
   c_estreia constant date := DATE '2027-01-05';
   c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered'];
+  -- Endereco completo: o clique do diretor abre a tela daqui (o contrato recusa link sem https://).
+  c_site constant text := 'https://promo-champions-v2-1.vercel.app';
+  -- Etapas em que o pedido ainda espera algo. Entregue saiu da jornada e nao conta como parado.
+  c_na_jornada constant text[] := ARRAY['confirmed','preparing','shipped'];
+  v_hoje      date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
   v_empresa   text;
   v_nome      text;
   v_itens     jsonb := '[]'::jsonb;
@@ -22509,7 +22559,7 @@ BEGIN
       'valor', v_faturado,
       'unidade', 'BRL',
       'n_amostra', v_n_pedidos,
-      'referencia_abrir', '/pedidos?status=formalizado'
+      'referencia_abrir', c_site || '/acompanhamento-pedidos'
     );
   END IF;
 
@@ -22528,7 +22578,7 @@ BEGIN
       'valor', v_ticket,
       'unidade', 'BRL',
       'n_amostra', v_n_pedidos,
-      'referencia_abrir', '/pedidos'
+      'referencia_abrir', c_site || '/acompanhamento-pedidos'
     );
   END IF;
 
@@ -22536,7 +22586,7 @@ BEGIN
   SELECT sum(g.goal_amount) INTO v_meta
     FROM public.sales_goals g
    WHERE g.month = v_inicio_mes;
-  IF v_meta IS NOT NULL AND v_meta > 0 THEN
+  IF v_hoje >= c_estreia AND v_meta IS NOT NULL AND v_meta > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P01.F2.I04',
       'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
@@ -22544,35 +22594,48 @@ BEGIN
       'valor', v_meta,
       'unidade', 'BRL',
       'n_amostra', 1,
-      'referencia_abrir', '/metas'
+      'referencia_abrir', c_site || '/metas'
     );
   END IF;
 
-  -- ---- 5. P01.F4.I02/I03 quantidade e valor por etapa da jornada ----
+  -- ---- 5. P01.F4.I02/I03 pedidos parados em cada etapa, agora ----
+  -- Um item por etapa e um de total (sem a chave `etapa`): o painel nao soma as etapas sozinho.
+  -- Etapa vazia vai com zero: sem o item, o painel seguiria mostrando o ultimo numero dela.
+  -- `amostra` = pedidos formalizados desde a estreia; sem nenhum, nada vai (sem dado).
   FOR v_rec IN
-    SELECT o.status AS etapa, count(*) AS qtd, sum(o.total) AS valor
-      FROM public.vw_pedidos_reais o
-     WHERE o.status = ANY (c_formalizado)
-       AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
-     GROUP BY 1
+    WITH base AS (
+      SELECT o.status, o.total
+        FROM public.vw_pedidos_reais o
+       WHERE o.status = ANY (c_formalizado)
+         AND (o.created_at AT TIME ZONE 'America/Sao_Paulo')::date >= c_estreia
+    )
+    SELECT e.etapa,
+           count(b.status) FILTER (WHERE b.status = e.etapa OR (e.etapa IS NULL AND b.status = ANY (c_na_jornada))) AS qtd,
+           COALESCE(sum(b.total) FILTER (WHERE b.status = e.etapa OR (e.etapa IS NULL AND b.status = ANY (c_na_jornada))), 0) AS valor,
+           count(*) AS amostra
+      FROM unnest(c_na_jornada || NULL::text) AS e(etapa)
+     CROSS JOIN base b
+     GROUP BY e.etapa
   LOOP
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P01.F4.I02',
-      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
-      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL)
+        || CASE WHEN v_rec.etapa IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('etapa', v_rec.etapa) END,
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', v_hoje),
       'valor', v_rec.qtd,
       'unidade', 'pedidos',
-      'n_amostra', v_rec.qtd,
-      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+      'n_amostra', v_rec.amostra,
+      'referencia_abrir', c_site || '/acompanhamento-pedidos'
     );
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P01.F4.I03',
-      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', v_rec.etapa, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL),
-      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', (now() AT TIME ZONE 'America/Sao_Paulo')::date),
-      'valor', COALESCE(v_rec.valor, 0),
+      'recorte', jsonb_build_object('empresa', v_empresa, 'setor', NULL, 'pessoa', NULL, 'cliente', NULL, 'ramo', NULL, 'produto', NULL)
+        || CASE WHEN v_rec.etapa IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('etapa', v_rec.etapa) END,
+      'periodo', jsonb_build_object('tipo', 'agora', 'inicio', c_estreia, 'fim', v_hoje),
+      'valor', v_rec.valor,
       'unidade', 'BRL',
-      'n_amostra', v_rec.qtd,
-      'referencia_abrir', '/pedidos?status=' || v_rec.etapa
+      'n_amostra', v_rec.amostra,
+      'referencia_abrir', c_site || '/acompanhamento-pedidos'
     );
   END LOOP;
 
@@ -22592,7 +22655,7 @@ BEGIN
       'valor', v_faturado,
       'unidade', 'BRL',
       'n_amostra', v_n_pedidos,
-      'referencia_abrir', '/orcamentos?desconto=sim'
+      'referencia_abrir', c_site || '/orcamentos'
     );
   END IF;
 
@@ -22609,17 +22672,23 @@ BEGIN
       'valor', v_faturado,
       'unidade', 'BRL',
       'n_amostra', v_n_pedidos,
-      'referencia_abrir', '/comissoes'
+      'referencia_abrir', c_site || '/comissoes'
     );
   END IF;
 
   RETURN jsonb_build_object(
     'contrato_versao', '1',
     'fonte', 'champions',
-    'gerado_em', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
-    'sinal_de_vida', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD"T"HH24:MI:SSOF'),
+    'gerado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+    'sinal_de_vida', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
     'data_de_estreia', to_char(c_estreia, 'YYYY-MM-DD'),
-    'itens', v_itens
+    'itens', v_itens,
+    -- Nome de cada etapa para o filtro do painel; os mesmos rotulos de src/components/orders/orderHelpers.ts.
+    'dimensoes', jsonb_build_array(
+      jsonb_build_object('dimensao', 'etapa', 'chave', 'confirmed', 'rotulo', 'Confirmado'),
+      jsonb_build_object('dimensao', 'etapa', 'chave', 'preparing', 'rotulo', 'Em preparação'),
+      jsonb_build_object('dimensao', 'etapa', 'chave', 'shipped', 'rotulo', 'Enviado')
+    )
   );
 END;
 $function$;
@@ -24773,26 +24842,47 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"},
+    {"t":"duplicate_block_logs",     "c":"created_at"},
+    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
+    {"t":"query_telemetry",          "c":"created_at"},
+    {"t":"error_logs",               "c":"created_at"}
   ]'::jsonb;
-  item jsonb;
+  rec jsonb;
+  n bigint;
+  total bigint := 0;
+  per_table jsonb := '{}'::jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
-  affected bigint;
 BEGIN
-  IF _retention_days < 1 THEN
-    RAISE EXCEPTION 'retention_days must be >= 1';
+  IF _retention_days < 7 THEN
+    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
   END IF;
 
-  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
-    EXECUTE format(
-      'DELETE FROM public.%I WHERE %I < $1',
-      item->>'t', item->>'c'
-    ) USING cutoff;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    table_name := item->>'t';
-    rows_deleted := affected;
-    RETURN NEXT;
-  END LOOP;
+  BEGIN
+    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
+        rec->>'t', rec->>'c'
+      ) INTO n USING cutoff;
+      table_name := rec->>'t';
+      rows_deleted := n;
+      total := total + n;
+      per_table := per_table || jsonb_build_object(rec->>'t', n);
+      RETURN NEXT;
+    END LOOP;
+
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
+    VALUES ('purge_old_telemetry', 'completed', now(), total,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table', per_table));
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
+    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table_before_failure', per_table));
+  END;
 END;
 $function$;
 
@@ -34048,8 +34138,8 @@ GRANT EXECUTE ON FUNCTION public.increment_v4_callback_metric(_column text, _del
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia() TO service_role;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.incrementar_versao_cadencia_por_passo() TO service_role;
-GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO anon;
-GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(desde timestamp with time zone) TO anon;
+GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(desde timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.indicadores_360_champions(p_chave text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.initialize_totp(p_email text) TO service_role;
@@ -39063,6 +39153,7 @@ COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_s
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';
 COMMENT ON FUNCTION public.increment_combo(p_salesperson_id uuid) IS 'OBSOLETA, mantida sem DROP. Quem alimenta public.combo_tracking hoje é o trigger vivo tr_sync_combo_activities -> public.sync_combo_on_activity() (migration 20261117001000). Esta função diverge do front em três pontos (escada linear até tier 10, nenhum INSERT no primeiro combo do dia, CURRENT_DATE em UTC). Ver docs/decisions/ADR-023-increment-combo-obsoleta.md.';
 COMMENT ON FUNCTION public.increment_embed_view(p_token_id uuid) IS 'Incrementa o contador de visualizações do link público de forma atômica. Chamada pela edge report-embed-public com service role.';
+COMMENT ON FUNCTION public.indicadores_360_champions(desde timestamp with time zone) IS 'Porta indicadores-360 (Q70): GET, chave no cabecalho X-Indicadores-Chave. Chave ausente ou invalida: 401. `desde` e aceito e ignorado: a resposta e sempre completa.';
 COMMENT ON FUNCTION public.internal_edge_job_timeout_ms(p_function_name text) IS 'Timeout do pg_net por funcao. Default 5000ms do net.http_post; elevado apenas para funcoes com custo real acima disso (embeddings) ou que sofreram timeout_dns medido em producao.';
 COMMENT ON FUNCTION public.is_coordenador_comercial() IS 'Decisao 14/12/2026: o Coordenador Comercial aprova desconto acima da alcada do vendedor sem teto.';
 COMMENT ON FUNCTION public.is_free_email_domain(p_domain text) IS 'RN-24: true para domínio de e-mail gratuito (não formaliza aprovação de orçamento sem liberação do coordenador).';

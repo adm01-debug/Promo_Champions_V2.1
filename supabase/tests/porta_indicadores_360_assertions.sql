@@ -1,6 +1,6 @@
 -- Assercoes da porta indicadores-360 (contrato 1.2 do Promo 360, decisao Q70).
 -- Abre a propria transacao e desfaz tudo no fim.
--- pre-migration: SELECT count(*) FROM pg_proc WHERE oid = to_regprocedure('public.indicadores_360_champions()')
+-- pre-migration: SELECT count(*) FROM pg_proc WHERE oid = to_regprocedure('public.indicadores_360_champions(timestamptz)')
 \set ON_ERROR_STOP on
 BEGIN;
 
@@ -26,13 +26,17 @@ BEGIN
   -- 2. a versao com a chave como argumento nao e chamada de fora
   IF has_function_privilege('anon', 'public.indicadores_360_champions(text)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.indicadores_360_champions(text)', 'EXECUTE')
-     OR NOT has_function_privilege('anon', 'public.indicadores_360_champions()', 'EXECUTE') THEN
+     OR NOT has_function_privilege('anon', 'public.indicadores_360_champions(timestamptz)', 'EXECUTE') THEN
     RAISE EXCEPTION 'permissoes da porta fora do esperado';
   END IF;
 
   -- 3. envelope: hora com fuso certo, e nada antes da estreia
   PERFORM set_config('request.headers', '{"x-indicadores-chave":"chave-teste-360"}', true);
   v_r := public.indicadores_360_champions();
+  -- o Promo 360 manda ?desde= a partir da segunda leitura: mesma resposta, nunca erro
+  IF public.indicadores_360_champions(desde => now()) IS DISTINCT FROM v_r THEN
+    RAISE EXCEPTION 'desde mudou a resposta';
+  END IF;
   IF v_r->>'contrato_versao' IS DISTINCT FROM '1' OR v_r->>'fonte' IS DISTINCT FROM 'champions' THEN
     RAISE EXCEPTION 'envelope errado: %', v_r - 'itens';
   END IF;
