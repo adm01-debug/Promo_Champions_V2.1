@@ -132,6 +132,9 @@ remote_checks() {
   echo "[sql-tests] remote — conquista_territorio_e_conversao_coaching_assertions.sql (conquista e conversao usam deal_status)"
   remote_suite_psql conquista_territorio_e_conversao_coaching_assertions.sql --single-transaction || rc=1
 
+  echo "[sql-tests] remote — combo_liga_escrita_direta_assertions.sql (vendedor nao grava o proprio combo/XP de liga)"
+  remote_suite_psql combo_liga_escrita_direta_assertions.sql || rc=1
+
   echo "[sql-tests] remote — quote-to-sale-stress.sql (auto-descobre admin + salesperson)"
   ADMIN=$(psql "$SUPABASE_DB_URL" -tAc \
     "SELECT user_id FROM public.user_roles WHERE role='admin' LIMIT 1") || rc=1
