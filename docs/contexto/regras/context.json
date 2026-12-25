@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0e6abf5c5f52cb1d0b661a52794e9590711a9dd0",
+  "sha": "fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 11:56 UTC",
-  "files_total": 4959,
-  "code_files": 4506,
-  "code_lines": 638178
+  "generated_at": "2026-12-25 12:39 UTC",
+  "files_total": 4961,
+  "code_files": 4508,
+  "code_lines": 638248
  },
  "version": "1.3.2",
- "facts_hash": "2baa4ce638b838c5",
+ "facts_hash": "e9ce2658da5393a4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1020,
+   ".sql": 1022,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -76345,6 +76345,7 @@
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
    "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
    "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
+   "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
    "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
    "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
    "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
@@ -76399,6 +76400,7 @@
    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
    "supabase/tests/rls_test_suite.sql",
    "supabase/tests/role_helpers_matrix_assertions.sql",
+   "supabase/tests/sales_outbox_constraint_assertions.sql",
    "supabase/tests/sales_trigger_profile_assertions.sql",
    "supabase/tests/supply_outbox_diagnostics.sql",
    "supabase/tests/supply_outbox_estado.sql",
@@ -129237,8 +129239,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 963,
-   "lines": 90446,
+   "files": 964,
+   "lines": 90468,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -129338,8 +129340,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 51,
-   "lines": 6053,
+   "files": 52,
+   "lines": 6101,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -129389,6 +129391,7 @@
     "supabase/tests/rls_desempenho_por_papel_assertions.sql",
     "supabase/tests/rls_test_suite.sql",
     "supabase/tests/role_helpers_matrix_assertions.sql",
+    "supabase/tests/sales_outbox_constraint_assertions.sql",
     "supabase/tests/sales_trigger_profile_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
     "supabase/tests/supply_outbox_estado.sql",
@@ -377522,6 +377525,10 @@
    "path": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
    "lines": 73
   },
+  "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql": {
+   "path": "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
+   "lines": 22
+  },
   "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql": {
    "path": "supabase/migrations/20270265000000_porta_indicadores_360_champions.sql",
    "lines": 206
@@ -377819,6 +377826,11 @@
   "supabase/tests/role_helpers_matrix_assertions.sql": {
    "path": "supabase/tests/role_helpers_matrix_assertions.sql",
    "lines": 66,
+   "is_test": true
+  },
+  "supabase/tests/sales_outbox_constraint_assertions.sql": {
+   "path": "supabase/tests/sales_outbox_constraint_assertions.sql",
+   "lines": 48,
    "is_test": true
   },
   "supabase/tests/sales_trigger_profile_assertions.sql": {
@@ -380140,10 +380152,21 @@
   }
  },
  "git": {
-  "sha": "0e6abf5c5f52cb1d0b661a52794e9590711a9dd0",
+  "sha": "fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "fe7be4b",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): sales_outbox aceita quarentena e historico tambem no repo (#1791)",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
+     "supabase/tests/sales_outbox_constraint_assertions.sql"
+    ]
+   },
    {
     "sha": "0e6abf5",
     "date": "2026-12-25",
@@ -380495,21 +380518,12 @@
      "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
      "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql"
     ]
-   },
-   {
-    "sha": "390e984",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)",
-    "files": [
-     "docs/auditoria-design/RELATORIO-SESSAO-261223.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    6
+    7
    ],
    [
     "supabase/schema.sql",
@@ -380568,6 +380582,14 @@
     2
    ],
    [
+    "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
+    1
+   ],
+   [
+    "supabase/tests/sales_outbox_constraint_assertions.sql",
+    1
+   ],
+   [
     "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
     1
    ],
@@ -380577,14 +380599,6 @@
    ],
    [
     "scripts/check-migrations.mjs",
-    1
-   ],
-   [
-    "docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md",
-    1
-   ],
-   [
-    "src/constants/index.ts",
     1
    ]
   ]
