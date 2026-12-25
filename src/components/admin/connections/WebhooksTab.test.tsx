@@ -53,7 +53,9 @@ describe('WebhooksTab (confirmação de remoção)', () => {
     hooks.list = { data: [webhook], isLoading: false };
     renderTab();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' })
+    );
 
     const dialog = await screen.findByRole('alertdialog');
     expect(dialog.textContent).toContain('CRM Promo Gifts');
@@ -64,7 +66,9 @@ describe('WebhooksTab (confirmação de remoção)', () => {
     hooks.list = { data: [webhook], isLoading: false };
     renderTab();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' })
+    );
     await screen.findByRole('alertdialog');
     fireEvent.click(screen.getByRole('button', { name: 'Excluir' }));
 
@@ -76,7 +80,9 @@ describe('WebhooksTab (confirmação de remoção)', () => {
     hooks.list = { data: [webhook], isLoading: false };
     renderTab();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Remover webhook CRM Promo Gifts' })
+    );
     await screen.findByRole('alertdialog');
     fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
 
