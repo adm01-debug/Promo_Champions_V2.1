@@ -10,6 +10,8 @@
 --   6. a chave era argumento da funcao. A leitura e GET, e argumento de GET vai no endereco,
 --      que fica em log. Agora a chave vem no cabecalho X-Indicadores-Chave.
 --
+-- Cadastra tambem o Promo 360 como consumidor (so o hash da chave).
+--
 -- Quem chama usa GET /rest/v1/rpc/indicadores_360_champions, sem argumento. A versao com
 -- argumento continua sendo o calculo, mas ninguem de fora a executa mais.
 --
@@ -223,3 +225,8 @@ COMMENT ON FUNCTION public.indicadores_360_champions() IS
 
 REVOKE ALL ON FUNCTION public.indicadores_360_champions() FROM PUBLIC, authenticated;
 GRANT EXECUTE ON FUNCTION public.indicadores_360_champions() TO anon;
+
+-- A chave de leitura do Promo 360 foi gerada dentro do cofre dele; aqui entra so o sha256.
+INSERT INTO public.indicadores_360_chaves (nome, chave_hash)
+VALUES ('promo_360', '')
+ON CONFLICT (chave_hash) DO NOTHING;
