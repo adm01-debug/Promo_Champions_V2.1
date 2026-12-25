@@ -241,7 +241,15 @@
 20260726202805
 20261208540000
 20270262000000
+<<<<<<< HEAD
 20270263000000
+=======
+
+# 23/12/2026: a 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql
+# foi aplicada em producao junto com a PR #1758 (a sales_outbox aceita os estados
+# de quarentena e historico que o despachante ja grava). O arquivo vive na branch
+# da PR ate o dono aprovar o merge; ate la fica orfa. Remover esta linha depois.
+>>>>>>> 7156f56cb (chore(db): registra no ledger a versao aplicada por esta PR)
 20270264000000
 20270265000000
 20270266000000
