@@ -5,6 +5,7 @@ import { alertFromEmail } from "../_shared/alert-escalation.ts";
 import { isInternalServiceRequest } from "../_shared/internal-service-auth.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
 import { recordResendUnavailable } from "../_shared/resend-unavailable-alert.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 interface Payload {
   pattern_id?: string;
@@ -18,9 +19,7 @@ Deno.serve(withRequestId("notify-critical-pattern", async (req, ctx) => {
 
   // Gate: funcao interna; recusa chamadores sem service_role.
   if (!isInternalServiceRequest(req)) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return errorEnvelope("UNAUTHORIZED", "Unauthorized", { requestId: ctx.requestId, status: 401 });
   }
 
   try {
@@ -40,8 +39,7 @@ Deno.serve(withRequestId("notify-critical-pattern", async (req, ctx) => {
 
     const html = `
       <h2>🚨 Padrão crítico detectado</h2>
-      <p><strong>${escapeHtml(body.name ?? "Padrão")}</strong> com confiança ${(Number(body.confidence ?? 0) * 100).toFixed(0)}%.</p>
-      <p>ID: <code>${escapeHtml(body.pattern_id ?? "")}</code></p>
+      <p><strong>${escapeHtml(body.name ?? "Padrão")}</strong> com confiança ${Number(body.confidence ?? 0).toFixed(0)}%.</p>
       <p>Investigue no módulo Win/Loss Intelligence.</p>
     `;
 
@@ -60,15 +58,17 @@ Deno.serve(withRequestId("notify-critical-pattern", async (req, ctx) => {
       operation: "resend_email",
     });
 
-    return new Response(JSON.stringify({ ok: r.ok }), {
-      status: r.ok ? 200 : 500,
+    if (!r.ok) {
+      return errorEnvelope("INTERNAL_ERROR", "falha ao enviar o e-mail", { requestId: ctx.requestId });
+    }
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
     ctx.log('error', 'notify_critical_pattern_failed', { error: (e as Error).message });
-    return new Response(JSON.stringify({ ok: false, error: (e as Error).message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return errorEnvelope("INTERNAL_ERROR", "falha ao notificar padrao critico", {
+      requestId: ctx.requestId,
     });
   }
 }));
