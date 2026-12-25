@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f8be620018` · branch `main` · 2026-12-25 01:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `29953eada3` · branch `main` · 2026-12-25 02:31 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1103,6 +1103,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_csp_reports_purge` | access denied | `supabase/schema.sql` |
 | `fn_icp_sincronizar_faltantes` | FORBIDDEN: sincronizar ICP exige papel admin ou gestor | `supabase/schema.sql` |
 | `fn_record_conversion_attempt` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
+| `fn_record_conversion_attempt` | [QUOTE_NAO_ENCONTRADA] quote_id % nao existe em public.quotes | `supabase/schema.sql` |
 | `fn_test_backdate_cron_alert` | requires negative synthetic jobid | `supabase/schema.sql` |
 | `fn_test_cleanup_cron_alerts` | requires negative synthetic jobid | `supabase/schema.sql` |
 | `fn_test_mark_cron_failure` | fn_test_mark_cron_failure requires negative synthetic jobid | `supabase/schema.sql` |
@@ -1228,8 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
 | `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
 | `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
-| `update_call_recording_diarization` | Not authorized | `supabase/schema.sql` |
-| … +22 linhas — lista completa em `context.json` | | |
+| … +23 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -5508,6 +5508,7 @@ _nenhum item encontrado_
 | `notify` | `supabase/migrations/20261219731000_callback_v4_status_completos_para_o_gifts.sql` |
 | `notify` | `supabase/migrations/20261219760000_v4_callback_no_contrato_do_gifts.sql` |
 | `notify_sale_completion` | `supabase/migrations/20270248000000_religa_aviso_de_venda_fechada.sql` |
+| `notify` | `supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql` |
 | `notify` | `tests/migrations/canonical_hardening_contract_test.ts` |
 
 ## N. Regras citadas em comentários do código

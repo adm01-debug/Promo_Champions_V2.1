@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f8be620018f3370afa85fa47dde30934d30bf4cf` (2026-12-24T22:06:38-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `29953eada376ab19640b39a8fe439554fdbb1fa7` (2026-12-25T01:32:32Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3385), SQL (1018), Markdown (307), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3385), SQL (1019), Markdown (308), JavaScript (97), JSON (39), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4950 |
+| arquivos_total | 4952 |
 | arquivos_codigo | 3486 |
 | linhas_codigo | 569946 |
 | rotas | 186 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 588 |
 | edge_functions | 190 |
 | tabelas | 447 |
-| migrations | 961 |
+| migrations | 962 |
 | cron_jobs | 74 |
 | testes | 737 |
 | workflows | 35 |
 | scripts | 89 |
-| docs_md | 307 |
+| docs_md | 308 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -671,13 +671,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35090 nós · 98715 arestas · 1642 comunidades · grafo do commit `f8be6200`
-- comunidades maiores: schema.sql (633), Button (584), react (517), Skeleton (516), Card (511), Parcial (501) (495), Badge (467), Índice (395), public (375), CardDescription (365), getCorsHeaders (363), @tanstack/react-query (341)
+- 35100 nós · 98728 arestas · 1646 comunidades · grafo do commit `29953ead`
+- comunidades maiores: schema.sql (594), Parcial (501) (495), Input (434), Badge (409), getCorsHeaders (395), @tanstack/react-query (390), cn (381), public (375), Label (357), Parcial (325) (325), public.sales (309), date-fns (303)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (55)
+- supabase/schema.sql (56)
 - inventario/estado/rotas.json (43)
 - package.json (36)
 - package-lock.json (35)
@@ -874,10 +874,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (19), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/contratos (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/runbooks (21), docs/estado (20), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/contratos (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
 
 ## Últimos commits
+- 2026-12-25 `29953ea` chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)
+- 2026-12-25 `4aa4116` fix(db): auditoria de conversao recusa orcamento inexistente (#1798)
 - 2026-12-24 `f8be620` docs: roteiro da migração de formato das chaves do Supabase (#1792)
 - 2026-12-25 `cfb4028` fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)
 - 2026-12-24 `d8289f1` chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)
@@ -891,8 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-23 `4f86e2a` fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)
 - 2026-12-23 `425e992` feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)
 - 2026-12-23 `d7c6c20` fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)
-- 2026-12-23 `c98ec64` test: e2e prova inscrição de contatos, variante e aviso gamificado sem gravar em produção (#1763)
-- 2026-12-23 `db194c6` test: e2e com login real das funcionalidades ligadas pela varredura de código sem uso (#1761)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

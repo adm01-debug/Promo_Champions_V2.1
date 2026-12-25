@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)",
+   "fix(db): auditoria de conversao recusa orcamento inexistente (#1798)",
    "docs: roteiro da migração de formato das chaves do Supabase (#1792)",
    "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)",
-   "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)",
-   "docs(crm): fecha a etapa 043 com a medicao em producao (#1784)",
-   "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)"
+   "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
