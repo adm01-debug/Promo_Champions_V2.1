@@ -123,8 +123,7 @@ export function useGoalsDashboard() {
         const onTrack = projection >= goalAmount;
 
         // Commission calculations
-        const commissionRate =
-          taxaPorVendedor.get(sp.id) ?? COMISSAO_PADRAO_PCT;
+        const commissionRate = taxaPorVendedor.get(sp.id) ?? COMISSAO_PADRAO_PCT;
         const currentCommission = currentSales * (commissionRate / 100);
         const projectedCommission = projection * (commissionRate / 100);
 

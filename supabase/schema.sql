@@ -9581,7 +9581,8 @@ AS $function$
 BEGIN
   NEW.percentage := OLD.percentage;
   NEW.rule_id := OLD.rule_id;
-  NEW.commission_amount := round(NEW.base_amount * OLD.percentage / 100, 2);
+  NEW.commission_amount := CASE WHEN OLD.status = 'paid' THEN OLD.commission_amount
+                                ELSE round(NEW.base_amount * OLD.percentage / 100, 2) END;
   RETURN NEW;
 END;
 $function$;

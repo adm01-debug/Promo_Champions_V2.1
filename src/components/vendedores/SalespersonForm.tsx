@@ -15,15 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
-import {
-  UserPlus,
-  Loader2,
-  Phone,
-  Target,
-  Users,
-  Mail,
-  DollarSign,
-} from 'lucide-react';
+import { UserPlus, Loader2, Phone, Target, Users, Mail, DollarSign } from 'lucide-react';
 import { z } from 'zod';
 import {
   Form,
@@ -276,7 +268,9 @@ export function SalespersonForm({ onSuccess }: SalespersonFormProps) {
             />
 
             <div className="grid grid-cols-2 gap-4">
-              <p className="text-xs text-muted-foreground self-end">{AVISO_COMISSAO_DP}</p>
+              <p className="text-xs text-muted-foreground self-end">
+                {AVISO_COMISSAO_DP}
+              </p>
 
               <FormField
                 control={form.control}
