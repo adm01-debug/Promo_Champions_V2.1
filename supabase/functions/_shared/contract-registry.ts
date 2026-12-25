@@ -658,3 +658,320 @@ export function respostaDeVersaoRecusada(
     },
   );
 }
+
+// ---------------------------------------------------------------------------
+// CT-02 — Endpoints abertos que leem corpo e NÃO são entrada de parceiro.
+//
+// `CONTRATOS_DE_ENTRADA` cobre quem recebe de fora (parceiro, provedor,
+// navegador). Sobram os endpoints que o config.toml declara com
+// `verify_jwt = false` mas que autenticam o chamador dentro do handler: são o
+// próprio app chamando a si mesmo com o JWT do usuário. Eles também leem corpo,
+// e por isso também precisam de resposta previsível quando o corpo vem errado.
+//
+// Este mapa é o CENSO desses endpoints, medido no código de cada um — não é uma
+// intenção nem um plano. `evidencia` aponta a linha que decide o destino do
+// corpo; `estado` diz o que ACONTECE hoje, não o que deveria acontecer:
+//
+//   recusa_400            — corpo errado é recusado com 4xx e campo apontado.
+//   recusa_fora_do_padrao — recusa existe, mas sai como 500 ou 200 (defeito
+//                           medido: o emissor não consegue distinguir "conserte
+//                           o payload" de "o servidor quebrou").
+//   sem_recusa            — nenhum caminho recusa o corpo: todo campo cai em
+//                           default e a requisição segue.
+//
+// Serve a dois gates: endpoint aberto novo que lê corpo não passa sem entrar
+// aqui ou em CONTRATOS_DE_ENTRADA, e quem for arrumar sabe exatamente onde
+// mexer sem varrer as 190 funções.
+// ---------------------------------------------------------------------------
+
+export type EstadoDeValidacao =
+  | "recusa_400"
+  | "recusa_fora_do_padrao"
+  | "sem_recusa";
+
+export interface ValidacaoMedida {
+  /** O que acontece hoje com corpo errado. */
+  estado: EstadoDeValidacao;
+  /** Linha que decide o destino do corpo, no index.ts da própria função. */
+  evidencia: string;
+  /** O que foi medido além do estado. */
+  nota: string;
+}
+
+export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
+  "account-engagement-aggregator": {
+    estado: "recusa_400",
+    evidencia: "index.ts:47",
+    nota: "exige account_ids com itens ou recompute_all; os itens do array não têm tipo conferido",
+  },
+  "aggregate-coaching-scorecard": {
+    estado: "recusa_400",
+    evidencia: "index.ts:54",
+    nota: "recording_id obrigatório, sem conferência de formato UUID",
+  },
+  "ai-email-composer": {
+    estado: "recusa_400",
+    evidencia: "index.ts:139",
+    nota: "só custom_instructions é validado; mode/goal/tone/language/length entram sem conferência e viram undefined no prompt",
+  },
+  "analyze-call": {
+    estado: "recusa_400",
+    evidencia: "index.ts:46",
+    nota: "recording_id como UUID e transcript_text com teto de 20000 chars, via _shared/validation.ts",
+  },
+  "analyze-conversation": {
+    estado: "recusa_400",
+    evidencia: "index.ts:45",
+    nota: "transcript com mínimo de 30 chars e source em lista fechada; sale_id e client_id entram sem checagem",
+  },
+  "analyze-conversation-metrics": {
+    estado: "recusa_400",
+    evidencia: "index.ts:28",
+    nota: "String(recording_id ?? '') coage qualquer tipo: número vira string não-vazia e passa",
+  },
+  "analyze-objection-handling": {
+    estado: "recusa_400",
+    evidencia: "index.ts:132",
+    nota: "recusa sem Content-Type: application/json, diferente das demais",
+  },
+  "analyze-question-quality": {
+    estado: "recusa_400",
+    evidencia: "index.ts:68",
+    nota: "checa presença e typeof string do recording_id",
+  },
+  "analyze-sentiment-timeline": {
+    estado: "recusa_400",
+    evidencia: "index.ts:63",
+    nota: "req.json() sem catch: corpo malformado vira 500 em index.ts:258 em vez de 400",
+  },
+  "analyze-stage-conversion": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:172",
+    nota: "days cai em 90 e owner_id em null; owner_id entra na gravação sem formato conferido",
+  },
+  "analyze-win-loss": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:194",
+    nota: "corpo inválido vira {} em silêncio; title e description entram no prompt da IA com ?? ''",
+  },
+  "auto-enroll-cadence": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:76",
+    nota: "sale_ids ?? [] sem checagem de tipo; cada id vai para o RPC find_matching_cadence_rule",
+  },
+  "behavioral-analysis": {
+    estado: "recusa_fora_do_padrao",
+    evidencia: "index.ts:80",
+    nota: "texto com menos de 100 chars responde 200 {error, skipped:true}: o chamador não distingue sucesso de recusa",
+  },
+  "broadcast-sale-notification": {
+    estado: "recusa_fora_do_padrao",
+    evidencia: "index.ts:74",
+    nota: "sale_id ausente é throw e sai como 500 em index.ts:259, não 4xx",
+  },
+  "calculate-deal-health": {
+    estado: "recusa_400",
+    evidencia: "index.ts:456",
+    nota: "exige sale_id ou batch; sale_id vai para a query sem formato conferido",
+  },
+  "coaching-session-prep": {
+    estado: "recusa_400",
+    evidencia: "index.ts:45",
+    nota: "salesperson_id obrigatório, só presença",
+  },
+  "collect-race-powerup": {
+    estado: "recusa_400",
+    evidencia: "index.ts:31",
+    nota: "powerup_id obrigatório, só presença",
+  },
+  "create-stagnant-tasks": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:89",
+    nota: "action cai em 'create' e threshold_days em preferência/14; o catch de index.ts:102 engole JSON inválido",
+  },
+  "csat-ces-trigger": {
+    estado: "recusa_400",
+    evidencia: "index.ts:52",
+    nota: "exige account_id, contact_email e survey_type em lista fechada; já responde no envelope de _shared/http-envelope.ts",
+  },
+  "deal-probability": {
+    estado: "recusa_400",
+    evidencia: "index.ts:25",
+    nota: "dealIds precisa ser array não-vazio; os ids não têm formato conferido",
+  },
+  "demand-forecast": {
+    estado: "recusa_400",
+    evidencia: "index.ts:245",
+    nota: "action fora das duas conhecidas cai no 400; get-product-forecast sem product_id também",
+  },
+  "detect-at-risk-deals": {
+    estado: "recusa_400",
+    evidencia: "index.ts:27",
+    nota: "dealId obrigatório, só presença",
+  },
+  "detect-competitor-mentions": {
+    estado: "recusa_400",
+    evidencia: "index.ts:31",
+    nota: "checa presença e typeof string do recording_id",
+  },
+  "detect-critical-moments": {
+    estado: "recusa_400",
+    evidencia: "index.ts:81",
+    nota: "recording_id obrigatório, só presença",
+  },
+  "detect-winloss-at-risk": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:44",
+    nota: "threshold cai em 40 e limit em 20 quando fora da faixa, sem recusar",
+  },
+  "dialer-queue-builder": {
+    estado: "recusa_400",
+    evidencia: "index.ts:22",
+    nota: "queue_id obrigatório; req.json() sem catch faz corpo malformado virar 500 em index.ts:143",
+  },
+  "diarize-call-recording": {
+    estado: "recusa_400",
+    evidencia: "index.ts:178",
+    nota: "recording_id obrigatório; corpo malformado vira {} e cai na mesma recusa 400",
+  },
+  "email-bulk-send": {
+    estado: "recusa_400",
+    evidencia: "index.ts:33",
+    nota: "job_id obrigatório; req.json() sem catch faz corpo malformado virar 500 em index.ts:185",
+  },
+  "email-composer-bulk": {
+    estado: "recusa_400",
+    evidencia: "index.ts:175",
+    nota: "exige prompt e sale_ids não-vazio; tone fora da lista cai no default sem recusar",
+  },
+  "email-engagement-scorer": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:79",
+    nota: "sale_ids ?? [] e recompute_all entram sem checagem; os ids vão direto para o .in()",
+  },
+  "engagement-score-recompute": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:66",
+    nota: "ownerId entra por cast e vai ao RPC bulk_recompute_engagement sem formato conferido",
+  },
+  "export-winloss-pdf": {
+    estado: "recusa_400",
+    evidencia: "index.ts:166",
+    nota: "filters.period só é validado quando chega como number; salespersonIds, segments e sources são validados e nunca aplicados à query",
+  },
+  "extract-coaching-actions": {
+    estado: "recusa_fora_do_padrao",
+    evidencia: "index.ts:58",
+    nota: "recording_id ausente é throw e sai como 500 em index.ts:248, não 4xx",
+  },
+  "extract-committee-from-call": {
+    estado: "recusa_400",
+    evidencia: "index.ts:36",
+    nota: "checa presença e typeof string do recording_id",
+  },
+  "forecast-narrative": {
+    estado: "recusa_400",
+    evidencia: "index.ts:76",
+    nota: "forecast_id conferido contra regex de UUID; JSON inválido já sai 400 em index.ts:70",
+  },
+  "generate-coaching-actions": {
+    estado: "recusa_400",
+    evidencia: "index.ts:84",
+    nota: "recording_id exigido como string; JSON inválido sai 400 em index.ts:79",
+  },
+  "generate-executive-briefing": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:123",
+    nota: "auto e force lidos por truthiness; corpo inválido vira {} em silêncio",
+  },
+  "mfa-sms-code": {
+    estado: "recusa_400",
+    evidencia: "index.ts:52",
+    nota: "acao e codigo são validados em index.ts:52-61 e nunca usados depois: validação sem efeito",
+  },
+  "next-best-action": {
+    estado: "recusa_400",
+    evidencia: "index.ts:83",
+    nota: "salespersonId como UUID obrigatório; req.json() sem catch faz corpo malformado virar 500 em index.ts:546",
+  },
+  "notify-quote-conversion": {
+    estado: "recusa_400",
+    evidencia: "index.ts:227",
+    nota: "quote_id como UUID e success como boolean; JSON inválido já sai 400 em index.ts:225",
+  },
+  "onboarding-launcher": {
+    estado: "recusa_400",
+    evidencia: "index.ts:119",
+    nota: "account_id obrigatório; template_key fora da lista cai em 'standard' sem recusar",
+  },
+  "predict-deal-velocity": {
+    estado: "recusa_400",
+    evidencia: "index.ts:573",
+    nota: "sale_id como UUID obrigatório no modo single; batch e limit são saneados sem recusa",
+  },
+  "predictive-intelligence": {
+    estado: "sem_recusa",
+    evidencia: "index.ts:104",
+    nota: "horizon_days cai em 90 e include_ai em true; não há nenhum 400 no arquivo",
+  },
+  "predictive-scoring-explain": {
+    estado: "recusa_400",
+    evidencia: "index.ts:245",
+    nota: "exige de 1 a 50 ids entre sale_id e sale_ids; o formato dos ids não é conferido",
+  },
+  "process-race-event": {
+    estado: "recusa_400",
+    evidencia: "index.ts:90",
+    nota: "validateUUID opcional: corpo vazio passa, só sale_id presente e malformado é recusado",
+  },
+  "race-commentary": {
+    estado: "recusa_400",
+    evidencia: "index.ts:79",
+    nota: "exige leaderboard como array; os itens entram sem tipo conferido e req.json() sem catch faz corpo malformado virar 500 em index.ts:188",
+  },
+  "ranking-api": {
+    estado: "recusa_400",
+    evidencia: "index.ts:136",
+    nota: "três rotas com corpo recusam por campo em index.ts:136-147, 263-274 e 337-339; JSON malformado vira 500 em index.ts:444",
+  },
+  "revenue-forecast-ai": {
+    estado: "recusa_400",
+    evidencia: "index.ts:78",
+    nota: "só owner_id é validado, e como opcional; horizon_days e include_ai entram coagidos",
+  },
+  "semantic-search-universal": {
+    estado: "recusa_400",
+    evidencia: "index.ts:99",
+    nota: "query obrigatória com teto de 500 chars; entity_types tem teto de 5 itens mas o conteúdo não é conferido",
+  },
+  "send-alert-notifications": {
+    estado: "recusa_fora_do_padrao",
+    evidencia: "index.ts:455",
+    nota: "recipientEmail ausente é throw e sai como 500 em index.ts:540; o formato do e-mail não é conferido antes do envio",
+  },
+  "start-race-season": {
+    estado: "recusa_400",
+    evidencia: "index.ts:83",
+    nota: "exige name, start_date, end_date, goal_amount e role_type em lista fechada; tipos não são conferidos e req.json() sem catch faz corpo malformado virar 500 em index.ts:171",
+  },
+  "visual-search": {
+    estado: "recusa_400",
+    evidencia: "index.ts:58",
+    nota: "image exigida como string; limit vai cru para o RPC, sem teto",
+  },
+  "webhook-outbox-drain": {
+    estado: "recusa_400",
+    evidencia: "index.ts:92",
+    nota: "limit de 1 a 100 por _shared/validation.ts; JSON inválido sai 400 no envelope em index.ts:89",
+  },
+  "winloss-webhook-dispatcher": {
+    estado: "recusa_400",
+    evidencia: "index.ts:181",
+    nota: "único com Zod de verdade fora do registro: DispatcherPayloadSchema em schema.ts, safeParse recusando 400 em index.ts:186",
+  },
+  "winloss-webhook-drain": {
+    estado: "recusa_400",
+    evidencia: "index.ts:67",
+    nota: "limit de 1 a 100 por _shared/validation.ts; JSON inválido sai 400 no envelope em index.ts:64",
+  },
+};
