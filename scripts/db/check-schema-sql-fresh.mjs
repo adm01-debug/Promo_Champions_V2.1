@@ -272,6 +272,22 @@ function objetosNaoFuncao(sql) {
   const itens = [];
   const normal = t => normalizar(t).replace(/\s*;\s*$/, '');
 
+  // DROP TRIGGER: a migration so derruba o gatilho. Quando ele ja nao esta no
+  // schema.sql o DROP e no-op e regenerar sairia identico: isenta. Quando
+  // ainda esta, o arquivo esta defasado e o gate reprova.
+  const reDropTrigger =
+    /(?:^|;)\s*drop\s+trigger\s+(?:if\s+exists\s+)?("?[A-Za-z_][\w$]*"?)\s+on\s+(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s*;/gim;
+  for (const m of limpo.matchAll(reDropTrigger)) {
+    const nome = m[1].replace(/"/g, '').toLowerCase();
+    itens.push({
+      rotulo: `trigger ${m[3].replace(/"/g, '')}.${nome} removido`,
+      nome,
+      tabela: m[3].replace(/"/g, ''),
+      tipo: 'drop-trigger',
+      corpo: normal(m[0]),
+    });
+  }
+
   // CREATE INDEX: o dump traz pg_get_indexdef, entao o corpo do indice bate.
   const reIndice =
     /(?:^|;)\s*create\s+(?:unique\s+)?index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?("?[A-Za-z_][\w$]*"?)\s+on\s+([\s\S]*?);/gim;
@@ -341,6 +357,11 @@ function objetosNaoFuncao(sql) {
 
 /** A mesma DDL dentro do schema.sql? Confere por nome e, quando ha, por corpo. */
 function objetoEstaNoSchema(schemaSql, item) {
+  if (item.tipo === 'drop-trigger') {
+    // Isento quando o gatilho ja nao esta no arquivo: o DROP e no-op.
+    const reTrigger = new RegExp(`\\bcreate\\s+trigger\\s+"?${item.nome}"?\\b`, 'i');
+    return !reTrigger.test(schemaSql);
+  }
   if (item.tipo === 'coluna') {
     // O dump declara a coluna dentro do CREATE TABLE da tabela.
     const reTabela = new RegExp(
