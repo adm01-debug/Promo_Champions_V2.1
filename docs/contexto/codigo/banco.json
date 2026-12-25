@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 970,
+ "migrations": 971,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "79 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "81 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -209,7 +209,10 @@
   "conversation_insights_summary",
   "deals_active",
   "engagement_score_leaderboard",
+  "evento_fila_motivos",
   "evento_fila_saude",
+  "evento_rota_entrada",
+  "evento_rota_saude",
   "follow_up_audit_view",
   "latest_briefing_view",
   "mv_competitive_ranking",
@@ -408,14 +411,22 @@
   "enrich_lead_data",
   "enroll_quote_in_cadence",
   "ensure_single_default_filter",
-  "evento_inbox_ligacao_hello",
+  "evento_inbox_ao_receber",
+  "evento_inbox_processar",
+  "eventos_cron_valido",
+  "eventos_destino_ativar",
+  "eventos_destino_salvar",
   "eventos_finalizar",
   "eventos_publicar",
   "eventos_receber",
   "eventos_reenfileirar",
   "eventos_reenviar_janela",
   "eventos_reprocessar_entrada",
+  "eventos_republicar_sem_destino",
   "eventos_reservar_lote",
+  "eventos_rota_testar",
+  "eventos_segredo_destino",
+  "eventos_tratador_do_sistema",
   "expire_pending_approval_requests",
   "extensions",
   "finalize_race_season",
@@ -1571,11 +1582,18 @@
    "funcao": "update_updated_at_column"
   },
   {
-   "nome": "trg_evento_inbox_ligacao_hello",
-   "quando": "before",
+   "nome": "trg_evento_inbox_processar",
+   "quando": "after",
    "evento": "insert",
    "tabela": "evento_inbox",
-   "funcao": "evento_inbox_ligacao_hello"
+   "funcao": "evento_inbox_ao_receber"
+  },
+  {
+   "nome": "trg_champions_falha_republicada_entrega",
+   "quando": "after",
+   "evento": "update of republicado_em",
+   "tabela": "evento_publicacao_falha",
+   "funcao": "private"
   },
   {
    "nome": "trg_exp_opps_uat",
@@ -16783,6 +16801,62 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "contratos_produzidos": {
+   "colunas": {
+    "chave_negocio": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "dono": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "contratos_produzidos_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270299000000_barramento_kit_0207.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "conversation_analyses": {
    "colunas": {
     "ai_model": {
@@ -23173,8 +23247,86 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [
-    "trg_evento_inbox_ligacao_hello"
+    "trg_evento_inbox_processar"
    ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "evento_inbox_erros": {
+   "colunas": {
+    "erro": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "evento_inbox"
+    },
+    "primeiro_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "resolvido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tentativas": {
+     "tipo": "int",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ultimo_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "evento_inbox_erros_service_role",
+     "comando": "all",
+     "para": "service_role",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "evento_inbox_erros_abertos_idx",
+     "colunas": "ultimo_em desc",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "evento_id->evento_inbox"
+   ],
+   "criada_em": "20270299000000_barramento_kit_0207.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -23194,6 +23346,13 @@
      "default": "now()",
      "ref": null
     },
+    "dados": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "evento_id": {
      "tipo": "uuid",
      "nn": false,
@@ -23205,6 +23364,13 @@
      "tipo": "bigserial",
      "nn": false,
      "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ids": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
      "default": null,
      "ref": null
     },
@@ -23222,9 +23388,23 @@
      "default": null,
      "ref": null
     },
+    "republicado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "tipo": {
      "tipo": "text",
      "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "int",
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -23241,6 +23421,11 @@
    ],
    "indices": [
     {
+     "nome": "evento_publicacao_falha_aberta_idx",
+     "colunas": "tipo, id",
+     "unico": false
+    },
+    {
      "nome": "evento_publicacao_falha_vez_idx",
      "colunas": "criado_em desc",
      "unico": false
@@ -23250,7 +23435,9 @@
    "criada_em": "20270101000000_promo_eventos_receptor.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_champions_falha_republicada_entrega"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -31160,6 +31347,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "outbox_entregas_destino_idx",
+     "colunas": "destino",
+     "unico": false
+    },
     {
      "nome": "outbox_entregas_evento_idx",
      "colunas": "evento_id",

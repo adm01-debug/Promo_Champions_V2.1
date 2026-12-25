@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2830912dff` · branch `main` · 2026-12-25 20:08 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d5199ad38d` · branch `main` · 2026-12-25 22:11 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
 | `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
-| … +859 linhas — lista completa em `context.json` | | | | | | |
+| … +861 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
-| … +4019 linhas — lista completa em `context.json` | | |
+| … +4032 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -760,6 +760,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
 | trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
+| trg_champions_falha_republicada_entrega | AFTER UPDATE OF REPUBLICADO_EM | `evento_publicacao_falha` | `champions_falha_republicada_entrega` |  |
 | trg_channel_credentials_limpa_segredos | AFTER DELETE | `channel_credentials` | `channel_credentials_limpa_segredos` |  |
 | trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
 | trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
@@ -791,7 +792,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
 | trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
 | trg_estorno_comissao_no_cancelamento | AFTER UPDATE OF STATUS | `orders` | `tg_estorno_comissao_no_cancelamento` |  |
-| trg_evento_inbox_ligacao_hello | BEFORE INSERT | `evento_inbox` | `evento_inbox_ligacao_hello` | `(new.tipo = 'ligacao.registrada'::text)` |
+| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
@@ -922,13 +923,13 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
 | update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
 | update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
-| update_mfa_settings_updated_at | BEFORE UPDATE | `user_mfa_settings` | `update_updated_at_column` |  |
-| … +43 linhas — lista completa em `context.json` | | | | |
+| … +44 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
+| `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `guard_follow_up_audit_log_update` | Log de auditoria de follow-up: só status e retry_count podem ser alterados | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -1068,9 +1069,26 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
+| `eventos_destino_ativar` | parametro_invalido | `supabase/schema.sql` |
+| `eventos_destino_ativar` | destino_inexistente: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
+| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
+| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
+| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
 | `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
+| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
+| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
+| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | tipo_nao_tratado: % | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1211,25 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
 | `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
 | `spin_prize_wheel` | Roleta sem premios ativos | `supabase/schema.sql` |
-| `sync_challenge_progress` | Perfil comercial não encontrado | `supabase/schema.sql` |
-| `sync_challenge_progress` | forbidden: só o próprio progresso pode ser sincronizado | `supabase/schema.sql` |
-| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_REQUIRED] Aprovação do cliente só vale com o e-mail corporativo dele anexado como prova (RN-24). | `supabase/schema.sql` |
-| `tg_quotes_guard_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/schema.sql` |
-| `tg_quotes_guard_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/schema.sql` |
-| `toggle_workflow_active` | Not authorized | `supabase/schema.sql` |
-| `transition_commission_status` | Comissão não encontrada: % | `supabase/schema.sql` |
-| `transition_commission_status` | not_authorized | `supabase/schema.sql` |
-| `transition_commission_status` | Transição de status inválida em commissions: % → % | `supabase/schema.sql` |
-| `transition_sale_status` | Venda não encontrada: % | `supabase/schema.sql` |
-| `transition_sale_status` | not_authorized | `supabase/schema.sql` |
-| `transition_sale_status` | optimistic_lock_conflict: versão esperada %, versão atual % | `supabase/schema.sql` |
-| `transition_sale_status` | Transição de status inválida em sales: % → % | `supabase/schema.sql` |
-| `trigger_detect_client_churn_alerts` | detect_client_churn_cron_secrets_missing | `supabase/schema.sql` |
-| `trigger_detect_client_churn_alerts` | detect_client_churn_cron_base_url_must_be_https | `supabase/schema.sql` |
-| `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
-| `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
-| `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
-| … +24 linhas — lista completa em `context.json` | | |
+| … +42 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -2317,6 +2317,9 @@ _nenhum item encontrado_
 | `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
 | `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
 | `vw_pedidos_reais` | `SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, pr …` |
+| `evento_fila_motivos` | `SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e …` |
+| `evento_rota_saude` | `SELECT d.nome AS destino, d.ativo, CASE WHEN (NOT d.ativo) THEN 'desligado'::text WHEN (t.status IS NULL) THEN 'sem_teste'::text WHEN (t.status = 'entregue'::text) THEN 'ok'::text WHEN ((t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND (t.ultimo_erro IS NULL)) THEN 'aguardando'::text …` |
+| `evento_rota_entrada` | `SELECT origem, max(recebido_em) AS ultimo_teste_recebido_em, count(*) AS testes_recebidos FROM evento_inbox i WHERE (tipo = 'kit.rota.teste'::text) GROUP BY origem` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -4187,7 +4190,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
 | `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
-| … +218 linhas — lista completa em `context.json` | |
+| … +220 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

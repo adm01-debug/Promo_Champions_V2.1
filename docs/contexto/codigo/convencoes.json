@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)",
+   "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)",
    "fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)",
    "feat(db): resgata a saida definitiva do Bitrix24 do banco (#1776 + #1795) (#1804)",
-   "fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)",
-   "chore(main): release 1.21.0 (#1778)",
-   "chore(db): pausa rotinas de expurgo (#1806)"
+   "fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2830912dff3a173373dd37a1666ef80b71c492e1",
+  "commit": "d5199ad38d7ad8b3db4586af1899b989a6bec831",
   "branch": "main",
-  "data_commit": "2026-12-25T15:24:51-03:00",
+  "data_commit": "2026-12-25T20:18:56Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d5199ad",
+    "data": "2026-12-25",
+    "assunto": "feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)"
+   },
+   {
+    "sha": "d95c9b1",
+    "data": "2026-12-25",
+    "assunto": "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)"
+   },
    {
     "sha": "2830912",
     "data": "2026-12-25",
@@ -121,19 +131,9 @@
     "sha": "9b8d80a",
     "data": "2026-12-24",
     "assunto": "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)"
-   },
-   {
-    "sha": "f099648",
-    "data": "2026-12-24",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1777)"
-   },
-   {
-    "sha": "a57e98a",
-    "data": "2026-12-24",
-    "assunto": "feat(pedidos): data do evento do cliente e comissao com a taxa cadastrada (#1766)"
    }
   ],
-  "arquivos_mudados_7d": 448,
+  "arquivos_mudados_7d": 451,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "src/hooks/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,19 +207,19 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 37
-   },
-   {
-    "arquivo": "package-lock.json",
     "mudancas": 36
    },
    {
+    "arquivo": "package-lock.json",
+    "mudancas": 35
+   },
+   {
     "arquivo": "deno.lock",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 23
+    "mudancas": 24
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4965,
+  "arquivos_total": 4968,
   "arquivos_codigo": 3486,
-  "linhas_codigo": 570076,
+  "linhas_codigo": 570226,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -325,13 +325,13 @@
   "componentes": 1433,
   "hooks": 588,
   "edge_functions": 190,
-  "tabelas": 446,
-  "migrations": 970,
+  "tabelas": 448,
+  "migrations": 971,
   "cron_jobs": 74,
   "testes": 739,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 310
+  "docs_md": 312
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29310
+   "linhas": 29460
   },
   "src/lib": {
    "arquivos": 170,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28898
+   "linhas": 29048
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
