@@ -244,7 +244,14 @@ function recortarDoSchema(schemaSql, nome, assinatura) {
  * conferivel (o chamador entao trata como nao isento).
  */
 function semIfNotExiste(t) {
-  return t.replace(/\bIF\s+NOT\s+EXISTS\b/i, '').replace(/\bIF\s+EXISTS\b/i, '');
+  return t
+    .replace(/\bIF\s+NOT\s+EXISTS\b/i, '')
+    .replace(/\bIF\s+EXISTS\b/i, '')
+    // `ALTER TABLE ONLY` e como o pg_dump escreve o ALTER TABLE comum.
+    .replace(/\bALTER\s+TABLE\s+ONLY\b/i, 'ALTER TABLE')
+    // `NOT VALID` so adia a checagem: o dump traz a constraint ja validada,
+    // com a mesma definicao. Nao e diferenca de schema.
+    .replace(/\bNOT\s+VALID\b/i, '');
 }
 
 function objetosNaoFuncao(sql) {

@@ -40,7 +40,7 @@ export const DEAL_STATUS = {
  * deal_status é GENERATED derivado — ver migration 20261001220100.
  * 'archived' — Etapa 043 (04-PLANO.md) / migration 20261218003000: status
  * próprio da coluna "Arquivado" do quadro, fora de WON_SALE_STATUSES. Não é
- * sinônimo de 'closed' (esse continua alias de GANHO do sync Bitrix24).
+ * sinônimo de 'closed' (esse continua alias de GANHO — ver WON_SALE_STATUSES).
  */
 export type SaleStatus =
   | 'pending'
@@ -66,10 +66,15 @@ export const SALE_STATUS_LABELS: Record<string, string> = {
   lost: 'Perdida',
 };
 
-// Sales considered successful/won. Manual entry uses "completed"; the
-// Bitrix24/integration sync writes "won"/"closed". All three satisfy the
-// sales_status_check constraint, so revenue/conversion logic must treat them
-// uniformly. Single source of truth — see isWonSaleStatus / isOpenSaleStatus.
+// Sales considered successful/won. Manual entry uses "completed"; imports and
+// older records write "won"/"closed". All three satisfy the sales_status_check
+// constraint, so revenue/conversion logic must treat them uniformly. Single
+// source of truth — see isWonSaleStatus / isOpenSaleStatus.
+//
+// Medido em produção (24/12/2026): as 86 vendas em 'closed' somam R$ 442.388,11,
+// têm external_deal_id nulo e source orgânico/inbound/outbound/referral/event —
+// são registros próprios, não resíduo de importação. Tirar 'closed' daqui faz
+// essa receita desaparecer dos relatórios.
 export const WON_SALE_STATUSES = ['completed', 'won', 'closed'] as const;
 export const LOST_SALE_STATUSES = ['lost', 'cancelled'] as const;
 // Pipeline aberto = domínio do CHECK menos WON/LOST (espelha
