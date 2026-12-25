@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
+
+
+### Funcionalidades
+
+* **pedidos:** data do evento do cliente e comissao com a taxa cadastrada ([#1766](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1766)) ([a57e98a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a57e98a83d3789176aef2b4f2a3a9e23ecbdbc2b))
+
+
+### Correções
+
+* **ci:** gate aceita migration legada do ledger como ja aplicada ([#1801](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1801)) ([da7b22d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/da7b22dbfba161fb6115c10c64df0b2811b4bd63))
+* **ci:** gate de schema confunde ADD CONSTRAINT com coluna ([#1800](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1800)) ([dd10f92](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/dd10f923cd84d0bdd16205a8cf64388536b112d3))
+* **ci:** regra 9 do Migrations Gate para de comparar a PR com ela mesma ([#1787](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1787)) ([cfb4028](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cfb402817874ab37f77cc16af05a58db4e2b4ac4))
+* **db:** auditoria de conversao recusa orcamento inexistente ([#1798](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1798)) ([4aa4116](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4aa411625fbc3946aab5e1d8f561ba311c4f88aa))
+* **db:** reset de liga semanal passa a exigir admin ou gestor ([#1785](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1785)) ([6174a9c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6174a9c6c8a859c6e403df0fb58f23d528b69def))
+* **db:** sales_outbox aceita quarentena e historico tambem no repo ([#1791](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1791)) ([fe7be4b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/fe7be4b3d3a1cb0f42edfd3ab86cd26b0e8e5e1a))
+* **db:** saved_filters para de rodar o gatilho de filtro padrao duas vezes ([#1788](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1788)) ([0e6abf5](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/0e6abf5c5f52cb1d0b661a52794e9590711a9dd0))
+
 ## [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
 
 
