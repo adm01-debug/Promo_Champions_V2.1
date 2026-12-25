@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a100121cfe146884a190a3bf5f027e5988f2abc",
+  "commit": "af28268bed8bdf7a75ff9a01d8715e05943437ad",
   "branch": "main",
-  "data_commit": "2026-12-25T02:06:08Z",
+  "data_commit": "2026-12-25T03:08:31Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "af28268",
+    "data": "2026-12-25",
+    "assunto": "docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)"
+   },
+   {
+    "sha": "00efd8d",
+    "data": "2026-12-25",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)"
+   },
    {
     "sha": "9a10012",
     "data": "2026-12-25",
@@ -121,16 +131,6 @@
     "sha": "390e984",
     "data": "2026-12-23",
     "assunto": "docs: registra o relatorio da sessao de auditoria de design de 23/12 (#1759)"
-   },
-   {
-    "sha": "d645442",
-    "data": "2026-12-23",
-    "assunto": "chore(main): release 1.18.0 (#1748)"
-   },
-   {
-    "sha": "ac28e75",
-    "data": "2026-12-23",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)"
    }
   ],
   "arquivos_mudados_7d": 531,
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/hooks/sales",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 21
+    "mudancas": 22
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -231,6 +231,10 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
     "mudancas": 7
    },
    {
@@ -247,10 +251,6 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
     "mudancas": 6
    },
    {
@@ -301,22 +301,22 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 251
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 30
+    "commits": 28
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 20
+    "commits": 21
    }
   ]
  },
  "contagens": {
   "arquivos_total": 4952,
   "arquivos_codigo": 3486,
-  "linhas_codigo": 569946,
+  "linhas_codigo": 569965,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -660,7 +660,7 @@
   },
   "src/constants": {
    "arquivos": 1,
-   "linhas": 154
+   "linhas": 159
   },
   "src/contexts": {
    "arquivos": 11,
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29294
+   "linhas": 29308
   },
   "src/lib": {
    "arquivos": 170,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28882
+   "linhas": 28896
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

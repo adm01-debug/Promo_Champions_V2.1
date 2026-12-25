@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a100121cf` · branch `main` · 2026-12-25 02:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `af28268bed` · branch `main` · 2026-12-25 03:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -38,7 +38,7 @@
 | `automation_workflows` | Definições de automações comerciais acionadas por eventos ou horários. | 13 colunas | migration |
 | `available_spins` | Saldo de giros da roleta de premios. Leitura: o proprio vendedor e admin/gestor. Escrita: SOMENTE pelas funcoes SECURITY DEFINER spin_prize_wheel, maintain_sales_streaks e auto_victory_post. A policy ALL "Own spins manage" foi removida em 20261202150000 porque tinha WITH CHECK nulo e deixava o vendedor gravar o proprio saldo. | 4 colunas | migration |
 | `battle_participants` | Participantes e pontuação atual em disputas comerciais. | 6 colunas | migration |
-| `bitrix24_sync_logs` | Histórico de execuções de sincronização com o Bitrix24. | 11 colunas | migration |
+| `bitrix24_sync_logs` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `blocked_ips` | Lista de endereços IP bloqueados e informações sobre duração e motivo do bloqueio. | 10 colunas | migration |
 | `buying_committee` | Tabela public.buying_committee. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, contact_name text NOT NULL, role text NOT NULL, sentiment text NULLABLE DEFAULT 'neutral'::text, influence_level integer NULLABLE DEFAULT 3, notes text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id). | 9 colunas | migration |
 | `buying_committee_members` | Tabela public.buying_committee_members. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, contact_name text NOT NULL, contact_email text NULLABLE, job_title text NULLABLE, committee_role text NOT NULL DEFAULT 'user'::text, influence_level integer NOT NULL DEFAULT 3, sentiment text NOT NULL DEFAULT 'neutral'::text, is_single_threaded boolean NULLABLE DEFAULT false, notes text NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id). | 13 colunas | migration |
@@ -199,7 +199,7 @@
 | `geo_access_logs` | Tabela public.geo_access_logs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), ip_address text NOT NULL, country_code text NULLABLE, country_name text NULLABLE, city text NULLABLE, region text NULLABLE, blocked boolean NULLABLE DEFAULT false, user_agent text NULLABLE, attempted_path text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). | 10 colunas | migration |
 | `geo_blocked_regions` | Tabela public.geo_blocked_regions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), country_code text NOT NULL, country_name text NOT NULL, reason text NULLABLE, blocked_by uuid NULLABLE, blocked_at timestamp with time zone NULLABLE DEFAULT now(), is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: blocked_by → auth.users(id). | 9 colunas | migration |
 | `geocode_cache` | Tabela public.geocode_cache. Estrutura registrada no catálogo do PostgreSQL: query_key text NOT NULL, lat double precision NULLABLE, lng double precision NULLABLE, found boolean NOT NULL DEFAULT true, provider text NOT NULL DEFAULT 'nominatim'::text, created_at timestamp with time zone NOT NULL DEFAULT now(). | 6 colunas | migration |
-| `icp_data` | Dados de perfil de cliente ideal (ICP) associados a clientes. | 12 colunas | migration |
+| `icp_data` | Dados de perfil de cliente ideal (ICP) associados a clientes. | 11 colunas | migration |
 | `icp_parameters` | Tabela public.icp_parameters. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), target_industries text[] NULLABLE DEFAULT '{}'::text[], min_capital numeric NULLABLE DEFAULT 0, min_employees integer NULLABLE DEFAULT 0, preferred_niches text[] NULLABLE DEFAULT '{}'::text[], weight_industry integer NULLABLE DEFAULT 30, weight_capital integer NULLABLE DEFAULT 20, weight_employees integer NULLABLE DEFAULT 20, weight_niche integer NULLABLE DEFAULT 30, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). | 11 colunas | migration |
 | `ids` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `inbound_reply_events` | Tabela public.inbound_reply_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), provider text NOT NULL, message_id text NULLABLE, from_email text NULLABLE, subject text NULLABLE, received_at timestamp with time zone NOT NULL DEFAULT now(), matched_enrollment_id uuid NULLABLE, event_type text NOT NULL DEFAULT 'reply'::text, payload jsonb NOT NULL DEFAULT '{}'::jsonb, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: matched_enrollment_id → public.sequence_enrollments(id). | 10 colunas | migration |
@@ -546,7 +546,6 @@
 ## Lacunas — o que este contexto NÃO consegue responder (perguntas para o dono do negócio)
 
 - Nenhuma regra manual em `manual/`: prazos, limites, exceções comerciais, quem aprova o quê — só o negócio sabe.
-- `sales.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sales.enrichment_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sales.whatsapp_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `sales.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
@@ -645,7 +644,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 21/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
+- 22/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `bitrix24_sync_logs`, `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

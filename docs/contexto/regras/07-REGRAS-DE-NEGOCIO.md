@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a100121cf` · branch `main` · 2026-12-25 02:57 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `af28268bed` · branch `main` · 2026-12-25 03:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -32,6 +32,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `products` | Admins and managers can delete products | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `teams` | Admins and managers can delete teams | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `client_portfolio` | Admins and managers can delete client_portfolio | DELETE | public | permissive | `is_admin_or_manager(auth.uid())` |  |
+| `bitrix24_sync_logs` | Admins and managers can view sync logs | SELECT | public | permissive | `is_admin_or_manager(auth.uid())` |  |
 | `suppliers` | Admins and managers can delete suppliers | DELETE | public | permissive | `public.is_admin_or_manager(auth.uid())` |  |
 | `deals` | Users can view active deals | SELECT | public | permissive | `deleted_at IS NULL AND ( true )` |  |
 | `clients` | Admins can view deleted records | SELECT | public | permissive | `deleted_at IS NOT NULL AND EXISTS ( SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true )` |  |
@@ -310,7 +311,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `workflow_executions` | Admins update executions | UPDATE | authenticated | permissive | `public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |  |
 | `workflow_executions` | Users insert own executions | INSERT | authenticated | permissive |  | `triggered_by = auth.uid() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')` |
 | `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
-| `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
 | … +859 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
@@ -372,6 +372,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `(tabela)` | constraint sales_amount_positive CHECK ((amount >= (0)::numeric)) |
 | `sales` | `(tabela)` | constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text]))) |
 | `sales` | `(tabela)` | constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text])))) |
+| `sales` | `(tabela)` | constraint sales_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text]))) |
 | `sales` | `(tabela)` | constraint sales_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL |
 | `sales` | `(tabela)` | constraint sales_closer_id_fkey FOREIGN KEY (closer_id) REFERENCES salespeople(id) ON DELETE SET NULL |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
-| `salesperson_xp` | `xp_to_next_level` | default 100 |
-| … +4026 linhas — lista completa em `context.json` | | |
+| … +4028 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -631,9 +631,11 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | audit_deals | AFTER INSERT OR UPDATE OR DELETE | `deals` | `audit_trigger_func` |  |
 | audit_clients | AFTER INSERT OR UPDATE OR DELETE | `clients` | `audit_trigger_func` |  |
 | audit_users | AFTER INSERT OR UPDATE OR DELETE | `users` | `audit_trigger_func` |  |
+| ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
+| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -656,7 +658,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | check_mood_value | BEFORE INSERT OR UPDATE | `mood_entries` | `validate_mood_value` |  |
 | comercial_alcada_desconto_registra | AFTER INSERT OR DELETE OR UPDATE | `comercial_alcada_desconto` | `comercial_alcada_desconto_registra` |  |
 | comercial_alcada_desconto_sobreposicao | BEFORE INSERT OR UPDATE | `comercial_alcada_desconto` | `comercial_alcada_desconto_checa_sobreposicao` |  |
-| ensure_single_default_filter_trigger | BEFORE INSERT OR UPDATE | `saved_filters` | `ensure_single_default_filter` |  |
 | guard_follow_up_audit_log_update | BEFORE UPDATE | `follow_up_audit_logs` | `guard_follow_up_audit_log_update` |  |
 | log_clients_access | AFTER INSERT OR DELETE OR UPDATE | `clients` | `log_data_access` |  |
 | on_asset_ai_activation | AFTER UPDATE OF VIEW_COUNT | `sales_enablement_assets` | `notify_asset_ai_status` |  |
@@ -754,7 +755,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
 | trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
 | trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
-| trg_bitrix24_sync_logs_updated_at | BEFORE UPDATE | `bitrix24_sync_logs` | `update_updated_at_column` |  |
 | trg_cadence_steps_nova_versao | AFTER INSERT OR DELETE OR UPDATE | `cadence_steps` | `incrementar_versao_cadencia_por_passo` |  |
 | trg_cadence_versions_append_only | BEFORE DELETE OR UPDATE | `cadence_versions` | `bloquear_mudanca_historico_cadencia` |  |
 | trg_cadences_incrementa_versao | BEFORE UPDATE | `cadences` | `incrementar_versao_cadencia` |  |
@@ -1151,9 +1151,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
 | `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `prazo_pontualidade_painel` | sem_permissao | `supabase/schema.sql` |
+| `process_weekly_league_reset` | Not authorized: apenas admin ou gestor pode resetar as ligas | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
-| `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
+| `purge_old_telemetry` | retention_days must be >= 1 | `supabase/schema.sql` |
 | `quotes_trava_desconto_acima_da_alcada` | desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
@@ -1228,8 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_secrets_missing | `supabase/schema.sql` |
 | `trigger_generate_urgent_client_tasks` | auto_task_queue_cron_base_url_must_be_https | `supabase/schema.sql` |
 | `trigger_internal_edge_job` | internal_edge_job_not_allowed | `supabase/schema.sql` |
-| `update_call_recording_diarization` | Recording not found | `supabase/schema.sql` |
-| … +23 linhas — lista completa em `context.json` | | |
+| … +24 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1237,7 +1237,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Tabela | Coluna | Valores permitidos (enum/CHECK) | Default |
 |---|---|---|---|
-| `sales` | `status` | **livre (sem enum/CHECK)** | `pending` |
+| `sales` | `status` | `archived`, `cancelled`, `closed`, `completed`, `lead`, `lost`, `negotiation`, `pending`, `proposal`, `prospecting`, `qualified`, `won` | `pending` |
 | `sales` | `enrichment_status` | **livre (sem enum/CHECK)** | `pending` |
 | `sales` | `whatsapp_status` | **livre (sem enum/CHECK)** | `not_connected` |
 | `sales` | `stage` | **livre (sem enum/CHECK)** |  |
@@ -5649,7 +5649,7 @@ _nenhum item encontrado_
 | gate de complexidade do CI (`npm run lint:complexity`, máximo 20). | `src/components/workflows/InspetorDeNo.tsx` |
 | * Intervalo entre geocodificações (ms) — respeita rate limit Nominatim */ | `src/config/constants.ts` |
 | ===== VALIDAÇÃO ===== | `src/constants/index.ts` |
-| sales_status_check constraint, so revenue/conversion logic must treat them | `src/constants/index.ts` |
+| constraint, so revenue/conversion logic must treat them uniformly. Single | `src/constants/index.ts` |
 | banco — apenas 'won'/'lost'). Centraliza as comparações de resultado. | `src/constants/index.ts` |
 | Portão de IP do login: usa a mesma regra de `is_ip_blocked`/`is_ip_whitelisted` | `src/contexts/AuthContext.tsx` |
 | - Executa apenas quando o dashboard exibido pertence ao usuário autenticado | `src/hooks/useAutoAwardBonuses.ts` |

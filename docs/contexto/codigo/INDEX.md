@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9a100121cfe146884a190a3bf5f027e5988f2abc` (2026-12-25T02:06:08Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `af28268bed8bdf7a75ff9a01d8715e05943437ad` (2026-12-25T03:08:31Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 4952 |
 | arquivos_codigo | 3486 |
-| linhas_codigo | 569946 |
+| linhas_codigo | 569965 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -671,26 +671,26 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35098 nós · 98726 arestas · 1656 comunidades · grafo do commit `9a100121`
-- comunidades maiores: schema.sql (1504), public (674), Card (650), cn (570), Parcial (501) (495), Button (430), public.sales (401), Badge (399), @tanstack/react-query (356), Parcial (325) (325), public.clients (323), getCorsHeaders (288)
+- 35091 nós · 98709 arestas · 1679 comunidades · grafo do commit `af28268b`
+- comunidades maiores: Card (747), schema.sql (605), Parcial (501) (495), cn (473), DialogContent (420), Índice (395), public (390), lucide-react (385), PageTransition (343), Parcial (325) (323), @tanstack/react-query (309), getCorsHeaders (297)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (56)
+- supabase/schema.sql (57)
 - inventario/estado/rotas.json (43)
 - package.json (36)
 - package-lock.json (35)
 - deno.lock (25)
-- src/integrations/supabase/types.ts (21)
+- src/integrations/supabase/types.ts (22)
 - .github/workflows/pr-checks.yml (10)
 - CHANGELOG.md (7)
 - docs/estado/policies-snapshot.json (7)
+- scripts/db-audit/legacy-ledger-versions.txt (7)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
 - docs/FUNCIONALIDADES_SEM_UI.md (6)
 - scripts/automation.config.json (6)
-- scripts/db-audit/legacy-ledger-versions.txt (6)
 - scripts/run-sql-tests.sh (6)
 
 ## Workflows
@@ -878,6 +878,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
 
 ## Últimos commits
+- 2026-12-25 `af28268` docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)
+- 2026-12-25 `00efd8d` chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)
 - 2026-12-25 `9a10012` infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)
 - 2026-12-25 `29953ea` chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)
 - 2026-12-25 `4aa4116` fix(db): auditoria de conversao recusa orcamento inexistente (#1798)
@@ -891,8 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-24 `3dcae37` chore(types): sincroniza types.ts com o banco oficial [auto] (#1771)
 - 2026-12-24 `a2c284c` chore(main): release 1.20.0 (#1769)
 - 2026-12-23 `a322fbc` feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)
-- 2026-12-23 `4f86e2a` fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)
-- 2026-12-23 `425e992` feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

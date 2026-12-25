@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9a100121cfe146884a190a3bf5f027e5988f2abc",
+  "sha": "af28268bed8bdf7a75ff9a01d8715e05943437ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 02:57 UTC",
+  "generated_at": "2026-12-25 03:10 UTC",
   "files_total": 4957,
   "code_files": 4505,
-  "code_lines": 638042
+  "code_lines": 638047
  },
  "version": "1.3.2",
- "facts_hash": "6146db0e4d1e79f0",
+ "facts_hash": "49a29624d1e161b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1145,6 +1145,7 @@
      "constraint sales_amount_positive CHECK ((amount >= (0)::numeric))",
      "constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text])))",
      "constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text]))))",
+     "constraint sales_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text])))",
      "constraint sales_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL",
      "constraint sales_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL",
      "constraint sales_closer_id_fkey FOREIGN KEY (closer_id) REFERENCES salespeople(id) ON DELETE SET NULL",
@@ -3837,13 +3838,6 @@
       "src": "supabase/schema.sql"
      },
      {
-      "name": "bitrix_id",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
       "name": "created_at",
       "type": "timestamp with time zone default now() not null",
       "fk": "",
@@ -4116,85 +4110,85 @@
     "columns": [
      {
       "name": "id",
-      "type": "uuid default gen_random_uuid() not null primary key",
+      "type": "UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "sync_type",
-      "type": "text default 'sync-all'::text not null",
+      "type": "TEXT NOT NULL DEFAULT 'sync-all'",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "status",
-      "type": "text default 'success'::text not null",
+      "type": "TEXT NOT NULL DEFAULT 'success'",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "companies_from_bitrix",
-      "type": "integer default 0",
+      "type": "INTEGER DEFAULT 0",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "companies_to_bitrix",
-      "type": "integer default 0",
+      "type": "INTEGER DEFAULT 0",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "deals_from_bitrix",
-      "type": "integer default 0",
+      "type": "INTEGER DEFAULT 0",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "deals_to_bitrix",
-      "type": "integer default 0",
+      "type": "INTEGER DEFAULT 0",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "error_message",
-      "type": "text",
+      "type": "TEXT",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "duration_ms",
-      "type": "integer",
+      "type": "INTEGER",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "triggered_by",
-      "type": "text default 'manual'::text",
+      "type": "TEXT DEFAULT 'manual'",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      },
      {
       "name": "created_at",
-      "type": "timestamp with time zone default now() not null",
+      "type": "TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
      }
     ],
     "constraints": [],
-    "src": "supabase/schema.sql",
-    "comment": "Histórico de execuções de sincronização com o Bitrix24.",
+    "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql",
+    "comment": "",
     "origin": "migration"
    },
    "sdr_alert_history": {
@@ -8829,7 +8823,7 @@
     "constraints": [
      "constraint quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)))",
      "constraint quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))))",
-     "constraint quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID",
+     "constraint quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])))",
      "constraint quotes_subtotal_non_negative CHECK (((subtotal IS NULL) OR (subtotal >= (0)::numeric)))",
      "constraint quotes_total_value_non_negative CHECK (((total_value IS NULL) OR (total_value >= (0)::numeric)))",
      "constraint quotes_approval_evidence_id_fkey FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT",
@@ -31539,7 +31533,7 @@
      {
       "name": "quote_id",
       "type": "uuid not null",
-      "fk": "",
+      "fk": "quotes.id ON DELETE RESTRICT",
       "generated": "",
       "src": "supabase/schema.sql"
      },
@@ -31643,8 +31637,9 @@
      }
     ],
     "constraints": [
-     "constraint quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL",
-     "constraint quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL"
+     "constraint quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID",
+     "constraint quote_conversion_audit_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID",
+     "constraint quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID"
     ],
     "src": "supabase/schema.sql",
     "comment": "Tabela public.quote_conversion_audit. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), quote_id uuid NOT NULL, sale_id uuid NULLABLE, order_id uuid NULLABLE, order_number text NULLABLE, previous_status text NULLABLE, new_status text NULLABLE, reused_order boolean NOT NULL DEFAULT false, idempotent boolean NOT NULL DEFAULT false, success boolean NOT NULL, error_code text NULLABLE, error_message text NULLABLE, latency_ms integer NULLABLE, request_id text NULLABLE, actor_user_id uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -36710,6 +36705,16 @@
     "using": "is_admin_or_manager(auth.uid())",
     "check": "",
     "src": "supabase/migrations/20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql"
+   },
+   {
+    "name": "Admins and managers can view sync logs",
+    "table": "bitrix24_sync_logs",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
    },
    {
     "name": "Admins and managers can delete suppliers",
@@ -44452,16 +44457,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "Admins and managers can view sync logs",
-    "table": "bitrix24_sync_logs",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "is_admin_or_manager(auth.uid())",
-    "check": "",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "Admins can manage blocked_ips",
     "table": "blocked_ips",
     "cmd": "ALL",
@@ -48166,6 +48161,15 @@
     "src": "supabase/migrations/20260105000002_audit_trail.sql"
    },
    {
+    "name": "ensure_single_default_filter_trigger",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "saved_filters",
+    "function": "ensure_single_default_filter",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql"
+   },
+   {
     "name": "trg_sequences_updated_at",
     "when": "BEFORE UPDATE",
     "table": "sequences",
@@ -48191,6 +48195,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
+   },
+   {
+    "name": "trg_bitrix24_sync_logs_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "bitrix24_sync_logs",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql"
    },
    {
     "name": "audit_activities_trigger",
@@ -48386,15 +48399,6 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "comercial_alcada_desconto",
     "function": "comercial_alcada_desconto_checa_sobreposicao",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "ensure_single_default_filter_trigger",
-    "when": "BEFORE INSERT OR UPDATE",
-    "table": "saved_filters",
-    "function": "ensure_single_default_filter",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -49267,15 +49271,6 @@
     "name": "trg_bcm_updated_at",
     "when": "BEFORE UPDATE",
     "table": "buying_committee_members",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "trg_bitrix24_sync_logs_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "bitrix24_sync_logs",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -54002,8 +53997,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; total_members INT; top_slots INT; bottom_slots INT; current_rank INT; BEGIN INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demotion_slots; current_rank := 1; FOR member_record IN SELECT * FROM public.league_members WHERE league_id = league_record.id ORDER BY weekly_xp DESC LOOP IF curren …",
-    "raises": [],
+    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demo …",
+    "raises": [
+     "Not authorized: apenas admin ou gestor pode resetar as ligas"
+    ],
     "tables": [
      "league_history",
      "league_members",
@@ -55178,15 +55175,12 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"} ]'::jsonb; item jsonb; cutoff timestamptz := now() - make_interval(days => _retention_days); affected bigint; BEGIN IF _retention_days < 1 THEN RAISE EXCEPTION 'retention_days must be >= 1'; END IF; FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP EXECUTE format( 'DELETE FROM public.%I WHERE %I < $1', i …",
     "raises": [
-     "refusing to purge with retention < 7 days (got %)"
+     "retention_days must be >= 1"
     ],
     "tables": [
-     "d",
      "jsonb_array_elements",
-     "maintenance_log",
-     "n",
      "public"
     ]
    },
@@ -55552,12 +55546,11 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN RETURN NULL; END IF; SELECT * INTO _bonus FROM publ …",
     "raises": [
      "not authenticated"
     ],
     "tables": [
-     "_base_amount",
      "_bonus",
      "_current_streak",
      "_existing",
@@ -57576,7 +57569,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -68136,14 +68129,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "idx_bitrix24_sync_logs_created_at",
-    "table": "bitrix24_sync_logs",
-    "columns": "created_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "idx_blocked_ips_address",
     "table": "blocked_ips",
     "columns": "ip_address",
@@ -70475,14 +70460,6 @@
     "name": "idx_health_conn_time",
     "table": "integration_health_checks",
     "columns": "connection_id, checked_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "idx_icp_data_bitrix_id",
-    "table": "icp_data",
-    "columns": "bitrix_id",
     "unique": false,
     "where": "",
     "src": "supabase/schema.sql"
@@ -74781,14 +74758,6 @@
     "columns": "phone",
     "unique": true,
     "where": "WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL))",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "ux_icp_data_bitrix_id",
-    "table": "icp_data",
-    "columns": "bitrix_id",
-    "unique": true,
-    "where": "",
     "src": "supabase/schema.sql"
    },
    {
@@ -89723,22 +89692,6 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "bi_abc_vendas",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
-    "object": "bitrix24_sync_logs",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "bitrix24_sync_logs",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -105592,6 +105545,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "process_weekly_league_reset",
+    "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "protect_pa_nudge_content",
     "msg": "nudge.content is immutable",
     "src": "supabase/schema.sql"
@@ -105603,7 +105561,7 @@
    },
    {
     "function": "purge_old_telemetry",
-    "msg": "refusing to purge with retention < 7 days (got %)",
+    "msg": "retention_days must be >= 1",
     "src": "supabase/schema.sql"
    },
    {
@@ -106314,7 +106272,6 @@
    "table:automation_runs": "Histórico de execuções de automações, com resultado, ações e erros.",
    "table:automation_workflows": "Definições de automações comerciais acionadas por eventos ou horários.",
    "table:battle_participants": "Participantes e pontuação atual em disputas comerciais.",
-   "table:bitrix24_sync_logs": "Histórico de execuções de sincronização com o Bitrix24.",
    "table:blocked_ips": "Lista de endereços IP bloqueados e informações sobre duração e motivo do bloqueio.",
    "table:buying_committee": "Tabela public.buying_committee. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, contact_name text NOT NULL, role text NOT NULL, sentiment text NULLABLE DEFAULT 'neutral'::text, influence_level integer NULLABLE DEFAULT 3, notes text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).",
    "table:buying_committee_members": "Tabela public.buying_committee_members. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, contact_name text NOT NULL, contact_email text NULLABLE, job_title text NULLABLE, committee_role text NOT NULL DEFAULT 'user'::text, influence_level integer NOT NULL DEFAULT 3, sentiment text NOT NULL DEFAULT 'neutral'::text, is_single_threaded boolean NULLABLE DEFAULT false, notes text NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).",
@@ -107004,17 +106961,6 @@
    "column:battle_participants.joined_at": "Data e hora em que o vendedor entrou na disputa.",
    "column:battle_participants.salesperson_id": "Vendedor participante.",
    "column:battle_participants.team_name": "Nome da equipe associado à participação, quando informado.",
-   "column:bitrix24_sync_logs.companies_from_bitrix": "Quantidade de empresas recebidas do Bitrix24.",
-   "column:bitrix24_sync_logs.companies_to_bitrix": "Quantidade de empresas enviadas ao Bitrix24.",
-   "column:bitrix24_sync_logs.created_at": "Data e hora de criação do registro de sincronização.",
-   "column:bitrix24_sync_logs.deals_from_bitrix": "Quantidade de negócios recebidos do Bitrix24.",
-   "column:bitrix24_sync_logs.deals_to_bitrix": "Quantidade de negócios enviados ao Bitrix24.",
-   "column:bitrix24_sync_logs.duration_ms": "Duração da sincronização em milissegundos.",
-   "column:bitrix24_sync_logs.error_message": "Mensagem de erro da sincronização, quando aplicável.",
-   "column:bitrix24_sync_logs.id": "Identificador único da execução de sincronização.",
-   "column:bitrix24_sync_logs.status": "Resultado ou estado da sincronização.",
-   "column:bitrix24_sync_logs.sync_type": "Tipo de sincronização executada.",
-   "column:bitrix24_sync_logs.triggered_by": "Origem que iniciou a sincronização, quando informada.",
    "column:blocked_ips.block_count": "Quantidade de vezes que o endereço foi bloqueado.",
    "column:blocked_ips.blocked_at": "Data e hora em que o bloqueio foi aplicado.",
    "column:blocked_ips.blocked_by": "Usuário que aplicou o bloqueio, quando identificado.",
@@ -108407,7 +108353,6 @@
    "column:geocode_cache.lng": "Coluna lng da tabela public.geocode_cache. Tipo PostgreSQL: double precision. Aceita NULL.",
    "column:geocode_cache.provider": "Coluna provider da tabela public.geocode_cache. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'nominatim'::text.",
    "column:geocode_cache.query_key": "Coluna query_key da tabela public.geocode_cache. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.",
-   "column:icp_data.bitrix_id": "Identificador do cliente no Bitrix24, quando disponível.",
    "column:icp_data.capital_social": "Capital social declarado pelo cliente, em BRL.",
    "column:icp_data.client_id": "Cliente ao qual os dados ICP pertencem.",
    "column:icp_data.created_at": "Data e hora de criação do registro ICP.",
@@ -127697,7 +127642,7 @@
   {
    "module": "src/constants",
    "files": 1,
-   "lines": 154,
+   "lines": 159,
    "tables": [],
    "exports": [
     "index.ts: CACHE_TIMES, PAGINATION, DEAL_STATUS, SaleStatus, SALE_STATUS_LABELS, WON_SALE_STATUSES"
@@ -148786,7 +148731,7 @@
    },
    {
     "file": "src/constants/index.ts",
-    "text": "sales_status_check constraint, so revenue/conversion logic must treat them"
+    "text": "constraint, so revenue/conversion logic must treat them uniformly. Single"
    },
    {
     "file": "src/constants/index.ts",
@@ -152240,6 +152185,11 @@
    {
     "table": "sales",
     "column": "(tabela)",
+    "rule": "constraint sales_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text])))"
+   },
+   {
+    "table": "sales",
+    "column": "(tabela)",
     "rule": "constraint sales_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL"
    },
    {
@@ -154090,12 +154040,12 @@
    {
     "table": "bitrix24_sync_logs",
     "column": "sync_type",
-    "rule": "default 'sync-all'::text"
+    "rule": "default 'sync-all'"
    },
    {
     "table": "bitrix24_sync_logs",
     "column": "status",
-    "rule": "default 'success'::text"
+    "rule": "default 'success'"
    },
    {
     "table": "bitrix24_sync_logs",
@@ -154120,7 +154070,7 @@
    {
     "table": "bitrix24_sync_logs",
     "column": "triggered_by",
-    "rule": "default 'manual'::text"
+    "rule": "default 'manual'"
    },
    {
     "table": "bitrix24_sync_logs",
@@ -156740,7 +156690,7 @@
    {
     "table": "quotes",
     "column": "(tabela)",
-    "rule": "constraint quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID"
+    "rule": "constraint quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])))"
    },
    {
     "table": "quotes",
@@ -170730,7 +170680,7 @@
    {
     "table": "quote_conversion_audit",
     "column": "quote_id",
-    "rule": "obrigatório"
+    "rule": "obrigatório; FK → quotes.id ON DELETE RESTRICT"
    },
    {
     "table": "quote_conversion_audit",
@@ -170765,12 +170715,17 @@
    {
     "table": "quote_conversion_audit",
     "column": "(tabela)",
-    "rule": "constraint quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL"
+    "rule": "constraint quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID"
    },
    {
     "table": "quote_conversion_audit",
     "column": "(tabela)",
-    "rule": "constraint quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL"
+    "rule": "constraint quote_conversion_audit_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID"
+   },
+   {
+    "table": "quote_conversion_audit",
+    "column": "(tabela)",
+    "rule": "constraint quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID"
    },
    {
     "table": "cron_failure_alerts",
@@ -216269,6 +216224,16 @@
     "src": "supabase/migrations/20251214172514_c1966e7a-669e-4dd9-9967-5bc3a36a8192.sql"
    },
    {
+    "name": "Admins and managers can view sync logs",
+    "table": "bitrix24_sync_logs",
+    "cmd": "SELECT",
+    "roles": "public",
+    "mode": "permissive",
+    "using": "is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20251214174647_99a3d41e-bc2d-428c-92ef-c682687f3790.sql"
+   },
+   {
     "name": "Admins and managers can delete suppliers",
     "table": "suppliers",
     "cmd": "DELETE",
@@ -224009,16 +223974,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "Admins and managers can view sync logs",
-    "table": "bitrix24_sync_logs",
-    "cmd": "SELECT",
-    "roles": "public",
-    "mode": "permissive",
-    "using": "is_admin_or_manager(auth.uid())",
-    "check": "",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "Admins can manage blocked_ips",
     "table": "blocked_ips",
     "cmd": "ALL",
@@ -227723,6 +227678,15 @@
     "src": "supabase/migrations/20260105000002_audit_trail.sql"
    },
    {
+    "name": "ensure_single_default_filter_trigger",
+    "when": "BEFORE INSERT OR UPDATE",
+    "table": "saved_filters",
+    "function": "ensure_single_default_filter",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql"
+   },
+   {
     "name": "trg_sequences_updated_at",
     "when": "BEFORE UPDATE",
     "table": "sequences",
@@ -227748,6 +227712,15 @@
     "condition": "",
     "each": "row",
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
+   },
+   {
+    "name": "trg_bitrix24_sync_logs_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "bitrix24_sync_logs",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql"
    },
    {
     "name": "audit_activities_trigger",
@@ -227943,15 +227916,6 @@
     "when": "BEFORE INSERT OR UPDATE",
     "table": "comercial_alcada_desconto",
     "function": "comercial_alcada_desconto_checa_sobreposicao",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "ensure_single_default_filter_trigger",
-    "when": "BEFORE INSERT OR UPDATE",
-    "table": "saved_filters",
-    "function": "ensure_single_default_filter",
     "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
@@ -228824,15 +228788,6 @@
     "name": "trg_bcm_updated_at",
     "when": "BEFORE UPDATE",
     "table": "buying_committee_members",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "trg_bitrix24_sync_logs_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "bitrix24_sync_logs",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -233559,8 +233514,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; total_members INT; top_slots INT; bottom_slots INT; current_rank INT; BEGIN INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demotion_slots; current_rank := 1; FOR member_record IN SELECT * FROM public.league_members WHERE league_id = league_record.id ORDER BY weekly_xp DESC LOOP IF curren …",
-    "raises": [],
+    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demo …",
+    "raises": [
+     "Not authorized: apenas admin ou gestor pode resetar as ligas"
+    ],
     "tables": [
      "league_history",
      "league_members",
@@ -234735,15 +234692,12 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"} ]'::jsonb; item jsonb; cutoff timestamptz := now() - make_interval(days => _retention_days); affected bigint; BEGIN IF _retention_days < 1 THEN RAISE EXCEPTION 'retention_days must be >= 1'; END IF; FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP EXECUTE format( 'DELETE FROM public.%I WHERE %I < $1', i …",
     "raises": [
-     "refusing to purge with retention < 7 days (got %)"
+     "retention_days must be >= 1"
     ],
     "tables": [
-     "d",
      "jsonb_array_elements",
-     "maintenance_log",
-     "n",
      "public"
     ]
    },
@@ -235109,12 +235063,11 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN RETURN NULL; END IF; SELECT * INTO _bonus FROM publ …",
     "raises": [
      "not authenticated"
     ],
     "tables": [
-     "_base_amount",
      "_bonus",
      "_current_streak",
      "_existing",
@@ -237133,7 +237086,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -240619,6 +240572,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "process_weekly_league_reset",
+    "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "protect_pa_nudge_content",
     "msg": "nudge.content is immutable",
     "src": "supabase/schema.sql"
@@ -240630,7 +240588,7 @@
    },
    {
     "function": "purge_old_telemetry",
-    "msg": "refusing to purge with retention < 7 days (got %)",
+    "msg": "retention_days must be >= 1",
     "src": "supabase/schema.sql"
    },
    {
@@ -242885,7 +242843,20 @@
      "table": "sales",
      "column": "status",
      "enum": "",
-     "allowed": [],
+     "allowed": [
+      "archived",
+      "cancelled",
+      "closed",
+      "completed",
+      "lead",
+      "lost",
+      "negotiation",
+      "pending",
+      "proposal",
+      "prospecting",
+      "qualified",
+      "won"
+     ],
      "default": "pending",
      "type": "text default 'pending'::text not null"
     },
@@ -243058,7 +243029,7 @@
      "enum": "",
      "allowed": [],
      "default": "success",
-     "type": "text default 'success'::text not null"
+     "type": "TEXT NOT NULL DEFAULT 'success'"
     },
     {
      "table": "email_logs",
@@ -267233,22 +267204,6 @@
    {
     "kind": "grant",
     "privs": "select, insert, update, delete, maintain",
-    "object": "bitrix24_sync_logs",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "bitrix24_sync_logs",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
     "object": "blocked_ips",
     "objkind": "table",
     "roles": "authenticated",
@@ -285724,7 +285679,6 @@
   ],
   "gaps": [
    "Nenhuma regra manual em `manual/`: prazos, limites, exceções comerciais, quem aprova o quê — só o negócio sabe.",
-   "`sales.status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.enrichment_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.whatsapp_status` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`sales.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
@@ -285823,7 +285777,7 @@
    "`status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "21/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "22/443 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `bitrix24_sync_logs`, `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -312607,7 +312561,7 @@
   },
   "src/constants/index.ts": {
    "path": "src/constants/index.ts",
-   "lines": 154,
+   "lines": 159,
    "exports": [
     "const CACHE_TIMES",
     "const PAGINATION",
@@ -312657,7 +312611,7 @@
    ],
    "rule_comments": [
     "===== VALIDAÇÃO =====",
-    "sales_status_check constraint, so revenue/conversion logic must treat them",
+    "constraint, so revenue/conversion logic must treat them uniformly. Single",
     "banco — apenas 'won'/'lost'). Centraliza as comparações de resultado."
    ],
    "doc": "Constantes do sistema PROMO CHAMPIONS Centraliza valores mágicos e configurações",
@@ -380195,10 +380149,30 @@
   }
  },
  "git": {
-  "sha": "9a100121cfe146884a190a3bf5f027e5988f2abc",
+  "sha": "af28268bed8bdf7a75ff9a01d8715e05943437ad",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "af28268",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "src/constants/index.ts"
+    ]
+   },
+   {
+    "sha": "00efd8d",
+    "date": "2026-12-25",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "9a10012",
     "date": "2026-12-24",
@@ -380555,40 +380529,16 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "f38f74e",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "docs(auditoria): auditoria de design e plano de 150 etapas de refinamento (#1753)",
-    "files": [
-     "docs/auditoria-design/AUDITORIA.md",
-     "docs/auditoria-design/BRIEFING.md",
-     "docs/auditoria-design/PADRAO-ALVO.md",
-     "docs/auditoria-design/PLANO-150.md"
-    ]
-   },
-   {
-    "sha": "42c1021",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)",
-    "files": [
-     "src/components/admin/connections/ConnectionsOverviewTable.tsx",
-     "src/components/admin/connections/IntegrationHealthCard.tsx",
-     "src/hooks/admin/useIntegrationConnections.ts",
-     "supabase/functions/_shared/integration-probes.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    8
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    5
+    6
    ],
    [
     "package-lock.json",
@@ -380597,6 +380547,10 @@
    [
     "package.json",
     4
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
     "docs/contratos/indicadores-360-champions.md",
@@ -380612,10 +380566,6 @@
    ],
    [
     "docs/qa/05-PROGRESSO.md",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -380643,8 +380593,8 @@
     2
    ],
    [
-    "docs/auditoria-design/PLANO-150.md",
-    2
+    "src/constants/index.ts",
+    1
    ],
    [
     ".github/workflows/quote-to-sale-e2e.yml",
