@@ -375,15 +375,21 @@ function conferirMigration(caminho, sql) {
   if (!simples.motivo.includes('declara DDL')) return simples;
 
   const objetos = objetosDeDdl(sql);
+
+  // Objetos nao-funcao (coluna, indice, trigger, view, constraint) ja no
+  // schema.sql tambem isentam: a base recebeu a migration antes de o arquivo
+  // entrar no repo e regenerar sairia identico. Confere antes do ramo de
+  // funcao porque uma migration pode trazer os dois (funcao + CHECK).
+  const naoFuncao = objetosNaoFuncao(sql);
+  const naoFuncaoAusente = naoFuncao.filter(i => !objetoEstaNoSchema(schemaSql, i));
+
   if (!objetos) {
     // Sem funcao conferivel: a migration pode ainda so criar coluna, indice,
-    // trigger ou view. Se TODOS esses objetos ja estao no schema.sql (a base
-    // recebeu a migration antes de o arquivo entrar no repo), regenerar sairia
-    // identico e nao ha o que commitar: isenta.
-    const naoFuncao = objetosNaoFuncao(sql);
+    // trigger, view ou constraint. Se TODOS esses objetos ja estao no
+    // schema.sql (a base recebeu a migration antes de o arquivo entrar no
+    // repo), regenerar sairia identico e nao ha o que commitar: isenta.
     if (naoFuncao.length > 0) {
-      const ausentes = naoFuncao.filter(i => !objetoEstaNoSchema(schemaSql, i));
-      if (ausentes.length === 0) {
+      if (naoFuncaoAusente.length === 0) {
         return {
           isenta: true,
           motivo: `${caminho}: objeto ja no ${SCHEMA} (${naoFuncao
@@ -393,7 +399,7 @@ function conferirMigration(caminho, sql) {
       }
       return {
         isenta: false,
-        motivo: `${caminho}: ${ausentes
+        motivo: `${caminho}: ${naoFuncaoAusente
           .map(i => i.rotulo)
           .join('; ')} nao esta(o) no ${SCHEMA}. Regenere o ${SCHEMA}.`,
       };
@@ -410,6 +416,16 @@ function conferirMigration(caminho, sql) {
     return {
       isenta: false,
       motivo: `${caminho}: ${faltando.join('; ')}. Regenere o ${SCHEMA}.`,
+    };
+  }
+  // A funcao ja bate: so falta conferir o resto (constraint, indice, trigger)
+  // que a mesma migration traga.
+  if (naoFuncaoAusente.length > 0) {
+    return {
+      isenta: false,
+      motivo: `${caminho}: ${naoFuncaoAusente
+        .map(i => i.rotulo)
+        .join('; ')} nao esta(o) no ${SCHEMA}. Regenere o ${SCHEMA}.`,
     };
   }
   return {
