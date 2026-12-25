@@ -18,4 +18,4 @@
 DROP TRIGGER IF EXISTS ensure_single_default_filter_trigger ON public.saved_filters;
 
 COMMENT ON TRIGGER trigger_single_default_filter ON public.saved_filters IS
-  'Unico gatilho de filtro padrao por usuario+entidade. O gatilho amplo de mesmo efeito foi removido na 20270283000000 (disparava a mesma funcao duas vezes por escrita).';
+  'Unico gatilho de filtro padrao por usuario+entidade. O gatilho amplo de mesmo efeito foi removido na 20270293000000 (disparava a mesma funcao duas vezes por escrita).';
