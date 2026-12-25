@@ -1,5 +1,5 @@
 ﻿import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { validateWebhookPayload, WebhookContracts } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload, validationFailureResponse, WebhookContracts } from "../_shared/webhook-validator.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { getUserClient, requireAdmin, UnauthorizedError } from "../_shared/auth-client.ts";
@@ -12,7 +12,7 @@ interface ScoringFactors {
   recentActivity: number;
 }
 
-Deno.serve(withRequestId("lead-scoring", async (req, _ctx) => {
+Deno.serve(withRequestId("lead-scoring", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -45,10 +45,8 @@ Deno.serve(withRequestId("lead-scoring", async (req, _ctx) => {
     const validation = validateWebhookPayload(WebhookContracts.leadScoring, rawBody, "1.0.0");
     if (!validation.success) {
       console.error(`[Contract Violation] Lead scoring failed validation: ${validation.error}`);
-      return new Response(
-        JSON.stringify({ error: validation.error, contract_version: validation.contract_version }),
-        { status: validation.statusCode, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      // CT-01: toda falha de validação sai no envelope único 422.
+      return validationFailureResponse(validation, { requestId: ctx.requestId, corsHeaders });
     }
 
     const { dealIds } = validation.data;
