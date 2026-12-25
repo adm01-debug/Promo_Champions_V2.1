@@ -15,6 +15,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import {
   CONTRATOS_DE_ENTRADA,
   SEM_CONTRATO_DE_PAYLOAD,
+  VALIDACAO_FORA_DO_REGISTRO,
 } from "./contract-registry.ts";
 
 const RAIZ_FUNCOES = new URL("../", import.meta.url);
@@ -184,4 +185,82 @@ Deno.test("schema_externo aponta para arquivo e export que existem", async () =>
       `${nome}: ${externo.arquivo} não exporta const ${externo.exporta}`,
     );
   }
+});
+
+// ---------------------------------------------------------------------------
+// CT-02 — Censo completo: nenhum endpoint aberto que lê corpo fica de fora.
+//
+// O gate acima cobre só quem recebe de fora. Estes dois cobrem o resto: todo
+// endpoint que o config.toml abre e que lê corpo tem de estar classificado em
+// exatamente um lugar, e cada classificação tem de apontar a linha que decide o
+// destino do corpo. Endpoint aberto NOVO que lê corpo reprova aqui até ser
+// medido — é esse o ponto.
+// ---------------------------------------------------------------------------
+
+/** Todo endpoint aberto que lê corpo, qualquer que seja a credencial. */
+async function abertosQueLeemCorpo(toml: string): Promise<string[]> {
+  const nomes: string[] = [];
+  for (const nome of funcoesAbertas(toml)) {
+    if (DESPACHANTES_DE_SAIDA[nome]) continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) continue; // superfície órfã é problema de outro guard
+    if (!PADRAO_CORPO.test(fonte)) continue;
+    nomes.push(nome);
+  }
+  return nomes;
+}
+
+Deno.test("todo endpoint aberto que lê corpo está classificado em exatamente um lugar", async () => {
+  const toml = await Deno.readTextFile(CONFIG_TOML);
+  const semClassificacao: string[] = [];
+  const classificadoDuasVezes: string[] = [];
+
+  for (const nome of await abertosQueLeemCorpo(toml)) {
+    const onde = [
+      Object.hasOwn(CONTRATOS_DE_ENTRADA, nome) ? "CONTRATOS_DE_ENTRADA" : null,
+      Object.hasOwn(SEM_CONTRATO_DE_PAYLOAD, nome) ? "SEM_CONTRATO_DE_PAYLOAD" : null,
+      Object.hasOwn(VALIDACAO_FORA_DO_REGISTRO, nome) ? "VALIDACAO_FORA_DO_REGISTRO" : null,
+    ].filter((x): x is string => x !== null);
+
+    if (onde.length === 0) semClassificacao.push(nome);
+    if (onde.length > 1) classificadoDuasVezes.push(`${nome} (${onde.join(" + ")})`);
+  }
+
+  assertEquals(
+    semClassificacao,
+    [],
+    `endpoint(s) aberto(s) que leem corpo e ninguém mediu: ${semClassificacao.join(", ")} — ` +
+      `declare o contrato em CONTRATOS_DE_ENTRADA, dispense em SEM_CONTRATO_DE_PAYLOAD ou ` +
+      `registre o que o handler faz hoje em VALIDACAO_FORA_DO_REGISTRO ` +
+      `(supabase/functions/_shared/contract-registry.ts)`,
+  );
+  assertEquals(classificadoDuasVezes, [], classificadoDuasVezes.join(" | "));
+});
+
+Deno.test("censo de validação aponta linha e não guarda função morta", async () => {
+  const problemas: string[] = [];
+
+  for (const [nome, medida] of Object.entries(VALIDACAO_FORA_DO_REGISTRO)) {
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      problemas.push(`${nome}: medido mas supabase/functions/${nome}/index.ts não existe`);
+      continue;
+    }
+    const linha = medida.evidencia.match(/^index\.ts:(\d+)$/);
+    if (!linha) {
+      problemas.push(`${nome}: evidencia "${medida.evidencia}" não está na forma index.ts:LINHA`);
+      continue;
+    }
+    const total = fonte.split(/\r?\n/).length;
+    if (Number(linha[1]) > total) {
+      problemas.push(
+        `${nome}: evidencia aponta a linha ${linha[1]} mas o arquivo tem ${total} — remeça a medição`,
+      );
+    }
+    if (medida.nota.trim().length < 30) {
+      problemas.push(`${nome}: nota curta demais para dizer o que foi medido`);
+    }
+  }
+
+  assertEquals(problemas, [], problemas.join(" | "));
 });
