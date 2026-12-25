@@ -106,19 +106,11 @@ function objetosDeDdl(sql) {
   // e o cabecalho da funcao e os comandos de fora; nao pode haver DDL de outro
   // objeto ali.
   const foraDeBlocos = limpo.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
-  // `COMMENT ON ...` e DDL descritivo: nao cria nem altera schema, mas o dump
-  // o emite. Sai do teste de "DDL de outro objeto" para nao mascarar funcao.
-  const ddlAlemDoComentario = foraDeBlocos.replace(
-    // Consome string literal no meio ('...''...') para o `;` de dentro dela
-    // nao encerrar o COMMENT antes da hora.
-    /\bCOMMENT\s+ON\s+(?:'(?:[^']|'')*'|[^;'])*;/gi,
-    ' '
-  );
   const objeto =
     /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:MATERIALIZED\s+)?(?:FOREIGN\s+)?(?:TABLE|VIEW|TRIGGER|INDEX|TYPE|POLICY|SEQUENCE|SCHEMA|EXTENSION|PUBLICATION|SUBSCRIPTION|DOMAIN|RULE|AGGREGATE|OPERATOR|CAST|SERVER|ROLE|USER|DATABASE|TABLESPACE|COLLATION|STATISTICS)\b/i;
   const funcao = /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/i;
-  if (objeto.test(ddlAlemDoComentario)) return null;
-  const funcoesFora = ddlAlemDoComentario.match(funcao) ?? [];
+  if (objeto.test(foraDeBlocos)) return null;
+  const funcoesFora = foraDeBlocos.match(funcao) ?? [];
   if (declaraDdl(sql) === false) return null;
 
   const criados = [];
@@ -131,8 +123,7 @@ function objetosDeDdl(sql) {
     const nome = m[1].replace(/"| /g, '').toLowerCase();
     const assinatura = assinaturaDaFuncao(sql, m.index + m[0].length - 1);
     const corpo = recortarObjeto(sql, m.index);
-    // `''` e assinatura legitima (funcao sem parametro); so `null` e falha.
-    if (assinatura === null || !corpo) return null;
+    if (!assinatura || !corpo) return null;
     const doSchema = recortarDoSchema(schemaSql, nome, assinatura);
     if (!doSchema) {
       criados.push(`${nome}(${assinatura}): nao esta no ${SCHEMA}`);
@@ -253,18 +244,7 @@ function recortarDoSchema(schemaSql, nome, assinatura) {
  * conferivel (o chamador entao trata como nao isento).
  */
 function semIfNotExiste(t) {
-  return t
-    .replace(/\bIF\s+NOT\s+EXISTS\b/i, '')
-    .replace(/\bIF\s+EXISTS\b/i, '')
-    // `ALTER TABLE ONLY` e como o pg_dump escreve o ALTER TABLE comum.
-    .replace(/\bALTER\s+TABLE\s+ONLY\b/i, 'ALTER TABLE')
-    // `NOT VALID` so adia a checagem: o dump traz a constraint ja validada,
-    // com a mesma definicao. Nao e diferenca de schema.
-    .replace(/\bNOT\s+VALID\b/i, '')
-    // O dump escreve o cast explicito (`::text[]`); a migration pode omiti-lo
-    // quando o destino ja e text[]. Mesma constraint.
-    .replace(/::\s*text\s*\[\s*\]/gi, '')
-    .replace(/::\s*text\b/gi, '');
+  return t.replace(/\bIF\s+NOT\s+EXISTS\b/i, '').replace(/\bIF\s+EXISTS\b/i, '');
 }
 
 function objetosNaoFuncao(sql) {
@@ -299,23 +279,6 @@ function objetosNaoFuncao(sql) {
     itens.push({ rotulo: `view ${nome}`, nome, tipo: 'view', corpo: normal(m[0]) });
   }
 
-  // ALTER TABLE ... ADD CONSTRAINT: o dump traz o mesmo ALTER TABLE no fim.
-  const reConstraint =
-    /(?:^|;)\s*alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
-  for (const m of limpo.matchAll(reConstraint)) {
-    const nomeConstraint = /\badd\s+constraint\s+("?[A-Za-z_][\w$]*"?)/i.exec(m[3]);
-    if (!nomeConstraint) continue;
-    const nome = nomeConstraint[1].replace(/"/g, '').toLowerCase();
-    const tabela = m[2].replace(/"/g, '');
-    itens.push({
-      rotulo: `constraint ${tabela}.${nome}`,
-      nome,
-      tabela,
-      tipo: 'constraint',
-      corpo: normal(m[0]),
-    });
-  }
-
   // ALTER TABLE ... ADD COLUMN: o dump lista a coluna no CREATE TABLE.
   const reColuna =
     /(?:^|;)\s*alter\s+table\s+(?:if\s+exists\s+)?(?:only\s+)?(?:("?[A-Za-z_][\w$]*"?)\s*\.\s*)?("?[A-Za-z_][\w$]*"?)\s+([\s\S]*?);/gim;
@@ -325,11 +288,6 @@ function objetosNaoFuncao(sql) {
     for (const parte of partes) {
       const col = /^("?[A-Za-z_][\w$]*"?)\s+[A-Za-z]/i.exec(parte.trim());
       if (!col) continue;
-      // `ADD CONSTRAINT nome CHECK (...)` nao cria coluna: o primeiro
-      // identificador e o CONSTRAINT, que nao vive no CREATE TABLE do dump.
-      // Sem esta guarda o rotulo virava "coluna tabela.constraint" e o gate
-      // reprovava PR cujo CHECK ja estava no schema.sql.
-      if (col[1].replace(/"/g, '').toLowerCase() === 'constraint') continue;
       const nome = col[1].replace(/"/g, '').toLowerCase();
       const tabela = m[2].replace(/"/g, '');
       itens.push({ rotulo: `coluna ${tabela}.${nome}`, nome, tabela, tipo: 'coluna' });
@@ -359,9 +317,7 @@ function objetoEstaNoSchema(schemaSql, item) {
       ? new RegExp(`\\bcreate\\s+(?:unique\\s+)?index\\s+"?${nomeLimpo}"?\\b`, 'i')
       : item.tipo === 'trigger'
         ? new RegExp(`\\bcreate\\s+trigger\\s+"?${nomeLimpo}"?\\b`, 'i')
-        : item.tipo === 'constraint'
-          ? new RegExp(`\\badd\\s+constraint\\s+"?${nomeLimpo}"?\\b`, 'i')
-          : new RegExp(`\\bcreate\\s+(?:or\\s+replace\\s+)?(?:materialized\\s+)?view\\s+"?${nomeLimpo}"?\\b`, 'i');
+        : new RegExp(`\\bcreate\\s+(?:or\\s+replace\\s+)?(?:materialized\\s+)?view\\s+"?${nomeLimpo}"?\\b`, 'i');
   const m = re.exec(schemaSql);
   if (!m) return false;
   const corpo = recortarObjeto(schemaSql, m.index);
@@ -377,15 +333,8 @@ function objetoEstaNoSchema(schemaSql, item) {
       .replace(/\bpublic\s*\.\s*/g, '')
       .split(/\s+/)
       .filter(Boolean);
-  // A constraint no dump vem como `ADD CONSTRAINT nome ...;` e na migration
-  // como `ALTER TABLE tab ADD CONSTRAINT nome ...`: o prefixo ALTER TABLE
-  // varia e nao faz parte da definicao. Compara do CONSTRAINT em diante.
-  const soDefinicao = t =>
-    item.tipo === 'constraint'
-      ? t.slice(Math.max(0, t.search(/\bconstraint\b/i)))
-      : t;
-  const daBase = new Set(tokens(soDefinicao(corpo)));
-  const daMigration = tokens(soDefinicao(item.corpo));
+  const daBase = new Set(tokens(corpo));
+  const daMigration = tokens(item.corpo);
   return daMigration.every(t => daBase.has(t));
 }
 
@@ -402,21 +351,15 @@ function conferirMigration(caminho, sql) {
   if (!simples.motivo.includes('declara DDL')) return simples;
 
   const objetos = objetosDeDdl(sql);
-
-  // Objetos nao-funcao (coluna, indice, trigger, view, constraint) ja no
-  // schema.sql tambem isentam: a base recebeu a migration antes de o arquivo
-  // entrar no repo e regenerar sairia identico. Confere antes do ramo de
-  // funcao porque uma migration pode trazer os dois (funcao + CHECK).
-  const naoFuncao = objetosNaoFuncao(sql);
-  const naoFuncaoAusente = naoFuncao.filter(i => !objetoEstaNoSchema(schemaSql, i));
-
   if (!objetos) {
     // Sem funcao conferivel: a migration pode ainda so criar coluna, indice,
-    // trigger, view ou constraint. Se TODOS esses objetos ja estao no
-    // schema.sql (a base recebeu a migration antes de o arquivo entrar no
-    // repo), regenerar sairia identico e nao ha o que commitar: isenta.
+    // trigger ou view. Se TODOS esses objetos ja estao no schema.sql (a base
+    // recebeu a migration antes de o arquivo entrar no repo), regenerar sairia
+    // identico e nao ha o que commitar: isenta.
+    const naoFuncao = objetosNaoFuncao(sql);
     if (naoFuncao.length > 0) {
-      if (naoFuncaoAusente.length === 0) {
+      const ausentes = naoFuncao.filter(i => !objetoEstaNoSchema(schemaSql, i));
+      if (ausentes.length === 0) {
         return {
           isenta: true,
           motivo: `${caminho}: objeto ja no ${SCHEMA} (${naoFuncao
@@ -426,7 +369,7 @@ function conferirMigration(caminho, sql) {
       }
       return {
         isenta: false,
-        motivo: `${caminho}: ${naoFuncaoAusente
+        motivo: `${caminho}: ${ausentes
           .map(i => i.rotulo)
           .join('; ')} nao esta(o) no ${SCHEMA}. Regenere o ${SCHEMA}.`,
       };
@@ -443,16 +386,6 @@ function conferirMigration(caminho, sql) {
     return {
       isenta: false,
       motivo: `${caminho}: ${faltando.join('; ')}. Regenere o ${SCHEMA}.`,
-    };
-  }
-  // A funcao ja bate: so falta conferir o resto (constraint, indice, trigger)
-  // que a mesma migration traga.
-  if (naoFuncaoAusente.length > 0) {
-    return {
-      isenta: false,
-      motivo: `${caminho}: ${naoFuncaoAusente
-        .map(i => i.rotulo)
-        .join('; ')} nao esta(o) no ${SCHEMA}. Regenere o ${SCHEMA}.`,
     };
   }
   return {
