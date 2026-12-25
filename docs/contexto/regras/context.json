@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
+  "sha": "86e4b3db650e45dc729dc75a8f7d0d15027f1cde",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 13:05 UTC",
+  "generated_at": "2026-12-25 14:56 UTC",
   "files_total": 4964,
   "code_files": 4510,
   "code_lines": 638388
  },
  "version": "1.3.2",
- "facts_hash": "2cf4ed78aaa3a181",
+ "facts_hash": "d2a4a7a0acb8ced8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -55166,12 +55166,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"} ]'::jsonb; item jsonb; cutoff timestamptz := now() - make_interval(days => _retention_days); affected bigint; BEGIN IF _retention_days < 1 THEN RAISE EXCEPTION 'retention_days must be >= 1'; END IF; FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP EXECUTE format( 'DELETE FROM public.%I WHERE %I < $1', i …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
     "raises": [
-     "retention_days must be >= 1"
+     "refusing to purge with retention < 7 days (got %)"
     ],
     "tables": [
+     "d",
      "jsonb_array_elements",
+     "maintenance_log",
+     "n",
      "public"
     ]
    },
@@ -55537,11 +55540,12 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN RETURN NULL; END IF; SELECT * INTO _bonus FROM publ …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
     "raises": [
      "not authenticated"
     ],
     "tables": [
+     "_base_amount",
      "_bonus",
      "_current_streak",
      "_existing",
@@ -57560,7 +57564,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -105557,7 +105561,7 @@
    },
    {
     "function": "purge_old_telemetry",
-    "msg": "retention_days must be >= 1",
+    "msg": "refusing to purge with retention < 7 days (got %)",
     "src": "supabase/schema.sql"
    },
    {
@@ -234682,12 +234686,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"} ]'::jsonb; item jsonb; cutoff timestamptz := now() - make_interval(days => _retention_days); affected bigint; BEGIN IF _retention_days < 1 THEN RAISE EXCEPTION 'retention_days must be >= 1'; END IF; FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP EXECUTE format( 'DELETE FROM public.%I WHERE %I < $1', i …",
+    "body": "DECLARE targets jsonb := '[ {\"t\":\"web_vitals_samples\", \"c\":\"created_at\"}, {\"t\":\"access_denied_logs\", \"c\":\"created_at\"}, {\"t\":\"page_analytics\", \"c\":\"created_at\"}, {\"t\":\"geo_access_logs\", \"c\":\"created_at\"}, {\"t\":\"rate_limit_logs\", \"c\":\"created_at\"}, {\"t\":\"integration_logs\", \"c\":\"timestamp\"}, {\"t\":\"login_attempts\", \"c\":\"created_at\"}, {\"t\":\"mfa_verification_attempts\",\"c\":\"created_at\"}, {\"t\":\"duplicate_block_logs\", \"c\":\"created_at\"}, {\"t\":\"webhook_inbound_dedupe\", \"c\":\"created_at\"}, {\"t\":\"query_telemetry\", \"c\":\"created_at\"}, {\"t\":\"error_logs\", \"c\":\"created_at\"} ]'::jsonb; rec jsonb; n bigint; total bigint := 0; per_table jsonb := '{}'::jsonb; cutoff timestamptz := now() - make_interval(days => _r …",
     "raises": [
-     "retention_days must be >= 1"
+     "refusing to purge with retention < 7 days (got %)"
     ],
     "tables": [
+     "d",
      "jsonb_array_elements",
+     "maintenance_log",
+     "n",
      "public"
     ]
    },
@@ -235053,11 +235060,12 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN RETURN NULL; END IF; SELECT * INTO _bonus FROM publ …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
     "raises": [
      "not authenticated"
     ],
     "tables": [
+     "_base_amount",
      "_bonus",
      "_current_streak",
      "_existing",
@@ -237076,7 +237084,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now …",
+    "body": "DECLARE v_request public.approval_requests; v_workflow public.approval_workflows; v_approved_count integer; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_decision NOT IN ('approved', 'rejected') THEN RAISE EXCEPTION 'invalid_decision: %', p_decision; END IF; SELECT * INTO v_request FROM public.approval_requests WHERE id = p_request_id FOR UPDATE; IF v_request.id IS NULL THEN RAISE EXCEPTION 'request_not_found'; END IF; IF v_request.status = 'pending' AND v_request.expires_at IS NOT NULL AND v_request.expires_at < now() THEN …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -240578,7 +240586,7 @@
    },
    {
     "function": "purge_old_telemetry",
-    "msg": "retention_days must be >= 1",
+    "msg": "refusing to purge with retention < 7 days (got %)",
     "src": "supabase/schema.sql"
    },
    {
@@ -380168,10 +380176,19 @@
   }
  },
  "git": {
-  "sha": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
+  "sha": "86e4b3db650e45dc729dc75a8f7d0d15027f1cde",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "86e4b3d",
+    "date": "2026-12-25",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1805)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "6174a9c",
     "date": "2026-12-25",
@@ -380483,67 +380500,15 @@
      "package.json",
      "supabase/functions/webauthn/index.ts"
     ]
-   },
-   {
-    "sha": "aa0d9a7",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix: aplica as 12 primeiras etapas de refinamento de design (#1754)",
-    "files": [
-     "docs/auditoria-design/PLANO-150.md",
-     "src/components/admin/PerformanceMonitor.tsx",
-     "src/components/analytics/ObjectionsLibrary.tsx",
-     "src/components/assistant/DealContextSelector.tsx",
-     "src/components/bi/BIProductCard.tsx",
-     "src/components/competitive/EnhancedTVMode.tsx",
-     "src/components/dashboard/modules/BIProductCard.tsx",
-     "src/components/email/EmailTrackingDashboard.tsx",
-     "src/components/gamification/CompactGamificationCard.tsx",
-     "src/components/gamification/GamificationCard.tsx",
-     "src/components/gamification/SalespersonLevelBadge.tsx",
-     "src/components/gamification/XPProgressBar.tsx",
-     "src/components/lead-scoring/LeadScoringDashboard.tsx",
-     "src/components/lead-scoring/LeadScoringHeader.tsx",
-     "src/components/lead-scoring/LeadScoringSkeleton.tsx",
-     "src/components/mobile/MobilePageHeader.tsx",
-     "src/components/pipeline/DealCard.tsx",
-     "src/components/pricing/DiscountOptimizer.tsx",
-     "src/components/quotes/QuoteCard.tsx",
-     "src/components/quotes/QuoteDetailDialog.tsx",
-     "src/components/sales/SaleHUDCard.tsx",
-     "src/components/sdr/TargetSimulator.tsx",
-     "src/components/ui/button.tsx",
-     "src/components/ui/chart.tsx",
-     "src/components/vendedores/RankingGridItem.tsx",
-     "src/hooks/dashboard/useBIDossierExport.ts",
-     "src/lib/bi/dossierPdfGenerator.ts",
-     "src/pages/AccountBasedSelling.tsx",
-     "src/pages/Agenda.tsx",
-     "src/pages/Atividades.tsx",
-     "src/pages/BulkComposer.tsx",
-     "src/pages/Cadencias.tsx",
-     "src/pages/Calendario.tsx",
-     "src/pages/Clientes.tsx",
-     "src/pages/Configuracoes.tsx",
-     "src/pages/Estoque.tsx",
-     "src/pages/FollowUpInteligente.tsx",
-     "src/pages/Orcamentos.tsx",
-     "src/pages/Pipeline.tsx",
-     "src/pages/Produtos.tsx",
-     "src/pages/RankingCompetitivo.tsx",
-     "src/pages/Tarefas.tsx",
-     "src/pages/Vendas.tsx",
-     "src/pages/admin/WebhookTimelinePage.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
-    6
+    "supabase/schema.sql",
+    7
    ],
    [
-    "supabase/schema.sql",
+    "scripts/db-audit/legacy-ledger-versions.txt",
     6
    ],
    [
@@ -380579,14 +380544,6 @@
     2
    ],
    [
-    "src/components/quotes/QuoteDetailDialog.tsx",
-    2
-   ],
-   [
-    "src/pages/Orcamentos.tsx",
-    2
-   ],
-   [
     ".release-please-manifest.json",
     2
    ],
@@ -380616,6 +380573,14 @@
    ],
    [
     "supabase/tests/sales_outbox_constraint_assertions.sql",
+    1
+   ],
+   [
+    "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
+    1
+   ],
+   [
+    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
     1
    ]
   ]

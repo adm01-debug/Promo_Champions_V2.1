@@ -970,6 +970,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270274000000 | [deal_health_scores_compara_com_o_vendedor](migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql) | 0 |
 | 20270275000000 | [aprovacao_so_marca_com_efeito](migrations/20270275000000_aprovacao_so_marca_com_efeito.sql) | 0 |
 | 20270277000000 | [bitrix_fora_de_verdade](migrations/20270277000000_bitrix_fora_de_verdade.sql) | 0 |
+| 20270278000000 | [integration_kind_sem_bitrix](migrations/20270278000000_integration_kind_sem_bitrix.sql) | 0 |
 | 20270279000000 | [sales_outbox_constraint_quarentena_e_historico](migrations/20270279000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
 | 20270280000000 | [20270280000000_process_weekly_league_reset_so_gestor](migrations/20270280000000_20270280000000_process_weekly_league_reset_so_gestor.sql) | 0 |
 | 20270281000000 | [funcoes_divergentes_reaplicadas](migrations/20270281000000_funcoes_divergentes_reaplicadas.sql) | 0 |
@@ -984,3 +985,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270291000000 | [20270291000000_threshold_alert_sdr_para_numeric](migrations/20270291000000_20270291000000_threshold_alert_sdr_para_numeric.sql) | 0 |
 | 20270292000000 | [20270292000000_auditoria_conversao_so_com_quote_existente](migrations/20270292000000_20270292000000_auditoria_conversao_so_com_quote_existente.sql) | 0 |
 | 20270293000000 | [20270293000000_saved_filters_nao_dispara_duas_vezes](migrations/20270293000000_20270293000000_saved_filters_nao_dispara_duas_vezes.sql) | 0 |
+| 20270296000000 | [comentarios_sem_bitrix](migrations/20270296000000_comentarios_sem_bitrix.sql) | 0 |

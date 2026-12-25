@@ -27,7 +27,7 @@
 | 7 | `external_quote_id` | `text` | sim |  |  | Coluna external_quote_id da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Aceita NULL. |
 | 8 | `quote_id` | `uuid` | sim |  |  | Coluna quote_id da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: uuid. Aceita NULL. |
 | 9 | `payload` | `jsonb` | não | `'{}'::jsonb` |  | Coluna payload da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '{}'::jsonb. Validação CHECK: CHECK (pg_column_size(payload) <= 262144). |
-| 10 | `source` | `text` | não | `'v4'::text` |  | Coluna source da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'v4'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])). |
+| 10 | `source` | `text` | não | `'v4'::text` |  | Origem do lote de sincronizacao. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026. |
 | 11 | `received_at` | `timestamp with time zone` | não | `now()` |  | Coluna received_at da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 | 12 | `created_at` | `timestamp with time zone` | não | `now()` |  | Coluna created_at da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now(). |
 
@@ -38,7 +38,7 @@
 |---|---|---|---|---|---|
 | chk_qs_inbound_log_http_status_range | CHECK | `CHECK (http_status >= 100 AND http_status <= 599)` |  |  | sim |
 | chk_qs_inbound_log_payload_size | CHECK | `CHECK (pg_column_size(payload) <= 262144)` |  |  | sim |
-| chk_qs_inbound_log_source_allowed | CHECK | `CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text]))` |  |  | sim |
+| chk_qs_inbound_log_source_allowed | CHECK | `CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text]))` |  |  | sim |
 | chk_qs_inbound_log_status_allowed | CHECK | `CHECK (status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text]))` |  |  | sim |
 | quote_sync_inbound_log_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 

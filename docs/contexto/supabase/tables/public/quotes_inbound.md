@@ -26,7 +26,7 @@
 | 6 | `client_name` | `text` | sim |  |  | Coluna client_name da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (client_name IS NULL OR char_length(client_name) <= 512). |
 | 7 | `total` | `numeric(14,2)` | sim |  |  | Coluna total da tabela public.quotes_inbound. Tipo PostgreSQL: numeric(14,2). Aceita NULL. |
 | 8 | `seller_email` | `text` | sim |  |  | Coluna seller_email da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (seller_email IS NULL OR seller_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text). |
-| 9 | `source` | `text` | não | `'promogifts'::text` |  | Coluna source da tabela public.quotes_inbound. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'promogifts'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])). |
+| 9 | `source` | `text` | não | `'promogifts'::text` |  | Origem da cotacao recebida. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026. |
 | 10 | `source_updated_at` | `timestamp with time zone` | sim |  |  | Coluna source_updated_at da tabela public.quotes_inbound. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. |
 | 11 | `last_event` | `text` | sim |  |  | Coluna last_event da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. |
 | 12 | `last_correlation_key` | `text` | sim |  |  | Coluna last_correlation_key da tabela public.quotes_inbound. Tipo PostgreSQL: text. Aceita NULL. |
@@ -45,7 +45,7 @@
 | chk_quotes_inbound_quote_number_len | CHECK | `CHECK (quote_number IS NULL OR char_length(quote_number) <= 128)` |  |  | sim |
 | chk_quotes_inbound_raw_payload_size | CHECK | `CHECK (pg_column_size(raw_payload) <= 262144)` |  |  | sim |
 | chk_quotes_inbound_seller_email_format | CHECK | `CHECK (seller_email IS NULL OR seller_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)` |  |  | sim |
-| chk_quotes_inbound_source_allowed | CHECK | `CHECK (source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text]))` |  |  | sim |
+| chk_quotes_inbound_source_allowed | CHECK | `CHECK (source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text]))` |  |  | sim |
 | chk_quotes_inbound_status_allowed | CHECK | `CHECK (status IS NULL OR (status = ANY (ARRAY['draft'::text, 'pending'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'converted'::text, 'cancelled'::text, 'won'::text, 'lost'::text, 'open'::text, 'created'::text, 'updated'::text])))` |  |  | sim |
 | quotes_inbound_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quotes_inbound_quote_id_key | UNIQUE | `UNIQUE (quote_id)` |  |  | sim |

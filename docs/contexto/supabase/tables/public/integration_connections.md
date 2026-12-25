@@ -19,7 +19,7 @@
 | # | coluna | tipo | nullable | default | identity/generated | comentário |
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Coluna id da tabela public.integration_connections. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid(). |
-| 2 | `kind` | `integration_kind` | não |  |  | Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: 'database', 'bitrix24', 'n8n', 'mcp', 'webhook', 'other'. |
+| 2 | `kind` | `integration_kind` | não | `'other'::integration_kind` |  | Tipo de conexao externa. O valor bitrix24 foi removido do enum integration_kind em 24/12/2026 (substituicao do Bitrix24 pelos sistemas proprios). |
 | 3 | `label` | `text` | não |  |  | Coluna label da tabela public.integration_connections. Tipo PostgreSQL: text. Não aceita NULL. |
 | 4 | `config` | `jsonb` | não | `'{}'::jsonb` |  | Coluna config da tabela public.integration_connections. Tipo PostgreSQL: jsonb. Não aceita NULL. Valor padrão: '{}'::jsonb. |
 | 5 | `secret_refs` | `text[]` | não | `ARRAY[]::text[]` |  | Coluna secret_refs da tabela public.integration_connections. Tipo PostgreSQL: text[]. Não aceita NULL. Valor padrão: ARRAY[]::text[]. |

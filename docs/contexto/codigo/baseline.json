@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6174a9c6c8a859c6e403df0fb58f23d528b69def",
+  "commit": "86e4b3db650e45dc729dc75a8f7d0d15027f1cde",
   "branch": "main",
-  "data_commit": "2026-12-25T12:39:08Z",
+  "data_commit": "2026-12-25T13:52:27Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "86e4b3d",
+    "data": "2026-12-25",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1805)"
+   },
    {
     "sha": "6174a9c",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "425e992",
     "data": "2026-12-23",
     "assunto": "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)"
-   },
-   {
-    "sha": "d7c6c20",
-    "data": "2026-12-23",
-    "assunto": "fix(db): isentar migration cujo objeto ja esta no schema.sql com corpo identico (#1762)"
    }
   ],
-  "arquivos_mudados_7d": 443,
+  "arquivos_mudados_7d": 441,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -177,14 +177,14 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 57
-   },
-   {
-    "pasta": "src/hooks/sales",
-    "mudancas": 54
+    "mudancas": 58
    },
    {
     "pasta": "src/components/deal-intelligence",
+    "mudancas": 53
+   },
+   {
+    "pasta": "src/hooks/sales",
     "mudancas": 53
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 250
+    "commits": 249
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 22
+    "commits": 23
    }
   ]
  },

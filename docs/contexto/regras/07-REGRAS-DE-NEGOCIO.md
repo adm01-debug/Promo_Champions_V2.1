@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6174a9c6c8` · branch `main` · 2026-12-25 13:05 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `86e4b3db65` · branch `main` · 2026-12-25 14:56 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1154,7 +1154,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `process_weekly_league_reset` | Not authorized: apenas admin ou gestor pode resetar as ligas | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
 | `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
-| `purge_old_telemetry` | retention_days must be >= 1 | `supabase/schema.sql` |
+| `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
 | `quotes_trava_desconto_acima_da_alcada` | desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
 | `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |

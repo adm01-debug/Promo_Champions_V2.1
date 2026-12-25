@@ -12,7 +12,7 @@
 | public.expansion_type | enum | upsell, cross_sell, expansion | public.expansion_opportunities.type, public.expansion_playbooks.expansion_type |
 | public.forecast_category | enum | commit, best_case, pipeline, omitted, closed | public.pipeline_inspections.forecast_category_at_inspection, public.sales.forecast_category |
 | public.integration_health_status | enum | success, failure, degraded, pending | public.integration_health_checks.status |
-| public.integration_kind | enum | database, bitrix24, n8n, mcp, webhook, other | public.integration_connections.kind |
+| public.integration_kind | enum | database, n8n, mcp, webhook, other | public.integration_connections.kind |
 | public.integration_source | enum | db, env, secret | public.integration_connections.source |
 | public.integration_trigger | enum | manual, auto | public.integration_health_checks.triggered_by |
 | public.onboarding_status | enum | not_started, in_progress, completed, stalled | public.onboarding_journeys.status |

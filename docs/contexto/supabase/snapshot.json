@@ -24823,7 +24823,7 @@
         "type": "text"
       },
       {
-        "comment": "Coluna external_source da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'gift_store'::text. Validação CHECK: CHECK (external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])).",
+        "comment": "Origem do cadastro do vendedor externo. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026, quando o Bitrix24 saiu do ecossistema.",
         "default": "'gift_store'::text",
         "generated": null,
         "identity": null,
@@ -27436,8 +27436,8 @@
         "type": "uuid"
       },
       {
-        "comment": "Coluna kind da tabela public.integration_connections. Tipo PostgreSQL: integration_kind. Não aceita NULL. Valores do enum: 'database', 'bitrix24', 'n8n', 'mcp', 'webhook', 'other'.",
-        "default": null,
+        "comment": "Tipo de conexao externa. O valor bitrix24 foi removido do enum integration_kind em 24/12/2026 (substituicao do Bitrix24 pelos sistemas proprios).",
+        "default": "'other'::integration_kind",
         "generated": null,
         "identity": null,
         "is_enum": true,
@@ -39279,7 +39279,7 @@
         "type": "jsonb"
       },
       {
-        "comment": "Coluna source da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'v4'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text])).",
+        "comment": "Origem do lote de sincronizacao. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.",
         "default": "'v4'::text",
         "generated": null,
         "identity": null,
@@ -40215,7 +40215,7 @@
         "type": "text"
       },
       {
-        "comment": "Coluna source da tabela public.quotes_inbound. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'promogifts'::text. Validação CHECK: CHECK (source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text])).",
+        "comment": "Origem da cotacao recebida. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026.",
         "default": "'promogifts'::text",
         "generated": null,
         "identity": null,
@@ -73605,7 +73605,7 @@
           "external_source"
         ],
         "deferrable": false,
-        "definition": "CHECK (external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text]))",
+        "definition": "CHECK (external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text]))",
         "name": "chk_external_seller_map_source_allowed",
         "on_delete": null,
         "on_update": null,
@@ -79536,7 +79536,7 @@
           "source"
         ],
         "deferrable": false,
-        "definition": "CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text]))",
+        "definition": "CHECK (source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'n8n'::text, 'v4'::text]))",
         "name": "chk_qs_inbound_log_source_allowed",
         "on_delete": null,
         "on_update": null,
@@ -79869,7 +79869,7 @@
           "source"
         ],
         "deferrable": false,
-        "definition": "CHECK (source = ANY (ARRAY['gift_store'::text, 'bitrix24'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text]))",
+        "definition": "CHECK (source = ANY (ARRAY['gift_store'::text, 'manual'::text, 'api'::text, 'webhook'::text, 'promogifts'::text]))",
         "name": "chk_quotes_inbound_source_allowed",
         "on_delete": null,
         "on_update": null,
@@ -150333,6 +150333,11 @@
         "version": "20270277000000"
       },
       {
+        "name": "integration_kind_sem_bitrix",
+        "statements": null,
+        "version": "20270278000000"
+      },
+      {
         "name": "sales_outbox_constraint_quarentena_e_historico",
         "statements": null,
         "version": "20270279000000"
@@ -150402,6 +150407,11 @@
         "name": "20270293000000_saved_filters_nao_dispara_duas_vezes",
         "statements": null,
         "version": "20270293000000"
+      },
+      {
+        "name": "comentarios_sem_bitrix",
+        "statements": null,
+        "version": "20270296000000"
       }
     ],
     "policies": [
@@ -174922,7 +174932,6 @@
         "schema": "public",
         "values": [
           "database",
-          "bitrix24",
           "n8n",
           "mcp",
           "webhook",

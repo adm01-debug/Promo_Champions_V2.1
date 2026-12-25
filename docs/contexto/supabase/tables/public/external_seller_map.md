@@ -20,7 +20,7 @@
 |---|---|---|---|---|---|---|
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Coluna id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid(). |
 | 2 | `external_id` | `text` | não |  |  | Coluna external_id da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (char_length(external_id) >= 1 AND char_length(external_id) <= 128). |
-| 3 | `external_source` | `text` | não | `'gift_store'::text` |  | Coluna external_source da tabela public.external_seller_map. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: 'gift_store'::text. Validação CHECK: CHECK (external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text])). |
+| 3 | `external_source` | `text` | não | `'gift_store'::text` |  | Origem do cadastro do vendedor externo. O CHECK de valores foi removido; o valor bitrix24 deixou de existir em 24/12/2026, quando o Bitrix24 saiu do ecossistema. |
 | 4 | `salesperson_id` | `uuid` | não |  |  | Coluna salesperson_id da tabela public.external_seller_map. Tipo PostgreSQL: uuid. Não aceita NULL. Referência FK: public.salespeople(id). |
 | 5 | `external_name` | `text` | sim |  |  | Coluna external_name da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL. |
 | 6 | `external_email` | `text` | sim |  |  | Coluna external_email da tabela public.external_seller_map. Tipo PostgreSQL: text. Aceita NULL. Validação CHECK: CHECK (external_email IS NULL OR external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text). |
@@ -34,7 +34,7 @@
 |---|---|---|---|---|---|
 | chk_external_seller_map_email_format | CHECK | `CHECK (external_email IS NULL OR external_email ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'::text)` |  |  | sim |
 | chk_external_seller_map_external_id_len | CHECK | `CHECK (char_length(external_id) >= 1 AND char_length(external_id) <= 128)` |  |  | sim |
-| chk_external_seller_map_source_allowed | CHECK | `CHECK (external_source = ANY (ARRAY['bitrix24'::text, 'gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text]))` |  |  | sim |
+| chk_external_seller_map_source_allowed | CHECK | `CHECK (external_source = ANY (ARRAY['gift_store'::text, 'promogifts'::text, 'n8n'::text, 'manual'::text, 'api'::text]))` |  |  | sim |
 | external_seller_map_external_source_external_id_key | UNIQUE | `UNIQUE (external_source, external_id)` |  |  | sim |
 | external_seller_map_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | external_seller_map_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |

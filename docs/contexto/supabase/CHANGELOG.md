@@ -2,6 +2,13 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 14:54 UTC
+
+- **colunas** alterado (4): `public.external_seller_map.external_source`, `public.integration_connections.kind`, `public.quote_sync_inbound_log.source`, `public.quotes_inbound.source`
+- **constraints** alterado (3): `public.external_seller_map.chk_external_seller_map_source_allowed`, `public.quote_sync_inbound_log.chk_qs_inbound_log_source_allowed`, `public.quotes_inbound.chk_quotes_inbound_source_allowed`
+- **migrations** adicionado (2): `20270278000000_integration_kind_sem_bitrix`, `20270296000000_comentarios_sem_bitrix`
+- **types/enums** alterado (1): `public.integration_kind`
+
 ## 2026-12-25 13:38 UTC
 
 - **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
