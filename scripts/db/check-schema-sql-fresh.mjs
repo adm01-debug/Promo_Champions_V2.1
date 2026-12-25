@@ -106,11 +106,17 @@ function objetosDeDdl(sql) {
   // e o cabecalho da funcao e os comandos de fora; nao pode haver DDL de outro
   // objeto ali.
   const foraDeBlocos = limpo.replace(/\$([A-Za-z_]*)\$[\s\S]*?\$\1\$/g, ' ');
+  // `COMMENT ON ...` e DDL descritivo: nao cria nem altera schema, mas o dump
+  // o emite. Sai do teste de "DDL de outro objeto" para nao mascarar funcao.
+  const ddlAlemDoComentario = foraDeBlocos.replace(
+    /\bCOMMENT\s+ON\s+[\s\S]*?;/gi,
+    ' '
+  );
   const objeto =
     /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:UNIQUE\s+)?(?:MATERIALIZED\s+)?(?:FOREIGN\s+)?(?:TABLE|VIEW|TRIGGER|INDEX|TYPE|POLICY|SEQUENCE|SCHEMA|EXTENSION|PUBLICATION|SUBSCRIPTION|DOMAIN|RULE|AGGREGATE|OPERATOR|CAST|SERVER|ROLE|USER|DATABASE|TABLESPACE|COLLATION|STATISTICS)\b/i;
   const funcao = /\b(?:CREATE|ALTER|DROP)\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\b/i;
-  if (objeto.test(foraDeBlocos)) return null;
-  const funcoesFora = foraDeBlocos.match(funcao) ?? [];
+  if (objeto.test(ddlAlemDoComentario)) return null;
+  const funcoesFora = ddlAlemDoComentario.match(funcao) ?? [];
   if (declaraDdl(sql) === false) return null;
 
   const criados = [];
