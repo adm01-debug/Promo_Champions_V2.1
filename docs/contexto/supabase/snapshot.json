@@ -103613,7 +103613,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 240,
+          "code_total_files": 241,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -103822,7 +103822,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 240,
+          "code_total_files": 241,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -106102,9 +106102,13 @@
             {
               "file": "supabase/migrations/20260913150000_restore_sql_maintenance_crons.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [
             "1:weekly-league-reset"
           ],

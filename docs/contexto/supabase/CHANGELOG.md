@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 13:38 UTC
+
+- **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
+
 ## 2026-12-25 12:23 UTC
 
 - **functions** alterado (6): `public.award_bonus_if_eligible(_bonus_id uuid, _computed_amount numeric, _bonus_kind text)`, `public.decide_approval_request(p_request_id uuid, p_decision text, p_comments text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.pode_aprovar_comercial()`, `public.purge_old_telemetry(_retention_days integer)`
