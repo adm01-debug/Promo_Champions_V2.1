@@ -1,0 +1,187 @@
+// CT-01 — Gate de cobertura do registro de contratos de entrada.
+//
+// O que este teste impede: endpoint que recebe tráfego de fora (parceiro,
+// provedor ou o próprio navegador), lê corpo e vai para produção sem contrato
+// declarado nem motivo escrito. O gate `scripts/lint-input-validation.ts` já
+// cobre "grava no banco sem importar validador"; este cobre o degrau seguinte,
+// "aceita payload sem contrato versionado e testável".
+//
+// Também reprova registro podre: entrada apontando para função que não existe
+// mais, função listada nos dois lados, e `schema_externo` cujo arquivo ou
+// export sumiu (a regra shared-not-to-function impede importar e conferir de
+// verdade, então aqui a conferência é no texto do arquivo).
+
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import {
+  CONTRATOS_DE_ENTRADA,
+  SEM_CONTRATO_DE_PAYLOAD,
+} from "./contract-registry.ts";
+
+const RAIZ_FUNCOES = new URL("../", import.meta.url);
+const CONFIG_TOML = new URL("../../config.toml", import.meta.url);
+
+/**
+ * Despachantes de SAÍDA: assinam HMAC porque mandam webhook para fora, não
+ * porque recebem um. Não têm contrato de entrada a declarar. Espelha a ideia de
+ * INTERNAS_POR_DESENHO em scripts/check-edge-public-surface.mjs.
+ */
+const DESPACHANTES_DE_SAIDA: Record<string, string> = {
+  "dispatch-webhook": "despacha webhook assinado para o parceiro; quem chama é cron/função com service_role",
+  "credit-dispatch": "despacha pedido de análise para o Promo Finance",
+  "supply-dispatch": "despacha pedido de compra para o Promo Supply",
+};
+
+const PADRAO_CORPO =
+  /req\.json\(\)|req\.text\(\)|req\.arrayBuffer\(\)|readUtf8BodyWithinLimit|lerPostAssinado|\.formData\(\)|URLSearchParams\(rawBody\)/;
+
+/** Credencial típica de quem RECEBE de fora (não há JWT do app para validar). */
+const PADRAO_CREDENCIAL_EXTERNA = [
+  /x-webhook-signature/i,
+  /verifyTwilioSignature/,
+  /x-zapp-secret/i,
+  /webhook-auth\.ts/,
+  /criarHandlerRecebedor/,
+  /hmacSha256/i,
+  /HMAC/,
+];
+
+/** Abertos por desenho, sem credencial própria (ALLOWLIST do guard de superfície). */
+const ABERTOS_SEM_CREDENCIAL = new Set(["csp-report", "log-web-vitals", "ip-gate", "health"]);
+
+function funcoesAbertas(toml: string): string[] {
+  const abertas: string[] = [];
+  let atual: string | null = null;
+  for (const linha of toml.split(/\r?\n/)) {
+    const secao = linha.match(/^\[functions\.([A-Za-z0-9_.-]+)\]/);
+    if (secao) {
+      atual = secao[1];
+      continue;
+    }
+    if (/^\s*\[/.test(linha)) {
+      atual = null;
+      continue;
+    }
+    if (atual && /^\s*verify_jwt\s*=\s*false\s*(#.*)?$/.test(linha)) {
+      abertas.push(atual);
+      atual = null;
+    }
+  }
+  return abertas;
+}
+
+async function fonteDaFuncao(nome: string): Promise<string | null> {
+  try {
+    return await Deno.readTextFile(new URL(`${nome}/index.ts`, RAIZ_FUNCOES));
+  } catch {
+    return null;
+  }
+}
+
+Deno.test("todo endpoint de entrada externa tem contrato registrado ou motivo escrito", async () => {
+  const toml = await Deno.readTextFile(CONFIG_TOML);
+  const faltando: string[] = [];
+
+  for (const nome of funcoesAbertas(toml)) {
+    if (DESPACHANTES_DE_SAIDA[nome]) continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) continue; // superfície órfã é problema de outro guard
+    if (!PADRAO_CORPO.test(fonte)) continue;
+    const recebeDeFora = ABERTOS_SEM_CREDENCIAL.has(nome) ||
+      PADRAO_CREDENCIAL_EXTERNA.some((re) => re.test(fonte));
+    if (!recebeDeFora) continue;
+
+    const temContrato = Object.hasOwn(CONTRATOS_DE_ENTRADA, nome);
+    const temMotivo = Object.hasOwn(SEM_CONTRATO_DE_PAYLOAD, nome);
+    if (!temContrato && !temMotivo) faltando.push(nome);
+  }
+
+  assertEquals(
+    faltando,
+    [],
+    `endpoint(s) de entrada sem contrato: ${faltando.join(", ")} — registre em ` +
+      `CONTRATOS_DE_ENTRADA ou justifique em SEM_CONTRATO_DE_PAYLOAD ` +
+      `(supabase/functions/_shared/contract-registry.ts)`,
+  );
+});
+
+Deno.test("registro não tem entrada morta nem função nos dois lados", async () => {
+  const problemas: string[] = [];
+
+  for (const [nome, contrato] of Object.entries(CONTRATOS_DE_ENTRADA)) {
+    assertEquals(contrato.funcao, nome, `chave ${nome} diverge de contrato.funcao`);
+    if (await fonteDaFuncao(nome) === null) {
+      problemas.push(`${nome}: registrado mas supabase/functions/${nome}/index.ts não existe`);
+    }
+    if (Object.hasOwn(SEM_CONTRATO_DE_PAYLOAD, nome)) {
+      problemas.push(`${nome}: está em CONTRATOS_DE_ENTRADA e em SEM_CONTRATO_DE_PAYLOAD`);
+    }
+  }
+
+  for (const [nome, motivo] of Object.entries(SEM_CONTRATO_DE_PAYLOAD)) {
+    if (await fonteDaFuncao(nome) === null) {
+      problemas.push(`${nome}: dispensado mas a função não existe — entrada morta`);
+    }
+    if (motivo.trim().length < 40) {
+      problemas.push(`${nome}: motivo curto demais para explicar a dispensa`);
+    }
+  }
+
+  assertEquals(problemas, [], problemas.join(" | "));
+});
+
+Deno.test("todo contrato tem versão padrão coerente e pelo menos um schema alcançável", () => {
+  for (const [nome, contrato] of Object.entries(CONTRATOS_DE_ENTRADA)) {
+    const versoes = Object.keys(contrato.versoes);
+    assert(versoes.length > 0, `${nome}: nenhuma versão declarada`);
+    assert(
+      Object.hasOwn(contrato.versoes, contrato.versao_padrao),
+      `${nome}: versao_padrao "${contrato.versao_padrao}" não está em versoes (${versoes.join(", ")})`,
+    );
+    assertEquals(
+      contrato.versoes[contrato.versao_padrao].estado,
+      "atual",
+      `${nome}: a versão padrão não pode estar descontinuada`,
+    );
+    const temSchema = versoes.some((v) => contrato.versoes[v].schema !== undefined);
+    assert(
+      temSchema || contrato.schema_externo !== undefined,
+      `${nome}: nenhuma versão tem schema e não há schema_externo`,
+    );
+    for (const v of versoes) {
+      const registro = contrato.versoes[v];
+      if (registro.estado === "descontinuada") {
+        assert(
+          registro.aceita_ate !== undefined,
+          `${nome} v${v}: versão descontinuada precisa de aceita_ate`,
+        );
+      }
+      if (registro.divergencia_conhecida !== undefined) {
+        assert(
+          registro.divergencia_conhecida.includes("index.ts:"),
+          `${nome} v${v}: divergência precisa apontar arquivo:linha`,
+        );
+      }
+    }
+    assert(contrato.emissor.trim().length > 0, `${nome}: emissor vazio`);
+  }
+});
+
+Deno.test("schema_externo aponta para arquivo e export que existem", async () => {
+  for (const [nome, contrato] of Object.entries(CONTRATOS_DE_ENTRADA)) {
+    const externo = contrato.schema_externo;
+    if (!externo) continue;
+    // _shared não pode importar de função específica (shared-not-to-function),
+    // então a conferência é textual: o arquivo existe e exporta o nome.
+    const alvo = new URL(`../../../${externo.arquivo}`, import.meta.url);
+    let fonte: string;
+    try {
+      fonte = await Deno.readTextFile(alvo);
+    } catch {
+      throw new Error(`${nome}: schema_externo.arquivo não existe: ${externo.arquivo}`);
+    }
+    assert(
+      new RegExp(`export\\s+const\\s+${externo.exporta}\\b`).test(fonte),
+      `${nome}: ${externo.arquivo} não exporta const ${externo.exporta}`,
+    );
+  }
+});

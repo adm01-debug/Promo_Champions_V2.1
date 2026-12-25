@@ -12,7 +12,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
-import { validateWebhookPayload } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload, validationFailureResponse } from "../_shared/webhook-validator.ts";
 import {
   CREDIT_DECISION_EVENT,
   CreditDecisionPayloadSchema,
@@ -90,11 +90,8 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
 
   const validation = validateWebhookPayload(CreditDecisionPayloadSchema, payload);
   if (!validation.success || !validation.data) {
-    return errorEnvelope("BAD_REQUEST", validation.error ?? "invalid_payload", {
-      status: 422,
-      requestId: ctx.requestId,
-      details: { contract_version: validation.contract_version, issues: validation.details ?? [] },
-    });
+    // CT-01: toda falha de validação sai no envelope único 422.
+    return validationFailureResponse(validation, { requestId: ctx.requestId });
   }
   const decision = validation.data;
 
