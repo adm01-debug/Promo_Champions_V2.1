@@ -36,6 +36,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
       workbox: {
+        // O SW é gerado depois do envio ao Sentry: o mapa dele ficaria publicado.
+        sourcemap: false,
         cleanupOutdatedCaches: true,
         // Precache do caminho crítico: CSS/imagens + os chunks JS eager do build
         // (entry index-*, runtime rolldown-runtime-* e o vendor catch-all —
@@ -97,15 +99,15 @@ export default defineConfig({
         sourcemap: false,
         emitFile: false,
       }),
-    // Upload de source maps pro Sentry — só ativa com SENTRY_AUTH_TOKEN
-    // (o build já gera .map ocultos via sourcemap:'hidden'); sem token, no-op.
+    // Upload de source maps pro Sentry — só ativa com SENTRY_AUTH_TOKEN, que
+    // também liga a geração dos .map (build.sourcemap); sem token, no-op.
     process.env.SENTRY_AUTH_TOKEN &&
       sentryVitePlugin({
         org: process.env.SENTRY_ORG,
         project: process.env.SENTRY_PROJECT,
         authToken: process.env.SENTRY_AUTH_TOKEN,
         telemetry: false,
-        sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
+        sourcemaps: { delete: true },
       }),
     // Higiene: os .map sao gerados com sourcemap:'hidden' para dar pilha legivel ao
     // registro de erro (etapa 151). Depois do upload (quando ha token) eles nao podem
@@ -192,7 +194,8 @@ export default defineConfig({
     target: 'es2020',
     cssCodeSplit: true,
     chunkSizeWarningLimit: 800,
-    sourcemap: 'hidden',
+    // Sem token não há envio, e mapa gerado só arriscaria publicar o código-fonte.
+    sourcemap: process.env.SENTRY_AUTH_TOKEN ? 'hidden' : false,
     modulePreload: {
       // O Rollup inclui vendor-pdf/vendor-markdown entre as dependências de
       // modulepreload das rotas por estarem agrupados em manualChunks compartilhados.
