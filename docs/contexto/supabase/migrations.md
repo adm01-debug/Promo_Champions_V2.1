@@ -985,4 +985,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270291000000 | [20270291000000_threshold_alert_sdr_para_numeric](migrations/20270291000000_20270291000000_threshold_alert_sdr_para_numeric.sql) | 0 |
 | 20270292000000 | [20270292000000_auditoria_conversao_so_com_quote_existente](migrations/20270292000000_20270292000000_auditoria_conversao_so_com_quote_existente.sql) | 0 |
 | 20270293000000 | [20270293000000_saved_filters_nao_dispara_duas_vezes](migrations/20270293000000_20270293000000_saved_filters_nao_dispara_duas_vezes.sql) | 0 |
+| 20270294000000 | [20270294000000_pausa_rotinas_de_expurgo](migrations/20270294000000_20270294000000_pausa_rotinas_de_expurgo.sql) | 0 |
 | 20270296000000 | [comentarios_sem_bitrix](migrations/20270296000000_comentarios_sem_bitrix.sql) | 0 |

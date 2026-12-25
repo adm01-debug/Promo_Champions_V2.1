@@ -88216,7 +88216,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": " SELECT public.fn_cleanup_stale_logs(90); ",
           "database": "postgres",
           "jobid": 7,
@@ -88225,7 +88225,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.purge_telemetry_retention();",
           "database": "postgres",
           "jobid": 8,
@@ -88243,7 +88243,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": " SELECT public.fn_gc_call_recording_ingest_jobs(); ",
           "database": "postgres",
           "jobid": 11,
@@ -88270,7 +88270,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.fn_purge_rollback_snapshots()",
           "database": "postgres",
           "jobid": 14,
@@ -88279,7 +88279,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.purge_old_telemetry(90)",
           "database": "postgres",
           "jobid": 15,
@@ -88837,7 +88837,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.fn_csp_reports_purge(90);",
           "database": "postgres",
           "jobid": 294,
@@ -150407,6 +150407,11 @@
         "name": "20270293000000_saved_filters_nao_dispara_duas_vezes",
         "statements": null,
         "version": "20270293000000"
+      },
+      {
+        "name": "20270294000000_pausa_rotinas_de_expurgo",
+        "statements": null,
+        "version": "20270294000000"
       },
       {
         "name": "comentarios_sem_bitrix",

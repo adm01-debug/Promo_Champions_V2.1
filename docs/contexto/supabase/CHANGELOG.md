@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-25 16:46 UTC
+
+- **cron jobs** alterado (6): `11:gc-call-recording-ingest-jobs`, `14:purge-rollback-snapshots-daily`, `15:purge_old_telemetry_daily`, `294:csp-reports-purge-diario`, `7:cleanup-stale-logs-daily`, `8:purge-telemetry-retention-daily`
+- **migrations** adicionado (1): `20270294000000_20270294000000_pausa_rotinas_de_expurgo`
+
 ## 2026-12-25 14:54 UTC
 
 - **colunas** alterado (4): `public.external_seller_map.external_source`, `public.integration_connections.kind`, `public.quote_sync_inbound_log.source`, `public.quotes_inbound.source`

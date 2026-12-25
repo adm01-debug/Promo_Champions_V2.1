@@ -6,14 +6,14 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 |---|---|---|---|---|---|---|
 | 1 | weekly-league-reset | `0 0 * * 1` | sim | postgres | postgres | `SELECT public.process_weekly_league_reset()` |
 | 6 | cleanup-webhook-dedupe | `0 */6 * * *` | sim | postgres | postgres | `SELECT public.fn_cleanup_webhook_dedupe();` |
-| 7 | cleanup-stale-logs-daily | `15 3 * * *` | sim | postgres | postgres | ` SELECT public.fn_cleanup_stale_logs(90); ` |
-| 8 | purge-telemetry-retention-daily | `30 3 * * *` | sim | postgres | postgres | `SELECT public.purge_telemetry_retention();` |
+| 7 | cleanup-stale-logs-daily | `15 3 * * *` | não | postgres | postgres | ` SELECT public.fn_cleanup_stale_logs(90); ` |
+| 8 | purge-telemetry-retention-daily | `30 3 * * *` | não | postgres | postgres | `SELECT public.purge_telemetry_retention();` |
 | 9 | reset-pg-stat-statements-weekly | `0 4 * * 1` | sim | postgres | postgres | `SELECT public.reset_pg_stat_statements_weekly();` |
-| 11 | gc-call-recording-ingest-jobs | `15 3 * * *` | sim | postgres | postgres | ` SELECT public.fn_gc_call_recording_ingest_jobs(); ` |
+| 11 | gc-call-recording-ingest-jobs | `15 3 * * *` | não | postgres | postgres | ` SELECT public.fn_gc_call_recording_ingest_jobs(); ` |
 | 12 | campaign-health-alert-30min | `*/30 * * * *` | sim | postgres | postgres | `SELECT public.trigger_campaign_health_alert();` |
 | 13 | capture-rollback-snapshot-5min | `0-59/5 * * * *` | sim | postgres | postgres | `SELECT public.admin_capture_rollback_snapshot()` |
-| 14 | purge-rollback-snapshots-daily | `20 3 * * *` | sim | postgres | postgres | `SELECT public.fn_purge_rollback_snapshots()` |
-| 15 | purge_old_telemetry_daily | `15 3 * * *` | sim | postgres | postgres | `SELECT public.purge_old_telemetry(90)` |
+| 14 | purge-rollback-snapshots-daily | `20 3 * * *` | não | postgres | postgres | `SELECT public.fn_purge_rollback_snapshots()` |
+| 15 | purge_old_telemetry_daily | `15 3 * * *` | não | postgres | postgres | `SELECT public.purge_old_telemetry(90)` |
 | 16 | detect_slow_queries_hourly | `20 * * * *` | sim | postgres | postgres | `SELECT public.detect_slow_queries(500, 100)` |
 | 17 | detect-stalled-cron-15min | `0-59/15 * * * *` | sim | postgres | postgres | `SELECT public.detect_stalled_cron_jobs()` |
 | 29 | auto-task-queue-hourly | `0 * * * *` | sim | postgres | postgres | `SELECT public.trigger_generate_urgent_client_tasks();` |
@@ -75,7 +75,7 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 291 | retry-pending-internal-edge-jobs-2min | `*/2 * * * *` | sim | postgres | postgres | `SELECT public.retry_pending_internal_edge_jobs();` |
 | 292 | webhook-deliveries-reenvio | `*/5 * * * *` | sim | postgres | postgres | `   SELECT net.http_post(     url := (SELECT value FROM public._internal_secrets WHERE key = 'functions_base_url') \|\| '/dispatch-webhook-retry',     headers := jsonb_build_object(       'Content-Type', 'application/json',       'apikey', (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'Authorization', 'Bearer ' \|\| (SELECT value FROM public._internal_secrets WHERE key = 'anon_key'),       'X-Cron-Secret', (SELECT value FROM public._internal_secrets WHERE key = 'coaching_cron_secret')     ),     body := jsonb_build_object('trigger', 'cron')   );   ` |
 | 293 | error-log-alerter-10min | `*/10 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('error-log-alerter');` |
-| 294 | csp-reports-purge-diario | `20 4 * * *` | sim | postgres | postgres | `SELECT public.fn_csp_reports_purge(90);` |
+| 294 | csp-reports-purge-diario | `20 4 * * *` | não | postgres | postgres | `SELECT public.fn_csp_reports_purge(90);` |
 | 302 | sales-dispatch-outbox-5min | `4-59/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
 | 305 | sales-dispatch-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('sales-dispatch');` |
 | 306 | comissao_provisoria_vira_firme | `10 8 * * *` | sim | postgres | postgres | `SELECT private.fn_confirma_comissoes_maduras();` |

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "86e4b3db650e45dc729dc75a8f7d0d15027f1cde",
+  "commit": "559f418be9b505ad9bbea18703f67570a4824b03",
   "branch": "main",
-  "data_commit": "2026-12-25T13:52:27Z",
+  "data_commit": "2026-12-25T12:08:41-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "559f418",
+    "data": "2026-12-25",
+    "assunto": "chore(db): pausa rotinas de expurgo (#1806)"
+   },
    {
     "sha": "86e4b3d",
     "data": "2026-12-25",
@@ -126,14 +131,9 @@
     "sha": "4f86e2a",
     "data": "2026-12-23",
     "assunto": "fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)"
-   },
-   {
-    "sha": "425e992",
-    "data": "2026-12-23",
-    "assunto": "feat(indicadores): porta indicadores-360 do Champions para o Promo 360 (#1764)"
    }
   ],
-  "arquivos_mudados_7d": 441,
+  "arquivos_mudados_7d": 442,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -314,7 +314,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4959,
+  "arquivos_total": 4960,
   "arquivos_codigo": 3486,
   "linhas_codigo": 570074,
   "rotas": 186,
@@ -326,7 +326,7 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 447,
-  "migrations": 965,
+  "migrations": 966,
   "cron_jobs": 74,
   "testes": 739,
   "workflows": 35,
