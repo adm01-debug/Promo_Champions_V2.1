@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(db): saved_filters para de rodar o gatilho de filtro padrao duas vezes (#1788)",
+   "fix(ci): gate aceita migration legada do ledger como ja aplicada (#1801)",
+   "fix(ci): gate de schema confunde ADD CONSTRAINT com coluna (#1800)",
    "docs: reauditoria técnica das 20 dimensões (nota 6,2, era 6,0) (#1803)",
-   "chore: atualiza o grafo do Graphify [auto] (#1802)",
-   "docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)",
-   "infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)"
+   "chore: atualiza o grafo do Graphify [auto] (#1802)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -186,7 +186,7 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 448,
+   "linhas": 469,
    "env": [
     "GH_TOKEN",
     "GITHUB_REF",
@@ -353,7 +353,7 @@
   {
    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
    "descricao": "* Etapa 037 - guarda da rede de seguranca do schema (docs/qa/04-PLANO.md).",
-   "linhas": 501,
+   "linhas": 589,
    "env": [],
    "npm_scripts": [
     "schema:fresh"

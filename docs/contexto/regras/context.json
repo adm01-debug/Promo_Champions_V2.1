@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "67572f9065f6cd3da76f4ce23632df9e4fdb1c83",
+  "sha": "0e6abf5c5f52cb1d0b661a52794e9590711a9dd0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 08:16 UTC",
-  "files_total": 4957,
-  "code_files": 4505,
-  "code_lines": 638047
+  "generated_at": "2026-12-25 11:56 UTC",
+  "files_total": 4959,
+  "code_files": 4506,
+  "code_lines": 638178
  },
  "version": "1.3.2",
- "facts_hash": "49a29624d1e161b6",
+ "facts_hash": "2baa4ce638b838c5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1019,
+   ".sql": 1020,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -48161,15 +48161,6 @@
     "src": "supabase/migrations/20260105000002_audit_trail.sql"
    },
    {
-    "name": "ensure_single_default_filter_trigger",
-    "when": "BEFORE INSERT OR UPDATE",
-    "table": "saved_filters",
-    "function": "ensure_single_default_filter",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql"
-   },
-   {
     "name": "trg_sequences_updated_at",
     "when": "BEFORE UPDATE",
     "table": "sequences",
@@ -76362,6 +76353,7 @@
    "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
    "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
    "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
+   "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -127103,7 +127095,7 @@
   {
    "module": "scripts",
    "files": 117,
-   "lines": 28709,
+   "lines": 28818,
    "tables": [
     "a",
     "achievements",
@@ -129245,8 +129237,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 962,
-   "lines": 90424,
+   "files": 963,
+   "lines": 90446,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -227678,15 +227670,6 @@
     "src": "supabase/migrations/20260105000002_audit_trail.sql"
    },
    {
-    "name": "ensure_single_default_filter_trigger",
-    "when": "BEFORE INSERT OR UPDATE",
-    "table": "saved_filters",
-    "function": "ensure_single_default_filter",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/migrations/20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql"
-   },
-   {
     "name": "trg_sequences_updated_at",
     "when": "BEFORE UPDATE",
     "table": "sequences",
@@ -286164,7 +286147,7 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 448,
+   "lines": 469,
    "exports": [
     "function colisoesDeVersaoNaFila",
     "function migrationsDasPrsAbertas",
@@ -286185,6 +286168,10 @@
     {
      "name": "MIGRATIONS_DIR",
      "value": "'supabase/migrations'"
+    },
+    {
+     "name": "LEDGER_DE_VERSOES_LEGADAS",
+     "value": "'scripts/db-audit/legacy-ledger-versions.txt'"
     }
    ],
    "rule_comments": [
@@ -286197,12 +286184,12 @@
     "supabase/migrations/ de cada PR aberta. O próprio PR deve ser excluído pelo",
     "Regra 9 (parte de rede): lista as migrations de cada PR aberta.",
     "estourariam o limite de taxa. GraphQL resolve em 1 a 2 requisições.",
+    "reaplica??o, e a regra de vers?o crescente (que existe para garantir ordem de",
     "Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff",
     "Regra 9: versão -> nome do arquivo, para todas as migrations que este PR",
     "--- Regra 9: colisão de versão com a fila de PRs abertas ----------------",
     "// Por que não basta a regra 2: ela compara só os arquivos presentes na",
-    "// Esta regra precisa da API do GitHub. Sem token (rodada local) ou se a",
-    "consulta falhar, vira AVISO: um gate que depende de rede não pode"
+    "// Esta regra precisa da API do GitHub. Sem token (rodada local) ou se a"
    ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
   },
@@ -288048,7 +288035,7 @@
   },
   "scripts/db/check-schema-sql-fresh.mjs": {
    "path": "scripts/db/check-schema-sql-fresh.mjs",
-   "lines": 501,
+   "lines": 589,
    "params": [
     {
      "name": "SCHEMA",
@@ -377570,6 +377557,10 @@
     "notify"
    ]
   },
+  "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql": {
+   "path": "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
+   "lines": 22
+  },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
    "lines": 19,
@@ -380149,10 +380140,39 @@
   }
  },
  "git": {
-  "sha": "67572f9065f6cd3da76f4ce23632df9e4fdb1c83",
+  "sha": "0e6abf5c5f52cb1d0b661a52794e9590711a9dd0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0e6abf5",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): saved_filters para de rodar o gatilho de filtro padrao duas vezes (#1788)",
+    "files": [
+     "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql"
+    ]
+   },
+   {
+    "sha": "da7b22d",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(ci): gate aceita migration legada do ledger como ja aplicada (#1801)",
+    "files": [
+     "scripts/check-migrations.mjs"
+    ]
+   },
+   {
+    "sha": "dd10f92",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(ci): gate de schema confunde ADD CONSTRAINT com coluna (#1800)",
+    "files": [
+     "scripts/db/check-schema-sql-fresh.mjs"
+    ]
+   },
    {
     "sha": "67572f9",
     "date": "2026-12-25",
@@ -380484,69 +380504,20 @@
     "files": [
      "docs/auditoria-design/RELATORIO-SESSAO-261223.md"
     ]
-   },
-   {
-    "sha": "d645442",
-    "date": "2026-12-23",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.18.0 (#1748)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "ac28e75",
-    "date": "2026-12-23",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1757)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "cefdb48",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "fix(db): exclusao de orcamento leva junto a prova da RN-24 e a cadencia (#1746)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "src/test/quote-to-sale-seed-rn24.test.ts",
-     "supabase/migrations/20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql",
-     "supabase/schema.sql",
-     "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
-     "tests/e2e/helpers/quote-to-sale-helpers.ts",
-     "tests/e2e/quote-to-sale-api-forbidden.spec.ts",
-     "tests/e2e/quote-to-sale-error-payload-ui.spec.ts",
-     "tests/e2e/quote-to-sale-forbidden.spec.ts",
-     "tests/e2e/quote-to-sale-invalid-total.spec.ts",
-     "tests/e2e/quote-to-sale-race-approved-plus-ui.spec.ts",
-     "tests/e2e/quote-to-sale-ui-error-alt.spec.ts",
-     "tests/e2e/quote-to-sale-ui-error.spec.ts",
-     "tests/e2e/quote-to-sale-ui-plus-rpc.spec.ts",
-     "tests/e2e/quote-to-sale-validations.spec.ts",
-     "tests/e2e/quote-to-sale.spec.ts"
-    ]
    }
   ],
   "hot_files": [
    [
-    "supabase/schema.sql",
-    8
-   ],
-   [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    5
+    6
    ],
    [
-    "package-lock.json",
-    4
+    "supabase/schema.sql",
+    6
    ],
    [
-    "package.json",
-    4
+    "scripts/db/check-schema-sql-fresh.mjs",
+    3
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -380557,11 +380528,11 @@
     3
    ],
    [
-    ".release-please-manifest.json",
+    "package-lock.json",
     3
    ],
    [
-    "CHANGELOG.md",
+    "package.json",
     3
    ],
    [
@@ -380585,7 +380556,11 @@
     2
    ],
    [
-    "scripts/db/check-schema-sql-fresh.mjs",
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
     2
    ],
    [
@@ -380593,23 +380568,23 @@
     2
    ],
    [
+    "docs/estado/PRS-FECHADAS-SEM-MERGE-24-12-2026.md",
+    1
+   ],
+   [
+    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
+    1
+   ],
+   [
+    "scripts/check-migrations.mjs",
+    1
+   ],
+   [
     "docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md",
     1
    ],
    [
     "src/constants/index.ts",
-    1
-   ],
-   [
-    ".github/workflows/quote-to-sale-e2e.yml",
-    1
-   ],
-   [
-    ".env.example",
-    1
-   ],
-   [
-    "docs/estado/BITRIX-FORA.md",
     1
    ]
   ]

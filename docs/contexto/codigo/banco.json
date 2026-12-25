@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 962,
+ "migrations": 963,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2479,13 +2479,6 @@
    "evento": "update",
    "tabela": "salesperson_xp",
    "funcao": "update_updated_at_column"
-  },
-  {
-   "nome": "ensure_single_default_filter_trigger",
-   "quando": "before",
-   "evento": "insert or update",
-   "tabela": "saved_filters",
-   "funcao": "ensure_single_default_filter"
   },
   {
    "nome": "trigger_saved_filters_updated_at",
@@ -42639,7 +42632,6 @@
    "usada_no_front": 2,
    "usada_em_edges": [],
    "triggers": [
-    "ensure_single_default_filter_trigger",
     "trigger_saved_filters_updated_at",
     "trigger_single_default_filter",
     "update_saved_filters_updated_at"
