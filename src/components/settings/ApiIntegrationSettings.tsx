@@ -104,7 +104,7 @@ export function ApiIntegrationSettings() {
                   <Label htmlFor="company-name">Nome da Companhia/Integração</Label>
                   <Input
                     id="company-name"
-                    placeholder="Ex: Sistema ERP, Singu..."
+                    placeholder="Ex: Sistema ERP, Promo Gifts..."
                     value={companyName}
                     onChange={e => setCompanyName(e.target.value)}
                   />
