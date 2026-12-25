@@ -109,7 +109,9 @@ function objetosDeDdl(sql) {
   // `COMMENT ON ...` e DDL descritivo: nao cria nem altera schema, mas o dump
   // o emite. Sai do teste de "DDL de outro objeto" para nao mascarar funcao.
   const ddlAlemDoComentario = foraDeBlocos.replace(
-    /\bCOMMENT\s+ON\s+[\s\S]*?;/gi,
+    // Consome string literal no meio ('...''...') para o `;` de dentro dela
+    // nao encerrar o COMMENT antes da hora.
+    /\bCOMMENT\s+ON\s+(?:'(?:[^']|'')*'|[^;'])*;/gi,
     ' '
   );
   const objeto =
