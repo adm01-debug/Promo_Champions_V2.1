@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f0996487d4536360b3054e5aed6fbd6577c4ce17",
+  "commit": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
   "branch": "main",
-  "data_commit": "2026-12-24T09:45:52Z",
+  "data_commit": "2026-12-24T21:17:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d8289f1",
+    "data": "2026-12-24",
+    "assunto": "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)"
+   },
+   {
+    "sha": "4a33d0d",
+    "data": "2026-12-24",
+    "assunto": "docs(crm): fecha a etapa 043 com a medicao em producao (#1784)"
+   },
+   {
+    "sha": "9b8d80a",
+    "data": "2026-12-24",
+    "assunto": "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)"
+   },
    {
     "sha": "f099648",
     "data": "2026-12-24",
@@ -116,28 +131,13 @@
     "sha": "42c1021",
     "data": "2026-12-22",
     "assunto": "chore(bitrix): remove os ultimos residuos de codigo do Bitrix24 (#1750)"
-   },
-   {
-    "sha": "8daab2d",
-    "data": "2026-12-22",
-    "assunto": "chore(deps-dev): bump the testing group with 2 updates (#1692)"
-   },
-   {
-    "sha": "ab11584",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump react-window from 2.5.5 to 2.5.6 (#1701)"
-   },
-   {
-    "sha": "8715deb",
-    "data": "2026-12-22",
-    "assunto": "chore(deps): bump lucide-react from 1.89.0 to 1.92.0 (#1702)"
    }
   ],
-  "arquivos_mudados_7d": 535,
+  "arquivos_mudados_7d": 527,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 132
+    "mudancas": 133
    },
    {
     "pasta": "src/components/admin",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 20
+    "mudancas": 21
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -227,6 +227,10 @@
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 7
    },
    {
@@ -242,11 +246,11 @@
     "mudancas": 6
    },
    {
-    "arquivo": "docs/estado/policies-snapshot.json",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
     "mudancas": 6
    },
    {
@@ -258,6 +262,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 6
    },
@@ -266,7 +274,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "arquivo": "docs/qa/05-PROGRESSO.md",
     "mudancas": 5
    },
    {
@@ -288,14 +296,6 @@
    {
     "arquivo": "src/pages/ImportExport.tsx",
     "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/Orcamentos.tsx",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "src/pages/PoliticaFrete.tsx",
-    "mudancas": 5
    }
   ],
   "autores_30d": [
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4949,
-  "arquivos_codigo": 3485,
-  "linhas_codigo": 569814,
+  "arquivos_total": 4950,
+  "arquivos_codigo": 3486,
+  "linhas_codigo": 569946,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 447,
   "migrations": 961,
   "cron_jobs": 74,
-  "testes": 736,
+  "testes": 737,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 307
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29340
+   "linhas": 29294
   },
   "src/lib": {
    "arquivos": 170,
@@ -719,8 +719,8 @@
    "linhas": 250
   },
   "tests/e2e": {
-   "arquivos": 55,
-   "linhas": 8343
+   "arquivos": 56,
+   "linhas": 8521
   },
   "tests/migrations": {
    "arquivos": 3,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 28928
+   "linhas": 28882
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -839,7 +839,7 @@
  ],
  "qualidade": {
   "any": 11,
-  "console_log": 218,
+  "console_log": 219,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,

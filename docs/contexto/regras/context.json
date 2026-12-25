@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f0996487d4536360b3054e5aed6fbd6577c4ce17",
+  "sha": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-24 11:05 UTC",
-  "files_total": 4954,
-  "code_files": 4503,
-  "code_lines": 637787
+  "generated_at": "2026-12-25 00:47 UTC",
+  "files_total": 4955,
+  "code_files": 4504,
+  "code_lines": 637965
  },
  "version": "1.3.2",
- "facts_hash": "2279d8fb6fc0ad9f",
+ "facts_hash": "76e14362ea1a8528",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1780,
-   ".ts": 1603,
+   ".ts": 1604,
    ".sql": 1018,
    ".mjs": 91,
    ".js": 6,
@@ -129457,8 +129457,8 @@
   },
   {
    "module": "tests",
-   "files": 60,
-   "lines": 9294,
+   "files": 61,
+   "lines": 9472,
    "tables": [
     "accounts",
     "audit_logs",
@@ -129516,6 +129516,7 @@
     "tests/e2e/pages-crm-core.spec.ts",
     "tests/e2e/pages-customer-success.spec.ts",
     "tests/e2e/pages-gamification.spec.ts",
+    "tests/e2e/pages-ligacoes-escrita.spec.ts",
     "tests/e2e/pages-ligacoes-orfaos.spec.ts",
     "tests/e2e/pages-navigation.spec.ts",
     "tests/e2e/pages-reports-hubs.spec.ts",
@@ -137608,16 +137609,21 @@
     "src/lib/webVitals.ts",
     "src/pages/Vendedores.tsx"
    ],
+   "E2E_ESCRITA_PRODUCAO": [
+    "tests/e2e/pages-ligacoes-escrita.spec.ts"
+   ],
    "E2E_TEST_EMAIL": [
     "scripts/e2e-precheck.mjs",
     "scripts/verify-quote-to-sale-invariants.ts",
     "tests/e2e/global-setup.ts",
+    "tests/e2e/pages-ligacoes-escrita.spec.ts",
     "tests/e2e/pages-ligacoes-orfaos.spec.ts"
    ],
    "E2E_TEST_PASSWORD": [
     "scripts/e2e-precheck.mjs",
     "scripts/verify-quote-to-sale-invariants.ts",
     "tests/e2e/global-setup.ts",
+    "tests/e2e/pages-ligacoes-escrita.spec.ts",
     "tests/e2e/pages-ligacoes-orfaos.spec.ts"
    ],
    "EDGE_BASE_URL": [
@@ -175611,7 +175617,7 @@
    {
     "file": "supabase/functions/external-db-bridge/index.ts",
     "name": "ALLOWED_COLUMNS",
-    "body": "activities: [ 'activity_type', 'client_id', 'contact_name', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'duration_minutes', 'id', 'lead_status', 'mql_qualified_at', 'notes', 'outcome', 'qualification_score', 'sale_id', 'salesperson_id' ], clients: [ 'activated_at', 'company', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'email', 'email_verified', 'id', 'is_activated', 'last_enrichment_id', 'last_interaction_at', 'lat', 'lead_source', 'lng', 'name', 'phone', 'phone_verified', 'ramo_atividade', 'total_value', 'updated_at', 'user_id' ], icp_data: [ 'bitrix_id', 'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score', 'id', 'is_icp_match', 'num_colabo …"
+    "body": "activities: [ 'activity_type', 'client_id', 'contact_name', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'duration_minutes', 'id', 'lead_status', 'mql_qualified_at', 'notes', 'outcome', 'qualification_score', 'sale_id', 'salesperson_id' ], clients: [ 'activated_at', 'company', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'email', 'email_verified', 'id', 'is_activated', 'last_enrichment_id', 'last_interaction_at', 'lat', 'lead_source', 'lng', 'name', 'phone', 'phone_verified', 'ramo_atividade', 'total_value', 'updated_at', 'user_id' ], icp_data: [ 'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score', 'id', 'is_icp_match', 'num_colaboradores', 'ra …"
    }
   ],
   "status_values": [
@@ -214130,6 +214136,22 @@
    {
     "file": "tests/e2e/pages-gamification.spec.ts",
     "name": "carrega página"
+   },
+   {
+    "file": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+    "name": "Ligações com dado real em produção"
+   },
+   {
+    "file": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+    "name": "inscreve 1 contato numa sequência temporária (#1428)"
+   },
+   {
+    "file": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+    "name": "atribui e mostra a variante de um experimento temporário (#1498)"
+   },
+   {
+    "file": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+    "name": "resgata de verdade um desafio concluído e mostra o aviso (#1500)"
    },
    {
     "file": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
@@ -315163,7 +315185,7 @@
   },
   "src/hooks/useICPData.ts": {
    "path": "src/hooks/useICPData.ts",
-   "lines": 167,
+   "lines": 166,
    "exports": [
     "interface ICPData",
     "function useICPData",
@@ -317012,7 +317034,7 @@
   },
   "src/hooks/usePipeline.ts": {
    "path": "src/hooks/usePipeline.ts",
-   "lines": 245,
+   "lines": 246,
    "exports": [
     "type PipelineStageId",
     "interface PipelineStageConfig",
@@ -360771,7 +360793,7 @@
    "transition_maps": [
     {
      "name": "ALLOWED_COLUMNS",
-     "body": "activities: [ 'activity_type', 'client_id', 'contact_name', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'duration_minutes', 'id', 'lead_status', 'mql_qualified_at', 'notes', 'outcome', 'qualification_score', 'sale_id', 'salesperson_id' ], clients: [ 'activated_at', 'company', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'email', 'email_verified', 'id', 'is_activated', 'last_enrichment_id', 'last_interaction_at', 'lat', 'lead_source', 'lng', 'name', 'phone', 'phone_verified', 'ramo_atividade', 'total_value', 'updated_at', 'user_id' ], icp_data: [ 'bitrix_id', 'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score', 'id', 'is_icp_match', 'num_colabo …"
+     "body": "activities: [ 'activity_type', 'client_id', 'contact_name', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'duration_minutes', 'id', 'lead_status', 'mql_qualified_at', 'notes', 'outcome', 'qualification_score', 'sale_id', 'salesperson_id' ], clients: [ 'activated_at', 'company', 'created_at', 'delete_reason', 'deleted_at', 'deleted_by', 'email', 'email_verified', 'id', 'is_activated', 'last_enrichment_id', 'last_interaction_at', 'lat', 'lead_source', 'lng', 'name', 'phone', 'phone_verified', 'ramo_atividade', 'total_value', 'updated_at', 'user_id' ], icp_data: [ 'capital_social', 'client_id', 'created_at', 'grupo_nicho', 'icp_score', 'id', 'is_icp_match', 'num_colaboradores', 'ra …"
     }
    ],
    "status_values": [
@@ -378409,6 +378431,37 @@
     "carrega página"
    ]
   },
+  "tests/e2e/pages-ligacoes-escrita.spec.ts": {
+   "path": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+   "lines": 178,
+   "is_test": true,
+   "env": [
+    "E2E_ESCRITA_PRODUCAO",
+    "E2E_TEST_EMAIL",
+    "E2E_TEST_PASSWORD"
+   ],
+   "temporal": [
+    ").toBeVisible({ timeout: 20_000 });",
+    ".waitFor({ state: 'visible', timeout: 30_000 })",
+    "await expect(badge).toHaveText(/Controle|Variante/, { timeout: 20_000 });",
+    "await expect(cartao).toBeVisible({ timeout: 20_000 });",
+    "await expect(cartao).toHaveCount(0, { timeout: 20_000 });",
+    "await expect(page).not.toHaveURL(/\\/auth$/, { timeout: 30_000 });",
+    "await expect(page.getByText(/XP Ganhos!/)).toBeVisible({ timeout: 10_000 });",
+    "await expect(page.getByText(nome).first()).toBeVisible({ timeout: 20_000 });",
+    "await expect(primeiro).toBeVisible({ timeout: 20_000 });",
+    "await expect.poll(() => atribuicoes.length, { timeout: 30_000 }).toBeGreaterThan(0);",
+    "timeout: 20_000,",
+    "{ timeout: 20_000 }",
+    "{ timeout: 30_000 }"
+   ],
+   "tests": [
+    "Ligações com dado real em produção",
+    "inscreve 1 contato numa sequência temporária (#1428)",
+    "atribui e mostra a variante de um experimento temporário (#1498)",
+    "resgata de verdade um desafio concluído e mostra o aviso (#1500)"
+   ]
+  },
   "tests/e2e/pages-ligacoes-orfaos.spec.ts": {
    "path": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
    "lines": 313,
@@ -380117,10 +380170,44 @@
   }
  },
  "git": {
-  "sha": "f0996487d4536360b3054e5aed6fbd6577c4ce17",
+  "sha": "d8289f1cad10ede4d0ad2bcce9345a39be38d8e9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d8289f1",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)",
+    "files": [
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/run-retry-tests/contract_test.ts"
+    ]
+   },
+   {
+    "sha": "4a33d0d",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "docs(crm): fecha a etapa 043 com a medicao em producao (#1784)",
+    "files": [
+     "docs/estado/policies-snapshot.json",
+     "docs/qa/05-PROGRESSO.md",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "src/hooks/useICPData.ts",
+     "src/hooks/usePipeline.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/functions/external-db-bridge/index.ts"
+    ]
+   },
+   {
+    "sha": "9b8d80a",
+    "date": "2026-12-24",
+    "author": "adm01-debug",
+    "subject": "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)",
+    "files": [
+     "tests/e2e/pages-ligacoes-escrita.spec.ts"
+    ]
+   },
    {
     "sha": "f099648",
     "date": "2026-12-24",
@@ -380474,58 +380561,28 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "135d332",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump es-toolkit from 1.49.0 to 1.54.0 (#1744)",
-    "files": [
-     "package-lock.json"
-    ]
-   },
-   {
-    "sha": "4b59909",
-    "date": "2026-12-22",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump @sentry/react from 11.24.0 to 11.27.0 (#1704)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "62fcd16",
-    "date": "2026-12-22",
-    "author": "adm01-debug",
-    "subject": "fix(ci): main volta a passar no SQL Suites (asserção por nome + snapshot de policies) (#1743)",
-    "files": [
-     "docs/estado/policies-snapshot.json",
-     "supabase/tests/canonical_post_migration_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    11
+    9
    ],
    [
     "package.json",
-    10
-   ],
-   [
-    "deno.lock",
-    7
+    9
    ],
    [
     "supabase/schema.sql",
     6
    ],
    [
+    "deno.lock",
+    6
+   ],
+   [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    4
+    5
    ],
    [
     "docs/contratos/indicadores-360-champions.md",
@@ -380538,6 +380595,14 @@
    [
     "CHANGELOG.md",
     3
+   ],
+   [
+    "docs/qa/05-PROGRESSO.md",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -380568,23 +380633,15 @@
     2
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
+    "supabase/functions/_shared/webhook-validator.ts",
     1
    ],
    [
-    "src/hooks/useQuotes.ts",
+    "supabase/functions/run-retry-tests/contract_test.ts",
     1
    ],
    [
-    "src/test/factories.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
+    "docs/estado/policies-snapshot.json",
     1
    ]
   ]

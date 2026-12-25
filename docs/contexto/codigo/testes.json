@@ -5,10 +5,10 @@
   "vitest",
   "playwright"
  ],
- "total": 736,
+ "total": 737,
  "por_tipo": {
   "contrato": 9,
-  "e2e": 55,
+  "e2e": 56,
   "pytest": 2,
   "qa": 2,
   "unit": 617
@@ -20,7 +20,7 @@
   },
   {
    "padrao": "tests/",
-   "arquivos": 60
+   "arquivos": 61
   },
   {
    "padrao": "outro",
@@ -5852,6 +5852,13 @@
    "linhas": 163,
    "testa": [],
    "casos": 30
+  },
+  {
+   "arquivo": "tests/e2e/pages-ligacoes-escrita.spec.ts",
+   "tipo": "e2e",
+   "linhas": 178,
+   "testa": [],
+   "casos": 8
   },
   {
    "arquivo": "tests/e2e/pages-ligacoes-orfaos.spec.ts",
