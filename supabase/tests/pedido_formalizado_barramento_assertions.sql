@@ -30,8 +30,9 @@ BEGIN
     (v_q1, 'Prova E102', 'completo',     'sent', v_cli, 'GIFTS-ORC-1', 'emp-singu-1', 'cont-singu-1'),
     (v_q2, 'Prova E102', 'sem contato',  'sent', v_cli, 'GIFTS-ORC-2', 'emp-singu-1', NULL),
     (v_q3, 'Prova E102', 'sem prova',    'sent', v_cli, 'GIFTS-ORC-3', 'emp-singu-1', 'cont-singu-1');
-  INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
-  VALUES (v_q1, 'manual_upload', 'compras@cliente.example') RETURNING id INTO v_ev;
+  -- manual_upload exige o arquivo, na pasta do orçamento (quote_approval_evidence_arquivo_check e _path_check)
+  INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email, storage_path, file_sha256)
+  VALUES (v_q1, 'manual_upload', 'compras@cliente.example', v_q1::text || '/aceite.eml', repeat('0', 64)) RETURNING id INTO v_ev;
   UPDATE public.quotes SET approval_evidence_id = v_ev WHERE id = v_q1;
   INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email)
   VALUES (v_q2, 'fuxico', 'compras@cliente.example') RETURNING id INTO v_ev;
