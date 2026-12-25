@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "559f418be9b505ad9bbea18703f67570a4824b03",
+  "commit": "08a300cca56944c1f587b1849642fab510df1710",
   "branch": "main",
-  "data_commit": "2026-12-25T12:08:41-03:00",
+  "data_commit": "2026-12-25T15:53:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "08a300c",
+    "data": "2026-12-25",
+    "assunto": "fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)"
+   },
+   {
+    "sha": "e92de54",
+    "data": "2026-12-25",
+    "assunto": "chore(main): release 1.21.0 (#1778)"
+   },
    {
     "sha": "559f418",
     "data": "2026-12-25",
@@ -121,16 +131,6 @@
     "sha": "a2c284c",
     "data": "2026-12-24",
     "assunto": "chore(main): release 1.20.0 (#1769)"
-   },
-   {
-    "sha": "a322fbc",
-    "data": "2026-12-23",
-    "assunto": "feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)"
-   },
-   {
-    "sha": "4f86e2a",
-    "data": "2026-12-23",
-    "assunto": "fix(gate): isenta migration cujos objetos ja estao no schema.sql (#1770)"
    }
   ],
   "arquivos_mudados_7d": 442,
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 36
+    "mudancas": 37
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 35
+    "mudancas": 36
    },
    {
     "arquivo": "deno.lock",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 249
+    "commits": 248
    },
    {
     "autor": "dependabot[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 23
+    "commits": 24
    }
   ]
  },

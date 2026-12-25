@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)",
+   "chore(main): release 1.21.0 (#1778)",
    "chore(db): pausa rotinas de expurgo (#1806)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1805)",
-   "fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)",
-   "fix(db): sales_outbox aceita quarentena e historico tambem no repo (#1791)",
-   "fix(db): saved_filters para de rodar o gatilho de filtro padrao duas vezes (#1788)"
+   "fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

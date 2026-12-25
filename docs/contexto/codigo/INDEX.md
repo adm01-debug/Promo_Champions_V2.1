@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `559f418be9b505ad9bbea18703f67570a4824b03` (2026-12-25T12:08:41-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `08a300cca56944c1f587b1849642fab510df1710` (2026-12-25T15:53:34Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -671,21 +671,21 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35213 nós · 98851 arestas · 1659 comunidades · grafo do commit `559f418b`
-- comunidades maiores: schema.sql (571), Parcial (501) (495), Badge (455), Button (451), cn (445), button.tsx (442), Índice (395), CardDescription (384), lucide-react (371), sonner (369), public (347), CardHeader (344)
+- 35216 nós · 98854 arestas · 1669 comunidades · grafo do commit `08a300cc`
+- comunidades maiores: Card (1230), Button (914), schema.sql (601), Badge (510), Parcial (501) (495), getCorsHeaders (408), Índice (395), @tanstack/react-query (385), public (373), Parcial (325) (323), vitest (307), public.sales (283)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/schema.sql (58)
 - inventario/estado/rotas.json (43)
-- package.json (36)
-- package-lock.json (35)
+- package.json (37)
+- package-lock.json (36)
 - deno.lock (25)
 - src/integrations/supabase/types.ts (22)
 - .github/workflows/pr-checks.yml (10)
 - scripts/db-audit/legacy-ledger-versions.txt (9)
-- CHANGELOG.md (7)
+- CHANGELOG.md (8)
 - docs/estado/policies-snapshot.json (7)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
@@ -809,7 +809,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `.github/ENVIRONMENTS.md` — GitHub Environments — Modelo de Segurança (73 linhas)
 - `.github/pull_request_template.md` (92 linhas)
 - `AGENTS.md` — AGENTS.md — Promo_Champions_V2.1 (88 linhas)
-- `CHANGELOG.md` — Changelog (683 linhas)
+- `CHANGELOG.md` — Changelog (701 linhas)
 - `CLAUDE.md` (2 linhas)
 - `CODE_OF_CONDUCT.md` — Código de Conduta — Promo Champions (38 linhas)
 - `CONTRIBUTING.md` — Contribuindo com Promo Champions v2 (78 linhas)
@@ -875,9 +875,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (506 linhas)
 - subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/estado (22), docs/runbooks (21), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/contratos (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
-- CHANGELOG topo: [1.20.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.19.0...promo-champions-v2-v1.20.0) (2026-12-24)
+- CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-25 `08a300c` fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)
+- 2026-12-25 `e92de54` chore(main): release 1.21.0 (#1778)
 - 2026-12-25 `559f418` chore(db): pausa rotinas de expurgo (#1806)
 - 2026-12-25 `86e4b3d` chore(types): sincroniza types.ts com o banco oficial [auto] (#1805)
 - 2026-12-25 `6174a9c` fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)
@@ -891,8 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `00efd8d` chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)
 - 2026-12-25 `9a10012` infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)
 - 2026-12-25 `29953ea` chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)
-- 2026-12-25 `4aa4116` fix(db): auditoria de conversao recusa orcamento inexistente (#1798)
-- 2026-12-24 `f8be620` docs: roteiro da migração de formato das chaves do Supabase (#1792)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
