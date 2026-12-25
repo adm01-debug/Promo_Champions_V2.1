@@ -126,52 +126,6 @@ Regression` — o step "Verificar validade das credenciais Supabase" falha
 3. Teste: dispare um `workflow_dispatch` e induza falha (ou use
    `curl -X POST -d '{"text":"teste"}' <url>` direto na URL).
 
-### 3.5 Migração para o novo formato de chaves do Supabase (`sb_publishable_` / `sb_secret_`)
-
-> Preparado em 2026-12-24 por leitura do código. O estado vivo do banco **não** foi conferido (o gateway MCP
-> do projeto respondeu 401); o que depende dele está marcado com "conferir".
-
-As chaves legadas (`anon` e `service_role`, em JWT) só deixam de valer quando são desligadas no painel. O
-desligamento vale para as duas juntas, é reversível em um clique e não derruba quem está logado.
-
-**O que já está pronto no código**
-
-- `src/integrations/supabase/env.ts` já usa uma chave `sb_publishable_` como padrão.
-- As edges comparam a chave de serviço por igualdade com a própria env (`_shared/internal-service-auth.ts`),
-  não pelo conteúdo do JWT. O formato novo passa sem alteração.
-- As rotinas do pg_cron se autenticam por `X-Cron-Secret`; em 12 das 23 agendadas por `trigger_internal_edge_job`
-  o gateway nem olha a chave (`verify_jwt = false`).
-
-**O que precisa ser feito antes de desligar**
-
-1. **`UNSUBSCRIBE_SECRET`**: conferir se existe em Edge Functions → Secrets. Sem ele, `_shared/unsubscribe.ts`
-   assina os links de descadastro com a chave de serviço, e a troca invalida os links dos e-mails já enviados.
-   Se não existir, criar com um valor próprio e aceitar que links antigos peçam novo descadastro.
-2. **Vercel e GitHub**: se `VITE_SUPABASE_PUBLISHABLE_KEY` estiver definida, tem de começar com `sb_publishable_`.
-   Trocar também `SUPABASE_SERVICE_ROLE_KEY` nos secrets do GitHub por uma `sb_secret_` (a atual já não valida, §1.4).
-3. **Banco** (conferir; as duas consultas devolvem só contagem, nunca o valor):
-
-   ```sql
-   SELECT count(*) FROM cron.job WHERE active AND command LIKE '%eyJ%';
-   SELECT count(*) FROM pg_proc WHERE prosrc LIKE '%eyJhbGciOi%';
-   ```
-
-   Se vier algo diferente de zero, reescrever o job ou a função para ler `public._internal_secrets` antes de seguir.
-4. **`_internal_secrets.anon_key`**: trocar pela chave `sb_publishable_`. Sem isso, 11 rotinas agendadas que não
-   declaram `verify_jwt = false` em `supabase/config.toml` passam a levar 401 no gateway:
-   `calculate-committee-coverage`, `calibrate-win-probability`, `compute-forecast-accuracy`, `qbr-generator`,
-   `qbr-scheduler`, `recompute-stage-baselines`, `renewal-automation`, `run-integration-autotests`,
-   `sales-dispatch`, `send-time-optimizer`, `snapshot-forecast`. Conferir um ciclo de `sales-dispatch` (roda a cada
-   minuto) com 200 **antes** de desligar.
-
-**Desligar e provar**
-
-5. Supabase → Settings → API Keys → Legacy → **Disable**.
-6. Em até 5 minutos: login no front; `sales-dispatch` com 200; `cron-failure-alerter` sem falha nova;
-   um link de descadastro recém-gerado abrindo.
-7. Se algo falhar: mesmo painel → **Re-enable**. Volta em segundos, sem deploy.
-8. Registrar a data em §1.1, §1.4 e §4.
-
 ## 4. Histórico de rotações
 
 | Data | Secret | Motivo                                                                | Downtime |

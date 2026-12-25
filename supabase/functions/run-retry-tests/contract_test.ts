@@ -24,7 +24,7 @@ Deno.test("Contract: CRMEvent - valid payload", () => {
   const payload = {
     event_id: VALID_UUID,
     timestamp: new Date().toISOString(),
-    source: "salesforce",
+    source: "bitrix24",
     payload: { deal_id: 123 }
   };
   const result = validateWebhookPayload(WebhookContracts.crmEvent, payload);
@@ -36,7 +36,7 @@ Deno.test("Contract: CRMEvent - invalid UUID", () => {
   const payload = {
     event_id: "not-a-uuid",
     timestamp: new Date().toISOString(),
-    source: "salesforce",
+    source: "bitrix24",
     payload: {}
   };
   const result = validateWebhookPayload(WebhookContracts.crmEvent, payload);

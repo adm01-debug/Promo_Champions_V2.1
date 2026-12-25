@@ -15545,13 +15545,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
-            foreignKeyName: "quote_conversion_audit_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "quotes"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "quote_conversion_audit_sale_id_fkey"
             columns: ["sale_id"]
             isOneToOne: false
@@ -25766,13 +25759,6 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "vw_pedidos_reais"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quote_conversion_audit_quote_id_fkey"
-            columns: ["quote_id"]
-            isOneToOne: false
-            referencedRelation: "quotes"
             referencedColumns: ["id"]
           },
           {

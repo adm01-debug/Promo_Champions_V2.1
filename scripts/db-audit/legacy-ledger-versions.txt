@@ -311,15 +311,24 @@
 # campos nao enviados em new_values. Remover depois que a PR entrar na main.
 20270275000000
 
-20270284000000
-20270285000000
-20270286000000
-20270287000000
-20270288000000
-20270289000000
-20270290000000
-20270291000000
+# 24/12/2026: a 20270271000000_sales_outbox_constraint_quarentena_e_historico.sql
+# tambem esta aplicada em producao — foi a versao que a PR #1758 usou antes de
+# ser resgatada aqui como 20270279000000. Sem esta linha o drift ve a base com
+# uma versao sem arquivo no repo e reprova toda PR que toca migrations.
+# Remover depois do merge desta PR.
 20270271000000
+
+# 24/12/2026: quatro versoes aplicadas em producao cujos arquivos vivem nas
+# branches de PRs ainda abertas. O gate "Repo vs supabase_migrations" compara a
+# base com O REPO DA BRANCH: enquanto as PRs nao entram na main, cada versao fica
+# orfa e o gate fica vermelho em TODA PR aberta, escondendo falha de verdade.
+# Registradas aqui uma vez so, com a PR dona do arquivo. Remover do arquivo
+# todas as linhas abaixo depois que TODAS essas PRs entrarem na main.
+#
+# 20270271000000 -> PR #1758 (sales_outbox aceita quarentena e historico)
+# 20270277000000 -> PR #1776/#1780 (bitrix fora de verdade)
+# 20270279000000 -> PR #1781 (sales_outbox versao alinhada)
+# 20270280000000 -> PR #1785 (reset de liga semanal so gestor)
 20270277000000
 20270279000000
 20270280000000

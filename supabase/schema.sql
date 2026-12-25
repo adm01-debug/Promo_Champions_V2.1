@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-25. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-24. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -161,7 +161,7 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (437)
+-- 4. TABELAS (438)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -562,6 +562,19 @@ CREATE TABLE IF NOT EXISTS public.battle_participants (
     "team_name" text,
     "current_score" integer default 0 not null,
     "joined_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.bitrix24_sync_logs (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "sync_type" text default 'sync-all'::text not null,
+    "status" text default 'success'::text not null,
+    "companies_from_bitrix" integer default 0,
+    "companies_to_bitrix" integer default 0,
+    "deals_from_bitrix" integer default 0,
+    "deals_to_bitrix" integer default 0,
+    "error_message" text,
+    "duration_ms" integer,
+    "triggered_by" text default 'manual'::text,
+    "created_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.blocked_ips (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -2479,6 +2492,7 @@ CREATE TABLE IF NOT EXISTS public.icp_data (
     "capital_social" numeric(15,2),
     "num_colaboradores" integer,
     "is_icp_match" boolean default false,
+    "bitrix_id" text,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null,
     "icp_score" integer default 0,
@@ -5800,7 +5814,7 @@ ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log
 ALTER TABLE ONLY public.quote_sync_inbound_log ADD CONSTRAINT chk_qs_inbound_log_status_allowed CHECK ((status = ANY (ARRAY['accepted'::text, 'duplicate'::text, 'rejected'::text, 'error'::text, 'ignored'::text, 'processed'::text, 'method_not_allowed'::text, 'unauthorized'::text, 'not_found'::text, 'bad_request'::text])));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_channel_check CHECK (((approval_channel IS NULL) OR (approval_channel = 'email'::text)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_prioridade_check CHECK (((prioridade IS NULL) OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text]))));
-ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text])));
+ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_status_check CHECK ((status = ANY (ARRAY['draft'::text, 'sent'::text, 'approved'::text, 'rejected'::text, 'expired'::text, 'accepted'::text, 'won'::text, 'converted'::text]))) NOT VALID;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_subtotal_non_negative CHECK (((subtotal IS NULL) OR (subtotal >= (0)::numeric)));
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_total_value_non_negative CHECK (((total_value IS NULL) OR (total_value >= (0)::numeric)));
 ALTER TABLE ONLY public.quotes_inbound ADD CONSTRAINT chk_quotes_inbound_client_name_len CHECK (((client_name IS NULL) OR (char_length(client_name) <= 512)));
@@ -5850,7 +5864,6 @@ ALTER TABLE ONLY public.role_permissions ADD CONSTRAINT role_permissions_role_pe
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_amount_positive CHECK ((amount >= (0)::numeric));
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text])));
 ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text]))));
-ALTER TABLE ONLY public.sales ADD CONSTRAINT sales_status_check CHECK ((status = ANY (ARRAY['completed'::text, 'pending'::text, 'cancelled'::text, 'lead'::text, 'qualified'::text, 'proposal'::text, 'negotiation'::text, 'closed'::text, 'prospecting'::text, 'won'::text, 'lost'::text, 'archived'::text])));
 ALTER TABLE ONLY public.sales_goals ADD CONSTRAINT sales_goals_salesperson_id_month_key UNIQUE (salesperson_id, month);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_order_event_key UNIQUE (order_id, event);
 ALTER TABLE ONLY public.sales_outbox ADD CONSTRAINT sales_outbox_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'processing'::text, 'delivered'::text, 'dead'::text, 'quarentena'::text, 'historico'::text])));
@@ -6270,9 +6283,8 @@ ALTER TABLE ONLY public.quota_attainment_forecasts ADD CONSTRAINT quota_attainme
 ALTER TABLE ONLY public.quota_attainment_predictions ADD CONSTRAINT quota_attainment_predictions_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_crm_contact_id_fkey FOREIGN KEY (crm_contact_id) REFERENCES account_contacts(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_client_approval_evidence ADD CONSTRAINT quote_client_approval_evidence_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL NOT VALID;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE RESTRICT NOT VALID;
-ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID;
+ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.quote_conversion_audit ADD CONSTRAINT quote_conversion_audit_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.quote_items ADD CONSTRAINT quote_items_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.quotes ADD CONSTRAINT quotes_approval_evidence_id_fkey FOREIGN KEY (approval_evidence_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT;
@@ -7498,7 +7510,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (932)
+-- 7.2 INDEXES (935)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -7594,6 +7606,7 @@ CREATE INDEX idx_backup_codes_used ON public.user_2fa_backup_codes USING btree (
 CREATE INDEX idx_backup_codes_user ON public.user_2fa_backup_codes USING btree (user_id);
 CREATE INDEX idx_battle_participants_battle_id ON public.battle_participants USING btree (battle_id);
 CREATE INDEX idx_bcm_sale ON public.buying_committee_members USING btree (sale_id);
+CREATE INDEX idx_bitrix24_sync_logs_created_at ON public.bitrix24_sync_logs USING btree (created_at DESC);
 CREATE INDEX idx_blocked_ips_address ON public.blocked_ips USING btree (ip_address);
 CREATE INDEX idx_blocked_ips_blocked_by ON public.blocked_ips USING btree (blocked_by);
 CREATE INDEX idx_blocked_ips_expires ON public.blocked_ips USING btree (expires_at);
@@ -7886,6 +7899,7 @@ CREATE INDEX idx_geo_access_logs_created_at ON public.geo_access_logs USING btre
 CREATE INDEX idx_geo_blocked_regions_blocked_by ON public.geo_blocked_regions USING btree (blocked_by);
 CREATE INDEX idx_geo_blocked_regions_country_code ON public.geo_blocked_regions USING btree (country_code);
 CREATE INDEX idx_health_conn_time ON public.integration_health_checks USING btree (connection_id, checked_at DESC);
+CREATE INDEX idx_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
 CREATE INDEX idx_icp_data_client_id ON public.icp_data USING btree (client_id);
 CREATE INDEX idx_icp_data_grupo ON public.icp_data USING btree (grupo_nicho);
 CREATE INDEX idx_icp_data_ramo ON public.icp_data USING btree (ramo_atividade);
@@ -8423,6 +8437,7 @@ CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btr
 CREATE UNIQUE INDEX uq_wlp_type_label ON public.win_loss_patterns USING btree (pattern_type, label);
 CREATE UNIQUE INDEX ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_clients_phone ON public.clients USING btree (phone) WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL));
+CREATE UNIQUE INDEX ux_icp_data_bitrix_id ON public.icp_data USING btree (bitrix_id);
 CREATE UNIQUE INDEX ux_orders_quote_id ON public.orders USING btree (quote_id) WHERE (quote_id IS NOT NULL);
 CREATE UNIQUE INDEX ux_quotes_external_quote_id ON public.quotes USING btree (external_quote_id) WHERE (external_quote_id IS NOT NULL);
 CREATE UNIQUE INDEX ux_quotes_quote_number_ativo ON public.quotes USING btree (quote_number) WHERE ((quote_number IS NOT NULL) AND (deleted_at IS NULL));
@@ -13246,6 +13261,9 @@ DECLARE
   _total_sales integer;
   _rank integer;
   _eligible boolean := false;
+  _base_amount numeric;
+  _pct numeric;
+  _valor numeric;
 BEGIN
   IF auth.uid() IS NULL THEN
     RAISE EXCEPTION 'not authenticated';
@@ -13277,19 +13295,35 @@ BEGIN
     _milestone := (_trigger->>'milestone_amount')::numeric;
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
-    WHERE salesperson_id = _sp_id AND created_at >= _period_start;
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
     _rank_top := ((_trigger->>'rank_top')::numeric)::integer;
+    -- Mesma regra de public.mv_competitive_ranking, que e a fonte do ranking
+    -- que o vendedor ve na tela (/ranking e AdminPremiacoes): so venda ganha
+    -- conta, a janela do mes e o fechamento (COALESCE(closed_at, updated_at))
+    -- e so vendedor ativo entra no ranking (D084). Antes daqui saia RANK()
+    -- sobre toda venda criada no mes, de qualquer status e inclusive de
+    -- vendedor inativo, entao o premio aparecia conquistado na tela e nao era
+    -- gravado (ou o contrario).
+    -- Nao le a MV: ela e REFRESH ... CONCURRENTLY dentro de trigger (nao pode
+    -- rodar em transacao) e ficaria defasada na primeira venda do periodo.
     SELECT pos INTO _rank
     FROM (
-      SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) AS pos
-      FROM public.sales
-      WHERE created_at >= _period_start
+      SELECT salesperson_id,
+             RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
+      FROM public.sales s
+      WHERE status IN ('completed', 'won', 'closed')
+        AND deleted_at IS NULL
+        AND COALESCE(closed_at, updated_at) >= _period_start
+        AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
     ) ranked
-    WHERE salesperson_id = _sp_id;
+    WHERE salesperson_id = _sp_id AND _sp_id IN (
+      SELECT id FROM public.salespeople WHERE is_active = true
+    );
     _eligible := _rank IS NOT NULL AND _rank <= _rank_top;
 
   ELSIF jsonb_typeof(_trigger->'streak_days') = 'number' THEN
@@ -13299,7 +13333,8 @@ BEGIN
     _eligible := COALESCE(_current_streak, 0) >= _streak_days;
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
-    SELECT count(*) INTO _total_sales FROM public.sales WHERE salesperson_id = _sp_id;
+    SELECT count(*) INTO _total_sales FROM public.sales
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -13323,11 +13358,31 @@ BEGIN
     RETURN _existing;
   END IF;
 
-  -- Valor/tipo vêm da regra no banco — o cliente não pode forjar o prêmio.
+  -- Valor/tipo vêm da regra no banco — NUNCA dos parâmetros do cliente.
+  -- Percentual não é valor: `commission_bonuses.bonus_amount` guarda 5 para
+  -- "5%", e gravar isso em `computed_amount` fazia R$ 5,00 entrar no total a
+  -- pagar. A linha guarda o valor em reais e preserva percentual + base como
+  -- referência. Base = receita do mês corrente do vendedor, mesma fonte da
+  -- avaliação acima (sem filtro de status, com deleted_at IS NULL).
+  IF _bonus.bonus_kind = 'percentage' THEN
+    SELECT COALESCE(SUM(amount), 0) INTO _base_amount
+    FROM public.sales
+    WHERE salesperson_id = _sp_id AND created_at >= _period_start
+      AND deleted_at IS NULL;
+    _pct := COALESCE(_bonus.bonus_amount, 0);
+    _valor := round(_base_amount * _pct / 100.0, 2);
+  ELSE
+    _pct := NULL;
+    _base_amount := NULL;
+    _valor := COALESCE(_bonus.bonus_amount, 0);
+  END IF;
+
   INSERT INTO public.commission_bonus_awards (
-    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status
+    bonus_id, salesperson_id, period_month, computed_amount, bonus_kind, status,
+    bonus_percentage, base_amount
   ) VALUES (
-    _bonus_id, _sp_id, _period, _bonus.bonus_amount, _bonus.bonus_kind, 'pending'
+    _bonus_id, _sp_id, _period, _valor, _bonus.bonus_kind, 'pending',
+    _pct, _base_amount
   )
   ON CONFLICT (bonus_id, salesperson_id, period_month) DO NOTHING
   RETURNING id INTO _new_id;
@@ -17187,7 +17242,7 @@ BEGIN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
 
-  IF NOT public.is_admin_or_manager(auth.uid()) THEN
+  IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
 
@@ -17204,10 +17259,6 @@ BEGIN
     RAISE EXCEPTION 'request_not_found';
   END IF;
 
-  -- Prazo vencido: fecha a solicitação como expirada em vez de aceitar a decisão.
-  -- Não usa RAISE EXCEPTION aqui: abortaria a transação da própria chamada e
-  -- desfaria este UPDATE junto. O chamador identifica a recusa pelo status
-  -- 'expired' no retorno, não por erro.
   IF v_request.status = 'pending'
      AND v_request.expires_at IS NOT NULL
      AND v_request.expires_at < now() THEN
@@ -17248,7 +17299,6 @@ BEGIN
     RETURN v_request;
   END IF;
 
-  -- decision = 'approved': só libera quando o quórum configurado for atingido.
   SELECT count(*) INTO v_approved_count
   FROM public.approval_decisions
   WHERE request_id = p_request_id
@@ -17261,7 +17311,6 @@ BEGIN
     WHERE id = p_request_id
     RETURNING * INTO v_request;
   END IF;
-  -- quórum não atingido: status permanece 'pending', aguardando mais aprovadores.
 
   RETURN v_request;
 END;
@@ -20101,12 +20150,6 @@ BEGIN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] auth.uid() ausente';
   END IF;
 
-  -- A auditoria so registra conversao de orcamento que existe. Sem esta
-  -- checagem, um uuid valido e inexistente virava linha orfa.
-  IF NOT EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = _quote_id) THEN
-    RAISE EXCEPTION '[QUOTE_NAO_ENCONTRADA] quote_id % nao existe em public.quotes', _quote_id;
-  END IF;
-
   INSERT INTO public.quote_conversion_audit (
     quote_id, sale_id, order_id, order_number,
     previous_status, new_status, reused_order, idempotent,
@@ -20118,8 +20161,7 @@ BEGIN
   ) RETURNING id INTO v_id;
 
   RETURN v_id;
-END
-$function$;
+END $function$;
 
 CREATE OR REPLACE FUNCTION public.fn_sales_outbox_payload(p_order_id uuid)
  RETURNS jsonb
@@ -24683,18 +24725,11 @@ DECLARE
     member_record RECORD;
     next_league_id UUID;
     prev_league_id UUID;
+    total_members INT;
     top_slots INT;
     bottom_slots INT;
     current_rank INT;
 BEGIN
-    -- Etapa 072: reset de liga vale para a empresa inteira, então quem chama
-    -- precisa ser gestor. Sem esta checagem o vendedor zera o próprio placar
-    -- (e o de todos) chamando a RPC pelo console.
-    IF NOT public.is_admin_or_manager(auth.uid()) THEN
-        RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas'
-          USING ERRCODE = 'insufficient_privilege';
-    END IF;
-
     -- 1. Salvar histórico da semana anterior
     INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date)
     SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE
@@ -24702,15 +24737,17 @@ BEGIN
 
     -- 2. Processar Ligas Individualmente (Promoção/Rebaixamento)
     FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP
+        -- Pegar configurações da liga
         top_slots := league_record.promotion_slots;
         bottom_slots := league_record.demotion_slots;
 
         current_rank := 1;
-        FOR member_record IN
-            SELECT * FROM public.league_members
-            WHERE league_id = league_record.id
-            ORDER BY weekly_xp DESC
+        FOR member_record IN 
+            SELECT * FROM public.league_members 
+            WHERE league_id = league_record.id 
+            ORDER BY weekly_xp DESC 
         LOOP
+            -- Determinar Próxima Liga
             IF current_rank <= top_slots AND league_record.tier < 5 THEN
                 SELECT id INTO next_league_id FROM public.leagues WHERE tier = league_record.tier + 1;
                 IF next_league_id IS NOT NULL THEN
@@ -24725,9 +24762,9 @@ BEGIN
                 END IF;
             END IF;
 
-            UPDATE public.league_history SET rank_achieved = current_rank
+            UPDATE public.league_history SET rank_achieved = current_rank 
             WHERE salesperson_id = member_record.salesperson_id AND season_date = (CURRENT_DATE - INTERVAL '1 day')::DATE;
-
+            
             current_rank := current_rank + 1;
         END LOOP;
     END LOOP;
@@ -24773,26 +24810,47 @@ DECLARE
     {"t":"rate_limit_logs",          "c":"created_at"},
     {"t":"integration_logs",         "c":"timestamp"},
     {"t":"login_attempts",           "c":"created_at"},
-    {"t":"mfa_verification_attempts","c":"created_at"}
+    {"t":"mfa_verification_attempts","c":"created_at"},
+    {"t":"duplicate_block_logs",     "c":"created_at"},
+    {"t":"webhook_inbound_dedupe",   "c":"created_at"},
+    {"t":"query_telemetry",          "c":"created_at"},
+    {"t":"error_logs",               "c":"created_at"}
   ]'::jsonb;
-  item jsonb;
+  rec jsonb;
+  n bigint;
+  total bigint := 0;
+  per_table jsonb := '{}'::jsonb;
   cutoff timestamptz := now() - make_interval(days => _retention_days);
-  affected bigint;
 BEGIN
-  IF _retention_days < 1 THEN
-    RAISE EXCEPTION 'retention_days must be >= 1';
+  IF _retention_days < 7 THEN
+    RAISE EXCEPTION 'refusing to purge with retention < 7 days (got %)', _retention_days;
   END IF;
 
-  FOR item IN SELECT * FROM jsonb_array_elements(targets) LOOP
-    EXECUTE format(
-      'DELETE FROM public.%I WHERE %I < $1',
-      item->>'t', item->>'c'
-    ) USING cutoff;
-    GET DIAGNOSTICS affected = ROW_COUNT;
-    table_name := item->>'t';
-    rows_deleted := affected;
-    RETURN NEXT;
-  END LOOP;
+  BEGIN
+    FOR rec IN SELECT * FROM jsonb_array_elements(targets) LOOP
+      EXECUTE format(
+        'WITH d AS (DELETE FROM public.%I WHERE %I < $1 RETURNING 1) SELECT count(*) FROM d',
+        rec->>'t', rec->>'c'
+      ) INTO n USING cutoff;
+      table_name := rec->>'t';
+      rows_deleted := n;
+      total := total + n;
+      per_table := per_table || jsonb_build_object(rec->>'t', n);
+      RETURN NEXT;
+    END LOOP;
+
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, rows_affected, metadata)
+    VALUES ('purge_old_telemetry', 'completed', now(), total,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table', per_table));
+  EXCEPTION WHEN OTHERS THEN
+    INSERT INTO public.maintenance_log(job_name, status, completed_at, error_message, metadata)
+    VALUES ('purge_old_telemetry', 'failed', now(), SQLERRM,
+            jsonb_build_object('retention_days', _retention_days,
+                               'cutoff', cutoff,
+                               'per_table_before_failure', per_table));
+  END;
 END;
 $function$;
 
@@ -30209,7 +30267,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (354)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30233,6 +30291,7 @@ CREATE TRIGGER call_recording_ingest_jobs_updated_at BEFORE UPDATE ON public.cal
 CREATE TRIGGER check_mood_value BEFORE INSERT OR UPDATE ON public.mood_entries FOR EACH ROW EXECUTE FUNCTION validate_mood_value();
 CREATE TRIGGER comercial_alcada_desconto_registra AFTER INSERT OR DELETE OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_registra();
 CREATE TRIGGER comercial_alcada_desconto_sobreposicao BEFORE INSERT OR UPDATE ON public.comercial_alcada_desconto FOR EACH ROW EXECUTE FUNCTION comercial_alcada_desconto_checa_sobreposicao();
+CREATE TRIGGER ensure_single_default_filter_trigger BEFORE INSERT OR UPDATE ON public.saved_filters FOR EACH ROW EXECUTE FUNCTION ensure_single_default_filter();
 CREATE TRIGGER guard_activity_soft_delete BEFORE UPDATE OF deleted_at, deleted_by ON public.activities FOR EACH ROW EXECUTE FUNCTION private.guard_activity_soft_delete();
 CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON public.follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update();
 CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.clients FOR EACH ROW EXECUTE FUNCTION log_data_access();
@@ -30337,6 +30396,7 @@ CREATE TRIGGER trg_award_sale_xp AFTER INSERT OR UPDATE OF status ON public.sale
 CREATE TRIGGER trg_award_xp_on_quote_approved_via_cadence AFTER UPDATE ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.award_xp_on_quote_approved_via_cadence();
 CREATE TRIGGER trg_award_xp_on_quote_cadence_task_complete AFTER UPDATE ON public.cadence_tasks FOR EACH ROW EXECUTE FUNCTION private.award_xp_on_quote_cadence_task_complete();
 CREATE TRIGGER trg_bcm_updated_at BEFORE UPDATE ON public.buying_committee_members FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_bitrix24_sync_logs_updated_at BEFORE UPDATE ON public.bitrix24_sync_logs FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION broadcast_sale_completed();
 CREATE TRIGGER trg_cadence_steps_nova_versao AFTER INSERT OR DELETE OR UPDATE ON public.cadence_steps FOR EACH ROW EXECUTE FUNCTION incrementar_versao_cadencia_por_passo();
 CREATE TRIGGER trg_cadence_versions_append_only BEFORE DELETE OR UPDATE ON public.cadence_versions FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_historico_cadencia();
@@ -30598,6 +30658,7 @@ ALTER TABLE IF EXISTS public.automation_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.automation_workflows ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.available_spins ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.battle_participants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.bitrix24_sync_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.blocked_ips ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.buying_committee ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.buying_committee_members ENABLE ROW LEVEL SECURITY;
@@ -31006,7 +31067,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1083)
+-- 11. POLICIES (1084)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -31113,6 +31174,7 @@ CREATE POLICY "Admins can add battle participants" ON public.battle_participants
 CREATE POLICY "Admins can update participants" ON public.battle_participants AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated can read battle_participants" ON public.battle_participants AS PERMISSIVE FOR SELECT TO public USING ((auth.uid() IS NOT NULL));
 CREATE POLICY "Users can join battles as self" ON public.battle_participants AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = get_current_salesperson_id()));
+CREATE POLICY "Admins and managers can view sync logs" ON public.bitrix24_sync_logs AS PERMISSIVE FOR SELECT TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins can manage blocked_ips" ON public.blocked_ips AS PERMISSIVE FOR ALL TO public USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Users can manage committee for their sales" ON public.buying_committee AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
    FROM sales
@@ -32494,7 +32556,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1883)
+-- 12. GRANTS (1885)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -32568,6 +32630,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_janelas TO
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_janelas TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bi_abc_vendas TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bi_abc_vendas TO service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.bitrix24_sync_logs TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.bitrix24_sync_logs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.blocked_ips TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.blocked_ips TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.buying_committee TO authenticated;
@@ -34414,7 +34478,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4670)
+-- 14. COMENTARIOS (4683)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -34450,6 +34514,7 @@ COMMENT ON TABLE public.available_spins IS 'Saldo de giros da roleta de premios.
 COMMENT ON TABLE public.battle_participants IS 'Participantes e pontuação atual em disputas comerciais.';
 COMMENT ON VIEW public.bi_abc_janelas IS 'Etapa 164 (A-24): curva ABC por cliente nas janelas recente (365d) e anterior, ancoradas na venda ganha mais recente.';
 COMMENT ON VIEW public.bi_abc_vendas IS 'Etapa 164 (A-24): receita e vendas por produto e por cliente sobre as vendas ganhas. Substitui a agregacao de public.sales feita no navegador em src/hooks/bi/useABCAnalysis.ts.';
+COMMENT ON TABLE public.bitrix24_sync_logs IS 'Histórico de execuções de sincronização com o Bitrix24.';
 COMMENT ON TABLE public.blocked_ips IS 'Lista de endereços IP bloqueados e informações sobre duração e motivo do bloqueio.';
 COMMENT ON TABLE public.buying_committee IS 'Tabela public.buying_committee. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, contact_name text NOT NULL, role text NOT NULL, sentiment text NULLABLE DEFAULT ''neutral''::text, influence_level integer NULLABLE DEFAULT 3, notes text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
 COMMENT ON TABLE public.buying_committee_members IS 'Tabela public.buying_committee_members. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, contact_name text NOT NULL, contact_email text NULLABLE, job_title text NULLABLE, committee_role text NOT NULL DEFAULT ''user''::text, influence_level integer NOT NULL DEFAULT 3, sentiment text NOT NULL DEFAULT ''neutral''::text, is_single_threaded boolean NULLABLE DEFAULT false, notes text NULLABLE, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
@@ -34810,6 +34875,7 @@ COMMENT ON TABLE public.user_mfa_settings IS 'Configurações de autenticação 
 COMMENT ON TABLE public.user_roles IS 'Papéis atribuídos a usuários para controle de autorização na aplicação.';
 COMMENT ON TABLE public.user_winloss_preferences IS 'Tabela public.user_winloss_preferences. Estrutura registrada no catálogo do PostgreSQL: user_id uuid NOT NULL, layout jsonb NOT NULL DEFAULT ''[]''::jsonb, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON INDEX public.ux_clients_email IS 'E-mail único por cliente ativo (case-insensitive). Auditoria integridade [UNIQUE].';
+COMMENT ON INDEX public.ux_icp_data_bitrix_id IS 'bitrix_id único quando preenchido (NULLs permitidos). Habilita o upsert onConflict do bitrix24-sync.';
 COMMENT ON INDEX public.ux_sales_source_external_deal IS 'Uma sale por deal externo por origem; NULLs não conflitam (mantém vendas manuais livres).';
 COMMENT ON TABLE public.v4_callback_alert_settings IS 'Tabela public.v4_callback_alert_settings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), singleton boolean NOT NULL DEFAULT true, is_active boolean NOT NULL DEFAULT true, failure_rate_threshold numeric NOT NULL DEFAULT 20, exhausted_threshold_24h integer NOT NULL DEFAULT 5, pending_threshold integer NOT NULL DEFAULT 50, window_minutes integer NOT NULL DEFAULT 60, min_events integer NOT NULL DEFAULT 10, suppress_minutes integer NOT NULL DEFAULT 30, updated_at timestamp with time zone NOT NULL DEFAULT now(), updated_by uuid NULLABLE.';
 COMMENT ON TABLE public.v4_callback_alerts IS 'Tabela public.v4_callback_alerts. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), kind text NOT NULL, details jsonb NOT NULL DEFAULT ''{}''::jsonb, fired_at timestamp with time zone NOT NULL DEFAULT now(), acknowledged_at timestamp with time zone NULLABLE, acknowledged_by uuid NULLABLE.';
@@ -35180,6 +35246,17 @@ COMMENT ON COLUMN public.battle_participants.id IS 'Identificador único da part
 COMMENT ON COLUMN public.battle_participants.joined_at IS 'Data e hora em que o vendedor entrou na disputa.';
 COMMENT ON COLUMN public.battle_participants.salesperson_id IS 'Vendedor participante.';
 COMMENT ON COLUMN public.battle_participants.team_name IS 'Nome da equipe associado à participação, quando informado.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.companies_from_bitrix IS 'Quantidade de empresas recebidas do Bitrix24.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.companies_to_bitrix IS 'Quantidade de empresas enviadas ao Bitrix24.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.created_at IS 'Data e hora de criação do registro de sincronização.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.deals_from_bitrix IS 'Quantidade de negócios recebidos do Bitrix24.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.deals_to_bitrix IS 'Quantidade de negócios enviados ao Bitrix24.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.duration_ms IS 'Duração da sincronização em milissegundos.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.error_message IS 'Mensagem de erro da sincronização, quando aplicável.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.id IS 'Identificador único da execução de sincronização.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.status IS 'Resultado ou estado da sincronização.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.sync_type IS 'Tipo de sincronização executada.';
+COMMENT ON COLUMN public.bitrix24_sync_logs.triggered_by IS 'Origem que iniciou a sincronização, quando informada.';
 COMMENT ON COLUMN public.blocked_ips.block_count IS 'Quantidade de vezes que o endereço foi bloqueado.';
 COMMENT ON COLUMN public.blocked_ips.blocked_at IS 'Data e hora em que o bloqueio foi aplicado.';
 COMMENT ON COLUMN public.blocked_ips.blocked_by IS 'Usuário que aplicou o bloqueio, quando identificado.';
@@ -36618,6 +36695,7 @@ COMMENT ON COLUMN public.geocode_cache.lat IS 'Coluna lat da tabela public.geoco
 COMMENT ON COLUMN public.geocode_cache.lng IS 'Coluna lng da tabela public.geocode_cache. Tipo PostgreSQL: double precision. Aceita NULL.';
 COMMENT ON COLUMN public.geocode_cache.provider IS 'Coluna provider da tabela public.geocode_cache. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''nominatim''::text.';
 COMMENT ON COLUMN public.geocode_cache.query_key IS 'Coluna query_key da tabela public.geocode_cache. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
+COMMENT ON COLUMN public.icp_data.bitrix_id IS 'Identificador do cliente no Bitrix24, quando disponível.';
 COMMENT ON COLUMN public.icp_data.capital_social IS 'Capital social declarado pelo cliente, em BRL.';
 COMMENT ON COLUMN public.icp_data.client_id IS 'Cliente ao qual os dados ICP pertencem.';
 COMMENT ON COLUMN public.icp_data.created_at IS 'Data e hora de criação do registro ICP.';
@@ -39081,7 +39159,6 @@ COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
-COMMENT ON FUNCTION public.process_weekly_league_reset() IS 'Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.';
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
