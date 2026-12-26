@@ -162,14 +162,30 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (445)
+-- 4. TABELAS (447)
 -- ==========================================================
+CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
+    "evento_id" uuid not null primary key,
+    "dp_colaborador_id" text not null,
+    "percentual" numeric(5,2) not null,
+    "vigencia_inicio" date not null,
+    "vigencia_fim" date,
+    "origem" text,
+    "ocorrido_em" timestamp with time zone not null,
+    "recebido_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
     "sale_id" uuid not null primary key,
     "salesperson_id" uuid not null,
     "amount" numeric not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.vendedor_dp (
+    "salesperson_id" uuid not null primary key,
+    "dp_colaborador_id" text not null,
+    "evento_id" uuid not null,
+    "vinculado_em" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
@@ -5571,6 +5587,9 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
+ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
+ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_vigencia_check CHECK (((vigencia_fim IS NULL) OR (vigencia_fim >= vigencia_inicio)));
+ALTER TABLE ONLY private.vendedor_dp ADD CONSTRAINT vendedor_dp_dp_colaborador_id_key UNIQUE (dp_colaborador_id);
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.account_contacts ADD CONSTRAINT account_contacts_buying_role_check CHECK ((buying_role = ANY (ARRAY['decision_maker'::text, 'champion'::text, 'influencer'::text, 'blocker'::text, 'user'::text, 'technical'::text])));
@@ -6084,6 +6103,7 @@ ALTER TABLE ONLY public.winloss_webhook_subscriptions ADD CONSTRAINT winloss_web
 -- 6. FOREIGN KEYS
 -- ==========================================================
 ALTER TABLE ONLY private.progressive_goal_sales ADD CONSTRAINT progressive_goal_sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY private.vendedor_dp ADD CONSTRAINT vendedor_dp_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_experiment_id_fkey FOREIGN KEY (experiment_id) REFERENCES experiments(id) ON DELETE SET NULL;
@@ -7687,7 +7707,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (943)
+-- 7.2 INDEXES (944)
 -- ==========================================================
 CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
 CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
@@ -7697,6 +7717,7 @@ CREATE INDEX call_recording_ingest_jobs_salesperson_idx ON public.call_recording
 CREATE INDEX comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC);
 CREATE INDEX comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
 CREATE INDEX comercial_parametro_orcamento_criado_por_idx ON public.comercial_parametro_orcamento USING btree (criado_por);
+CREATE INDEX comissao_percentual_dp_colaborador_idx ON private.comissao_percentual_dp USING btree (dp_colaborador_id, ocorrido_em DESC);
 CREATE INDEX evento_inbox_erros_abertos_idx ON public.evento_inbox_erros USING btree (ultimo_em DESC) WHERE (resolvido_em IS NULL);
 CREATE INDEX evento_inbox_tipo_idx ON public.evento_inbox USING btree (tipo, recebido_em);
 CREATE INDEX evento_publicacao_falha_aberta_idx ON public.evento_publicacao_falha USING btree (tipo, id) WHERE (republicado_em IS NULL);
@@ -8634,7 +8655,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (622)
+-- 8. FUNCOES (623)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9644,6 +9665,63 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e      public.evento_inbox%ROWTYPE;
+  v_dp   text;
+  v_mail text;
+  v_ids  uuid[];
+  v_n    integer;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  -- A assinatura ja prova quem mandou; percentual e vinculo so valem vindos do DP.
+  IF e.origem IS DISTINCT FROM 'dp' THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
+  IF v_dp IS NULL THEN
+    RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente';
+  END IF;
+
+  IF e.tipo = 'comissao.percentual.definido' THEN
+    INSERT INTO private.comissao_percentual_dp
+      (evento_id, dp_colaborador_id, percentual, vigencia_inicio, vigencia_fim, origem, ocorrido_em)
+    VALUES (e.evento_id, v_dp, (e.dados->>'percentual')::numeric,
+            (e.dados->>'vigencia_inicio')::date, (e.dados->>'vigencia_fim')::date,
+            e.dados->>'origem', COALESCE(e.ocorrido_em, now()))
+    ON CONFLICT (evento_id) DO NOTHING;
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo,
+      'percentual', CASE WHEN v_n = 1 THEN 'gravado' ELSE 'ja_existia' END,
+      'vendedor_ligado', EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.dp_colaborador_id = v_dp));
+  END IF;
+
+  -- colaborador.criado / colaborador.atualizado: liga pelo e-mail corporativo.
+  v_mail := lower(NULLIF(btrim(COALESCE(e.dados->>'email_corporativo', '')), ''));
+  SELECT array_agg(DISTINCT s.id) INTO v_ids
+    FROM public.salespeople s
+    LEFT JOIN auth.users u ON u.id = s.auth_user_id
+   WHERE v_mail IS NOT NULL AND (lower(s.email) = v_mail OR lower(u.email) = v_mail);
+  IF v_ids IS NULL THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'nao_e_vendedor');
+  END IF;
+  IF cardinality(v_ids) > 1 THEN
+    RAISE EXCEPTION 'vendedor_ambiguo: % cadastros com o mesmo e-mail', cardinality(v_ids);
+  END IF;
+  INSERT INTO private.vendedor_dp (salesperson_id, dp_colaborador_id, evento_id)
+  VALUES (v_ids[1], v_dp, e.evento_id)
+  ON CONFLICT (salesperson_id) DO UPDATE
+    SET dp_colaborador_id = EXCLUDED.dp_colaborador_id, evento_id = EXCLUDED.evento_id, vinculado_em = now()
+    WHERE private.vendedor_dp.dp_colaborador_id <> EXCLUDED.dp_colaborador_id;
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'vendedor_id', v_ids[1]);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.eh_motivo_de_perda(p_motivo text)
  RETURNS boolean
  LANGUAGE sql
@@ -9856,12 +9934,23 @@ CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid,
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  -- DEFINER: app_config tem RLS, e a mesma conta roda na tela do vendedor. Sem a chave
-  -- (ou com valor que nao e percentual), 4%.
+  -- p_month e a data da venda (nula na tela: hoje). DEFINER: as tabelas do DP nao tem
+  -- acesso para usuario logado, e a mesma conta roda na tela do vendedor.
   SELECT NULL::uuid, COALESCE(
+    (SELECT c.percentual
+       FROM private.vendedor_dp v
+       JOIN private.comissao_percentual_dp c ON c.dp_colaborador_id = v.dp_colaborador_id
+      WHERE v.salesperson_id = p_salesperson_id
+        AND c.vigencia_inicio <= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+        AND (c.vigencia_fim IS NULL
+             OR c.vigencia_fim >= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date))
+      ORDER BY c.ocorrido_em DESC, c.recebido_em DESC
+      LIMIT 1),
+    -- Sem a chave (ou com valor que nao e percentual), 4%.
     (SELECT (c.value #>> '{}')::numeric FROM public.app_config c
       WHERE c.key = 'comissao.percentual_padrao'
-        AND (c.value #>> '{}') ~ '^[0-9]{1,2}([.][0-9]{1,2})?$'), 4.00);
+        AND (c.value #>> '{}') ~ '^[0-9]{1,2}([.][0-9]{1,2})?$'),
+    4.00);
 $function$;
 
 CREATE OR REPLACE FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now())
@@ -20587,6 +20676,10 @@ begin
 
     return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'cliente_id', v_cliente,
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
+  end if;
+
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'comissao.percentual.definido') then
+    return private.dp_tratar_evento(p_evento_id);
   end if;
 
   raise exception 'tipo_nao_tratado: %', e.tipo;
@@ -33121,7 +33214,9 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
+ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.access_denied_logs ENABLE ROW LEVEL SECURITY;
@@ -37017,9 +37112,11 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4693)
+-- 14. COMENTARIOS (4695)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
+COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
 COMMENT ON TABLE public.access_denied_logs IS 'Registro de tentativas de acesso negadas, incluindo usuário, recurso solicitado e contexto da tentativa.';
