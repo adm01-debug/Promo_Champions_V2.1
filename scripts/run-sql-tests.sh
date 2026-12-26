@@ -118,6 +118,10 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  # Vendedor ve o que e dele (ids salespeople x auth.users). Transacao propria
+  # (BEGIN/ROLLBACK). Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote -- vendedor_ve_o_que_e_dele_assertions.sql (follow-up, WhatsApp, churn, avisos e lead quente)"
+  remote_suite_psql vendedor_ve_o_que_e_dele_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
