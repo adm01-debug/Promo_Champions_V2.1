@@ -294,6 +294,13 @@ remote_checks() {
   echo "[sql-tests] remote — quote_to_sale_audit_failure_assertions.sql (falha de auditoria na conversao fica visivel)"
   remote_suite_psql quote_to_sale_audit_failure_assertions.sql --single-transaction || rc=1
 
+  # Etapa 164 (auditoria 2026-12-26): 31 tabelas de public tem dado real e nao
+  # tinham nenhuma suite. A suite cobre as invariantes que quebram o produto
+  # quando violam: FK orfa, data no futuro, par de data invertido, score fora
+  # da faixa, contador negativo, outbox de credito travada, sessao expirada em
+  # uso e serie de score com buraco. E gate: orfao ou score invalido e bug.
+  echo "[sql-tests] remote — integridade_tabelas_com_dados_assertions.sql (invariantes das tabelas com dado)"
+  remote_suite_psql integridade_tabelas_com_dados_assertions.sql --single-transaction || rc=1
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"

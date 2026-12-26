@@ -39,11 +39,11 @@ BEGIN
 END $$;
 
 -- 2) quote_conversion_audit: as 3 FKs sao NOT VALID de proposito (historico
---    preservado). O aceitavel e que o volume de orfaos nao CRESCA. O teto
---    abaixo e o numero medido em 2026-12-26; se subir, alguem gravou auditoria
---    sem o pedido existir.
+--    preservado). Medido em 2026-12-26: zero orfaos. O teto e zero de
+--    proposito -- qualquer orfao novo significa auditoria gravada para
+--    pedido inexistente, que e o bug que a FK NOT VALID nao pega.
 DO $$
-DECLARE n bigint; teto bigint := 1024;
+DECLARE n bigint; teto bigint := 0;
 BEGIN
   SELECT count(*) INTO n FROM public.quote_conversion_audit a
    WHERE a.order_id IS NOT NULL
