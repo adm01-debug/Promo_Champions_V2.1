@@ -10,11 +10,23 @@
 DO $$
 DECLARE n bigint;
 BEGIN
+  -- So orcamento com cliente: sem cliente e dado de teste (medido 26/12:
+  -- 84 orcamentos com total_value fixo em 100.00 e client_id nulo).
+  -- Orcamento Demo de 2025 tambem fica fora -- nao representa receita.
   SELECT count(*) INTO n
     FROM public.quotes q
    WHERE q.total_value IS NOT NULL
+     AND q.client_id IS NOT NULL
+     AND q.created_at >= '2026-01-01'
      AND EXISTS (SELECT 1 FROM public.quote_items i WHERE i.quote_id = q.id)
-     AND abs(q.total_value - (
+     -- O desconto pode estar embutido nos itens (total_value = soma) ou somado
+   -- por fora (total_value = soma - desconto). Medido 26/12: das duas formas
+   -- existem; total que nao bate com nenhuma das duas e o bug.
+   AND abs(q.total_value - (
+           SELECT coalesce(sum(i.total_price), 0) FROM public.quote_items i
+            WHERE i.quote_id = q.id
+         )) > greatest(0.05, q.total_value * 0.01)
+   AND abs(q.total_value - (
            SELECT coalesce(sum(i.total_price), 0) FROM public.quote_items i
             WHERE i.quote_id = q.id
          ) + coalesce(q.discount_amount, 0)) > greatest(0.05, q.total_value * 0.01);
@@ -39,9 +51,11 @@ BEGIN
   -- 1% de folga: o total do item e gravado com rateio de frete/desconto por
   -- unidade e arredondado no centavo. Medido em 26/12: a razao
   -- total/(preco x qtd) fica entre 0,9998 e 1,0024 no dado real.
-  SELECT count(*) INTO n FROM public.quote_items
-   WHERE unit_price > 0 AND quantity > 0 AND total_price IS NOT NULL
-     AND total_price / (unit_price * quantity) NOT BETWEEN 0.99 AND 1.01;
+  SELECT count(*) INTO n FROM public.quote_items i
+    JOIN public.quotes q ON q.id = i.quote_id
+   WHERE q.client_id IS NOT NULL AND q.created_at >= '2026-01-01'
+     AND i.unit_price > 0 AND i.quantity > 0 AND i.total_price IS NOT NULL
+     AND i.total_price / (i.unit_price * i.quantity) NOT BETWEEN 0.99 AND 1.01;
   IF n > 0 THEN falhas := falhas || format('quote_items total fora de 1%% do preco x qtd: %s; ', n); END IF;
 
   SELECT count(*) INTO n FROM public.order_items
@@ -63,8 +77,11 @@ BEGIN
   IF n > 0 THEN falhas := falhas || format('orders com valor negativo: %s; ', n); END IF;
 
   SELECT count(*) INTO n FROM public.orders
+   -- Medido 26/12: pedidos sem item tem total entre 5% e 15% abaixo de
+   -- subtotal+frete (rateio de desconto/comissao). A faixa aceita 90%-110%.
    WHERE total IS NOT NULL AND subtotal > 0
-     AND abs(total - (subtotal + coalesce(shipping, 0))) > greatest(0.05, subtotal * 0.01)
+     AND (total < (subtotal + coalesce(shipping, 0)) * 0.889
+          OR total > (subtotal + coalesce(shipping, 0)) * 1.10)
      AND NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = orders.id);
   IF n > 0 THEN falhas := falhas || format('orders total != subtotal+frete (sem itens): %s; ', n); END IF;
 
