@@ -3,13 +3,14 @@ import {
   type SupabaseClient,
 } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import {
   type FollowUpTerritoryRule,
-  pickRuleTemplateIdByOwner,
+  pickRuleTemplateId,
   resolveWhatsappTemplate,
 } from "./territory-rules.ts";
 
@@ -182,26 +183,20 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
     return new Response(null, { headers: responseCorsHeaders });
   }
   if (req.method !== "POST") {
-    return new Response(
-      JSON.stringify({ ok: false, error: "method_not_allowed" }),
-      {
-        status: 405,
-        headers: { ...responseCorsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
+      status: 405,
+      requestId: ctx.requestId,
+    });
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRoleKey) {
     ctx.log("error", "environment_not_configured");
-    return new Response(
-      JSON.stringify({ ok: false, error: "service_not_configured" }),
-      {
-        status: 503,
-        headers: { ...responseCorsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "service_not_configured", {
+      status: 503,
+      requestId: ctx.requestId,
+    });
   }
 
   const supabase = createClient(
@@ -215,30 +210,17 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       callerUserId = (await getUserClient(req)).userId;
     } catch (error) {
       if (error instanceof UnauthorizedError) {
-        return new Response(
-          JSON.stringify({ ok: false, error: "unauthorized" }),
-          {
-            status: 401,
-            headers: {
-              ...responseCorsHeaders,
-              "Content-Type": "application/json",
-            },
-          },
-        );
+        return errorEnvelope("UNAUTHORIZED", "unauthorized", {
+          requestId: ctx.requestId,
+        });
       }
       ctx.log("error", "authorization_failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      return new Response(
-        JSON.stringify({ ok: false, error: "authorization_unavailable" }),
-        {
-          status: 503,
-          headers: {
-            ...responseCorsHeaders,
-            "Content-Type": "application/json",
-          },
-        },
-      );
+      return errorEnvelope("INTERNAL_ERROR", "authorization_unavailable", {
+        status: 503,
+        requestId: ctx.requestId,
+      });
     }
   }
 
@@ -317,6 +299,7 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       id: string;
       client_name?: string;
       client_id?: string | null;
+      territory_id?: string | null;
     };
     type AccountContactRow = {
       id: string;
@@ -324,6 +307,7 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       job_title?: string;
       phone?: string;
       email?: string;
+      sale_id?: string | null;
     };
     type SalespersonRow = { id: string; auth_user_id: string | null };
 
@@ -367,15 +351,16 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       chunkedIn<LeadRow>(
         leadIds,
         (chunk) =>
-          supabase.from("sales").select("id, client_name, client_id")
-            .in("id", chunk),
+          supabase.from("sales").select(
+            "id, client_name, client_id, territory_id",
+          ).in("id", chunk),
         { parallel: true, label: "sequence-runner.leads" },
       ),
       chunkedIn<AccountContactRow>(
         contactIds,
         (chunk) =>
           supabase.from("account_contacts").select(
-            "id, name, job_title, phone, email",
+            "id, name, job_title, phone, email, sale_id",
           ).in("id", chunk),
         { parallel: true, label: "sequence-runner.account-contacts" },
       ),
@@ -388,17 +373,16 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
           ),
         { parallel: true, label: "sequence-runner.salespeople" },
       ),
-      chunkedIn<FollowUpTerritoryRule>(
-        uniqueOwnerIds,
-        (chunk) =>
-          supabase.from("follow_up_territory_rules")
-            .select(
-              "salesperson_id, whatsapp_template_id, priority, created_at",
-            )
-            .in("salesperson_id", chunk),
-        { parallel: true, label: "sequence-runner.territory-rules" },
-      ),
+      // Sem filtro por dono: regras "Todos" têm salesperson_id nulo.
+      supabase.from("follow_up_territory_rules")
+        .select(
+          "territory, salesperson_id, whatsapp_template_id, priority, created_at",
+        )
+        .not("whatsapp_template_id", "is", null),
     ]);
+    if (territoryRulesData.error) throw territoryRulesData.error;
+    const territoryRules =
+      (territoryRulesData.data ?? []) as FollowUpTerritoryRule[];
 
     // Build lookup maps
     const stepsBySeqId = new Map<string, Step[]>();
@@ -497,32 +481,74 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       if (sp.auth_user_id) spIdByUserId.set(sp.auth_user_id, sp.id);
     }
 
-    // Regra de follow-up do vendedor dono da sequência. A regra guarda o id em
-    // follow_up_templates, mas send-multichannel-message usa `templateId` como
-    // NOME do template no provedor (template: { name: templateId }) — daí a
-    // tradução id → name antes de entrar na precedência.
-    const ruleTemplateIdByOwner = pickRuleTemplateIdByOwner(territoryRulesData);
-    const ruleTemplateNameByOwner = new Map<string, string>();
-    const ruleTemplateIds = [...new Set(ruleTemplateIdByOwner.values())];
-    if (ruleTemplateIds.length > 0) {
-      const ruleTemplates = await chunkedIn<
-        { id: string; name: string | null }
-      >(
-        ruleTemplateIds,
-        (chunk) =>
-          supabase.from("follow_up_templates").select("id, name").in(
-            "id",
-            chunk,
-          ),
-        { parallel: true, label: "sequence-runner.territory-rule-templates" },
-      );
-      const templateNameById = new Map(
-        ruleTemplates.map((t) => [t.id, t.name]),
-      );
-      for (const [ownerId, templateId] of ruleTemplateIdByOwner) {
-        const name = templateNameById.get(templateId);
-        if (name) ruleTemplateNameByOwner.set(ownerId, name);
+    // Território do contato: o do negócio (o próprio lead, ou o negócio ligado
+    // ao contato). Cliente não tem território no banco.
+    const saleIdByContactKey = new Map<string, string>();
+    for (const lead of leadsData) {
+      saleIdByContactKey.set(contactContextKey("lead", lead.id), lead.id);
+    }
+    for (const contact of accountContactsData) {
+      if (contact.sale_id) {
+        saleIdByContactKey.set(
+          contactContextKey("contact", contact.id),
+          contact.sale_id,
+        );
       }
+    }
+    const territoryIdBySaleId = new Map(
+      leadsData.map((l) => [l.id, l.territory_id]),
+    );
+    const contactSales = await chunkedIn<LeadRow>(
+      [...new Set(saleIdByContactKey.values())].filter((id) =>
+        !territoryIdBySaleId.has(id)
+      ),
+      (chunk) =>
+        supabase.from("sales").select("id, territory_id").in("id", chunk),
+      { parallel: true, label: "sequence-runner.contact-sales" },
+    );
+    for (const sale of contactSales) {
+      territoryIdBySaleId.set(sale.id, sale.territory_id);
+    }
+    const territories = await chunkedIn<{ id: string; name: string }>(
+      [...new Set(territoryIdBySaleId.values())].filter((id): id is string =>
+        !!id
+      ),
+      (chunk) =>
+        supabase.from("territories").select("id, name").in("id", chunk),
+      { parallel: true, label: "sequence-runner.territories" },
+    );
+    const territoryNameById = new Map(territories.map((t) => [t.id, t.name]));
+
+    // A regra guarda o id em follow_up_templates, mas send-multichannel-message
+    // usa `templateId` como NOME do template no provedor
+    // (template: { name: templateId }) — daí a tradução id → name.
+    const ruleTemplates = await chunkedIn<{ id: string; name: string | null }>(
+      [
+        ...new Set(
+          territoryRules.map((r) => r.whatsapp_template_id).filter(
+            (id): id is string => !!id,
+          ),
+        ),
+      ],
+      (chunk) =>
+        supabase.from("follow_up_templates").select("id, name").in("id", chunk),
+      { parallel: true, label: "sequence-runner.territory-rule-templates" },
+    );
+    const templateNameById = new Map(ruleTemplates.map((t) => [t.id, t.name]));
+
+    function ruleTemplateFor(enr: Enrollment): string | undefined {
+      if (!enr.owner_id) return undefined;
+      const saleId = saleIdByContactKey.get(
+        contactContextKey(enr.contact_type, enr.contact_id),
+      );
+      const territoryId = saleId ? territoryIdBySaleId.get(saleId) : null;
+      const templateId = pickRuleTemplateId(territoryRules, {
+        ownerId: enr.owner_id,
+        territory: territoryId ? territoryNameById.get(territoryId) : null,
+      });
+      return templateId
+        ? templateNameById.get(templateId) ?? undefined
+        : undefined;
     }
     // ────────────────────────────────────────────────────────────────────────
 
@@ -733,9 +759,8 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
         ) {
           // A regra do gestor é específica de WhatsApp; SMS mantém o template
           // do passo como sempre esteve.
-          const ruleTemplateName = nextStep.channel === "whatsapp" &&
-              enr.owner_id
-            ? ruleTemplateNameByOwner.get(enr.owner_id)
+          const ruleTemplateName = nextStep.channel === "whatsapp"
+            ? ruleTemplateFor(enr)
             : undefined;
           // Deixa rastro na execução: é por aqui que se confere em produção que
           // a regra do gestor realmente trocou o template do envio.
@@ -936,13 +961,8 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
     );
   } catch (error) {
     console.error("sequence-runner error:", error);
-    const msg = error instanceof Error ? error.message : String(error);
-    return new Response(
-      JSON.stringify({ ok: false, error: msg }),
-      {
-        status: 500,
-        headers: { ...responseCorsHeaders, "Content-Type": "application/json" },
-      },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "sequence_runner_failed", {
+      requestId: ctx.requestId,
+    });
   }
 }));
