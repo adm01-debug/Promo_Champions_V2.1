@@ -1,9 +1,19 @@
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import {
   Activity,
@@ -23,6 +33,25 @@ interface AutomationJob {
   edgeFunctionName: string;
   icon: React.ReactNode;
   category: 'monitoring' | 'alerts' | 'maintenance';
+}
+
+const REASSIGN_FUNCTION = 'auto-reassign-inactive';
+
+interface ReassignData {
+  enabled?: boolean;
+  dry_run?: boolean;
+  eligible?: number;
+  reassigned?: number;
+}
+
+const REASSIGN_OFF =
+  'A reatribuição automática está desligada nas configurações de carteira.';
+
+function resultMessage(functionName: string, data: unknown): string {
+  if (functionName !== REASSIGN_FUNCTION) return JSON.stringify(data).slice(0, 200);
+  const { enabled, reassigned = 0 } = (data ?? {}) as ReassignData;
+  if (enabled === false) return `${REASSIGN_OFF} Nada mudou.`;
+  return `${reassigned} cliente(s) reatribuído(s).`;
 }
 
 const AUTOMATION_JOBS: AutomationJob[] = [
@@ -55,8 +84,8 @@ const AUTOMATION_JOBS: AutomationJob[] = [
   {
     id: 'auto-reassign',
     name: 'Reatribuição Automática',
-    description: 'Reatribui deals de vendedores inativos para outros membros do time.',
-    edgeFunctionName: 'auto-reassign-inactive',
+    description: 'Reatribui clientes inativos da carteira para outros vendedores.',
+    edgeFunctionName: REASSIGN_FUNCTION,
     icon: <Shield className="h-4 w-4" />,
     category: 'maintenance',
   },
@@ -66,6 +95,24 @@ export function BackendAutomationMonitor() {
   const [results, setResults] = useState<
     Record<string, { status: 'success' | 'error'; message: string }>
   >({});
+  const [confirmReassign, setConfirmReassign] = useState(false);
+
+  // Conta, sem gravar nada, quantos clientes a reatribuição mudaria agora.
+  const preview = useQuery({
+    queryKey: ['auto-reassign-preview'],
+    enabled: confirmReassign,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    queryFn: async () => {
+      const { data, error } = await supabase.functions.invoke(REASSIGN_FUNCTION, {
+        body: { dryRun: true },
+      });
+      if (error) throw error;
+      return data as ReassignData;
+    },
+  });
+  const eligible = preview.data?.dry_run ? (preview.data.eligible ?? 0) : 0;
 
   const runJob = useMutation({
     mutationFn: async (functionName: string) => {
@@ -81,7 +128,7 @@ export function BackendAutomationMonitor() {
         ...prev,
         [functionName]: {
           status: 'success',
-          message: JSON.stringify(data).slice(0, 200),
+          message: resultMessage(functionName, data),
         },
       }));
       toast.success('Automação executada com sucesso!');
@@ -161,7 +208,11 @@ export function BackendAutomationMonitor() {
                 variant="outline"
                 size="sm"
                 disabled={isRunning}
-                onClick={() => runJob.mutate(job.edgeFunctionName)}
+                onClick={() =>
+                  job.edgeFunctionName === REASSIGN_FUNCTION
+                    ? setConfirmReassign(true)
+                    : runJob.mutate(job.edgeFunctionName)
+                }
                 className="gap-1.5 shrink-0"
               >
                 {isRunning ? (
@@ -175,6 +226,39 @@ export function BackendAutomationMonitor() {
           );
         })}
       </CardContent>
+
+      <AlertDialog open={confirmReassign} onOpenChange={setConfirmReassign}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reatribuir clientes inativos?</AlertDialogTitle>
+            <AlertDialogDescription aria-live="polite">
+              {preview.isFetching
+                ? 'Contando os clientes que mudariam de vendedor...'
+                : preview.isError
+                  ? 'Não foi possível contar os clientes. Nada foi alterado.'
+                  : preview.data?.enabled === false
+                    ? `${REASSIGN_OFF} Executar não muda nada.`
+                    : eligible === 0
+                      ? 'Nenhum cliente está elegível agora. Nada vai mudar.'
+                      : `${eligible} cliente(s) inativo(s) vão mudar de vendedor na carteira. A mudança não é desfeita automaticamente.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            {preview.isError && (
+              <Button variant="outline" onClick={() => void preview.refetch()}>
+                Tentar de novo
+              </Button>
+            )}
+            <AlertDialogAction
+              disabled={preview.isFetching || preview.isError || eligible === 0}
+              onClick={() => runJob.mutate(REASSIGN_FUNCTION)}
+            >
+              Reatribuir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </Card>
   );
 }
