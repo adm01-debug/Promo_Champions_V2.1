@@ -1,41 +1,103 @@
 -- types-drift: pre-migration
--- Prazo de cada aprovacao na alteracao de pedido formalizado: 4 horas uteis, em
--- parametro de tela (decisao de 26/12/2026; as quatro aprovacoes sao de 15/12/2026).
+-- Prazo de cada aprovacao na alteracao de pedido formalizado, em parametro de tela
+-- (as quatro aprovacoes sao decisao de 15/12/2026). Valor inicial: 4 horas uteis, no modo
+-- 'avisar'.
 --
--- 1. O parametro mora na mesma linha de comercial_parametro_orcamento: mesma tela,
+-- 1. comercial_horas_uteis_somar passa a pular os feriados de calendario_feriado, pela
+--    mesma public.eh_dia_util que ja vale para prazo em dias. Vale tambem para a fila de
+--    desconto, que usa a mesma conta.
+-- 2. O parametro mora na mesma linha de comercial_parametro_orcamento: mesma tela,
 --    mesmo historico. Nulo na funcao de gravar = mantem o que esta em vigor.
--- 2. As quatro areas decidem ao mesmo tempo, entao o prazo de cada uma e o mesmo. Ele e
+-- 3. As quatro areas decidem ao mesmo tempo, entao o prazo de cada uma e o mesmo. Ele e
 --    carimbado no pedido de alteracao: mudar o parametro nao mexe no que ja corre.
--- 3. Passou do prazo: uma cobranca para quem ainda nao decidiu e um aviso para a
---    gestao. Nada e aprovado nem recusado sozinho.
+-- 4. Passou do prazo: uma cobranca para quem ainda nao decidiu e um aviso para a gestao.
+--    No modo 'bloquear', alem disso, a area nao aprova mais fora do prazo: recusa, ou quem
+--    pediu cancela e pede de novo. Nada e aprovado nem recusado sozinho.
 --
 -- Rollback: SELECT cron.alter_job(jobid, active := false) FROM cron.job
---   WHERE jobname = 'alteracao-pedido-cobrar-30min'; e recriar as tres funcoes como em
---   20270331000000 e 20270333000000. As colunas podem ficar.
+--   WHERE jobname = 'alteracao-pedido-cobrar-30min'; e recriar as funcoes como em
+--   20270331000000, 20270333000000 e (horas uteis) na versao anterior. As colunas podem ficar.
 
 BEGIN;
 
+-- ------------------------------------------------------------------ horas uteis com feriado
+CREATE OR REPLACE FUNCTION public.comercial_horas_uteis_somar(p_base timestamptz, p_horas numeric)
+RETURNS timestamptz
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path = 'public', 'pg_temp'
+AS $$
+DECLARE
+  v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0);
+  v_atual timestamptz := COALESCE(p_base, now());
+  v_local timestamp;
+  v_abre time := time '08:00';
+  v_fecha time := time '18:00';
+  v_disponivel numeric;
+BEGIN
+  IF v_restante = 0 THEN
+    RETURN v_atual;
+  END IF;
+
+  v_local := v_atual AT TIME ZONE 'America/Sao_Paulo';
+
+  LOOP
+    -- Fim de semana, feriado nacional ou depois do expediente: abre no dia seguinte.
+    IF NOT public.eh_dia_util(v_local::date) OR v_local::time >= v_fecha THEN
+      v_local := (v_local::date + 1) + v_abre;
+      CONTINUE;
+    END IF;
+
+    IF v_local::time < v_abre THEN
+      v_local := v_local::date + v_abre;
+    END IF;
+
+    v_disponivel := EXTRACT(EPOCH FROM (v_fecha - v_local::time)) / 3600.0;
+
+    IF v_restante <= v_disponivel THEN
+      v_local := v_local + make_interval(secs => (v_restante * 3600)::double precision);
+      RETURN v_local AT TIME ZONE 'America/Sao_Paulo';
+    END IF;
+
+    v_restante := v_restante - v_disponivel;
+    v_local := (v_local::date + 1) + v_abre;
+  END LOOP;
+END;
+$$;
+
+-- ------------------------------------------------------------------ parametro
 ALTER TABLE public.comercial_parametro_orcamento
-  ADD COLUMN IF NOT EXISTS alteracao_aprovacao_horas integer NOT NULL DEFAULT 4;
+  ADD COLUMN IF NOT EXISTS alteracao_aprovacao_horas integer NOT NULL DEFAULT 4,
+  ADD COLUMN IF NOT EXISTS alteracao_aprovacao_modo text NOT NULL DEFAULT 'avisar';
 ALTER TABLE public.comercial_parametro_orcamento
   DROP CONSTRAINT IF EXISTS comercial_parametro_orcamento_aprovacao_horas_check;
 ALTER TABLE public.comercial_parametro_orcamento
   ADD CONSTRAINT comercial_parametro_orcamento_aprovacao_horas_check
   CHECK (alteracao_aprovacao_horas BETWEEN 1 AND 40);
+ALTER TABLE public.comercial_parametro_orcamento
+  DROP CONSTRAINT IF EXISTS comercial_parametro_orcamento_aprovacao_modo_check;
+ALTER TABLE public.comercial_parametro_orcamento
+  ADD CONSTRAINT comercial_parametro_orcamento_aprovacao_modo_check
+  CHECK (alteracao_aprovacao_modo IN ('avisar', 'bloquear'));
 COMMENT ON COLUMN public.comercial_parametro_orcamento.alteracao_aprovacao_horas IS
-  'Horas uteis (seg a sex, 8h as 18h) para cada area decidir a alteracao de pedido formalizado.';
+  'Horas uteis (seg a sex, 8h as 18h, sem feriado) para cada area decidir a alteracao de pedido formalizado.';
+COMMENT ON COLUMN public.comercial_parametro_orcamento.alteracao_aprovacao_modo IS
+  'avisar = fora do prazo so cobra; bloquear = fora do prazo a area nao aprova mais.';
 
 DROP FUNCTION IF EXISTS public.comercial_parametro_orcamento_vigente();
 CREATE FUNCTION public.comercial_parametro_orcamento_vigente()
 RETURNS TABLE (
-  validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text, alteracao_aprovacao_horas integer
+  validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text,
+  alteracao_aprovacao_horas integer, alteracao_aprovacao_modo text
 )
 LANGUAGE sql
 STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT p.validade_dias, p.pedido_minimo, p.pedido_minimo_modo, p.alteracao_aprovacao_horas
+  SELECT p.validade_dias, p.pedido_minimo, p.pedido_minimo_modo,
+         p.alteracao_aprovacao_horas, p.alteracao_aprovacao_modo
     FROM public.comercial_parametro_orcamento p
    ORDER BY p.id DESC
    LIMIT 1
@@ -44,13 +106,14 @@ COMMENT ON FUNCTION public.comercial_parametro_orcamento_vigente() IS
   'Validade da proposta (dias corridos), pedido minimo e prazo das aprovacoes de alteracao que valem agora.';
 
 DROP FUNCTION IF EXISTS public.comercial_parametro_orcamento_definir(integer, numeric, text, text),
-  public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer);
+  public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text);
 CREATE FUNCTION public.comercial_parametro_orcamento_definir(
   p_validade_dias integer,
   p_pedido_minimo numeric,
   p_pedido_minimo_modo text,
   p_motivo text DEFAULT NULL,
-  p_alteracao_aprovacao_horas integer DEFAULT NULL
+  p_alteracao_aprovacao_horas integer DEFAULT NULL,
+  p_alteracao_aprovacao_modo text DEFAULT NULL
 )
 RETURNS void
 LANGUAGE plpgsql
@@ -65,14 +128,17 @@ BEGIN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
   INSERT INTO public.comercial_parametro_orcamento
-    (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por, alteracao_aprovacao_horas)
-  VALUES (p_validade_dias, p_pedido_minimo, p_pedido_minimo_modo,
-          NULLIF(btrim(COALESCE(p_motivo, '')), ''), auth.uid(),
-          COALESCE(p_alteracao_aprovacao_horas,
-                   (SELECT v.alteracao_aprovacao_horas FROM public.comercial_parametro_orcamento_vigente() v), 4));
+    (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por,
+     alteracao_aprovacao_horas, alteracao_aprovacao_modo)
+  SELECT p_validade_dias, p_pedido_minimo, p_pedido_minimo_modo,
+         NULLIF(btrim(COALESCE(p_motivo, '')), ''), auth.uid(),
+         COALESCE(p_alteracao_aprovacao_horas, v.alteracao_aprovacao_horas, 4),
+         COALESCE(p_alteracao_aprovacao_modo, v.alteracao_aprovacao_modo, 'avisar')
+    FROM (SELECT 1) um
+    LEFT JOIN public.comercial_parametro_orcamento_vigente() v ON true;
 END;
 $$;
-COMMENT ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer) IS
+COMMENT ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text) IS
   'Coordenador Comercial ou gestao grava novo parametro; o anterior fica no historico.';
 
 -- ------------------------------------------------------------------ prazo carimbado
@@ -106,6 +172,70 @@ CREATE TRIGGER trg_alteracao_pedido_prazo
 UPDATE public.alteracao_pedido
    SET prazo_em = public.comercial_horas_uteis_somar(solicitado_em, 4)
  WHERE prazo_em IS NULL;
+
+-- ------------------------------------------------------------------ decisao respeita o modo
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_decidir(
+  p_id uuid, p_area text, p_aprovar boolean, p_observacao text DEFAULT NULL
+)
+RETURNS text
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_a   public.alteracao_pedido%ROWTYPE;
+  v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+  v_status text := 'em_aprovacao';
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF p_area IS NULL OR NOT (p_area = ANY (private.alteracao_pedido_areas_de(v_uid))) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_aprovar IS NULL THEN
+    RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO v_a FROM public.alteracao_pedido WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL OR v_a.status <> 'em_aprovacao' THEN
+    RAISE EXCEPTION '[JA_DECIDIDA] Esta alteracao nao esta mais aguardando aprovacao interna.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_a.solicitado_por = v_uid THEN
+    RAISE EXCEPTION '[NAO_DECIDE_A_PROPRIA] Quem pediu a alteracao nao pode aprovar.' USING ERRCODE = '42501';
+  END IF;
+  IF p_aprovar AND now() > v_a.prazo_em
+     AND (SELECT v.alteracao_aprovacao_modo FROM public.comercial_parametro_orcamento_vigente() v) = 'bloquear' THEN
+    RAISE EXCEPTION '[PRAZO_VENCIDO] O prazo desta aprovacao passou. Recuse, ou peca que a alteracao seja refeita.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF NOT p_aprovar AND v_obs IS NULL THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que recusou.' USING ERRCODE = 'check_violation';
+  END IF;
+  BEGIN
+    INSERT INTO public.alteracao_pedido_decisao (alteracao_id, area, aprovador, aprovou, observacao)
+    VALUES (p_id, p_area, v_uid, p_aprovar, v_obs);
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION '[JA_DECIDIU] Esta area ja decidiu, ou voce ja decidiu por outra area: cada aprovacao e de uma pessoa.'
+      USING ERRCODE = 'unique_violation';
+  END;
+
+  IF NOT p_aprovar THEN
+    v_status := 'recusada';
+    UPDATE public.alteracao_pedido SET status = v_status, encerrada_por = v_uid, encerrada_em = now() WHERE id = p_id;
+  ELSIF (SELECT count(*) FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = p_id AND d.aprovou) = 4 THEN
+    v_status := 'aguardando_cliente';
+    UPDATE public.alteracao_pedido SET status = v_status, aprovada_em = now() WHERE id = p_id;
+  END IF;
+
+  IF v_status <> 'em_aprovacao' THEN
+    PERFORM private.alteracao_pedido_avisar(ARRAY[v_a.solicitado_por], v_a.order_id,
+      CASE v_status WHEN 'recusada' THEN 'Alteracao de pedido recusada'
+                    ELSE 'Alteracao aprovada: falta a aprovacao do cliente' END, v_obs);
+  END IF;
+  RETURN v_status;
+END;
+$$;
 
 -- ------------------------------------------------------------------ cobranca
 CREATE OR REPLACE FUNCTION private.alteracao_pedido_cobrar_atraso(p_agora timestamptz DEFAULT now())
@@ -212,12 +342,12 @@ END;
 $$;
 
 REVOKE ALL ON FUNCTION public.comercial_parametro_orcamento_vigente() FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.alteracao_pedido_listar(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION private.tg_alteracao_pedido_prazo() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.alteracao_pedido_cobrar_atraso(timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_vigente() TO authenticated, service_role;
-GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.alteracao_pedido_listar(uuid) TO authenticated;
 
 -- Horario comercial, de segunda a sexta (UTC 11-21 = 8h-18h em Brasilia).

@@ -46,11 +46,41 @@ SELECT pg_temp.exige((SELECT count(*) = 2 FROM public.evento_inbox_erros), 'nenh
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
   '{"percentual":9,"vigencia_inicio":"2099-01-01"}', now() - interval '1 day');
 SELECT pg_temp.exige(pg_temp.taxa() = 6.5 AND pg_temp.taxa('2099-01-01') = 9, 'percentual futuro so na data');
+-- outra regra, temporaria: vale no periodo dela e depois volta a que segue aberta
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
-  '{"percentual":3,"vigencia_inicio":"2026-01-01","vigencia_fim":"2026-06-30"}');
+  '{"percentual":3,"vigencia_inicio":"2026-05-01","vigencia_fim":"2026-06-30","origem":"cargo","regra_id":"R-temp"}', now() - interval '12 hours');
 SELECT pg_temp.exige(pg_temp.taxa('2026-06-30') = 3 AND pg_temp.taxa('2026-07-01') = 6.5 AND pg_temp.taxa('2025-12-31') = 4, 'vigencias');
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}', '{"percentual":140,"vigencia_inicio":"2026-01-01"}');
 SELECT pg_temp.exige(pg_temp.taxa() = 6.5 AND (SELECT count(*) = 3 FROM public.evento_inbox_erros), 'percentual impossivel e recusado e registrado');
+
+-- encerrar encerra: o aviso antigo da mesma regra nao volta a valer
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":7,"vigencia_inicio":"2026-08-01","origem":"pessoa","regra_id":"R-1"}', now() - interval '6 hours');
+SELECT pg_temp.exige(pg_temp.taxa('2026-10-01') = 7, 'regra R-1 aberta');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":7,"vigencia_inicio":"2026-08-01","vigencia_fim":"2026-09-30","origem":"pessoa","regra_id":"R-1"}', now() - interval '5 hours');
+SELECT pg_temp.exige(pg_temp.taxa('2026-09-30') = 7 AND pg_temp.taxa('2026-10-01') = 6.5, 'R-1 encerrada volta a regra anterior, nao a ela mesma');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":6.5,"vigencia_inicio":"2026-01-01","vigencia_fim":"2026-11-30","origem":"pessoa"}', now() - interval '4 hours');
+SELECT pg_temp.exige(pg_temp.taxa('2026-11-30') = 6.5 AND pg_temp.taxa('2026-12-01') = 4, 'encerrada a ultima, vale o padrao');
+-- cancelada (fim antes do inicio): nunca valeu
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":11,"vigencia_inicio":"2026-12-01","origem":"pessoa","regra_id":"R-2"}', now() - interval '3 hours');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":11,"vigencia_inicio":"2026-12-01","vigencia_fim":"2026-11-30","origem":"pessoa","regra_id":"R-2"}', now() - interval '2 hours');
+SELECT pg_temp.exige(pg_temp.taxa('2026-12-15') = 4, 'regra cancelada nao vale');
+
+-- troca de cadastro: colaborador novo no DP assume; aviso antigo atrasado nao desfaz
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-2"}',
+  '{"percentual":5,"vigencia_inicio":"2026-01-01","origem":"cargo"}');
+SELECT pg_temp.chega('colaborador.criado', 'dp', '{"dp_colaborador_id":"dp-2"}', '{"email_corporativo":"vend.dp@teste.local"}', now() + interval '1 hour');
+SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-1"}', '{"email_corporativo":"vend.dp@teste.local"}', now() - interval '3 days');
+SELECT pg_temp.exige(pg_temp.taxa('2026-12-15') = 5, 'vale o cadastro mais novo do DP');
+-- a mesma pessoa com dois cadastros de vendedor: os dois ligam
+INSERT INTO public.salespeople (id, name, email) VALUES ('b0000000-0000-4000-8000-0000000000d2', 'Vendedor DP 2', 'outro.dp@teste.local');
+SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-2"}', '{"email_corporativo":"outro.dp@teste.local"}', now() + interval '2 hours');
+SELECT pg_temp.exige((SELECT percentage = 5 FROM private.fn_commission_rule_for('b0000000-0000-4000-8000-0000000000d2', NULL, 0, '2026-12-15')), 'segundo cadastro liga');
+SELECT pg_temp.exige((SELECT count(*) = 3 FROM public.evento_inbox_erros), 'troca de cadastro sem erro');
 
 -- comissao aprovada nao muda de percentual quando a venda e refechada
 UPDATE public.commissions SET status = 'approved' WHERE sale_id = 'c0000000-0000-4000-8000-0000000000d1';

@@ -1,0 +1,46 @@
+-- Preparo comum dos testes de pedido minimo: abre a transacao (quem inclui faz o ROLLBACK),
+-- cria pessoas de teste e poe o parametro em 'bloquear'. So em banco descartavel.
+--   1 vendedor · 2 coordenador comercial · 3 outro vendedor · 4 admin
+BEGIN;
+CREATE FUNCTION pg_temp.logar(p uuid) RETURNS void LANGUAGE sql AS $$
+  SELECT set_config('request.jwt.claims', CASE WHEN p IS NULL THEN '' ELSE json_build_object('sub', p, 'role', 'authenticated')::text END, true),
+         set_config('request.jwt.claim.sub', COALESCE(p::text, ''), true),
+         set_config('request.jwt.claim.role', CASE WHEN p IS NULL THEN 'service_role' ELSE 'authenticated' END, true);
+$$;
+CREATE FUNCTION pg_temp.u(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('a0000000-0000-4000-8000-00000000000' || n)::uuid $$;
+CREATE FUNCTION pg_temp.q(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('d0000000-0000-4000-8000-00000000000' || n)::uuid $$;
+CREATE FUNCTION pg_temp.deve_falhar(p_sql text, p_trecho text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  BEGIN
+    EXECUTE p_sql;
+  EXCEPTION WHEN OTHERS THEN
+    IF position(p_trecho IN SQLERRM) = 0 THEN
+      RAISE EXCEPTION 'erro inesperado em [%]: %', p_sql, SQLERRM;
+    END IF;
+    RETURN;
+  END;
+  RAISE EXCEPTION 'deveria ter falhado: %', p_sql;
+END $$;
+CREATE FUNCTION pg_temp.igual(a anyelement, b anyelement, m text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN IF a IS DISTINCT FROM b THEN RAISE EXCEPTION '%: veio % e esperava %', m, a, b; END IF; END $$;
+
+INSERT INTO auth.users (id, email) VALUES
+  (pg_temp.u(1), 'vend1@teste.local'), (pg_temp.u(2), 'coord@teste.local'), (pg_temp.u(3), 'vend2@teste.local'), (pg_temp.u(4), 'admin@teste.local');
+INSERT INTO public.user_roles (user_id, role) VALUES
+  (pg_temp.u(2), 'coordenador_comercial'), (pg_temp.u(4), 'admin');
+INSERT INTO public.salespeople (id, name, auth_user_id) VALUES
+  ('b0000000-0000-4000-8000-000000000001', 'Vendedor 1', pg_temp.u(1)),
+  ('b0000000-0000-4000-8000-000000000003', 'Vendedor 2', pg_temp.u(3));
+SELECT pg_temp.logar(pg_temp.u(2));
+SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste');
+SELECT pg_temp.logar(NULL);
+-- pede a excecao como 'quem' e decide como 'juiz'
+CREATE FUNCTION pg_temp.excecao(p_quote uuid, quem uuid, juiz uuid) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM pg_temp.logar(quem);
+  INSERT INTO public.comercial_excecao (tipo, referencia_id, motivo, solicitado_por)
+  VALUES ('pedido_minimo', p_quote, 'cliente novo com recompra', quem);
+  PERFORM pg_temp.logar(juiz);
+  UPDATE public.comercial_excecao SET decisao = 'aprovada' WHERE referencia_id = p_quote AND decisao IS NULL;
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO authenticated;

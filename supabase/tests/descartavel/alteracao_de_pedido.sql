@@ -125,6 +125,19 @@ SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste'
 SELECT public.comercial_parametro_orcamento_definir(6, 3500, 'bloquear', 'teste');
 SELECT pg_temp.exige((SELECT alteracao_aprovacao_horas = 6 AND validade_dias = 6 FROM public.comercial_parametro_orcamento_vigente()), 'horas mantidas');
 SELECT pg_temp.deve_falhar($$SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste', 0)$$, 'aprovacao_horas_check');
+-- feriado nao conta: 31/12 (quinta) as 16h + 4 h uteis = segunda, 04/01, as 10h
+INSERT INTO public.calendario_feriado (data, nome) SELECT '2027-01-01', 'Confraternizacao'
+ WHERE NOT EXISTS (SELECT 1 FROM public.calendario_feriado WHERE data = '2027-01-01' AND uf IS NULL);
+SELECT pg_temp.exige(public.comercial_horas_uteis_somar('2026-12-31 16:00-03', 4) = '2027-01-04 10:00-03', 'feriado nao conta como hora util');
+SELECT pg_temp.exige(public.comercial_horas_uteis_somar('2026-12-28 16:00-03', 4) = '2026-12-29 10:00-03', 'dia comum segue igual');
+-- modo do prazo: nasce em avisar; em bloquear, fora do prazo a area recusa mas nao aprova
+SELECT pg_temp.exige((SELECT alteracao_aprovacao_modo = 'avisar' FROM public.comercial_parametro_orcamento_vigente()), 'prazo nasce so avisando');
+UPDATE public.alteracao_pedido SET prazo_em = now() - interval '1 minute' WHERE id = pg_temp.aberta();
+SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'avisar', 'teste', 4, 'bloquear');
+SELECT pg_temp.logar(pg_temp.u(5));
+SELECT pg_temp.deve_falhar($$SELECT public.alteracao_pedido_decidir(pg_temp.aberta(), 'arte_final', true)$$, 'PRAZO_VENCIDO');
+SELECT pg_temp.logar(pg_temp.u(2));
+SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'avisar', 'teste', 4, 'avisar');
 SELECT pg_temp.logar(pg_temp.u(5));
 SELECT pg_temp.exige(public.alteracao_pedido_decidir(pg_temp.aberta(), 'arte_final', true) = 'aguardando_cliente', 'quarta aprovacao');
 SELECT pg_temp.exige((SELECT total = 950 FROM public.orders WHERE order_number = 'PED-T1'), 'pedido intacto ate o cliente aprovar');
