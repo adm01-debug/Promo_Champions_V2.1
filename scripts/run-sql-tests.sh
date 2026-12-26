@@ -118,6 +118,10 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  # Preco de concorrente, humor do dia e token de API voltam a gravar (triggers
+  # desalinhados). Transacao propria; respeita `-- pre-migration:`.
+  echo "[sql-tests] remote -- gravacoes_que_sempre_falham_assertions.sql (preco, humor e token gravam)"
+  remote_suite_psql gravacoes_que_sempre_falham_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \

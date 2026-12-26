@@ -65,6 +65,9 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
           setHasSubmitted(true);
           toast.success('Humor registrado! 💪');
         },
+        // O toast de erro vem do onError global das mutations (App.tsx); aqui só
+        // se desfaz a marcação otimista, para não parecer que o humor foi salvo.
+        onError: () => setSelectedMood(null),
       });
     },
     [alreadySubmitted, submitMood]
