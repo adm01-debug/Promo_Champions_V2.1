@@ -36,11 +36,12 @@ O cálculo no Champions roda em gatilho do banco, que não chama API externa. O 
      periódica também atende.
 2. **Operação**: Champions como destino desses eventos no DP e o mesmo segredo nos dois
    lados (`PROMO_EVENTOS_WEBHOOK_SECRETS` aqui).
-3. **Champions**: ligar `salespeople` ao `dp_colaborador_id` (hoje não há vínculo; o DP já publica
-   `colaborador.criado`/`atualizado` com `dp_colaborador_id` e `email_corporativo`), guardar
-   o que chegar por vigência (só o evento grava, sem tela de edição) e fazer
-   `private.fn_commission_rule_for` ler o valor vigente na data da venda. Sem vínculo ou
-   sem valor recebido: 4%.
+3. **Champions**: pronto na migration `20270338000000`. `colaborador.criado`/`atualizado`
+   ligam o vendedor pelo `email_corporativo`; `comissao.percentual.definido` fica guardado
+   por vigência em `private.comissao_percentual_dp` (só o evento grava, sem tela de edição)
+   e `private.fn_commission_rule_for` lê o valor que cobre a data da venda. Só vale evento
+   com origem `dp`. Sem vínculo ou sem valor recebido: 4%. Falta só o tipo entrar no kit
+   (1) e o destino ser ligado (2).
 
 Comissão aprovada ou paga não muda de percentual (gatilho
 `trg_trava_percentual_comissao_fechada`).
