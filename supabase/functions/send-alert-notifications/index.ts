@@ -15,16 +15,10 @@ import {
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { OPEN_SALE_STATUSES, WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
 import { recordResendUnavailable } from '../_shared/resend-unavailable-alert.ts';
+import { errorEnvelope, type ErrorCode } from '../_shared/http-envelope.ts';
+import { podeEnviarAlertas } from './janela-de-envio.ts';
 
 const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-
-// Ausencia do secret e falha permanente de configuracao: devolver 503 com o
-// motivo evita o 500 generico (WORKER_ERROR) e permite ao reconciler marcar
-// como non_retryable em vez de re-enfileirar 3x.
-const RESEND_MISSING_BODY = JSON.stringify({
-  error: 'RESEND_API_KEY not configured',
-  hint: 'Adicione o secret RESEND_API_KEY para habilitar o envio de e-mails.',
-});
 
 interface Alert {
   type: string;
@@ -233,16 +227,20 @@ const logEmailToDatabase = async (
   status: 'sent' | 'failed',
   alertsCount: number,
   alerts: Alert[],
-  errorMessage?: string
+  errorMessage?: string,
+  preferenceId?: string
 ) => {
   try {
-    await supabase.from('email_logs').insert({
+    const { error } = await supabase.from('email_logs').insert({
       function_name: 'send-alert-notifications',
       recipient_email: email,
       subject,
       status,
       error_message: errorMessage || null,
       metadata: {
+        // Só o envio do cron leva a preferência: o teste manual fica fora do
+        // controle de frequência.
+        preference_id: preferenceId,
         alerts_count: alertsCount,
         alert_types: alerts.map(a => a.type),
         alerts_summary: alerts.map(a => ({
@@ -252,9 +250,28 @@ const logEmailToDatabase = async (
         })),
       },
     });
+    if (error) throw error;
   } catch (logError) {
     console.error('Failed to log email to database:', logError);
   }
+};
+
+const buscarUltimoEnvio = async (
+  supabase: SupabaseClient,
+  pref: NotificationPreference
+): Promise<string | null> => {
+  const { data, error } = await supabase
+    .from('email_logs')
+    .select('created_at')
+    .eq('function_name', 'send-alert-notifications')
+    .eq('recipient_email', pref.email)
+    .eq('status', 'sent')
+    .eq('metadata->>preference_id', pref.id)
+    .order('created_at', { ascending: false })
+    .limit(1);
+  // Sem o histórico não há como respeitar a frequência: melhor não enviar.
+  if (error) throw new Error(`Failed to read email_logs: ${error.message}`);
+  return (data?.[0] as { created_at: string } | undefined)?.created_at ?? null;
 };
 
 const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> => {
@@ -264,18 +281,20 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
-  const jsonErr = (payload: unknown, status: number) =>
-    new Response(JSON.stringify(payload), {
-      status,
-      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },
-    });
+  const erro = (code: ErrorCode, message: string, status?: number, details?: unknown) =>
+    errorEnvelope(code, message, { requestId: ctx.requestId, status, details });
 
   if (!RESEND_API_KEY) {
     log('error', 'resend_key_missing');
     await recordResendUnavailable('send-alert-notifications', ctx.requestId);
-    return new Response(RESEND_MISSING_BODY, {
+    // Ausencia do secret e falha permanente de configuracao: o 503 com o motivo
+    // permite ao reconciler marcar como non_retryable em vez de re-enfileirar 3x.
+    return errorEnvelope('INTERNAL_ERROR', 'RESEND_API_KEY not configured', {
       status: 503,
-      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },
+      requestId: ctx.requestId,
+      details: {
+        hint: 'Adicione o secret RESEND_API_KEY para habilitar o envio de e-mails.',
+      },
     });
   }
 
@@ -302,7 +321,7 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
       });
     } catch (error) {
       console.error('send-alert-notifications cron authorization unavailable:', error);
-      return jsonErr({ error: 'authorization_unavailable' }, 503);
+      return erro('INTERNAL_ERROR', 'authorization_unavailable', 503);
     }
 
     if (!authorizedByCron) {
@@ -311,10 +330,10 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
         caller = await getUserClient(req);
       } catch (error) {
         if (error instanceof UnauthorizedError) {
-          return jsonErr({ error: 'unauthorized' }, 401);
+          return erro('UNAUTHORIZED', 'unauthorized');
         }
         console.error('send-alert-notifications auth client failed:', error);
-        return jsonErr({ error: 'authorization_unavailable' }, 503);
+        return erro('INTERNAL_ERROR', 'authorization_unavailable', 503);
       }
       const { data: isPrivileged, error: roleError } = await caller.client.rpc(
         'is_admin_or_manager' as never,
@@ -322,9 +341,9 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
       );
       if (roleError) {
         console.error('send-alert-notifications role check failed:', roleError);
-        return jsonErr({ error: 'authorization_unavailable' }, 503);
+        return erro('INTERNAL_ERROR', 'authorization_unavailable', 503);
       }
-      if (!isPrivileged) return jsonErr({ error: 'forbidden' }, 403);
+      if (!isPrivileged) return erro('FORBIDDEN', 'forbidden');
     }
 
     let recipientEmail: string | null = null;
@@ -378,6 +397,17 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
 
       for (const pref of preferences as NotificationPreference[]) {
         try {
+          const podeEnviar = podeEnviarAlertas({
+            frequencia: pref.frequency,
+            horarioPreferido: pref.preferred_time,
+            ultimoEnvio: await buscarUltimoEnvio(supabase, pref),
+            agora: new Date(),
+          });
+          if (!podeEnviar) {
+            results.push({ email: pref.email, alertsSent: 0, success: true });
+            continue;
+          }
+
           const alerts = await generateAlerts(supabase, pref);
 
           if (alerts.length === 0) {
@@ -395,10 +425,12 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
               subject,
               html: emailHtml,
             });
+            // O SDK do Resend não lança: a recusa vem em `error`.
+            if (emailResponse.error) throw new Error(emailResponse.error.message);
 
             log('info', 'alert_email_sent', {
               to: maskEmail(pref.email),
-              resend_id: (emailResponse as { id?: string }).id ?? null,
+              resend_id: emailResponse.data?.id ?? null,
             });
             await logEmailToDatabase(
               supabase,
@@ -406,7 +438,9 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
               subject,
               'sent',
               alerts.length,
-              alerts
+              alerts,
+              undefined,
+              pref.id
             );
             results.push({ email: pref.email, alertsSent: alerts.length, success: true });
           } catch (emailError: unknown) {
@@ -420,7 +454,8 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
               'failed',
               alerts.length,
               alerts,
-              emailErrorMessage
+              emailErrorMessage,
+              pref.id
             );
             results.push({
               email: pref.email,
@@ -489,10 +524,11 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
           subject,
           html: emailHtml,
         });
+        if (emailResponse.error) throw new Error(emailResponse.error.message);
 
         log('info', 'alert_email_sent', {
           to: maskEmail(recipientEmail),
-          resend_id: (emailResponse as { id?: string }).id ?? null,
+          resend_id: emailResponse.data?.id ?? null,
         });
         await logEmailToDatabase(
           supabase,
@@ -525,22 +561,13 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
           emailErrorMessage
         );
 
-        return new Response(
-          JSON.stringify({
-            message: 'Failed to send email',
-            error: emailErrorMessage,
-          }),
-          { status: 500, headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) } }
-        );
+        return erro('UPSTREAM_ERROR', 'Falha ao enviar o e-mail', 502, emailErrorMessage);
       }
     }
   } catch (error: unknown) {
     log('error', 'send_alert_notifications_failed');
     const errorMessage = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: errorMessage }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json', ...getCorsHeaders(req) },
-    });
+    return erro('INTERNAL_ERROR', errorMessage);
   }
 };
 
