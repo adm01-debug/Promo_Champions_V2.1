@@ -8,6 +8,8 @@
 --     app_config 'badges.ativacao'): sem badge nem XP retroativo;
 --   * o XP do badge (xp_reward) entra em xp_history uma unica vez, junto da
 --     concessao feita aqui;
+--   * quem grava badge e o banco: o cliente so le salesperson_badges e nao
+--     escolhe a data das atividades que grava;
 --   * falha na concessao nunca derruba a venda, atividade etc. que a disparou.
 
 INSERT INTO public.app_config (key, value, description)
@@ -124,6 +126,26 @@ BEGIN
   RETURN NEW;
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'badges de venda falharam para %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+-- Os dias seguidos saem de activities.created_at: para quem grava pelo cliente a
+-- data e a do servidor, senao um lote retroativo forja 30 dias numa chamada.
+-- SECURITY INVOKER de proposito: current_user e quem esta gravando.
+CREATE OR REPLACE FUNCTION private.fixar_data_atividade()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $function$
+BEGIN
+  IF current_user IN ('authenticated', 'anon') THEN
+    IF TG_OP = 'UPDATE' THEN
+      NEW.created_at := OLD.created_at;
+    ELSE
+      NEW.created_at := now();
+    END IF;
+  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -351,6 +373,7 @@ REVOKE ALL ON FUNCTION private.badges_desde() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.conceder_badges(uuid, text, bigint) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_venda() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_atividade() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.fixar_data_atividade() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_duelo() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_liga() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_missao() FROM PUBLIC, anon, authenticated;
@@ -358,6 +381,16 @@ REVOKE ALL ON FUNCTION private.trg_badges_roleta() FROM PUBLIC, anon, authentica
 REVOKE ALL ON FUNCTION private.bloquear_giro_direto() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.trg_badges_reacao() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.conceder_badges_ranking_mensal(date) FROM PUBLIC, anon, authenticated;
+
+-- Trocando o badge_id de uma linha ganha, o vendedor exibia um badge que nao
+-- conquistou e recebia o mesmo XP de novo no evento seguinte.
+REVOKE INSERT, UPDATE ON public.salesperson_badges FROM anon, authenticated;
+
+DROP TRIGGER IF EXISTS trg_fixar_data_atividade ON public.activities;
+CREATE TRIGGER trg_fixar_data_atividade
+  BEFORE INSERT OR UPDATE OF created_at ON public.activities
+  FOR EACH ROW
+  EXECUTE FUNCTION private.fixar_data_atividade();
 
 DROP TRIGGER IF EXISTS trg_badges_venda ON public.sales;
 CREATE TRIGGER trg_badges_venda

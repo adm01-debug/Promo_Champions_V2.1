@@ -8434,7 +8434,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (562)
+-- 8. FUNCOES (574)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -8929,6 +8929,29 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.badges_desde()
+ RETURNS timestamp with time zone
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT (value #>> '{}')::timestamptz FROM public.app_config WHERE key = 'badges.ativacao';
+$function$;
+
+CREATE OR REPLACE FUNCTION private.bloquear_giro_direto()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user IN ('authenticated', 'anon') THEN
+    RAISE EXCEPTION 'Giro da roleta so pode ser registrado pelo proprio giro'
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.calculate_deal_risk_score(p_sale_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -9174,6 +9197,82 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.conceder_badges(p_salesperson_id uuid, p_condicao text, p_valor bigint)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total integer;
+BEGIN
+  WITH novos AS (
+    INSERT INTO public.salesperson_badges (salesperson_id, badge_id)
+    SELECT p_salesperson_id, cb.id
+      FROM public.collectible_badges cb
+     WHERE cb.unlock_condition = p_condicao
+       AND cb.unlock_threshold <= p_valor
+    ON CONFLICT (salesperson_id, badge_id) DO NOTHING
+    RETURNING badge_id
+  ), xp AS (
+    INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
+    SELECT p_salesperson_id, cb.xp_reward, 'badge', cb.id::text, 'Badge: ' || cb.name
+      FROM novos n
+      JOIN public.collectible_badges cb ON cb.id = n.badge_id
+     WHERE cb.xp_reward > 0
+  )
+  SELECT count(*) INTO v_total FROM novos;
+  RETURN v_total;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.conceder_badges_ranking_mensal(p_mes date DEFAULT NULL::date)
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_mes timestamp;
+  v_inicio timestamptz;
+  v_fim timestamptz;
+  v_total integer := 0;
+  r record;
+BEGIN
+  v_mes := COALESCE(
+    date_trunc('month', p_mes::timestamp),
+    date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '1 month'
+  );
+  v_inicio := v_mes AT TIME ZONE 'America/Sao_Paulo';
+  v_fim := (v_mes + interval '1 month') AT TIME ZONE 'America/Sao_Paulo';
+
+  IF private.badges_desde() IS NULL OR v_inicio < private.badges_desde() OR v_fim > now() THEN
+    RETURN 0;
+  END IF;
+
+  FOR r IN
+    SELECT s.salesperson_id,
+           rank() OVER (ORDER BY sum(s.amount) DESC, count(*) DESC) AS posicao
+      FROM public.sales s
+      JOIN public.salespeople p ON p.id = s.salesperson_id AND p.is_active
+     WHERE s.status IN ('completed', 'won', 'closed')
+       AND s.deleted_at IS NULL
+       AND COALESCE(s.closed_at, s.updated_at) >= v_inicio
+       AND COALESCE(s.closed_at, s.updated_at) < v_fim
+     GROUP BY s.salesperson_id
+  LOOP
+    IF r.posicao = 1 THEN
+      v_total := v_total + private.conceder_badges(r.salesperson_id, 'monthly_rank_1', 1);
+    END IF;
+    IF r.posicao <= 3 THEN
+      v_total := v_total + private.conceder_badges(r.salesperson_id, 'monthly_top_3', 1);
+    END IF;
+  END LOOP;
+
+  RETURN v_total;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb)
  RETURNS void
  LANGUAGE plpgsql
@@ -9196,6 +9295,23 @@ CREATE OR REPLACE FUNCTION private.ensure_single_default_filter()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$ BEGIN IF NEW.is_default = true THEN UPDATE public.saved_filters SET is_default = false WHERE user_id = NEW.user_id AND entity_type = NEW.entity_type AND id != NEW.id AND is_default = true; END IF; RETURN NEW; END; $function$;
+
+CREATE OR REPLACE FUNCTION private.fixar_data_atividade()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF current_user IN ('authenticated', 'anon') THEN
+    IF TG_OP = 'UPDATE' THEN
+      NEW.created_at := OLD.created_at;
+    ELSE
+      NEW.created_at := now();
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.flag_commission_for_review()
  RETURNS trigger
@@ -10620,6 +10736,195 @@ BEGIN
     PERFORM public.auto_pause_enrollment(_enr.id, 'manual_activity');
   END LOOP;
 
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_atividade()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_desde timestamptz;
+  v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date;
+  v_dias bigint;
+BEGIN
+  v_desde := private.badges_desde();
+
+  WITH dias AS (
+    SELECT DISTINCT (a.created_at AT TIME ZONE 'America/Sao_Paulo')::date AS dia
+      FROM public.activities a
+     WHERE a.salesperson_id = NEW.salesperson_id
+       AND a.deleted_at IS NULL
+       AND a.created_at >= v_desde
+       AND (a.created_at AT TIME ZONE 'America/Sao_Paulo')::date <= v_hoje
+  ), numerados AS (
+    SELECT dia, (row_number() OVER (ORDER BY dia DESC))::int AS n FROM dias
+  )
+  SELECT count(*) INTO v_dias FROM numerados WHERE dia = v_hoje - (n - 1);
+
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'streak_days', v_dias);
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'active_days', v_dias);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badges de atividade falharam para %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_duelo()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total bigint;
+BEGIN
+  SELECT count(*) INTO v_total
+    FROM public.weekly_matchups m
+   WHERE m.winner_id = NEW.winner_id
+     AND m.status = 'completed'
+     AND m.week_start >= (private.badges_desde() AT TIME ZONE 'America/Sao_Paulo')::date;
+  PERFORM private.conceder_badges(NEW.winner_id, 'h2h_wins', v_total);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badges de duelo falharam para %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_liga()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF private.badges_desde() IS NOT NULL
+     AND (SELECT tier FROM public.leagues WHERE id = NEW.league_id) >= 4
+     AND (SELECT tier FROM public.leagues WHERE id = OLD.league_id) < 4 THEN
+    PERFORM private.conceder_badges(NEW.salesperson_id, 'diamond_league', 1);
+  END IF;
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badge de liga falhou para %: % (%)', NEW.salesperson_id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_missao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total bigint;
+BEGIN
+  SELECT count(*) INTO v_total
+    FROM public.daily_challenge_progress p
+   WHERE p.salesperson_id = NEW.salesperson_id
+     AND p.completed_at >= private.badges_desde();
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'daily_missions', v_total);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badge de missoes falhou para %: % (%)', NEW.salesperson_id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_reacao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total bigint;
+BEGIN
+  SELECT count(*) INTO v_total
+    FROM public.feed_reactions r
+   WHERE r.salesperson_id = NEW.salesperson_id
+     AND r.created_at >= private.badges_desde();
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'feed_reactions', v_total);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badge de reacoes falhou para %: % (%)', NEW.salesperson_id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_roleta()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_total bigint;
+BEGIN
+  SELECT count(*) INTO v_total
+    FROM public.prize_wheel_spins g
+   WHERE g.salesperson_id = NEW.salesperson_id
+     AND g.spun_at >= private.badges_desde();
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'wheel_prizes', v_total);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badge da roleta falhou para %: % (%)', NEW.salesperson_id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.trg_badges_venda()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE
+  v_desde timestamptz;
+  v_mes timestamp;
+  v_total bigint;
+BEGIN
+  v_desde := private.badges_desde();
+  IF v_desde IS NULL OR NEW.closed_at IS NULL OR NEW.closed_at < v_desde THEN
+    RETURN NEW;
+  END IF;
+
+  -- Primeira venda de verdade: quem ja tinha venda ganha antes do marco nao leva.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.sales s
+     WHERE s.salesperson_id = NEW.salesperson_id
+       AND s.id <> NEW.id
+       AND s.deleted_at IS NULL
+       AND s.status IN ('completed', 'won', 'closed')
+       AND (s.closed_at IS NULL OR s.closed_at < v_desde)
+  ) THEN
+    PERFORM private.conceder_badges(NEW.salesperson_id, 'first_sale', 1);
+  END IF;
+
+  v_mes := date_trunc('month', NEW.closed_at AT TIME ZONE 'America/Sao_Paulo');
+  SELECT count(*) INTO v_total
+    FROM public.sales s
+   WHERE s.salesperson_id = NEW.salesperson_id
+     AND s.deleted_at IS NULL
+     AND s.status IN ('completed', 'won', 'closed')
+     AND s.closed_at >= GREATEST(v_mes AT TIME ZONE 'America/Sao_Paulo', v_desde)
+     AND s.closed_at < (v_mes + interval '1 month') AT TIME ZONE 'America/Sao_Paulo';
+  PERFORM private.conceder_badges(NEW.salesperson_id, 'monthly_sales', v_total);
+
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'badges de venda falharam para %: % (%)', NEW.id, SQLERRM, SQLSTATE;
   RETURN NEW;
 END;
 $function$;
@@ -30264,7 +30569,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (361)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30341,6 +30646,15 @@ CREATE TRIGGER tr_auto_followup_on_sale AFTER UPDATE ON public.sales FOR EACH RO
 CREATE TRIGGER tr_check_battle_achievements AFTER UPDATE OF winner_id ON public.weekly_matchups FOR EACH ROW EXECUTE FUNCTION check_battle_achievements();
 CREATE TRIGGER tr_competitor_mention_health AFTER INSERT OR UPDATE ON public.competitor_mentions FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
 CREATE TRIGGER tr_critical_moment_health AFTER INSERT OR UPDATE ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
+CREATE TRIGGER trg_badges_atividade AFTER INSERT ON public.activities FOR EACH ROW WHEN ((new.salesperson_id IS NOT NULL)) EXECUTE FUNCTION private.trg_badges_atividade();
+CREATE TRIGGER trg_badges_duelo AFTER INSERT OR UPDATE OF winner_id, status ON public.weekly_matchups FOR EACH ROW WHEN (((new.winner_id IS NOT NULL) AND (new.status = 'completed'::text))) EXECUTE FUNCTION private.trg_badges_duelo();
+CREATE TRIGGER trg_badges_liga AFTER UPDATE OF league_id ON public.league_members FOR EACH ROW WHEN ((old.league_id IS DISTINCT FROM new.league_id)) EXECUTE FUNCTION private.trg_badges_liga();
+CREATE TRIGGER trg_badges_missao AFTER INSERT OR UPDATE OF completed_at ON public.daily_challenge_progress FOR EACH ROW WHEN ((new.completed_at IS NOT NULL)) EXECUTE FUNCTION private.trg_badges_missao();
+CREATE TRIGGER trg_badges_reacao AFTER INSERT ON public.feed_reactions FOR EACH ROW EXECUTE FUNCTION private.trg_badges_reacao();
+CREATE TRIGGER trg_badges_roleta AFTER INSERT ON public.prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.trg_badges_roleta();
+CREATE TRIGGER trg_badges_venda AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW WHEN (((new.salesperson_id IS NOT NULL) AND (new.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])))) EXECUTE FUNCTION private.trg_badges_venda();
+CREATE TRIGGER trg_bloquear_giro_direto BEFORE INSERT ON public.prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.bloquear_giro_direto();
+CREATE TRIGGER trg_fixar_data_atividade BEFORE INSERT OR UPDATE OF created_at ON public.activities FOR EACH ROW EXECUTE FUNCTION private.fixar_data_atividade();
 CREATE TRIGGER tr_handle_sale_commissions AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_sale_commissions();
 CREATE TRIGGER tr_handle_stock_on_sale AFTER UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_stock_management();
 CREATE TRIGGER tr_maintain_streaks AFTER INSERT ON public.activities FOR EACH ROW EXECUTE FUNCTION maintain_sales_streaks();
@@ -33248,7 +33562,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON
 GRANT SELECT ON TABLE public.salespeople_public TO anon;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salespeople_public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salespeople_public TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_badges TO authenticated;
+GRANT SELECT, DELETE, MAINTAIN ON TABLE public.salesperson_badges TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_badges TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.salesperson_coaching_aggregates TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.salesperson_coaching_aggregates TO service_role;

@@ -1,8 +1,9 @@
 -- Concessao dos badges colecionaveis (migration 20270319000000).
 --
 -- Prova: cada unlock_condition grava o badge e o XP uma unica vez; nada anterior
--- ao marco 'badges.ativacao' conta; giro da roleta inventado pelo cliente e
--- recusado. Fixtures proprias, tudo dentro de BEGIN/ROLLBACK: nada e gravado.
+-- ao marco 'badges.ativacao' conta; o cliente nao grava badge, nao retroage
+-- atividade e nao inventa giro da roleta. Fixtures proprias, tudo dentro de
+-- BEGIN/ROLLBACK: nada e gravado.
 --
 -- pre-migration: SELECT CASE WHEN to_regprocedure('private.conceder_badges(uuid,text,bigint)') IS NOT NULL THEN 1 ELSE 0 END
 
@@ -29,6 +30,8 @@ DECLARE
   v_novo uuid;
   v_antigo uuid;
   v_outro uuid;
+  v_forja uuid;
+  v_uid uuid := gen_random_uuid();
   v_venda uuid;
   v_feed uuid;
   v_desafio uuid;
@@ -96,6 +99,28 @@ BEGIN
   PERFORM pg_temp.conferir(pg_temp.tem(v_novo, 'streak'), 'tres dias seguidos concedem');
   PERFORM pg_temp.conferir(NOT pg_temp.tem(v_novo, 'ativo'), 'limiar de quatro dias respeitado');
 
+  -- O cliente nao escolhe a data da atividade, nem no insert nem depois.
+  INSERT INTO auth.users (id, email) VALUES (v_uid, 'badges-forja@exemplo.test');
+  INSERT INTO public.salespeople (name, auth_user_id)
+  VALUES ('probe badges forja', v_uid) RETURNING id INTO v_forja;
+  PERFORM set_config('request.jwt.claims',
+    json_build_object('sub', v_uid, 'role', 'authenticated')::text, true);
+  PERFORM set_config('role', 'authenticated', true);
+  INSERT INTO public.activities (salesperson_id, activity_type, outcome, created_at)
+  SELECT v_forja, 'call'::public.activity_type, 'connected'::public.activity_outcome,
+         now() - make_interval(days => g)
+    FROM generate_series(0, 4) AS g;
+  UPDATE public.activities SET created_at = now() - interval '1 day'
+   WHERE salesperson_id = v_forja;
+  PERFORM set_config('role', 'none', true);
+  PERFORM set_config('request.jwt.claims', '', true);
+  PERFORM pg_temp.conferir(
+    (SELECT count(*) = 5 AND min(created_at) = now()
+       FROM public.activities WHERE salesperson_id = v_forja),
+    'data da atividade do cliente e a do servidor');
+  PERFORM pg_temp.conferir(
+    NOT pg_temp.tem(v_forja, 'streak'), 'lote retroativo nao vira dias seguidos');
+
   -- Duelo vencido.
   INSERT INTO public.weekly_matchups (salesperson_a_id, salesperson_b_id, week_start)
   VALUES (v_novo, v_outro, CURRENT_DATE) RETURNING id INTO v_duelo;
@@ -156,6 +181,12 @@ BEGIN
   DELETE FROM public.salesperson_badges WHERE salesperson_id = v_outro;
   PERFORM pg_temp.conferir(
     private.conceder_badges_ranking_mensal() = 0, 'mes anterior ao marco nao conta');
+
+  -- O cliente so le os badges: nao insere nem troca o badge ganho.
+  PERFORM pg_temp.conferir(
+    NOT has_table_privilege('authenticated', 'public.salesperson_badges', 'INSERT')
+    AND NOT has_any_column_privilege('authenticated', 'public.salesperson_badges', 'UPDATE'),
+    'cliente nao grava em salesperson_badges');
 
   -- Ninguem fora do banco chama a concessao.
   PERFORM pg_temp.conferir(
