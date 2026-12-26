@@ -39,6 +39,9 @@ vi.mock('@/hooks/orders/useOrderNps', () => ({
 vi.mock('@/hooks/orders/useOrderTracking', () => ({
   useOrderTrackingDetail: () => estado.rastreio,
 }));
+vi.mock('@/components/orders/AlteracaoPedidoCard', () => ({
+  AlteracaoPedidoCard: () => null,
+}));
 vi.mock('@/components/orders/OrderStatusTimeline', () => ({
   OrderStatusTimeline: () => null,
 }));
@@ -47,6 +50,7 @@ vi.mock('@/components/orders/OrderTrackingBoard', () => ({
 }));
 vi.mock('@/components/orders/OrderItemsCard', () => ({ OrderItemsCard: () => null }));
 vi.mock('@/components/orders/OrderSummaryCard', () => ({ OrderSummaryCard: () => null }));
+vi.mock('@/components/orders/EnvioParcialCard', () => ({ EnvioParcialCard: () => null }));
 vi.mock('@/components/orders/PedirExcecaoComercial', () => ({
   PedirExcecaoComercial: () => null,
 }));

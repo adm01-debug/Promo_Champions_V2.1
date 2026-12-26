@@ -118,6 +118,28 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  echo "[sql-tests] remote — combo_liga_escrita_direta_assertions.sql (vendedor nao grava o proprio combo/XP de liga)"
+  remote_suite_psql combo_liga_escrita_direta_assertions.sql || rc=1
+  echo "[sql-tests] remote — xp_do_admin_chega_ao_vendedor_assertions.sql (XP do admin no placar)"
+  remote_suite_psql xp_do_admin_chega_ao_vendedor_assertions.sql || rc=1
+  # Preco de concorrente, humor do dia e token de API voltam a gravar (triggers
+  # desalinhados). Transacao propria; respeita `-- pre-migration:`.
+  echo "[sql-tests] remote -- gravacoes_que_sempre_falham_assertions.sql (preco, humor e token gravam)"
+  remote_suite_psql gravacoes_que_sempre_falham_assertions.sql || rc=1
+  # Vendedor ve o que e dele (ids salespeople x auth.users). Transacao propria
+  # (BEGIN/ROLLBACK). Respeita `-- pre-migration:`.
+  echo "[sql-tests] remote -- vendedor_ve_o_que_e_dele_assertions.sql (follow-up, WhatsApp, churn, avisos e lead quente)"
+  remote_suite_psql vendedor_ve_o_que_e_dele_assertions.sql || rc=1
+  echo "[sql-tests] remote -- follow_up_rotina_diaria_assertions.sql (alertas de cadencia e tarefa de Classe A sem duplicar nem retroagir)"
+  remote_suite_psql follow_up_rotina_diaria_assertions.sql || rc=1
+  # Badges colecionaveis: concessao por unlock_condition, sem retroativo. Roda em
+  # BEGIN/ROLLBACK e declara `-- pre-migration:`.
+  echo "[sql-tests] remote -- concede_badges_assertions.sql (badges concedidos pelo banco)"
+  remote_suite_psql concede_badges_assertions.sql || rc=1
+  # Arena: venda ganha alimenta a meta progressiva e o alerta de ultrapassagem.
+  # Declara `-- pre-migration:` ate a 20270320000000 estar em producao.
+  echo "[sql-tests] remote -- arena_metas_e_ultrapassagem_assertions.sql (meta progressiva e ultrapassagem)"
+  remote_suite_psql arena_metas_e_ultrapassagem_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \

@@ -391,10 +391,19 @@ export const Competencias = lazyWithPrefetch(() => import('@/pages/Competencias'
 export const AlcadaDesconto = lazyWithPrefetch(
   () => import('@/pages/admin/AlcadaDesconto')
 );
+export const RegrasDoOrcamento = lazyWithPrefetch(
+  () => import('@/pages/admin/RegrasDoOrcamento')
+);
 
 // ─── Special Pages (no MainLayout) ──────────────────────────────────
+export const AlteracoesDePedido = lazyWithPrefetch(
+  () => import('@/pages/AlteracoesDePedido')
+);
 export const RaceSpectator = lazyWithPrefetch(() => import('@/pages/RaceSpectator'));
 export const OrderDetailPage = lazyWithPrefetch(() => import('@/pages/OrderDetailPage'));
+export const EnviosParciais = lazyWithPrefetch(
+  () => import('@/pages/admin/EnviosParciais')
+);
 export const SalesReportPage = lazyWithPrefetch(() => import('@/pages/SalesReportPage'));
 export const AcompanhamentoPedidos = lazyWithPrefetch(
   () => import('@/pages/AcompanhamentoPedidos')
