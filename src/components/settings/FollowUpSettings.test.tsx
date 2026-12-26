@@ -47,7 +47,7 @@ const renderizar = () =>
 const salvar = async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Salvar Configurações' }));
   await waitFor(() => expect(update).toHaveBeenCalled());
-  return update.mock.calls[0];
+  return update.mock.calls[0] as unknown[];
 };
 
 describe('FollowUpSettings — alertas de cadência', () => {
