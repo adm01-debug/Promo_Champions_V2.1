@@ -3,6 +3,7 @@
 
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
+| private.progressive_goal_sales | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.ab_tests | cadence_ab_test_id | public.cadence_ab_tests | id | SET NULL | NO ACTION |
 | public.ab_tests | decided_by | auth.users | id | SET NULL | NO ACTION |
 | public.ab_tests | experiment_id | public.experiments | id | SET NULL | NO ACTION |

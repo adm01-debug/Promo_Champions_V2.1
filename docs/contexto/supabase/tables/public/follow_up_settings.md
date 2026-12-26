@@ -25,6 +25,9 @@
 | 5 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Coluna created_at da tabela public.follow_up_settings. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
 | 6 | `updated_at` | `timestamp with time zone` | sim | `now()` |  | Coluna updated_at da tabela public.follow_up_settings. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
 | 7 | `current_whatsapp_version_id` | `uuid` | sim |  |  | Coluna current_whatsapp_version_id da tabela public.follow_up_settings. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.whatsapp_template_versions(id). |
+| 8 | `cadence_alerts_enabled` | `boolean` | não | `false` |  | Liga o aviso no app quando um negócio aberto completa um dos cadence_days sem movimento. |
+| 9 | `cadence_alerts_since` | `timestamp with time zone` | sim |  |  | Quando os alertas foram ligados (preenchido por trigger). Marcos anteriores não avisam. |
+| 10 | `auto_reactivate_since` | `timestamp with time zone` | sim |  |  | Quando a reativação Classe A foi ligada (preenchido por trigger). Quem congelou antes fica de fora. |
 
 
 ## Constraints
@@ -71,6 +74,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
+| tr_follow_up_marca_ativacao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.follow_up_marca_ativacao |
 | tr_template_versioning | BEFORE | UPDATE | ROW | enabled | private.handle_template_versioning |
 
 

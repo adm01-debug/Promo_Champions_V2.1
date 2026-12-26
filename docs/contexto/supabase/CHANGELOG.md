@@ -2,6 +2,25 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-26 14:06 UTC
+
+- **colunas** adicionado (8): `private.progressive_goal_sales.amount`, `private.progressive_goal_sales.created_at`, `private.progressive_goal_sales.sale_id`, `private.progressive_goal_sales.salesperson_id`, `private.progressive_goal_sales.updated_at`, `public.follow_up_settings.auto_reactivate_since`, `public.follow_up_settings.cadence_alerts_enabled`, `public.follow_up_settings.cadence_alerts_since`
+- **colunas** alterado (1): `public.price_alerts.alert_type`
+- **constraints** adicionado (2): `private.progressive_goal_sales.progressive_goal_sales_pkey`, `private.progressive_goal_sales.progressive_goal_sales_salesperson_id_fkey`
+- **constraints** alterado (1): `public.price_alerts.price_alerts_alert_type_check`
+- **cron jobs** adicionado (2): `315:follow-up-rotina-diaria`, `316:conceder-badges-ranking-mensal`
+- **functions** adicionado (18): `private.badges_desde()`, `private.bloquear_giro_direto()`, `private.conceder_badges(p_salesperson_id uuid, p_condicao text, p_valor bigint)`, `private.conceder_badges_ranking_mensal(p_mes date)`, `private.fixar_data_atividade()`, `private.follow_up_marca_ativacao()`, `private.follow_up_rotina_diaria(p_agora timestamp with time zone)`, `private.lancar_ajuste_de_xp()`, `private.notify_rank_overtake()`, `private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)`, `private.progressive_goal_from_sale()`, `private.trg_badges_atividade()`, `private.trg_badges_duelo()`, `private.trg_badges_liga()`, `private.trg_badges_missao()`, `private.trg_badges_reacao()`, `private.trg_badges_roleta()`, `private.trg_badges_venda()`
+- **functions** alterado (16): `public.audit_log_row_change()`, `public.auto_enroll_quote_cadence()`, `public.check_price_threats()`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`, `public.fn_marcar_dados_de_teste_existentes()`, `public.get_current_salesperson_id()`, `public.handle_updated_at()`, `public.increment_sales_streak(p_salesperson_id uuid)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.log_rate_limit(p_identifier text, p_identifier_type text, p_action text, p_blocked boolean)`, `public.notify_asset_ai_status()`, `public.notify_asset_influence_boost()`, `public.process_audit_log()`, `public.process_lead_intent_event(p_prospect_cadence_id uuid, p_event_type text, p_details jsonb)`, `public.validate_mood_value()`
+- **grants** alterado (1): `public.salesperson_badges:authenticated`
+- **indexes** adicionado (2): `private.idx_progressive_goal_sales_salesperson_id`, `private.progressive_goal_sales_pkey`
+- **lints** removido (4): `policy_auth_fn_not_wrapped:public.combo_tracking.Users can insert own combo_tracking`, `policy_auth_fn_not_wrapped:public.combo_tracking.Users can update own combo_tracking`, `policy_auth_fn_not_wrapped:public.league_members.Users can insert own league_members`, `rpc_anon_executable:public.fn_marcar_dados_de_teste_existentes()`
+- **migrations** adicionado (8): `20270310000000_20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor`, `20270311000000_funcoes_internas_sem_execute_para_usuario`, `20270312000000_20270312000000_xp_do_admin_chega_ao_vendedor`, `20270313000000_20270313000000_gravacoes_que_sempre_falham`, `20270314000000_20270314000000_vendedor_ve_o_que_e_dele`, `20270317000000_follow_up_alertas_e_reativacao_classe_a`, `20270319000000_concede_badges_colecionaveis`, `20270320000000_arena_metas_progressivas_e_ultrapassagem`
+- **policies (RLS)** removido (2): `public.combo_tracking.Users can insert own combo_tracking`, `public.combo_tracking.Users can update own combo_tracking`
+- **policies (RLS)** alterado (4): `public.client_churn_alerts_state.Users can view their own churn alert state`, `public.league_members.Users can insert own league_members`, `public.whatsapp_conversations.Users can log WhatsApp messages`, `public.whatsapp_conversations.Users can view WhatsApp conversations for their sales`
+- **tabelas** adicionado (1): `private.progressive_goal_sales`
+- **triggers** adicionado (15): `private.progressive_goal_sales.set_updated_at`, `public.activities.trg_badges_atividade`, `public.activities.trg_fixar_data_atividade`, `public.daily_challenge_progress.trg_badges_missao`, `public.feed_reactions.trg_badges_reacao`, `public.follow_up_settings.tr_follow_up_marca_ativacao`, `public.league_members.trg_badges_liga`, `public.prize_wheel_spins.trg_badges_roleta`, `public.prize_wheel_spins.trg_bloquear_giro_direto`, `public.sales.trg_badges_venda`, `public.sales.trg_meta_progressiva_venda`, `public.sales.trg_ultrapassagem_ranking_ins`, `public.sales.trg_ultrapassagem_ranking_upd`, `public.weekly_matchups.trg_badges_duelo`, `public.xp_adjustments.tr_lancar_ajuste_de_xp`
+- **triggers** alterado (1): `public.api_tokens.trg_audit_api_tokens`
+
 ## 2026-12-26 06:19 UTC
 
 - **functions** alterado (1): `public.bi_vendas_ganhas_por_cliente(p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[])`

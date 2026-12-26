@@ -71,7 +71,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| tr_lancar_ajuste_de_xp | AFTER | INSERT | ROW | enabled | private.lancar_ajuste_de_xp |
 
 
 ## Grants

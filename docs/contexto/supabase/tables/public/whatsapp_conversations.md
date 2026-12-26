@@ -58,9 +58,9 @@
 |---|---|
 | comando | INSERT |
 | tipo | PERMISSIVE |
-| roles | public |
+| roles | authenticated |
 | USING |  |
-| WITH CHECK | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))` |
+| WITH CHECK | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
 
 ### `Users can view WhatsApp conversations for their sales`
 
@@ -68,8 +68,8 @@
 |---|---|
 | comando | SELECT |
 | tipo | PERMISSIVE |
-| roles | public |
-| USING | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))` |
+| roles | authenticated |
+| USING | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
 | WITH CHECK |  |
 
 

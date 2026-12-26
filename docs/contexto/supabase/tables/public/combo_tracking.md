@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 2 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -68,26 +68,6 @@
 | roles | authenticated |
 | USING | `true` |
 | WITH CHECK |  |
-
-### `Users can insert own combo_tracking`
-
-| campo | valor |
-|---|---|
-| comando | INSERT |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING |  |
-| WITH CHECK | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
-
-### `Users can update own combo_tracking`
-
-| campo | valor |
-|---|---|
-| comando | UPDATE |
-| tipo | PERMISSIVE |
-| roles | authenticated |
-| USING | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` |
-| WITH CHECK | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` |
 
 
 ## Triggers

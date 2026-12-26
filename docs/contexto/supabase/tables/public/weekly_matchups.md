@@ -85,6 +85,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_check_battle_achievements | AFTER | UPDATE | ROW | enabled | public.check_battle_achievements |
+| trg_badges_duelo | AFTER | INSERT OR UPDATE | ROW | enabled | private.trg_badges_duelo |
 
 
 ## Grants

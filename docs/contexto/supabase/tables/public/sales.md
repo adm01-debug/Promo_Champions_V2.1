@@ -347,16 +347,20 @@
 | trg_auto_forecast_category | BEFORE | INSERT OR UPDATE | ROW | enabled | private.auto_set_forecast_category |
 | trg_auto_link_sale_to_account | BEFORE | INSERT OR UPDATE | ROW | enabled | private.auto_link_sale_to_account |
 | trg_award_sale_xp | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_award_sale_xp |
+| trg_badges_venda | AFTER | INSERT OR UPDATE | ROW | enabled | private.trg_badges_venda |
 | trg_broadcast_sale_completed | AFTER | INSERT OR UPDATE | ROW | enabled | public.broadcast_sale_completed |
 | trg_deal_stage_history | AFTER | INSERT OR UPDATE | ROW | enabled | public.trg_deal_stage_history |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
 | trg_estorno_comissao_no_cancelamento | AFTER | UPDATE | ROW | enabled | public.tg_estorno_comissao_no_cancelamento |
 | trg_flag_commission_for_review | AFTER | UPDATE | ROW | enabled | private.flag_commission_for_review |
+| trg_meta_progressiva_venda | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | private.progressive_goal_from_sale |
 | trg_process_race_event_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.process_race_event_on_sale |
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |
 | trg_registra_desfecho_da_venda | AFTER | INSERT OR UPDATE | ROW | enabled | private.registra_desfecho_da_venda |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
+| trg_ultrapassagem_ranking_ins | AFTER | INSERT | STATEMENT | enabled | private.notify_rank_overtake |
+| trg_ultrapassagem_ranking_upd | AFTER | UPDATE | STATEMENT | enabled | private.notify_rank_overtake |
 | trg_webhook_outbox_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_webhook_outbox_from_sale |
 | trg_winloss_enqueue_from_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_winloss_enqueue_from_sale |
 | update_bets_on_sale | AFTER | INSERT OR UPDATE | ROW | enabled | private.trigger_update_performance_bets |

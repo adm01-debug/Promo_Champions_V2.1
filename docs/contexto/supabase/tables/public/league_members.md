@@ -80,7 +80,7 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING |  |
-| WITH CHECK | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
+| WITH CHECK | `((salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)) AND (league_id IN ( SELECT l.id    FROM leagues l   WHERE (l.tier = ( SELECT min(m.tier) AS min            FROM leagues m)))) AND (weekly_xp = 0) AND (COALESCE(last_reset_xp, 0) = 0) AND (COALESCE(current_streak, 0) = 0) AND (COALESCE(max_streak, 0) = 0) AND (promoted_at IS NULL) AND (demoted_at IS NULL))` |
 
 
 ## Triggers
@@ -88,6 +88,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
+| trg_badges_liga | AFTER | UPDATE | ROW | enabled | private.trg_badges_liga |
 
 
 ## Grants

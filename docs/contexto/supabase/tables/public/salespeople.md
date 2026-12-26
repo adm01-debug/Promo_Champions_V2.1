@@ -49,6 +49,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| private.progressive_goal_sales | progressive_goal_sales_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.account_activities | account_activities_salesperson_id_fkey | salesperson_id | SET NULL |
 | public.accounts | accounts_owner_id_fkey | owner_id | SET NULL |
 | public.achievements | achievements_salesperson_id_fkey | salesperson_id | RESTRICT |

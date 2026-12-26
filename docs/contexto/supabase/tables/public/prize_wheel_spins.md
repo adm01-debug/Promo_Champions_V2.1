@@ -70,7 +70,10 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_badges_roleta | AFTER | INSERT | ROW | enabled | private.trg_badges_roleta |
+| trg_bloquear_giro_direto | BEFORE | INSERT | ROW | enabled | private.bloquear_giro_direto |
 
 
 ## Grants

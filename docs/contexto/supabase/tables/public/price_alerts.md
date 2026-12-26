@@ -21,7 +21,7 @@
 | 1 | `id` | `uuid` | não | `gen_random_uuid()` |  | Identificador único do alerta de preço. |
 | 2 | `product_id` | `uuid` | sim |  |  | Produto relacionado ao alerta, quando identificado. |
 | 3 | `supplier_id` | `uuid` | sim |  |  | Fornecedor relacionado ao alerta, quando identificado. |
-| 4 | `alert_type` | `text` | não |  |  | Tipo de alerta: price_drop, price_increase ou new_best_price. |
+| 4 | `alert_type` | `text` | não |  |  | Tipo de alerta: price_drop, price_increase, new_best_price ou competitor_threat. |
 | 5 | `old_price` | `numeric` | sim |  |  | Preço anterior, quando disponível, em BRL. |
 | 6 | `new_price` | `numeric` | não |  |  | Novo preço associado ao alerta, em BRL. |
 | 7 | `price_change_percent` | `numeric` | sim |  |  | Variação percentual do preço, quando calculada; a escala não é fixada por constraint. |
@@ -33,7 +33,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
-| price_alerts_alert_type_check | CHECK | `CHECK (alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text]))` |  |  | sim |
+| price_alerts_alert_type_check | CHECK | `CHECK (alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text, 'competitor_threat'::text]))` |  |  | sim |
 | price_alerts_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | price_alerts_product_id_fkey | FOREIGN KEY | `FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | price_alerts_supplier_id_fkey | FOREIGN KEY | `FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |

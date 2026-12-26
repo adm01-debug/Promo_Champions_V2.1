@@ -82,7 +82,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| trg_audit_api_tokens | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.process_audit_log |
+| trg_audit_api_tokens | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 
 
 ## Grants

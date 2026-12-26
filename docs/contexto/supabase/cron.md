@@ -83,3 +83,5 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 311 | run-integration-autotests-5min | `*/5 * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('run-integration-autotests');` |
 | 312 | eventos-despachante-1min | `* * * * *` | sim | postgres | postgres | `SELECT public.trigger_internal_edge_job('eventos-despachante');` |
 | 314 | expire-pending-approval-requests | `*/15 * * * *` | sim | postgres | postgres | `SELECT public.expire_pending_approval_requests();` |
+| 315 | follow-up-rotina-diaria | `20 11 * * *` | sim | postgres | postgres | `SELECT private.follow_up_rotina_diaria();` |
+| 316 | conceder-badges-ranking-mensal | `17 4 1 * *` | sim | postgres | postgres | `SELECT private.conceder_badges_ranking_mensal();` |

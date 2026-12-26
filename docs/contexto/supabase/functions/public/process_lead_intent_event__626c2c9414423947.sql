@@ -10,6 +10,7 @@ DECLARE
     v_event_count INTEGER;
     v_transitioned BOOLEAN := FALSE;
     v_result JSONB;
+    v_user_id uuid;
 BEGIN
     -- Get prospect info
     SELECT pc.*, c.name as cadence_name, pc.salesperson_id
@@ -20,6 +21,16 @@ BEGIN
 
     IF NOT FOUND THEN
         RETURN jsonb_build_object('error', 'Prospect not found');
+    END IF;
+
+    -- SECURITY DEFINER ignora a RLS: repete aqui a regra de escrita de
+    -- prospect_cadences. COALESCE porque cadencia sem vendedor daria NULL.
+    -- auth.uid() NULL e a rotina de e-mail (service_role).
+    IF auth.uid() IS NOT NULL
+       AND NOT public.is_admin_or_manager(auth.uid())
+       AND NOT COALESCE(v_prospect.salesperson_id = public.get_current_salesperson_id(), false) THEN
+        RAISE EXCEPTION 'process_lead_intent_event: sem permissão para esta cadência'
+          USING ERRCODE = '42501';
     END IF;
 
     -- Log the event
@@ -53,21 +64,35 @@ BEGIN
 
             -- If transitioned to "high_interest", create a "Ligar Agora" task
             IF v_rule.to_stage = 'high_interest' THEN
-                -- Create task
-                INSERT INTO cadence_tasks (
-                    prospect_cadence_id,
-                    scheduled_date,
-                    status,
-                    notes
+                -- cadence_tasks exige cadence_step_id (passo da cadencia) e este
+                -- aviso nao tem passo: vira uma tarefa comum do vendedor.
+                INSERT INTO tasks (
+                    title,
+                    description,
+                    salesperson_id,
+                    sale_id,
+                    client_id,
+                    priority,
+                    task_type,
+                    due_date
                 ) VALUES (
-                    p_prospect_cadence_id,
-                    CURRENT_DATE,
-                    'pending',
-                    'Gatilho de Intenção: ' || p_event_type || ' (' || v_event_count || ' vezes)'
+                    'Ligar agora: lead com alto interesse',
+                    'Gatilho de Intenção: ' || p_event_type || ' (' || v_event_count || ' vezes)',
+                    v_prospect.salesperson_id,
+                    v_prospect.sale_id,
+                    (SELECT q.client_id FROM quotes q WHERE q.id = v_prospect.quote_id),
+                    'high',
+                    'call',
+                    (now() AT TIME ZONE 'America/Sao_Paulo')::date
                 );
 
                 -- Notify salesperson
-                IF v_prospect.salesperson_id IS NOT NULL THEN
+                -- notifications.user_id e o id de login, nao o id do vendedor.
+                SELECT sp.auth_user_id INTO v_user_id
+                  FROM salespeople sp
+                 WHERE sp.id = v_prospect.salesperson_id;
+
+                IF v_user_id IS NOT NULL THEN
                     INSERT INTO notifications (
                         user_id,
                         type,
@@ -78,7 +103,7 @@ BEGIN
                         icon,
                         metadata
                     ) VALUES (
-                        v_prospect.salesperson_id,
+                        v_user_id,
                         'alert',
                         'sales',
                         'high',

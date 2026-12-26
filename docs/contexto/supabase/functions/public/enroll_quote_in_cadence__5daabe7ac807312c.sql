@@ -38,9 +38,9 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  SELECT sp.id INTO v_salesperson_id
+  -- quotes.created_by ja e salespeople.id (FK quotes_created_by_fkey).
+  SELECT q.created_by INTO v_salesperson_id
   FROM public.quotes q
-  LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by
   WHERE q.id = _quote_id;
 
   INSERT INTO public.prospect_cadences (

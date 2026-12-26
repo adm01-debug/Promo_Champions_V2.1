@@ -991,3 +991,11 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270297000000 | [20270297000000_sales_outbox_constraint_quarentena_e_historico](migrations/20270297000000_20270297000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
 | 20270299000000 | [20270299000000_barramento_kit_0207](migrations/20270299000000_20270299000000_barramento_kit_0207.sql) | 0 |
 | 20270300000000 | [20270300000000_destinos_saem_do_placeholder](migrations/20270300000000_20270300000000_destinos_saem_do_placeholder.sql) | 0 |
+| 20270310000000 | [20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor](migrations/20270310000000_20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor.sql) | 0 |
+| 20270311000000 | [funcoes_internas_sem_execute_para_usuario](migrations/20270311000000_funcoes_internas_sem_execute_para_usuario.sql) | 0 |
+| 20270312000000 | [20270312000000_xp_do_admin_chega_ao_vendedor](migrations/20270312000000_20270312000000_xp_do_admin_chega_ao_vendedor.sql) | 0 |
+| 20270313000000 | [20270313000000_gravacoes_que_sempre_falham](migrations/20270313000000_20270313000000_gravacoes_que_sempre_falham.sql) | 0 |
+| 20270314000000 | [20270314000000_vendedor_ve_o_que_e_dele](migrations/20270314000000_20270314000000_vendedor_ve_o_que_e_dele.sql) | 0 |
+| 20270317000000 | [follow_up_alertas_e_reativacao_classe_a](migrations/20270317000000_follow_up_alertas_e_reativacao_classe_a.sql) | 0 |
+| 20270319000000 | [concede_badges_colecionaveis](migrations/20270319000000_concede_badges_colecionaveis.sql) | 0 |
+| 20270320000000 | [arena_metas_progressivas_e_ultrapassagem](migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql) | 0 |

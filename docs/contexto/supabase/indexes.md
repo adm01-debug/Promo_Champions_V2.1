@@ -4,6 +4,8 @@ Uso e tamanho em `stats.md`.
 
 | tabela | índice | método | colunas | único | válido | predicado |
 |---|---|---|---|---|---|---|
+| private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
+| private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
 | public._internal_secrets | _internal_secrets_pkey | btree | key | sim | sim |  |
 | public.ab_tests | ab_tests_pkey | btree | id | sim | sim |  |
 | public.ab_tests | idx_ab_tests_cadence_ab_test | btree | cadence_ab_test_id | não | sim | `(cadence_ab_test_id IS NOT NULL)` |

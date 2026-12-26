@@ -8,6 +8,7 @@ BEGIN
     IF NEW.view_count >= 50 AND OLD.view_count < 50 THEN
         INSERT INTO public.notifications (
             user_id,
+            type,
             title,
             message,
             category,
@@ -15,13 +16,15 @@ BEGIN
             action_url
         )
         SELECT 
-            sp.id,
+            sp.auth_user_id,
+            'info',
             '🚀 Novo Material IA Ativa: ' || NEW.title,
             'Este material atingiu o nível de Elite e agora possui suporte neural aprimorado.',
             'ai',
             'high',
             '/sales-enablement'
-        FROM public.salespeople sp;
+        FROM public.salespeople sp
+        WHERE sp.auth_user_id IS NOT NULL;
     END IF;
     RETURN NEW;
 END;

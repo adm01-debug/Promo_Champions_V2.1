@@ -80,7 +80,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_badges_reacao | AFTER | INSERT | ROW | enabled | private.trg_badges_reacao |
 
 
 ## Grants

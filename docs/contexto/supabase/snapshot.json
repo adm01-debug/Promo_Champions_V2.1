@@ -6,6 +6,71 @@
   "db": {
     "columns": [
       {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sale_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "amount",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna key da tabela public._internal_secrets. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.",
         "default": null,
         "generated": null,
@@ -25980,6 +26045,45 @@
         "type": "uuid"
       },
       {
+        "comment": "Liga o aviso no app quando um negócio aberto completa um dos cadence_days sem movimento.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cadence_alerts_enabled",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "follow_up_settings",
+        "type": "boolean"
+      },
+      {
+        "comment": "Quando os alertas foram ligados (preenchido por trigger). Marcos anteriores não avisam.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cadence_alerts_since",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "follow_up_settings",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Quando a reativação Classe A foi ligada (preenchido por trigger). Quem congelou antes fica de fora.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "auto_reactivate_since",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "follow_up_settings",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.follow_up_templates. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -36068,7 +36172,7 @@
         "type": "uuid"
       },
       {
-        "comment": "Tipo de alerta: price_drop, price_increase ou new_best_price.",
+        "comment": "Tipo de alerta: price_drop, price_increase, new_best_price ou competitor_threat.",
         "default": null,
         "generated": null,
         "identity": null,
@@ -64021,6 +64125,42 @@
     "constraints": [
       {
         "columns": [
+          "sale_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (sale_id)",
+        "name": "progressive_goal_sales_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE",
+        "name": "progressive_goal_sales_salesperson_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "private",
+        "table": "progressive_goal_sales",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "key"
         ],
         "deferrable": false,
@@ -78314,7 +78454,7 @@
           "alert_type"
         ],
         "deferrable": false,
-        "definition": "CHECK (alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text]))",
+        "definition": "CHECK (alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text, 'competitor_threat'::text]))",
         "name": "price_alerts_alert_type_check",
         "on_delete": null,
         "on_update": null,
@@ -89397,6 +89537,24 @@
           "jobname": "expire-pending-approval-requests",
           "schedule": "*/15 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT private.follow_up_rotina_diaria();",
+          "database": "postgres",
+          "jobid": 315,
+          "jobname": "follow-up-rotina-diaria",
+          "schedule": "20 11 * * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT private.conceder_badges_ranking_mensal();",
+          "database": "postgres",
+          "jobid": 316,
+          "jobname": "conceder-badges-ranking-mensal",
+          "schedule": "17 4 1 * *",
+          "username": "postgres"
         }
       ]
     },
@@ -90073,6 +90231,77 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "private.conceder_badges_ranking_mensal",
+            "private.trg_badges_atividade",
+            "private.trg_badges_duelo",
+            "private.trg_badges_liga",
+            "private.trg_badges_missao",
+            "private.trg_badges_reacao",
+            "private.trg_badges_roleta",
+            "private.trg_badges_venda"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "2388a21c005e0783",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "badges_desde",
+        "owner": "postgres",
+        "returns": "timestamp with time zone",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.prize_wheel_spins.trg_bloquear_giro_direto"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "39e58e87184d1f6c",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "bloquear_giro_direto",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_sale_id uuid",
         "callers": {
           "code": [
@@ -90440,6 +90669,77 @@
         "volatility": "stable"
       },
       {
+        "args": "p_salesperson_id uuid, p_condicao text, p_valor bigint",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "private.conceder_badges_ranking_mensal",
+            "private.trg_badges_atividade",
+            "private.trg_badges_duelo",
+            "private.trg_badges_liga",
+            "private.trg_badges_missao",
+            "private.trg_badges_reacao",
+            "private.trg_badges_roleta",
+            "private.trg_badges_venda"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "6a1ec6fab24f6d6c",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "conceder_badges",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_mes date",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [
+            "316:conceder-badges-ranking-mensal"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "e9666613351959ef",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "conceder_badges_ranking_mensal",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "lead_id uuid, new_data jsonb",
         "callers": {
           "code": [
@@ -90510,6 +90810,38 @@
         "returns": "trigger",
         "schema": "private",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.activities.trg_fixar_data_atividade"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "cbbc3a096e4d0971",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fixar_data_atividade",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -90823,6 +91155,70 @@
         "returns": "uuid",
         "schema": "private",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.follow_up_settings.tr_follow_up_marca_ativacao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "f5cfae3905252a85",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "follow_up_marca_ativacao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_agora timestamp with time zone",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [
+            "315:follow-up-rotina-diaria"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Rotina diária do Follow-up: avisa nos cadence_days e cria (ou promove) tarefa para Classe A congelado. Só pg_cron.",
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "90657fb44440d63d",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "follow_up_rotina_diaria",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -91201,6 +91597,38 @@
       {
         "args": "",
         "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.xp_adjustments.tr_lancar_ajuste_de_xp"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "6dad7122eb79ffe1",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "lancar_ajuste_de_xp",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
           "code": [
             {
               "file": "supabase/migrations/20260508141126_292b6f0c-6a25-4221-b648-8a5e4e4f3585.sql",
@@ -91427,6 +91855,103 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "notify_critical_winloss_pattern",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_ultrapassagem_ranking_ins",
+            "public.sales.trg_ultrapassagem_ranking_upd"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "c2faeeaf09192b3f",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "notify_rank_overtake",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_salesperson_id uuid, p_delta numeric",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "private.progressive_goal_from_sale"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "cd320ccce554b52e",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "progressive_goal_apply",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_meta_progressiva_venda"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public, pg_temp"
+        ],
+        "definition": null,
+        "definition_sha": "1e2bbbd6db30c4af",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "progressive_goal_from_sale",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -91931,6 +92456,230 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "trg_activities_auto_pause_sequences",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.activities.trg_badges_atividade"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "3508575dc651ebac",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_atividade",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.weekly_matchups.trg_badges_duelo"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "752fcf34059d5344",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_duelo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.league_members.trg_badges_liga"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "90ca0701e68c22c2",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_liga",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.daily_challenge_progress.trg_badges_missao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "0a0a7eeb5165cf19",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_missao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.feed_reactions.trg_badges_reacao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "20631231ae4de3ed",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_reacao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.prize_wheel_spins.trg_badges_roleta"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "7fd105a492602330",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_roleta",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_badges_venda"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "dbad999cbf80d1b9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "trg_badges_venda",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -93257,6 +94006,7 @@
           "db": [],
           "triggers": [
             "public.activities.audit_business_changes",
+            "public.api_tokens.trg_audit_api_tokens",
             "public.client_portfolio.audit_business_changes",
             "public.clients.audit_business_changes",
             "public.commissions.audit_business_changes",
@@ -93599,7 +94349,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "459bc62d904f635c",
+        "definition_sha": "2b0f20c44a3f9f40",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -95540,7 +96290,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "db9fb5e63188112a",
+        "definition_sha": "41f7c7e846d4b2a5",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -98413,7 +99163,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "eb1117f02fd1765e",
+        "definition_sha": "f4a1dc5576768b3e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100796,8 +101546,8 @@
         ],
         "definition": null,
         "definition_sha": "a1090d6ea0a7e7eb",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -102321,6 +103071,7 @@
             "public.increment_sales_streak",
             "public.match_semantic",
             "public.pedido_prazo_registrar",
+            "public.process_lead_intent_event",
             "public.register_quote_client_approval",
             "public.register_race_daily_checkin",
             "public.route_unassigned_client_portfolio",
@@ -103505,6 +104256,7 @@
           "cron": [],
           "db": [],
           "triggers": [
+            "private.progressive_goal_sales.set_updated_at",
             "public.available_spins.set_updated_at",
             "public.buying_committee.set_updated_at",
             "public.cadence_alert_templates.set_updated_at",
@@ -104177,7 +104929,7 @@
         ],
         "definition": null,
         "definition_sha": "8baf023f61dec07f",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -104609,6 +105361,7 @@
             "public.pedido_prazo_registrar",
             "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
+            "public.process_lead_intent_event",
             "public.process_weekly_league_reset",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
@@ -104818,6 +105571,7 @@
             "public.pedido_prazo_registrar",
             "public.pode_aprovar_comercial",
             "public.prazo_pontualidade_painel",
+            "public.process_lead_intent_event",
             "public.process_weekly_league_reset",
             "public.refresh_cadence_advanced_stats",
             "public.register_quote_client_approval",
@@ -105680,7 +106434,7 @@
         ],
         "definition": null,
         "definition_sha": "30a1944400f0ceb7",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -106305,7 +107059,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "fb89d0492ea28d94",
+        "definition_sha": "df6ab127398aa1e1",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -106339,10 +107093,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "f8dd63de8b1513c2",
+        "definition_sha": "eba15c6e5736a1c6",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -106353,7 +107107,7 @@
         "owner": "postgres",
         "returns": "trigger",
         "schema": "public",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -106894,9 +107648,7 @@
           "code_total_files": 1,
           "cron": [],
           "db": [],
-          "triggers": [
-            "public.api_tokens.trg_audit_api_tokens"
-          ],
+          "triggers": [],
           "views": []
         },
         "comment": null,
@@ -106953,7 +107705,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "7fde72f534a19006",
+        "definition_sha": "250da3507073840b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -112670,7 +113422,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "95d5ce5aea16c45b",
+        "definition_sha": "8365e7716fd9e39d",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -117467,7 +118219,7 @@
         },
         {
           "grantee": "authenticated",
-          "privileges": "DELETE, INSERT, SELECT, UPDATE",
+          "privileges": "DELETE, SELECT",
           "schema": "public",
           "table": "salesperson_badges"
         },
@@ -119160,6 +119912,34 @@
       ]
     },
     "indexes": [
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "definition": "CREATE INDEX idx_progressive_goal_sales_salesperson_id ON private.progressive_goal_sales USING btree (salesperson_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_progressive_goal_sales_salesperson_id",
+        "predicate": null,
+        "schema": "private",
+        "table": "progressive_goal_sales"
+      },
+      {
+        "columns": [
+          "sale_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX progressive_goal_sales_pkey ON private.progressive_goal_sales USING btree (sale_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "progressive_goal_sales_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "progressive_goal_sales"
+      },
       {
         "columns": [
           "key"
@@ -141692,18 +142472,6 @@
       {
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.combo_tracking.Users can insert own combo_tracking",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.combo_tracking.Users can update own combo_tracking",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.comercial_excecao.comercial_excecao_insert",
         "severity": "BAIXA"
       },
@@ -143187,12 +143955,6 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.league_members.Admins can update league_members",
-        "severity": "BAIXA"
-      },
-      {
-        "code": "policy_auth_fn_not_wrapped",
-        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
-        "object": "public.league_members.Users can insert own league_members",
         "severity": "BAIXA"
       },
       {
@@ -146391,12 +147153,6 @@
         "code": "realtime_replica_identity",
         "detail": "Publicada no Realtime sem REPLICA IDENTITY FULL: eventos de UPDATE/DELETE não trazem `old` completo.",
         "object": "public.win_probability_deal_calibrations",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.fn_marcar_dados_de_teste_existentes()",
         "severity": "INFO"
       },
       {
@@ -151483,6 +152239,46 @@
         "name": "20270300000000_destinos_saem_do_placeholder",
         "statements": null,
         "version": "20270300000000"
+      },
+      {
+        "name": "20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor",
+        "statements": null,
+        "version": "20270310000000"
+      },
+      {
+        "name": "funcoes_internas_sem_execute_para_usuario",
+        "statements": null,
+        "version": "20270311000000"
+      },
+      {
+        "name": "20270312000000_xp_do_admin_chega_ao_vendedor",
+        "statements": null,
+        "version": "20270312000000"
+      },
+      {
+        "name": "20270313000000_gravacoes_que_sempre_falham",
+        "statements": null,
+        "version": "20270313000000"
+      },
+      {
+        "name": "20270314000000_vendedor_ve_o_que_e_dele",
+        "statements": null,
+        "version": "20270314000000"
+      },
+      {
+        "name": "follow_up_alertas_e_reativacao_classe_a",
+        "statements": null,
+        "version": "20270317000000"
+      },
+      {
+        "name": "concede_badges_colecionaveis",
+        "statements": null,
+        "version": "20270319000000"
+      },
+      {
+        "name": "arena_metas_progressivas_e_ultrapassagem",
+        "statements": null,
+        "version": "20270320000000"
       }
     ],
     "policies": [
@@ -153584,7 +154380,7 @@
         ],
         "schema": "public",
         "table": "client_churn_alerts_state",
-        "using": "(salesperson_id = auth.uid())",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
         "with_check": null
       },
       {
@@ -153970,30 +154766,6 @@
         "table": "combo_tracking",
         "using": "true",
         "with_check": null
-      },
-      {
-        "cmd": "INSERT",
-        "name": "Users can insert own combo_tracking",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "combo_tracking",
-        "using": null,
-        "with_check": "(salesperson_id = ( SELECT salespeople.id\n   FROM salespeople\n  WHERE (salespeople.auth_user_id = auth.uid())\n LIMIT 1))"
-      },
-      {
-        "cmd": "UPDATE",
-        "name": "Users can update own combo_tracking",
-        "permissive": "PERMISSIVE",
-        "roles": [
-          "authenticated"
-        ],
-        "schema": "public",
-        "table": "combo_tracking",
-        "using": "(salesperson_id = ( SELECT s.id\n   FROM salespeople s\n  WHERE (s.auth_user_id = auth.uid())\n LIMIT 1))",
-        "with_check": "(salesperson_id = ( SELECT s.id\n   FROM salespeople s\n  WHERE (s.auth_user_id = auth.uid())\n LIMIT 1))"
       },
       {
         "cmd": "SELECT",
@@ -157499,7 +158271,7 @@
         "schema": "public",
         "table": "league_members",
         "using": null,
-        "with_check": "(salesperson_id = ( SELECT salespeople.id\n   FROM salespeople\n  WHERE (salespeople.auth_user_id = auth.uid())\n LIMIT 1))"
+        "with_check": "((salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)) AND (league_id IN ( SELECT l.id\n   FROM leagues l\n  WHERE (l.tier = ( SELECT min(m.tier) AS min\n           FROM leagues m)))) AND (weekly_xp = 0) AND (COALESCE(last_reset_xp, 0) = 0) AND (COALESCE(current_streak, 0) = 0) AND (COALESCE(max_streak, 0) = 0) AND (promoted_at IS NULL) AND (demoted_at IS NULL))"
       },
       {
         "cmd": "DELETE",
@@ -163759,23 +164531,23 @@
         "name": "Users can log WhatsApp messages",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "whatsapp_conversations",
         "using": null,
-        "with_check": "(EXISTS ( SELECT 1\n   FROM sales\n  WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))"
+        "with_check": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))"
       },
       {
         "cmd": "SELECT",
         "name": "Users can view WhatsApp conversations for their sales",
         "permissive": "PERMISSIVE",
         "roles": [
-          "public"
+          "authenticated"
         ],
         "schema": "public",
         "table": "whatsapp_conversations",
-        "using": "(EXISTS ( SELECT 1\n   FROM sales\n  WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))",
+        "using": "(EXISTS ( SELECT 1\n   FROM sales s\n  WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
         "with_check": null
       },
       {
@@ -165328,6 +166100,21 @@
       }
     ],
     "tables": [
+      {
+        "comment": null,
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "progressive_goal_sales",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
       {
         "comment": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
         "from_extension": false,
@@ -171927,6 +172714,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON private.progressive_goal_sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
+        "events": "UPDATE",
+        "function": "public.handle_updated_at",
+        "level": "ROW",
+        "name": "set_updated_at",
+        "schema": "private",
+        "status": "enabled",
+        "table": "progressive_goal_sales",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_internal_secrets_updated_at BEFORE UPDATE ON _internal_secrets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -172092,6 +172890,28 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_badges_atividade AFTER INSERT ON activities FOR EACH ROW WHEN (new.salesperson_id IS NOT NULL) EXECUTE FUNCTION private.trg_badges_atividade()",
+        "events": "INSERT",
+        "function": "private.trg_badges_atividade",
+        "level": "ROW",
+        "name": "trg_badges_atividade",
+        "schema": "public",
+        "status": "enabled",
+        "table": "activities",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_fixar_data_atividade BEFORE INSERT OR UPDATE OF created_at ON activities FOR EACH ROW EXECUTE FUNCTION private.fixar_data_atividade()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.fixar_data_atividade",
+        "level": "ROW",
+        "name": "trg_fixar_data_atividade",
+        "schema": "public",
+        "status": "enabled",
+        "table": "activities",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_bets_on_activity AFTER INSERT OR UPDATE ON activities FOR EACH ROW EXECUTE FUNCTION private.trigger_update_performance_bets()",
         "events": "INSERT OR UPDATE",
         "function": "private.trigger_update_performance_bets",
@@ -172147,9 +172967,9 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE ON api_tokens FOR EACH ROW EXECUTE FUNCTION process_audit_log()",
+        "definition": "CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE OF token, company_name, team_id, created_by, is_active, expires_at ON api_tokens FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",
         "events": "INSERT OR DELETE OR UPDATE",
-        "function": "public.process_audit_log",
+        "function": "public.audit_log_row_change",
         "level": "ROW",
         "name": "trg_audit_api_tokens",
         "schema": "public",
@@ -173093,6 +173913,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_badges_missao AFTER INSERT OR UPDATE OF completed_at ON daily_challenge_progress FOR EACH ROW WHEN (new.completed_at IS NOT NULL) EXECUTE FUNCTION private.trg_badges_missao()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.trg_badges_missao",
+        "level": "ROW",
+        "name": "trg_badges_missao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "daily_challenge_progress",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON daily_challenges FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -173390,6 +174221,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_badges_reacao AFTER INSERT ON feed_reactions FOR EACH ROW EXECUTE FUNCTION private.trg_badges_reacao()",
+        "events": "INSERT",
+        "function": "private.trg_badges_reacao",
+        "level": "ROW",
+        "name": "trg_badges_reacao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "feed_reactions",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER guard_follow_up_audit_log_update BEFORE UPDATE ON follow_up_audit_logs FOR EACH ROW EXECUTE FUNCTION private.guard_follow_up_audit_log_update()",
         "events": "UPDATE",
         "function": "private.guard_follow_up_audit_log_update",
@@ -173406,6 +174248,17 @@
         "function": "public.handle_updated_at",
         "level": "ROW",
         "name": "set_updated_at",
+        "schema": "public",
+        "status": "enabled",
+        "table": "follow_up_settings",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER tr_follow_up_marca_ativacao BEFORE INSERT OR UPDATE ON follow_up_settings FOR EACH ROW EXECUTE FUNCTION private.follow_up_marca_ativacao()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.follow_up_marca_ativacao",
+        "level": "ROW",
+        "name": "tr_follow_up_marca_ativacao",
         "schema": "public",
         "status": "enabled",
         "table": "follow_up_settings",
@@ -173641,6 +174494,17 @@
         "status": "enabled",
         "table": "league_members",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_badges_liga AFTER UPDATE OF league_id ON league_members FOR EACH ROW WHEN (old.league_id IS DISTINCT FROM new.league_id) EXECUTE FUNCTION private.trg_badges_liga()",
+        "events": "UPDATE",
+        "function": "private.trg_badges_liga",
+        "level": "ROW",
+        "name": "trg_badges_liga",
+        "schema": "public",
+        "status": "enabled",
+        "table": "league_members",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER update_message_templates_updated_at BEFORE UPDATE ON message_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
@@ -174058,6 +174922,28 @@
         "schema": "public",
         "status": "enabled",
         "table": "prize_wheel_prizes",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_badges_roleta AFTER INSERT ON prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.trg_badges_roleta()",
+        "events": "INSERT",
+        "function": "private.trg_badges_roleta",
+        "level": "ROW",
+        "name": "trg_badges_roleta",
+        "schema": "public",
+        "status": "enabled",
+        "table": "prize_wheel_spins",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_bloquear_giro_direto BEFORE INSERT ON prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.bloquear_giro_direto()",
+        "events": "INSERT",
+        "function": "private.bloquear_giro_direto",
+        "level": "ROW",
+        "name": "trg_bloquear_giro_direto",
+        "schema": "public",
+        "status": "enabled",
+        "table": "prize_wheel_spins",
         "timing": "BEFORE"
       },
       {
@@ -174809,6 +175695,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_badges_venda AFTER INSERT OR UPDATE OF status, salesperson_id ON sales FOR EACH ROW WHEN (new.salesperson_id IS NOT NULL AND (new.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))) EXECUTE FUNCTION private.trg_badges_venda()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.trg_badges_venda",
+        "level": "ROW",
+        "name": "trg_badges_venda",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION broadcast_sale_completed()",
         "events": "INSERT OR UPDATE",
         "function": "public.broadcast_sale_completed",
@@ -174858,6 +175755,17 @@
         "function": "private.flag_commission_for_review",
         "level": "ROW",
         "name": "trg_flag_commission_for_review",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, deleted_at ON sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "private.progressive_goal_from_sale",
+        "level": "ROW",
+        "name": "trg_meta_progressiva_venda",
         "schema": "public",
         "status": "enabled",
         "table": "sales",
@@ -174917,6 +175825,28 @@
         "status": "enabled",
         "table": "sales",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_ultrapassagem_ranking_ins AFTER INSERT ON sales REFERENCING NEW TABLE AS linhas_novas FOR EACH STATEMENT EXECUTE FUNCTION private.notify_rank_overtake()",
+        "events": "INSERT",
+        "function": "private.notify_rank_overtake",
+        "level": "STATEMENT",
+        "name": "trg_ultrapassagem_ranking_ins",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_ultrapassagem_ranking_upd AFTER UPDATE ON sales REFERENCING OLD TABLE AS linhas_antigas NEW TABLE AS linhas_novas FOR EACH STATEMENT EXECUTE FUNCTION private.notify_rank_overtake()",
+        "events": "UPDATE",
+        "function": "private.notify_rank_overtake",
+        "level": "STATEMENT",
+        "name": "trg_ultrapassagem_ranking_upd",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER trg_webhook_outbox_from_sale AFTER INSERT OR UPDATE ON sales FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_sale()",
@@ -175711,6 +176641,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_badges_duelo AFTER INSERT OR UPDATE OF winner_id, status ON weekly_matchups FOR EACH ROW WHEN (new.winner_id IS NOT NULL AND new.status = 'completed'::text) EXECUTE FUNCTION private.trg_badges_duelo()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.trg_badges_duelo",
+        "level": "ROW",
+        "name": "trg_badges_duelo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "weekly_matchups",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern()",
         "events": "INSERT",
         "function": "private.notify_critical_winloss_pattern",
@@ -175786,6 +176727,17 @@
         "status": "enabled",
         "table": "workflows",
         "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER tr_lancar_ajuste_de_xp AFTER INSERT ON xp_adjustments FOR EACH ROW EXECUTE FUNCTION private.lancar_ajuste_de_xp()",
+        "events": "INSERT",
+        "function": "private.lancar_ajuste_de_xp",
+        "level": "ROW",
+        "name": "tr_lancar_ajuste_de_xp",
+        "schema": "public",
+        "status": "enabled",
+        "table": "xp_adjustments",
+        "timing": "AFTER"
       },
       {
         "definition": "CREATE TRIGGER tr_sync_total_xp AFTER INSERT ON xp_history FOR EACH ROW EXECUTE FUNCTION sync_total_xp()",

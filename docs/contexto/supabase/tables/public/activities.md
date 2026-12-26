@@ -131,6 +131,8 @@
 | tr_sync_bets_activities | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_performance_bets |
 | tr_sync_combo_activities | AFTER | INSERT | ROW | enabled | public.sync_combo_on_activity |
 | trg_activities_auto_pause | AFTER | INSERT | ROW | enabled | private.trg_activities_auto_pause_sequences |
+| trg_badges_atividade | AFTER | INSERT | ROW | enabled | private.trg_badges_atividade |
+| trg_fixar_data_atividade | BEFORE | INSERT OR UPDATE | ROW | enabled | private.fixar_data_atividade |
 | update_bets_on_activity | AFTER | INSERT OR UPDATE | ROW | enabled | private.trigger_update_performance_bets |
 
 

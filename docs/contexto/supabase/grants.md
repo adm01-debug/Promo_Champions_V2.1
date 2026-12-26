@@ -693,7 +693,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.salespeople_public | anon | SELECT |
 | public.salespeople_public | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.salespeople_public | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.salesperson_badges | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.salesperson_badges | authenticated | DELETE, SELECT |
 | public.salesperson_badges | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.salesperson_coaching_aggregates | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.salesperson_coaching_aggregates | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |

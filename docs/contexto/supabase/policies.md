@@ -179,7 +179,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.circuit_breaker_events | Admins and managers can view circuit breaker events | SELECT | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.circuit_breaker_events | Admins can delete circuit breaker events | DELETE | PERMISSIVE | public | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.client_churn_alerts_state | Admins can view all churn alert state | SELECT | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
-| public.client_churn_alerts_state | Users can view their own churn alert state | SELECT | PERMISSIVE | authenticated | `(salesperson_id = auth.uid())` |  |
+| public.client_churn_alerts_state | Users can view their own churn alert state | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.client_interactions | Portfolio interactions readable | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (auth.uid() = user_id) OR (client_id IN ( SELECT client_portfolio.client_id    FROM client_portfolio   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
 | public.client_interactions | Users can insert own interactions | INSERT | PERMISSIVE | authenticated |  | `(auth.uid() = user_id)` |
 | public.client_interactions | Users can view own interactions | SELECT | PERMISSIVE | authenticated | `((auth.uid() = user_id) OR is_admin_or_manager(auth.uid()))` |  |
@@ -212,8 +212,6 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.collectible_badges | Anyone authenticated can view badges | SELECT | PERMISSIVE | public | `(auth.uid() IS NOT NULL)` |  |
 | public.combo_tracking | Admins can update combo_tracking | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.combo_tracking | Anyone can read combo_tracking | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.combo_tracking | Users can insert own combo_tracking | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
-| public.combo_tracking | Users can update own combo_tracking | UPDATE | PERMISSIVE | authenticated | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` | `(salesperson_id = ( SELECT s.id    FROM salespeople s   WHERE (s.auth_user_id = auth.uid())  LIMIT 1))` |
 | public.comercial_alcada_desconto | Alcada vigente e legivel | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.comercial_alcada_desconto_historico | Historico da alcada so para quem aprova | SELECT | PERMISSIVE | authenticated | `pode_aprovar_comercial()` |  |
 | public.comercial_excecao | comercial_excecao_insert | INSERT | PERMISSIVE | authenticated |  | `((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))` |
@@ -505,7 +503,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.league_history | Users can view their own league history | SELECT | PERMISSIVE | public | `(salesperson_id IN ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())))` |  |
 | public.league_members | Admins can update league_members | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.league_members | Anyone can read league_members | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.league_members | Users can insert own league_members | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1))` |
+| public.league_members | Users can insert own league_members | INSERT | PERMISSIVE | authenticated |  | `((salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)) AND (league_id IN ( SELECT l.id    FROM leagues l   WHERE (l.tier = ( SELECT min(m.tier) AS min            FROM leagues m)))) AND (weekly_xp = 0) AND (COALESCE(last_reset_xp, 0) = 0) AND (COALESCE(current_streak, 0) = 0) AND (COALESCE(max_streak, 0) = 0) AND (promoted_at IS NULL) AND (demoted_at IS NULL))` |
 | public.leagues | Admin ou gestor apaga liga vazia | DELETE | PERMISSIVE | authenticated | `(is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1    FROM league_members m   WHERE (m.league_id = leagues.id)))))` |  |
 | public.leagues | Admin ou gestor cadastra liga | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
 | public.leagues | Admin ou gestor edita liga | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
@@ -1027,8 +1025,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.weekly_challenges | Authenticated can view weekly challenges | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.weekly_matchups | Admins manage matchups | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.weekly_matchups | Anyone can read matchups | SELECT | PERMISSIVE | authenticated | `true` |  |
-| public.whatsapp_conversations | Users can log WhatsApp messages | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))` |
-| public.whatsapp_conversations | Users can view WhatsApp conversations for their sales | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM sales   WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))` |  |
+| public.whatsapp_conversations | Users can log WhatsApp messages | INSERT | PERMISSIVE | authenticated |  | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |
+| public.whatsapp_conversations | Users can view WhatsApp conversations for their sales | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM sales s   WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))` |  |
 | public.whatsapp_template_versions | Admins can manage template versions | ALL | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |  |
 | public.whatsapp_template_versions | Only admins can create versions | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM user_roles   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role))))` |
 | public.whatsapp_template_versions | Versions are viewable by authenticated users | SELECT | PERMISSIVE | public | `(auth.role() = 'authenticated'::text)` |  |

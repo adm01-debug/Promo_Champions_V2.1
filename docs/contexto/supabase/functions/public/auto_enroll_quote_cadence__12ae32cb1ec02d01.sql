@@ -46,9 +46,8 @@ BEGIN
 
   -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa.
   IF NEW.cadencia_id IS NULL THEN
-    SELECT sp.id INTO v_salesperson_id
-      FROM public.salespeople sp
-     WHERE sp.auth_user_id = NEW.created_by;
+    -- quotes.created_by ja e salespeople.id.
+    v_salesperson_id := NEW.created_by;
 
     INSERT INTO public.tasks (
       title, description, salesperson_id, priority, status, task_type, due_date, client_id
