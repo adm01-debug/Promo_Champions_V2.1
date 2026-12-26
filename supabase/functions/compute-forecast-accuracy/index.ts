@@ -3,6 +3,9 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
+import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 
 
@@ -11,25 +14,28 @@ function classifyBias(variancePct: number): "optimistic" | "pessimistic" | "accu
   return variancePct < 0 ? "optimistic" : "pessimistic";
 }
 
-Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
+Deno.serve(withRequestId("compute-forecast-accuracy", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
+    // pg_cron/service_role não têm JWT de usuário: apuram com service_role.
+    // Usuário segue no client dele, sob RLS.
+    let supabase = getServiceClient("job interno agendado apura o forecast de toda a equipe");
+    const interno = await isAuthorizedCronJob(req, supabase);
+    if (!interno) {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: authData, error: authErr } = await supabase.auth.getUser(token);
-    if (authErr || !authData?.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const token = authHeader.replace("Bearer ", "");
+      const { data: authData, error: authErr } = await supabase.auth.getUser(token);
+      if (authErr || !authData?.user) {
+        return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
+      }
     }
 
     const today = toBusinessDate();
@@ -111,9 +117,12 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
     for (const row of (joined as Array<{
       owner_id: string | null;
       source: string;
-      forecast_accuracy: Array<{ mape: number; bias: string }> | null;
+      forecast_accuracy: { mape: number; bias: string } | Array<{ mape: number; bias: string }> | null;
     }>) ?? []) {
-      if (!row.forecast_accuracy || row.forecast_accuracy.length === 0) continue;
+      // forecast_accuracy é 1:1 com o snapshot (UNIQUE snapshot_id): o PostgREST
+      // devolve objeto, não lista.
+      const apuracoes = [row.forecast_accuracy ?? []].flat();
+      if (apuracoes.length === 0) continue;
       const key = `${row.owner_id ?? "all"}__${row.source}`;
       const a = agg.get(key) ?? {
         owner_id: row.owner_id,
@@ -121,7 +130,7 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
         mapes: [],
         biases: [],
       };
-      for (const fa of row.forecast_accuracy) {
+      for (const fa of apuracoes) {
         a.mapes.push(Number(fa.mape));
         a.biases.push(fa.bias);
       }
@@ -153,8 +162,37 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
         computed_at: confidenceAt,
       });
     }
-    if (confidenceRows.length > 0) {
-      await supabase.from("forecast_confidence_scores").upsert(confidenceRows, { onConflict: "owner_id,source" });
+    // Só admin/gestor e a rotina gravam a pontuação (RLS): para quem apenas consulta a
+    // recusa da gravação não derruba a resposta, mas fica no log.
+    const conferir = (erro: unknown) => {
+      if (!erro) return;
+      if (interno) throw erro;
+      console.warn("compute-forecast-accuracy: pontuação não gravada", erro);
+    };
+    const comDono = confidenceRows.filter((r) => r.owner_id !== null);
+    if (comDono.length > 0) {
+      const { error: confErr } = await supabase
+        .from("forecast_confidence_scores")
+        .upsert(comDono, { onConflict: "owner_id,source" });
+      conferir(confErr);
+    }
+    // owner_id nulo nunca conflita no UNIQUE(owner_id, source): o upsert criaria outra
+    // linha "Geral" a cada execução. Atualiza a mais recente da origem; só insere quando
+    // não existe. Nada é apagado.
+    for (const linha of confidenceRows.filter((r) => r.owner_id === null)) {
+      const { data: atuais, error: leituraErr } = await supabase
+        .from("forecast_confidence_scores")
+        .select("id")
+        .is("owner_id", null)
+        .eq("source", linha.source as string)
+        .order("computed_at", { ascending: false })
+        .limit(1);
+      conferir(leituraErr);
+      const id = atuais?.[0]?.id as string | undefined;
+      const { error: geralErr } = id
+        ? await supabase.from("forecast_confidence_scores").update(linha).eq("id", id)
+        : await supabase.from("forecast_confidence_scores").insert(linha);
+      conferir(geralErr);
     }
 
     return new Response(JSON.stringify({ computed, scored: agg.size }), {
@@ -162,9 +200,8 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
     });
   } catch (e) {
     console.error('compute-forecast-accuracy error:', e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "falha ao apurar o forecast", {
+      requestId: ctx.requestId,
+    });
   }
 }));
