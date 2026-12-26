@@ -55,7 +55,7 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 const FollowUpInteligente = memo(() => {
-  const { salesperson } = useAuth();
+  const { salesperson, user } = useAuth();
   const queryClient = useQueryClient();
   const { isAdmin } = useUserRoles();
   const [filterTemp, setFilterTemp] = useState('all');
@@ -93,7 +93,8 @@ const FollowUpInteligente = memo(() => {
     }) => {
       const { error } = await supabase.from('follow_up_audit_logs').insert({
         sale_id: saleId,
-        user_id: salesperson?.id,
+        // FK para auth.users: é o id de login, não o de vendedor.
+        user_id: user?.id,
         action_type: actionType,
         details: details as never,
         status,

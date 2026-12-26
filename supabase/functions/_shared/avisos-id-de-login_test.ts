@@ -1,0 +1,261 @@
+// `notifications.user_id` é o id de login (auth.users), nunca `salespeople.id`:
+// o sino e a RLS filtram por `auth.uid()`. Estes testes executam as edge
+// functions com um PostgREST falso e olham o que elas realmente gravam.
+//
+// Sem import de std: roda onde deno.land é bloqueado.
+
+type Row = Record<string, unknown>;
+type Handler = (req: Request) => Promise<Response>;
+
+const SEGREDO = 'segredo-de-teste';
+
+function iguais(obtido: unknown, esperado: unknown, oque: string) {
+  const a = JSON.stringify(obtido);
+  const b = JSON.stringify(esperado);
+  if (a !== b) throw new Error(`${oque}: esperado ${b}, obtido ${a}`);
+}
+
+const handlers = new Map<string, Handler>();
+
+async function carregar(nome: string): Promise<Handler> {
+  const pronto = handlers.get(nome);
+  if (pronto) return pronto;
+
+  const serveOriginal = Deno.serve;
+  const envOriginal = Deno.env.get;
+  let handler: Handler | undefined;
+  Deno.serve = ((h: Handler) => {
+    handler = h;
+    return {};
+  }) as unknown as typeof Deno.serve;
+  Deno.env.get = ambienteFalso;
+  try {
+    await import(`../${nome}/index.ts`);
+  } finally {
+    Deno.serve = serveOriginal;
+    Deno.env.get = envOriginal;
+  }
+  if (!handler) throw new Error(`${nome} não registrou handler`);
+  handlers.set(nome, handler);
+  return handler;
+}
+
+function ambienteFalso(chave: string): string | undefined {
+  if (chave === 'ALLOWED_ORIGINS') return undefined;
+  return chave.endsWith('_URL') ? 'http://banco.teste' : SEGREDO;
+}
+
+/** Devolve só as colunas pedidas no `select`, inclusive as do embed do vendedor. */
+function projetar(linha: Row, select: string, vendedores: Row[]): Row {
+  if (select.startsWith('*')) {
+    const embed = /salespeople:created_by\(([^)]*)\)/.exec(select);
+    if (!embed) return linha;
+    const vendedor = vendedores.find(v => v.id === linha.created_by);
+    return {
+      ...linha,
+      salespeople: vendedor ? projetar(vendedor, embed[1], vendedores) : null,
+    };
+  }
+  const colunas = select.split(',').map(c => c.trim());
+  return Object.fromEntries(colunas.map(c => [c, linha[c]]));
+}
+
+async function executar(nome: string, req: Request, tabelas: Record<string, Row[]>) {
+  const handler = await carregar(nome);
+  const gravado: Record<string, Row[]> = {};
+
+  const fetchOriginal = globalThis.fetch;
+  const envOriginal = Deno.env.get;
+  Deno.env.get = ambienteFalso;
+  globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+    const pedido = new Request(input, init);
+    const url = new URL(pedido.url);
+    const tabela = url.pathname.replace('/rest/v1/', '');
+    const unico = pedido.headers.get('Accept')?.includes('pgrst.object') ?? false;
+    let linhas: Row[] = [];
+
+    if (tabela.startsWith('rpc/')) return Response.json(0);
+
+    if (pedido.method === 'GET') {
+      linhas = tabelas[tabela] ?? [];
+      if (tabela === 'salespeople') {
+        const id = url.searchParams.get('id') ?? '';
+        const ids = id.replace(/^(eq\.|in\.\()|\)$/g, '').replaceAll('"', '').split(',');
+        linhas = linhas.filter(l => ids.includes(String(l.id)));
+      }
+      const select = url.searchParams.get('select') ?? '*';
+      linhas = linhas.map(l => projetar(l, select, tabelas.salespeople ?? []));
+    } else if (pedido.method === 'POST') {
+      const corpo = await pedido.json();
+      linhas = Array.isArray(corpo) ? corpo : [corpo];
+      (gravado[tabela] ??= []).push(...linhas);
+      linhas = linhas.map((l, i) => ({ id: `${tabela}-${i}`, ...l }));
+    }
+
+    return Response.json(unico ? (linhas[0] ?? null) : linhas);
+  }) as typeof fetch;
+
+  try {
+    const res = await handler(req);
+    return { status: res.status, corpo: await res.json(), gravado };
+  } finally {
+    globalThis.fetch = fetchOriginal;
+    Deno.env.get = envOriginal;
+  }
+}
+
+const cron = () =>
+  new Request('http://edge.teste', {
+    method: 'POST',
+    headers: { 'X-Cron-Secret': SEGREDO },
+  });
+
+const COM_LOGIN = '11111111-1111-4111-8111-111111111111';
+const SEM_LOGIN = '22222222-2222-4222-8222-222222222222';
+const LOGIN = '33333333-3333-4333-8333-333333333333';
+const vendedores: Row[] = [
+  { id: COM_LOGIN, name: 'Ana', auth_user_id: LOGIN },
+  { id: SEM_LOGIN, name: 'Bia', auth_user_id: null },
+];
+const segredos: Row[] = [{ value: SEGREDO }];
+
+// O supabase-js das funções liga o auto refresh do auth (timer) fora do browser.
+const opcoes = { sanitizeOps: false, sanitizeResources: false };
+
+Deno.test({
+  ...opcoes,
+  name: 'churn: aviso vai para o login e quem não tem login ainda ganha a tarefa',
+  async fn() {
+    const antiga = new Date(Date.now() - 70 * 86400000).toISOString();
+    const { status, corpo, gravado } = await executar(
+      'detect-client-churn-alerts',
+      cron(),
+      {
+        _internal_secrets: segredos,
+        churn_alert_settings: [
+          { enabled: true, min_level: 'high', auto_task_enabled: true },
+        ],
+        sales: [COM_LOGIN, SEM_LOGIN].map(id => ({
+          salesperson_id: id,
+          client_name: 'Cliente',
+          created_at: antiga,
+          status: 'won',
+        })),
+        salespeople: vendedores,
+      }
+    );
+
+    iguais(status, 200, 'status');
+    iguais(corpo.created, 1, 'avisos criados');
+    iguais(
+      gravado.notifications.map(n => n.user_id),
+      [LOGIN],
+      'destinatários'
+    );
+    iguais(
+      gravado.tasks.map(t => t.salesperson_id),
+      [COM_LOGIN, SEM_LOGIN],
+      'donos das tarefas'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'orçamento expirando: aviso vai para o login; sem login não grava',
+  async fn() {
+    const { status, gravado } = await executar('check-quote-expiration', cron(), {
+      _internal_secrets: segredos,
+      quotes: [COM_LOGIN, SEM_LOGIN, null].map((dono, i) => ({
+        id: `q${i}`,
+        created_by: dono,
+        client_name: 'Cliente',
+        quote_number: `ORC-${i}`,
+        valid_until: '2099-01-01',
+      })),
+      salespeople: vendedores,
+    });
+
+    iguais(status, 200, 'status');
+    iguais(
+      gravado.notifications.map(n => n.user_id),
+      [LOGIN],
+      'destinatários'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'renovação: aviso vai para o login e a tarefa continua com o vendedor',
+  async fn() {
+    const em = (dias: number) =>
+      new Date(Date.now() + dias * 86400000).toISOString().slice(0, 10);
+    const { status, gravado } = await executar('renewal-automation', cron(), {
+      _internal_secrets: segredos,
+      renewals: [COM_LOGIN, SEM_LOGIN].map(dono => ({
+        id: `r-${dono}`,
+        account_id: 'conta',
+        contract_value: 1000,
+        renewal_date: em(20),
+        status: 'upcoming',
+        owner_salesperson_id: dono,
+      })),
+      salespeople: vendedores,
+    });
+
+    iguais(status, 200, 'status');
+    iguais(
+      gravado.notifications.map(n => n.user_id),
+      [LOGIN],
+      'destinatários'
+    );
+    iguais(
+      gravado.tasks.map(t => t.salesperson_id),
+      [COM_LOGIN, SEM_LOGIN],
+      'donos das tarefas'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: "pode fechar: o dono do orçamento recebe a tarefa e o aviso",
+  async fn() {
+    const req = new Request('http://edge.teste', {
+      method: 'POST',
+      headers: { 'x-zapp-secret': SEGREDO },
+      body: JSON.stringify({
+        evento: 'venda.pode_fechar.v1',
+        telefone: '5511999998888',
+        texto: 'pode fechar',
+        externalId: 'm1',
+      }),
+    });
+    const { status, gravado } = await executar('receive-pode-fechar', req, {
+      clients: [{ id: 'c1', name: 'Cliente', phone: '(11) 99999-8888' }],
+      quotes: [
+        {
+          id: 'q1',
+          status: 'sent',
+          client_id: 'c1',
+          created_by: COM_LOGIN,
+          sale_id: null,
+        },
+      ],
+      salespeople: vendedores,
+    });
+
+    iguais(status, 200, 'status');
+    iguais(
+      gravado.tasks.map(t => t.salesperson_id),
+      [COM_LOGIN],
+      'dono da tarefa'
+    );
+    iguais(
+      gravado.notifications.map(n => n.user_id),
+      [LOGIN],
+      'destinatário'
+    );
+  },
+});

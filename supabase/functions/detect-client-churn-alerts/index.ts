@@ -9,6 +9,8 @@ import {
 } from '../_shared/internal-service-auth.ts';
 import { partitionNotificationBatch } from '../_shared/notification-categories.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import { chunkedIn } from '../_shared/chunked-in.ts';
+import { errorEnvelope, type ErrorCode } from '../_shared/http-envelope.ts';
 
 type Level = 'low' | 'medium' | 'high' | 'critical';
 const LEVEL_RANK: Record<Level, number> = { low: 0, medium: 1, high: 2, critical: 3 };
@@ -94,21 +96,22 @@ function thresholdDaysFor(level: Level, expectedInterval: number | null): number
 Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
   const log = ctx.log;
   const responseCorsHeaders = getCorsHeaders(req);
-  const json = (body: unknown, status = 200) =>
-    new Response(JSON.stringify(body), {
-      status,
-      headers: { ...responseCorsHeaders, 'Content-Type': 'application/json' },
-    });
+  // O envelope padrão usa CORS estático; aqui mantém o da allowlist.
+  const fail = (code: ErrorCode, message: string, status?: number) => {
+    const res = errorEnvelope(code, message, { status, requestId: ctx.requestId });
+    for (const [k, v] of Object.entries(responseCorsHeaders)) res.headers.set(k, v);
+    return res;
+  };
 
   if (req.method === 'OPTIONS')
     return new Response('ok', { headers: responseCorsHeaders });
-  if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
+  if (req.method !== 'POST') return fail('BAD_REQUEST', 'method_not_allowed', 405);
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL');
   const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!supabaseUrl || !serviceRoleKey) {
     log('error', 'service_credentials_missing');
-    return json({ error: 'service_not_configured' }, 503);
+    return fail('INTERNAL_ERROR', 'service_not_configured', 503);
   }
 
   const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -118,12 +121,12 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
   if (!isInternal) {
     try {
       if (!(await isAdminOrManagerRequest(req))) {
-        return json({ error: 'forbidden' }, 403);
+        return fail('FORBIDDEN', 'forbidden');
       }
     } catch (error) {
-      if (error instanceof UnauthorizedError) return json({ error: 'unauthorized' }, 401);
+      if (error instanceof UnauthorizedError) return fail('UNAUTHORIZED', 'unauthorized');
       log('error', 'authorization_failed');
-      return json({ error: 'authorization_unavailable' }, 503);
+      return fail('INTERNAL_ERROR', 'authorization_unavailable', 503);
     }
   }
 
@@ -228,6 +231,14 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
       });
     }
 
+    // notifications.user_id é o id de login; sales.salesperson_id é o id de vendedor.
+    const sellers = await chunkedIn<{ id: string; auth_user_id: string | null }>(
+      [...new Set(alerts.map(a => a.salesperson_id))],
+      chunk => supabase.from('salespeople').select('id, auth_user_id').in('id', chunk),
+      { label: 'detect-client-churn-alerts.sellers' }
+    );
+    const loginBySeller = new Map(sellers.map(s => [s.id, s.auth_user_id]));
+
     let created = 0;
     let skipped = 0;
     let tasksCreated = 0;
@@ -270,42 +281,46 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
         a.threshold_days > 0 ? ` · limite ${a.level}: ${a.threshold_days}d` : '';
       const message = `${a.client_name} está há ${a.days_since} dias sem comprar${avgPart}${limitPart}.`;
 
-      const { valid: validNotifications, invalid: invalidNotifications } =
-        partitionNotificationBatch([
-          {
-            user_id: a.salesperson_id,
-            type: 'churn_alert',
-            category: 'sales',
-            priority,
-            title,
-            message,
-            icon: '⏰',
-            action_url: `/clientes?search=${encodeURIComponent(a.client_name)}`,
-            action_label: 'Ver cliente',
-            metadata: {
-              client_name: a.client_name,
-              days_since: a.days_since,
-              level: a.level,
-              expected_interval_days: a.expected_interval_days,
-              threshold_days: a.threshold_days,
+      // Sem login não há sino; a tarefa e o estado seguem normalmente.
+      const authUserId = loginBySeller.get(a.salesperson_id);
+      if (authUserId) {
+        const { valid: validNotifications, invalid: invalidNotifications } =
+          partitionNotificationBatch([
+            {
+              user_id: authUserId,
+              type: 'churn_alert',
+              category: 'sales',
+              priority,
+              title,
+              message,
+              icon: '⏰',
+              action_url: `/clientes?search=${encodeURIComponent(a.client_name)}`,
+              action_label: 'Ver cliente',
+              metadata: {
+                client_name: a.client_name,
+                days_since: a.days_since,
+                level: a.level,
+                expected_interval_days: a.expected_interval_days,
+                threshold_days: a.threshold_days,
+              },
+              expires_at: new Date(now.getTime() + 7 * 86400000).toISOString(),
             },
-            expires_at: new Date(now.getTime() + 7 * 86400000).toISOString(),
-          },
-        ]);
-      if (invalidNotifications.length > 0) {
-        log('error', 'invalid_churn_notification', {
-          reasons: invalidNotifications.map(i => i.reason),
-        });
-        continue;
+          ]);
+        if (invalidNotifications.length > 0) {
+          log('error', 'invalid_churn_notification', {
+            reasons: invalidNotifications.map(i => i.reason),
+          });
+          continue;
+        }
+        const { error: insErr } = await supabase
+          .from('notifications')
+          .insert(validNotifications);
+        if (insErr) {
+          log('error', 'notification_insert_failed', { error: insErr.message });
+          continue;
+        }
+        created++;
       }
-      const { error: insErr } = await supabase
-        .from('notifications')
-        .insert(validNotifications);
-      if (insErr) {
-        log('error', 'notification_insert_failed', { error: insErr.message });
-        continue;
-      }
-      created++;
 
       // Auto-create follow-up task with dedup + cooldown per client/salesperson
       let newTaskId: string | null = null;
@@ -400,12 +415,6 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     );
   } catch (e) {
     log('error', 'detect_client_churn_alerts_failed');
-    return new Response(
-      JSON.stringify({ ok: false, error: String((e as Error).message ?? e) }),
-      {
-        status: 500,
-        headers: { ...responseCorsHeaders, 'Content-Type': 'application/json' },
-      }
-    );
+    return fail('INTERNAL_ERROR', String((e as Error).message ?? e));
   }
 }));

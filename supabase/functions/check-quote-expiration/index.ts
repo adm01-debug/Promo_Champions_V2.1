@@ -3,6 +3,7 @@ import { withRequestId } from '../_shared/request-id.ts';
 import { partitionNotificationBatch } from '../_shared/notification-categories.ts';
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -22,19 +23,16 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
       return (data as { value?: string | null } | null)?.value;
     });
     if (!authorized) {
-      return new Response(
-        JSON.stringify({ error: 'unauthorized', request_id: ctx.requestId }),
-        { status: 401 }
-      );
+      return errorEnvelope('UNAUTHORIZED', 'unauthorized', { requestId: ctx.requestId });
     }
   } catch (error) {
     ctx.log('error', 'authorization_failed', {
       error: error instanceof Error ? error.message : String(error),
     });
-    return new Response(
-      JSON.stringify({ error: 'authorization_unavailable', request_id: ctx.requestId }),
-      { status: 503 }
-    );
+    return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', {
+      status: 503,
+      requestId: ctx.requestId,
+    });
   }
 
   const now = new Date();
@@ -49,7 +47,7 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
   // 1. Get quotes expiring within 3 days that are still in 'sent' status
   const { data: expiringQuotes, error: fetchError } = await supabase
     .from('quotes')
-    .select('*, salespeople:created_by(id, name)')
+    .select('*, salespeople:created_by(id, name, auth_user_id)')
     .eq('status', 'sent')
     .lte('valid_until', toBusinessDate(threeDaysFromNow))
     .gte('valid_until', toBusinessDate(now))
@@ -57,7 +55,7 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
 
   if (fetchError) {
     ctx.log('error', 'fetch_failed', { error: fetchError.message });
-    return new Response(JSON.stringify({ error: fetchError.message, request_id: ctx.requestId }), { status: 500 });
+    return errorEnvelope('INTERNAL_ERROR', fetchError.message, { requestId: ctx.requestId });
   }
 
   ctx.log('info', 'expiring_quotes_found', { count: expiringQuotes?.length ?? 0 });
@@ -65,9 +63,11 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
   // 2. Create notifications for each expiring quote — guarded pela partition
   // helper: categoria/prioridade/UUID inválidos são logados e pulados sem
   // derrubar o batch inteiro.
+  // notifications.user_id é o id de login; quotes.created_by é o id de vendedor.
+  // Sem vendedor ou sem login não há sino para avisar.
   const rawNotifications =
-    expiringQuotes?.map(quote => ({
-      user_id: quote.created_by,
+    expiringQuotes?.filter(quote => quote.salespeople?.auth_user_id).map(quote => ({
+      user_id: quote.salespeople.auth_user_id,
       type: 'quote_expiring',
       category: 'sales' as const,
       priority: 'medium' as const,

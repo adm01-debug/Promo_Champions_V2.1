@@ -9,6 +9,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 interface RenewalRow {
   id: string;
@@ -20,7 +21,7 @@ interface RenewalRow {
   owner_salesperson_id: string | null;
 }
 
-Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
+Deno.serve(withRequestId("renewal-automation", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -46,10 +47,7 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
         caller = await getUserClient(req);
       } catch (error) {
         if (error instanceof UnauthorizedError) {
-          return new Response(JSON.stringify({ error: "unauthorized" }), {
-            status: 401,
-            headers: { ...corsHeaders, "Content-Type": "application/json" },
-          });
+          return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
         }
         throw error;
       }
@@ -59,10 +57,7 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
       );
       if (roleError) throw roleError;
       if (!isPrivileged) {
-        return new Response(JSON.stringify({ error: "forbidden" }), {
-          status: 403,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
+        return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
       }
     }
     const supabase = serviceClient;
@@ -110,6 +105,14 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
       }).filter(Boolean) as string[]
     );
 
+    // notifications.user_id é o id de login; owner_salesperson_id é o id de vendedor.
+    const owners = await chunkedIn<{ id: string; auth_user_id: string | null }>(
+      ownerIds,
+      (chunk) => supabase.from("salespeople").select("id, auth_user_id").in("id", chunk),
+      { parallel: true, label: "renewal-automation.owners" },
+    );
+    const loginDoVendedor = new Map(owners.map((o) => [o.id, o.auth_user_id]));
+
     // Batch notifications and tasks — no N+1 inserts inside loop
     const notifRows: Array<Record<string, unknown>> = [];
     const taskRows: Array<Record<string, unknown>> = [];
@@ -139,8 +142,11 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
         existingTaskKeys.add(taskKey); // prevent duplicates within same run
       }
 
+      const authUserId = loginDoVendedor.get(r.owner_salesperson_id);
+      if (!authUserId) continue; // sem login não há sino; a tarefa já foi montada acima
+
       notifRows.push({
-        user_id: r.owner_salesperson_id,
+        user_id: authUserId,
         type: bucket <= 30 ? "renewal_urgent" : "renewal_upcoming",
         category: "sales",
         priority: bucket <= 30 ? "high" : "medium",
@@ -184,9 +190,8 @@ Deno.serve(withRequestId("renewal-automation", async (req, _ctx) => {
     );
   } catch (err) {
     console.error('renewal-automation error:', err);
-    return new Response(JSON.stringify({ error: err instanceof Error ? err.message : "unknown" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return errorEnvelope("INTERNAL_ERROR", err instanceof Error ? err.message : "unknown", {
+      requestId: ctx.requestId,
     });
   }
 }));

@@ -38,6 +38,7 @@ interface Row {
 interface SalesRow {
   id: string;
   name: string;
+  auth_user_id: string | null;
 }
 
 const LEVEL_LABEL: Record<Exclude<Level, 'all'>, string> = {
@@ -128,7 +129,7 @@ const AdminHistoricoAlertasChurn = () => {
     queryFn: async (): Promise<SalesRow[]> => {
       const { data, error } = await supabase
         .from('salespeople')
-        .select('id, name')
+        .select('id, name, auth_user_id')
         .eq('is_active', true)
         .order('name');
       if (error) throw error;
@@ -139,9 +140,19 @@ const AdminHistoricoAlertasChurn = () => {
 
   const salespersonMap = React.useMemo(() => {
     const m = new Map<string, string>();
-    (salespeople ?? []).forEach(s => m.set(s.id, s.name));
+    (salespeople ?? []).forEach(s => {
+      m.set(s.id, s.name);
+      if (s.auth_user_id) m.set(s.auth_user_id, s.name);
+    });
     return m;
   }, [salespeople]);
+
+  // Os alertas novos usam o id de login; os antigos, o id de vendedor.
+  const sellerUserIds = React.useMemo(() => {
+    if (salespersonId === 'all') return null;
+    const authId = salespeople?.find(s => s.id === salespersonId)?.auth_user_id;
+    return authId ? [salespersonId, authId] : [salespersonId];
+  }, [salespeople, salespersonId]);
 
   const buildQuery = React.useCallback(
     (opts?: { count?: 'exact'; range?: [number, number]; limit?: number }) => {
@@ -156,16 +167,17 @@ const AdminHistoricoAlertasChurn = () => {
         .lte('created_at', new Date(to + 'T23:59:59').toISOString())
         .order('created_at', { ascending: false });
       if (level !== 'all') q = q.eq('metadata->>level', level);
-      if (salespersonId !== 'all') q = q.eq('user_id', salespersonId);
+      // chunked-in-safe: no máximo dois ids (vendedor e login)
+      if (sellerUserIds) q = q.in('user_id', sellerUserIds);
       if (opts?.range) q = q.range(opts.range[0], opts.range[1]);
       else if (opts?.limit) q = q.limit(opts.limit);
       return q;
     },
-    [from, to, level, salespersonId]
+    [from, to, level, sellerUserIds]
   );
 
   const { data, isLoading, isFetching } = useQuery({
-    queryKey: ['churn-history', { level, salespersonId, from, to, page }],
+    queryKey: ['churn-history', { level, sellerUserIds, from, to, page }],
     queryFn: async () => {
       const start = page * PAGE_SIZE;
       const end = start + PAGE_SIZE - 1;
@@ -353,7 +365,7 @@ const AdminHistoricoAlertasChurn = () => {
           from={from}
           to={to}
           level={level}
-          salespersonId={salespersonId}
+          sellerUserIds={sellerUserIds}
         />
 
         <Card className="overflow-hidden">
