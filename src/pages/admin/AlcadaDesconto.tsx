@@ -42,6 +42,64 @@ function pct(valor: number | null | undefined) {
   return `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 }
 
+/**
+ * Margem a mostrar. Pendente: segue o percentual que está sendo concedido, não o
+ * pedido. Já decidido: vale o que ficou registrado.
+ */
+function margemDaLinha(linha: FilaDescontoLinha, concedido: string) {
+  const semCusto = !linha.custo_total;
+  const previa =
+    linha.status === 'pending'
+      ? margemDoDesconto(
+          linha.valor_original,
+          linha.custo_total,
+          concedido.trim() === '' ? Number.NaN : Number(concedido)
+        )
+      : null;
+  if (!previa) {
+    return {
+      semCusto,
+      abaixo: linha.abaixo_de_2x_custo,
+      liquido: linha.valor_pedido,
+      margemValor: linha.margem_valor,
+      margemPct: linha.margem_percentual,
+    };
+  }
+  return {
+    semCusto,
+    abaixo: previa.abaixoDe2xCusto,
+    liquido: previa.liquido,
+    margemValor: previa.margemValor,
+    margemPct: previa.margemPct,
+  };
+}
+
+function AvisosDeMargem({
+  semCusto,
+  percentualAbaixo,
+}: {
+  semCusto: boolean;
+  /** Percentual que deixa a venda abaixo de 2x o custo; nulo quando não deixa. */
+  percentualAbaixo: number | null;
+}) {
+  return (
+    <>
+      {semCusto && (
+        <p role="status" className="text-xs text-status-warning">
+          O orcamento veio sem custo: o sistema nao sabe se a venda fica abaixo de 2x.
+          Confira antes de aprovar.
+        </p>
+      )}
+      {percentualAbaixo !== null && (
+        <p role="status" className="text-xs text-destructive">
+          Com {pct(percentualAbaixo)} a venda sai por menos de 2x o custo. Voce pode
+          aprovar; o Financeiro ainda pode recusar.
+        </p>
+      )}
+    </>
+  );
+}
+
 /** Linha da fila: margem em destaque, aviso quando a venda fica abaixo de 2x o custo. */
 function LinhaFila({
   linha,
@@ -62,19 +120,10 @@ function LinhaFila({
   );
   const [comentario, setComentario] = useState('');
   const pendente = linha.status === 'pending';
-  // Pendente: a conta segue o percentual que está sendo concedido, não o pedido.
-  // Já decidido: vale o que ficou registrado.
-  const previa = pendente
-    ? margemDoDesconto(
-        linha.valor_original,
-        linha.custo_total,
-        concedido.trim() === '' ? Number.NaN : Number(concedido)
-      )
-    : null;
-  const semCusto = !linha.custo_total;
-  const abaixo = previa ? previa.abaixoDe2xCusto : linha.abaixo_de_2x_custo;
-  const margemValor = previa ? previa.margemValor : linha.margem_valor;
-  const margemPct = previa ? previa.margemPct : linha.margem_percentual;
+  const { semCusto, abaixo, liquido, margemValor, margemPct } = margemDaLinha(
+    linha,
+    concedido
+  );
 
   return (
     <div className="rounded-lg border p-4 space-y-3">
@@ -122,7 +171,7 @@ function LinhaFila({
         </div>
         <div>
           <p className="text-muted-foreground">Valor com desconto</p>
-          <p className="font-medium">{brl(previa?.liquido ?? linha.valor_pedido)}</p>
+          <p className="font-medium">{brl(liquido)}</p>
         </div>
         <div>
           <p className="text-muted-foreground">Custo informado</p>
@@ -136,18 +185,10 @@ function LinhaFila({
         </div>
       </div>
 
-      {semCusto && (
-        <p role="status" className="text-xs text-status-warning">
-          O orcamento veio sem custo: o sistema nao sabe se a venda fica abaixo de 2x.
-          Confira antes de aprovar.
-        </p>
-      )}
-      {pendente && abaixo && (
-        <p role="status" className="text-xs text-destructive">
-          Com {pct(Number(concedido))} a venda sai por menos de 2x o custo. Voce pode
-          aprovar; o Financeiro ainda pode recusar.
-        </p>
-      )}
+      <AvisosDeMargem
+        semCusto={semCusto}
+        percentualAbaixo={pendente && abaixo ? Number(concedido) : null}
+      />
 
       {linha.justificativa && (
         <p className="text-sm">
