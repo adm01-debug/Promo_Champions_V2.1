@@ -58,10 +58,11 @@ describe('motivosDePerda', () => {
     );
     expect(saida).toEqual([
       { motivo: 'Valor', perdas: 3, percentual: 38 },
-      { motivo: 'Desistiu da compra', perdas: 2, percentual: 25 },
       { motivo: 'Atendimento', perdas: 1, percentual: 13 },
+      { motivo: 'Desistiu da compra', perdas: 1, percentual: 13 },
       { motivo: 'Outro', perdas: 1, percentual: 13 },
       { motivo: 'Prazo', perdas: 1, percentual: 13 },
+      { motivo: 'Sem resposta', perdas: 1, percentual: 13 },
     ]);
   });
 
