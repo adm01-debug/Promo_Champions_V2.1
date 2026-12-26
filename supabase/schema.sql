@@ -2361,7 +2361,10 @@ CREATE TABLE IF NOT EXISTS public.follow_up_settings (
     "auto_reactivate_class_a" boolean default false,
     "created_at" timestamp with time zone default now(),
     "updated_at" timestamp with time zone default now(),
-    "current_whatsapp_version_id" uuid
+    "current_whatsapp_version_id" uuid,
+    "cadence_alerts_enabled" boolean default false not null,
+    "cadence_alerts_since" timestamp with time zone,
+    "auto_reactivate_since" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.follow_up_templates (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -8434,7 +8437,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (562)
+-- 8. FUNCOES (564)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9601,6 +9604,177 @@ BEGIN
     END IF;
 
     RETURN COALESCE(v_comissao_id, v_pedido.id);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.follow_up_marca_ativacao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  -- O valor enviado pelo cliente é ignorado: a data é sempre a do servidor.
+  IF NEW.cadence_alerts_enabled IS TRUE THEN
+    NEW.cadence_alerts_since := CASE
+      WHEN TG_OP = 'UPDATE' AND OLD.cadence_alerts_enabled IS TRUE
+        THEN coalesce(OLD.cadence_alerts_since, now())
+      ELSE now()
+    END;
+  ELSE
+    NEW.cadence_alerts_since := NULL;
+  END IF;
+
+  IF NEW.auto_reactivate_class_a IS TRUE THEN
+    NEW.auto_reactivate_since := CASE
+      WHEN TG_OP = 'UPDATE' AND OLD.auto_reactivate_class_a IS TRUE
+        THEN coalesce(OLD.auto_reactivate_since, now())
+      ELSE now()
+    END;
+  ELSE
+    NEW.auto_reactivate_since := NULL;
+  END IF;
+
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone DEFAULT now())
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_cfg public.follow_up_settings%ROWTYPE;
+  v_abertos constant text[] :=
+    ARRAY['lead','prospecting','qualified','proposal','negotiation','pending','open'];
+  v_tarefas integer := 0;
+  v_alertas integer := 0;
+BEGIN
+  -- Duas execuções simultâneas criariam tarefa em dobro.
+  PERFORM pg_advisory_xact_lock(hashtext('private.follow_up_rotina_diaria'));
+
+  SELECT * INTO v_cfg
+    FROM public.follow_up_settings
+   ORDER BY updated_at DESC NULLS LAST
+   LIMIT 1;
+
+  IF v_cfg.auto_reactivate_class_a IS TRUE AND v_cfg.auto_reactivate_since IS NOT NULL THEN
+    WITH automatica AS (
+      SELECT t.id, t.sale_id, t.created_at
+        FROM public.tasks t
+       WHERE t.status = 'pending'
+         AND t.deleted_at IS NULL
+         AND t.task_type = 'follow_up'
+         AND t.description LIKE 'Deal estagnado há %'
+    ), alvo AS (
+      SELECT s.id, s.client_name, s.product_name, s.salesperson_id,
+             floor(extract(epoch FROM p_agora - s.updated_at) / 86400)::int AS dias,
+             (SELECT a.id FROM automatica a
+               WHERE a.sale_id = s.id
+               ORDER BY a.created_at DESC
+               LIMIT 1) AS tarefa_parado
+        FROM public.sales s
+        JOIN public.lead_scores ls ON ls.sale_id = s.id AND ls.score >= 80
+        JOIN public.salespeople sp ON sp.id = s.salesperson_id AND sp.is_active
+       CROSS JOIN LATERAL (SELECT s.updated_at + interval '360 hours' AS em) congelou
+       WHERE s.status = ANY (v_abertos)
+         AND s.deleted_at IS NULL
+         AND congelou.em <= p_agora
+         AND congelou.em >= v_cfg.auto_reactivate_since
+         AND NOT EXISTS (
+               SELECT 1 FROM public.tasks t
+                WHERE t.sale_id = s.id
+                  AND ((t.deleted_at IS NULL AND t.status IN ('pending', 'in_progress'))
+                       OR coalesce(t.completed_at, t.created_at) >= congelou.em)
+                  AND NOT EXISTS (SELECT 1 FROM automatica a WHERE a.id = t.id))
+         AND NOT EXISTS (
+               SELECT 1 FROM public.follow_up_audit_logs l
+                WHERE l.sale_id = s.id
+                  AND l.action_type = 'auto_reactivation_task'
+                  AND l.created_at >= s.updated_at)
+    ), promovidas AS (
+      UPDATE public.tasks t
+         SET priority = 'high',
+             title = 'Reativação Classe A: ' || a.client_name,
+             description = 'Lead Classe A congelado há ' || a.dias
+               || ' dias sem movimento. ' || t.description
+        FROM alvo a
+       WHERE t.id = a.tarefa_parado
+      RETURNING t.id, t.sale_id
+    ), criadas AS (
+      INSERT INTO public.tasks
+        (title, description, salesperson_id, sale_id, priority, task_type, due_date)
+      SELECT 'Reativação Classe A: ' || a.client_name,
+             'Lead Classe A congelado há ' || a.dias || ' dias sem movimento. Produto: '
+               || a.product_name || '.',
+             a.salesperson_id, a.id, 'high', 'follow_up',
+             (p_agora AT TIME ZONE 'America/Sao_Paulo')::date
+        FROM alvo a
+       WHERE a.tarefa_parado IS NULL
+      RETURNING id, sale_id
+    )
+    INSERT INTO public.follow_up_audit_logs (sale_id, action_type, details, status, created_at)
+    SELECT r.sale_id, 'auto_reactivation_task',
+           jsonb_build_object('task_id', r.id, 'promovida', r.promovida),
+           'success', p_agora
+      FROM (SELECT id, sale_id, true AS promovida FROM promovidas
+             UNION ALL
+            SELECT id, sale_id, false FROM criadas) r;
+    GET DIAGNOSTICS v_tarefas = ROW_COUNT;
+  END IF;
+
+  IF v_cfg.cadence_alerts_enabled IS TRUE AND v_cfg.cadence_alerts_since IS NOT NULL THEN
+    WITH marcos AS (
+      SELECT DISTINCT d AS dia
+        FROM unnest(v_cfg.cadence_days) AS d
+       WHERE d > 0
+    ), cruzou AS (
+      -- Um marco por venda (o maior). A janela de 48h cobre uma execução perdida
+      -- sem despejar o atraso acumulado.
+      SELECT DISTINCT ON (s.id)
+             s.id AS sale_id, s.client_name, sp.auth_user_id AS user_id, m.dia
+        FROM public.sales s
+        JOIN public.salespeople sp
+          ON sp.id = s.salesperson_id AND sp.is_active AND sp.auth_user_id IS NOT NULL
+       CROSS JOIN marcos m
+       CROSS JOIN LATERAL (SELECT s.updated_at + make_interval(hours => m.dia * 24) AS em) marco
+       WHERE s.status = ANY (v_abertos)
+         AND s.deleted_at IS NULL
+         AND marco.em <= p_agora
+         AND marco.em > p_agora - interval '48 hours'
+         AND marco.em >= v_cfg.cadence_alerts_since
+         AND NOT EXISTS (
+               SELECT 1 FROM public.follow_up_audit_logs l
+                WHERE l.sale_id = s.id
+                  AND l.action_type = 'cadence_alert'
+                  AND l.created_at >= s.updated_at
+                  AND l.details -> 'dias' >= to_jsonb(m.dia))
+       ORDER BY s.id, m.dia DESC
+    ), numerado AS (
+      SELECT c.*,
+             row_number() OVER (PARTITION BY c.user_id ORDER BY c.dia DESC, c.client_name) AS n
+        FROM cruzou c
+    ), avisos AS (
+      INSERT INTO public.notifications
+        (user_id, type, category, priority, title, message, action_url, action_label, metadata)
+      SELECT user_id, 'follow_up_cadence', 'sales', 'medium',
+             CASE WHEN count(*) = 1 THEN '1 negócio sem movimento'
+                  ELSE count(*) || ' negócios sem movimento' END,
+             string_agg(client_name || ' (D+' || dia || ')', ', ' ORDER BY n)
+               FILTER (WHERE n <= 5)
+               || CASE WHEN count(*) > 5 THEN ' e mais ' || (count(*) - 5) ELSE '' END,
+             '/follow-up', 'Ver follow-up',
+             jsonb_build_object('sale_ids', jsonb_agg(sale_id ORDER BY n))
+        FROM numerado
+       GROUP BY user_id
+    )
+    INSERT INTO public.follow_up_audit_logs (sale_id, action_type, details, status, created_at)
+    SELECT sale_id, 'cadence_alert', jsonb_build_object('dias', dia), 'success', p_agora
+      FROM numerado;
+    GET DIAGNOSTICS v_alertas = ROW_COUNT;
+  END IF;
+
+  RETURN jsonb_build_object('tarefas', v_tarefas, 'alertas', v_alertas);
 END;
 $function$;
 
@@ -30264,7 +30438,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (353)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30341,6 +30515,7 @@ CREATE TRIGGER tr_auto_followup_on_sale AFTER UPDATE ON public.sales FOR EACH RO
 CREATE TRIGGER tr_check_battle_achievements AFTER UPDATE OF winner_id ON public.weekly_matchups FOR EACH ROW EXECUTE FUNCTION check_battle_achievements();
 CREATE TRIGGER tr_competitor_mention_health AFTER INSERT OR UPDATE ON public.competitor_mentions FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
 CREATE TRIGGER tr_critical_moment_health AFTER INSERT OR UPDATE ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.trigger_recalculate_deal_health();
+CREATE TRIGGER tr_follow_up_marca_ativacao BEFORE INSERT OR UPDATE ON public.follow_up_settings FOR EACH ROW EXECUTE FUNCTION private.follow_up_marca_ativacao();
 CREATE TRIGGER tr_handle_sale_commissions AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_sale_commissions();
 CREATE TRIGGER tr_handle_stock_on_sale AFTER UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_stock_management();
 CREATE TRIGGER tr_maintain_streaks AFTER INSERT ON public.activities FOR EACH ROW EXECUTE FUNCTION maintain_sales_streaks();
@@ -32549,7 +32724,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1883)
+-- 12. GRANTS (1884)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -33553,6 +33728,7 @@ GRANT EXECUTE ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, 
 GRANT EXECUTE ON FUNCTION private.fn_email_corporativo(p_email text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.fn_notifica_admins(p_tipo text, p_titulo text, p_mensagem text, p_url text, p_metadata jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION private.handle_audit_logging() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.handle_audit_logging() TO service_role;
 GRANT EXECUTE ON FUNCTION private.handle_new_user_role() TO authenticated;
@@ -34466,7 +34642,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4670)
+-- 14. COMENTARIOS (4674)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -36576,6 +36752,9 @@ COMMENT ON COLUMN public.follow_up_notifications.status IS 'Coluna status da tab
 COMMENT ON COLUMN public.follow_up_notifications.type IS 'Coluna type da tabela public.follow_up_notifications. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.follow_up_notifications.user_id IS 'Coluna user_id da tabela public.follow_up_notifications. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: auth.users(id).';
 COMMENT ON COLUMN public.follow_up_settings.auto_reactivate_class_a IS 'Coluna auto_reactivate_class_a da tabela public.follow_up_settings. Tipo PostgreSQL: boolean. Aceita NULL. Valor padrão: false.';
+COMMENT ON COLUMN public.follow_up_settings.auto_reactivate_since IS 'Quando a reativação Classe A foi ligada (preenchido por trigger). Quem congelou antes fica de fora.';
+COMMENT ON COLUMN public.follow_up_settings.cadence_alerts_enabled IS 'Liga o aviso no app quando um negócio aberto completa um dos cadence_days sem movimento.';
+COMMENT ON COLUMN public.follow_up_settings.cadence_alerts_since IS 'Quando os alertas foram ligados (preenchido por trigger). Marcos anteriores não avisam.';
 COMMENT ON COLUMN public.follow_up_settings.cadence_days IS 'Coluna cadence_days da tabela public.follow_up_settings. Tipo PostgreSQL: integer[]. Aceita NULL. Valor padrão: ''{3,5,15}''::integer[].';
 COMMENT ON COLUMN public.follow_up_settings.created_at IS 'Coluna created_at da tabela public.follow_up_settings. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.follow_up_settings.current_whatsapp_version_id IS 'Coluna current_whatsapp_version_id da tabela public.follow_up_settings. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.whatsapp_template_versions(id).';
@@ -39042,6 +39221,7 @@ COMMENT ON FUNCTION private.fn_comissao_motivo_de_nao_firmar(p_comissao_id uuid)
 COMMENT ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, p_agora timestamp with time zone) IS 'Torna firme a comissão provisória que completou 15 dias e passou nas travas; alerta o Financeiro quando falta compra/NF. Roda 1x por dia.';
 COMMENT ON FUNCTION private.fn_email_corporativo(p_email text) IS 'true quando o e-mail é de domínio da empresa do cliente. Provedor gratuito não conta como formalização corporativa.';
 COMMENT ON FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid) IS 'Cria (ou carimba) a provisão de comissão no momento da formalização do pedido. Idempotente.';
+COMMENT ON FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone) IS 'Rotina diária do Follow-up: avisa nos cadence_days e cria (ou promove) tarefa para Classe A congelado. Só pg_cron.';
 COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.registra_desfecho_da_venda() IS 'Registra em deal_outcomes o desfecho (won/lost) da venda a partir de sales.deal_status, cobrindo cartao unico, lote do kanban e integracoes. Dispara tambem em loss_reason porque o motivo e gravado depois da transicao.';
 COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_value pela diferenca: estorna ao sair de fechada e ajusta pela variacao de amount (D003).';
