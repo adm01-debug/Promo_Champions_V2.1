@@ -6,7 +6,8 @@ import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function BadgesGalleryPage() {
-  const { user } = useAuth();
+  // salesperson_badges aponta para salespeople.id, não para o id de login.
+  const { salesperson } = useAuth();
 
   return (
     <>
@@ -38,7 +39,7 @@ export default function BadgesGalleryPage() {
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">
             <div className="xl:col-span-3">
-              <BadgesGallery salespersonId={user?.id} />
+              <BadgesGallery salespersonId={salesperson?.id} />
             </div>
 
             <div className="space-y-6">

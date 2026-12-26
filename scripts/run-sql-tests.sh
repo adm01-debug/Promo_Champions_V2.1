@@ -118,6 +118,10 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  # Badges colecionaveis: concessao por unlock_condition, sem retroativo. Roda em
+  # BEGIN/ROLLBACK e declara `-- pre-migration:`.
+  echo "[sql-tests] remote -- concede_badges_assertions.sql (badges concedidos pelo banco)"
+  remote_suite_psql concede_badges_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
