@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.22.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.21.0...promo-champions-v2-v1.22.0) (2026-12-26)
+
+
+### Funcionalidades
+
+* **crm:** cadastro de renovações e agendas de QBR no customer success ([#1834](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1834)) ([d6db250](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d6db250eee511e52577d1c46f0c6a051bdb3003f))
+* **db:** barramento de eventos adota o kit promo-tarefas 0.20.7 ([#1811](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1811)) ([d5199ad](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d5199ad38d7ad8b3db4586af1899b989a6bec831))
+* **db:** resgata a saida definitiva do Bitrix24 do banco ([#1776](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1776) + [#1795](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1795)) ([#1804](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1804)) ([cb88bcb](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cb88bcba3c80b9a7808b51763a9001307f03e573))
+
+
+### Correções
+
+* alimenta o painel multichannel e não afirma risco de churn sem avaliação ([#1833](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1833)) ([521cd01](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/521cd01b5a111f12a27fab06096c120fffd2fd8d))
+* **barramento:** destinos do Champions saem do endereco de reserva ([#1768](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1768)) ([d879fbc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d879fbcb36fd306af5b086200824a5574047cde2))
+* **bi:** taxa de recompra compara a mesma base com o mês anterior ([#1819](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1819)) ([8ec6a07](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/8ec6a07e2870a2499fad0480da86536dbb40fcc0))
+* **crm:** avisos de churn, orçamento e renovação chegam ao vendedor ([#1835](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1835)) ([ecacf5c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ecacf5cb0d67ebda1b3819e3b728d8ae781657d7))
+* **db:** funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) ([#1822](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1822)) ([a0a0eca](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a0a0ecabb3c0a88e3d4fa1bbe034ede6dd60d427))
+* **db:** renumera a constraint de quarentena para 20270297 ([#1781](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1781)) ([597f47a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/597f47a70a3770506b063794c9be965fe9d8ef73))
+* e-mail de alertas respeita a frequência e o horário preferido ([#1832](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1832)) ([6fa4147](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6fa4147434c913ea1a431e83698d528f95362996))
+* **edge:** external-db-bridge expoe icp_match_override na allowlist ([#1809](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1809)) ([08a300c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/08a300cca56944c1f587b1849642fab510df1710))
+* **hooks:** alerta de padrão crítico de ganho/perda passa a ser enviado ([#1826](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1826)) ([1d6d1a2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1d6d1a2ad241a45d23c562336940142e3622c64a))
+* **integracao:** porta do Promo 360 passa a ser aceita pelo painel ([#1808](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1808)) ([2830912](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2830912dff3a173373dd37a1666ef80b71c492e1))
+* **premiacao:** reaplica premio percentual em reais (etapa 074) ([#1796](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1796)) ([12f3395](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/12f3395b64c1c0fafc3529435f9cd22f664d1595))
+* **teste:** snapshot de policies acompanha as 2 policies de service_role ja em producao ([#1836](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1836)) ([78a0dd0](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/78a0dd0ac409c68246fd6a6d6e54e206156da0a0))
+* **ui:** alçada temporária volta a aparecer como em vigor ([#1821](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1821)) ([411a6ba](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/411a6bae0df80ba681f7d2f7f037e79677a220fe))
+* **ui:** deixa claro que a lista de países é só cadastro ([#1838](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1838)) ([1622539](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/162253991ecfde0322c89f6d65d0301f1e002d3d))
+* **ui:** tarefas e ajuste de XP gravam o ID de login do vendedor ([#1824](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1824)) ([ae81e47](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ae81e470d47fa0cd946112786e3f8c00601cfa64))
+
 ## [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 
