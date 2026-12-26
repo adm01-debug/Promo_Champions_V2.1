@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1433,
+ "total": 1436,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -6639,7 +6639,7 @@
     "CS360Tabs"
    ],
    "export_default": null,
-   "linhas": 536,
+   "linhas": 454,
    "dominio": "components/customer-success",
    "hooks_locais": [],
    "tabelas": [],
@@ -6677,6 +6677,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/customer-success/CsAccountOwnerFields.tsx",
+   "exports": [
+    "CsAccountOwnerFields"
+   ],
+   "export_default": null,
+   "linhas": 90,
+   "dominio": "components/customer-success",
+   "hooks_locais": [
+    "useCsAccountOptions",
+    "useSalespeopleMin"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/customer-success/CustomerHealthV2Panel.tsx",
    "exports": [
     "CustomerHealthV2Panel"
@@ -6698,7 +6715,7 @@
     "CustomerSuccess360Hub"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 186,
    "dominio": "components/customer-success",
    "hooks_locais": [
     "useCustomerSuccess360",
@@ -6784,6 +6801,42 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/customer-success/QbrSchedulePanel.tsx",
+   "exports": [
+    "QbrSchedulePanel"
+   ],
+   "export_default": null,
+   "linhas": 289,
+   "dominio": "components/customer-success",
+   "hooks_locais": [
+    "useDeleteQbr",
+    "useQbrSchedules",
+    "useSaveQbr"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/customer-success/RenewalsPanel.tsx",
+   "exports": [
+    "RenewalsPanel"
+   ],
+   "export_default": null,
+   "linhas": 324,
+   "dominio": "components/customer-success",
+   "hooks_locais": [
+    "useDeleteRenewal",
+    "useRenewals",
+    "useSaveRenewal"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -10408,7 +10461,7 @@
     "LeadChurnAlertsPanel"
    ],
    "export_default": null,
-   "linhas": 214,
+   "linhas": 235,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -10422,7 +10475,7 @@
     "LeadNeuralDossier"
    ],
    "export_default": null,
-   "linhas": 344,
+   "linhas": 350,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],
@@ -10466,7 +10519,7 @@
     "LeadScoreExplainCard"
    ],
    "export_default": null,
-   "linhas": 399,
+   "linhas": 403,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useLeadScoreExplanation",
@@ -10483,7 +10536,7 @@
     "LeadScoringDashboard"
    ],
    "export_default": "LeadScoringDashboard",
-   "linhas": 282,
+   "linhas": 284,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useExplainBatch",
@@ -17102,7 +17155,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 32,
+   "usado_por": 34,
    "orfao": false
   },
   {
@@ -17694,7 +17747,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 626,
+   "usado_por": 627,
    "orfao": false
   },
   {
@@ -17728,7 +17781,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 649,
+   "usado_por": 651,
    "orfao": false
   },
   {
@@ -17760,7 +17813,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 803,
+   "usado_por": 805,
    "orfao": false
   },
   {
@@ -17831,7 +17884,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 152,
+   "usado_por": 154,
    "orfao": false
   },
   {
@@ -17902,7 +17955,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 242,
+   "usado_por": 244,
    "orfao": false
   },
   {
@@ -17916,7 +17969,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 189,
+   "usado_por": 192,
    "orfao": false
   },
   {
@@ -18056,7 +18109,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 179,
+   "usado_por": 182,
    "orfao": false
   },
   {
@@ -18147,7 +18200,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 379,
+   "usado_por": 381,
    "orfao": false
   },
   {
@@ -18175,7 +18228,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 76,
+   "usado_por": 78,
    "orfao": false
   },
   {
@@ -18225,7 +18278,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 81,
+   "usado_por": 82,
    "orfao": false
   },
   {
@@ -20251,7 +20304,7 @@
     "AlcadaDesconto"
    ],
    "export_default": "AlcadaDesconto",
-   "linhas": 514,
+   "linhas": 518,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlcadasVigentes",

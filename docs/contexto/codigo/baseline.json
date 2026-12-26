@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
+  "commit": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
   "branch": "main",
-  "data_commit": "2026-12-26T04:42:33Z",
+  "data_commit": "2026-12-26T05:08:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d6db250",
+    "data": "2026-12-26",
+    "assunto": "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)"
+   },
+   {
+    "sha": "6fa4147",
+    "data": "2026-12-26",
+    "assunto": "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)"
+   },
+   {
+    "sha": "521cd01",
+    "data": "2026-12-26",
+    "assunto": "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)"
+   },
+   {
+    "sha": "411a6ba",
+    "data": "2026-12-26",
+    "assunto": "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)"
+   },
+   {
+    "sha": "ae81e47",
+    "data": "2026-12-26",
+    "assunto": "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)"
+   },
    {
     "sha": "8ec6a07",
     "data": "2026-12-26",
@@ -106,42 +131,17 @@
     "sha": "da7b22d",
     "data": "2026-12-25",
     "assunto": "fix(ci): gate aceita migration legada do ledger como ja aplicada (#1801)"
-   },
-   {
-    "sha": "dd10f92",
-    "data": "2026-12-25",
-    "assunto": "fix(ci): gate de schema confunde ADD CONSTRAINT com coluna (#1800)"
-   },
-   {
-    "sha": "67572f9",
-    "data": "2026-12-25",
-    "assunto": "docs: reauditoria técnica das 20 dimensões (nota 6,2, era 6,0) (#1803)"
-   },
-   {
-    "sha": "921c52d",
-    "data": "2026-12-25",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1802)"
-   },
-   {
-    "sha": "af28268",
-    "data": "2026-12-25",
-    "assunto": "docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)"
-   },
-   {
-    "sha": "00efd8d",
-    "data": "2026-12-25",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)"
    }
   ],
-  "arquivos_mudados_7d": 459,
+  "arquivos_mudados_7d": 489,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 132
+    "mudancas": 134
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 127
+    "mudancas": 130
    },
    {
     "pasta": "src/components/race",
@@ -153,7 +153,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 83
+    "mudancas": 80
    },
    {
     "pasta": "src/components/competitive",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 55
+    "mudancas": 56
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 43
+    "mudancas": 45
    },
    {
     "arquivo": "package.json",
@@ -214,11 +214,11 @@
     "mudancas": 35
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 25
+    "arquivo": "deno.lock",
+    "mudancas": 24
    },
    {
-    "arquivo": "deno.lock",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 24
    },
    {
@@ -314,21 +314,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4973,
-  "arquivos_codigo": 3487,
-  "linhas_codigo": 570160,
+  "arquivos_total": 4987,
+  "arquivos_codigo": 3501,
+  "linhas_codigo": 572462,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 182,
-  "modulos": 206,
-  "componentes": 1433,
-  "hooks": 588,
+  "modulos": 207,
+  "componentes": 1436,
+  "hooks": 589,
   "edge_functions": 190,
   "tabelas": 448,
   "migrations": 974,
   "cron_jobs": 74,
-  "testes": 740,
+  "testes": 747,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 313
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1574,
-   "linhas": 238068
+   "arquivos": 1579,
+   "linhas": 239070
   },
   "src/config": {
    "arquivos": 7,
@@ -667,24 +667,24 @@
    "linhas": 1125
   },
   "src/hooks": {
-   "arquivos": 772,
-   "linhas": 92529
+   "arquivos": 776,
+   "linhas": 93109
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 29295
   },
   "src/lib": {
-   "arquivos": 170,
-   "linhas": 18128
+   "arquivos": 171,
+   "linhas": 18190
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 245,
-   "linhas": 57652
+   "arquivos": 246,
+   "linhas": 57742
   },
   "src/routes": {
    "arquivos": 5,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 455,
-   "linhas": 85278
+   "arquivos": 458,
+   "linhas": 85846
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 94
+  "arquivos_acima_500_linhas": 93
  },
  "todos": [
   {

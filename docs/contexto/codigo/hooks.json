@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 588,
+ "total": 589,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -2947,7 +2947,7 @@
     "useHistoricoAlcada",
     "useSolicitarDesconto"
    ],
-   "linhas": 311,
+   "linhas": 322,
    "dominio": "hooks/comercial",
    "tabelas": [
     "comercial_alcada_desconto"
@@ -2974,7 +2974,7 @@
     "src/hooks/useQuotes.ts",
     "src/pages/admin/AlcadaDesconto.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/comercial/useComercialPoliticas.ts",
@@ -4105,6 +4105,41 @@
    "usado_por_arquivos": [
     "src/components/customer-success/ProductUsageEventsPanel.tsx",
     "src/pages/AccountDetail.tsx"
+   ],
+   "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+   "hooks_exportados": [
+    "useCsAccountOptions",
+    "useDeleteQbr",
+    "useDeleteRenewal",
+    "useQbrSchedules",
+    "useRenewals",
+    "useSaveQbr",
+    "useSaveRenewal"
+   ],
+   "linhas": 262,
+   "dominio": "hooks/customer-success",
+   "tabelas": [
+    "accounts",
+    "qbr_schedule",
+    "renewals"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useMutacaoCs",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/customer-success/CsAccountOwnerFields.tsx",
+    "src/components/customer-success/QbrSchedulePanel.tsx",
+    "src/components/customer-success/RenewalsPanel.tsx"
    ],
    "coberto_por_testes": 2
   },
@@ -8971,24 +9006,26 @@
    "hooks_exportados": [
     "useSalespeopleMin"
    ],
-   "linhas": 23,
+   "linhas": 40,
    "dominio": "hooks/sales",
    "tabelas": [
+    "salespeople",
     "salespeople_public"
    ],
    "rpcs": [],
    "edges": [],
    "hooks_internos": [],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/admin/SellerMapPanel.tsx",
     "src/components/admin/task-console/SquadManager.tsx",
     "src/components/admin/task-console/TaskAssignmentDialog.tsx",
     "src/components/admin/task-console/XpAdjustmentPanel.tsx",
+    "src/components/customer-success/CsAccountOwnerFields.tsx",
     "src/pages/DealVelocityPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalespersonActivityReport.ts",
@@ -11620,7 +11657,7 @@
     "src/components/lead-scoring/LeadScoringDashboard.tsx",
     "src/components/pipeline/PipelineBoard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useLeadSourceAnalysis.ts",
@@ -11843,7 +11880,7 @@
     "useMessageTemplates",
     "useUpdateTemplate"
    ],
-   "linhas": 222,
+   "linhas": 225,
    "dominio": "hooks",
    "tabelas": [
     "channel_interactions",
@@ -11865,7 +11902,7 @@
     "src/components/multichannel/TemplateManager.tsx",
     "src/components/sales/cadence/CadenceTemplateManager.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useMultiplePipelines.ts",

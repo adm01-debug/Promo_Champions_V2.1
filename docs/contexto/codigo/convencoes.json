@@ -6,12 +6,12 @@
    "src/pages (181)"
   ],
   "componentes": [
-   "src/components (1234)",
+   "src/components (1237)",
    "src/pages (190)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (567)",
+   "src/hooks (568)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (600)",
+   "co-localizado (*.test) (607)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1433)"
+  ".tsx (1436)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
-   "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)",
-   "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)",
-   "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)",
-   "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)",
-   "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)"
+   "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)",
+   "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)",
+   "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)",
+   "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)",
+   "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

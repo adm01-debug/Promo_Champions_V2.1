@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2800,
- "arestas": 11425,
+ "nos": 2807,
+ "arestas": 11467,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 803
+   "importado_por": 805
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 649
+   "importado_por": 651
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 647
+   "importado_por": 648
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 626
+   "importado_por": 627
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,15 +26,19 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 379
+   "importado_por": 381
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 242
+   "importado_por": 244
   },
   {
    "arquivo": "src/lib/money.ts",
    "importado_por": 204
+  },
+  {
+   "arquivo": "src/components/ui/label.tsx",
+   "importado_por": 192
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -45,16 +49,12 @@
    "importado_por": 190
   },
   {
-   "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 189
-  },
-  {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 179
+   "importado_por": 182
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 152
+   "importado_por": 154
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -86,23 +86,23 @@
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
-   "importado_por": 83
+   "importado_por": 84
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 81
+   "importado_por": 82
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 78
   },
   {
-   "arquivo": "src/components/ui/avatar.tsx",
-   "importado_por": 77
+   "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 78
   },
   {
-   "arquivo": "src/components/ui/switch.tsx",
-   "importado_por": 76
+   "arquivo": "src/components/ui/avatar.tsx",
+   "importado_por": 77
   },
   {
    "arquivo": "supabase/functions/_shared/rate-limit.ts",
@@ -133,15 +133,15 @@
    "importado_por": 46
   },
   {
+   "arquivo": "supabase/functions/_shared/business-date.ts",
+   "importado_por": 41
+  },
+  {
    "arquivo": "supabase/functions/_shared/chunked-in.ts",
    "importado_por": 41
   },
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 40
-  },
-  {
-   "arquivo": "supabase/functions/_shared/business-date.ts",
    "importado_por": 40
   },
   {
@@ -153,16 +153,16 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/lib/supabase/chunkedIn.ts",
+   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
    "importado_por": 34
   },
   {
-   "arquivo": "src/hooks/race/useRaceLeaderboard.ts",
-   "importado_por": 33
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 34
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 33
+   "arquivo": "src/lib/supabase/chunkedIn.ts",
+   "importado_por": 34
   }
  ],
  "ciclos": {
@@ -308,14 +308,14 @@
    "importado_por": 45
   },
   {
+   "modulo": "hooks/sales",
+   "depende_de": 15,
+   "importado_por": 24
+  },
+  {
    "modulo": "constants",
    "depende_de": 0,
    "importado_por": 38
-  },
-  {
-   "modulo": "hooks/sales",
-   "depende_de": 15,
-   "importado_por": 23
   },
   {
    "modulo": "utils",
@@ -338,6 +338,11 @@
    "importado_por": 6
   },
   {
+   "modulo": "components/shared",
+   "depende_de": 3,
+   "importado_por": 20
+  },
+  {
    "modulo": "components/analytics",
    "depende_de": 17,
    "importado_por": 5
@@ -346,11 +351,6 @@
    "modulo": "components/sdr",
    "depende_de": 20,
    "importado_por": 2
-  },
-  {
-   "modulo": "components/shared",
-   "depende_de": 3,
-   "importado_por": 19
   },
   {
    "modulo": "types",

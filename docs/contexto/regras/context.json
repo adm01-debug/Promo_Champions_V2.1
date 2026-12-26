@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
+  "sha": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-26 05:06 UTC",
-  "files_total": 4978,
-  "code_files": 4520,
-  "code_lines": 640996
+  "generated_at": "2026-12-26 05:12 UTC",
+  "files_total": 4992,
+  "code_files": 4534,
+  "code_lines": 643298
  },
  "version": "1.3.2",
- "facts_hash": "1bccf4f97b6f8bc2",
+ "facts_hash": "e56c4748d6a7d03f",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -468,8 +468,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1781,
-   ".ts": 1604,
+   ".tsx": 1790,
+   ".ts": 1609,
    ".sql": 1033,
    ".mjs": 91,
    ".js": 6,
@@ -112346,7 +112346,9 @@
      "known_devices",
      "login_attempts",
      "product_usage_events",
+     "qbr_schedule",
      "rate_limit_logs",
+     "renewals",
      "salespeople",
      "user_roles"
     ],
@@ -112369,7 +112371,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 68
+    "deps_count": 73
    },
    {
     "path": "",
@@ -112424,6 +112426,7 @@
     "tables_transitive": [
      "deal_stage_history",
      "sales",
+     "salespeople",
      "salespeople_public"
     ],
     "invokes_transitive": [],
@@ -120279,6 +120282,7 @@
     "doc": "",
     "errors": [
      "Failed to fetch preferences: ${prefError.message}",
+     "Failed to read email_logs: ${error.message}",
      "recipientEmail is required for manual trigger"
     ],
     "side_effects": [
@@ -120327,7 +120331,11 @@
     "tables": [
      "_internal_secrets",
      "channel_credentials",
-     "integration_secret_refs"
+     "channel_interactions",
+     "integration_secret_refs",
+     "outbound_messages",
+     "salespeople",
+     "sequence_enrollments"
     ],
     "env": [
      "EVOLUTION_API_KEY",
@@ -121042,8 +121050,11 @@
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
      "channel_credentials",
+     "channel_interactions",
      "inbound_reply_events",
      "outbound_messages",
+     "salespeople",
+     "sequence_enrollments",
      "sequence_step_executions"
     ],
     "env": [
@@ -123131,7 +123142,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1574,
+  "components_count": 1579,
   "hooks": [
    {
     "name": "useContacts",
@@ -124540,6 +124551,34 @@
    {
     "name": "useTrackProductUsage",
     "file": "src/hooks/customer-success/useProductUsage.ts"
+   },
+   {
+    "name": "useCsAccountOptions",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useRenewals",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useQbrSchedules",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useSaveRenewal",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useDeleteRenewal",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useSaveQbr",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
+   },
+   {
+    "name": "useDeleteQbr",
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts"
    },
    {
     "name": "useBIDossierExport",
@@ -128195,8 +128234,8 @@
   },
   {
    "module": "src/components",
-   "files": 1574,
-   "lines": 238067,
+   "files": 1579,
+   "lines": 239069,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -128542,8 +128581,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 772,
-   "lines": 92529,
+   "files": 776,
+   "lines": 93109,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -128767,6 +128806,7 @@
     "progressive_goals",
     "prospect_cadences",
     "qbr_reports",
+    "qbr_schedule",
     "quota_attainment_actions",
     "quota_attainment_alerts",
     "quota_attainment_forecasts",
@@ -128795,6 +128835,7 @@
     "rate_limit_logs",
     "rate_limit_settings",
     "reauthentication_requests",
+    "renewals",
     "report_embed_tokens",
     "report_executions",
     "report_schedules",
@@ -129003,6 +129044,7 @@
     "src/hooks/useCadences.ts",
     "src/hooks/useCelebration.ts",
     "src/hooks/useCelebrationEffects.ts",
+    "src/hooks/useChannelStats.test.tsx",
     "src/hooks/useCircuitBreaker.ts",
     "src/hooks/useCircuitBreakerHistory.ts",
     "src/hooks/useClientsNeedingContact.test.tsx",
@@ -129063,8 +129105,7 @@
     "src/hooks/useLeadAssignment.test.ts",
     "src/hooks/useLeadAssignment.ts",
     "src/hooks/useLeadEnrichment.ts",
-    "src/hooks/useLeadRouting.test.tsx",
-    "src/hooks/useLeadRouting.ts"
+    "src/hooks/useLeadRouting.test.tsx"
    ]
   },
   {
@@ -129103,8 +129144,8 @@
   },
   {
    "module": "src/lib",
-   "files": 170,
-   "lines": 18128,
+   "files": 171,
+   "lines": 18190,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -129278,8 +129319,8 @@
   },
   {
    "module": "src/pages",
-   "files": 245,
-   "lines": 57652,
+   "files": 246,
+   "lines": 57742,
    "tables": [
     "achievements",
     "activities",
@@ -129723,8 +129764,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 455,
-   "lines": 85278,
+   "files": 458,
+   "lines": 85846,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -129760,6 +129801,7 @@
     "campaign_health_alerts",
     "challenge_progress",
     "channel_credentials",
+    "channel_interactions",
     "churn_alert_settings",
     "client_churn_alerts_state",
     "client_interactions",
@@ -129944,6 +129986,7 @@
     "business-date.ts: BUSINESS_TZ, toBusinessDate, usecaseDate, toBusinessMonth, toBusinessMonthStart, businessMonthStartInstant",
     "calendario-horas-uteis.ts: EXPEDIENTE, MAX_DIAS_JANELA, Calendario, CALENDARIO_PADRAO, ehDiaUtil, somarHorasUteis",
     "campaign-health.ts: CampaignAlertType, CampaignAlertSeverity, CampaignSnapshot, CampaignAlertThresholds, DEFAULT_THRESHOLDS, CampaignAlert",
+    "channel-interactions.ts: OutboundInteraction, InboundInteraction, recordOutboundInteraction, recordInboundInteraction",
     "chunked-in.ts: PostgrestLike, ChunkedInOptions, chunkedIn",
     "circuit-breaker.ts: CircuitState, EdgeCircuitConfig, CircuitBreakerOpenError, withEdgeCircuitBreaker, getEdgeCircuitState, resetEdgeCircuit",
     "cors.ts: allowedOriginPatterns, matchOrigin, getCorsHeaders, corsHeaders",
@@ -129975,8 +130018,7 @@
     "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, OPEN_SALE_STATUSES_QUERY, DECIDED_SALE_STATUSES, isWonSaleStatus",
     "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials",
     "security-headers.ts: htmlSecurityHeaders",
-    "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText",
-    "send-pacer.ts: ThrottleConfig, DEFAULT_THROTTLE, parsePositiveInt, resolveThrottle, computeDelayMs, Sleep"
+    "semantic-content.ts: SemanticEntityType, SEMANTIC_TABLE_BY_TYPE, buildSemanticContent, sha256HexText"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat (texto e imagem) usa o DeepSeek, com o env DEEPSEEK_API_KEY. Embeddings e transcrição de áudio seguem no OpenRouter (OPENROUTER_API_KEY): o DeepSeek não oferece embeddings nem aceita `input_audio` no chat.",
@@ -130013,6 +130055,8 @@
     "supabase/functions/_shared/campaign-health.test.ts",
     "supabase/functions/_shared/campaign-health.ts",
     "supabase/functions/_shared/canonical-hardening_contract_test.ts",
+    "supabase/functions/_shared/channel-interactions.ts",
+    "supabase/functions/_shared/channel-interactions_test.ts",
     "supabase/functions/_shared/chunked-in.ts",
     "supabase/functions/_shared/chunked-in_smoke_test.ts",
     "supabase/functions/_shared/chunked_in_lint_test.ts",
@@ -130077,9 +130121,7 @@
     "supabase/functions/_shared/semantic-content.ts",
     "supabase/functions/_shared/send-pacer.ts",
     "supabase/functions/_shared/send-pacer_test.ts",
-    "supabase/functions/_shared/stage-probabilities.ts",
-    "supabase/functions/_shared/test-utils.ts",
-    "supabase/functions/_shared/trace.ts"
+    "supabase/functions/_shared/stage-probabilities.ts"
    ]
   },
   {
@@ -130485,6 +130527,7 @@
     "select": [
      "src/hooks/abm/useAccounts.ts",
      "src/hooks/customer-success/useExpansionPlaybooks.ts",
+     "src/hooks/customer-success/useRenewalsQbr.ts",
      "src/hooks/engagement/useAccountEngagement.ts",
      "supabase/functions/account-engagement-aggregator/index.ts",
      "supabase/functions/csat-ces-trigger/index.ts",
@@ -131255,7 +131298,14 @@
    },
    "channel_interactions": {
     "select": [
-     "src/hooks/useMultichannel.ts"
+     "src/hooks/useMultichannel.ts",
+     "supabase/functions/_shared/channel-interactions.ts"
+    ],
+    "insert": [
+     "supabase/functions/_shared/channel-interactions.ts"
+    ],
+    "update": [
+     "supabase/functions/_shared/channel-interactions.ts"
     ]
    },
    "chat_conversations": {
@@ -132150,7 +132200,8 @@
    "email_logs": {
     "select": [
      "src/components/dashboard/IntegrationStatusPanel.tsx",
-     "src/hooks/useEmailMetrics.ts"
+     "src/hooks/useEmailMetrics.ts",
+     "supabase/functions/send-alert-notifications/index.ts"
     ],
     "insert": [
      "supabase/functions/access-denied-alerts/index.ts",
@@ -133021,6 +133072,7 @@
    "outbound_messages": {
     "select": [
      "src/hooks/multichannel/useOutboundMessages.ts",
+     "supabase/functions/_shared/channel-interactions.ts",
      "supabase/functions/multichannel-status-webhook/index.ts",
      "supabase/functions/whatsapp-inbound-webhook/index.ts"
     ],
@@ -133364,8 +133416,18 @@
    },
    "qbr_schedule": {
     "select": [
+     "src/hooks/customer-success/useRenewalsQbr.ts",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/qbr-scheduler/index.ts"
+    ],
+    "update": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
+    ],
+    "insert": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
+    ],
+    "delete": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
     ]
    },
    "query_telemetry": {
@@ -133785,9 +133847,19 @@
    },
    "renewals": {
     "select": [
+     "src/hooks/customer-success/useRenewalsQbr.ts",
      "src/pages/ClientHealthScore.tsx",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/renewal-automation/index.ts"
+    ],
+    "update": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
+    ],
+    "insert": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
+    ],
+    "delete": [
+     "src/hooks/customer-success/useRenewalsQbr.ts"
     ]
    },
    "report_embed_tokens": {
@@ -134239,6 +134311,7 @@
      "src/hooks/sales/useSalesStreaks.ts",
      "src/hooks/sales/useSalespeople.ts",
      "src/hooks/sales/useSalespeopleList.ts",
+     "src/hooks/sales/useSalespeopleMin.ts",
      "src/hooks/sales/useSalespersonActivityReport.ts",
      "src/hooks/sales/useSalespersonCoaching.ts",
      "src/hooks/security/useAdminSeguranca.ts",
@@ -134269,6 +134342,7 @@
      "src/pages/VendedorDashboard.tsx",
      "src/pages/admin/AdminComercial.tsx",
      "src/services/biService.ts",
+     "supabase/functions/_shared/channel-interactions.ts",
      "supabase/functions/access-denied-alerts/index.ts",
      "supabase/functions/activity-goal-alerts/index.ts",
      "supabase/functions/aggregate-coaching-scorecard/index.ts",
@@ -134553,6 +134627,7 @@
     "select": [
      "src/components/sdr/SDRSequenceOrchestrator.tsx",
      "src/hooks/sequences/useSequenceEnrollments.ts",
+     "supabase/functions/_shared/channel-interactions.ts",
      "supabase/functions/multichannel-status-webhook/index.ts",
      "supabase/functions/next-best-action/index.ts",
      "supabase/functions/sequence-enroll/index.ts",
@@ -135984,8 +136059,13 @@
    ],
    "channel_interactions": [
     "channel",
+    "contact_info",
+    "contact_name",
     "created_at",
+    "deal_id",
     "direction",
+    "id",
+    "salesperson_id",
     "status"
    ],
    "chat_conversations": [
@@ -136533,7 +136613,10 @@
     "tier"
    ],
    "email_logs": [
-    "created_at"
+    "created_at",
+    "function_name",
+    "recipient_email",
+    "status"
    ],
    "email_opt_outs": [
     "created_at",
@@ -136935,8 +137018,10 @@
     "created_at",
     "enrollment_id",
     "id",
+    "owner_id",
     "provider_message_id",
-    "status"
+    "status",
+    "to_number"
    ],
    "page_analytics": [
     "entered_at",
@@ -137366,6 +137451,7 @@
     "auto_renew",
     "contract_value",
     "id",
+    "notes",
     "notice_period_days",
     "owner_salesperson_id",
     "renewal_date",
@@ -140646,6 +140732,10 @@
     "count": 3
    },
    {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "count": 1
+   },
+   {
     "file": "supabase/functions/ai-agent-orchestrator/index.ts",
     "count": 1
    },
@@ -141789,6 +141879,26 @@
     "file": "src/components/customer-success/ExpansionPlaybooksPanel.tsx",
     "field": "pb-min-adoption",
     "rules": "min, type=number, min"
+   },
+   {
+    "file": "src/components/customer-success/QbrSchedulePanel.tsx",
+    "field": "qbr-ultima",
+    "rules": "type=date, max=9999-12-31"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsPanel.tsx",
+    "field": "rn-valor",
+    "rules": "type=number, min=0, step=0.01"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsPanel.tsx",
+    "field": "rn-data",
+    "rules": "type=date, max=9999-12-31"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsPanel.tsx",
+    "field": "rn-aviso",
+    "rules": "type=number, min=0, step=1"
    },
    {
     "file": "src/components/deal-intelligence/StakeholderFormDialog.tsx",
@@ -146300,6 +146410,10 @@
     "msg": "Erro ao iniciar onboarding: ${e.message}"
    },
    {
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts",
+    "msg": "Nada foi alterado: o registro não existe mais ou você não tem permissão."
+   },
+   {
     "file": "src/hooks/dashboard/useBIDossierExport.ts",
     "msg": "Dados de BI ainda não carregados."
    },
@@ -147360,6 +147474,10 @@
     "msg": "/i,\n  );\n  assertMatch(sql, /"
    },
    {
+    "file": "supabase/functions/_shared/channel-interactions_test.ts",
+    "msg": "${message}: esperado ${JSON.stringify(expected)}, veio ${\n        JSON.stringify(actual)\n      }"
+   },
+   {
     "file": "supabase/functions/_shared/chunked-in.ts",
     "msg": "${label}: ${r.error.message ?? "
    },
@@ -148182,6 +148300,10 @@
    {
     "file": "supabase/functions/send-alert-notifications/index.ts",
     "msg": "Failed to fetch preferences: ${prefError.message}"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/index.ts",
+    "msg": "Failed to read email_logs: ${error.message}"
    },
    {
     "file": "supabase/functions/send-alert-notifications/index.ts",
@@ -150005,6 +150127,10 @@
    },
    {
     "file": "src/hooks/comercial/useAlcadaDesconto.ts",
+    "text": "* Linha em vigor ou agendada. `vigente` segue a regra do banco (CURRENT_DATE, UTC). */"
+   },
+   {
+    "file": "src/hooks/comercial/useAlcadaDesconto.ts",
     "text": "Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve."
    },
    {
@@ -151072,6 +151198,10 @@
     "text": "* Mínimo de envios para a taxa ser estatisticamente relevante. */"
    },
    {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "text": "que pausa a cadência do negócio quando ela está com \"parar ao responder\"."
+   },
+   {
     "file": "supabase/functions/_shared/chunked-in.ts",
     "text": "// Contexto: PostgREST (via edge gateway) impõe um limite prático de ~8KB na URL."
    },
@@ -151900,6 +152030,10 @@
     "text": "validacao: `acao` precisa estar na lista fechada e `codigo` segue o formato"
    },
    {
+    "file": "supabase/functions/mfa-sms-code/index.ts",
+    "text": "O código não pode aparecer no histórico do /multichannel."
+   },
+   {
     "file": "supabase/functions/mine-win-loss-patterns/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
@@ -152328,6 +152462,10 @@
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
    {
+    "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "text": "* \"Tempo real\" não tem horário: só um intervalo mínimo entre dois e-mails. */"
+   },
+   {
     "file": "supabase/functions/send-multichannel-message/index.ts",
     "text": "LGPD: quem está na lista de supressão não pode ser contactado por"
    },
@@ -152470,6 +152608,10 @@
    {
     "file": "supabase/functions/webhook-outbox-drain/index.ts",
     "text": "Corpo opcional: o cron manda só `scheduled_at`. `limit` serve para"
+   },
+   {
+    "file": "supabase/functions/whatsapp-inbound-webhook/index.ts",
+    "text": "falha aqui não pode devolver 500 e travar a ingestão da resposta."
    },
    {
     "file": "supabase/functions/winloss-webhook-dispatcher/request_id_consistency_test.ts",
@@ -174531,6 +174673,11 @@
     "value": "0.15"
    },
    {
+    "file": "src/components/customer-success/CsAccountOwnerFields.tsx",
+    "name": "SEM_RESPONSAVEL",
+    "value": "'nenhum'"
+   },
+   {
     "file": "src/components/customer-success/ProductUsageEventsPanel.tsx",
     "name": "TODAS",
     "value": "'__todas__'"
@@ -175546,6 +175693,11 @@
     "value": "\"6f1c2a7e-1d2b-4c3d-9e8f-0a1b2c3d4e5f\""
    },
    {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "name": "PREVIEW_LENGTH",
+    "value": "200"
+   },
+   {
     "file": "supabase/functions/_shared/cors_lint_test.ts",
     "name": "CANONICAL_FILE",
     "value": "\"_shared/cors.ts\""
@@ -176174,6 +176326,16 @@
     "file": "supabase/functions/semantic-search-universal/index.ts",
     "name": "TTL_MS",
     "value": "2"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "name": "INTERVALO_MINIMO_TEMPO_REAL_MS",
+    "value": "4"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "name": "ULTIMO_MINUTO_ALCANCAVEL",
+    "value": "23"
    },
    {
     "file": "supabase/functions/send-multichannel-message/index.ts",
@@ -177831,6 +177993,12 @@
     "field": "status",
     "value": "warning",
     "kind": "compara"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsPanel.tsx",
+    "field": "status",
+    "value": "upcoming",
+    "kind": "escreve"
    },
    {
     "file": "src/components/customer-success/SurveyTriggerDialog.tsx",
@@ -181251,6 +181419,12 @@
     "field": "type",
     "value": "streak",
     "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/useMultichannel.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "compara"
    },
    {
     "file": "src/hooks/useMultichannel.ts",
@@ -184955,6 +185129,36 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "field": "status",
+    "value": "replied",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/_shared/channel-interactions_test.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/circuit-breaker.ts",
     "field": "state",
     "value": "CLOSED",
@@ -187759,18 +187963,6 @@
    {
     "file": "supabase/functions/mfa-sms-code/index.ts",
     "field": "status",
-    "value": "falha_envio",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/mfa-sms-code/index.ts",
-    "field": "status",
-    "value": "falha_envio",
-    "kind": "escreve"
-   },
-   {
-    "file": "supabase/functions/mfa-sms-code/index.ts",
-    "field": "status",
     "value": "enviado",
     "kind": "escreve"
    },
@@ -189729,6 +189921,12 @@
     "field": "status",
     "value": "sent",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/index.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "filtra"
    },
    {
     "file": "supabase/functions/send-multichannel-message/index.ts",
@@ -192581,6 +192779,12 @@
     "name": "generateAlerts",
     "params": "supabase: SupabaseClient, pref: NotificationPreference",
     "body": "const alerts: Alert[] = []; const now = new Date(); // Check for stagnant deals if (pref.notify_stagnant_deals) { const { data: pendingDeals } = await supabase .from('sales') .select('updated_at, client_name, product_name, amount') .in('status', [...OPEN_SALE_STATUSES]) .limit(500); pendingDeals?.forEach( (deal: { updated_at: string; client_name: string; product_name: string; amount: number | string; }) => { const updatedAt = new Date(deal.updated_at); const daysSinceUpdate = differenceInDays(no …"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "name": "podeEnviarAlertas",
+    "params": "{ frequencia, horarioPreferido, ultimoEnvio, agora, }: JanelaDeEnvio",
+    "body": "if (frequencia === 'realtime') { return ( !ultimoEnvio || agora.getTime() - Date.parse(ultimoEnvio) >= INTERVALO_MINIMO_TEMPO_REAL_MS ); } const preferido = Math.min(emMinutos(horarioPreferido), ULTIMO_MINUTO_ALCANCAVEL); if (emMinutos(HORA_FMT.format(agora)) < preferido) return false; if (!ultimoEnvio) return true; // Conta dias de calendário, não horas: 7 x 24h escorregaria um disparo por semana. const dias = (Date.parse(toBusinessDate(agora)) - Date.parse(toBusinessDate(ultimoEnvio))) / 86_40 …"
    }
   ],
   "temporal": [
@@ -193863,6 +194067,10 @@
    {
     "file": "supabase/functions/semantic-search-universal/index.ts",
     "line": "const TTL_MS = 2 * 60 * 1000;"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "line": "export const INTERVALO_MINIMO_TEMPO_REAL_MS = 4 * 60 * 60 * 1000;"
    },
    {
     "file": "supabase/functions/send-push-notification/index.ts",
@@ -199513,6 +199721,62 @@
     "name": "estado de erro com nova tentativa"
    },
    {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "RenewalsPanel"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "mostra os estados vazio e erro"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "não mostra vazio enquanto carrega"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "cadastra uma renovação nova"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "não grava data com ano fora de 4 dígitos, que derrubaria o CS 360"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "edita preservando os campos gravados"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "só exclui depois de confirmar"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "QbrSchedulePanel"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "mostra os estados vazio e erro"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "cadastra calculando a próxima data pela frequência"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "avisa quando a próxima data já passou"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "não derruba a tela com a última QBR em %s"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "lista a agenda inativa, permite editar e só exclui após confirmar"
+   },
+   {
+    "file": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "name": "exclui a agenda confirmada"
+   },
+   {
     "file": "src/components/dashboard/IntegrationStatusPanel.test.tsx",
     "name": "IntegrationStatusPanel"
    },
@@ -200171,6 +200435,26 @@
    {
     "file": "src/components/intelligence/PipelineStrategicReview.test.tsx",
     "name": "calcula indicadores a partir da inspeção e do win rate reais"
+   },
+   {
+    "file": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+    "name": "risco de churn sem avaliação"
+   },
+   {
+    "file": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+    "name": "não anuncia base segura quando nenhum lead foi avaliado"
+   },
+   {
+    "file": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+    "name": "diz quantos foram avaliados quando a cobertura é parcial"
+   },
+   {
+    "file": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+    "name": "mantém base segura quando todos foram avaliados"
+   },
+   {
+    "file": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+    "name": "dossiê mostra não avaliado em vez de 0% estável"
    },
    {
     "file": "src/components/multichannel/multichannelHelpers.test.ts",
@@ -202553,6 +202837,14 @@
     "name": "não confunde rota interna com a home"
    },
    {
+    "file": "src/hooks/useChannelStats.test.tsx",
+    "name": "useChannelStats"
+   },
+   {
+    "file": "src/hooks/useChannelStats.test.tsx",
+    "name": "calcula a taxa de resposta sobre os envios que saíram"
+   },
+   {
     "file": "src/hooks/useClientsNeedingContact.test.tsx",
     "name": "useClientsNeedingContact"
    },
@@ -204849,6 +205141,50 @@
     "name": "recusa da RLS devolve false sem lançar e permite tentar de novo"
    },
    {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "proximaQbr"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "usa os mesmos intervalos do schedule_next_qbrs"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "leitura"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "lê renovações e agendas"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "expõe o erro da consulta"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "escrita"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "cadastra a renovação e invalida a lista e o CS 360"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "edita e exclui pelo id"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "grava e exclui a agenda de QBR em qbr_schedule"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "não dá sucesso quando a RLS filtra a linha e nada é excluído"
+   },
+   {
+    "file": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "name": "traduz o erro de RLS no cadastro"
+   },
+   {
     "file": "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
     "name": "useDashboardKPIsPeriod"
    },
@@ -206499,6 +206835,14 @@
    {
     "file": "src/hooks/sales/useSalesInsights.test.tsx",
     "name": "lê além do teto de 1000 linhas do PostgREST"
+   },
+   {
+    "file": "src/hooks/sales/useSalespeopleMin.test.tsx",
+    "name": "useSalespeopleMin com idDeLogin — identificação do vendedor"
+   },
+   {
+    "file": "src/hooks/sales/useSalespeopleMin.test.tsx",
+    "name": "entrega o ID de login, que é o que o painel do vendedor procura"
    },
    {
     "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
@@ -209031,6 +209375,34 @@
    {
     "file": "src/lib/log/pii.test.ts",
     "name": "retorna vazio para entrada nula"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "janela de envio do e-mail de alertas"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "diário: espera o horário preferido no fuso de São Paulo"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "diário: não repete no mesmo dia e volta no dia seguinte"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "diário: usa o dia de São Paulo, não o de UTC, na virada"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "horário depois do último disparo do cron ainda é alcançado"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "semanal: só depois de 7 dias de calendário, no horário preferido"
+   },
+   {
+    "file": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "name": "tempo real: ignora o horário e respeita intervalo de 4 horas"
    },
    {
     "file": "src/lib/ops/saudeOperacional.test.ts",
@@ -211935,6 +212307,18 @@
    {
     "file": "src/pages/admin/AdminSegurancaPage.test.tsx",
     "name": "navega por todas as abas"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.test.tsx",
+    "name": "Alçada de desconto — em vigor"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.test.tsx",
+    "name": "busca também a alçada com data fim ainda não vencida"
+   },
+   {
+    "file": "src/pages/admin/AlcadaDesconto.test.tsx",
+    "name": "mostra a temporária, usa seu percentual e não oferece encerrar o que o banco recusa"
    },
    {
     "file": "src/routes/routeAccess.test.ts",
@@ -242958,6 +243342,10 @@
     "limit": "5000"
    },
    {
+    "file": "src/hooks/customer-success/useRenewalsQbr.ts",
+    "limit": "1000"
+   },
+   {
     "file": "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
     "limit": "20"
    },
@@ -243288,6 +243676,10 @@
    {
     "file": "src/services/salesService.ts",
     "limit": "100"
+   },
+   {
+    "file": "supabase/functions/_shared/channel-interactions.ts",
+    "limit": "1"
    },
    {
     "file": "supabase/functions/_shared/resend-unavailable-alert.ts",
@@ -243951,6 +244343,10 @@
    },
    {
     "file": "supabase/functions/semantic-index-entity/resolve-client-owner.ts",
+    "limit": "1"
+   },
+   {
+    "file": "supabase/functions/send-alert-notifications/index.ts",
     "limit": "1"
    },
    {
@@ -246865,6 +247261,7 @@
       "escreve:src/hooks/useNPSSurveys.ts",
       "escreve:src/hooks/useWhatsApp.ts",
       "escreve:src/pages/FollowUpAudit.tsx",
+      "escreve:supabase/functions/_shared/channel-interactions_test.ts",
       "escreve:supabase/functions/process-scheduled-sends/index.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
       "escreve:supabase/functions/sdr-consecutive-alerts/index.ts",
@@ -246873,6 +247270,7 @@
       "escreve:supabase/functions/send-transactional-email/index.ts",
       "filtra:supabase/functions/check-quote-expiration/index.ts",
       "filtra:supabase/functions/inbound-email-webhook/index.ts",
+      "filtra:supabase/functions/send-alert-notifications/index.ts",
       "filtra:supabase/functions/whatsapp-inbound-webhook/index.ts"
      ],
      "online": [
@@ -247060,6 +247458,7 @@
       "compara:src/pages/CompetitiveSeasonsAdmin.tsx",
       "compara:supabase/functions/customer-success-360/index.ts",
       "escreve:src/components/competitive/TournamentBrackets.tsx",
+      "escreve:src/components/customer-success/RenewalsPanel.tsx",
       "escreve:src/components/race/admin/SeasonsManagerTable.tsx",
       "escreve:src/hooks/race/useRaceSeason.ts",
       "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
@@ -247126,7 +247525,8 @@
       "escreve:supabase/functions/run-retry-tests/index.ts",
       "escreve:supabase/functions/scheduled-reports-runner/index.ts",
       "escreve:supabase/functions/sdr-consecutive-alerts/index.ts",
-      "escreve:supabase/functions/send-transactional-email/index.ts"
+      "escreve:supabase/functions/send-transactional-email/index.ts",
+      "filtra:supabase/functions/_shared/channel-interactions.ts"
      ],
      "stalled": [
       "compara:src/components/customer-success/CS360Tabs.tsx",
@@ -247179,6 +247579,7 @@
       "compara:src/pages/admin/AdminCreditAnalysisPage.tsx",
       "escreve:src/hooks/suppliers/useSupplierOrders.ts",
       "escreve:src/lib/orderTracking/trackingState.ts",
+      "escreve:supabase/functions/_shared/channel-interactions.ts",
       "escreve:supabase/functions/sales-dispatch/index.ts",
       "filtra:src/hooks/admin/useFilasTravadas.ts"
      ],
@@ -247387,7 +247788,8 @@
       "compara:src/hooks/useMFA.ts"
      ],
      "replied": [
-      "compara:src/hooks/useMultichannel.ts"
+      "compara:src/hooks/useMultichannel.ts",
+      "escreve:supabase/functions/_shared/channel-interactions.ts"
      ],
      "responded": [
       "compara:src/hooks/useNPSSurveys.ts",
@@ -247562,9 +247964,6 @@
      ],
      "slow": [
       "compara:supabase/functions/external-db-bridge/index.ts"
-     ],
-     "falha_envio": [
-      "escreve:supabase/functions/mfa-sms-code/index.ts"
      ],
      "reagendado": [
       "escreve:supabase/functions/process-cadence-tasks/index.ts"
@@ -254616,6 +255015,7 @@
    "supabase/functions/_shared/auth-client-canary_test.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/canonical-hardening_contract_test.ts",
+   "supabase/functions/_shared/channel-interactions.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
@@ -286218,13 +286618,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `falha_envio` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "escreve:supabase/functions/mfa-sms-code/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `reagendado` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/process-cadence-tasks/index.ts"
@@ -287215,6 +287608,13 @@
     "msg": "3 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
     "where": [
      "src/hooks/win-loss/useInsightComments.ts"
+    ]
+   },
+   {
+    "kind": "dinâmico",
+    "msg": "1 chamada(s) `.from(variável)` — tabela só conhecida em runtime",
+    "where": [
+     "supabase/functions/_shared/channel-interactions.ts"
     ]
    },
    {
@@ -299352,7 +299752,7 @@
   },
   "src/components/customer-success/CS360Tabs.tsx": {
    "path": "src/components/customer-success/CS360Tabs.tsx",
-   "lines": 536,
+   "lines": 454,
    "exports": [
     "function CS360Tabs"
    ],
@@ -299416,6 +299816,19 @@
     }
    ]
   },
+  "src/components/customer-success/CsAccountOwnerFields.tsx": {
+   "path": "src/components/customer-success/CsAccountOwnerFields.tsx",
+   "lines": 90,
+   "exports": [
+    "function CsAccountOwnerFields"
+   ],
+   "params": [
+    {
+     "name": "SEM_RESPONSAVEL",
+     "value": "'nenhum'"
+    }
+   ]
+  },
   "src/components/customer-success/CustomerHealthV2Panel.test.tsx": {
    "path": "src/components/customer-success/CustomerHealthV2Panel.test.tsx",
    "lines": 76,
@@ -299442,7 +299855,7 @@
   },
   "src/components/customer-success/CustomerSuccess360Hub.tsx": {
    "path": "src/components/customer-success/CustomerSuccess360Hub.tsx",
-   "lines": 189,
+   "lines": 186,
    "exports": [
     "function CustomerSuccess360Hub"
    ]
@@ -299564,6 +299977,68 @@
      "name": "TODAS",
      "value": "'__todas__'"
     }
+   ]
+  },
+  "src/components/customer-success/QbrSchedulePanel.tsx": {
+   "path": "src/components/customer-success/QbrSchedulePanel.tsx",
+   "lines": 289,
+   "exports": [
+    "function QbrSchedulePanel"
+   ],
+   "html_constraints": [
+    {
+     "field": "qbr-ultima",
+     "rules": "type=date, max=9999-12-31"
+    }
+   ]
+  },
+  "src/components/customer-success/RenewalsPanel.tsx": {
+   "path": "src/components/customer-success/RenewalsPanel.tsx",
+   "lines": 324,
+   "exports": [
+    "function RenewalsPanel"
+   ],
+   "html_constraints": [
+    {
+     "field": "rn-valor",
+     "rules": "type=number, min=0, step=0.01"
+    },
+    {
+     "field": "rn-data",
+     "rules": "type=date, max=9999-12-31"
+    },
+    {
+     "field": "rn-aviso",
+     "rules": "type=number, min=0, step=1"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "upcoming",
+     "kind": "escreve"
+    }
+   ]
+  },
+  "src/components/customer-success/RenewalsQbrPanels.test.tsx": {
+   "path": "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+   "lines": 280,
+   "is_test": true,
+   "tests": [
+    "RenewalsPanel",
+    "mostra os estados vazio e erro",
+    "não mostra vazio enquanto carrega",
+    "cadastra uma renovação nova",
+    "não grava data com ano fora de 4 dígitos, que derrubaria o CS 360",
+    "edita preservando os campos gravados",
+    "só exclui depois de confirmar",
+    "QbrSchedulePanel",
+    "mostra os estados vazio e erro",
+    "cadastra calculando a próxima data pela frequência",
+    "avisa quando a próxima data já passou",
+    "não derruba a tela com a última QBR em %s",
+    "lista a agenda inativa, permite editar e só exclui após confirmar",
+    "exclui a agenda confirmada"
    ]
   },
   "src/components/customer-success/SurveyTriggerDialog.tsx": {
@@ -303505,14 +303980,14 @@
   },
   "src/components/lead-scoring/LeadChurnAlertsPanel.tsx": {
    "path": "src/components/lead-scoring/LeadChurnAlertsPanel.tsx",
-   "lines": 214,
+   "lines": 235,
    "exports": [
     "function LeadChurnAlertsPanel"
    ]
   },
   "src/components/lead-scoring/LeadNeuralDossier.tsx": {
    "path": "src/components/lead-scoring/LeadNeuralDossier.tsx",
-   "lines": 344,
+   "lines": 350,
    "exports": [
     "const LeadNeuralDossier"
    ],
@@ -303540,14 +304015,14 @@
   },
   "src/components/lead-scoring/LeadScoreExplainCard.tsx": {
    "path": "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-   "lines": 399,
+   "lines": 403,
    "exports": [
     "const LeadScoreExplainCard"
    ]
   },
   "src/components/lead-scoring/LeadScoringDashboard.tsx": {
    "path": "src/components/lead-scoring/LeadScoringDashboard.tsx",
-   "lines": 282,
+   "lines": 284,
    "exports": [
     "function LeadScoringDashboard"
    ],
@@ -303606,6 +304081,18 @@
    "lines": 57,
    "exports": [
     "const ScoreSparkline"
+   ]
+  },
+  "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx": {
+   "path": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+   "lines": 71,
+   "is_test": true,
+   "tests": [
+    "risco de churn sem avaliação",
+    "não anuncia base segura quando nenhum lead foi avaliado",
+    "diz quantos foram avaliados quando a cobertura é parcial",
+    "mantém base segura quando todos foram avaliados",
+    "dossiê mostra não avaliado em vez de 0% estável"
    ]
   },
   "src/components/lead-scoring/predictiveScoringHelpers.ts": {
@@ -314888,6 +315375,15 @@
     "setTimeout(() => setActiveCelebration(null), 3500);"
    ]
   },
+  "src/hooks/useChannelStats.test.tsx": {
+   "path": "src/hooks/useChannelStats.test.tsx",
+   "lines": 50,
+   "is_test": true,
+   "tests": [
+    "useChannelStats",
+    "calcula a taxa de resposta sobre os envios que saíram"
+   ]
+  },
   "src/hooks/useCircuitBreaker.ts": {
    "path": "src/hooks/useCircuitBreaker.ts",
    "lines": 133,
@@ -317846,7 +318342,7 @@
   },
   "src/hooks/useMultichannel.ts": {
    "path": "src/hooks/useMultichannel.ts",
-   "lines": 222,
+   "lines": 225,
    "exports": [
     "type Channel",
     "interface MessageTemplate",
@@ -317907,6 +318403,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "replied",
@@ -327266,10 +327767,11 @@
   },
   "src/hooks/comercial/useAlcadaDesconto.ts": {
    "path": "src/hooks/comercial/useAlcadaDesconto.ts",
-   "lines": 311,
+   "lines": 322,
    "exports": [
     "interface AlcadaVigente",
     "interface AlcadaLinha",
+    "interface AlcadaAtiva",
     "interface AlcadaHistoricoLinha",
     "interface FilaDescontoLinha",
     "interface AvaliacaoDesconto",
@@ -327337,6 +327839,7 @@
     "* Alcada de desconto (TAREFA do coordenador 14/12/2026).",
     "le e chama as RPCs — a regra (padrao 10%, excecao por vendedor, trava do",
     "orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui.",
+    "* Linha em vigor ou agendada. `vigente` segue a regra do banco (CURRENT_DATE, UTC). */",
     "Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve."
    ],
    "hooks": [
@@ -329270,6 +329773,127 @@
    ],
    "pagination": [
     "5000"
+   ]
+  },
+  "src/hooks/customer-success/useRenewalsQbr.test.tsx": {
+   "path": "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+   "lines": 185,
+   "is_test": true,
+   "tests": [
+    "proximaQbr",
+    "usa os mesmos intervalos do schedule_next_qbrs",
+    "leitura",
+    "lê renovações e agendas",
+    "expõe o erro da consulta",
+    "escrita",
+    "cadastra a renovação e invalida a lista e o CS 360",
+    "edita e exclui pelo id",
+    "grava e exclui a agenda de QBR em qbr_schedule",
+    "não dá sucesso quando a RLS filtra a linha e nada é excluído",
+    "traduz o erro de RLS no cadastro"
+   ]
+  },
+  "src/hooks/customer-success/useRenewalsQbr.ts": {
+   "path": "src/hooks/customer-success/useRenewalsQbr.ts",
+   "lines": 262,
+   "exports": [
+    "type RenewalStatus",
+    "type QbrFrequency",
+    "const RENEWAL_STATUSES",
+    "const QBR_FREQUENCIES",
+    "const QBR_FREQUENCY_LABELS",
+    "function proximaQbr",
+    "interface Renewal",
+    "type RenewalInput",
+    "interface QbrSchedule",
+    "type QbrInput",
+    "function useCsAccountOptions",
+    "function useRenewals",
+    "function useQbrSchedules",
+    "function useSaveRenewal",
+    "function useDeleteRenewal",
+    "function useSaveQbr",
+    "function useDeleteQbr"
+   ],
+   "tables": [
+    {
+     "table": "accounts",
+     "op": "select"
+    },
+    {
+     "table": "renewals",
+     "op": "select"
+    },
+    {
+     "table": "qbr_schedule",
+     "op": "select"
+    },
+    {
+     "table": "renewals",
+     "op": "select,update"
+    },
+    {
+     "table": "renewals",
+     "op": "insert"
+    },
+    {
+     "table": "renewals",
+     "op": "delete,select"
+    },
+    {
+     "table": "qbr_schedule",
+     "op": "select,update"
+    },
+    {
+     "table": "qbr_schedule",
+     "op": "insert"
+    },
+    {
+     "table": "qbr_schedule",
+     "op": "delete,select"
+    }
+   ],
+   "table_cols": {
+    "accounts": [
+     "id",
+     "name"
+    ],
+    "renewals": [
+     "account_id",
+     "auto_renew",
+     "contract_value",
+     "id",
+     "notes",
+     "notice_period_days",
+     "owner_salesperson_id",
+     "renewal_date",
+     "status"
+    ],
+    "qbr_schedule": [
+     "account_id",
+     "auto_generate",
+     "frequency",
+     "id",
+     "is_active",
+     "last_qbr_at",
+     "next_qbr_at",
+     "owner_salesperson_id"
+    ]
+   },
+   "errors": [
+    "Nada foi alterado: o registro não existe mais ou você não tem permissão."
+   ],
+   "hooks": [
+    "useCsAccountOptions",
+    "useRenewals",
+    "useQbrSchedules",
+    "useSaveRenewal",
+    "useDeleteRenewal",
+    "useSaveQbr",
+    "useDeleteQbr"
+   ],
+   "pagination": [
+    "1000"
    ]
   },
   "src/hooks/dashboard/useBIDossierExport.ts": {
@@ -338137,19 +338761,37 @@
     "staleTime: 10 * 60 * 1000,"
    ]
   },
+  "src/hooks/sales/useSalespeopleMin.test.tsx": {
+   "path": "src/hooks/sales/useSalespeopleMin.test.tsx",
+   "lines": 52,
+   "is_test": true,
+   "tests": [
+    "useSalespeopleMin com idDeLogin — identificação do vendedor",
+    "entrega o ID de login, que é o que o painel do vendedor procura"
+   ]
+  },
   "src/hooks/sales/useSalespeopleMin.ts": {
    "path": "src/hooks/sales/useSalespeopleMin.ts",
-   "lines": 23,
+   "lines": 40,
    "exports": [
     "function useSalespeopleMin"
    ],
    "tables": [
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
     {
      "table": "salespeople_public",
      "op": "select"
     }
    ],
    "table_cols": {
+    "salespeople": [
+     "auth_user_id",
+     "is_active",
+     "name"
+    ],
     "salespeople_public": [
      "id",
      "name"
@@ -343845,6 +344487,20 @@
     "function maskFreeText"
    ],
    "doc": "PII-MASK — Mascaramento de dados pessoais (LGPD) para logs do frontend. Logs do browser também trafegam para serviços externos (Sentry via errorTracking, consoles de diagnóstico). Email, telefone e CPF/CNPJ nunca devem ser gravados em claro — usar estes helpers antes de logar. Gemeo de `supabase/fun …"
+  },
+  "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts": {
+   "path": "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+   "lines": 62,
+   "is_test": true,
+   "tests": [
+    "janela de envio do e-mail de alertas",
+    "diário: espera o horário preferido no fuso de São Paulo",
+    "diário: não repete no mesmo dia e volta no dia seguinte",
+    "diário: usa o dia de São Paulo, não o de UTC, na virada",
+    "horário depois do último disparo do cron ainda é alcançado",
+    "semanal: só depois de 7 dias de calendário, no horário preferido",
+    "tempo real: ignora o horário e respeita intervalo de 4 horas"
+   ]
   },
   "src/lib/ops/saudeOperacional.test.ts": {
    "path": "src/lib/ops/saudeOperacional.test.ts",
@@ -350558,9 +351214,19 @@
    ],
    "doc": "AdminWebVitalsPage — QUAL-01 Consome fn_admin_web_vitals_p75() e destaca métricas P75 acima do budget (LCP > 2.5s, CLS > 0.1, INP > 200ms). Agrupa por rota + device."
   },
+  "src/pages/admin/AlcadaDesconto.test.tsx": {
+   "path": "src/pages/admin/AlcadaDesconto.test.tsx",
+   "lines": 86,
+   "is_test": true,
+   "tests": [
+    "Alçada de desconto — em vigor",
+    "busca também a alçada com data fim ainda não vencida",
+    "mostra a temporária, usa seu percentual e não oferece encerrar o que o banco recusa"
+   ]
+  },
   "src/pages/admin/AlcadaDesconto.tsx": {
    "path": "src/pages/admin/AlcadaDesconto.tsx",
-   "lines": 514,
+   "lines": 518,
    "exports": [
     "function AlcadaDesconto"
    ],
@@ -353590,6 +354256,129 @@
     "notify"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/_shared/channel-interactions.ts": {
+   "path": "supabase/functions/_shared/channel-interactions.ts",
+   "lines": 193,
+   "exports": [
+    "interface OutboundInteraction",
+    "interface InboundInteraction",
+    "function recordOutboundInteraction",
+    "function recordInboundInteraction"
+   ],
+   "tables": [
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
+     "table": "sequence_enrollments",
+     "op": "select"
+    },
+    {
+     "table": "channel_interactions",
+     "op": "insert"
+    },
+    {
+     "table": "channel_interactions",
+     "op": "select"
+    },
+    {
+     "table": "outbound_messages",
+     "op": "select"
+    },
+    {
+     "table": "channel_interactions",
+     "op": "select"
+    },
+    {
+     "table": "channel_interactions",
+     "op": "update"
+    },
+    {
+     "table": "channel_interactions",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "salespeople": [
+     "auth_user_id",
+     "id"
+    ],
+    "sequence_enrollments": [
+     "contact_id",
+     "contact_type",
+     "id"
+    ],
+    "channel_interactions": [
+     "channel",
+     "contact_info",
+     "contact_name",
+     "deal_id",
+     "direction",
+     "id",
+     "salesperson_id",
+     "status"
+    ],
+    "outbound_messages": [
+     "channel",
+     "enrollment_id",
+     "owner_id",
+     "status",
+     "to_number"
+    ]
+   },
+   "dyn_from": 1,
+   "params": [
+    {
+     "name": "PREVIEW_LENGTH",
+     "value": "200"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "replied",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "filtra"
+    }
+   ],
+   "rule_comments": [
+    "que pausa a cadência do negócio quando ela está com \"parar ao responder\"."
+   ],
+   "doc": "Espelha envios e respostas de WhatsApp/SMS em `channel_interactions`, a fonte dos cartões e da linha do tempo de /multichannel. `db` é o client service_role. Só entra no painel quem tem linha em `salespeople`. Entrada só é registrada quando o número já recebeu mensagem pelo sistema (é resposta), par …",
+   "pagination": [
+    "1"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/channel-interactions_test.ts": {
+   "path": "supabase/functions/_shared/channel-interactions_test.ts",
+   "lines": 194,
+   "errors": [
+    "${message}: esperado ${JSON.stringify(expected)}, veio ${\n        JSON.stringify(actual)\n      }"
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "sent",
+     "kind": "escreve"
+    }
+   ]
   },
   "supabase/functions/_shared/chunked-in.ts": {
    "path": "supabase/functions/_shared/chunked-in.ts",
@@ -364026,7 +364815,7 @@
   },
   "supabase/functions/mfa-sms-code/index.ts": {
    "path": "supabase/functions/mfa-sms-code/index.ts",
-   "lines": 137,
+   "lines": 153,
    "rpc": [
     "gerar_codigo_sms_mfa"
    ],
@@ -364034,16 +364823,6 @@
     "send-multichannel-message"
    ],
    "status_values": [
-    {
-     "field": "status",
-     "value": "falha_envio",
-     "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "falha_envio",
-     "kind": "escreve"
-    },
     {
      "field": "status",
      "value": "enviado",
@@ -364056,7 +364835,8 @@
     }
    ],
    "rule_comments": [
-    "validacao: `acao` precisa estar na lista fechada e `codigo` segue o formato"
+    "validacao: `acao` precisa estar na lista fechada e `codigo` segue o formato",
+    "O código não pode aparecer no histórico do /multichannel."
    ],
    "side_effects": [
     "invoke("
@@ -370388,7 +371168,7 @@
   },
   "supabase/functions/send-alert-notifications/index.ts": {
    "path": "supabase/functions/send-alert-notifications/index.ts",
-   "lines": 548,
+   "lines": 575,
    "tables": [
     {
      "table": "sales",
@@ -370413,6 +371193,10 @@
     {
      "table": "email_logs",
      "op": "ref"
+    },
+    {
+     "table": "email_logs",
+     "op": "select"
     },
     {
      "table": "_internal_secrets",
@@ -370443,6 +371227,12 @@
      "month",
      "salesperson_id"
     ],
+    "email_logs": [
+     "created_at",
+     "function_name",
+     "recipient_email",
+     "status"
+    ],
     "_internal_secrets": [
      "key",
      "value"
@@ -370468,6 +371258,7 @@
    ],
    "errors": [
     "Failed to fetch preferences: ${prefError.message}",
+    "Failed to read email_logs: ${error.message}",
     "recipientEmail is required for manual trigger"
    ],
    "status_values": [
@@ -370490,6 +371281,11 @@
      "field": "status",
      "value": "sent",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "sent",
+     "kind": "filtra"
     }
    ],
    "calc_fns": [
@@ -370506,12 +371302,46 @@
     "resend.emails.send"
    ],
    "pagination": [
+    "1",
     "200",
     "2000",
     "500",
     "50000"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/send-alert-notifications/janela-de-envio.ts": {
+   "path": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+   "lines": 60,
+   "exports": [
+    "const INTERVALO_MINIMO_TEMPO_REAL_MS",
+    "interface JanelaDeEnvio",
+    "function podeEnviarAlertas"
+   ],
+   "params": [
+    {
+     "name": "INTERVALO_MINIMO_TEMPO_REAL_MS",
+     "value": "4"
+    },
+    {
+     "name": "ULTIMO_MINUTO_ALCANCAVEL",
+     "value": "23"
+    }
+   ],
+   "rule_comments": [
+    "* \"Tempo real\" não tem horário: só um intervalo mínimo entre dois e-mails. */"
+   ],
+   "doc": "Decide se o cron pode mandar agora o e-mail de alertas de um destinatário, respeitando a Frequência e o Horário preferido (fuso de São Paulo). Puro de propósito (sem Deno nem rede): testado pelo vitest.",
+   "calc_fns": [
+    {
+     "name": "podeEnviarAlertas",
+     "params": "{ frequencia, horarioPreferido, ultimoEnvio, agora, }: JanelaDeEnvio",
+     "body": "if (frequencia === 'realtime') { return ( !ultimoEnvio || agora.getTime() - Date.parse(ultimoEnvio) >= INTERVALO_MINIMO_TEMPO_REAL_MS ); } const preferido = Math.min(emMinutos(horarioPreferido), ULTIMO_MINUTO_ALCANCAVEL); if (emMinutos(HORA_FMT.format(agora)) < preferido) return false; if (!ultimoEnvio) return true; // Conta dias de calendário, não horas: 7 x 24h escorregaria um disparo por semana. const dias = (Date.parse(toBusinessDate(agora)) - Date.parse(toBusinessDate(ultimoEnvio))) / 86_40 …"
+    }
+   ],
+   "temporal": [
+    "export const INTERVALO_MINIMO_TEMPO_REAL_MS = 4 * 60 * 60 * 1000;"
+   ]
   },
   "supabase/functions/send-churn-alert-email/index.ts": {
    "path": "supabase/functions/send-churn-alert-email/index.ts",
@@ -370554,7 +371384,7 @@
   },
   "supabase/functions/send-multichannel-message/index.ts": {
    "path": "supabase/functions/send-multichannel-message/index.ts",
-   "lines": 428,
+   "lines": 475,
    "tables": [
     {
      "table": "channel_credentials",
@@ -372749,7 +373579,7 @@
   },
   "supabase/functions/whatsapp-inbound-webhook/index.ts": {
    "path": "supabase/functions/whatsapp-inbound-webhook/index.ts",
-   "lines": 536,
+   "lines": 567,
    "tables": [
     {
      "table": "outbound_messages",
@@ -372835,6 +373665,9 @@
      "value": "sent",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "falha aqui não pode devolver 500 e travar a ingestão da resposta."
    ],
    "pagination": [
     "1"
@@ -381893,10 +382726,85 @@
   }
  },
  "git": {
-  "sha": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
+  "sha": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d6db250",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/customer-success/CS360Tabs.tsx",
+     "src/components/customer-success/CsAccountOwnerFields.tsx",
+     "src/components/customer-success/CustomerSuccess360Hub.tsx",
+     "src/components/customer-success/QbrSchedulePanel.tsx",
+     "src/components/customer-success/RenewalsPanel.tsx",
+     "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+     "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+     "src/hooks/customer-success/useRenewalsQbr.ts",
+     "src/pages/ClientHealthScore.tsx"
+    ]
+   },
+   {
+    "sha": "6fa4147",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)",
+    "files": [
+     "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+     "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/send-alert-notifications/janela-de-envio.ts"
+    ]
+   },
+   {
+    "sha": "521cd01",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)",
+    "files": [
+     "src/components/lead-scoring/LeadChurnAlertsPanel.tsx",
+     "src/components/lead-scoring/LeadNeuralDossier.tsx",
+     "src/components/lead-scoring/LeadScoreExplainCard.tsx",
+     "src/components/lead-scoring/LeadScoringDashboard.tsx",
+     "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
+     "src/hooks/useChannelStats.test.tsx",
+     "src/hooks/useMultichannel.ts",
+     "supabase/functions/_shared/channel-interactions.ts",
+     "supabase/functions/_shared/channel-interactions_test.ts",
+     "supabase/functions/mfa-sms-code/index.ts",
+     "supabase/functions/send-multichannel-message/authz_test.ts",
+     "supabase/functions/send-multichannel-message/index.ts",
+     "supabase/functions/whatsapp-inbound-webhook/index.ts"
+    ]
+   },
+   {
+    "sha": "411a6ba",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)",
+    "files": [
+     "src/hooks/comercial/useAlcadaDesconto.ts",
+     "src/pages/admin/AlcadaDesconto.test.tsx",
+     "src/pages/admin/AlcadaDesconto.tsx"
+    ]
+   },
+   {
+    "sha": "ae81e47",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/admin/task-console/SquadManager.tsx",
+     "src/components/admin/task-console/TaskAssignmentDialog.tsx",
+     "src/components/admin/task-console/XpAdjustmentPanel.tsx",
+     "src/hooks/sales/useSalespeopleMin.test.tsx",
+     "src/hooks/sales/useSalespeopleMin.ts"
+    ]
+   },
    {
     "sha": "8ec6a07",
     "date": "2026-12-26",
@@ -382156,60 +383064,12 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "9a10012",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)",
-    "files": [
-     ".github/workflows/quote-to-sale-e2e.yml"
-    ]
-   },
-   {
-    "sha": "29953ea",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)",
-    "files": [
-     ".env.example",
-     "docs/estado/BITRIX-FORA.md",
-     "src/components/settings/ApiIntegrationSettings.tsx"
-    ]
-   },
-   {
-    "sha": "4aa4116",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "fix(db): auditoria de conversao recusa orcamento inexistente (#1798)",
-    "files": [
-     "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "f8be620",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "docs: roteiro da migração de formato das chaves do Supabase (#1792)",
-    "files": [
-     "docs/SECRETS_ROTATION.md"
-    ]
-   },
-   {
-    "sha": "cfb4028",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)",
-    "files": [
-     ".github/workflows/pr-checks.yml"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    6
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -382220,71 +383080,71 @@
     4
    ],
    [
-    "src/components/settings/ApiIntegrationSettings.tsx",
+    "inventario/estado/rotas.json",
     2
    ],
    [
-    "src/hooks/sales/useSalesInsights.test.tsx",
+    "src/components/customer-success/CS360Tabs.tsx",
     1
    ],
    [
-    "src/hooks/sales/useSalesInsights.ts",
+    "src/components/customer-success/CsAccountOwnerFields.tsx",
     1
    ],
    [
-    "docs/estado/policies-snapshot.json",
+    "src/components/customer-success/CustomerSuccess360Hub.tsx",
     1
    ],
    [
-    "docs/DATA_DICTIONARY.md",
+    "src/components/customer-success/QbrSchedulePanel.tsx",
     1
    ],
    [
-    "docs/FUNCIONALIDADES_SISTEMA.md",
+    "src/components/customer-success/RenewalsPanel.tsx",
     1
    ],
    [
-    "docs/RLS_MATRIX.md",
+    "src/components/customer-success/RenewalsQbrPanels.test.tsx",
     1
    ],
    [
-    "docs/estado/BITRIX-ENUM.md",
+    "src/hooks/customer-success/useRenewalsQbr.test.tsx",
     1
    ],
    [
-    "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
+    "src/hooks/customer-success/useRenewalsQbr.ts",
     1
    ],
    [
-    "src/components/admin/connections/WebhooksTab.test.tsx",
+    "src/pages/ClientHealthScore.tsx",
     1
    ],
    [
-    "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql",
+    "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
     1
    ],
    [
-    "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql",
+    "supabase/functions/send-alert-notifications/index.ts",
     1
    ],
    [
-    "scripts/db/migration-ddl.test.mjs",
+    "supabase/functions/send-alert-notifications/janela-de-envio.ts",
     1
    ],
    [
-    "supabase/migrations/20270299000000_barramento_kit_0207.sql",
+    "src/components/lead-scoring/LeadChurnAlertsPanel.tsx",
     1
    ],
    [
-    "supabase/tests/ligacao_hello_historico_assertions.sql",
+    "src/components/lead-scoring/LeadNeuralDossier.tsx",
     1
    ],
    [
-    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+    "src/components/lead-scoring/LeadScoreExplainCard.tsx",
     1
    ],
    [
-    "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
+    "src/components/lead-scoring/LeadScoringDashboard.tsx",
     1
    ]
   ]

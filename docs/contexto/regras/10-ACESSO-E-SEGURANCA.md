@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec6a07e28` · branch `main` · 2026-12-26 05:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d6db250eee` · branch `main` · 2026-12-26 05:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 483 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 484 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -363,6 +363,7 @@
 - `supabase/functions/_shared/auth-client-canary_test.ts`
 - `supabase/functions/_shared/auth-client.ts`
 - `supabase/functions/_shared/canonical-hardening_contract_test.ts`
+- `supabase/functions/_shared/channel-interactions.ts`
 - `supabase/functions/_shared/circuit-breaker.ts`
 - `supabase/functions/_shared/cron-job-auth.ts`
 - `supabase/functions/_shared/cron-request-auth.ts`
@@ -471,8 +472,7 @@
 - `supabase/functions/sales-assistant-chat/index.ts`
 - `supabase/functions/salesperson-coaching/index.ts`
 - `supabase/functions/schedule-optimal-send/index.ts`
-- `supabase/functions/scheduled-report-trigger/index.ts`
-- … +333 (lista completa em `context.json`)
+- … +334 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

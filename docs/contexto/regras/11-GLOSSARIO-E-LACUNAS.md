@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec6a07e28` · branch `main` · 2026-12-26 05:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d6db250eee` · branch `main` · 2026-12-26 05:12 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -379,7 +379,6 @@
 | status | valor `sending` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/email-bulk-send/index.ts` |
 | status | valor `generating` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/email-composer-bulk/index.ts` |
 | status | valor `very_slow` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/external-db-bridge/index.ts` |
-| status | valor `falha_envio` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/mfa-sms-code/index.ts` |
 | status | valor `reagendado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/process-cadence-tasks/index.ts` |
 | status | valor `fulfilled` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/process-call-recording-ingest/index.ts`<br>`compara:supabase/functions/send-push-notification/index.ts` |
 | status | valor `pedido_nao_encontrado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/receive-credit-decision/index.ts` |
@@ -526,6 +525,7 @@
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/admin/useSaudeOperacional.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/sdr/useProspectingFunnel.test.tsx` |
 | dinâmico | 3 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `src/hooks/win-loss/useInsightComments.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/_shared/channel-interactions.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/analyze-win-loss/decide-caller.test.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-winloss-pdf/index.ts` |

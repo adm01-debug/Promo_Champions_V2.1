@@ -4298,7 +4298,7 @@
     "parent_account_id->accounts"
    ],
    "criada_em": "20260416195950_1a2c27e7-aa6b-4149-8cfa-9fe6cf894af3.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "account-engagement-aggregator",
     "csat-ces-trigger",
@@ -11957,7 +11957,9 @@
    ],
    "criada_em": "20260404140006_c21c92b8-53e3-47ae-9d25-29d93dd7387e.sql",
    "usada_no_front": 1,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "_shared"
+   ],
    "triggers": [
     "trg_auto_pause_cadence_on_response"
    ],
@@ -31181,6 +31183,7 @@
    "criada_em": "20260417112931_1cd3847f-3cf1-44bb-853f-20cd0066df36.sql",
    "usada_no_front": 1,
    "usada_em_edges": [
+    "_shared",
     "multichannel-status-webhook",
     "whatsapp-inbound-webhook"
    ],
@@ -35316,7 +35319,7 @@
     "owner_salesperson_id->salespeople"
    ],
    "criada_em": "20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql",
-   "usada_no_front": 0,
+   "usada_no_front": 1,
    "usada_em_edges": [
     "customer-success-360",
     "qbr-scheduler"
@@ -39534,7 +39537,7 @@
     "owner_salesperson_id->salespeople"
    ],
    "criada_em": "20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "customer-success-360",
     "renewal-automation"
@@ -41769,8 +41772,9 @@
     "squad_id->squads"
    ],
    "criada_em": "20251212201120_b81a2517-fcbe-47dd-abb5-ef80c7baf4ab.sql",
-   "usada_no_front": 75,
+   "usada_no_front": 76,
    "usada_em_edges": [
+    "_shared",
     "access-denied-alerts",
     "activity-goal-alerts",
     "aggregate-coaching-scorecard",

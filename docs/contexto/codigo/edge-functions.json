@@ -125,6 +125,8 @@
   "supabase/functions/_shared/campaign-health.test.ts",
   "supabase/functions/_shared/campaign-health.ts",
   "supabase/functions/_shared/canonical-hardening_contract_test.ts",
+  "supabase/functions/_shared/channel-interactions.ts",
+  "supabase/functions/_shared/channel-interactions_test.ts",
   "supabase/functions/_shared/chunked-in.ts",
   "supabase/functions/_shared/chunked-in_smoke_test.ts",
   "supabase/functions/_shared/chunked_in_lint_test.ts",
@@ -3780,7 +3782,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": true,
-   "testes": 0
+   "testes": 1
   },
   {
    "nome": "log-web-vitals",
@@ -3821,7 +3823,7 @@
    "nome": "mfa-sms-code",
    "entrada": "supabase/functions/mfa-sms-code/index.ts",
    "arquivos": 1,
-   "linhas": 137,
+   "linhas": 153,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -3840,6 +3842,7 @@
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "validation.ts"
    ],
@@ -6148,8 +6151,8 @@
   {
    "nome": "send-alert-notifications",
    "entrada": "supabase/functions/send-alert-notifications/index.ts",
-   "arquivos": 2,
-   "linhas": 585,
+   "arquivos": 3,
+   "linhas": 672,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -6178,6 +6181,7 @@
     "chunked-in.ts",
     "cors.ts",
     "cron-request-auth.ts",
+    "http-envelope.ts",
     "pii.ts",
     "request-id.ts",
     "resend-unavailable-alert.ts",
@@ -6232,7 +6236,7 @@
    "nome": "send-multichannel-message",
    "entrada": "supabase/functions/send-multichannel-message/index.ts",
    "arquivos": 2,
-   "linhas": 533,
+   "linhas": 580,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -6262,8 +6266,10 @@
    ],
    "usa_shared": [
     "auth-client.ts",
+    "channel-interactions.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "internal-service-auth.ts",
     "request-id.ts",
     "secret-refs.ts"
@@ -7320,7 +7326,7 @@
    "nome": "whatsapp-inbound-webhook",
    "entrada": "supabase/functions/whatsapp-inbound-webhook/index.ts",
    "arquivos": 1,
-   "linhas": 536,
+   "linhas": 567,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -7345,7 +7351,9 @@
    "chama_edges": [],
    "hosts_externos": [],
    "usa_shared": [
+    "channel-interactions.ts",
     "cors.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-body.ts",
     "request-id.ts",
