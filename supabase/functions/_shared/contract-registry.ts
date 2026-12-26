@@ -748,27 +748,27 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "analyze-stage-conversion": {
     estado: "recusa_422",
-    evidencia: "index.ts:172",
+    evidencia: "index.ts:175",
     nota: "schema EntradaAnalyzeStageConversion; days e owner_id conferidos e corpo vazio segue valendo para o cron",
   },
   "analyze-win-loss": {
     estado: "recusa_422",
-    evidencia: "index.ts:194",
+    evidencia: "index.ts:192",
     nota: "schema EntradaAnalyzeWinLoss; modo explain exige insight_id em vez de mandar título vazio ao prompt",
   },
   "auto-enroll-cadence": {
     estado: "recusa_422",
-    evidencia: "index.ts:76",
+    evidencia: "index.ts:74",
     nota: "schema EntradaAutoEnrollCadence; sale_ids precisa ser lista de UUID antes de ir ao find_matching_cadence_rule",
   },
   "behavioral-analysis": {
     estado: "recusa_422",
-    evidencia: "index.ts:80",
+    evidencia: "index.ts:83",
     nota: "schema EntradaBehavioralAnalysis; texto curto virou 422 em vez de 200 {error, skipped:true}",
   },
   "broadcast-sale-notification": {
     estado: "recusa_422",
-    evidencia: "index.ts:74",
+    evidencia: "index.ts:76",
     nota: "schema EntradaBroadcastSaleNotification; sale_id ausente virou 422 em vez de throw -> 500",
   },
   "calculate-deal-health": {
@@ -788,7 +788,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "create-stagnant-tasks": {
     estado: "recusa_422",
-    evidencia: "index.ts:89",
+    evidencia: "index.ts:91",
     nota: "schema EntradaCreateStagnantTasks; action e threshold_days conferidos, corpo vazio ainda é criação pelo cron",
   },
   "csat-ces-trigger": {
@@ -823,7 +823,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "detect-winloss-at-risk": {
     estado: "recusa_422",
-    evidencia: "index.ts:44",
+    evidencia: "index.ts:43",
     nota: "schema EntradaDetectWinlossAtRisk; faixas de threshold e limit recusam em vez de cair no default",
   },
   "dialer-queue-builder": {
@@ -848,7 +848,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "email-engagement-scorer": {
     estado: "recusa_422",
-    evidencia: "index.ts:79",
+    evidencia: "index.ts:76",
     nota: "schema EntradaEmailEngagementScorer; sale_ids precisa ser lista de UUID antes do .in()",
   },
   "engagement-score-recompute": {
@@ -863,7 +863,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "extract-coaching-actions": {
     estado: "recusa_422",
-    evidencia: "index.ts:58",
+    evidencia: "index.ts:62",
     nota: "schema EntradaExtractCoachingActions; recording_id ausente virou 422 em vez de throw -> 500",
   },
   "extract-committee-from-call": {
@@ -883,7 +883,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "generate-executive-briefing": {
     estado: "recusa_422",
-    evidencia: "index.ts:123",
+    evidencia: "index.ts:127",
     nota: "schema EntradaGenerateExecutiveBriefing; auto e force precisam ser boolean, não truthiness",
   },
   "mfa-sms-code": {
@@ -913,7 +913,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "predictive-intelligence": {
     estado: "recusa_422",
-    evidencia: "index.ts:104",
+    evidencia: "index.ts:108",
     nota: "schema EntradaPredictiveIntelligence; horizon_days conferido antes de virar data de corte",
   },
   "predictive-scoring-explain": {
@@ -948,7 +948,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "send-alert-notifications": {
     estado: "recusa_422",
-    evidencia: "index.ts:455",
+    evidencia: "index.ts:340",
     nota: "schema EntradaSendAlertNotifications; recipientEmail ausente no manual virou 422 em vez de throw -> 500",
   },
   "start-race-season": {
