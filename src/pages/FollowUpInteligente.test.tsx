@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -19,8 +19,27 @@ vi.mock('@/hooks/follow-up/useFollowUpData', () => ({
   useFollowUpSettings: () => ({ data: null }),
   useFollowUpAuditLogs: () => ({ data: [] }),
 }));
+const inseridos: Record<string, unknown> = {};
+
+vi.mock('@/integrations/supabase/client', () => ({
+  supabase: {
+    from: (tabela: string) => ({
+      insert: (linha: Record<string, unknown>) => {
+        inseridos[tabela] = linha;
+        return Object.assign(Promise.resolve({ error: null }), {
+          select: () => ({
+            single: async () => ({ data: { id: 'task-1' }, error: null }),
+          }),
+        });
+      },
+    }),
+  },
+}));
 vi.mock('@/contexts/AuthContext', () => ({
-  useAuth: () => ({ salesperson: { id: 'sp-1', name: 'Vendedor' } }),
+  useAuth: () => ({
+    salesperson: { id: 'sp-1', name: 'Vendedor' },
+    user: { id: 'login-1' },
+  }),
 }));
 vi.mock('@/hooks/useUserRoles', () => ({
   useUserRoles: () => ({ isAdmin: false }),
@@ -62,5 +81,30 @@ describe('FollowUpInteligente', () => {
 
     expect(screen.getByText(/Tudo em dia/)).toBeTruthy();
     expect(screen.queryByText('Não foi possível carregar os leads esfriando')).toBeNull();
+  });
+
+  it('o log grava o id de login e a tarefa grava o id de vendedor', async () => {
+    estadoDosLeads.isError = false;
+    estadoDosLeads.data = [
+      {
+        id: 'sale-1',
+        client_name: 'Cliente',
+        product_name: 'Caneca',
+        amount: 100,
+        status: 'pending',
+        updated_at: '2026-01-01T00:00:00Z',
+        days_inactive: 10,
+        temperature: 'cold',
+        suggested_action: 'Ligar',
+        suggested_channel: 'call',
+      },
+    ];
+    await renderizar();
+
+    fireEvent.click(await screen.findByRole('button', { name: /Criar Tarefa/ }));
+
+    await waitFor(() => expect(inseridos.follow_up_audit_logs).toBeTruthy());
+    expect(inseridos.follow_up_audit_logs).toMatchObject({ user_id: 'login-1' });
+    expect(inseridos.tasks).toMatchObject({ salesperson_id: 'sp-1' });
   });
 });
