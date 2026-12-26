@@ -47,18 +47,31 @@ function ambienteFalso(chave: string): string | undefined {
 }
 
 /** Devolve só as colunas pedidas no `select`, inclusive as do embed do vendedor. */
-function projetar(linha: Row, select: string, vendedores: Row[]): Row {
+function projetar(linha: Row, select: string, tabelas: Record<string, Row[]>): Row {
+  const vendedores = tabelas.salespeople ?? [];
   if (select.startsWith('*')) {
     const embed = /salespeople:created_by\(([^)]*)\)/.exec(select);
     if (!embed) return linha;
     const vendedor = vendedores.find(v => v.id === linha.created_by);
     return {
       ...linha,
-      salespeople: vendedor ? projetar(vendedor, embed[1], vendedores) : null,
+      salespeople: vendedor ? projetar(vendedor, embed[1], tabelas) : null,
     };
   }
-  const colunas = select.split(',').map(c => c.trim());
-  return Object.fromEntries(colunas.map(c => [c, linha[c]]));
+  // Embeds de `tasks` (`clients!tasks_client_id_fkey(name)`): junta pela coluna da FK.
+  const embeds: Row = {};
+  const semEmbeds = select.replace(
+    /,\s*(\w+)!tasks_(\w+)_fkey\(([^)]*)\)/g,
+    (_, tabela: string, coluna: string, campos: string) => {
+      const alvo = linha[coluna]
+        ? tabelas[tabela]?.find(l => l.id === linha[coluna])
+        : undefined;
+      embeds[tabela] = alvo ? projetar(alvo, campos, tabelas) : null;
+      return '';
+    }
+  );
+  const colunas = semEmbeds.split(',').map(c => c.trim());
+  return { ...Object.fromEntries(colunas.map(c => [c, linha[c]])), ...embeds };
 }
 
 /** Aplica os filtros `eq`/`in`/`is.null` da URL, inclusive em chave de jsonb (`a->>b`). */
@@ -122,7 +135,7 @@ async function executar(
         linhas = linhas.filter(l => ids.includes(String(l.id)));
       }
       const select = url.searchParams.get('select') ?? '*';
-      linhas = linhas.map(l => projetar(l, select, tabelas.salespeople ?? []));
+      linhas = linhas.map(l => projetar(l, select, tabelas));
     } else if (pedido.method === 'POST') {
       const corpo = await pedido.json();
       linhas = Array.isArray(corpo) ? corpo : [corpo];
@@ -519,6 +532,59 @@ Deno.test({
     iguais(
       gravado.tasks.map(t => t.title),
       ['Follow-up de retenção · Ana', 'Follow-up de retenção · Delta'],
+      'tarefas criadas'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'churn: reconhece a tarefa aberta pela venda ligada ou pelo cadastro do cliente',
+  async fn() {
+    const tabelas = churn(
+      [
+        { id: 'v-acme', client_name: 'Acme', client_id: 'c-acme' },
+        { id: 'v-beta', client_name: 'Beta' },
+        { id: 'v-delta', client_name: 'Delta' },
+        { id: 'v-gama', client_name: 'Gama', client_id: 'c-gama' },
+        { id: 'v-zeta', client_name: 'Zeta' },
+      ],
+      [
+        // Nenhum título cita o cliente. Só a venda, como no formulário manual.
+        tarefa('Enviar amostra', { sale_id: 'v-acme' }),
+        // Tarefa com cadastro, venda do grupo sem `client_id`.
+        tarefa("Cliente disse 'pode fechar'", { client_id: 'c-beta' }),
+        // Venda cancelada não entra no grupo, mas a tarefa dela é do cliente.
+        tarefa('Retomar proposta', { sale_id: 'v-delta-cancelada' }),
+        // Venda com outra grafia do nome, mesmo `client_id` do grupo.
+        tarefa('Cobrar retorno', { sale_id: 'v-gama-matriz' }),
+      ]
+    );
+    (tabelas.sales as Row[]).push(
+      {
+        id: 'v-delta-cancelada',
+        salesperson_id: COM_LOGIN,
+        client_name: ' delta ',
+        status: 'cancelled',
+      },
+      {
+        id: 'v-gama-matriz',
+        salesperson_id: COM_LOGIN,
+        client_name: 'Gama Matriz',
+        client_id: 'c-gama',
+        status: 'cancelled',
+      }
+    );
+
+    const { corpo, gravado } = await executar('detect-client-churn-alerts', cron(), {
+      ...tabelas,
+      clients: [{ id: 'c-beta', name: 'BETA' }],
+    });
+
+    iguais(corpo.created, 5, 'avisos criados');
+    iguais(
+      gravado.tasks.map(t => t.title),
+      ['Follow-up de retenção · Zeta'],
       'tarefas criadas'
     );
   },

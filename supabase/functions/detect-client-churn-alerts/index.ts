@@ -42,6 +42,13 @@ interface OpenTask {
   salesperson_id: string;
   client_id: string | null;
   title: string;
+  clients?: { name: string | null } | null;
+  sales?: { client_id: string | null; client_name: string | null } | null;
+}
+
+/** Mesma normalização para agrupar vendas e para reconhecer o cliente de uma tarefa. */
+function chaveCliente(nome: string): string {
+  return nome.trim().toLowerCase();
 }
 
 /** Nome do cliente como palavra inteira no título ("Ana" não casa com "Analisar"). */
@@ -49,6 +56,23 @@ function citaCliente(title: string, clientName: string): boolean {
   const nome = clientName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   if (!nome) return false;
   return new RegExp(`(?<![\\p{L}\\p{N}])${nome}(?![\\p{L}\\p{N}])`, 'iu').test(title);
+}
+
+/** A tarefa é do cliente se o cadastro, a venda ligada ou o título apontam para ele. */
+function tarefaDoCliente(
+  task: OpenTask,
+  alert: Pick<AlertRow, 'client_ids' | 'client_name'>
+): boolean {
+  const nome = chaveCliente(alert.client_name);
+  return (
+    [task.client_id, task.sales?.client_id].some(
+      id => !!id && alert.client_ids.has(id)
+    ) ||
+    [task.clients?.name, task.sales?.client_name].some(
+      n => !!n && chaveCliente(n) === nome
+    ) ||
+    citaCliente(task.title, alert.client_name)
+  );
 }
 
 async function isAdminOrManagerRequest(req: Request): Promise<boolean> {
@@ -195,7 +219,7 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     for (const s of sales ?? []) {
       if (!s.client_name || !s.salesperson_id) continue;
       if (s.status && String(s.status).toLowerCase().includes('cancel')) continue;
-      const key = `${s.salesperson_id}::${s.client_name.trim().toLowerCase()}`;
+      const key = `${s.salesperson_id}::${chaveCliente(s.client_name)}`;
       const group = groups.get(key) ?? {
         salesperson_id: s.salesperson_id,
         client_name: s.client_name,
@@ -272,14 +296,17 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
             for (let from = 0; ; from += 1000) {
               const page = await supabase
                 .from('tasks')
-                .select('salesperson_id, client_id, title')
+                .select(
+                  'salesperson_id, client_id, title, clients!tasks_client_id_fkey(name), sales!tasks_sale_id_fkey(client_id, client_name)'
+                )
                 .in('salesperson_id', chunk)
                 .in('status', ['pending', 'in_progress'])
                 .is('deleted_at', null)
                 .order('id')
                 .range(from, from + 999);
               if (page.error) return page;
-              data.push(...page.data);
+              // Sem tipos gerados, o supabase-js infere os embeds N:1 como lista.
+              data.push(...(page.data as unknown as OpenTask[]));
               if (page.data.length < 1000) return { data, error: null };
             }
           },
@@ -379,10 +406,7 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
       if (autoTaskEnabled && levelMeetsMin && taskCooldownOk) {
         // Não repete para quem já tem tarefa aberta do mesmo cliente.
         const hasOpenTask = openTasks.some(
-          t =>
-            t.salesperson_id === a.salesperson_id &&
-            ((t.client_id !== null && a.client_ids.has(t.client_id)) ||
-              citaCliente(t.title, a.client_name))
+          t => t.salesperson_id === a.salesperson_id && tarefaDoCliente(t, a)
         );
 
         if (!hasOpenTask) {
