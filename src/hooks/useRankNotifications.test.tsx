@@ -38,7 +38,7 @@ describe('useRankNotifications', () => {
     });
 
     await waitFor(() => expect(result.current.notifications).toHaveLength(1));
-    expect(result.current.notifications?.[0].overtaker_name).toBe('Bia');
+    expect(result.current.notifications?.[0]?.overtaker_name).toBe('Bia');
     expect(result.current.unreadCount).toBe(1);
   });
 });

@@ -161,8 +161,15 @@ CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT B
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (437)
+-- 4. TABELAS (438)
 -- ==========================================================
+CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
+    "sale_id" uuid not null primary key,
+    "salesperson_id" uuid not null,
+    "amount" numeric not null,
+    "created_at" timestamp with time zone default now() not null,
+    "updated_at" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public._internal_secrets (
     "key" text not null primary key,
     "value" text not null,
@@ -5978,6 +5985,7 @@ ALTER TABLE ONLY public.winloss_webhook_subscriptions ADD CONSTRAINT winloss_web
 -- ==========================================================
 -- 6. FOREIGN KEYS
 -- ==========================================================
+ALTER TABLE ONLY private.progressive_goal_sales ADD CONSTRAINT progressive_goal_sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_experiment_id_fkey FOREIGN KEY (experiment_id) REFERENCES experiments(id) ON DELETE SET NULL;
@@ -7498,7 +7506,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (932)
+-- 7.2 INDEXES (933)
 -- ==========================================================
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
@@ -8014,6 +8022,7 @@ CREATE INDEX idx_products_deleted_by_fk ON public.products USING btree (deleted_
 CREATE INDEX idx_products_name ON public.products USING btree (name);
 CREATE INDEX idx_products_name_trgm ON public.products USING gin (name gin_trgm_ops);
 CREATE INDEX idx_products_sku ON public.products USING btree (sku);
+CREATE INDEX idx_progressive_goal_sales_salesperson_id ON private.progressive_goal_sales USING btree (salesperson_id);
 CREATE INDEX idx_progressive_goals_salesperson_id ON public.progressive_goals USING btree (salesperson_id);
 CREATE INDEX idx_prospect_cadences_active_status ON public.prospect_cadences USING btree (status, next_action_date) WHERE (status = 'active'::text);
 CREATE INDEX idx_prospect_cadences_enrolled_via_rule_id ON public.prospect_cadences USING btree (enrolled_via_rule_id);
@@ -8434,7 +8443,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (562)
+-- 8. FUNCOES (565)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -10190,6 +10199,218 @@ begin
   end if;
   return NEW;
 end;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.notify_rank_overtake()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_ganhas constant text[] := ARRAY['completed', 'won', 'closed'];
+  v_mes constant timestamp := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo');
+  v_inicio constant timestamptz := v_mes AT TIME ZONE 'America/Sao_Paulo';
+  v_fim constant timestamptz := (v_mes + interval '1 month') AT TIME ZONE 'America/Sao_Paulo';
+  v_novas_ganhas uuid[];
+BEGIN
+  BEGIN
+    IF TG_OP = 'INSERT' THEN
+      SELECT array_agg(n.id) INTO v_novas_ganhas
+        FROM linhas_novas n
+       WHERE n.status = ANY (v_ganhas)
+         AND n.salesperson_id IS NOT NULL
+         AND n.deleted_at IS NULL;
+    ELSE
+      SELECT array_agg(n.id) INTO v_novas_ganhas
+        FROM linhas_novas n
+        JOIN linhas_antigas o ON o.id = n.id
+       WHERE n.status = ANY (v_ganhas)
+         AND n.salesperson_id IS NOT NULL
+         AND n.deleted_at IS NULL
+         AND NOT (o.status = ANY (v_ganhas)
+                  AND o.salesperson_id IS NOT NULL
+                  AND o.deleted_at IS NULL);
+    END IF;
+
+    IF v_novas_ganhas IS NULL THEN
+      RETURN NULL;
+    END IF;
+
+    WITH placar AS (
+      SELECT p.id,
+             COALESCE(sum(s.amount), 0) AS total,
+             count(s.id) AS negocios,
+             COALESCE(sum(s.amount) FILTER (WHERE s.id <> ALL (v_novas_ganhas)), 0) AS total_antes,
+             count(s.id) FILTER (WHERE s.id <> ALL (v_novas_ganhas)) AS negocios_antes
+        FROM public.salespeople p
+        LEFT JOIN public.sales s
+          ON s.salesperson_id = p.id
+         AND s.status = ANY (v_ganhas)
+         AND s.deleted_at IS NULL
+         AND COALESCE(s.closed_at, s.updated_at) >= v_inicio
+         AND COALESCE(s.closed_at, s.updated_at) < v_fim
+       WHERE p.is_active
+       GROUP BY p.id
+    ),
+    posicoes AS (
+      SELECT placar.*,
+             rank() OVER (ORDER BY total_antes DESC, negocios_antes DESC) AS posicao_antes,
+             rank() OVER (ORDER BY total DESC, negocios DESC) AS posicao_depois
+        FROM placar
+    )
+    INSERT INTO public.rank_change_notifications
+      (salesperson_id, overtaken_by_id, old_rank, new_rank, context)
+    SELECT a.id, b.id, a.posicao_antes, a.posicao_depois, 'monthly'
+      FROM posicoes b
+      JOIN posicoes a ON a.id <> b.id
+     WHERE b.negocios > b.negocios_antes          -- b avancou nesta operacao
+       AND a.posicao_antes < b.posicao_antes      -- a estava a frente
+       AND b.posicao_depois < a.posicao_depois    -- b passou a frente
+       AND a.posicao_depois > a.posicao_antes;    -- e a de fato caiu
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'alerta de ultrapassagem nao gravado: % (%)', SQLERRM, SQLSTATE;
+  END;
+
+  RETURN NULL;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  g public.progressive_goals%ROWTYPE;
+  v_voltas integer := 0;
+BEGIN
+  IF p_delta = 0 THEN
+    RETURN;
+  END IF;
+
+  IF p_delta > 0 THEN
+    INSERT INTO public.progressive_goals (salesperson_id, goal_type)
+    VALUES (p_salesperson_id, 'revenue')
+    ON CONFLICT (salesperson_id, goal_type) DO NOTHING;
+  END IF;
+
+  SELECT * INTO g
+    FROM public.progressive_goals
+   WHERE salesperson_id = p_salesperson_id AND goal_type = 'revenue'
+     FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  g.current_progress := g.current_progress + p_delta;
+
+  -- Sobe de nivel (uma venda grande pode subir varios).
+  WHILE g.current_target > 0 AND g.current_progress >= g.current_target AND v_voltas < 200 LOOP
+    g.current_progress := g.current_progress - g.current_target;
+    g.current_level := g.current_level + 1;
+    g.completed_levels := g.completed_levels + 1;
+    g.current_target := round(g.current_target * g.multiplier);
+    v_voltas := v_voltas + 1;
+  END LOOP;
+
+  -- Estorno: devolve o nivel que a venda cancelada tinha concluido.
+  WHILE g.current_progress < 0 AND g.completed_levels > 0 AND g.multiplier > 0 LOOP
+    g.completed_levels := g.completed_levels - 1;
+    g.current_level := g.current_level - 1;
+    g.current_target := round(g.current_target / g.multiplier);
+    g.current_progress := g.current_progress + g.current_target;
+  END LOOP;
+
+  UPDATE public.progressive_goals
+     SET current_progress = GREATEST(g.current_progress, 0),
+         current_target = g.current_target,
+         current_level = g.current_level,
+         completed_levels = g.completed_levels,
+         updated_at = now()
+   WHERE id = g.id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.progressive_goal_from_sale()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_ganhas constant text[] := ARRAY['completed', 'won', 'closed'];
+  v_inicio_mes constant timestamptz :=
+    date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo';
+  v_sale_id uuid;
+  v_venda record;
+  v_livro private.progressive_goal_sales%ROWTYPE;
+  v_vendedor uuid;
+  v_valor numeric := 0;
+BEGIN
+  BEGIN
+    IF TG_OP = 'DELETE' THEN
+      v_sale_id := OLD.id;
+    ELSE
+      v_sale_id := NEW.id;
+    END IF;
+
+    -- Le o estado ATUAL da linha: outro gatilho pode ter atualizado a venda
+    -- depois da imagem em NEW (ex.: atribuicao automatica de vendedor).
+    SELECT status, salesperson_id, amount, deleted_at, closed_at
+      INTO v_venda
+      FROM public.sales
+     WHERE id = v_sale_id;
+
+    IF FOUND AND v_venda.status = ANY (v_ganhas)
+       AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL THEN
+      v_vendedor := v_venda.salesperson_id;
+      v_valor := GREATEST(v_venda.amount, 0);
+    END IF;
+
+    SELECT * INTO v_livro
+      FROM private.progressive_goal_sales
+     WHERE sale_id = v_sale_id
+       FOR UPDATE;
+
+    IF NOT FOUND THEN
+      -- Sem retroativo: so entra venda que vira ganha agora e fechada no mes.
+      IF v_vendedor IS NULL OR COALESCE(v_venda.closed_at, now()) < v_inicio_mes THEN
+        RETURN NULL;
+      END IF;
+      IF TG_OP = 'UPDATE' THEN
+        IF OLD.status = ANY (v_ganhas) AND OLD.salesperson_id IS NOT NULL THEN
+          RETURN NULL;
+        END IF;
+      END IF;
+
+      INSERT INTO private.progressive_goal_sales (sale_id, salesperson_id, amount)
+      VALUES (v_sale_id, v_vendedor, v_valor);
+      PERFORM private.progressive_goal_apply(v_vendedor, v_valor);
+      RETURN NULL;
+    END IF;
+
+    IF v_vendedor = v_livro.salesperson_id THEN
+      PERFORM private.progressive_goal_apply(v_vendedor, v_valor - v_livro.amount);
+    ELSE
+      PERFORM private.progressive_goal_apply(v_livro.salesperson_id, -v_livro.amount);
+      IF v_vendedor IS NOT NULL THEN
+        PERFORM private.progressive_goal_apply(v_vendedor, v_valor);
+      END IF;
+    END IF;
+
+    UPDATE private.progressive_goal_sales
+       SET salesperson_id = COALESCE(v_vendedor, salesperson_id),
+           amount = v_valor
+     WHERE sale_id = v_sale_id;
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'meta progressiva nao atualizada para a venda %: % (%)',
+      v_sale_id, SQLERRM, SQLSTATE;
+  END;
+
+  RETURN NULL;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.refresh_competitive_ranking()
@@ -30264,7 +30485,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (356)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30297,6 +30518,7 @@ CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pri
 CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada();
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
+CREATE TRIGGER set_updated_at BEFORE UPDATE ON private.progressive_goal_sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_alert_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -30452,6 +30674,7 @@ CREATE TRIGGER trg_lead_score_explanations_updated BEFORE UPDATE ON public.lead_
 CREATE TRIGGER trg_lead_scores_history AFTER INSERT OR UPDATE OF score ON public.lead_scores FOR EACH ROW EXECUTE FUNCTION record_lead_score_history();
 CREATE TRIGGER trg_log_order_creation AFTER INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION private.log_order_creation();
 CREATE TRIGGER trg_log_order_status_change BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.log_order_status_change();
+CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, deleted_at ON public.sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale();
 CREATE TRIGGER trg_normalize_quotes_inbound BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_normalize_quotes_inbound();
 CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.commission_bonus_awards FOR EACH ROW WHEN ((new.status = 'paid'::text)) EXECUTE FUNCTION notify_salesperson_on_bonus_paid();
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
@@ -30515,6 +30738,8 @@ CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselin
 CREATE TRIGGER trg_task_assignments_updated BEFORE UPDATE ON public.task_assignments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_task_catalog_updated BEFORE UPDATE ON public.task_catalog FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_track_deal_health_change AFTER INSERT OR UPDATE OF health_score, tier ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION private.track_deal_health_change();
+CREATE TRIGGER trg_ultrapassagem_ranking_ins AFTER INSERT ON public.sales REFERENCING NEW TABLE AS linhas_novas FOR EACH STATEMENT EXECUTE FUNCTION private.notify_rank_overtake();
+CREATE TRIGGER trg_ultrapassagem_ranking_upd AFTER UPDATE ON public.sales REFERENCING OLD TABLE AS linhas_antigas NEW TABLE AS linhas_novas FOR EACH STATEMENT EXECUTE FUNCTION private.notify_rank_overtake();
 CREATE TRIGGER trg_update_call_recording_tsv BEFORE INSERT OR UPDATE OF transcript, summary, key_topics, title ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION update_call_recording_tsv();
 CREATE TRIGGER trg_v4_callback_alert_settings_updated_at BEFORE UPDATE ON public.v4_callback_alert_settings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_webhook_outbox_from_approval AFTER INSERT OR UPDATE OF status ON public.approval_requests FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_approval();
@@ -30622,6 +30847,7 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
+ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.access_denied_logs ENABLE ROW LEVEL SECURITY;
