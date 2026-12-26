@@ -1,12 +1,14 @@
-// Regras de follow-up por vendedor (Configurações → Regras de Follow-up,
-// src/components/settings/FollowUpTerritoryRules.tsx). O gestor cadastra um
-// template de WhatsApp por vendedor e a tela confirma a gravação, mas até aqui
-// nenhum envio consultava a tabela: o runner usava sempre o template do passo
-// da sequência. Estas funções isolam a decisão de precedência para que ela
-// possa ser testada sem banco.
+// Regras de follow-up por vendedor e por território (Configurações → Regras de
+// Follow-up, src/components/settings/FollowUpTerritoryRules.tsx). Estas funções
+// isolam a decisão de precedência para que ela possa ser testada sem banco.
+//
+// O território do contato é o do negócio (sales.territory_id → territories.name);
+// o da regra é o nome gravado em follow_up_territory_rules.territory.
 
 export interface FollowUpTerritoryRule {
-  /** auth.users(id) do dono da sequência; null = regra só de território. */
+  /** Nome do território; vazio/null = qualquer território. */
+  territory: string | null;
+  /** auth.users(id) do dono da sequência; null = "Todos". */
   salesperson_id: string | null;
   /** follow_up_templates(id) — precisa virar nome antes de ir ao provedor. */
   whatsapp_template_id: string | null;
@@ -14,51 +16,60 @@ export interface FollowUpTerritoryRule {
   created_at?: string | null;
 }
 
+function normalizar(valor: string | null | undefined): string {
+  return (valor ?? "").trim().toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 /**
- * Para cada vendedor, o template da regra de maior prioridade (empate: a mais
- * recente vence, para a decisão não depender da ordem que o banco devolveu).
+ * Template da regra que vale para este envio, ou null. Vence a maior prioridade;
+ * depois a mais específica (vendedor+território, vendedor, território); depois a
+ * mais recente, para não depender da ordem que o banco devolveu.
  *
- * Regras sem `salesperson_id` ficam de fora de propósito: nenhuma tabela do
- * schema carrega o território do contato (`territory` só existe em
- * follow_up_territory_rules), então não há com o que casá-las sem inventar o
- * dado.
+ * Regra sem vendedor e sem território é ignorada: a tela não a cria, e ela só
+ * surge quando o usuário de uma regra por vendedor é apagado (FK SET NULL) —
+ * não pode virar regra para a empresa inteira.
  */
-export function pickRuleTemplateIdByOwner(
+export function pickRuleTemplateId(
   rules: readonly FollowUpTerritoryRule[],
-): Map<string, string> {
-  const best = new Map<
-    string,
-    { templateId: string; priority: number; createdAt: string }
-  >();
+  envio: { ownerId: string; territory: string | null | undefined },
+): string | null {
+  const territorioDoContato = normalizar(envio.territory);
+  let best:
+    | {
+      templateId: string;
+      priority: number;
+      especificidade: number;
+      createdAt: string;
+    }
+    | null = null;
 
   for (const rule of rules) {
-    const owner = rule.salesperson_id;
     const templateId = rule.whatsapp_template_id;
-    if (!owner || !templateId) continue;
+    const territorio = normalizar(rule.territory);
+    if (!templateId || (!rule.salesperson_id && !territorio)) continue;
+    if (rule.salesperson_id && rule.salesperson_id !== envio.ownerId) continue;
+    if (territorio && territorio !== territorioDoContato) continue;
 
     const candidate = {
       templateId,
       priority: rule.priority ?? 0,
+      especificidade: (rule.salesperson_id ? 2 : 0) + (territorio ? 1 : 0),
       createdAt: rule.created_at ?? "",
     };
-    const current = best.get(owner);
-    if (
-      !current ||
-      candidate.priority > current.priority ||
-      (candidate.priority === current.priority &&
-        candidate.createdAt > current.createdAt)
-    ) {
-      best.set(owner, candidate);
-    }
+    const diferenca = best
+      ? candidate.priority - best.priority ||
+        candidate.especificidade - best.especificidade ||
+        candidate.createdAt.localeCompare(best.createdAt)
+      : 1;
+    if (diferenca > 0) best = candidate;
   }
 
-  const resolved = new Map<string, string>();
-  for (const [owner, rule] of best) resolved.set(owner, rule.templateId);
-  return resolved;
+  return best?.templateId ?? null;
 }
 
 /**
- * Precedência do template de WhatsApp: a regra do vendedor vence o template do
+ * Precedência do template de WhatsApp: a regra de follow-up vence o template do
  * passo da sequência; sem regra, o passo continua valendo.
  */
 export function resolveWhatsappTemplate(

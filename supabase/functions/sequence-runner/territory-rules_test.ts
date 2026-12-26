@@ -3,7 +3,7 @@
 // o envio usava sempre o template do passo. Estes testes fixam a precedência.
 import {
   type FollowUpTerritoryRule,
-  pickRuleTemplateIdByOwner,
+  pickRuleTemplateId,
   resolveWhatsappTemplate,
 } from "./territory-rules.ts";
 
@@ -24,6 +24,7 @@ function regra(
   parcial: Partial<FollowUpTerritoryRule>,
 ): FollowUpTerritoryRule {
   return {
+    territory: null,
     salesperson_id: null,
     whatsapp_template_id: null,
     priority: 0,
@@ -32,14 +33,27 @@ function regra(
   };
 }
 
-Deno.test("regra do vendedor vence o template do passo da sequência", () => {
-  const porVendedor = pickRuleTemplateIdByOwner([
-    regra({ salesperson_id: VENDEDOR_A, whatsapp_template_id: "tpl-a" }),
-  ]);
+const doVendedorA = regra({
+  salesperson_id: VENDEDOR_A,
+  whatsapp_template_id: "tpl-vendedor",
+});
+const doSudeste = regra({
+  territory: "Sudeste",
+  whatsapp_template_id: "tpl-sudeste",
+});
+const doVendedorNoSudeste = regra({
+  territory: "Sudeste",
+  salesperson_id: VENDEDOR_A,
+  whatsapp_template_id: "tpl-vendedor-sudeste",
+});
 
+Deno.test("regra do vendedor vence o template do passo da sequência", () => {
   assertEquals(
-    porVendedor.get(VENDEDOR_A),
-    "tpl-a",
+    pickRuleTemplateId([doVendedorA], {
+      ownerId: VENDEDOR_A,
+      territory: null,
+    }),
+    "tpl-vendedor",
     "a regra do vendedor precisa ser selecionada",
   );
   assertEquals(
@@ -50,17 +64,16 @@ Deno.test("regra do vendedor vence o template do passo da sequência", () => {
 });
 
 Deno.test("sem regra para o vendedor, o template do passo continua valendo", () => {
-  const porVendedor = pickRuleTemplateIdByOwner([
-    regra({ salesperson_id: VENDEDOR_B, whatsapp_template_id: "tpl-b" }),
-  ]);
-
   assertEquals(
-    porVendedor.get(VENDEDOR_A),
-    undefined,
+    pickRuleTemplateId([doVendedorA], {
+      ownerId: VENDEDOR_B,
+      territory: null,
+    }),
+    null,
     "vendedor sem regra não pode herdar a regra de outro",
   );
   assertEquals(
-    resolveWhatsappTemplate(porVendedor.get(VENDEDOR_A), "passo_padrao"),
+    resolveWhatsappTemplate(null, "passo_padrao"),
     "passo_padrao",
     "sem regra o envio usa o template do passo",
   );
@@ -71,58 +84,97 @@ Deno.test("sem regra para o vendedor, o template do passo continua valendo", () 
   );
 });
 
-Deno.test("prioridade maior vence e o empate fica com a regra mais recente", () => {
-  const porPrioridade = pickRuleTemplateIdByOwner([
-    regra({
-      salesperson_id: VENDEDOR_A,
-      whatsapp_template_id: "tpl-baixa",
-      priority: 1,
-    }),
-    regra({
-      salesperson_id: VENDEDOR_A,
-      whatsapp_template_id: "tpl-alta",
-      priority: 9,
-    }),
-  ]);
+Deno.test("regra de território com 'Todos' vale para qualquer vendedor daquele território", () => {
   assertEquals(
-    porPrioridade.get(VENDEDOR_A),
+    pickRuleTemplateId([doSudeste], {
+      ownerId: VENDEDOR_B,
+      territory: " SUDESTE ",
+    }),
+    "tpl-sudeste",
+    "o nome do território casa sem depender de caixa ou espaços",
+  );
+  for (const territory of ["Sul", null]) {
+    assertEquals(
+      pickRuleTemplateId([doSudeste], { ownerId: VENDEDOR_B, territory }),
+      null,
+      "contato de outro território, ou sem território, não segue a regra",
+    );
+  }
+});
+
+Deno.test("regra de vendedor e território exige os dois e é a mais específica", () => {
+  const todas = [doSudeste, doVendedorNoSudeste, doVendedorA];
+  assertEquals(
+    pickRuleTemplateId(todas, { ownerId: VENDEDOR_A, territory: "Sudeste" }),
+    "tpl-vendedor-sudeste",
+    "vendedor+território vence vendedor e território isolados",
+  );
+  assertEquals(
+    pickRuleTemplateId([doSudeste, doVendedorA], {
+      ownerId: VENDEDOR_A,
+      territory: "Sudeste",
+    }),
+    "tpl-vendedor",
+    "a regra do vendedor vence a de território",
+  );
+  assertEquals(
+    pickRuleTemplateId([doVendedorNoSudeste], {
+      ownerId: VENDEDOR_A,
+      territory: "Sul",
+    }),
+    null,
+    "fora do território a regra combinada não vale",
+  );
+});
+
+Deno.test("prioridade maior vence e o empate fica com a regra mais recente", () => {
+  const envio = { ownerId: VENDEDOR_A, territory: null };
+  assertEquals(
+    pickRuleTemplateId([
+      regra({
+        salesperson_id: VENDEDOR_A,
+        whatsapp_template_id: "tpl-baixa",
+        priority: 1,
+      }),
+      regra({
+        salesperson_id: VENDEDOR_A,
+        whatsapp_template_id: "tpl-alta",
+        priority: 9,
+      }),
+    ], envio),
     "tpl-alta",
     "a maior prioridade precisa vencer independentemente da ordem das linhas",
   );
 
-  const porData = pickRuleTemplateIdByOwner([
-    regra({
-      salesperson_id: VENDEDOR_A,
-      whatsapp_template_id: "tpl-antiga",
-      priority: 5,
-      created_at: "2026-01-01T00:00:00.000Z",
-    }),
-    regra({
-      salesperson_id: VENDEDOR_A,
-      whatsapp_template_id: "tpl-nova",
-      priority: 5,
-      created_at: "2026-06-01T00:00:00.000Z",
-    }),
-  ]);
   assertEquals(
-    porData.get(VENDEDOR_A),
+    pickRuleTemplateId([
+      regra({
+        salesperson_id: VENDEDOR_A,
+        whatsapp_template_id: "tpl-antiga",
+        priority: 5,
+        created_at: "2026-01-01T00:00:00.000Z",
+      }),
+      regra({
+        salesperson_id: VENDEDOR_A,
+        whatsapp_template_id: "tpl-nova",
+        priority: 5,
+        created_at: "2026-06-01T00:00:00.000Z",
+      }),
+    ], envio),
     "tpl-nova",
     "no empate de prioridade a regra mais recente vence",
   );
 });
 
-Deno.test("regra sem template ou só de território não altera o envio", () => {
-  const porVendedor = pickRuleTemplateIdByOwner([
-    regra({ salesperson_id: VENDEDOR_A, whatsapp_template_id: null }),
-    // Regra só de território: salesperson_id nulo, sem nada no schema que
-    // carregue o território do contato para casar.
-    regra({ salesperson_id: null, whatsapp_template_id: "tpl-sudeste" }),
-  ]);
-
+Deno.test("regra sem template, ou sem vendedor e território, não altera o envio", () => {
   assertEquals(
-    porVendedor.size,
-    0,
-    "sem vendedor ou sem template não há o que precedir",
+    pickRuleTemplateId([
+      regra({ salesperson_id: VENDEDOR_A }),
+      // Sobra de um vendedor apagado (FK SET NULL): não pode valer para todos.
+      regra({ whatsapp_template_id: "tpl-orfa" }),
+    ], { ownerId: VENDEDOR_A, territory: "Sudeste" }),
+    null,
+    "sem template ou sem alvo não há o que precedir",
   );
 });
 
@@ -134,6 +186,15 @@ Deno.test("o runner consulta a regra antes de montar o envio de WhatsApp", async
   assert(
     source.includes('.from("follow_up_territory_rules")'),
     "o runner precisa ler as regras de follow-up",
+  );
+  assert(
+    source.includes("id, client_name, client_id, territory_id") &&
+      source.includes('.from("territories")'),
+    "o runner precisa saber o território do negócio do contato",
+  );
+  assert(
+    !source.includes('.in("salesperson_id", chunk)'),
+    "filtrar por dono esconderia as regras 'Todos'",
   );
   assert(
     source.includes("resolveWhatsappTemplate("),

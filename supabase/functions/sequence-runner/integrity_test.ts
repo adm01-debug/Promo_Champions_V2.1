@@ -102,7 +102,7 @@ Deno.test("sequence-runner resolve account_contacts quando a inscrição usa o t
     "o tipo contact precisa entrar no pré-carregamento do runner",
   );
   assert(
-    /\.from\("account_contacts"\)\.select\(\s*"id, name, job_title, phone, email"/
+    /\.from\("account_contacts"\)\.select\(\s*"id, name, job_title, phone, email, sale_id"/
       .test(
         source,
       ),
