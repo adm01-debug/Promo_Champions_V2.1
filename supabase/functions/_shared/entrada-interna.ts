@@ -157,7 +157,6 @@ export const EntradaAnalyzeWinLoss = z
 export const EntradaAutoEnrollCadence = z
   .object({
     sale_ids: idsDeVenda.optional(),
-    mode: z.enum(["single", "batch"]).optional(),
   })
   .strict();
 
