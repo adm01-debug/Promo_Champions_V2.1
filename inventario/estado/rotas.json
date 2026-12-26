@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1070,
+    "hooks_distintos": 1076,
     "problemas": 0
   },
   "urls": [
@@ -7026,7 +7026,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAccountTiers",
@@ -7055,6 +7055,14 @@
         {
           "nome": "useDeletePlaybook",
           "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+        },
+        {
+          "nome": "useDeleteQbr",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useDeleteRenewal",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
         },
         {
           "nome": "useEstadoPedidosCs360",
@@ -7097,8 +7105,24 @@
           "arquivo": "src/components/customer-success/cs360HubUtils.ts"
         },
         {
+          "nome": "useQbrSchedules",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useRenewals",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
           "nome": "useSavePlaybook",
           "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+        },
+        {
+          "nome": "useSaveQbr",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useSaveRenewal",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
         },
         {
           "nome": "useSessionManagement",
@@ -7149,7 +7173,9 @@
         "known_devices",
         "login_attempts",
         "product_usage_events",
+        "qbr_schedule",
         "rate_limit_logs",
+        "renewals",
         "salespeople",
         "user_roles"
       ],
@@ -19689,6 +19715,12 @@
         "/produtos"
       ]
     },
+    "useDeleteQbr": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useDeleteQueue": {
       "arquivo": "src/hooks/dialer/usePowerDialer.ts",
       "urls": [
@@ -19711,6 +19743,12 @@
       "arquivo": "src/hooks/conversational/useCallRecordings.ts",
       "urls": [
         "/conversational-intelligence/gravacoes"
+      ]
+    },
+    "useDeleteRenewal": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
       ]
     },
     "useDeleteReportEmbedToken": {
@@ -21707,6 +21745,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useQbrSchedules": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useQuestionAnalysis": {
       "arquivo": "src/hooks/conversational/useQuestionAnalysis.ts",
       "urls": [
@@ -22325,6 +22369,12 @@
         "/admin/coaching-config"
       ]
     },
+    "useRenewals": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useReorderPlaybookItems": {
       "arquivo": "src/hooks/usePlaybooks.ts",
       "urls": [
@@ -22901,6 +22951,18 @@
     },
     "useSavePlaybook": {
       "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
+    "useSaveQbr": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
+    "useSaveRenewal": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
       "urls": [
         "/customer-success-360"
       ]
