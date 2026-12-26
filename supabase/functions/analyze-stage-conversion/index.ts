@@ -2,6 +2,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaAnalyzeStageConversion,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
@@ -128,7 +132,7 @@ async function callAi(
 }
 
 Deno.serve(
-  withRequestId('analyze-stage-conversion', async (req, _ctx) => {
+  withRequestId('analyze-stage-conversion', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -168,9 +172,14 @@ Deno.serve(
         });
       }
 
-      const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
-      const days = Math.min(365, Math.max(7, Number(body.days) || 90));
-      const ownerId: string | null = body.owner_id ?? null;
+      const entrada = await lerEntradaInterna(
+        req,
+        EntradaAnalyzeStageConversion,
+        { requestId: ctx.requestId, corsHeaders }
+      );
+      if (!entrada.ok) return entrada.resposta;
+      const days = entrada.dados.days ?? 90;
+      const ownerId: string | null = entrada.dados.owner_id ?? null;
 
       const since = new Date(Date.now() - days * 86400000).toISOString();
       const periodStart = toBusinessDate(Date.now() - days * 86400000);

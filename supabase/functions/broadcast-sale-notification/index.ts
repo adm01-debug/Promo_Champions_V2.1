@@ -1,6 +1,10 @@
 import { Resend } from 'npm:resend@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaBroadcastSaleNotification,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { getUserClient, getServiceClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
@@ -67,12 +71,15 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
   try {
     const supabase = getServiceClient("broadcast-sale-notification reads sale/salespeople, writes audit log");
 
-    const body = await req.json() as { sale_id?: string };
-    const { sale_id } = body;
-
-    if (!sale_id || typeof sale_id !== 'string') {
-      throw new Error('Missing required field: sale_id');
-    }
+    // Antes: sale_id ausente virava throw e o catch geral devolvia 500, como
+    // se o servidor tivesse quebrado. Agora é 422 apontando o campo.
+    const entrada = await lerEntradaInterna(
+      req,
+      EntradaBroadcastSaleNotification,
+      { requestId: ctx.requestId, corsHeaders }
+    );
+    if (!entrada.ok) return entrada.resposta;
+    const { sale_id } = entrada.dados;
 
     // Read sale data from DB — never trust caller-supplied salesperson_name,
     // client_name, or amount (content injection / social engineering prevention).

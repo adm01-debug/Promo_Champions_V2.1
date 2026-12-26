@@ -1,5 +1,9 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import {
+  EntradaAutoEnrollCadence,
+  lerEntradaInterna,
+} from "../_shared/entrada-interna.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import {
@@ -67,10 +71,12 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
           "inscricao em massa em cadencias cobre sales de toda a equipe",
         );
 
-    let body: { sale_ids?: string[]; mode?: "single" | "batch" } = {};
-    if (req.method === "POST") {
-      try { body = await req.json(); } catch { /* empty body */ }
-    }
+    const entrada = await lerEntradaInterna(req, EntradaAutoEnrollCadence, {
+      requestId: ctx.requestId,
+      corsHeaders,
+    });
+    if (!entrada.ok) return entrada.resposta;
+    const body = entrada.dados;
 
     // Modo batch: pega todas sales sem cadência ativa nas últimas 24h
     let saleIds = body.sale_ids ?? [];

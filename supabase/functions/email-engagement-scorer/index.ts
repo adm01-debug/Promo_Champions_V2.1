@@ -1,5 +1,9 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import {
+  EntradaEmailEngagementScorer,
+  lerEntradaInterna,
+} from "../_shared/entrada-interna.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import {
   getServiceClient,
@@ -20,7 +24,7 @@ function tierFor(score: number): "cold" | "warm" | "hot" | "champion" {
   return "cold";
 }
 
-Deno.serve(withRequestId("email-engagement-scorer", async (req, _ctx) => {
+Deno.serve(withRequestId("email-engagement-scorer", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -69,10 +73,12 @@ Deno.serve(withRequestId("email-engagement-scorer", async (req, _ctx) => {
       "recalculo de engajamento cobre tracking events de toda a equipe",
     );
 
-    let body: Body = {};
-    if (req.method === "POST") {
-      try { body = await req.json(); } catch { body = {}; }
-    }
+    const entrada = await lerEntradaInterna(req, EntradaEmailEngagementScorer, {
+      requestId: ctx.requestId,
+      corsHeaders,
+    });
+    if (!entrada.ok) return entrada.resposta;
+    const body: Body = entrada.dados;
 
     const since = new Date(Date.now() - 90 * 86400000).toISOString();
 
