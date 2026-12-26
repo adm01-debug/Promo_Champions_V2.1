@@ -11,15 +11,21 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { BackendAutomationMonitor } from './BackendAutomationMonitor';
 
+// A reatribuição é o quarto item da lista.
+const executarReatribuicao = () => screen.getAllByRole('button', { name: /Executar/ })[3];
+
 async function abrirReatribuicao() {
   const user = userEvent.setup();
+  // Mesmo staleTime do QueryClient do App: a prévia não pode herdá-lo.
+  const client = new QueryClient({
+    defaultOptions: { queries: { staleTime: 60_000 } },
+  });
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <BackendAutomationMonitor />
     </QueryClientProvider>
   );
-  // A reatribuição é o quarto item da lista.
-  await user.click(screen.getAllByRole('button', { name: /Executar/ })[3]);
+  await user.click(executarReatribuicao());
   return user;
 }
 
@@ -90,5 +96,37 @@ describe('BackendAutomationMonitor — reatribuição automática', () => {
 
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText(/1 cliente\(s\)/)).toBeInTheDocument();
+  });
+
+  it('reabrir depois de executar conta de novo', async () => {
+    invoke.mockResolvedValueOnce({ data: { dry_run: true, eligible: 7 }, error: null });
+    invoke.mockResolvedValueOnce({ data: { reassigned: 7 }, error: null });
+    invoke.mockResolvedValueOnce({ data: { dry_run: true, eligible: 0 }, error: null });
+    const user = await abrirReatribuicao();
+    await screen.findByText(/7 cliente\(s\) inativo\(s\)/);
+    await user.click(screen.getByRole('button', { name: 'Reatribuir' }));
+    await screen.findByText('7 cliente(s) reatribuído(s).');
+
+    await user.click(executarReatribuicao());
+
+    expect(await screen.findByText(/Nenhum cliente está elegível/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reatribuir' })).toBeDisabled();
+    expect(invoke).toHaveBeenCalledTimes(3);
+  });
+
+  it('cancelar e reabrir mostra a contagem atual', async () => {
+    invoke.mockResolvedValueOnce({ data: { dry_run: true, eligible: 2 }, error: null });
+    invoke.mockResolvedValueOnce({ data: { dry_run: true, eligible: 5 }, error: null });
+    const user = await abrirReatribuicao();
+    await screen.findByText(/2 cliente\(s\)/);
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    );
+
+    await user.click(executarReatribuicao());
+
+    expect(await screen.findByText(/5 cliente\(s\)/)).toBeInTheDocument();
+    expect(invoke).toHaveBeenCalledTimes(2);
   });
 });

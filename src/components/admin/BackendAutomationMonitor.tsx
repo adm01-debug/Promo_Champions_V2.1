@@ -101,6 +101,8 @@ export function BackendAutomationMonitor() {
   const preview = useQuery({
     queryKey: ['auto-reassign-preview'],
     enabled: confirmReassign,
+    // Recontar a cada abertura: a carteira muda e o App guarda dados por 60s.
+    staleTime: 0,
     gcTime: 0,
     retry: false,
     refetchOnWindowFocus: false,
