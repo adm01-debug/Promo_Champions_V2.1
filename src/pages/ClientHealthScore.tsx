@@ -361,9 +361,9 @@ const ClientHealthScore = () => {
   );
 };
 
-// Lê public.renewals — a tabela que a renewal-automation realmente alimenta
-// (supabase/functions/renewal-automation/index.ts, rpc detect_renewal_risks) e que a
-// customer-success-360 já consome. Até aqui esta aba lia public.client_renewals, que
+// Lê public.renewals, cadastrada na aba Renovações do Customer Success 360. A
+// renewal-automation só lê essa tabela (e muda o status via detect_renewal_risks); a
+// customer-success-360 também a consome. Até aqui esta aba lia public.client_renewals, que
 // nunca teve escritor nenhum (a RLS dela só tem policy de SELECT), ou seja: estava
 // vazia por construção e continuaria vazia para sempre.
 function RenewalView() {
