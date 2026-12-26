@@ -56,6 +56,12 @@ vi.mock('@/hooks/pricing/useRegrasDoOrcamento', () => ({
   buscarProdutoPorNomeOuSku: vi.fn(async () => produtoDoCatalogo.valor),
 }));
 
+vi.mock('@/hooks/comercial/useParametroOrcamento', () => ({
+  useParametroOrcamento: () => ({
+    data: { validade_dias: 7, pedido_minimo: 3500, pedido_minimo_modo: 'avisar' },
+  }),
+}));
+
 vi.mock('@/hooks/useFormDraft', () => ({
   useFormDraft: () => ({ clearDraft: vi.fn() }),
 }));
@@ -114,6 +120,21 @@ describe('Orcamentos', () => {
   // aparece depois de gravar. A conta vive em src/lib/markupHelpers.ts
   // (computeMarkupPct/computeMarginAmount) e precisa estar ligada aqui.
   describe('prévia de markup antes de gravar', () => {
+    async function adicionarMais(preco: number, quantidade: number) {
+      const user = userEvent.setup();
+      await user.type(screen.getByPlaceholderText('Produto ou SKU'), 'Copo');
+      const campoQtd = screen.getByPlaceholderText('Qtd');
+      await user.clear(campoQtd);
+      await user.type(campoQtd, String(quantidade));
+      const campoPreco = screen.getByPlaceholderText('Preço');
+      await user.clear(campoPreco);
+      await user.type(campoPreco, String(preco));
+      await user.click(
+        screen.getByRole('button', { name: /adicionar item ao orçamento/i })
+      );
+      await screen.findByText('LINHA #2');
+    }
+
     async function adicionarLinha(
       preco: number,
       quantidade = 1,
@@ -169,6 +190,15 @@ describe('Orcamentos', () => {
       const previa = await screen.findByTestId('previa-de-markup');
       expect(previa.textContent).toContain('Sem custo');
       expect(previa.textContent).not.toContain('%');
+    });
+
+    it('avisa abaixo do pedido mínimo e cala quando o valor atende', async () => {
+      estadoDaConsulta.isError = false;
+      estadoDaConsulta.lista = [];
+      await adicionarLinha(100, 10);
+      expect(await screen.findByText(/Abaixo do pedido mínimo/)).toBeInTheDocument();
+      await adicionarMais(250, 10);
+      expect(screen.queryByText(/Abaixo do pedido mínimo/)).toBeNull();
     });
   });
 });

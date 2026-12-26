@@ -13,6 +13,7 @@ import {
 } from '@/components/quotes/rejeicaoDeOrcamento';
 import { useSolicitarDesconto } from '@/hooks/comercial/useAlcadaDesconto';
 import { OPEN_SALE_STATUSES_QUERY } from '@/constants';
+import { recusaDoOrcamento } from '@/lib/quotes/regrasDoOrcamento';
 
 export interface Quote {
   id: string;
@@ -187,7 +188,7 @@ export function useCreateQuote() {
       qc.invalidateQueries({ queryKey: ['quotes-summary'] });
       toast.success('Orçamento criado com sucesso');
     },
-    onError: () => toast.error('Erro ao criar orçamento'),
+    onError: err => toast.error(recusaDoOrcamento(err) ?? 'Erro ao criar orçamento'),
   });
 }
 
@@ -329,7 +330,7 @@ export function useUpdateQuoteStatus() {
         // recarregava, e o usuario achava que havia mudado.
         qc.invalidateQueries({ queryKey: ['quotes'] });
         qc.invalidateQueries({ queryKey: ['quotes-summary'] });
-        toast.error('Erro ao atualizar status');
+        toast.error(recusaDoOrcamento(err) ?? 'Erro ao atualizar status');
       }
     },
   });

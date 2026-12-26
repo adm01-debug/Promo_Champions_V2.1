@@ -112,6 +112,7 @@ const gestaoMainItems: MenuItem[] = [
   { title: 'Vendedores', url: '/vendedores', icon: Users },
   { title: 'Metas', url: '/metas', icon: Target },
   { title: 'Alcada de desconto', url: '/admin/alcada-desconto', icon: Percent },
+  { title: 'Regras do orçamento', url: '/admin/regras-do-orcamento', icon: FileText },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
   { title: 'Política de frete', url: '/politica-frete', icon: Truck },

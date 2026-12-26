@@ -1,0 +1,42 @@
+import { addDays, format, parseISO } from 'date-fns';
+import { formatBRL } from '@/lib/money';
+
+/** O que vale agora em `comercial_parametro_orcamento` (última linha gravada). */
+export interface ParametroOrcamento {
+  /** Dias corridos: padrão e máximo da validade da proposta. */
+  validade_dias: number;
+  pedido_minimo: number;
+  pedido_minimo_modo: 'avisar' | 'bloquear';
+}
+
+/** Última data aceita para a proposta, em 'AAAA-MM-DD'. O banco confere de novo. */
+export function validadeMaxima(dias: number, hoje: Date = new Date()): string {
+  return format(addDays(hoje, dias), 'yyyy-MM-dd');
+}
+
+/**
+ * `quotes.valid_until` é DATE. `new Date('2026-12-31')` vira meia-noite em UTC e,
+ * no Brasil, aparecia como 30/12 na tela e no PDF que vai para o cliente.
+ */
+export const dataDaValidade = (validUntil: string): Date => parseISO(validUntil);
+
+/** Aviso de pedido mínimo, ou null quando o valor já atende. */
+export function avisoDePedidoMinimo(
+  total: number,
+  moeda: string,
+  p: ParametroOrcamento | null | undefined
+): string | null {
+  if (!p || moeda !== 'BRL' || total <= 0 || total >= p.pedido_minimo) return null;
+  const minimo = formatBRL(p.pedido_minimo, { decimals: 2 });
+  return p.pedido_minimo_modo === 'bloquear'
+    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar o rascunho, mas não para enviar.`
+    : `Abaixo do pedido mínimo de ${minimo}.`;
+}
+
+/** Recusas do banco que já vêm com o texto pronto para quem usa. */
+const RECUSA = /\[(?:VALIDADE_ACIMA_DO_MAXIMO|ABAIXO_DO_PEDIDO_MINIMO)\]\s*(.+)/;
+
+export function recusaDoOrcamento(err: unknown): string | null {
+  const msg = (err as { message?: string } | null | undefined)?.message ?? '';
+  return RECUSA.exec(msg)?.[1]?.trim() ?? null;
+}
