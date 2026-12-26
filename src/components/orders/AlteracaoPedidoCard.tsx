@@ -94,7 +94,10 @@ export function AlteracaoPedidoCard({ pedido, itens }: Props) {
     }
   };
   const editar = (id: string, campo: 'quantidade' | 'preco', valor: string) =>
-    setRascunho(r => ({ ...r, [id]: { ...r[id], [campo]: valor } }));
+    setRascunho(r => ({
+      ...r,
+      [id]: { quantidade: '', preco: '', ...r[id], [campo]: valor },
+    }));
 
   return (
     <Card>
