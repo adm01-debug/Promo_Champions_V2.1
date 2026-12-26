@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2807,
- "arestas": 11467,
+ "nos": 2808,
+ "arestas": 11472,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -37,12 +37,12 @@
    "importado_por": 204
   },
   {
-   "arquivo": "src/components/ui/label.tsx",
+   "arquivo": "supabase/functions/_shared/request-id.ts",
    "importado_por": 192
   },
   {
-   "arquivo": "supabase/functions/_shared/request-id.ts",
-   "importado_por": 192
+   "arquivo": "src/components/ui/label.tsx",
+   "importado_por": 191
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -133,11 +133,11 @@
    "importado_por": 46
   },
   {
-   "arquivo": "supabase/functions/_shared/business-date.ts",
-   "importado_por": 41
+   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "importado_por": 43
   },
   {
-   "arquivo": "supabase/functions/_shared/chunked-in.ts",
+   "arquivo": "supabase/functions/_shared/business-date.ts",
    "importado_por": 41
   },
   {
@@ -149,6 +149,10 @@
    "importado_por": 39
   },
   {
+   "arquivo": "supabase/functions/_shared/http-envelope.ts",
+   "importado_por": 36
+  },
+  {
    "arquivo": "src/hooks/use-toast.ts",
    "importado_por": 35
   },
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "importado_por": 34
-  },
-  {
-   "arquivo": "src/lib/supabase/chunkedIn.ts",
    "importado_por": 34
   }
  ],

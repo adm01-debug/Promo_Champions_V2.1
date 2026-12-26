@@ -685,7 +685,7 @@
     "ChurnHistoryChart"
    ],
    "export_default": "ChurnHistoryChart",
-   "linhas": 172,
+   "linhas": 174,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -16009,7 +16009,7 @@
     "BlockedRegionsPanel"
    ],
    "export_default": null,
-   "linhas": 135,
+   "linhas": 133,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [
@@ -16053,7 +16053,7 @@
     "GeoAccessLogs"
    ],
    "export_default": null,
-   "linhas": 113,
+   "linhas": 115,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [],
@@ -16081,7 +16081,7 @@
     "GeoBlockingManager"
    ],
    "export_default": null,
-   "linhas": 431,
+   "linhas": 410,
    "dominio": "components/security",
    "hooks_locais": [],
    "tabelas": [
@@ -17969,7 +17969,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 192,
+   "usado_por": 191,
    "orfao": false
   },
   {
@@ -20500,7 +20500,7 @@
     "AdminHistoricoAlertasChurn"
    ],
    "export_default": "AdminHistoricoAlertasChurn",
-   "linhas": 470,
+   "linhas": 482,
    "dominio": "pages",
    "hooks_locais": [
     "useChurnPeriodPreference"
@@ -21633,7 +21633,7 @@
     "FollowUpInteligente"
    ],
    "export_default": "FollowUpInteligente",
-   "linhas": 635,
+   "linhas": 636,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22805,7 +22805,7 @@
     "SecurityDashboard"
    ],
    "export_default": "SecurityDashboard",
-   "linhas": 302,
+   "linhas": 281,
    "dominio": "pages",
    "hooks_locais": [
     "useCircuitBreakerHistory",

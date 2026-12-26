@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
+  "commit": "162253991ecfde0322c89f6d65d0301f1e002d3d",
   "branch": "main",
-  "data_commit": "2026-12-26T05:08:01Z",
+  "data_commit": "2026-12-26T05:14:52Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1622539",
+    "data": "2026-12-26",
+    "assunto": "fix(ui): deixa claro que a lista de países é só cadastro (#1838)"
+   },
+   {
+    "sha": "ecacf5c",
+    "data": "2026-12-26",
+    "assunto": "fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)"
+   },
+   {
+    "sha": "c3a1d54",
+    "data": "2026-12-26",
+    "assunto": "test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)"
+   },
    {
     "sha": "d6db250",
     "data": "2026-12-26",
@@ -116,32 +131,17 @@
     "sha": "6174a9c",
     "data": "2026-12-25",
     "assunto": "fix(db): reset de liga semanal passa a exigir admin ou gestor (#1785)"
-   },
-   {
-    "sha": "fe7be4b",
-    "data": "2026-12-25",
-    "assunto": "fix(db): sales_outbox aceita quarentena e historico tambem no repo (#1791)"
-   },
-   {
-    "sha": "0e6abf5",
-    "data": "2026-12-25",
-    "assunto": "fix(db): saved_filters para de rodar o gatilho de filtro padrao duas vezes (#1788)"
-   },
-   {
-    "sha": "da7b22d",
-    "data": "2026-12-25",
-    "assunto": "fix(ci): gate aceita migration legada do ledger como ja aplicada (#1801)"
    }
   ],
-  "arquivos_mudados_7d": 489,
+  "arquivos_mudados_7d": 515,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 134
+    "mudancas": 136
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 130
+    "mudancas": 133
    },
    {
     "pasta": "src/components/race",
@@ -238,6 +238,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 6
    },
    {
@@ -294,7 +294,7 @@
     "mudancas": 5
    },
    {
-    "arquivo": "src/pages/RaceSpectator.tsx",
+    "arquivo": "src/routes/lazyPages.ts",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4987,
-  "arquivos_codigo": 3501,
-  "linhas_codigo": 572462,
+  "arquivos_total": 4992,
+  "arquivos_codigo": 3504,
+  "linhas_codigo": 573395,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 448,
   "migrations": 974,
   "cron_jobs": 74,
-  "testes": 747,
+  "testes": 751,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 313
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1579,
-   "linhas": 239070
+   "arquivos": 1580,
+   "linhas": 239097
   },
   "src/config": {
    "arquivos": 7,
@@ -683,8 +683,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 246,
-   "linhas": 57742
+   "arquivos": 247,
+   "linhas": 57878
   },
   "src/routes": {
    "arquivos": 5,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 458,
-   "linhas": 85846
+   "arquivos": 459,
+   "linhas": 86616
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 93
+  "arquivos_acima_500_linhas": 94
  },
  "todos": [
   {

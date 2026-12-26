@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3400)",
-   "SQL (1033)",
+   "TypeScript (3403)",
+   "SQL (1035)",
    "Markdown (313)",
    "JavaScript (97)",
    "JSON (40)",
@@ -1641,7 +1641,7 @@
   {
    "arquivo": "sql-coverage-matrix.md",
    "titulo": "Matriz de cobertura — suites SQL × tabelas public",
-   "linhas": 506
+   "linhas": 523
   }
  ],
  "docs_em_subpastas": [
@@ -2097,6 +2097,10 @@
     "arquivos": 1
    },
    {
+    "host": "banco.teste",
+    "arquivos": 1
+   },
+   {
     "host": "bwwbeyolnnzppeuhgkcd.supabase.co",
     "arquivos": 1
    },
@@ -2130,6 +2134,10 @@
    },
    {
     "host": "edge.test",
+    "arquivos": 1
+   },
+   {
+    "host": "edge.teste",
     "arquivos": 1
    },
    {
@@ -2542,6 +2550,10 @@
    },
    {
     "papel": "listitem",
+    "ocorrencias": 2
+   },
+   {
+    "papel": "note",
     "ocorrencias": 2
    },
    {

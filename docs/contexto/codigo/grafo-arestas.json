@@ -7712,7 +7712,6 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
-   "src/components/ui/label.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
@@ -14744,7 +14743,9 @@
   ],
   "supabase/functions/check-quote-expiration/index.ts": [
    "supabase/functions/_shared/business-date.ts",
+   "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
@@ -14889,7 +14890,9 @@
   ],
   "supabase/functions/detect-client-churn-alerts/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -15621,6 +15624,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-body.ts",
    "supabase/functions/_shared/request-id.ts",
@@ -15677,6 +15681,7 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/notification-categories.ts",
    "supabase/functions/_shared/request-id.ts"
   ],

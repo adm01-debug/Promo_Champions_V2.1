@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
+  "sha": "162253991ecfde0322c89f6d65d0301f1e002d3d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-26 05:12 UTC",
-  "files_total": 4992,
-  "code_files": 4534,
-  "code_lines": 643298
+  "generated_at": "2026-12-26 05:18 UTC",
+  "files_total": 4997,
+  "code_files": 4539,
+  "code_lines": 644637
  },
  "version": "1.3.2",
- "facts_hash": "e56c4748d6a7d03f",
+ "facts_hash": "c4b2e9c0c858f3e9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -468,9 +468,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1790,
-   ".ts": 1609,
-   ".sql": 1033,
+   ".tsx": 1792,
+   ".ts": 1610,
+   ".sql": 1035,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -76727,6 +76727,8 @@
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/hardening_catalogo_assertions.sql",
    "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+   "supabase/tests/integridade_comercial_assertions.sql",
+   "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -111727,6 +111729,15 @@
    },
    {
     "path": "",
+    "file": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+    "component": "AdminHistoricoAlertasChurn.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 1
+   },
+   {
+    "path": "",
     "file": "src/pages/AdminHistoricoAlertasChurn.tsx",
     "component": "AdminHistoricoAlertasChurn",
     "tables_transitive": [],
@@ -117134,7 +117145,8 @@
     "tables": [
      "_internal_secrets",
      "notifications",
-     "quotes"
+     "quotes",
+     "sales"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -117149,7 +117161,7 @@
      "notify_failed"
     ],
     "webhook_events": [],
-    "idempotency": false
+    "idempotency": true
    },
    {
     "name": "check-v4-callback-alerts",
@@ -117599,6 +117611,7 @@
      "client_churn_alerts_state",
      "notifications",
      "sales",
+     "salespeople",
      "tasks"
     ],
     "env": [
@@ -119711,6 +119724,7 @@
      "notifications",
      "renewals",
      "sales",
+     "salespeople",
      "tasks"
     ],
     "env": [],
@@ -123142,7 +123156,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1579,
+  "components_count": 1580,
   "hooks": [
    {
     "name": "useContacts",
@@ -128234,8 +128248,8 @@
   },
   {
    "module": "src/components",
-   "files": 1579,
-   "lines": 239069,
+   "files": 1580,
+   "lines": 239096,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -129319,8 +129333,8 @@
   },
   {
    "module": "src/pages",
-   "files": 246,
-   "lines": 57742,
+   "files": 247,
+   "lines": 57878,
    "tables": [
     "achievements",
     "activities",
@@ -129452,6 +129466,7 @@
     "src/pages/AdminComissoes.tsx",
     "src/pages/AdminDashboard.tsx",
     "src/pages/AdminFilaTarefasAutomaticas.tsx",
+    "src/pages/AdminHistoricoAlertasChurn.test.tsx",
     "src/pages/AdminHistoricoAlertasChurn.tsx",
     "src/pages/AdminPremiacoes.test.tsx",
     "src/pages/AdminPremiacoes.tsx",
@@ -129513,8 +129528,7 @@
     "src/pages/CustomerSuccess360.tsx",
     "src/pages/CustomerSuccessHub.tsx",
     "src/pages/DashboardCustom.tsx",
-    "src/pages/DealIntelligence.tsx",
-    "src/pages/DealVelocityPage.test.tsx"
+    "src/pages/DealIntelligence.tsx"
    ]
   },
   {
@@ -129764,8 +129778,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 458,
-   "lines": 85846,
+   "files": 459,
+   "lines": 86616,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -130026,7 +130040,7 @@
     "auth-client-canary.ts: SEC-08 - canario do USE_USER_CLIENT_${FN_NAME}. O playbook do SEC-08 manda migrar ~50 funcoes de service_role para getUserClient \"em canario\", com rollback trivial. Sem esta peca o canario nao existia: a migracao era all-or-nothing e o proprio documento pedia algo que nao estava implementado. Como f …",
     "auth-client-canary_test.ts: SEC-08 - testes do canario. Rodam no tier unit do deno-test-suite (sem rede).",
     "auth-client.ts: SEC-08 — helper de client autenticado para edge functions. Objetivo: reduzir o uso desnecessário de `SUPABASE_SERVICE_ROLE_KEY` em edge functions que só precisam operar em nome do usuário chamador. Enforça as RLS policies como se fosse uma chamada do frontend. Regra de bolso: • Precisa executar em n …",
-    "business-date.ts: Datas de negócio no fuso canônico da operação (America/Sao_Paulo). Substitui o antipadrão `new Date().toISOString().split('T')[0]` (ou `.slice(0, 10)`), que devolve o dia em UTC e erra a data em qualquer horário noturno no Brasil (21h–03h). Usar SEMPRE que a data alimentar filtros, agregações, chave …"
+    "avisos-id-de-login_test.ts: `notifications.user_id` é o id de login (auth.users), não `salespeople.id`: o sino e a RLS filtram por `auth.uid()`. Exceção: churn de vendedor sem login, que admin/gestor leem no histórico. Estes testes executam as edge functions com um PostgREST falso e olham o que elas realmente gravam. Sem impor …"
    ],
    "deps": [
     "https:",
@@ -130049,6 +130063,7 @@
     "supabase/functions/_shared/auth-client-canary.ts",
     "supabase/functions/_shared/auth-client-canary_test.ts",
     "supabase/functions/_shared/auth-client.ts",
+    "supabase/functions/_shared/avisos-id-de-login_test.ts",
     "supabase/functions/_shared/business-date.ts",
     "supabase/functions/_shared/calendario-horas-uteis.ts",
     "supabase/functions/_shared/calendario-horas-uteis_test.ts",
@@ -130120,8 +130135,7 @@
     "supabase/functions/_shared/security-headers.ts",
     "supabase/functions/_shared/semantic-content.ts",
     "supabase/functions/_shared/send-pacer.ts",
-    "supabase/functions/_shared/send-pacer_test.ts",
-    "supabase/functions/_shared/stage-probabilities.ts"
+    "supabase/functions/_shared/send-pacer_test.ts"
    ]
   },
   {
@@ -130227,8 +130241,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 53,
-   "lines": 6254,
+   "files": 55,
+   "lines": 6660,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -130261,6 +130275,8 @@
     "supabase/tests/grant_anon_views_telemetria_assertions.sql",
     "supabase/tests/hardening_catalogo_assertions.sql",
     "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+    "supabase/tests/integridade_comercial_assertions.sql",
+    "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -132938,8 +132954,10 @@
      "src/hooks/useNotifications.ts",
      "src/hooks/useUnreadNotificationsCount.ts",
      "src/pages/AdminHistoricoAlertasChurn.tsx",
+     "supabase/functions/check-quote-expiration/index.ts",
      "supabase/functions/deal-risk-digest/index.ts",
-     "supabase/functions/receive-pode-fechar/index.ts"
+     "supabase/functions/receive-pode-fechar/index.ts",
+     "supabase/functions/renewal-automation/index.ts"
     ],
     "delete": [
      "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
@@ -134358,6 +134376,7 @@
      "supabase/functions/coaching-session-prep/index.ts",
      "supabase/functions/collect-race-powerup/index.ts",
      "supabase/functions/deal-risk-digest/index.ts",
+     "supabase/functions/detect-client-churn-alerts/index.ts",
      "supabase/functions/detect-coaching-opportunities/index.ts",
      "supabase/functions/execute-workflow/index.ts",
      "supabase/functions/extract-deal-stakeholders/index.ts",
@@ -134376,6 +134395,7 @@
      "supabase/functions/receive-pode-fechar/index.ts",
      "supabase/functions/receive-quote-webhook/index.ts",
      "supabase/functions/receive-quote-webhook/vendedor-gifts.ts",
+     "supabase/functions/renewal-automation/index.ts",
      "supabase/functions/sales-assistant-chat/index.ts",
      "supabase/functions/salesperson-coaching/index.ts",
      "supabase/functions/schedule-optimal-send/index.ts",
@@ -147438,6 +147458,18 @@
     "msg": "role_check_failed:${error.message}"
    },
    {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "msg": "${nome} não registrou handler"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "msg": "${oque}: esperado ${b}, obtido ${a}"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "msg": "filtro não suportado: ${coluna}=${filtro}"
+   },
+   {
     "file": "supabase/functions/_shared/calendario-horas-uteis.ts",
     "msg": "calendario_dp_expediente_diferente"
    },
@@ -149238,6 +149270,10 @@
     "text": "três primeiras devolvem vazio e as duas últimas devolvem erro de permissão."
    },
    {
+    "file": "src/components/admin/churn/ChurnHistoryChart.tsx",
+    "text": "chunked-in-safe: no máximo dois ids (vendedor e login)"
+   },
+   {
     "file": "src/components/admin/connections/DbRollbackRatePanel.tsx",
     "text": "* Limite acima do qual o sistema deve alertar (rollbacks/min). */"
    },
@@ -150471,7 +150507,7 @@
    },
    {
     "file": "src/hooks/security/useAdminSeguranca.ts",
-    "text": "Bloqueio por país (somente consulta)"
+    "text": "Cadastro de países (somente consulta; não bloqueia o login)"
    },
    {
     "file": "src/hooks/security/useAdminSeguranca.ts",
@@ -150878,6 +150914,10 @@
     "text": "* Tipo de negócio do nó. Ordem de confiança: `data.kind` (tela atual),"
    },
    {
+    "file": "src/pages/AdminHistoricoAlertasChurn.tsx",
+    "text": "chunked-in-safe: no máximo dois ids (vendedor e login)"
+   },
+   {
     "file": "src/pages/AdminPremiacoes.tsx",
     "text": "Falha de leitura NAO pode virar 'Nenhuma premiacao cadastrada':"
    },
@@ -151059,7 +151099,7 @@
    },
    {
     "file": "src/pages/admin/AdminSegurancaPage.tsx",
-    "text": "- País: consulta de bloqueio geográfico (somente leitura)"
+    "text": "- Países: consulta do cadastro (somente leitura; não bloqueia acesso)"
    },
    {
     "file": "src/pages/admin/AdminSegurancaPage.tsx",
@@ -151140,6 +151180,10 @@
    {
     "file": "supabase/functions/_shared/auth-client.ts",
     "text": "Usado apenas como documentação inline; não é enviado."
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "text": "Como o PostgREST: no máximo 1000 linhas por resposta."
    },
    {
     "file": "supabase/functions/_shared/business-date.ts",
@@ -151612,6 +151656,10 @@
    {
     "file": "supabase/functions/check-quote-expiration/index.ts",
     "text": "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+   },
+   {
+    "file": "supabase/functions/check-quote-expiration/index.ts",
+    "text": "máximo uma repetição. Se a consulta falhar, não insere nada, mas a expiração"
    },
    {
     "file": "supabase/functions/coaching-session-prep/index.ts",
@@ -175648,6 +175696,26 @@
     "value": "5"
    },
    {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "name": "SEGREDO",
+    "value": "'segredo-de-teste'"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "name": "COM_LOGIN",
+    "value": "'11111111-1111-4111-8111-111111111111'"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "name": "SEM_LOGIN",
+    "value": "'22222222-2222-4222-8222-222222222222'"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "name": "LOGIN",
+    "value": "'33333333-3333-4333-8333-333333333333'"
+   },
+   {
     "file": "supabase/functions/_shared/business-date.ts",
     "name": "BUSINESS_TZ",
     "value": "\"America/Sao_Paulo\""
@@ -185129,6 +185197,66 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "upcoming",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "upcoming",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "in_progress",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "cancelled",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+    "field": "status",
+    "value": "cancelled",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/_shared/channel-interactions.ts",
     "field": "status",
     "value": "replied",
@@ -186452,6 +186580,12 @@
     "file": "supabase/functions/check-quote-expiration/index.ts",
     "field": "status",
     "value": "sent",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/check-quote-expiration/index.ts",
+    "field": "type",
+    "value": "quote_expiring",
     "kind": "filtra"
    },
    {
@@ -189398,6 +189532,12 @@
     "file": "supabase/functions/renewal-automation/index.ts",
     "field": "status",
     "value": "upcoming",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/renewal-automation/index.ts",
+    "field": "type",
+    "value": "renewal_urgent",
     "kind": "filtra"
    },
    {
@@ -197690,15 +197830,19 @@
    },
    {
     "file": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
-    "name": "lista os países bloqueados"
+    "name": "lista os países cadastrados"
    },
    {
     "file": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
-    "name": "avisa quando nenhum país está bloqueado"
+    "name": "avisa quando nenhum país está cadastrado"
    },
    {
     "file": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
     "name": "mostra erro ao ler a lista"
+   },
+   {
+    "file": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
+    "name": "diz que é só cadastro e que nada é bloqueado"
    },
    {
     "file": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
@@ -202122,11 +202266,11 @@
    },
    {
     "file": "src/components/security/BlockedRegionsPanel.test.tsx",
-    "name": "sem pais bloqueado, diz que o acesso e liberado"
+    "name": "sem pais cadastrado, avisa que e so cadastro"
    },
    {
     "file": "src/components/security/BlockedRegionsPanel.test.tsx",
-    "name": "lista os paises bloqueados de verdade, com codigo e motivo"
+    "name": "lista os paises cadastrados, com codigo e motivo"
    },
    {
     "file": "src/components/security/BlockedRegionsPanel.test.tsx",
@@ -202135,6 +202279,14 @@
    {
     "file": "src/components/security/BlockedRegionsPanel.test.tsx",
     "name": "o botao leva para a tela onde a gestao completa existe"
+   },
+   {
+    "file": "src/components/security/GeoBlockingManager.test.tsx",
+    "name": "GeoBlockingManager"
+   },
+   {
+    "file": "src/components/security/GeoBlockingManager.test.tsx",
+    "name": "diz que é só cadastro e não oferece chave de bloqueio"
    },
    {
     "file": "src/components/security/KnownDevices.test.tsx",
@@ -211165,6 +211317,18 @@
     "name": "busca pelo cliente mesmo sem vendedor vinculado"
    },
    {
+    "file": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+    "name": "AdminHistoricoAlertasChurn"
+   },
+   {
+    "file": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+    "name": "nomeia o vendedor no alerta novo (login) e no antigo (id de vendedor)"
+   },
+   {
+    "file": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+    "name": "filtrar por vendedor busca os dois ids na tabela e no gráfico"
+   },
+   {
     "file": "src/pages/AdminPremiacoes.test.tsx",
     "name": "AdminPremiacoes"
    },
@@ -211395,6 +211559,10 @@
    {
     "file": "src/pages/FollowUpInteligente.test.tsx",
     "name": "sem lead esfriando continua mostrando "
+   },
+   {
+    "file": "src/pages/FollowUpInteligente.test.tsx",
+    "name": "o log grava o id de login e a tarefa grava o id de vendedor"
    },
    {
     "file": "src/pages/GamifiedProfilePage.test.tsx",
@@ -243958,10 +244126,6 @@
     "limit": "500"
    },
    {
-    "file": "supabase/functions/detect-client-churn-alerts/index.ts",
-    "limit": "1"
-   },
-   {
     "file": "supabase/functions/detect-coaching-opportunities/index.ts",
     "limit": "10000"
    },
@@ -246801,7 +246965,8 @@
       "escreve:supabase/functions/qbr-generator/index.ts"
      ],
      "quote_expiring": [
-      "escreve:supabase/functions/check-quote-expiration/index.ts"
+      "escreve:supabase/functions/check-quote-expiration/index.ts",
+      "filtra:supabase/functions/check-quote-expiration/index.ts"
      ],
      "stuck_stage": [
       "escreve:supabase/functions/detect-winloss-at-risk/scoring.ts"
@@ -246867,6 +247032,9 @@
      ],
      "ADD": [
       "compara:supabase/functions/ranking-api/index.ts"
+     ],
+     "renewal_urgent": [
+      "filtra:supabase/functions/renewal-automation/index.ts"
      ],
      "weekday": [
       "compara:supabase/functions/schedule-optimal-send/index.ts",
@@ -247123,6 +247291,7 @@
       "escreve:src/pages/AdminAuditoriaPremiacoes.tsx",
       "escreve:src/pages/admin/AdminComercial.tsx",
       "escreve:src/types/sales.ts",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/create-stagnant-tasks/index.ts",
       "escreve:supabase/functions/detect-client-churn-alerts/index.ts",
       "escreve:supabase/functions/dialer-queue-builder/index.ts",
@@ -247261,6 +247430,7 @@
       "escreve:src/hooks/useNPSSurveys.ts",
       "escreve:src/hooks/useWhatsApp.ts",
       "escreve:src/pages/FollowUpAudit.tsx",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/_shared/channel-interactions_test.ts",
       "escreve:supabase/functions/process-scheduled-sends/index.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
@@ -247327,6 +247497,7 @@
       "escreve:src/hooks/calendar/useAgendaEvents.ts",
       "escreve:src/hooks/tasks/useTaskMutations.ts",
       "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
       "escreve:supabase/functions/behavioral-analysis/index.ts",
       "escreve:supabase/functions/email-bulk-send/index.ts",
@@ -247416,6 +247587,7 @@
       "escreve:src/hooks/sequences/useSendTimeOptimization.ts",
       "escreve:src/hooks/win-loss/useAsyncReplayQueue.ts",
       "escreve:src/pages/AdminAuditoriaPremiacoes.tsx",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
       "filtra:supabase/functions/create-stagnant-tasks/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts"
@@ -247449,6 +247621,7 @@
      ],
      "won": [
       "compara:src/components/competitive/PerformanceBets.tsx",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
       "filtra:supabase/functions/_shared/sale_status_won_lint_test.ts",
       "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
@@ -247462,6 +247635,7 @@
       "escreve:src/components/race/admin/SeasonsManagerTable.tsx",
       "escreve:src/hooks/race/useRaceSeason.ts",
       "escreve:src/pages/CompetitiveSeasonsAdmin.tsx",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "filtra:supabase/functions/renewal-automation/index.ts"
      ],
      "accepted": [
@@ -247593,6 +247767,7 @@
       "compara:supabase/functions/customer-success-360/index.ts",
       "escreve:src/components/dashboard/MyAssignedTasks.tsx",
       "escreve:src/hooks/customer-success/useOnboardingJourneys.ts",
+      "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/onboarding-launcher/index.ts"
      ],
      "high": [
@@ -292445,7 +292620,7 @@
   },
   "src/components/admin/churn/ChurnHistoryChart.tsx": {
    "path": "src/components/admin/churn/ChurnHistoryChart.tsx",
-   "lines": 172,
+   "lines": 174,
    "exports": [
     "const ChurnHistoryChart"
    ],
@@ -292471,6 +292646,9 @@
      "value": "churn_alert",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "chunked-in-safe: no máximo dois ids (vendedor e login)"
    ],
    "pagination": [
     "5000"
@@ -293189,16 +293367,17 @@
   },
   "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx": {
    "path": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
-   "lines": 74,
+   "lines": 79,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent(/2 letras/);\n  });\n\n  it("
    ],
    "tests": [
     "BloqueioPaisPanel",
-    "lista os países bloqueados",
-    "avisa quando nenhum país está bloqueado",
+    "lista os países cadastrados",
+    "avisa quando nenhum país está cadastrado",
     "mostra erro ao ler a lista",
+    "diz que é só cadastro e que nada é bloqueado",
     "recusa código inválido",
     "consulta o código normalizado e mostra o resultado"
    ]
@@ -311154,22 +311333,22 @@
   },
   "src/components/security/BlockedRegionsPanel.test.tsx": {
    "path": "src/components/security/BlockedRegionsPanel.test.tsx",
-   "lines": 85,
+   "lines": 86,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent(/não foi possível ler/i);\n  });\n\n  it("
    ],
    "tests": [
     "BlockedRegionsPanel",
-    "sem pais bloqueado, diz que o acesso e liberado",
-    "lista os paises bloqueados de verdade, com codigo e motivo",
+    "sem pais cadastrado, avisa que e so cadastro",
+    "lista os paises cadastrados, com codigo e motivo",
     "erro de leitura aparece sem derrubar o painel",
     "o botao leva para a tela onde a gestao completa existe"
    ]
   },
   "src/components/security/BlockedRegionsPanel.tsx": {
    "path": "src/components/security/BlockedRegionsPanel.tsx",
-   "lines": 135,
+   "lines": 133,
    "exports": [
     "function BlockedRegionsPanel"
    ],
@@ -311215,9 +311394,18 @@
     ";\nimport { Skeleton } from "
    ]
   },
+  "src/components/security/GeoBlockingManager.test.tsx": {
+   "path": "src/components/security/GeoBlockingManager.test.tsx",
+   "lines": 40,
+   "is_test": true,
+   "tests": [
+    "GeoBlockingManager",
+    "diz que é só cadastro e não oferece chave de bloqueio"
+   ]
+  },
   "src/components/security/GeoBlockingManager.tsx": {
    "path": "src/components/security/GeoBlockingManager.tsx",
-   "lines": 431,
+   "lines": 410,
    "exports": [
     "function GeoBlockingManager"
    ],
@@ -311611,7 +311799,7 @@
   },
   "src/components/security/geo/GeoAccessLogs.tsx": {
    "path": "src/components/security/geo/GeoAccessLogs.tsx",
-   "lines": 113,
+   "lines": 115,
    "exports": [
     "const GeoAccessLogs"
    ]
@@ -339526,7 +339714,7 @@
     "* Teto de tentativas lidas para o resumo de falhas (limite do PostgREST é 1000). */",
     "Rate limit (simulação)",
     "* Ações com rate limit ativo (`rate_limit_settings`), para o simulador. */",
-    "Bloqueio por país (somente consulta)",
+    "Cadastro de países (somente consulta; não bloqueia o login)",
     "Visitantes identificados (LGPD — somente leitura)"
    ],
    "hooks": [
@@ -347216,9 +347404,19 @@
     "invoke("
    ]
   },
+  "src/pages/AdminHistoricoAlertasChurn.test.tsx": {
+   "path": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+   "lines": 100,
+   "is_test": true,
+   "tests": [
+    "AdminHistoricoAlertasChurn",
+    "nomeia o vendedor no alerta novo (login) e no antigo (id de vendedor)",
+    "filtrar por vendedor busca os dois ids na tabela e no gráfico"
+   ]
+  },
   "src/pages/AdminHistoricoAlertasChurn.tsx": {
    "path": "src/pages/AdminHistoricoAlertasChurn.tsx",
-   "lines": 470,
+   "lines": 482,
    "exports": [
     "default AdminHistoricoAlertasChurn"
    ],
@@ -347234,6 +347432,7 @@
    ],
    "table_cols": {
     "salespeople": [
+     "auth_user_id",
      "id",
      "is_active",
      "name"
@@ -347275,6 +347474,9 @@
      "value": "churn_alert",
      "kind": "filtra"
     }
+   ],
+   "rule_comments": [
+    "chunked-in-safe: no máximo dois ids (vendedor e login)"
    ]
   },
   "src/pages/AdminPremiacoes.test.tsx": {
@@ -348594,17 +348796,18 @@
   },
   "src/pages/FollowUpInteligente.test.tsx": {
    "path": "src/pages/FollowUpInteligente.test.tsx",
-   "lines": 67,
+   "lines": 111,
    "is_test": true,
    "tests": [
     "FollowUpInteligente",
     "falha de leitura nao aparece como ",
-    "sem lead esfriando continua mostrando "
+    "sem lead esfriando continua mostrando ",
+    "o log grava o id de login e a tarefa grava o id de vendedor"
    ]
   },
   "src/pages/FollowUpInteligente.tsx": {
    "path": "src/pages/FollowUpInteligente.tsx",
-   "lines": 635,
+   "lines": 636,
    "exports": [
     "default FollowUpInteligente"
    ],
@@ -350067,7 +350270,7 @@
   },
   "src/pages/SecurityDashboard.tsx": {
    "path": "src/pages/SecurityDashboard.tsx",
-   "lines": 302,
+   "lines": 281,
    "exports": [
     "default SecurityDashboard"
    ],
@@ -351192,7 +351395,7 @@
    ],
    "rule_comments": [
     "um e-mail (falhas + pedidos de redefinição) e simulador de rate limit",
-    "- País: consulta de bloqueio geográfico (somente leitura)",
+    "- Países: consulta do cadastro (somente leitura; não bloqueia acesso)",
     "- Visitantes: visitantes identificados do site (LGPD, somente leitura)"
    ]
   },
@@ -354094,6 +354297,89 @@
    "doc": "SEC-08 — helper de client autenticado para edge functions. Objetivo: reduzir o uso desnecessário de `SUPABASE_SERVICE_ROLE_KEY` em edge functions que só precisam operar em nome do usuário chamador. Enforça as RLS policies como se fosse uma chamada do frontend. Regra de bolso: • Precisa executar em n …",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/avisos-id-de-login_test.ts": {
+   "path": "supabase/functions/_shared/avisos-id-de-login_test.ts",
+   "lines": 629,
+   "errors": [
+    "${nome} não registrou handler",
+    "${oque}: esperado ${b}, obtido ${a}",
+    "filtro não suportado: ${coluna}=${filtro}"
+   ],
+   "params": [
+    {
+     "name": "SEGREDO",
+     "value": "'segredo-de-teste'"
+    },
+    {
+     "name": "COM_LOGIN",
+     "value": "'11111111-1111-4111-8111-111111111111'"
+    },
+    {
+     "name": "SEM_LOGIN",
+     "value": "'22222222-2222-4222-8222-222222222222'"
+    },
+    {
+     "name": "LOGIN",
+     "value": "'33333333-3333-4333-8333-333333333333'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "upcoming",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "sent",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "upcoming",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "in_progress",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Como o PostgREST: no máximo 1000 linhas por resposta."
+   ],
+   "doc": "`notifications.user_id` é o id de login (auth.users), não `salespeople.id`: o sino e a RLS filtram por `auth.uid()`. Exceção: churn de vendedor sem login, que admin/gestor leem no histórico. Estes testes executam as edge functions com um PostgREST falso e olham o que elas realmente gravam. Sem impor …"
+  },
   "supabase/functions/_shared/business-date.ts": {
    "path": "supabase/functions/_shared/business-date.ts",
    "lines": 101,
@@ -355124,7 +355410,7 @@
   },
   "supabase/functions/_shared/privileged-churn-auth_contract_test.ts": {
    "path": "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
-   "lines": 53,
+   "lines": 55,
    "tables": [
     {
      "table": "churn_alert_settings",
@@ -359508,7 +359794,7 @@
   },
   "supabase/functions/check-quote-expiration/index.ts": {
    "path": "supabase/functions/check-quote-expiration/index.ts",
-   "lines": 119,
+   "lines": 146,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -359516,6 +359802,10 @@
     },
     {
      "table": "quotes",
+     "op": "select"
+    },
+    {
+     "table": "notifications",
      "op": "select"
     },
     {
@@ -359535,6 +359825,11 @@
     "quotes": [
      "status",
      "valid_until"
+    ],
+    "notifications": [
+     "metadata",
+     "type",
+     "user_id"
     ]
    },
    "env": [
@@ -359558,13 +359853,19 @@
      "kind": "filtra"
     },
     {
+     "field": "type",
+     "value": "quote_expiring",
+     "kind": "filtra"
+    },
+    {
      "field": "status",
      "value": "sent",
      "kind": "filtra"
     }
    ],
    "rule_comments": [
-    "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron)."
+    "Autorização: apenas chamada interna (service_role ou X-Cron-Secret do pg_cron).",
+    "máximo uma repetição. Se a consulta falhar, não insere nada, mas a expiração"
    ],
    "side_effects": [
     "notifyError",
@@ -360990,7 +361291,7 @@
   },
   "supabase/functions/detect-client-churn-alerts/index.ts": {
    "path": "supabase/functions/detect-client-churn-alerts/index.ts",
-   "lines": 412,
+   "lines": 493,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -361009,12 +361310,16 @@
      "op": "select"
     },
     {
-     "table": "notifications",
-     "op": "insert"
+     "table": "salespeople",
+     "op": "select"
     },
     {
      "table": "tasks",
      "op": "select"
+    },
+    {
+     "table": "notifications",
+     "op": "insert"
     },
     {
      "table": "tasks",
@@ -361041,6 +361346,7 @@
      "min_level"
     ],
     "sales": [
+     "client_id",
      "client_name",
      "created_at",
      "salesperson_id",
@@ -361054,9 +361360,14 @@
      "last_task_id",
      "salesperson_id"
     ],
+    "salespeople": [
+     "auth_user_id",
+     "id"
+    ],
     "tasks": [
+     "client_id",
      "created_at",
-     "description",
+     "deleted_at",
      "id",
      "salesperson_id",
      "status",
@@ -361100,9 +361411,6 @@
      "params": "daysSince: number, expectedInterval: number | null",
      "body": "if (!expectedInterval || expectedInterval <= 0) { if (daysSince >= ABSOLUTE_THRESHOLDS.critical) return 'critical'; if (daysSince >= ABSOLUTE_THRESHOLDS.high) return 'high'; if (daysSince >= ABSOLUTE_THRESHOLDS.medium) return 'medium'; return 'low'; } const ratio = daysSince / expectedInterval; if (ratio >= RATIO_THRESHOLDS.critical) return 'critical'; if (ratio >= RATIO_THRESHOLDS.high) return 'high'; if (ratio >= RATIO_THRESHOLDS.medium) return 'medium'; return 'low';"
     }
-   ],
-   "pagination": [
-    "1"
    ],
    "uses_service_role": true
   },
@@ -368418,7 +368726,7 @@
   },
   "supabase/functions/receive-pode-fechar/index.ts": {
    "path": "supabase/functions/receive-pode-fechar/index.ts",
-   "lines": 318,
+   "lines": 316,
    "tables": [
     {
      "table": "notifications",
@@ -368434,10 +368742,6 @@
     },
     {
      "table": "sales",
-     "op": "select"
-    },
-    {
-     "table": "salespeople",
      "op": "select"
     },
     {
@@ -369305,7 +369609,7 @@
   },
   "supabase/functions/renewal-automation/index.ts": {
    "path": "supabase/functions/renewal-automation/index.ts",
-   "lines": 193,
+   "lines": 226,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -369320,8 +369624,16 @@
      "op": "select"
     },
     {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
      "table": "tasks",
      "op": "insert"
+    },
+    {
+     "table": "notifications",
+     "op": "select"
     },
     {
      "table": "notifications",
@@ -369346,6 +369658,15 @@
      "created_at",
      "salesperson_id",
      "title"
+    ],
+    "salespeople": [
+     "auth_user_id",
+     "id"
+    ],
+    "notifications": [
+     "metadata",
+     "type",
+     "user_id"
     ]
    },
    "rpc": [
@@ -369361,6 +369682,11 @@
     {
      "field": "status",
      "value": "upcoming",
+     "kind": "filtra"
+    },
+    {
+     "field": "type",
+     "value": "renewal_urgent",
      "kind": "filtra"
     }
    ],
@@ -380291,6 +380617,20 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/integridade_comercial_assertions.sql": {
+   "path": "supabase/tests/integridade_comercial_assertions.sql",
+   "lines": 207,
+   "is_test": true
+  },
+  "supabase/tests/integridade_tabelas_com_dados_assertions.sql": {
+   "path": "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
+   "lines": 199,
+   "is_test": true,
+   "temporal": [
+    "AND next_attempt_at < now() - interval '24 hours';",
+    "WHERE expires_at < now() AND last_activity > now() - interval '1 hour';"
+   ]
+  },
   "supabase/tests/internal_edge_job_allowlist_assertions.sql": {
    "path": "supabase/tests/internal_edge_job_allowlist_assertions.sql",
    "lines": 57,
@@ -382726,10 +383066,64 @@
   }
  },
  "git": {
-  "sha": "d6db250eee511e52577d1c46f0c6a051bdb3003f",
+  "sha": "162253991ecfde0322c89f6d65d0301f1e002d3d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1622539",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(ui): deixa claro que a lista de países é só cadastro (#1838)",
+    "files": [
+     "docs/FUNCIONALIDADES_COMPLETAS.md",
+     "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
+     "src/components/admin/seguranca/BloqueioPaisPanel.tsx",
+     "src/components/security/BlockedRegionsPanel.test.tsx",
+     "src/components/security/BlockedRegionsPanel.tsx",
+     "src/components/security/GeoBlockingManager.test.tsx",
+     "src/components/security/GeoBlockingManager.tsx",
+     "src/components/security/geo/GeoAccessLogs.tsx",
+     "src/components/security/geo/GeoStatsCards.tsx",
+     "src/hooks/security/useAdminSeguranca.ts",
+     "src/pages/Configuracoes.tsx",
+     "src/pages/SecurityDashboard.tsx",
+     "src/pages/admin/AdminSegurancaPage.test.tsx",
+     "src/pages/admin/AdminSegurancaPage.tsx"
+    ]
+   },
+   {
+    "sha": "ecacf5c",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)",
+    "files": [
+     "src/components/admin/churn/ChurnHistoryChart.tsx",
+     "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+     "src/pages/AdminHistoricoAlertasChurn.tsx",
+     "src/pages/FollowUpInteligente.test.tsx",
+     "src/pages/FollowUpInteligente.tsx",
+     "supabase/functions/_shared/avisos-id-de-login_test.ts",
+     "supabase/functions/_shared/privileged-churn-auth_contract_test.ts",
+     "supabase/functions/check-quote-expiration/index.ts",
+     "supabase/functions/detect-client-churn-alerts/index.ts",
+     "supabase/functions/receive-pode-fechar/index.ts",
+     "supabase/functions/renewal-automation/index.ts"
+    ]
+   },
+   {
+    "sha": "c3a1d54",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)",
+    "files": [
+     "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
+     "scripts/run-sql-tests.sh",
+     "sql-coverage-matrix.md",
+     "supabase/tests/integridade_comercial_assertions.sql",
+     "supabase/tests/integridade_tabelas_com_dados_assertions.sql"
+    ]
+   },
    {
     "sha": "d6db250",
     "date": "2026-12-26",
@@ -383034,117 +383428,87 @@
     "files": [
      "docs/auditoria/AUDITORIA_TECNICA_EXAUSTIVA_2026-09-02.md"
     ]
-   },
-   {
-    "sha": "921c52d",
-    "date": "2026-12-25",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#1802)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
-   },
-   {
-    "sha": "af28268",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "docs(crm): o status 'closed' e registro proprio, nao sobra do bitrix (#1783)",
-    "files": [
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "src/constants/index.ts"
-    ]
-   },
-   {
-    "sha": "00efd8d",
-    "date": "2026-12-25",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    6
+    5
    ],
    [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    4
+    3
+   ],
+   [
+    "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
+    2
    ],
    [
     "inventario/estado/rotas.json",
     2
    ],
    [
-    "src/components/customer-success/CS360Tabs.tsx",
+    "docs/FUNCIONALIDADES_COMPLETAS.md",
     1
    ],
    [
-    "src/components/customer-success/CsAccountOwnerFields.tsx",
+    "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
     1
    ],
    [
-    "src/components/customer-success/CustomerSuccess360Hub.tsx",
+    "src/components/admin/seguranca/BloqueioPaisPanel.tsx",
     1
    ],
    [
-    "src/components/customer-success/QbrSchedulePanel.tsx",
+    "src/components/security/BlockedRegionsPanel.test.tsx",
     1
    ],
    [
-    "src/components/customer-success/RenewalsPanel.tsx",
+    "src/components/security/BlockedRegionsPanel.tsx",
     1
    ],
    [
-    "src/components/customer-success/RenewalsQbrPanels.test.tsx",
+    "src/components/security/GeoBlockingManager.test.tsx",
     1
    ],
    [
-    "src/hooks/customer-success/useRenewalsQbr.test.tsx",
+    "src/components/security/GeoBlockingManager.tsx",
     1
    ],
    [
-    "src/hooks/customer-success/useRenewalsQbr.ts",
+    "src/components/security/geo/GeoAccessLogs.tsx",
     1
    ],
    [
-    "src/pages/ClientHealthScore.tsx",
+    "src/components/security/geo/GeoStatsCards.tsx",
     1
    ],
    [
-    "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
+    "src/hooks/security/useAdminSeguranca.ts",
     1
    ],
    [
-    "supabase/functions/send-alert-notifications/index.ts",
+    "src/pages/Configuracoes.tsx",
     1
    ],
    [
-    "supabase/functions/send-alert-notifications/janela-de-envio.ts",
+    "src/pages/SecurityDashboard.tsx",
     1
    ],
    [
-    "src/components/lead-scoring/LeadChurnAlertsPanel.tsx",
+    "src/pages/admin/AdminSegurancaPage.test.tsx",
     1
    ],
    [
-    "src/components/lead-scoring/LeadNeuralDossier.tsx",
+    "src/pages/admin/AdminSegurancaPage.tsx",
     1
    ],
    [
-    "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-    1
-   ],
-   [
-    "src/components/lead-scoring/LeadScoringDashboard.tsx",
+    "src/components/admin/churn/ChurnHistoryChart.tsx",
     1
    ]
   ]

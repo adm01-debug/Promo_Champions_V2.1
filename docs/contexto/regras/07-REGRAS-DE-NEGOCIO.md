@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d6db250eee` · branch `main` · 2026-12-26 05:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `162253991e` · branch `main` · 2026-12-26 05:18 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1530,7 +1530,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `push` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
 | `type` | `qbr_scheduled` | escreve | `supabase/functions/qbr-scheduler/index.ts` |
 | `type` | `quarter` | compara | `src/components/revenue-intelligence/forecastHelpers.ts` |
-| `type` | `quote_expiring` | escreve | `supabase/functions/check-quote-expiration/index.ts` |
+| `type` | `quote_expiring` | escreve, filtra | `supabase/functions/check-quote-expiration/index.ts` |
 | `type` | `reassign` | escreve | `supabase/functions/territory-optimization/index.ts` |
 | `type` | `rebalance` | escreve | `supabase/functions/territory-optimization/index.ts` |
 | `type` | `recent_activities` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
@@ -1538,6 +1538,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `recovery` | escreve | `supabase/functions/send-password-reset/index.ts` |
 | `type` | `registration` | escreve | `supabase/functions/webauthn/index.ts` |
 | `type` | `removed` | compara | `src/hooks/useQueryPerformance.ts` |
+| `type` | `renewal_urgent` | filtra | `supabase/functions/renewal-automation/index.ts` |
 | `type` | `reply` | escreve | `supabase/functions/whatsapp-inbound-webhook/index.ts` |
 | `type` | `revenue` | compara, escreve | `src/components/dashboard/DashboardEmptyState.tsx`<br>`src/types/index.ts` |
 | `type` | `revenue_kpi` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
@@ -1647,12 +1648,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `breached` | compara | `src/components/pipeline/SLADashboard.tsx`<br>`src/hooks/useDealSLAs.ts` |
 | `status` | `busy` | compara | `supabase/functions/twilio-call-status/index.ts` |
 | `status` | `canceled` | compara | `supabase/functions/twilio-call-status/index.ts` |
-| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +18 |
+| `status` | `cancelled` | compara, escreve, filtra | `src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/customer-success/cs360HubUtils.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/components/vendedor/VendedorBottomRow.tsx`<br>… +19 |
 | `status` | `churned` | compara | `src/pages/ClientHealthScore.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +62 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +63 |
 | `status` | `confirmed` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -1691,7 +1692,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `idle` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx` |
 | `status` | `ignored` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `ignored_event` | escreve | `supabase/functions/_shared/webhook-inbound-log_test.ts` |
-| `status` | `in_progress` | compara, escreve | `src/components/dashboard/MyAssignedTasks.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/customer-success/useOnboardingJourneys.ts`<br>`src/pages/AdminSolicitacoesTitular.tsx`<br>`src/pages/OnboardingTracking.tsx`<br>… +2 |
+| `status` | `in_progress` | compara, escreve | `src/components/dashboard/MyAssignedTasks.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/customer-success/useOnboardingJourneys.ts`<br>`src/pages/AdminSolicitacoesTitular.tsx`<br>`src/pages/OnboardingTracking.tsx`<br>… +3 |
 | `status` | `inactive` | compara, filtra | `src/components/portfolio/PortfolioCloserGrid.tsx`<br>`src/hooks/crm/useClientPortfolio.ts`<br>`supabase/functions/auto-reassign-inactive/index.ts` |
 | `status` | `inativo` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `initiated` | escreve | `supabase/functions/twilio-click-to-call/index.ts` |
@@ -1705,8 +1706,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `medium` | compara | `src/components/sdr/PredictiveSuccessMap.tsx` |
 | `status` | `meta` | compara | `src/pages/admin/AdminPlatformSLOPage.tsx` |
 | `status` | `method_not_allowed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `missing_signature` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| … +209 linhas — lista completa em `context.json` | | | |
+| … +210 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -3817,6 +3817,10 @@ _nenhum item encontrado_
 | `AI_CHAT_MODEL` | `'deepseek-flash'` | `supabase/functions/_shared/ai-gateway.ts` |
 | `AI_EMBEDDING_DIMENSIONS` | `768` | `supabase/functions/_shared/ai-gateway.ts` |
 | `RECIPIENT_TTL_MS` | `5` | `supabase/functions/_shared/alert-escalation.ts` |
+| `SEGREDO` | `'segredo-de-teste'` | `supabase/functions/_shared/avisos-id-de-login_test.ts` |
+| `COM_LOGIN` | `'11111111-1111-4111-8111-111111111111'` | `supabase/functions/_shared/avisos-id-de-login_test.ts` |
+| `SEM_LOGIN` | `'22222222-2222-4222-8222-222222222222'` | `supabase/functions/_shared/avisos-id-de-login_test.ts` |
+| `LOGIN` | `'33333333-3333-4333-8333-333333333333'` | `supabase/functions/_shared/avisos-id-de-login_test.ts` |
 | `BUSINESS_TZ` | `"America/Sao_Paulo"` | `supabase/functions/_shared/business-date.ts` |
 | `INICIO_MS` | `8` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
 | `FIM_MS` | `18` | `supabase/functions/_shared/calendario-horas-uteis.ts` |
@@ -3892,11 +3896,7 @@ _nenhum item encontrado_
 | `LARGURA` | `595.28` | `supabase/functions/export-winloss-pdf/index.ts` |
 | `ALTURA` | `841.89` | `supabase/functions/export-winloss-pdf/index.ts` |
 | `MARGEM` | `56` | `supabase/functions/export-winloss-pdf/index.ts` |
-| `PEDACO` | `0` | `supabase/functions/export-winloss-pdf/index.ts` |
-| `HIT_TTL_MS` | `90` | `supabase/functions/geocode-proxy/index.ts` |
-| `MISS_TTL_MS` | `14` | `supabase/functions/geocode-proxy/index.ts` |
-| `TAMANHO_DA_PAGINA` | `100` | `supabase/functions/helpdesk-sync/vinculo.ts` |
-| … +109 linhas — lista completa em `context.json` | | |
+| … +113 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4481,7 +4481,6 @@ _nenhum item encontrado_
 | 50000 | `supabase/functions/demand-forecast/index.ts` |
 | 100 | `supabase/functions/detect-at-risk-deals/index.ts` |
 | 500 | `supabase/functions/detect-at-risk-deals/index.ts` |
-| 1 | `supabase/functions/detect-client-churn-alerts/index.ts` |
 | 10000 | `supabase/functions/detect-coaching-opportunities/index.ts` |
 | 500 | `supabase/functions/detect-coaching-opportunities/index.ts` |
 | 50000 | `supabase/functions/detect-coaching-opportunities/index.ts` |
@@ -4508,7 +4507,8 @@ _nenhum item encontrado_
 | 5000 | `supabase/functions/generate-revenue-forecast/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/vinculo.ts` |
-| … +96 linhas — lista completa em `context.json` | |
+| 1 | `supabase/functions/inbound-email-webhook/index.ts` |
+| … +95 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4814,7 +4814,7 @@ _nenhum item encontrado_
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
 |  className= | `src/components/security/BlockedRegionsPanel.tsx` |
-| … +930 linhas — lista completa em `context.json` | |
+| … +933 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4928,7 +4928,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4906 testes em 660 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4913 testes em 662 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5149,6 +5149,7 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts` | 8 | lerModoContrato: so aceita avisar e exigir; qualquer outra coisa e off · off: nada muda — corpo fora do contrato ainda entra (como antes da etapa) · avisar: entra, mas o defeito fica no log em vez de sumir · exigir: 422 com o motivo, e a caixa de entrada nao e tocada … |
 | `tests/e2e/pages-ligacoes-orfaos.spec.ts` | 8 | Ligações da varredura de código sem uso · login consulta o portão de IP (#1498) · Sequências:  · Aviso gamificado aparece ao resgatar desafio diário (#1500) … |
 | `scripts/check-edge-surface.test.mjs` | 7 | parser le verify_jwt por bloco e assume true quando a chave falta · parser nao confunde chave de outro cabecalho com verify_jwt de funcao · divergencia de verify_jwt volta nos dois sentidos · funcao declarada sem deploy e deployada sem declaracao sao reportadas, nao divergencia … |
+| `src/components/admin/seguranca/BloqueioPaisPanel.test.tsx` | 7 | BloqueioPaisPanel · lista os países cadastrados · avisa quando nenhum país está cadastrado · mostra erro ao ler a lista … |
 | `src/components/comercial/FilaDeExcecoesDeFrete.test.tsx` | 7 | FilaDeExcecoesDeFrete · fila vazia avisa que ninguém pediu exceção · lê só as exceções de frete · aprova com a observação digitada … |
 | `src/components/competitive/temporada.test.ts` | 7 | progressoDaTemporada · devolve a fracao decorrida entre inicio e fim · devolve 0 antes do inicio da temporada · devolve 100 depois do fim da temporada … |
 | `src/components/conversational/LiveIntelligenceFeed.test.tsx` | 7 | LiveIntelligenceFeed · nao mostra mais os insights inventados que vinham no proprio componente · mostra estado de carregando · mostra erro sem derrubar a tela … |
@@ -5201,7 +5202,6 @@ _nenhum item encontrado_
 | `src/components/admin/DeletedRecordsPanel.test.tsx` | 6 | DeletedRecordsPanel · avisa quando a lixeira da tabela está vazia · mostra o rótulo, quem apagou e o motivo, e restaura pelo id · cai para o id curto quando a RLS esconde o nome do registro … |
 | `src/components/admin/PlatformDiagnosticsPanel.test.tsx` | 6 | PlatformDiagnosticsPanel · mostra tamanho do banco, job desligado e função para revisar · lista a consulta mais cara com média e pior tempo · mostra recado de permissão quando a RPC de consultas nega acesso … |
 | `src/components/admin/QuoteToSaleInvariantsCard.test.tsx` | 6 | QuoteToSaleInvariantsCard · mostra carregando · mostra erro sem derrubar o painel · tudo ok mostra o selo e a sequence … |
-| `src/components/admin/seguranca/BloqueioPaisPanel.test.tsx` | 6 | BloqueioPaisPanel · lista os países bloqueados · avisa quando nenhum país está bloqueado · mostra erro ao ler a lista … |
 | `src/components/admin/seguranca/FalhasDeLoginPanel.test.tsx` | 6 | FalhasDeLoginPanel · lista e-mails com falhas e a situação pela política · avisa quando não há falha na janela · mostra erro de leitura … |
 | `src/components/admin/seguranca/SimuladorRateLimitCard.test.tsx` | 6 | SimuladorRateLimitCard · exige ação e identificador · simula com a ação escolhida · mostra o resultado da simulação … |
 | `src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx` | 6 | CohortAnalysis · ignora venda apagada ao medir retenção · falha de leitura avisa em vez de  · ChurnPredictionPanelConectado … |
@@ -5232,7 +5232,7 @@ _nenhum item encontrado_
 | `src/hooks/useSyncedSetting.test.tsx` | 6 | useSyncedSetting · A-88: reenvio para o servidor usa o valor corrente, nao o da primeira renderizacao · carimbos iguais entre local e servidor nao disparam upsert · valor do servidor mais novo vence e atualiza o cache local … |
 | `src/hooks/activities/useActivities.test.tsx` | 6 | useUpdateActivity · atualiza só atividades não excluídas e invalida lista, stats e ranking · mostra erro quando a RLS bloqueia a alteração (0 linhas afetadas) · useDeleteActivity … |
 | `src/hooks/admin/useDeletedRecords.test.tsx` | 6 | useDeletedRecords · chama a RPC com a tabela e o limite e enriquece o rótulo quando a linha é visível · usa contact_name como rótulo em atividades · useRestoreDeletedRecord … |
-| … +360 linhas — lista completa em `context.json` | | |
+| … +362 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5548,6 +5548,7 @@ _nenhum item encontrado_
 | * Painel das entregas que o sistema deve ao mundo de fora. | `src/components/admin/AdminFilasTravadas.tsx` |
 | Lê `rate_limit_logs` (RLS: só admin/gestor), que é onde `_shared/rate-limit.ts` | `src/components/admin/BloqueiosWebhookOrcamentos.tsx` |
 | três primeiras devolvem vazio e as duas últimas devolvem erro de permissão. | `src/components/admin/PlatformDiagnosticsPanel.tsx` |
+| chunked-in-safe: no máximo dois ids (vendedor e login) | `src/components/admin/churn/ChurnHistoryChart.tsx` |
 | * Limite acima do qual o sistema deve alertar (rollbacks/min). */ | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
 | de exibicao) fora de ABCAnalysis, que ja opera no limite do ratchet de | `src/components/analytics/ABCMatrixShift.tsx` |
 | Falha de leitura NAO pode virar 'nenhum cliente em risco de churn': o | `src/components/analytics/ChurnPredictionPanelConectado.tsx` |
@@ -5828,5 +5829,4 @@ _nenhum item encontrado_
 | fechamento, nao a da criacao do negocio. | `src/hooks/race/useRaceStreak.ts` |
 | * Telemetria detalhada. Em focus, mostramos apenas 1 KPI dominante. */ | `src/hooks/race/useRaceViewMode.ts` |
 | * Notifica via toast 1x quando atingir o limite. */ | `src/hooks/race/useSessionDuration.ts` |
-| * "Executar agora": roda o relatório com a permissão de quem clicou | `src/hooks/reporting/useReportSchedules.ts` |
-| … +633 linhas — lista completa em `context.json` | |
+| … +637 linhas — lista completa em `context.json` | |

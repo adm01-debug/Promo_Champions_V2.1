@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 747,
+ "total": 751,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 625
+  "unit": 627
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 607
+   "arquivos": 609
   },
   {
    "padrao": "tests/",
@@ -513,11 +513,11 @@
   {
    "arquivo": "src/components/admin/seguranca/BloqueioPaisPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 74,
+   "linhas": 79,
    "testa": [
     "src/components/admin/seguranca/BloqueioPaisPanel.tsx"
    ],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "src/components/admin/seguranca/ConsultaEmailCard.test.tsx",
@@ -2181,11 +2181,20 @@
   {
    "arquivo": "src/components/security/BlockedRegionsPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 85,
+   "linhas": 86,
    "testa": [
     "src/components/security/BlockedRegionsPanel.tsx"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/security/GeoBlockingManager.test.tsx",
+   "tipo": "unit",
+   "linhas": 40,
+   "testa": [
+    "src/components/security/GeoBlockingManager.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/components/security/KnownDevices.test.tsx",
@@ -4863,6 +4872,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/pages/AdminHistoricoAlertasChurn.test.tsx",
+   "tipo": "unit",
+   "linhas": 100,
+   "testa": [
+    "src/pages/AdminHistoricoAlertasChurn.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/pages/AdminPremiacoes.test.tsx",
    "tipo": "unit",
    "linhas": 55,
@@ -5013,11 +5031,11 @@
   {
    "arquivo": "src/pages/FollowUpInteligente.test.tsx",
    "tipo": "unit",
-   "linhas": 67,
+   "linhas": 111,
    "testa": [
     "src/pages/FollowUpInteligente.tsx"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/pages/GamifiedProfilePage.test.tsx",
@@ -6252,6 +6270,8 @@
   "supabase/tests/grant_anon_views_telemetria_assertions.sql",
   "supabase/tests/hardening_catalogo_assertions.sql",
   "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+  "supabase/tests/integridade_comercial_assertions.sql",
+  "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
   "supabase/tests/internal_edge_job_allowlist_assertions.sql",
   "supabase/tests/jsonb_pii_varredura_assertions.sql",
   "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -6516,6 +6536,7 @@
   "src/components/sdr/SDRAlertHistory.tsx": 1,
   "src/components/sdr/SDRCommandBar.tsx": 1,
   "src/components/security/BlockedRegionsPanel.tsx": 1,
+  "src/components/security/GeoBlockingManager.tsx": 1,
   "src/components/security/KnownDevices.tsx": 1,
   "src/components/security/Legacy2FACard.tsx": 1,
   "src/components/security/MinhaAtividadeSeguranca.tsx": 1,
@@ -6819,6 +6840,7 @@
   "src/pages/AccountDetail.tsx": 1,
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": 1,
   "src/pages/AdminComissoes.tsx": 1,
+  "src/pages/AdminHistoricoAlertasChurn.tsx": 1,
   "src/pages/AdminPremiacoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
   "src/pages/Agenda.tsx": 1,
@@ -6928,7 +6950,6 @@
    "src/pages/AdminAuditoriaPremiacoes.tsx",
    "src/pages/AdminDashboard.tsx",
    "src/pages/AdminFilaTarefasAutomaticas.tsx",
-   "src/pages/AdminHistoricoAlertasChurn.tsx",
    "src/pages/AdminRegrasInatividade.tsx",
    "src/pages/AdminSaudeSecrets.tsx",
    "src/pages/AdminSolicitacoesTitular.tsx",

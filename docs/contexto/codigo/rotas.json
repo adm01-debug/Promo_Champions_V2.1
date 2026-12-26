@@ -6539,6 +6539,7 @@
     "coordenador_comercial",
     "hybrid",
     "manager",
+    "note",
     "salesperson",
     "sdr"
    ],
@@ -14628,7 +14629,8 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "alert"
+    "alert",
+    "note"
    ],
    "arquivos_puxados": 46
   },

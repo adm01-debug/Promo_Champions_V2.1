@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (607)",
+   "co-localizado (*.test) (609)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(ui): deixa claro que a lista de países é só cadastro (#1838)",
+   "fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)",
+   "test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)",
    "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)",
-   "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)",
-   "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)",
-   "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)",
-   "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)"
+   "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -119,6 +119,7 @@
   "supabase/functions/_shared/auth-client-canary.ts",
   "supabase/functions/_shared/auth-client-canary_test.ts",
   "supabase/functions/_shared/auth-client.ts",
+  "supabase/functions/_shared/avisos-id-de-login_test.ts",
   "supabase/functions/_shared/business-date.ts",
   "supabase/functions/_shared/calendario-horas-uteis.ts",
   "supabase/functions/_shared/calendario-horas-uteis_test.ts",
@@ -1432,7 +1433,7 @@
    "nome": "check-quote-expiration",
    "entrada": "supabase/functions/check-quote-expiration/index.ts",
    "arquivos": 1,
-   "linhas": 119,
+   "linhas": 146,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1450,7 +1451,9 @@
    "hosts_externos": [],
    "usa_shared": [
     "business-date.ts",
+    "chunked-in.ts",
     "cron-request-auth.ts",
+    "http-envelope.ts",
     "notification-categories.ts",
     "request-id.ts"
    ],
@@ -2132,7 +2135,7 @@
    "nome": "detect-client-churn-alerts",
    "entrada": "supabase/functions/detect-client-churn-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 412,
+   "linhas": 493,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2144,6 +2147,7 @@
     "client_churn_alerts_state",
     "notifications",
     "sales",
+    "salespeople",
     "tasks"
    ],
    "rpcs": [
@@ -2158,7 +2162,9 @@
    "hosts_externos": [],
    "usa_shared": [
     "auth-client.ts",
+    "chunked-in.ts",
     "cors.ts",
+    "http-envelope.ts",
     "internal-service-auth.ts",
     "notification-categories.ts",
     "request-id.ts"
@@ -5111,7 +5117,7 @@
    "nome": "receive-pode-fechar",
    "entrada": "supabase/functions/receive-pode-fechar/index.ts",
    "arquivos": 3,
-   "linhas": 545,
+   "linhas": 543,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5137,6 +5143,7 @@
     "auth-client.ts",
     "business-date.ts",
     "cors.ts",
+    "http-envelope.ts",
     "notification-categories.ts",
     "request-body.ts",
     "request-id.ts",
@@ -5307,7 +5314,7 @@
    "nome": "renewal-automation",
    "entrada": "supabase/functions/renewal-automation/index.ts",
    "arquivos": 1,
-   "linhas": 193,
+   "linhas": 226,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5316,6 +5323,7 @@
     "_internal_secrets",
     "notifications",
     "renewals",
+    "salespeople",
     "tasks"
    ],
    "rpcs": [
@@ -5332,6 +5340,7 @@
     "chunked-in.ts",
     "cors.ts",
     "cron-request-auth.ts",
+    "http-envelope.ts",
     "notification-categories.ts",
     "request-id.ts"
    ],
