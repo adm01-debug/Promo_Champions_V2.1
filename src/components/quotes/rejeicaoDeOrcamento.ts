@@ -5,7 +5,7 @@
  * `quotes.rejection_reason` (texto livre, `20260224122543_….sql:15`) ficava em
  * branco: 43 de 43 orçamentos rejeitados medidos em 02/12/2026 não diziam por
  * quê. Agora a rejeição só passa com um motivo da lista do dono — a mesma da
- * perda no `/pipeline` (Valor, Prazo, Atendimento, Desistiu da compra).
+ * perda no `/pipeline` (7 motivos).
  *
  * Puro, para ter teste próprio; `useUpdateQuoteStatus` recusa a gravação com
  * `MOTIVO_OBRIGATORIO` quando isto falha, então nenhuma tela rejeita sem motivo.

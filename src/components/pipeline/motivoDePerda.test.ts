@@ -14,6 +14,9 @@ describe('vocabulario', () => {
       'Prazo',
       'Atendimento',
       'Desistiu da compra',
+      'Perdeu para concorrente',
+      'Sem resposta',
+      'Sem estoque/produto',
     ]);
   });
 
@@ -28,10 +31,12 @@ describe('motivoCanonico (dados antigos no relatorio)', () => {
   it('traduz a lista antiga para a nova', () => {
     expect(motivoCanonico('Preço')).toBe('Valor');
     expect(motivoCanonico('Sem orçamento')).toBe('Valor');
-    expect(motivoCanonico('Concorrência')).toBe('Valor');
-    expect(motivoCanonico('Comprou de outro fornecedor')).toBe('Valor');
+    expect(motivoCanonico('Concorrência')).toBe('Perdeu para concorrente');
+    expect(motivoCanonico('Comprou de outro fornecedor')).toBe(
+      'Perdeu para concorrente'
+    );
     expect(motivoCanonico('Prazo de entrega')).toBe('Prazo');
-    expect(motivoCanonico('Sem resposta do cliente')).toBe('Desistiu da compra');
+    expect(motivoCanonico('Sem resposta do cliente')).toBe('Sem resposta');
     expect(motivoCanonico('Decisão interna do cliente')).toBe('Desistiu da compra');
     expect(motivoCanonico('Produto não atende')).toBe('Desistiu da compra');
   });
