@@ -75,6 +75,12 @@ const renderCard = (p = pedido()) =>
     </QueryClientProvider>
   );
 
+const primeiraQuantidade = () => {
+  const [campo] = screen.getAllByLabelText('Quantidade');
+  if (!campo) throw new Error('nenhum campo de quantidade na tela');
+  return campo;
+};
+
 describe('AlteracaoPedidoCard', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -92,7 +98,7 @@ describe('AlteracaoPedidoCard', () => {
   it('manda só o que mudou e mostra o total novo antes de enviar', async () => {
     renderCard();
     await userEvent.click(await screen.findByRole('button', { name: 'Pedir alteração' }));
-    const qtd = screen.getAllByLabelText('Quantidade')[0];
+    const qtd = primeiraQuantidade();
     await userEvent.clear(qtd);
     await userEvent.type(qtd, '200');
     expect(screen.getByText(/1\.450,00/)).toBeInTheDocument();
@@ -115,7 +121,7 @@ describe('AlteracaoPedidoCard', () => {
     await userEvent.type(screen.getByLabelText('Motivo da alteração'), 'motivo longo');
     const enviar = screen.getByRole('button', { name: 'Enviar para aprovação' });
     expect(enviar).toBeDisabled();
-    await userEvent.clear(screen.getAllByLabelText('Quantidade')[0]);
+    await userEvent.clear(primeiraQuantidade());
     expect(enviar).toBeDisabled();
     expect(screen.getByRole('alert')).toHaveTextContent('Confira as quantidades');
   });
