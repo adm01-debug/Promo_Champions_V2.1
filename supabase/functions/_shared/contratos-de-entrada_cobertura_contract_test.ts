@@ -264,3 +264,129 @@ Deno.test("censo de validação aponta linha e não guarda função morta", asyn
 
   assertEquals(problemas, [], problemas.join(" | "));
 });
+
+// ---------------------------------------------------------------------------
+// CT-04 — Cobertura TOTAL da superfície aberta.
+//
+// Os testes acima cobrem quem lê corpo. Este fecha a conta das 107 funções
+// declaradas abertas em config.toml: cada uma precisa cair em exatamente um
+// balde, e o balde "não recebe payload" é MEDIDO (ausência de qualquer forma
+// de ler corpo), não presumido. Assim a frase "nenhum endpoint fica sem
+// validação" passa a ter um número conferível em vez de ser promessa.
+// ---------------------------------------------------------------------------
+
+/**
+ * Toda forma de um handler Deno chegar ao corpo da requisição. Mais ampla que
+ * PADRAO_CORPO de propósito: aqui a ausência de match é que vira afirmação, e
+ * afirmação precisa do teste mais severo, não do mais frouxo.
+ */
+const PADRAO_QUALQUER_CORPO = new RegExp(
+  [
+    // leituras diretas do Request
+    /req\.json\(\)/, /req\.text\(\)/, /req\.arrayBuffer\(\)/, /req\.blob\(\)/,
+    /req\.bytes\(\)/, /req\.formData\(\)/, /req\.body\b/,
+    // variações de nome do parâmetro
+    /request\.json\(\)/, /request\.text\(\)/, /request\.formData\(\)/, /request\.body\b/,
+    // helpers compartilhados que leem corpo por dentro
+    /readUtf8BodyWithinLimit/, /lerPostAssinado/, /criarHandlerRecebedor/,
+    /validateWebhookPayload/, /lerEntradaInterna/,
+    // parse de corpo já lido
+    /URLSearchParams\(rawBody\)/, /\.formData\(\)/,
+  ].map((r) => r.source).join("|"),
+);
+
+Deno.test("CT-04: toda função aberta cai em exatamente um balde", async () => {
+  const toml = await Deno.readTextFile(CONFIG_TOML);
+  const abertas = funcoesAbertas(toml);
+
+  // Sanidade: se o parser de config.toml quebrar, o resto do teste vira teatro.
+  assertEquals(
+    abertas.length > 50,
+    true,
+    `esperava dezenas de funções abertas, achei ${abertas.length} — parser de config.toml quebrou?`,
+  );
+
+  const baldes = {
+    contrato: [] as string[],
+    censo: [] as string[],
+    dispensado: [] as string[],
+    despachante: [] as string[],
+    semPayload: [] as string[],
+    orfa: [] as string[],
+  };
+  const emDoisBaldes: string[] = [];
+  const leCorpoSemClassificacao: string[] = [];
+
+  for (const nome of abertas) {
+    if (DESPACHANTES_DE_SAIDA[nome]) {
+      baldes.despachante.push(nome);
+      continue;
+    }
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      baldes.orfa.push(nome);
+      continue;
+    }
+
+    const onde = [
+      Object.hasOwn(CONTRATOS_DE_ENTRADA, nome) ? "contrato" : null,
+      Object.hasOwn(VALIDACAO_FORA_DO_REGISTRO, nome) ? "censo" : null,
+      Object.hasOwn(SEM_CONTRATO_DE_PAYLOAD, nome) ? "dispensado" : null,
+    ].filter((x): x is string => x !== null);
+
+    if (onde.length > 1) {
+      emDoisBaldes.push(`${nome} (${onde.join(" + ")})`);
+      continue;
+    }
+    if (onde.length === 1) {
+      baldes[onde[0] as "contrato" | "censo" | "dispensado"].push(nome);
+      continue;
+    }
+
+    // Sem classificação: só é aceitável se NENHUMA forma de ler corpo aparece.
+    if (PADRAO_QUALQUER_CORPO.test(fonte)) {
+      leCorpoSemClassificacao.push(nome);
+    } else {
+      baldes.semPayload.push(nome);
+    }
+  }
+
+  assertEquals(
+    leCorpoSemClassificacao,
+    [],
+    `função(ões) aberta(s) que tocam o corpo e ninguém mediu: ` +
+      `${leCorpoSemClassificacao.join(", ")} — classifique em ` +
+      `CONTRATOS_DE_ENTRADA, VALIDACAO_FORA_DO_REGISTRO ou SEM_CONTRATO_DE_PAYLOAD`,
+  );
+  assertEquals(emDoisBaldes, [], emDoisBaldes.join(" | "));
+  assertEquals(
+    baldes.orfa,
+    [],
+    `superfície aberta sem index.ts: ${baldes.orfa.join(", ")}`,
+  );
+
+  // A soma precisa fechar com o total — se não fechar, algum caminho acima
+  // engoliu função em silêncio.
+  const somados = baldes.contrato.length + baldes.censo.length +
+    baldes.dispensado.length + baldes.despachante.length +
+    baldes.semPayload.length;
+  assertEquals(
+    somados,
+    abertas.length,
+    `soma dos baldes (${somados}) não fecha com as abertas (${abertas.length})`,
+  );
+});
+
+Deno.test("CT-04: nenhuma função aberta segue em estado fraco de validação", () => {
+  const fracos = Object.entries(VALIDACAO_FORA_DO_REGISTRO)
+    .filter(([, v]) => v.estado === "sem_recusa" || v.estado === "recusa_fora_do_padrao")
+    .map(([nome, v]) => `${nome} (${v.estado}, ${v.evidencia})`);
+
+  assertEquals(
+    fracos,
+    [],
+    `endpoint(s) aberto(s) que ainda aceitam corpo inválido em silêncio ou ` +
+      `recusam como 500/200: ${fracos.join(", ")} — ou conserte, ou explique a ` +
+      `exceção aqui de propósito`,
+  );
+});
