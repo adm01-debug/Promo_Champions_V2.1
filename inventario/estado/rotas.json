@@ -5076,7 +5076,8 @@
         "auto-enroll-cadence",
         "ip-gate",
         "process-cadence-tasks",
-        "registrar-dispositivo-login"
+        "registrar-dispositivo-login",
+        "send-cadence-alert"
       ],
       "rpcs": [
         "arquivar_cadencia",

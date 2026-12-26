@@ -408,3 +408,8 @@ verify_jwt = false
 # autenticado pelo X-Cron-Secret (mesmo segredo dos demais jobs internos).
 [functions.eventos-despachante]
 verify_jwt = false
+
+# Alerta push/e-mail das regras de desfecho de cadencia. Chamada pela tela de
+# tarefas: exige JWT; o handler confere a tarefa pela RLS do proprio usuario.
+[functions.send-cadence-alert]
+verify_jwt = true
