@@ -12,7 +12,8 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 import { BackendAutomationMonitor } from './BackendAutomationMonitor';
 
 // A reatribuição é o quarto item da lista.
-const executarReatribuicao = () => screen.getAllByRole('button', { name: /Executar/ })[3];
+const executarReatribuicao = () =>
+  screen.getAllByRole('button', { name: /Executar/ })[3] as HTMLElement;
 
 async function abrirReatribuicao() {
   const user = userEvent.setup();
