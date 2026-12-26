@@ -264,3 +264,246 @@ Deno.test("censo de validação aponta linha e não guarda função morta", asyn
 
   assertEquals(problemas, [], problemas.join(" | "));
 });
+
+// ---------------------------------------------------------------------------
+// CT-04 — Cobertura TOTAL da superfície aberta.
+//
+// Os testes acima cobrem quem lê corpo. Este fecha a conta das 107 funções
+// declaradas abertas em config.toml: cada uma precisa cair em exatamente um
+// balde, e o balde "não recebe payload" é MEDIDO (ausência de qualquer forma
+// de ler corpo), não presumido. Assim a frase "nenhum endpoint fica sem
+// validação" passa a ter um número conferível em vez de ser promessa.
+// ---------------------------------------------------------------------------
+
+/**
+ * Toda forma de um handler Deno chegar ao corpo da requisição. Mais ampla que
+ * PADRAO_CORPO de propósito: aqui a ausência de match é que vira afirmação, e
+ * afirmação precisa do teste mais severo, não do mais frouxo.
+ */
+const PADRAO_QUALQUER_CORPO = new RegExp(
+  [
+    // leituras diretas do Request
+    /req\.json\(\)/, /req\.text\(\)/, /req\.arrayBuffer\(\)/, /req\.blob\(\)/,
+    /req\.bytes\(\)/, /req\.formData\(\)/, /req\.body\b/,
+    // variações de nome do parâmetro
+    /request\.json\(\)/, /request\.text\(\)/, /request\.formData\(\)/, /request\.body\b/,
+    // helpers compartilhados que leem corpo por dentro
+    /readUtf8BodyWithinLimit/, /lerPostAssinado/, /criarHandlerRecebedor/,
+    /validateWebhookPayload/, /lerEntradaInterna/,
+    // parse de corpo já lido
+    /URLSearchParams\(rawBody\)/, /\.formData\(\)/,
+  ].map((r) => r.source).join("|"),
+);
+
+Deno.test("CT-04: toda função aberta cai em exatamente um balde", async () => {
+  const toml = await Deno.readTextFile(CONFIG_TOML);
+  const abertas = funcoesAbertas(toml);
+
+  // Sanidade: se o parser de config.toml quebrar, o resto do teste vira teatro.
+  assertEquals(
+    abertas.length > 50,
+    true,
+    `esperava dezenas de funções abertas, achei ${abertas.length} — parser de config.toml quebrou?`,
+  );
+
+  const baldes = {
+    contrato: [] as string[],
+    censo: [] as string[],
+    dispensado: [] as string[],
+    despachante: [] as string[],
+    semPayload: [] as string[],
+    orfa: [] as string[],
+  };
+  const emDoisBaldes: string[] = [];
+  const leCorpoSemClassificacao: string[] = [];
+
+  for (const nome of abertas) {
+    if (DESPACHANTES_DE_SAIDA[nome]) {
+      baldes.despachante.push(nome);
+      continue;
+    }
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      baldes.orfa.push(nome);
+      continue;
+    }
+
+    const onde = [
+      Object.hasOwn(CONTRATOS_DE_ENTRADA, nome) ? "contrato" : null,
+      Object.hasOwn(VALIDACAO_FORA_DO_REGISTRO, nome) ? "censo" : null,
+      Object.hasOwn(SEM_CONTRATO_DE_PAYLOAD, nome) ? "dispensado" : null,
+    ].filter((x): x is string => x !== null);
+
+    if (onde.length > 1) {
+      emDoisBaldes.push(`${nome} (${onde.join(" + ")})`);
+      continue;
+    }
+    if (onde.length === 1) {
+      baldes[onde[0] as "contrato" | "censo" | "dispensado"].push(nome);
+      continue;
+    }
+
+    // Sem classificação: só é aceitável se NENHUMA forma de ler corpo aparece.
+    if (PADRAO_QUALQUER_CORPO.test(fonte)) {
+      leCorpoSemClassificacao.push(nome);
+    } else {
+      baldes.semPayload.push(nome);
+    }
+  }
+
+  assertEquals(
+    leCorpoSemClassificacao,
+    [],
+    `função(ões) aberta(s) que tocam o corpo e ninguém mediu: ` +
+      `${leCorpoSemClassificacao.join(", ")} — classifique em ` +
+      `CONTRATOS_DE_ENTRADA, VALIDACAO_FORA_DO_REGISTRO ou SEM_CONTRATO_DE_PAYLOAD`,
+  );
+  assertEquals(emDoisBaldes, [], emDoisBaldes.join(" | "));
+  assertEquals(
+    baldes.orfa,
+    [],
+    `superfície aberta sem index.ts: ${baldes.orfa.join(", ")}`,
+  );
+
+  // A soma precisa fechar com o total — se não fechar, algum caminho acima
+  // engoliu função em silêncio.
+  const somados = baldes.contrato.length + baldes.censo.length +
+    baldes.dispensado.length + baldes.despachante.length +
+    baldes.semPayload.length;
+  assertEquals(
+    somados,
+    abertas.length,
+    `soma dos baldes (${somados}) não fecha com as abertas (${abertas.length})`,
+  );
+});
+
+Deno.test("CT-04: nenhuma função aberta segue em estado fraco de validação", () => {
+  const fracos = Object.entries(VALIDACAO_FORA_DO_REGISTRO)
+    .filter(([, v]) => v.estado === "sem_recusa" || v.estado === "recusa_fora_do_padrao")
+    .map(([nome, v]) => `${nome} (${v.estado}, ${v.evidencia})`);
+
+  assertEquals(
+    fracos,
+    [],
+    `endpoint(s) aberto(s) que ainda aceitam corpo inválido em silêncio ou ` +
+      `recusam como 500/200: ${fracos.join(", ")} — ou conserte, ou explique a ` +
+      `exceção aqui de propósito`,
+  );
+});
+
+// ---------------------------------------------------------------------------
+// CT-05 — A evidência do censo tem de continuar verdadeira.
+//
+// Censo é nota congelada: o `arquivo:linha` vira mentira no primeiro refactor
+// que empurra as linhas. Estes testes conferem a nota contra a fonte, para que
+// ninguém leia "recusa_400" de um handler que parou de recusar.
+//
+// Sobre a largura da janela: a primeira versão deste gate usava ±6 e foi
+// REPROVADA no próprio teste de mutação — mover a evidência de visual-search de
+// 58 para 200 continuou passando. Medindo, ±6 casa com 43 de 126 linhas
+// arbitrárias (34%), ou seja, aceitaria um terço de qualquer chute. Por isso a
+// janela é ±2, que cobre 37 dos 42, e os 5 que precisam de mais aparecem
+// nomeados abaixo com o raio medido de cada um. Exceção escrita vale mais do
+// que janela larga: a larga esconde todas as exceções de uma vez.
+// ---------------------------------------------------------------------------
+
+/** Formas de recusar payload nos handlers que respondem 4xx direto. */
+const PADRAO_RECUSA_4XX = new RegExp(
+  [
+    /status:\s*4\d\d/, /status:\s*HTTP_STATUS/, /,\s*4\d\d\s*\)/,
+    /validationErrorResponse/, /validationFailureResponse/,
+    /validationErrorEnvelope/, /errorEnvelope\(/, /jsonErr\(/,
+    /validateString/, /validateUUID/, /validateNumber/, /validateEnum/,
+    /validateArray/, /collectErrors/, /safeParse/, /\.parse\(/,
+    /throw new (Error|BadRequest)/,
+  ].map((r) => r.source).join("|"),
+);
+
+const JANELA_4XX = 2;
+const JANELA_422 = 2;
+
+/**
+ * Raio medido, por endpoint, de quem precisa de mais que JANELA_4XX. Cada um
+ * foi conferido à mão: a linha citada é a do ponto que decide o destino do
+ * corpo, e a recusa aparece poucas linhas depois.
+ */
+const RAIO_MEDIDO: Record<string, number> = {
+  "analyze-objection-handling": 4,
+  "detect-competitor-mentions": 4,
+  "forecast-narrative": 3,
+  "predictive-scoring-explain": 4,
+  "visual-search": 4,
+};
+
+function janela(fonte: string, linha: number, raio: number): string {
+  const linhas = fonte.split("\n");
+  return linhas.slice(Math.max(0, linha - 1 - raio), linha + raio).join("\n");
+}
+
+Deno.test("CT-05: cada recusa_400 do censo recusa mesmo, na linha citada", async () => {
+  const errados: string[] = [];
+  const folgaDemais: string[] = [];
+
+  for (const [nome, medida] of Object.entries(VALIDACAO_FORA_DO_REGISTRO)) {
+    if (medida.estado !== "recusa_400") continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      errados.push(`${nome}: sem index.ts`);
+      continue;
+    }
+    const linha = Number(medida.evidencia.split(":")[1]);
+    const raio = RAIO_MEDIDO[nome] ?? JANELA_4XX;
+
+    if (!PADRAO_RECUSA_4XX.test(janela(fonte, linha, raio))) {
+      errados.push(
+        `${nome} (${medida.evidencia}): nenhuma recusa a ${raio} linha(s) do ponto citado`,
+      );
+      continue;
+    }
+    // Quem está na lista de exceção e passou a caber na janela padrão deve
+    // sair da lista — exceção que não é mais exceção mascara regressão.
+    if (
+      RAIO_MEDIDO[nome] !== undefined &&
+      PADRAO_RECUSA_4XX.test(janela(fonte, linha, JANELA_4XX))
+    ) {
+      folgaDemais.push(nome);
+    }
+  }
+
+  assertEquals(
+    errados,
+    [],
+    `censo desatualizado — a linha citada não mostra mais recusa:\n${errados.join("\n")}`,
+  );
+  assertEquals(
+    folgaDemais,
+    [],
+    `tire de RAIO_MEDIDO, já cabe na janela padrão: ${folgaDemais.join(", ")}`,
+  );
+});
+
+Deno.test("CT-05: cada recusa_422 do censo aponta a chamada que valida", async () => {
+  const errados: string[] = [];
+  for (const [nome, medida] of Object.entries(VALIDACAO_FORA_DO_REGISTRO)) {
+    if (medida.estado !== "recusa_422") continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      errados.push(`${nome}: sem index.ts`);
+      continue;
+    }
+    const linha = Number(medida.evidencia.split(":")[1]);
+    if (!/lerEntradaInterna\(/.test(janela(fonte, linha, JANELA_422))) {
+      errados.push(`${nome} (${medida.evidencia}): não aponta lerEntradaInterna`);
+      continue;
+    }
+    // Validar sem dar return deixa o payload errado seguir adiante.
+    if (!/if\s*\(!\w+\.ok\)\s*return/.test(fonte)) {
+      errados.push(`${nome}: valida mas não dá return na recusa`);
+    }
+  }
+  assertEquals(
+    errados,
+    [],
+    `censo recusa_422 desatualizado:\n${errados.join("\n")}`,
+  );
+});

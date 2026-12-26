@@ -3,6 +3,11 @@ import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { differenceInDays } from 'npm:date-fns@3';
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId, type RequestIdContext } from '../_shared/request-id.ts';
+import {
+  EntradaSendAlertNotifications,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
+import { validationErrorEnvelope } from '../_shared/http-envelope.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { alertFromEmail } from '../_shared/alert-escalation.ts';
 import { toBusinessMonthStart } from '../_shared/business-date.ts';
@@ -330,14 +335,15 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
     let recipientEmail: string | null = null;
     let isCronJob = false;
 
-    // Check if this is a CRON job (empty body) or manual trigger
-    try {
-      const body = await req.json();
-      recipientEmail = body.recipientEmail;
-    } catch {
-      // Empty body means CRON job trigger
-      isCronJob = true;
-    }
+    // Corpo vazio = disparo do cron; corpo presente e malformado agora é
+    // recusado em 422 em vez de cair no fluxo agregado em silêncio.
+    const entrada = await lerEntradaInterna(req, EntradaSendAlertNotifications, {
+      requestId: ctx.requestId,
+      corsHeaders: getCorsHeaders(req),
+    });
+    if (!entrada.ok) return entrada.resposta;
+    recipientEmail = entrada.dados.recipientEmail ?? null;
+    if (!recipientEmail) isCronJob = true;
     // O dispatcher envia {"scheduled_at": ...} — chamada autenticada pelo
     // segredo cron sem recipientEmail é o fluxo agregado, não o manual.
     if (authorizedByCron && !recipientEmail) isCronJob = true;
@@ -451,8 +457,18 @@ const handler = async (req: Request, ctx: RequestIdContext): Promise<Response> =
       );
     } else {
       // Manual trigger with specific email
+      // Antes: throw -> 500. Agora recusa apontando o campo.
       if (!recipientEmail) {
-        throw new Error('recipientEmail is required for manual trigger');
+        return validationErrorEnvelope(
+          [
+            {
+              field: 'recipientEmail',
+              message: 'Obrigatório no disparo manual',
+              code: 'required',
+            },
+          ],
+          { requestId: ctx.requestId, extraHeaders: getCorsHeaders(req) }
+        );
       }
 
       // Use default thresholds for manual trigger

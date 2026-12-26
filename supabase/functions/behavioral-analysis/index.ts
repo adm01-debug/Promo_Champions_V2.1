@@ -1,5 +1,9 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaBehavioralAnalysis,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import {
@@ -42,7 +46,7 @@ interface AnalysisResult {
 }
 
 Deno.serve(
-  withRequestId('behavioral-analysis', async (req, _ctx) => {
+  withRequestId('behavioral-analysis', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -74,18 +78,15 @@ Deno.serve(
     if (rl) return rl;
 
     try {
+      // Antes: texto curto respondia 200 {error, skipped:true}, e o chamador
+      // não distinguia sucesso de recusa. Agora é 422 no envelope único.
+      const entrada = await lerEntradaInterna(req, EntradaBehavioralAnalysis, {
+        requestId: ctx.requestId,
+        corsHeaders,
+      });
+      if (!entrada.ok) return entrada.resposta;
       const { interactionId, text, contactName, channel, dealId } =
-        (await req.json()) as AnalysisRequest;
-
-      if (!text || text.length < 100) {
-        return new Response(
-          JSON.stringify({
-            error: 'Text must be at least 100 characters',
-            skipped: true,
-          }),
-          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-        );
-      }
+        entrada.dados;
 
       const LOVABLE_API_KEY = Deno.env.get('DEEPSEEK_API_KEY');
       if (!LOVABLE_API_KEY) throw new Error('DEEPSEEK_API_KEY not configured');

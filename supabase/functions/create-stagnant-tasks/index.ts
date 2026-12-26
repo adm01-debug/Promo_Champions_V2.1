@@ -1,5 +1,9 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaCreateStagnantTasks,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { toBusinessDate } from '../_shared/business-date.ts';
 import {
@@ -84,24 +88,16 @@ Deno.serve(
       // inbox "Deals Esquecidos". Sem a acao, o comportamento e o de sempre.
       let action = 'create';
       let thresholdOverride: number | null = null;
-      if (req.method === 'POST') {
-        try {
-          const body = await req.json();
-          if (body?.action === 'analyze') action = 'analyze';
-          // O select de dias da inbox so afeta a LEITURA; a criacao continua
-          // presa ao que o gestor configurou em notification_preferences.
-          const raw = Number(body?.threshold_days);
-          if (
-            action === 'analyze' &&
-            Number.isFinite(raw) &&
-            raw >= 1 &&
-            raw <= 365
-          ) {
-            thresholdOverride = Math.floor(raw);
-          }
-        } catch {
-          // corpo vazio = criacao (cron e botao da pagina Tarefas)
-        }
+      const entrada = await lerEntradaInterna(req, EntradaCreateStagnantTasks, {
+        requestId: ctx.requestId,
+        corsHeaders,
+      });
+      if (!entrada.ok) return entrada.resposta;
+      if (entrada.dados.action === 'analyze') action = 'analyze';
+      // O select de dias da inbox so afeta a LEITURA; a criacao continua
+      // presa ao que o gestor configurou em notification_preferences.
+      if (action === 'analyze' && entrada.dados.threshold_days !== undefined) {
+        thresholdOverride = entrada.dados.threshold_days;
       }
 
       const stagnantDays =
