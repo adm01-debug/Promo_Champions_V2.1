@@ -94290,7 +94290,7 @@
           "code": [
             {
               "file": "src/hooks/sales/useSalesInsights.ts",
-              "hits": 3
+              "hits": 1
             },
             {
               "file": "src/hooks/useCloserMetrics.ts",
