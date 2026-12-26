@@ -390,3 +390,120 @@ Deno.test("CT-04: nenhuma função aberta segue em estado fraco de validação",
       `exceção aqui de propósito`,
   );
 });
+
+// ---------------------------------------------------------------------------
+// CT-05 — A evidência do censo tem de continuar verdadeira.
+//
+// Censo é nota congelada: o `arquivo:linha` vira mentira no primeiro refactor
+// que empurra as linhas. Estes testes conferem a nota contra a fonte, para que
+// ninguém leia "recusa_400" de um handler que parou de recusar.
+//
+// Sobre a largura da janela: a primeira versão deste gate usava ±6 e foi
+// REPROVADA no próprio teste de mutação — mover a evidência de visual-search de
+// 58 para 200 continuou passando. Medindo, ±6 casa com 43 de 126 linhas
+// arbitrárias (34%), ou seja, aceitaria um terço de qualquer chute. Por isso a
+// janela é ±2, que cobre 37 dos 42, e os 5 que precisam de mais aparecem
+// nomeados abaixo com o raio medido de cada um. Exceção escrita vale mais do
+// que janela larga: a larga esconde todas as exceções de uma vez.
+// ---------------------------------------------------------------------------
+
+/** Formas de recusar payload nos handlers que respondem 4xx direto. */
+const PADRAO_RECUSA_4XX = new RegExp(
+  [
+    /status:\s*4\d\d/, /status:\s*HTTP_STATUS/, /,\s*4\d\d\s*\)/,
+    /validationErrorResponse/, /validationFailureResponse/,
+    /validationErrorEnvelope/, /errorEnvelope\(/, /jsonErr\(/,
+    /validateString/, /validateUUID/, /validateNumber/, /validateEnum/,
+    /validateArray/, /collectErrors/, /safeParse/, /\.parse\(/,
+    /throw new (Error|BadRequest)/,
+  ].map((r) => r.source).join("|"),
+);
+
+const JANELA_4XX = 2;
+const JANELA_422 = 2;
+
+/**
+ * Raio medido, por endpoint, de quem precisa de mais que JANELA_4XX. Cada um
+ * foi conferido à mão: a linha citada é a do ponto que decide o destino do
+ * corpo, e a recusa aparece poucas linhas depois.
+ */
+const RAIO_MEDIDO: Record<string, number> = {
+  "analyze-objection-handling": 4,
+  "detect-competitor-mentions": 4,
+  "forecast-narrative": 3,
+  "predictive-scoring-explain": 4,
+  "visual-search": 4,
+};
+
+function janela(fonte: string, linha: number, raio: number): string {
+  const linhas = fonte.split("\n");
+  return linhas.slice(Math.max(0, linha - 1 - raio), linha + raio).join("\n");
+}
+
+Deno.test("CT-05: cada recusa_400 do censo recusa mesmo, na linha citada", async () => {
+  const errados: string[] = [];
+  const folgaDemais: string[] = [];
+
+  for (const [nome, medida] of Object.entries(VALIDACAO_FORA_DO_REGISTRO)) {
+    if (medida.estado !== "recusa_400") continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      errados.push(`${nome}: sem index.ts`);
+      continue;
+    }
+    const linha = Number(medida.evidencia.split(":")[1]);
+    const raio = RAIO_MEDIDO[nome] ?? JANELA_4XX;
+
+    if (!PADRAO_RECUSA_4XX.test(janela(fonte, linha, raio))) {
+      errados.push(
+        `${nome} (${medida.evidencia}): nenhuma recusa a ${raio} linha(s) do ponto citado`,
+      );
+      continue;
+    }
+    // Quem está na lista de exceção e passou a caber na janela padrão deve
+    // sair da lista — exceção que não é mais exceção mascara regressão.
+    if (
+      RAIO_MEDIDO[nome] !== undefined &&
+      PADRAO_RECUSA_4XX.test(janela(fonte, linha, JANELA_4XX))
+    ) {
+      folgaDemais.push(nome);
+    }
+  }
+
+  assertEquals(
+    errados,
+    [],
+    `censo desatualizado — a linha citada não mostra mais recusa:\n${errados.join("\n")}`,
+  );
+  assertEquals(
+    folgaDemais,
+    [],
+    `tire de RAIO_MEDIDO, já cabe na janela padrão: ${folgaDemais.join(", ")}`,
+  );
+});
+
+Deno.test("CT-05: cada recusa_422 do censo aponta a chamada que valida", async () => {
+  const errados: string[] = [];
+  for (const [nome, medida] of Object.entries(VALIDACAO_FORA_DO_REGISTRO)) {
+    if (medida.estado !== "recusa_422") continue;
+    const fonte = await fonteDaFuncao(nome);
+    if (fonte === null) {
+      errados.push(`${nome}: sem index.ts`);
+      continue;
+    }
+    const linha = Number(medida.evidencia.split(":")[1]);
+    if (!/lerEntradaInterna\(/.test(janela(fonte, linha, JANELA_422))) {
+      errados.push(`${nome} (${medida.evidencia}): não aponta lerEntradaInterna`);
+      continue;
+    }
+    // Validar sem dar return deixa o payload errado seguir adiante.
+    if (!/if\s*\(!\w+\.ok\)\s*return/.test(fonte)) {
+      errados.push(`${nome}: valida mas não dá return na recusa`);
+    }
+  }
+  assertEquals(
+    errados,
+    [],
+    `censo recusa_422 desatualizado:\n${errados.join("\n")}`,
+  );
+});
