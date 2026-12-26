@@ -29,7 +29,7 @@ interface Props {
 
 /**
  * "Rejeitar" do orçamento com motivo obrigatório (RB-042): a mesma lista da
- * perda no `/pipeline` — Valor, Prazo, Atendimento, Desistiu da compra.
+ * perda no `/pipeline` (7 motivos).
  */
 export const RejeitarOrcamentoDialog = ({ titulo, onRejeitar }: Props) => {
   const [aberto, setAberto] = useState(false);

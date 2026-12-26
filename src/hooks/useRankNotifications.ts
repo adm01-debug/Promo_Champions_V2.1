@@ -17,26 +17,32 @@ interface RankNotification {
 export function useRankNotifications(salespersonId?: string) {
   const queryClient = useQueryClient();
 
-  const { data: notifications, isLoading } = useQuery({
+  const {
+    data: notifications,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['rank-notifications', salespersonId],
     queryFn: async (): Promise<RankNotification[]> => {
       if (!salespersonId) return [];
-      const { data, error } = await supabase
-        .from('rank_change_notifications')
-        .select('*, overtaker:overtaken_by_id(name)')
-        .eq('salesperson_id', salespersonId)
-        .order('created_at', { ascending: false })
-        .limit(20);
+      // O nome de quem ultrapassou vem da RPC: a RLS de `salespeople` só deixa o
+      // vendedor ler o próprio cadastro, então o embed voltava sempre vazio.
+      const [{ data, error }, { data: vendedores }] = await Promise.all([
+        supabase
+          .from('rank_change_notifications')
+          .select('*')
+          .eq('salesperson_id', salespersonId)
+          .order('created_at', { ascending: false })
+          .limit(20),
+        supabase.rpc('get_active_salespeople'),
+      ]);
       if (error) throw error;
-      return (data || []).map(n => {
-        // eslint-disable-next-line no-restricted-syntax
-        const overtaker = n.overtaker as unknown as Record<string, string> | null;
-        return {
-          ...n,
-          is_read: n.is_read ?? false,
-          overtaker_name: overtaker?.name || 'Alguém',
-        };
-      }) as RankNotification[];
+      const nomes = new Map((vendedores || []).map(v => [v.id, v.name]));
+      return (data || []).map(n => ({
+        ...n,
+        is_read: n.is_read ?? false,
+        overtaker_name: nomes.get(n.overtaken_by_id) || 'Alguém',
+      })) as RankNotification[];
     },
     enabled: !!salespersonId,
   });
@@ -90,5 +96,5 @@ export function useRankNotifications(salespersonId?: string) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['rank-notifications'] }),
   });
 
-  return { notifications, unreadCount, isLoading, markAsRead, markAllRead };
+  return { notifications, unreadCount, isLoading, isError, markAsRead, markAllRead };
 }

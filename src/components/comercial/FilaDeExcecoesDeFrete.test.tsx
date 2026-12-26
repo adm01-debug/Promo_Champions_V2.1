@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
@@ -34,14 +35,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { FilaDeExcecoesDeFrete } from './FilaDeExcecoesDeFrete';
+import { FilaDeExcecoes, FilaDeExcecoesDeFrete } from './FilaDeExcecoesDeFrete';
 
-const renderFila = () =>
+const renderFila = (fila = <FilaDeExcecoesDeFrete />) =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <FilaDeExcecoesDeFrete />
+      <MemoryRouter>{fila}</MemoryRouter>
     </QueryClientProvider>
   );
 
@@ -67,6 +68,22 @@ describe('FilaDeExcecoesDeFrete', () => {
   it('fila vazia avisa que ninguém pediu exceção', async () => {
     renderFila();
     expect(await screen.findByText('Nenhuma exceção pedida.')).toBeInTheDocument();
+  });
+
+  it('pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo', async () => {
+    estado.leitura = {
+      data: [
+        excecao({ tipo: 'pedido_minimo', referencia_id: 'q1', valor_referencia: 2000 }),
+      ],
+      error: null,
+    };
+    renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
+    expect(await screen.findByRole('link', { name: 'Abrir orçamento' })).toHaveAttribute(
+      'href',
+      '/orcamentos?orcamento=q1'
+    );
+    expect(screen.getByText(/2\.000,00/)).toBeInTheDocument();
+    expect(estado.filtros).toContainEqual(['tipo', 'pedido_minimo']);
   });
 
   it('lê só as exceções de frete', async () => {

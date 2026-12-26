@@ -33,6 +33,7 @@
   "supabase/functions/deal-risk-digest/index.ts": 1,
   "supabase/functions/detect-client-churn-alerts/index.ts": 1,
   "supabase/functions/detect-coaching-opportunities/index.ts": 1,
+  "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts": 1,
   "supabase/functions/detect-stuck-deals/index.ts": 1,
   "supabase/functions/edge-retry-threshold-alert/index.ts": 1,
   "supabase/functions/email-bulk-retry/index.ts": 1,

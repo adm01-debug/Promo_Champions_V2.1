@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Check, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { formatBRL } from '@/lib/money';
 import {
   useDecidirExcecao,
   useExcecoes,
@@ -18,15 +20,37 @@ const DECISAO_LABEL: Record<string, string> = {
 
 const decisaoDe = (x: ExcecaoComercial) => x.decisao ?? 'pendente';
 
+const TITULO = {
+  frete: 'exceções de frete',
+  pedido_minimo: 'exceções de pedido mínimo',
+} as const;
+
+/** Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */
+function OrcamentoDaExcecao({ excecao }: { excecao: ExcecaoComercial }) {
+  if (excecao.tipo !== 'pedido_minimo' || !excecao.referencia_id) return null;
+  return (
+    <p className="text-xs">
+      <Link
+        className="text-primary underline"
+        to={`/orcamentos?orcamento=${excecao.referencia_id}`}
+      >
+        Abrir orçamento
+      </Link>{' '}
+      de {formatBRL(Number(excecao.valor_referencia ?? 0), { decimals: 2 })}. A aprovação
+      vale para este valor ou maior.
+    </p>
+  );
+}
+
 /**
- * Fila de decisão das exceções da política de frete.
+ * Fila de decisão das exceções comerciais que não têm tela própria.
  *
  * O hook `useExcecoes` já aceitava 'frete' e nenhuma tela chamava com esse
  * valor: a política de frete só tinha simulador, sem onde aprovar ou recusar o
  * pedido de quem precisa sair dela.
  */
-export function FilaDeExcecoesDeFrete() {
-  const { data: excecoes, isError, refetch } = useExcecoes('frete');
+export function FilaDeExcecoes({ tipo }: { tipo: keyof typeof TITULO }) {
+  const { data: excecoes, isError, refetch } = useExcecoes(tipo);
   const decidir = useDecidirExcecao();
   const [observacoes, setObservacoes] = useState<Record<string, string>>({});
 
@@ -42,13 +66,13 @@ export function FilaDeExcecoesDeFrete() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Fila de exceções de frete</CardTitle>
+        <CardTitle className="text-base">Fila de {TITULO[tipo]}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         {isError && (
           <div role="alert" className="space-y-2">
             <p className="text-destructive">
-              Não foi possível carregar a fila de exceções de frete.
+              Não foi possível carregar a fila de {TITULO[tipo]}.
             </p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>
               Tentar de novo
@@ -77,6 +101,7 @@ export function FilaDeExcecoesDeFrete() {
                     ? ` · decidida em ${new Date(x.decidido_em).toLocaleString('pt-BR')}`
                     : ''}
                 </p>
+                <OrcamentoDaExcecao excecao={x} />
                 {x.observacao && (
                   <p className="text-xs text-muted-foreground">
                     Resposta registrada: {x.observacao}
@@ -119,3 +144,5 @@ export function FilaDeExcecoesDeFrete() {
     </Card>
   );
 }
+
+export const FilaDeExcecoesDeFrete = () => <FilaDeExcecoes tipo="frete" />;

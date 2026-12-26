@@ -19,7 +19,7 @@ export interface PriceAlert {
   id: string;
   product_id: string;
   supplier_id: string;
-  alert_type: 'price_drop' | 'price_increase' | 'new_best_price';
+  alert_type: 'price_drop' | 'price_increase' | 'new_best_price' | 'competitor_threat';
   old_price: number | null;
   new_price: number;
   price_change_percent: number | null;

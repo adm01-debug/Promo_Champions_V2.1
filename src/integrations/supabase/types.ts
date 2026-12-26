@@ -1243,6 +1243,153 @@ export type Database = {
           },
         ]
       }
+      alteracao_pedido: {
+        Row: {
+          aprovada_em: string | null
+          cobrada_em: string | null
+          encerrada_em: string | null
+          encerrada_por: string | null
+          id: string
+          itens: NonNullable<Json>
+          motivo: string
+          order_id: string
+          outras_mudancas: string | null
+          prazo_anterior: string | null
+          prazo_em: string | null
+          prazo_novo: string | null
+          prova_cliente_id: string | null
+          solicitado_em: string
+          solicitado_por: string | null
+          status: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        ComputedFields: never
+        Insert: {
+          aprovada_em?: string | null
+          cobrada_em?: string | null
+          encerrada_em?: string | null
+          encerrada_por?: string | null
+          id?: string
+          itens?: NonNullable<Json>
+          motivo: string
+          order_id: string
+          outras_mudancas?: string | null
+          prazo_anterior?: string | null
+          prazo_em?: string | null
+          prazo_novo?: string | null
+          prova_cliente_id?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        Update: {
+          aprovada_em?: string | null
+          cobrada_em?: string | null
+          encerrada_em?: string | null
+          encerrada_por?: string | null
+          id?: string
+          itens?: NonNullable<Json>
+          motivo?: string
+          order_id?: string
+          outras_mudancas?: string | null
+          prazo_anterior?: string | null
+          prazo_em?: string | null
+          prazo_novo?: string | null
+          prova_cliente_id?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          valor_anterior?: number
+          valor_novo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alteracao_pedido_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alteracao_pedido_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alteracao_pedido_prova_cliente_id_fkey"
+            columns: ["prova_cliente_id"]
+            isOneToOne: false
+            referencedRelation: "quote_client_approval_evidence"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alteracao_pedido_aprovador: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          area: string
+          ativo: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          area: string
+          ativo?: boolean
+          user_id: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          area?: string
+          ativo?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      alteracao_pedido_decisao: {
+        Row: {
+          alteracao_id: string
+          aprovador: string
+          aprovou: boolean
+          area: string
+          decidido_em: string
+          observacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alteracao_id: string
+          aprovador: string
+          aprovou: boolean
+          area: string
+          decidido_em?: string
+          observacao?: string | null
+        }
+        Update: {
+          alteracao_id?: string
+          aprovador?: string
+          aprovou?: boolean
+          area?: string
+          decidido_em?: string
+          observacao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alteracao_pedido_decisao_alteracao_id_fkey"
+            columns: ["alteracao_id"]
+            isOneToOne: false
+            referencedRelation: "alteracao_pedido"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_tokens: {
         Row: {
           company_name: string
@@ -5184,6 +5331,7 @@ export type Database = {
           referencia_id: string | null
           solicitado_por: string | null
           tipo: string
+          valor_referencia: number | null
         }
         ComputedFields: never
         Insert: {
@@ -5197,6 +5345,7 @@ export type Database = {
           referencia_id?: string | null
           solicitado_por?: string | null
           tipo: string
+          valor_referencia?: number | null
         }
         Update: {
           created_at?: string
@@ -5209,6 +5358,7 @@ export type Database = {
           referencia_id?: string | null
           solicitado_por?: string | null
           tipo?: string
+          valor_referencia?: number | null
         }
         Relationships: []
       }
@@ -5250,6 +5400,40 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      comercial_parametro_orcamento: {
+        Row: {
+          alteracao_aprovacao_horas: number
+          criado_em: string
+          criado_por: string | null
+          id: number
+          motivo: string | null
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }
+        ComputedFields: never
+        Insert: {
+          alteracao_aprovacao_horas?: number
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          motivo?: string | null
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }
+        Update: {
+          alteracao_aprovacao_horas?: number
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          motivo?: string | null
+          pedido_minimo?: number
+          pedido_minimo_modo?: string
+          validade_dias?: number
+        }
+        Relationships: []
       }
       comercial_periodo_pico: {
         Row: {
@@ -6404,6 +6588,31 @@ export type Database = {
           replies?: number
           score?: never
           updated_at?: string
+        }
+        Relationships: []
+      }
+      contratos_produzidos: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          dono: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono?: string
+          tipo?: string
+          versao?: number
         }
         Relationships: []
       }
@@ -9245,34 +9454,85 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_inbox_erros: {
+        Row: {
+          erro: string
+          evento_id: string
+          primeiro_em: string
+          resolvido_em: string | null
+          tentativas: number
+          tipo: string
+          ultimo_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          erro: string
+          evento_id: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo: string
+          ultimo_em?: string
+        }
+        Update: {
+          erro?: string
+          evento_id?: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo?: string
+          ultimo_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evento_inbox_erros_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: true
+            referencedRelation: "evento_inbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
       evento_publicacao_falha: {
         Row: {
           chave_negocio: string | null
           criado_em: string
+          dados: Json | null
           evento_id: string | null
           id: number
+          ids: Json | null
           motivo: string
           origem: string | null
+          republicado_em: string | null
           tipo: string
+          versao: number | null
         }
         ComputedFields: never
         Insert: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo: string
           origem?: string | null
+          republicado_em?: string | null
           tipo: string
+          versao?: number | null
         }
         Update: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo?: string
           origem?: string | null
+          republicado_em?: string | null
           tipo?: string
+          versao?: number | null
         }
         Relationships: []
       }
@@ -9883,6 +10143,9 @@ export type Database = {
       follow_up_settings: {
         Row: {
           auto_reactivate_class_a: boolean | null
+          auto_reactivate_since: string | null
+          cadence_alerts_enabled: boolean
+          cadence_alerts_since: string | null
           cadence_days: number[] | null
           created_at: string | null
           current_whatsapp_version_id: string | null
@@ -9893,6 +10156,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null
@@ -9902,6 +10168,9 @@ export type Database = {
         }
         Update: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null
@@ -13103,6 +13372,13 @@ export type Database = {
             referencedColumns: ["destino"]
           },
           {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_rota_saude"
+            referencedColumns: ["destino"]
+          },
+          {
             foreignKeyName: "outbox_entregas_evento_id_fkey"
             columns: ["evento_id"]
             isOneToOne: false
@@ -13256,6 +13532,61 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: []
+      }
+      pedido_envio_parcial: {
+        Row: {
+          decidido_em: string | null
+          decidido_por: string | null
+          id: string
+          itens: NonNullable<Json>
+          motivo: string
+          observacao: string | null
+          order_id: string
+          solicitado_em: string
+          solicitado_por: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens: NonNullable<Json>
+          motivo: string
+          observacao?: string | null
+          order_id: string
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+        }
+        Update: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens?: NonNullable<Json>
+          motivo?: string
+          observacao?: string | null
+          order_id?: string
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_envio_parcial_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_envio_parcial_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       performance_bets: {
         Row: {
@@ -24613,6 +24944,16 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_fila_motivos: {
+        Row: {
+          destino: string | null
+          mais_antiga: string | null
+          motivo: string | null
+          quantidade: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       evento_fila_saude: {
         Row: {
           ativo: boolean | null
@@ -24622,6 +24963,29 @@ export type Database = {
           mortos: number | null
           pendentes: number | null
           sem_destino: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_entrada: {
+        Row: {
+          origem: string | null
+          testes_recebidos: number | null
+          ultimo_teste_recebido_em: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_saude: {
+        Row: {
+          ativo: boolean | null
+          destino: string | null
+          situacao: string | null
+          ultima_entrega_real_em: string | null
+          ultimo_teste_em: string | null
+          ultimo_teste_entregue_em: string | null
+          ultimo_teste_erro: string | null
+          ultimo_teste_status: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -26144,6 +26508,72 @@ export type Database = {
           total_exec_ms: number
         }[]
       }
+      alteracao_pedido_aprovador_definir: {
+        Args: { p_area: string; p_ativo: boolean; p_email: string }
+        Returns: undefined
+      }
+      alteracao_pedido_aprovadores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          area: string
+          email: string
+          nome: string
+          user_id: string
+        }[]
+      }
+      alteracao_pedido_cancelar: { Args: { p_id: string }; Returns: undefined }
+      alteracao_pedido_confirmar_cliente: {
+        Args: { p_id: string; p_prova_id: string }
+        Returns: undefined
+      }
+      alteracao_pedido_decidir: {
+        Args: {
+          p_aprovar: boolean
+          p_area: string
+          p_id: string
+          p_observacao?: string
+        }
+        Returns: string
+      }
+      alteracao_pedido_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          aprovada_em: string
+          areas_para_decidir: string[]
+          atrasada: boolean
+          cliente: string
+          decisoes: Json
+          encerrada_em: string
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          order_id: string
+          outras_mudancas: string
+          pedi_eu: boolean
+          posso_cancelar: boolean
+          posso_confirmar: boolean
+          prazo_anterior: string
+          prazo_em: string
+          prazo_novo: string
+          quote_id: string
+          solicitado_em: string
+          status: string
+          valor_anterior: number
+          valor_novo: number
+          vendedor: string
+        }[]
+      }
+      alteracao_pedido_solicitar: {
+        Args: {
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+          p_outras_mudancas?: string
+          p_prazo_novo?: string
+        }
+        Returns: string
+      }
       anonymize_data_subject: {
         Args: {
           p_ip?: string
@@ -26746,6 +27176,25 @@ export type Database = {
         Args: { p_quote_id: string }
         Returns: number
       }
+      comercial_parametro_orcamento_definir: {
+        Args: {
+          p_alteracao_aprovacao_horas?: number
+          p_motivo?: string
+          p_pedido_minimo: number
+          p_pedido_minimo_modo: string
+          p_validade_dias: number
+        }
+        Returns: undefined
+      }
+      comercial_parametro_orcamento_vigente: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          alteracao_aprovacao_horas: number
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }[]
+      }
       comercial_politica_escolher_regra: {
         Args: { _fatos: Json; _regras: Json }
         Returns: {
@@ -27041,6 +27490,26 @@ export type Database = {
         Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
         Returns: string
       }
+      evento_inbox_processar: {
+        Args: { p_evento_id: string; p_processar?: string }
+        Returns: Json
+      }
+      eventos_cron_valido: { Args: { p_token: string }; Returns: boolean }
+      eventos_destino_ativar: {
+        Args: { p_ativo: boolean; p_nome: string }
+        Returns: boolean
+      }
+      eventos_destino_salvar: {
+        Args: {
+          p_ativo?: boolean
+          p_max_tentativas?: number
+          p_nome: string
+          p_segredo_env: string
+          p_tipos: string[]
+          p_url: string
+        }
+        Returns: string
+      }
       eventos_finalizar: {
         Args: {
           p_destino: string
@@ -27068,6 +27537,7 @@ export type Database = {
           p_ids: Json
           p_ocorrido_em: string
           p_origem: string
+          p_processar?: string
           p_tipo: string
         }
         Returns: boolean
@@ -27084,7 +27554,20 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_republicar_sem_destino: {
+        Args: { p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
+      eventos_rota_testar: {
+        Args: { p_destino?: string; p_origem: string }
+        Returns: Json
+      }
+      eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
+      eventos_tratador_do_sistema: {
+        Args: { p_evento_id: string }
+        Returns: Json
+      }
       expire_pending_approval_requests: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -27920,7 +28403,9 @@ export type Database = {
         Args: { _column: string; _delta?: number }
         Returns: undefined
       }
-      indicadores_360_champions: { Args: { p_chave: string }; Returns: Json }
+      indicadores_360_champions:
+        | { Args: { desde?: string }; Returns: Json }
+        | { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
         Returns: {
@@ -28073,6 +28558,7 @@ export type Database = {
         Args: { _error: string }
         Returns: string
       }
+      orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
       origem_de_embed_permitida: {
         Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
         Returns: boolean
@@ -28080,6 +28566,35 @@ export type Database = {
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
         Returns: Json
+      }
+      pedido_envio_parcial_cancelar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      pedido_envio_parcial_decidir: {
+        Args: { p_autorizar: boolean; p_id: string; p_observacao?: string }
+        Returns: undefined
+      }
+      pedido_envio_parcial_fila: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          decidido_em: string
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          observacao: string
+          order_id: string
+          pedi_eu: boolean
+          solicitado_em: string
+          status: string
+          vendedor: string
+        }[]
+      }
+      pedido_envio_parcial_solicitar: {
+        Args: { p_itens: Json; p_motivo: string; p_order_id: string }
+        Returns: string
       }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
