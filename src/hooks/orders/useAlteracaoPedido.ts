@@ -18,11 +18,7 @@ export const ROTULO_AREA: Record<AreaAprovadora, string> = {
 };
 
 export type StatusAlteracao =
-  | 'em_aprovacao'
-  | 'aguardando_cliente'
-  | 'aplicada'
-  | 'recusada'
-  | 'cancelada';
+  'em_aprovacao' | 'aguardando_cliente' | 'aplicada' | 'recusada' | 'cancelada';
 
 export const STATUS_ALTERACAO: Record<
   StatusAlteracao,

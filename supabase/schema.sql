@@ -403,6 +403,39 @@ CREATE TABLE IF NOT EXISTS public.ai_sales_insights (
     "confidence_score" double precision default 0,
     "created_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.alteracao_pedido (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "order_id" uuid not null,
+    "itens" jsonb default '[]'::jsonb not null,
+    "prazo_anterior" date,
+    "prazo_novo" date,
+    "outras_mudancas" text,
+    "valor_anterior" numeric not null,
+    "valor_novo" numeric not null,
+    "motivo" text not null,
+    "status" text default 'em_aprovacao'::text not null,
+    "solicitado_por" uuid,
+    "solicitado_em" timestamp with time zone default now() not null,
+    "aprovada_em" timestamp with time zone,
+    "prova_cliente_id" uuid,
+    "encerrada_por" uuid,
+    "encerrada_em" timestamp with time zone
+);
+CREATE TABLE IF NOT EXISTS public.alteracao_pedido_aprovador (
+    "area" text not null,
+    "user_id" uuid not null,
+    "ativo" boolean default true not null,
+    "alterado_por" uuid,
+    "alterado_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.alteracao_pedido_decisao (
+    "alteracao_id" uuid not null,
+    "area" text not null,
+    "aprovador" uuid not null,
+    "aprovou" boolean not null,
+    "observacao" text,
+    "decidido_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.api_tokens (
     "id" uuid default gen_random_uuid() not null primary key,
     "token" text not null,
@@ -5501,6 +5534,14 @@ ALTER TABLE ONLY public.ai_agent_runs ADD CONSTRAINT ai_agent_runs_agent_type_ch
 ALTER TABLE ONLY public.ai_agent_runs ADD CONSTRAINT ai_agent_runs_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'running'::text, 'awaiting_approval'::text, 'completed'::text, 'failed'::text, 'cancelled'::text])));
 ALTER TABLE ONLY public.ai_agent_runs ADD CONSTRAINT ai_agent_runs_target_entity_type_check CHECK ((target_entity_type = ANY (ARRAY['lead'::text, 'client'::text, 'deal'::text, 'activity'::text])));
 ALTER TABLE ONLY public.ai_narrative_cache ADD CONSTRAINT ai_narrative_cache_cache_key_key UNIQUE (cache_key);
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_aplicada_tem_prova_check CHECK (((status <> 'aplicada'::text) OR ((prova_cliente_id IS NOT NULL) AND (aprovada_em IS NOT NULL))));
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_status_check CHECK ((status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text, 'aplicada'::text, 'recusada'::text, 'cancelada'::text])));
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_valor_check CHECK ((valor_novo >= (0)::numeric));
+ALTER TABLE ONLY public.alteracao_pedido_aprovador ADD CONSTRAINT alteracao_pedido_aprovador_area_check CHECK ((area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text])));
+ALTER TABLE ONLY public.alteracao_pedido_decisao ADD CONSTRAINT alteracao_pedido_decisao_area_check CHECK ((area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text])));
+ALTER TABLE ONLY public.alteracao_pedido_decisao ADD CONSTRAINT alteracao_pedido_decisao_pkey PRIMARY KEY (alteracao_id, area);
+ALTER TABLE ONLY public.alteracao_pedido_aprovador ADD CONSTRAINT alteracao_pedido_aprovador_pkey PRIMARY KEY (area, user_id);
+ALTER TABLE ONLY public.alteracao_pedido_decisao ADD CONSTRAINT alteracao_pedido_decisao_uma_por_pessoa UNIQUE (alteracao_id, aprovador);
 ALTER TABLE ONLY public.api_tokens ADD CONSTRAINT api_tokens_token_key UNIQUE (token);
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_decision_check CHECK ((decision = ANY (ARRAY['approved'::text, 'rejected'::text])));
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_request_approver_unique UNIQUE (request_id, approver_id);
@@ -6005,6 +6046,14 @@ ALTER TABLE ONLY public.agenda_events ADD CONSTRAINT agenda_events_sale_id_fkey 
 ALTER TABLE ONLY public.agenda_events ADD CONSTRAINT agenda_events_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ai_agent_actions ADD CONSTRAINT ai_agent_actions_run_id_fkey FOREIGN KEY (run_id) REFERENCES ai_agent_runs(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ai_sales_insights ADD CONSTRAINT ai_sales_insights_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_encerrada_por_fkey FOREIGN KEY (encerrada_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_prova_cliente_id_fkey FOREIGN KEY (prova_cliente_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.alteracao_pedido ADD CONSTRAINT alteracao_pedido_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.alteracao_pedido_aprovador ADD CONSTRAINT alteracao_pedido_aprovador_alterado_por_fkey FOREIGN KEY (alterado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.alteracao_pedido_aprovador ADD CONSTRAINT alteracao_pedido_aprovador_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.alteracao_pedido_decisao ADD CONSTRAINT alteracao_pedido_decisao_alteracao_id_fkey FOREIGN KEY (alteracao_id) REFERENCES alteracao_pedido(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.alteracao_pedido_decisao ADD CONSTRAINT alteracao_pedido_decisao_aprovador_fkey FOREIGN KEY (aprovador) REFERENCES auth.users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.api_tokens ADD CONSTRAINT api_tokens_team_id_fkey FOREIGN KEY (team_id) REFERENCES teams(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_approver_id_fkey FOREIGN KEY (approver_id) REFERENCES auth.users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.approval_decisions ADD CONSTRAINT approval_decisions_request_id_fkey FOREIGN KEY (request_id) REFERENCES approval_requests(id) ON DELETE CASCADE;
@@ -7500,6 +7549,9 @@ WITH monthly_sales AS (
 -- ==========================================================
 -- 7.2 INDEXES (932)
 -- ==========================================================
+CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
+CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
+CREATE UNIQUE INDEX alteracao_pedido_uma_aberta ON public.alteracao_pedido USING btree (order_id) WHERE (status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]));
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
@@ -8468,6 +8520,34 @@ BEGIN
 
   RETURN FOUND;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.alteracao_pedido_areas_de(p_user uuid)
+ RETURNS text[]
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(array_agg(DISTINCT x.area), '{}'::text[])
+    FROM (
+      SELECT a.area FROM public.alteracao_pedido_aprovador a WHERE a.user_id = p_user AND a.ativo
+      UNION ALL
+      SELECT 'comercial' FROM public.user_roles r
+       WHERE r.user_id = p_user AND r.role::text = 'coordenador_comercial'
+    ) x
+$function$;
+
+CREATE OR REPLACE FUNCTION private.alteracao_pedido_avisar(p_users uuid[], p_order_id uuid, p_titulo text, p_texto text)
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+  SELECT DISTINCT u, 'alteracao_pedido', p_titulo, 'Pedido ' || o.order_number || COALESCE(': ' || p_texto, ''),
+         'approval', 'high', '/alteracoes-de-pedido', 'Abrir', jsonb_build_object('order_id', o.id)
+    FROM unnest(p_users) u, public.orders o
+   WHERE o.id = p_order_id AND u IS NOT NULL
 $function$;
 
 CREATE OR REPLACE FUNCTION private.assign_cadence_variant(_ab_test_id uuid)
@@ -10565,6 +10645,65 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_order_items_guarda_formalizado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_order uuid := CASE WHEN TG_OP = 'INSERT' THEN NEW.order_id ELSE OLD.order_id END;
+  v_mudou boolean := true;
+BEGIN
+  IF TG_OP = 'UPDATE' THEN
+    v_mudou := (NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.color_name, NEW.tecnica,
+                NEW.local_aplicacao, NEW.quantidade_personalizada)
+      IS DISTINCT FROM
+               (OLD.order_id, OLD.product_name, OLD.quantity, OLD.unit_price, OLD.color_name, OLD.tecnica,
+                OLD.local_aplicacao, OLD.quantidade_personalizada);
+  ELSIF TG_OP = 'INSERT' THEN
+    -- Itens que nascem junto com o pedido (conversao do orcamento) nao sao alteracao.
+    v_mudou := EXISTS (SELECT 1 FROM public.order_items i
+                        WHERE i.order_id = NEW.order_id AND i.created_at < transaction_timestamp());
+  END IF;
+  IF v_mudou
+     AND auth.uid() IS NOT NULL
+     AND current_setting('champions.alteracao_pedido', true) IS DISTINCT FROM v_order::text
+     AND EXISTS (SELECT 1 FROM public.orders o
+                  WHERE o.id = v_order AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered')) THEN
+    RAISE EXCEPTION '[PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_orders_guarda_formalizado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL
+     OR OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered')
+     OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.status = 'pending'
+     OR NEW.total IS DISTINCT FROM OLD.total
+     OR NEW.subtotal IS DISTINCT FROM OLD.subtotal
+     OR NEW.shipping IS DISTINCT FROM OLD.shipping
+     OR NEW.quote_id IS DISTINCT FROM OLD.quote_id
+     -- o primeiro prazo e registro, nao alteracao
+     OR (OLD.prazo_prometido IS NOT NULL AND NEW.prazo_prometido IS DISTINCT FROM OLD.prazo_prometido) THEN
+    RAISE EXCEPTION '[PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.track_deal_health_change()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -11355,6 +11494,373 @@ BEGIN
     AND pss.query NOT ILIKE '%extensions.%'
   ORDER BY pss.total_exec_time DESC
   LIMIT LEAST(GREATEST(_limit, 1), 100);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_aprovador_definir(p_area text, p_email text, p_ativo boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_user uuid;
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  SELECT u.id INTO v_user FROM auth.users u WHERE lower(u.email) = lower(btrim(p_email)) LIMIT 1;
+  IF v_user IS NULL THEN
+    RAISE EXCEPTION '[USUARIO_NAO_ENCONTRADO] Ninguem com este e-mail tem acesso ao Champions.' USING ERRCODE = 'P0002';
+  END IF;
+  INSERT INTO public.alteracao_pedido_aprovador (area, user_id, ativo, alterado_por)
+  VALUES (p_area, v_user, p_ativo, auth.uid())
+  ON CONFLICT (area, user_id) DO UPDATE
+    SET ativo = EXCLUDED.ativo, alterado_por = EXCLUDED.alterado_por, alterado_em = now();
+  INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes)
+  VALUES (auth.uid(), 'alteracao_pedido_aprovador', 'user', v_user::text,
+          jsonb_build_object('area', p_area, 'ativo', p_ativo));
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_aprovadores()
+ RETURNS TABLE(area text, user_id uuid, email text, nome text)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT a.area, a.user_id, u.email::text, s.name
+    FROM public.alteracao_pedido_aprovador a
+    JOIN auth.users u ON u.id = a.user_id
+    LEFT JOIN public.salespeople s ON s.auth_user_id = a.user_id
+   WHERE a.ativo
+   ORDER BY a.area, u.email;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_cancelar(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  UPDATE public.alteracao_pedido
+     SET status = 'cancelada', encerrada_por = auth.uid(), encerrada_em = now()
+   WHERE id = p_id AND status IN ('em_aprovacao', 'aguardando_cliente')
+     AND auth.uid() IS NOT NULL
+     AND (solicitado_por = auth.uid() OR public.pode_aprovar_comercial());
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[NAO_CANCELA] So quem pediu ou a gestao comercial cancela, e so antes de valer.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_confirmar_cliente(p_id uuid, p_prova_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_a      public.alteracao_pedido%ROWTYPE;
+  v_pedido public.orders%ROWTYPE;
+  v_prova  public.quote_client_approval_evidence%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_a FROM public.alteracao_pedido WHERE id = p_id FOR UPDATE;
+  SELECT * INTO v_pedido FROM public.orders WHERE id = v_a.order_id FOR UPDATE;
+  IF v_pedido.id IS NULL
+     OR NOT (public.pode_aprovar_comercial()
+             OR (v_pedido.salesperson_id IS NOT NULL
+                 AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN
+    RAISE EXCEPTION '[ALTERACAO_NAO_ENCONTRADA] Alteracao nao encontrada.' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_a.status <> 'aguardando_cliente' THEN
+    RAISE EXCEPTION '[FALTA_APROVACAO_INTERNA] A alteracao nao esta aguardando a aprovacao do cliente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  SELECT * INTO v_prova FROM public.quote_client_approval_evidence WHERE id = p_prova_id;
+  IF v_prova.id IS NULL OR v_prova.quote_id IS DISTINCT FROM v_pedido.quote_id THEN
+    RAISE EXCEPTION '[PROVA_INVALIDA] O e-mail informado nao e deste pedido.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_prova.created_at < v_a.aprovada_em
+     OR (v_prova.received_at IS NOT NULL AND v_prova.received_at < v_a.solicitado_em) THEN
+    RAISE EXCEPTION '[PROVA_ANTIGA] O cliente precisa aprovar a alteracao: anexe o e-mail novo dele.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_prova.is_free_email AND v_prova.override_by IS NULL THEN
+    RAISE EXCEPTION '[EMAIL_GRATUITO] E-mail gratuito nao formaliza; o coordenador precisa liberar com justificativa.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- O que foi aprovado tem de ser exatamente o que esta no pedido agora.
+  IF v_pedido.status NOT IN ('confirmed', 'preparing')
+     OR v_pedido.total IS DISTINCT FROM v_a.valor_anterior
+     OR EXISTS (
+       SELECT 1 FROM jsonb_array_elements(v_a.itens) x
+         LEFT JOIN public.order_items i ON i.id::text = x->>'item_id' AND i.order_id = v_a.order_id
+        WHERE i.id IS NULL
+           OR i.quantity IS DISTINCT FROM (x->'de'->>'quantidade')::int
+           OR i.unit_price IS DISTINCT FROM (x->'de'->>'preco')::numeric) THEN
+    RAISE EXCEPTION '[PEDIDO_MUDOU] O pedido mudou ou ja foi despachado desde o pedido de alteracao. Cancele e refaca.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  PERFORM set_config('champions.alteracao_pedido', v_a.order_id::text, true);
+  UPDATE public.order_items i
+     SET quantity = (x->'para'->>'quantidade')::int,
+         unit_price = (x->'para'->>'preco')::numeric,
+         total_price = CASE WHEN i.total_price IS NULL THEN NULL
+                            ELSE (x->'para'->>'quantidade')::int * (x->'para'->>'preco')::numeric END
+    FROM jsonb_array_elements(v_a.itens) x
+   WHERE i.id::text = x->>'item_id' AND i.order_id = v_a.order_id;
+  UPDATE public.orders
+     SET total = v_a.valor_novo,
+         subtotal = subtotal + (v_a.valor_novo - v_a.valor_anterior),
+         prazo_prometido = COALESCE(v_a.prazo_novo, prazo_prometido),
+         notes = CASE WHEN v_a.outras_mudancas IS NULL THEN notes
+                      ELSE concat_ws(E'\n\n', NULLIF(btrim(COALESCE(notes, '')), ''),
+                             'Alteracao aprovada em ' || to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY')
+                             || ': ' || v_a.outras_mudancas) END,
+         updated_at = now()
+   WHERE id = v_a.order_id;
+  PERFORM set_config('champions.alteracao_pedido', '', true);
+
+  UPDATE public.alteracao_pedido
+     SET status = 'aplicada', prova_cliente_id = p_prova_id, encerrada_por = v_uid, encerrada_em = now()
+   WHERE id = p_id;
+  INSERT INTO public.order_status_events (order_id, status, description)
+  VALUES (v_a.order_id, v_pedido.status, 'Pedido alterado com 4 aprovacoes internas e aprovacao do cliente: ' || v_a.motivo);
+
+  -- Quem aprovou precisa saber que agora vale (compra, arte e cobranca dependem disso).
+  PERFORM private.alteracao_pedido_avisar(
+    ARRAY(SELECT d.aprovador FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = p_id),
+    v_a.order_id, 'Cliente aprovou: a alteracao do pedido ja vale', v_a.motivo);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_decidir(p_id uuid, p_area text, p_aprovar boolean, p_observacao text DEFAULT NULL::text)
+ RETURNS text
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_a   public.alteracao_pedido%ROWTYPE;
+  v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+  v_status text := 'em_aprovacao';
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF p_area IS NULL OR NOT (p_area = ANY (private.alteracao_pedido_areas_de(v_uid))) THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_aprovar IS NULL THEN
+    RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO v_a FROM public.alteracao_pedido WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL OR v_a.status <> 'em_aprovacao' THEN
+    RAISE EXCEPTION '[JA_DECIDIDA] Esta alteracao nao esta mais aguardando aprovacao interna.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_a.solicitado_por = v_uid THEN
+    RAISE EXCEPTION '[NAO_DECIDE_A_PROPRIA] Quem pediu a alteracao nao pode aprovar.' USING ERRCODE = '42501';
+  END IF;
+  IF NOT p_aprovar AND v_obs IS NULL THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que recusou.' USING ERRCODE = 'check_violation';
+  END IF;
+  BEGIN
+    INSERT INTO public.alteracao_pedido_decisao (alteracao_id, area, aprovador, aprovou, observacao)
+    VALUES (p_id, p_area, v_uid, p_aprovar, v_obs);
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION '[JA_DECIDIU] Esta area ja decidiu, ou voce ja decidiu por outra area: cada aprovacao e de uma pessoa.'
+      USING ERRCODE = 'unique_violation';
+  END;
+
+  IF NOT p_aprovar THEN
+    v_status := 'recusada';
+    UPDATE public.alteracao_pedido SET status = v_status, encerrada_por = v_uid, encerrada_em = now() WHERE id = p_id;
+  ELSIF (SELECT count(*) FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = p_id AND d.aprovou) = 4 THEN
+    v_status := 'aguardando_cliente';
+    UPDATE public.alteracao_pedido SET status = v_status, aprovada_em = now() WHERE id = p_id;
+  END IF;
+
+  IF v_status <> 'em_aprovacao' THEN
+    PERFORM private.alteracao_pedido_avisar(ARRAY[v_a.solicitado_por], v_a.order_id,
+      CASE v_status WHEN 'recusada' THEN 'Alteracao de pedido recusada'
+                    ELSE 'Alteracao aprovada: falta a aprovacao do cliente' END, v_obs);
+  END IF;
+  RETURN v_status;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_listar(p_order_id uuid DEFAULT NULL::uuid)
+ RETURNS TABLE(id uuid, order_id uuid, quote_id uuid, numero text, cliente text, vendedor text, itens jsonb, prazo_anterior date, prazo_novo date, outras_mudancas text, valor_anterior numeric, valor_novo numeric, motivo text, status text, solicitado_em timestamp with time zone, aprovada_em timestamp with time zone, encerrada_em timestamp with time zone, pedi_eu boolean, posso_confirmar boolean, posso_cancelar boolean, areas_para_decidir text[], decisoes jsonb)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid     uuid := auth.uid();
+  v_areas   text[] := private.alteracao_pedido_areas_de(auth.uid());
+  v_gestao  boolean := public.pode_aprovar_comercial();
+  v_vend    uuid := public.get_current_salesperson_id();
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY
+  SELECT a.id, a.order_id, o.quote_id, o.order_number, COALESCE(q.client_name, c.name), s.name, a.itens,
+         a.prazo_anterior, a.prazo_novo, a.outras_mudancas, a.valor_anterior, a.valor_novo,
+         a.motivo, a.status, a.solicitado_em, a.aprovada_em, a.encerrada_em,
+         COALESCE(a.solicitado_por = v_uid, false),
+         a.status = 'aguardando_cliente' AND (v_gestao OR COALESCE(o.salesperson_id = v_vend, false)),
+         a.status IN ('em_aprovacao', 'aguardando_cliente') AND (v_gestao OR COALESCE(a.solicitado_por = v_uid, false)),
+         CASE WHEN a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM v_uid
+                   AND NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d
+                                    WHERE d.alteracao_id = a.id AND d.aprovador = v_uid)
+              THEN ARRAY(SELECT x FROM unnest(v_areas) x
+                          WHERE NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d
+                                             WHERE d.alteracao_id = a.id AND d.area = x))
+              ELSE '{}'::text[] END,
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('area', d.area, 'aprovou', d.aprovou,
+                                                       'observacao', d.observacao, 'decidido_em', d.decidido_em)
+                                    ORDER BY d.decidido_em)
+                     FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id), '[]'::jsonb)
+    FROM public.alteracao_pedido a
+    JOIN public.orders o ON o.id = a.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients c ON c.id = o.client_id
+    LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
+   WHERE (p_order_id IS NULL OR a.order_id = p_order_id)
+     AND (v_gestao OR cardinality(v_areas) > 0 OR a.solicitado_por = v_uid OR o.salesperson_id = v_vend)
+   ORDER BY (a.status IN ('em_aprovacao', 'aguardando_cliente')) DESC, a.solicitado_em DESC
+   LIMIT 100;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date DEFAULT NULL::date, p_outras_mudancas text DEFAULT NULL::text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid     uuid := auth.uid();
+  v_pedido  public.orders%ROWTYPE;
+  v_linha   record;
+  v_itens   jsonb := '[]'::jsonb;
+  v_dif     numeric := 0;
+  v_outras  text := NULLIF(btrim(COALESCE(p_outras_mudancas, '')), '');
+  v_prazo   date := p_prazo_novo;
+  v_id      uuid;
+  v_sem     text;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF v_pedido.id IS NULL
+     OR NOT (public.pode_aprovar_comercial()
+             OR (v_pedido.salesperson_id IS NOT NULL
+                 AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_pedido.status NOT IN ('confirmed', 'preparing') THEN
+    RAISE EXCEPTION '[PEDIDO_FORA_DE_FASE] So pedido formalizado e ainda nao despachado passa por alteracao.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  -- A nova aprovacao do cliente e anexada ao orcamento de origem (RN-24).
+  IF v_pedido.quote_id IS NULL THEN
+    RAISE EXCEPTION '[PEDIDO_SEM_ORCAMENTO] Este pedido nao tem orcamento de origem para receber a nova aprovacao do cliente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o pedido precisa mudar.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_itens IS NOT NULL AND jsonb_typeof(p_itens) <> 'array' THEN
+    RAISE EXCEPTION '[ITENS_INVALIDOS] Lista de itens invalida.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  FOR v_linha IN
+    SELECT e->>'item_id' AS item_id, (e->>'quantidade')::numeric AS quantidade, (e->>'preco')::numeric AS preco,
+           count(*) OVER (PARTITION BY e->>'item_id') AS vezes,
+           i.id, i.product_name, i.quantity, i.unit_price
+      FROM jsonb_array_elements(COALESCE(p_itens, '[]'::jsonb)) e
+      LEFT JOIN public.order_items i ON i.id::text = e->>'item_id' AND i.order_id = p_order_id
+  LOOP
+    IF v_linha.id IS NULL OR v_linha.vezes > 1
+       OR v_linha.quantidade IS NULL OR v_linha.quantidade < 0 OR v_linha.quantidade <> trunc(v_linha.quantidade)
+       OR v_linha.preco IS NULL OR v_linha.preco < 0 OR v_linha.preco <> round(v_linha.preco, 2) THEN
+      RAISE EXCEPTION '[ITENS_INVALIDOS] Item repetido, de outro pedido, ou com quantidade ou preco invalido.'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    CONTINUE WHEN v_linha.quantidade = v_linha.quantity AND v_linha.preco = v_linha.unit_price;
+    v_dif := v_dif + v_linha.quantidade * v_linha.preco - v_linha.quantity * v_linha.unit_price;
+    v_itens := v_itens || jsonb_build_object(
+      'item_id', v_linha.id, 'produto', v_linha.product_name,
+      'de', jsonb_build_object('quantidade', v_linha.quantity, 'preco', v_linha.unit_price),
+      'para', jsonb_build_object('quantidade', v_linha.quantidade::int, 'preco', v_linha.preco));
+  END LOOP;
+
+  IF v_prazo IS NOT DISTINCT FROM v_pedido.prazo_prometido THEN
+    v_prazo := NULL;
+  END IF;
+  IF jsonb_array_length(v_itens) = 0 AND v_prazo IS NULL AND v_outras IS NULL THEN
+    RAISE EXCEPTION '[NADA_MUDOU] Nenhuma mudanca foi informada.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF jsonb_array_length(v_itens) > 0 AND NOT EXISTS (
+    SELECT 1 FROM public.order_items i
+      LEFT JOIN jsonb_array_elements(v_itens) x ON x->>'item_id' = i.id::text
+     WHERE i.order_id = p_order_id AND COALESCE((x->'para'->>'quantidade')::int, i.quantity) > 0
+  ) THEN
+    RAISE EXCEPTION '[PEDIDO_VAZIO] Tirar todos os itens e cancelamento, nao alteracao.' USING ERRCODE = 'check_violation';
+  END IF;
+  -- Desconto e frete do pedido ficam como estavam: o total anda so pela diferenca dos itens.
+  IF v_pedido.total + v_dif < 0 THEN
+    RAISE EXCEPTION '[VALOR_INVALIDO] O pedido ficaria com valor negativo.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  BEGIN
+    INSERT INTO public.alteracao_pedido
+      (order_id, itens, prazo_anterior, prazo_novo, outras_mudancas, valor_anterior, valor_novo, motivo, solicitado_por)
+    VALUES (p_order_id, v_itens, v_pedido.prazo_prometido, v_prazo, v_outras,
+            v_pedido.total, v_pedido.total + v_dif, btrim(p_motivo), v_uid)
+    RETURNING id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION '[JA_EXISTE_ABERTA] Ja ha uma alteracao em andamento neste pedido.' USING ERRCODE = 'unique_violation';
+  END;
+
+  PERFORM private.alteracao_pedido_avisar(
+    ARRAY(SELECT a.user_id FROM public.alteracao_pedido_aprovador a WHERE a.ativo AND a.user_id <> v_uid
+          UNION SELECT r.user_id FROM public.user_roles r
+                 WHERE r.role::text = 'coordenador_comercial' AND r.user_id <> v_uid),
+    p_order_id, 'Alteracao de pedido aguardando sua aprovacao', btrim(p_motivo));
+
+  -- Area sem ninguem cadastrado travaria em silencio: avisa quem cadastra.
+  SELECT string_agg(x.area, ', ') INTO v_sem
+    FROM unnest(ARRAY['comercial', 'compras', 'financeiro', 'arte_final']) AS x(area)
+   WHERE NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_aprovador a WHERE a.area = x.area AND a.ativo)
+     AND NOT (x.area = 'comercial'
+              AND EXISTS (SELECT 1 FROM public.user_roles r WHERE r.role::text = 'coordenador_comercial'));
+  IF v_sem IS NOT NULL THEN
+    PERFORM private.alteracao_pedido_avisar(
+      ARRAY(SELECT r.user_id FROM public.user_roles r WHERE r.role::text = 'admin'),
+      p_order_id, 'Alteracao de pedido parada: falta aprovador', 'cadastre quem aprova por: ' || v_sem);
+  END IF;
+  RETURN v_id;
 END;
 $function$;
 
@@ -30457,11 +30963,13 @@ CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_order_items_guarda_formalizado BEFORE INSERT OR DELETE OR UPDATE ON public.order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_guarda_formalizado();
 CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
 CREATE TRIGGER trg_order_marca_primeira_venda BEFORE INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_order_marca_primeira_venda();
 CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id, data_evento ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_data_evento();
 CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
+CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, subtotal, shipping, quote_id, prazo_prometido ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_guarda_formalizado();
 CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
@@ -30640,6 +31148,9 @@ ALTER TABLE IF EXISTS public.ai_agent_actions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ai_agent_runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ai_narrative_cache ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ai_sales_insights ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.alteracao_pedido ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.alteracao_pedido_aprovador ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.alteracao_pedido_decisao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.api_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.app_config ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.approval_decisions ENABLE ROW LEVEL SECURITY;
@@ -32593,6 +33104,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_narrative_cach
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_narrative_cache TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.ai_sales_insights TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.ai_sales_insights TO service_role;
+GRANT DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.alteracao_pedido TO service_role;
+GRANT DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.alteracao_pedido_aprovador TO service_role;
+GRANT DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.alteracao_pedido_decisao TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.api_tokens TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.api_tokens TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.app_config TO authenticated;
@@ -33620,6 +34134,20 @@ GRANT EXECUTE ON FUNCTION public.admin_settle_performance_bets() TO authenticate
 GRANT EXECUTE ON FUNCTION public.admin_settle_performance_bets() TO service_role;
 GRANT EXECUTE ON FUNCTION public.admin_top_queries(_limit integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_top_queries(_limit integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_aprovador_definir(p_area text, p_email text, p_ativo boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_aprovador_definir(p_area text, p_email text, p_ativo boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_aprovadores() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_aprovadores() TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_cancelar(p_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_cancelar(p_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_confirmar_cliente(p_id uuid, p_prova_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_confirmar_cliente(p_id uuid, p_prova_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_decidir(p_id uuid, p_area text, p_aprovar boolean, p_observacao text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_decidir(p_id uuid, p_area text, p_aprovar boolean, p_observacao text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_listar(p_order_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_listar(p_order_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO authenticated;
@@ -34438,8 +34966,17 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 -- ==========================================================
 -- 13. REVOKE EXECUTE DE PUBLIC (29)
 -- ==========================================================
+REVOKE EXECUTE ON FUNCTION private.alteracao_pedido_areas_de(p_user uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.alteracao_pedido_avisar(p_users uuid[], p_order_id uuid, p_titulo text, p_texto text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_aprovador_definir(p_area text, p_email text, p_ativo boolean) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_aprovadores() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_cancelar(p_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_confirmar_cliente(p_id uuid, p_prova_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_decidir(p_id uuid, p_area text, p_aprovar boolean, p_observacao text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_listar(p_order_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.audit_scrub(p_data jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_vendedor(p_desde timestamp with time zone, p_ate timestamp with time zone) FROM PUBLIC;
@@ -34467,6 +35004,8 @@ REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_order_items_guarda_formalizado() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_orders_guarda_formalizado() FROM PUBLIC;
 
 -- ==========================================================
 -- 14. COMENTARIOS (4670)
@@ -34490,6 +35029,9 @@ COMMENT ON TABLE public.ai_agent_actions IS 'Tabela public.ai_agent_actions. Est
 COMMENT ON TABLE public.ai_agent_runs IS 'Tabela public.ai_agent_runs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, agent_type text NOT NULL, goal text NULLABLE, target_entity_type text NULLABLE, target_entity_id uuid NULLABLE, status text NOT NULL DEFAULT ''pending''::text, steps jsonb NOT NULL DEFAULT ''[]''::jsonb, result jsonb NULLABLE, requires_approval boolean NOT NULL DEFAULT true, approved_by uuid NULLABLE, error_message text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), completed_at timestamp with time zone NULLABLE.';
 COMMENT ON TABLE public.ai_narrative_cache IS 'Tabela public.ai_narrative_cache. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), cache_key text NOT NULL, narrative_type text NOT NULL, payload_hash text NOT NULL, narrative text NOT NULL, model text NULLABLE, tokens_input integer NULLABLE, tokens_output integer NULLABLE, hit_count integer NOT NULL DEFAULT 0, expires_at timestamp with time zone NOT NULL, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ai_sales_insights IS 'Tabela public.ai_sales_insights. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, insight_type text NOT NULL, insight_content jsonb NOT NULL, confidence_score double precision NULLABLE DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
+COMMENT ON TABLE public.alteracao_pedido IS 'Mudanca em pedido formalizado: so vale com as 4 aprovacoes internas e o novo e-mail do cliente.';
+COMMENT ON TABLE public.alteracao_pedido_aprovador IS 'Quem decide por area a alteracao de pedido formalizado. Sair da lista = ativo false.';
+COMMENT ON TABLE public.alteracao_pedido_decisao IS 'Decisao de cada area sobre a alteracao do pedido. Uma por area e uma por pessoa; nao se edita.';
 COMMENT ON TABLE public.api_tokens IS 'Tokens de API e seus metadados de propriedade, validade e uso.';
 COMMENT ON TABLE public.app_config IS 'Configuração de aplicação org-wide (SLA, XP, SLO burn-rate, etc). Chave estável, valor JSONB.';
 COMMENT ON TABLE public.approval_decisions IS 'Tabela public.approval_decisions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), request_id uuid NOT NULL, approver_id uuid NOT NULL, decision text NOT NULL, comments text NULLABLE, level integer NOT NULL DEFAULT 1, decided_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: approver_id → auth.users(id); request_id → public.approval_requests(id).';
@@ -39052,6 +39594,7 @@ COMMENT ON FUNCTION private.sync_weekly_xp() IS 'ÓRFÃ desde 2026-05-12: o trig
 COMMENT ON FUNCTION private.sync_weekly_xp_from_history() IS 'Alimenta public.league_members.weekly_xp a cada linha de public.xp_history (trigger tr_sync_weekly_xp). Só UPDATE: vendedor sem inscrição em liga é ignorado de propósito, para que o ranking nunca desfaça a gravação de XP.';
 COMMENT ON FUNCTION public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer) IS 'Caminho MANUAL de admin/gestor para creditar XP de liga (grant só para service_role). O caminho automático passou a ser o trigger tr_sync_weekly_xp em public.xp_history (20270128000000); esta função seguia sem nenhum chamador em src/ e supabase/functions/.';
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
+COMMENT ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) IS 'Pede mudanca em pedido formalizado. p_itens: [{"item_id", "quantidade", "preco"}]; quantidade 0 retira o item.';
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
 COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';

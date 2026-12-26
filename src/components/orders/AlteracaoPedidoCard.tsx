@@ -77,8 +77,7 @@ export function AlteracaoPedidoCard({ pedido, itens }: Props) {
   const total =
     Number(pedido.total) +
     linhas.reduce(
-      (s, l) =>
-        s + l.quantidade * l.preco - l.item.quantity * Number(l.item.unit_price),
+      (s, l) => s + l.quantidade * l.preco - l.item.quantity * Number(l.item.unit_price),
       0
     );
   const temMudanca = mudadas.length > 0 || prazo !== '' || outras.trim() !== '';
@@ -169,7 +168,9 @@ export function AlteracaoPedidoCard({ pedido, itens }: Props) {
                         />
                       </div>
                       <div>
-                        <Label htmlFor={`alt-preco-${item.id}`}>Preço unitário (R$)</Label>
+                        <Label htmlFor={`alt-preco-${item.id}`}>
+                          Preço unitário (R$)
+                        </Label>
                         <Input
                           id={`alt-preco-${item.id}`}
                           type="number"
@@ -195,7 +196,9 @@ export function AlteracaoPedidoCard({ pedido, itens }: Props) {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="alt-outras">Outras mudanças (endereço, arte, cor)</Label>
+                  <Label htmlFor="alt-outras">
+                    Outras mudanças (endereço, arte, cor)
+                  </Label>
                   <Textarea
                     id="alt-outras"
                     rows={2}
