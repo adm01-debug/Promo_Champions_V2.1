@@ -162,7 +162,21 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, ctx) => {
       });
     }
     if (confidenceRows.length > 0) {
-      await supabase.from("forecast_confidence_scores").upsert(confidenceRows, { onConflict: "owner_id,source" });
+      const { error: confErr } = await supabase
+        .from("forecast_confidence_scores")
+        .upsert(confidenceRows, { onConflict: "owner_id,source" });
+      // owner_id nulo nunca conflita no UNIQUE(owner_id, source): o upsert insere
+      // outra linha "Geral". Apaga as anteriores só depois de a nova estar gravada.
+      const semDono = confidenceRows.filter((r) => r.owner_id === null).map((r) => r.source as string);
+      if (!confErr && semDono.length > 0) {
+        const { error: delErr } = await supabase
+          .from("forecast_confidence_scores")
+          .delete()
+          .is("owner_id", null)
+          .in("source", semDono)
+          .lt("computed_at", confidenceAt);
+        if (delErr) throw delErr;
+      }
     }
 
     return new Response(JSON.stringify({ computed, scored: agg.size }), {

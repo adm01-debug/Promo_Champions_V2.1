@@ -85,12 +85,12 @@ async function recalcularEmLote(admin: SupabaseClient) {
         .in("status", [...OPEN_SALE_STATUSES_QUERY]),
     { label: "calculate-committee-coverage.vendas" },
   );
-  const vendedores = await chunkedIn<{ id: string; user_id: string | null }>(
+  const vendedores = await chunkedIn<{ id: string; auth_user_id: string | null }>(
     [...new Set(vendas.flatMap((v) => v.salesperson_id ?? []))],
-    (chunk) => admin.from("salespeople").select("id, user_id").in("id", chunk),
+    (chunk) => admin.from("salespeople").select("id, auth_user_id").in("id", chunk),
     { label: "calculate-committee-coverage.vendedores" },
   );
-  const donos = new Map(vendedores.map((v) => [v.id, v.user_id]));
+  const donos = new Map(vendedores.map((v) => [v.id, v.auth_user_id]));
 
   const calculatedAt = new Date().toISOString();
   const linhas = vendas.flatMap((venda) => {
@@ -159,10 +159,10 @@ Deno.serve(withRequestId("calculate-committee-coverage", async (req, ctx) => {
 
     const { data: sp } = await supabase
       .from("salespeople")
-      .select("user_id")
+      .select("auth_user_id")
       .eq("id", sale.salesperson_id)
       .maybeSingle();
-    const ownerId = sp?.user_id;
+    const ownerId = sp?.auth_user_id;
     if (!ownerId) {
       return errorEnvelope("BAD_REQUEST", "Owner not found", { requestId: ctx.requestId });
     }
