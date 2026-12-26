@@ -8,9 +8,9 @@ type Resultado = { data: unknown; error: unknown };
 const limite = vi.hoisted(() => ({ ligacoes: 0 }));
 
 vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
-  useLimiteDeLigacoes: ([saleId]: string[]) => ({
+  useLimiteDeLigacoes: (saleIds: string[]) => ({
     limite: 3,
-    ligacoesPorVenda: { [saleId]: limite.ligacoes },
+    ligacoesPorVenda: Object.fromEntries(saleIds.map(id => [id, limite.ligacoes])),
     isError: false,
   }),
 }));
