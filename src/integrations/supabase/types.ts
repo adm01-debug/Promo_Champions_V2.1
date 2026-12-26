@@ -10683,7 +10683,7 @@ export type Database = {
           created_by?: string | null
           enabled?: boolean
           id?: string
-          kind: Database["public"]["Enums"]["integration_kind"]
+          kind?: Database["public"]["Enums"]["integration_kind"]
           label: string
           secret_refs?: string[]
           source?: Database["public"]["Enums"]["integration_source"]
@@ -28794,13 +28794,7 @@ export type Database = {
         | "omitted"
         | "closed"
       integration_health_status: "success" | "failure" | "degraded" | "pending"
-      integration_kind:
-        | "database"
-        | "bitrix24"
-        | "n8n"
-        | "mcp"
-        | "webhook"
-        | "other"
+      integration_kind: "database" | "n8n" | "mcp" | "webhook" | "other"
       integration_source: "db" | "env" | "secret"
       integration_trigger: "manual" | "auto"
       onboarding_status: "not_started" | "in_progress" | "completed" | "stalled"
@@ -29006,14 +29000,7 @@ export const Constants = {
         "closed",
       ],
       integration_health_status: ["success", "failure", "degraded", "pending"],
-      integration_kind: [
-        "database",
-        "bitrix24",
-        "n8n",
-        "mcp",
-        "webhook",
-        "other",
-      ],
+      integration_kind: ["database", "n8n", "mcp", "webhook", "other"],
       integration_source: ["db", "env", "secret"],
       integration_trigger: ["manual", "auto"],
       onboarding_status: ["not_started", "in_progress", "completed", "stalled"],
