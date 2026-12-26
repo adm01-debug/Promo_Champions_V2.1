@@ -173,6 +173,8 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, ctx) => {
           .from("forecast_confidence_scores")
           .delete()
           .is("owner_id", null)
+          // Poucas origens de forecast (lista fechada): não estoura a URL.
+          // chunked-in-lint-ignore-next-line
           .in("source", semDono)
           .lt("computed_at", confidenceAt);
         if (delErr) throw delErr;
