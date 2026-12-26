@@ -10,7 +10,7 @@ import {
   CardDescription,
 } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -22,11 +22,14 @@ import {
 import { toast } from 'sonner';
 import { Loader2, Plus, Trash2, MapPin, User, Save, ListChecks } from 'lucide-react';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { useTerritoryOptions } from '@/hooks/sales/useTerritoryOptions';
+import { normalizarTerritorio } from '@/lib/territorio';
 
 interface TerritoryRule {
   id: string;
   territory: string | null;
   salesperson_id?: string | null;
+  whatsapp_template_id?: string | null;
   salesperson?: { display_name: string | null } | null;
   whatsapp_template?: { name: string | null } | null;
 }
@@ -40,6 +43,9 @@ interface SalespersonOption {
   id: string;
   display_name: string | null;
 }
+
+/** Valor dos Selects quando a regra não restringe aquele campo. */
+const QUALQUER = 'none';
 
 export function FollowUpTerritoryRules() {
   const { isAdmin } = useUserRoles();
@@ -113,16 +119,37 @@ export function FollowUpTerritoryRules() {
     },
   });
 
+  const {
+    data: territories,
+    isLoading: isLoadingTerritories,
+    isError: isTerritoriesError,
+  } = useTerritoryOptions();
+
+  const territoryValue =
+    selectedTerritory && selectedTerritory !== QUALQUER ? selectedTerritory : null;
+  const salespersonValue =
+    selectedSalesperson && selectedSalesperson !== QUALQUER ? selectedSalesperson : null;
+
+  // Espelha o que o sequence-runner ignora, para a lista não prometer efeito.
+  const motivoSemEfeito = (rule: TerritoryRule): string | null => {
+    if (!rule.whatsapp_template_id) return 'Sem efeito: sem template';
+    if (!rule.territory) {
+      return rule.salesperson_id ? null : 'Sem efeito: sem vendedor nem território';
+    }
+    const nome = normalizarTerritorio(rule.territory);
+    if (territories && !territories.some(t => normalizarTerritorio(t.name) === nome)) {
+      return 'Sem efeito: território não cadastrado';
+    }
+    return null;
+  };
+
   const addRule = useMutation({
     mutationFn: async () => {
       if (!isAdmin) throw new Error('Acesso negado.');
       const { error } = await supabase.from('follow_up_territory_rules').insert({
-        territory: selectedTerritory || null,
-        salesperson_id:
-          selectedSalesperson && selectedSalesperson !== 'none'
-            ? selectedSalesperson
-            : null,
-        whatsapp_template_id: selectedTemplate || null,
+        territory: territoryValue,
+        salesperson_id: salespersonValue,
+        whatsapp_template_id: selectedTemplate,
       });
       if (error) throw error;
     },
@@ -162,27 +189,49 @@ export function FollowUpTerritoryRules() {
             Nova Regra de Follow-up
           </CardTitle>
           <CardDescription>
-            Defina templates e cadências específicas para territórios ou vendedores.
+            Troque o template de WhatsApp das sequências por território do negócio,
+            vendedor ou ambos. A regra mais específica vence; contato sem território só
+            segue regra de vendedor.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label>Território (opcional)</Label>
-              <Input
-                placeholder="Ex: Sudeste"
-                value={selectedTerritory}
-                onChange={e => setSelectedTerritory(e.target.value)}
-              />
+              <Select value={selectedTerritory} onValueChange={setSelectedTerritory}>
+                <SelectTrigger aria-label="Território">
+                  <SelectValue
+                    placeholder={isLoadingTerritories ? 'Carregando...' : 'Qualquer'}
+                  />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={QUALQUER}>Qualquer</SelectItem>
+                  {territories?.map(t => (
+                    <SelectItem key={t.id} value={t.name}>
+                      {t.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {isTerritoriesError && (
+                <p className="text-xs text-destructive">
+                  Não foi possível carregar os territórios.
+                </p>
+              )}
+              {territories?.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Nenhum território cadastrado.
+                </p>
+              )}
             </div>
             <div className="space-y-2">
               <Label>Vendedor (opcional)</Label>
               <Select value={selectedSalesperson} onValueChange={setSelectedSalesperson}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Vendedor">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Todos</SelectItem>
+                  <SelectItem value={QUALQUER}>Todos</SelectItem>
                   {salespersons?.map((s: SalespersonOption) => (
                     <SelectItem key={s.id} value={s.id}>
                       {s.display_name}
@@ -194,7 +243,7 @@ export function FollowUpTerritoryRules() {
             <div className="space-y-2">
               <Label>Template WhatsApp</Label>
               <Select value={selectedTemplate} onValueChange={setSelectedTemplate}>
-                <SelectTrigger>
+                <SelectTrigger aria-label="Template WhatsApp">
                   <SelectValue placeholder="Selecione..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,6 +254,11 @@ export function FollowUpTerritoryRules() {
                   ))}
                 </SelectContent>
               </Select>
+              {templates?.length === 0 && (
+                <p className="text-xs text-muted-foreground">
+                  Nenhum template ativo cadastrado.
+                </p>
+              )}
             </div>
             <div className="flex items-end">
               <Button
@@ -212,8 +266,8 @@ export function FollowUpTerritoryRules() {
                 onClick={() => addRule.mutate()}
                 disabled={
                   addRule.isPending ||
-                  (!selectedTerritory &&
-                    (!selectedSalesperson || selectedSalesperson === 'none'))
+                  !selectedTemplate ||
+                  (!territoryValue && !salespersonValue)
                 }
               >
                 <Plus className="h-4 w-4" /> Adicionar Regra
@@ -263,10 +317,16 @@ export function FollowUpTerritoryRules() {
                         {rule.whatsapp_template?.name || 'Padrão'}
                       </span>
                     </div>
+                    {motivoSemEfeito(rule) && (
+                      <Badge variant="outline" className="text-xs">
+                        {motivoSemEfeito(rule)}
+                      </Badge>
+                    )}
                   </div>
                   <Button
                     variant="ghost"
                     size="icon"
+                    aria-label="Excluir regra"
                     onClick={() =>
                       setRuleToDelete({ id: rule.id, label: rule.territory || 'Global' })
                     }
@@ -287,10 +347,10 @@ export function FollowUpTerritoryRules() {
           if (!ruleToDelete) return;
           deleteRule.mutate(ruleToDelete.id, { onSuccess: () => setRuleToDelete(null) });
         }}
-        title="Excluir esta regra de territorio?"
+        title="Excluir esta regra de follow-up?"
         description={
           ruleToDelete
-            ? `A regra do territorio "${ruleToDelete.label}" sai do follow-up automatico. Leads deixam de ser roteados por ela.`
+            ? `A regra "${ruleToDelete.label}" deixa de trocar o template; as sequências voltam ao template do passo ou a outra regra que se aplique.`
             : ''
         }
         isDeleting={deleteRule.isPending}

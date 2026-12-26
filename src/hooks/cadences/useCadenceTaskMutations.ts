@@ -32,6 +32,7 @@ export function useCompleteCadenceTask() {
       queryClient.invalidateQueries({ queryKey: ['todays-cadence-tasks'] });
       queryClient.invalidateQueries({ queryKey: ['prospect-cadences'] });
       queryClient.invalidateQueries({ queryKey: ['lead-detailed-logs'] });
+      queryClient.invalidateQueries({ queryKey: ['call-logs'] });
       if (!variables.silent) toast.success('Tarefa concluída!');
     },
     onError: error => {

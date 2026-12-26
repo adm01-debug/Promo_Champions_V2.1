@@ -189,7 +189,7 @@ export function ContactRulesDialog() {
               <div className="space-y-0.5">
                 <Label>Máximo de ligações/dia</Label>
                 <p className="text-[10px] text-muted-foreground">
-                  Limite diário por lead para não ser invasivo
+                  Por lead. Ao atingir, as telas de ligação avisam, sem bloquear
                 </p>
               </div>
               <Input
@@ -209,14 +209,14 @@ export function ContactRulesDialog() {
                   Priorizar Mensagem Humana
                 </Label>
                 <p className="text-[10px] text-muted-foreground">
-                  IA prioriza templates humanos quando houver alto interesse
+                  Ainda não altera os envios. Para parar quando o cliente responder, use
+                  as regras da cadência
                 </p>
               </div>
               <Switch
+                aria-label="Priorizar Mensagem Humana"
                 checked={rules.prioritize_human}
-                onCheckedChange={checked =>
-                  setRules({ ...rules, prioritize_human: checked })
-                }
+                disabled
               />
             </div>
           </div>

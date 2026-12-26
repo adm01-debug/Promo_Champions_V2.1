@@ -46,6 +46,7 @@ import {
 } from 'lucide-react';
 import { Linkedin } from '@/components/icons/Linkedin';
 import { toast } from 'sonner';
+import { AvisoLimiteDoLead } from '@/components/shared/AvisoLimiteLigacoes';
 
 const activityTypes: { value: ActivityType; label: string; icon: typeof Phone }[] = [
   { value: 'call', label: 'Ligação', icon: Phone },
@@ -769,6 +770,10 @@ export function ActivityLogForm({
                 )}
               />
             </div>
+
+            {saleId && selectedActivityType === 'call' && (
+              <AvisoLimiteDoLead saleId={saleId} />
+            )}
 
             <Button
               variant="glow"
