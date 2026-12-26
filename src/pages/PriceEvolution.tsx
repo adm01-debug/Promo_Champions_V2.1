@@ -180,7 +180,9 @@ const PriceEvolution = () => {
                             : 'bg-destructive/10'
                         )}
                       >
-                        {alert.alert_type === 'price_drop' ? (
+                        {alert.alert_type === 'competitor_threat' ? (
+                          <AlertTriangle className="h-4 w-4 text-destructive" />
+                        ) : alert.alert_type === 'price_drop' ? (
                           <TrendingDown className="h-4 w-4 text-status-success" />
                         ) : (
                           <TrendingUp className="h-4 w-4 text-destructive" />
@@ -191,7 +193,9 @@ const PriceEvolution = () => {
                           {alert.products?.name}
                         </p>
                         <p className="text-[10px] text-muted-foreground">
-                          {alert.suppliers?.name}
+                          {alert.alert_type === 'competitor_threat'
+                            ? 'Concorrente'
+                            : alert.suppliers?.name}
                         </p>
                       </div>
                       <div className="text-right">
@@ -203,9 +207,11 @@ const PriceEvolution = () => {
                               : 'text-destructive'
                           )}
                         >
-                          {alert.price_change_percent != null
-                            ? `${alert.price_change_percent > 0 ? '+' : ''}${alert.price_change_percent.toFixed(1)}%`
-                            : ''}
+                          {alert.alert_type === 'competitor_threat'
+                            ? formatBRL(alert.new_price, { decimals: 2 })
+                            : alert.price_change_percent != null
+                              ? `${alert.price_change_percent > 0 ? '+' : ''}${alert.price_change_percent.toFixed(1)}%`
+                              : ''}
                         </p>
                         {!alert.is_read && (
                           <Badge variant="outline" className="text-[8px] mt-0.5">
