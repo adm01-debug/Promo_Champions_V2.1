@@ -56,6 +56,12 @@ SET LOCAL ROLE authenticated;
 UPDATE public.quotes SET status = 'sent', sent_at = now() WHERE id = pg_temp.q(1);
 SELECT pg_temp.igual((SELECT status FROM public.quotes WHERE id = pg_temp.q(1)), 'sent', 'saiu com excecao');
 
+-- sem valor fechado nao ha o que aprovar
+RESET ROLE;
+INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by) VALUES (pg_temp.q(5), 'C', 'sem valor', 0, 'draft', 'b0000000-0000-4000-8000-000000000001');
+SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(5), pg_temp.u(1), pg_temp.u(2))$$, 'ORCAMENTO_SEM_VALOR');
+SET LOCAL ROLE authenticated;
+
 -- quem pede nao decide, qualquer que seja o papel; outra pessoa da gestao decide
 SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(3), pg_temp.u(2), pg_temp.u(2))$$, 'NAO_DECIDE_O_PROPRIO');
 SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(4), pg_temp.u(4), pg_temp.u(4))$$, 'NAO_DECIDE_O_PROPRIO');

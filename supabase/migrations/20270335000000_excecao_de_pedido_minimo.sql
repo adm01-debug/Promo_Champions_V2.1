@@ -133,6 +133,10 @@ BEGIN
       USING ERRCODE = 'check_violation';
   END IF;
   NEW.valor_referencia := private.valor_em_reais(v_q.total_value, v_q.currency, v_q.exchange_rate);
+  IF NEW.valor_referencia <= 0 THEN
+    RAISE EXCEPTION '[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   RETURN NEW;
 END;
 $$;
