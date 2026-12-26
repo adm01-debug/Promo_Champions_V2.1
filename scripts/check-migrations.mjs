@@ -113,8 +113,8 @@ export function colisoesDeVersaoNaFila(
 
 // Regra 9: quais arquivos de outras PRs são cópia exata do que este PR traz.
 // Compara o hash do blob do git (o mesmo do `git hash-object`), então um espaço
-// de diferença já deixa de ser cópia. Resposta ruim da API = não é cópia: a
-// dúvida continua reprovando.
+// de diferença já deixa de ser cópia. Resposta ruim da API ou rede fora = não é
+// cópia: a dúvida continua reprovando, e a lista de colisões já lida segue valendo.
 export async function copiasIdenticas(
   versoesDestePr,
   migrationsPorPr,
@@ -128,13 +128,17 @@ export async function copiasIdenticas(
       const nome = path.slice(MIGRATIONS_DIR.length + 1);
       if (!path.startsWith(`${MIGRATIONS_DIR}/`) || !NAME_PATTERN.test(nome)) continue;
       if (versoesDestePr.get(nome.slice(0, nome.indexOf('_'))) !== nome) continue;
-      const resposta = await fetchImpl(
-        `https://api.github.com/repos/${repoSlug}/contents/${path}?ref=${head}`,
-        { headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'check-migrations-gate' } },
-      );
-      if (!resposta.ok) continue;
-      const { sha } = await resposta.json();
-      if (sha && sha === hashLocal(path)) identicas.add(`${numero}:${path}`);
+      try {
+        const resposta = await fetchImpl(
+          `https://api.github.com/repos/${repoSlug}/contents/${path}?ref=${head}`,
+          { headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'check-migrations-gate' } },
+        );
+        if (!resposta.ok) continue;
+        const { sha } = await resposta.json();
+        if (sha && sha === hashLocal(path)) identicas.add(`${numero}:${path}`);
+      } catch {
+        continue;
+      }
     }
   }
   return identicas;

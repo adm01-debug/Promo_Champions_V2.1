@@ -33,12 +33,18 @@ const MODO_LABEL: Record<string, string> = {
   bloquear: 'Só sai com exceção aprovada',
 };
 
+const MODO_DO_PRAZO: Record<string, string> = {
+  avisar: 'Só cobra quem falta decidir',
+  bloquear: 'A área não aprova mais',
+};
+
 function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
   const definir = useDefinirParametroOrcamento();
   const [dias, setDias] = useState(String(vigente.validade_dias));
   const [minimo, setMinimo] = useState(String(vigente.pedido_minimo));
   const [modo, setModo] = useState(vigente.pedido_minimo_modo);
   const [horas, setHoras] = useState(String(vigente.alteracao_aprovacao_horas));
+  const [modoPrazo, setModoPrazo] = useState(vigente.alteracao_aprovacao_modo);
   const [motivo, setMotivo] = useState('');
 
   const nDias = Number(dias);
@@ -116,9 +122,23 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
               horasOk ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'
             }
           >
-            De 1 a {HORAS_TETO}, de segunda a sexta, das 8h às 18h. Passou do prazo, quem
-            falta decidir é cobrado.
+            De 1 a {HORAS_TETO}, de segunda a sexta, das 8h às 18h, sem feriado.
           </p>
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="modo-prazo">Passou do prazo da aprovação</Label>
+          <Select
+            value={modoPrazo}
+            onValueChange={v => setModoPrazo(v as typeof modoPrazo)}
+          >
+            <SelectTrigger id="modo-prazo">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="avisar">{MODO_DO_PRAZO.avisar}</SelectItem>
+              <SelectItem value="bloquear">{MODO_DO_PRAZO.bloquear}</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="space-y-1">
           <Label htmlFor="motivo-regra">Motivo da mudança</Label>
@@ -140,6 +160,7 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
                   pedido_minimo: nMinimo,
                   pedido_minimo_modo: modo,
                   alteracao_aprovacao_horas: nHoras,
+                  alteracao_aprovacao_modo: modoPrazo,
                   motivo,
                 },
                 { onSuccess: () => setMotivo('') }
@@ -149,7 +170,8 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
             {definir.isPending ? 'Salvando…' : 'Salvar regras'}
           </Button>
           <p className="mt-2 text-xs text-muted-foreground">
-            Vale para o que for enviado a partir de agora. Proposta já enviada não muda.
+            Vale para o que for enviado ou confirmado a partir de agora. Pedido já
+            confirmado não muda.
           </p>
         </div>
       </CardContent>

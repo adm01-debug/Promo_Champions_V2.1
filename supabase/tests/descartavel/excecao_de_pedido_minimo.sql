@@ -6,9 +6,10 @@
 
 INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by) VALUES
   (pg_temp.q(1), 'C', 'pequeno', 2000, 'draft', 'b0000000-0000-4000-8000-000000000001'),
-  (pg_temp.q(2), 'C', 'virou pedido', 2000, 'converted', 'b0000000-0000-4000-8000-000000000001'),
+  (pg_temp.q(2), 'C', 'virou pedido', 2000, 'sent', 'b0000000-0000-4000-8000-000000000001'),
   (pg_temp.q(3), 'C', 'da coordenacao', 2000, 'draft', NULL),
   (pg_temp.q(4), 'C', 'do admin', 2000, 'draft', NULL);
+INSERT INTO public.orders (order_number, status, total, quote_id) VALUES ('PED-JA-CONFIRMADO', 'confirmed', 9000, pg_temp.q(2));
 
 SELECT pg_temp.logar(pg_temp.u(1));
 SET LOCAL ROLE authenticated;

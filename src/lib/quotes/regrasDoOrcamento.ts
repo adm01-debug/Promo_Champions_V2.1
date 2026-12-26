@@ -9,6 +9,8 @@ export interface ParametroOrcamento {
   pedido_minimo_modo: 'avisar' | 'bloquear';
   /** Horas úteis para cada área decidir a alteração de um pedido formalizado. */
   alteracao_aprovacao_horas: number;
+  /** Fora do prazo: só cobra quem falta, ou a área não aprova mais. */
+  alteracao_aprovacao_modo: 'avisar' | 'bloquear';
 }
 
 /** Última data aceita para a proposta, em 'AAAA-MM-DD'. O banco confere de novo. */
@@ -22,16 +24,22 @@ export function validadeMaxima(dias: number, hoje: Date = new Date()): string {
  */
 export const dataDaValidade = (validUntil: string): Date => parseISO(validUntil);
 
-/** Aviso de pedido mínimo, ou null quando o valor já atende. */
+/**
+ * Aviso de pedido mínimo, ou null quando o valor já atende. Outra moeda só é
+ * comparada quando se sabe a taxa do orçamento, a mesma conta do banco.
+ */
 export function avisoDePedidoMinimo(
   total: number,
   moeda: string,
-  p: ParametroOrcamento | null | undefined
+  p: ParametroOrcamento | null | undefined,
+  taxa?: number | null
 ): string | null {
-  if (!p || moeda !== 'BRL' || total <= 0 || total >= p.pedido_minimo) return null;
+  if (!p || total <= 0 || (moeda !== 'BRL' && taxa == null)) return null;
+  const emReais = moeda === 'BRL' ? total : total * Math.max(Number(taxa), 0);
+  if (emReais >= p.pedido_minimo) return null;
   const minimo = formatBRL(p.pedido_minimo, { decimals: 2 });
   return p.pedido_minimo_modo === 'bloquear'
-    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar o rascunho, mas não para enviar sem exceção aprovada pelo Coordenador Comercial.`
+    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar, mas o envio e o pedido só seguem com exceção aprovada pelo Coordenador Comercial.`
     : `Abaixo do pedido mínimo de ${minimo}.`;
 }
 

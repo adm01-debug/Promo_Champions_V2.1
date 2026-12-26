@@ -195,7 +195,7 @@ const BIVendedor = () => {
 
               <RunRateProjectionCard
                 salespersonId={salesperson?.id}
-                commissionRate={COMISSAO_PADRAO_PCT}
+                commissionRate={data?.commissionRate ?? COMISSAO_PADRAO_PCT}
               />
 
               {/* KPI Stats */}

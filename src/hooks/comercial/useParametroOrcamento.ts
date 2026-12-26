@@ -21,6 +21,8 @@ export function useParametroOrcamento() {
         pedido_minimo_modo:
           linha.pedido_minimo_modo === 'bloquear' ? 'bloquear' : 'avisar',
         alteracao_aprovacao_horas: linha.alteracao_aprovacao_horas,
+        alteracao_aprovacao_modo:
+          linha.alteracao_aprovacao_modo === 'bloquear' ? 'bloquear' : 'avisar',
       };
     },
   });
@@ -34,7 +36,7 @@ export function useHistoricoParametroOrcamento() {
       const { data, error } = await supabase
         .from('comercial_parametro_orcamento')
         .select(
-          'id, validade_dias, pedido_minimo, pedido_minimo_modo, alteracao_aprovacao_horas, motivo, criado_em'
+          'id, validade_dias, pedido_minimo, pedido_minimo_modo, alteracao_aprovacao_horas, alteracao_aprovacao_modo, motivo, criado_em'
         )
         .order('id', { ascending: false })
         .limit(50);
@@ -54,6 +56,7 @@ export function useDefinirParametroOrcamento() {
         p_pedido_minimo_modo: p.pedido_minimo_modo,
         p_motivo: p.motivo,
         p_alteracao_aprovacao_horas: p.alteracao_aprovacao_horas,
+        p_alteracao_aprovacao_modo: p.alteracao_aprovacao_modo,
       });
       if (error) throw error;
     },

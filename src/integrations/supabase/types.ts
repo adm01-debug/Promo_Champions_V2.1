@@ -5404,6 +5404,7 @@ export type Database = {
       comercial_parametro_orcamento: {
         Row: {
           alteracao_aprovacao_horas: number
+          alteracao_aprovacao_modo: string
           criado_em: string
           criado_por: string | null
           id: number
@@ -5415,6 +5416,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           alteracao_aprovacao_horas?: number
+          alteracao_aprovacao_modo?: string
           criado_em?: string
           criado_por?: string | null
           id?: never
@@ -5425,6 +5427,7 @@ export type Database = {
         }
         Update: {
           alteracao_aprovacao_horas?: number
+          alteracao_aprovacao_modo?: string
           criado_em?: string
           criado_por?: string | null
           id?: never
@@ -27179,6 +27182,7 @@ export type Database = {
       comercial_parametro_orcamento_definir: {
         Args: {
           p_alteracao_aprovacao_horas?: number
+          p_alteracao_aprovacao_modo?: string
           p_motivo?: string
           p_pedido_minimo: number
           p_pedido_minimo_modo: string
@@ -27190,6 +27194,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: {
           alteracao_aprovacao_horas: number
+          alteracao_aprovacao_modo: string
           pedido_minimo: number
           pedido_minimo_modo: string
           validade_dias: number

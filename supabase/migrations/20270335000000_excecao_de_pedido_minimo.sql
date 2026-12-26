@@ -330,5 +330,8 @@ REVOKE ALL ON FUNCTION private.pedido_minimo_avisar(uuid, text, text, text, text
 REVOKE ALL ON FUNCTION private.tg_excecao_pedido_minimo_confere() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_excecao_pedido_minimo_avisa() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_orders_pedido_minimo() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.tg_quotes_pedido_minimo() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.orcamento_preparar_envio(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(uuid) TO service_role;
 
 COMMIT;

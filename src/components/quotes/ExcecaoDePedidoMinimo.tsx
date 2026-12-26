@@ -3,16 +3,28 @@ import { useParametroOrcamento } from '@/hooks/comercial/useParametroOrcamento';
 import type { Quote } from '@/hooks/useQuotes';
 import { avisoDePedidoMinimo } from '@/lib/quotes/regrasDoOrcamento';
 
+/** Depois destas situações não há mais o que liberar. */
+const ENCERRADO = ['converted', 'rejected'];
+
 /**
- * Orçamento em rascunho abaixo do pedido mínimo: diz a regra e, quando ela barra o
- * envio, abre o pedido de exceção ao Coordenador Comercial (decisão de 26/12/2026).
+ * Orçamento abaixo do pedido mínimo: diz a regra e, quando ela barra, abre o pedido de
+ * exceção ao Coordenador Comercial. Vale até virar pedido, porque a mesma exceção
+ * libera o envio e a confirmação.
  */
 export function ExcecaoDePedidoMinimo({ quote }: { quote: Quote }) {
   const { data: parametro } = useParametroOrcamento();
-  const aviso =
-    quote.status === 'draft'
-      ? avisoDePedidoMinimo(Number(quote.total_value), quote.currency ?? 'BRL', parametro)
-      : null;
+  const barra = parametro?.pedido_minimo_modo === 'bloquear';
+  const aberto = barra
+    ? !quote.sale_id && !ENCERRADO.includes(quote.status)
+    : quote.status === 'draft';
+  const aviso = aberto
+    ? avisoDePedidoMinimo(
+        Number(quote.total_value),
+        quote.currency ?? 'BRL',
+        parametro,
+        quote.exchange_rate
+      )
+    : null;
   if (!aviso) return null;
 
   return (
@@ -20,7 +32,7 @@ export function ExcecaoDePedidoMinimo({ quote }: { quote: Quote }) {
       <p role="status" className="text-xs text-status-warning">
         {aviso}
       </p>
-      {parametro?.pedido_minimo_modo === 'bloquear' && (
+      {barra && (
         <PedirExcecaoComercial
           tipo="pedido_minimo"
           pedidoId={quote.id}
