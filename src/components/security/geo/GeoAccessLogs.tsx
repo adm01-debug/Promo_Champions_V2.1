@@ -47,7 +47,9 @@ export const GeoAccessLogs = React.memo(function GeoAccessLogs({
           <Activity className="h-5 w-5" />
           Logs de Acesso Geográfico Recentes
         </CardTitle>
-        <CardDescription>Últimos 50 acessos registrados</CardDescription>
+        <CardDescription>
+          Últimos 50 registros. O sistema não registra o país dos acessos hoje.
+        </CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
