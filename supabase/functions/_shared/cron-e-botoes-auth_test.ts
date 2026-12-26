@@ -49,6 +49,12 @@ function json(corpo: unknown, status = 200): Response {
   });
 }
 
+// Colunas reais de public.salespeople: pedir outra devolve 42703, como o PostgREST.
+const COLUNAS_SALESPEOPLE = [
+  "auth_user_id", "avatar_url", "commission_rate", "created_at", "email", "id", "is_active", "name",
+  "notify_sales_email", "notify_sales_in_app", "role", "score_total", "squad_id", "updated_at",
+];
+
 function filtrar(linhas: Linha[], url: URL): Linha[] {
   let resultado = linhas;
   for (const [coluna, filtro] of url.searchParams) {
@@ -57,9 +63,33 @@ function filtrar(linhas: Linha[], url: URL): Linha[] {
     } else if (filtro.startsWith("in.(")) {
       const valores = filtro.slice(4, -1).split(",").map((v) => v.replaceAll('"', ""));
       resultado = resultado.filter((l) => !(coluna in l) || valores.includes(String(l[coluna])));
+    } else if (filtro === "is.null") {
+      resultado = resultado.filter((l) => l[coluna] === null);
+    } else if (filtro.startsWith("lt.")) {
+      resultado = resultado.filter((l) => String(l[coluna]) < filtro.slice(3));
     }
   }
   return resultado;
+}
+
+// Guarda o estado dos scores com o UNIQUE(owner_id, source) comum do banco:
+// owner_id nulo nunca conflita. Só admin/gestor e service_role escrevem (RLS).
+function gravarScores(metodo: string, url: URL, token: string, corpo: string): Response {
+  if (token === "jwt-comum") return json({ code: "42501", message: "row-level security" }, 403);
+  const scores = tabelas.forecast_confidence_scores ??= [];
+  if (metodo === "DELETE") {
+    const apagadas = new Set(filtrar(scores, url));
+    scores.splice(0, scores.length, ...scores.filter((l) => !apagadas.has(l)));
+    return json([]);
+  }
+  for (const nova of JSON.parse(corpo) as Linha[]) {
+    const i = scores.findIndex((l) =>
+      nova.owner_id !== null && l.owner_id === nova.owner_id && l.source === nova.source
+    );
+    if (i < 0) scores.push(nova);
+    else scores[i] = nova;
+  }
+  return json([], 201);
 }
 
 async function supabaseFalso(input: string | URL | Request, init?: RequestInit): Promise<Response> {
@@ -77,7 +107,17 @@ async function supabaseFalso(input: string | URL | Request, init?: RequestInit):
   if (url.pathname.startsWith("/rest/v1/rpc/")) return json(null);
 
   const tabela = url.pathname.replace("/rest/v1/", "");
+  if (req.method !== "GET" && tabela === "forecast_confidence_scores") {
+    return gravarScores(req.method, url, token, corpo);
+  }
   if (req.method !== "GET") return json([], 201);
+  if (tabela === "salespeople") {
+    const inexistente = (url.searchParams.get("select") ?? "").split(",")
+      .find((c) => c !== "*" && !COLUNAS_SALESPEOPLE.includes(c.trim()));
+    if (inexistente) {
+      return json({ code: "42703", message: `column salespeople.${inexistente} does not exist` }, 400);
+    }
+  }
   const linhas = filtrar(tabelas[tabela] ?? [], url);
   if (req.headers.get("Accept")?.includes("vnd.pgrst.object")) {
     return linhas[0] ? json(linhas[0]) : json({ code: "PGRST116", message: "0 rows" }, 406);
@@ -206,7 +246,7 @@ const COMITE = {
     { id: "ganha", salesperson_id: "v1", status: "won" },
     { id: "sem-contato", salesperson_id: "v1", status: "lead" },
   ],
-  salespeople: [{ id: "v1", user_id: "u1" }],
+  salespeople: [{ id: "v1", auth_user_id: "u1" }],
 };
 
 Deno.test({
@@ -248,6 +288,18 @@ Deno.test({
 
 Deno.test({
   ...opcoes,
+  name: "calculate-committee-coverage: o cálculo de um negócio grava o dono pelo auth_user_id",
+  fn: async () => {
+    const res = await chamar("calculate-committee-coverage", usuario("jwt-gestor"), { sale_id: "aberta" }, COMITE);
+    igual(res.status, 200, JSON.stringify(res.corpo));
+    const [upsert] = escritas();
+    assert(upsert, "a cobertura precisa ser gravada");
+    igual((JSON.parse(upsert.corpo) as Linha).owner_id, "u1", "dono");
+  },
+});
+
+Deno.test({
+  ...opcoes,
   name: "compute-forecast-accuracy: usuário continua consultando sob a própria RLS",
   fn: async () => {
     const res = await chamar("compute-forecast-accuracy", usuario("jwt-comum"));
@@ -277,5 +329,58 @@ Deno.test({
     const score = escritas().find((c) => c.caminho === "/rest/v1/forecast_confidence_scores");
     assert(score, "o score de confiança precisa ser gravado");
     igual((JSON.parse(score.corpo) as Linha[])[0].confidence_score, 80, "100 - mape");
+  },
+});
+
+const SNAPSHOTS_SEM_DONO = [null, "v1"].map((owner_id, i) => ({
+  id: `f${i}`,
+  owner_id,
+  source: "weighted",
+  period_start: "2026-01-01",
+  period_end: "2026-01-31",
+  weighted_amount: 100,
+  forecast_accuracy: { mape: 20, bias: "optimistic" },
+}));
+
+const scoreAntigo = (owner_id: string | null, source: string) => ({
+  owner_id,
+  source,
+  confidence_score: 99,
+  computed_at: "2026-01-01T00:00:00.000Z",
+});
+
+Deno.test({
+  ...opcoes,
+  name: "compute-forecast-accuracy: rodar de novo não duplica o score sem dono (Geral)",
+  fn: async () => {
+    const scores: Linha[] = [
+      scoreAntigo(null, "weighted"),
+      scoreAntigo(null, "weighted"),
+      scoreAntigo(null, "manual"),
+      scoreAntigo("v1", "weighted"),
+    ];
+    const dados = { forecast_snapshots: SNAPSHOTS_SEM_DONO, forecast_confidence_scores: scores };
+    for (let execucao = 0; execucao < 2; execucao++) {
+      await new Promise((r) => setTimeout(r, 5));
+      igual((await chamar("compute-forecast-accuracy", CRON, {}, dados)).status, 200, "execução");
+    }
+    igual(
+      scores.map((l) => `${l.owner_id}/${l.source}/${l.confidence_score}`).sort(),
+      ["null/manual/99", "null/weighted/80", "v1/weighted/80"],
+      "um score por dono e origem; origem não recalculada fica",
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: "compute-forecast-accuracy: se a gravação dos scores falha, o score Geral antigo fica",
+  fn: async () => {
+    const scores: Linha[] = [scoreAntigo(null, "weighted")];
+    await chamar("compute-forecast-accuracy", usuario("jwt-comum"), {}, {
+      forecast_snapshots: SNAPSHOTS_SEM_DONO,
+      forecast_confidence_scores: scores,
+    });
+    igual(scores, [scoreAntigo(null, "weighted")], "nada apagado");
   },
 });
