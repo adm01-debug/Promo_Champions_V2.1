@@ -23820,17 +23820,24 @@ DECLARE
     v_asset_title TEXT;
 BEGIN
     -- So avisa quando o registro traz um negocio ainda nao contado para o material.
-    IF NEW.deal_id IS NULL OR EXISTS (
+    -- deal_id nao tem chave estrangeira: negocio que nao existe em sales nao vale.
+    IF NEW.deal_id IS NULL
+       OR NOT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = NEW.deal_id)
+       OR EXISTS (
         SELECT 1 FROM asset_usage_logs
          WHERE asset_id = NEW.asset_id AND deal_id = NEW.deal_id AND id <> NEW.id
     ) THEN
         RETURN NEW;
     END IF;
 
+    -- Um registro por vez por material: dois simultaneos nao duplicam o aviso.
+    PERFORM pg_advisory_xact_lock(hashtextextended('asset_influence_boost:' || NEW.asset_id::text, 0));
+
     -- Verifica quantos deals esse asset influenciou
-    SELECT COUNT(DISTINCT deal_id) INTO v_deals_count 
-    FROM asset_usage_logs 
-    WHERE asset_id = NEW.asset_id;
+    SELECT COUNT(DISTINCT l.deal_id) INTO v_deals_count
+    FROM asset_usage_logs l
+    JOIN public.sales s ON s.id = l.deal_id
+    WHERE l.asset_id = NEW.asset_id;
 
     -- Notifica a cada 10 deals influenciados
     IF v_deals_count > 0 AND v_deals_count % 10 = 0 THEN
@@ -23843,7 +23850,8 @@ BEGIN
             message,
             category,
             priority,
-            action_url
+            action_url,
+            metadata
         )
         SELECT 
             sp.auth_user_id,
@@ -23852,9 +23860,16 @@ BEGIN
             'Este material já foi usado em ' || v_deals_count || ' negócios. Considere usá-lo mais vezes.',
             'sales',
             'medium',
-            '/sales-enablement'
+            '/sales-enablement',
+            jsonb_build_object('boost_asset_id', NEW.asset_id, 'boost_marco', v_deals_count)
         FROM salespeople sp
-        WHERE sp.auth_user_id IS NOT NULL;
+        WHERE sp.auth_user_id IS NOT NULL
+          -- AFTER ... FOR EACH ROW: num insert em lote toda linha ve o total final.
+          AND NOT EXISTS (
+            SELECT 1 FROM public.notifications n
+             WHERE n.user_id = sp.auth_user_id
+               AND n.metadata @> jsonb_build_object('boost_asset_id', NEW.asset_id, 'boost_marco', v_deals_count)
+          );
     END IF;
     RETURN NEW;
 END;
@@ -24518,6 +24533,16 @@ BEGIN
 
     IF NOT FOUND THEN
         RETURN jsonb_build_object('error', 'Prospect not found');
+    END IF;
+
+    -- SECURITY DEFINER ignora a RLS: repete aqui a regra de escrita de
+    -- prospect_cadences. COALESCE porque cadencia sem vendedor daria NULL.
+    -- auth.uid() NULL e a rotina de e-mail (service_role).
+    IF auth.uid() IS NOT NULL
+       AND NOT public.is_admin_or_manager(auth.uid())
+       AND NOT COALESCE(v_prospect.salesperson_id = public.get_current_salesperson_id(), false) THEN
+        RAISE EXCEPTION 'process_lead_intent_event: sem permissão para esta cadência'
+          USING ERRCODE = '42501';
     END IF;
 
     -- Log the event
