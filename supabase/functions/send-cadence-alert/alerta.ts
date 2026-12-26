@@ -2,6 +2,7 @@
 // Sem I/O próprio (clientes e envios chegam por parâmetro) para rodar no `deno test`.
 
 import { escapeHtml } from "../_shared/html-escape.ts";
+import { validateNotificationBatch } from "../_shared/notification-categories.ts";
 
 export interface Janela {
   start_time: string | null;
@@ -248,10 +249,12 @@ export async function enviarAlerta(
     );
   const umaLinha = (texto: string) =>
     preencher(texto).replace(/\s+/g, " ").trim().slice(0, 200);
+  // O assunto pode ser só uma variável sem valor; título vazio não passa na validação.
   const titulo = (t: Template) =>
-    umaLinha((t.type === "email" && t.subject) || t.name);
+    umaLinha((t.type === "email" && t.subject) || t.name) ||
+    "Alerta de cadência";
 
-  const { error: erroRegistro } = await servico.from("notifications").insert({
+  const [notificacao] = validateNotificationBatch([{
     id: await idDoAlerta(taskId),
     user_id: vendedor.auth_user_id,
     type: "cadence_alert",
@@ -265,7 +268,9 @@ export async function enviarAlerta(
       template_id: principal.id,
       outcome: desfecho,
     },
-  });
+  }]);
+  const { error: erroRegistro } = await servico.from("notifications")
+    .insert(notificacao);
   if (erroRegistro) {
     if (erroRegistro.code === "23505") {
       return { enviado: false, motivo: "ja_enviado" };
