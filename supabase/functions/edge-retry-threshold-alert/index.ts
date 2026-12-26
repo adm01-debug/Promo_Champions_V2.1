@@ -16,6 +16,8 @@ import { withEdgeCircuitBreaker, CircuitBreakerOpenError } from "../_shared/circ
 import { withRetry, RetryError } from "../_shared/retry.ts";
 import { fetchWithTrace } from "../_shared/fetch-with-timeout.ts";
 import { escalateCriticalAlert, runbookUrl } from "../_shared/alert-escalation.ts";
+import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 interface ExhaustedRow {
   function_name: string;
@@ -69,10 +71,10 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") {
-    return new Response(
-      JSON.stringify({ error: "method_not_allowed", request_id: ctx.requestId }),
-      { status: 405, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
+      status: 405,
+      requestId: ctx.requestId,
+    });
   }
 
   const url = Deno.env.get("SUPABASE_URL");
@@ -82,15 +84,16 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
   const windowH = Number(Deno.env.get("EDGE_RETRY_ALERT_WINDOW_HOURS") ?? "24");
 
   if (!url || !key) {
-    return new Response(
-      JSON.stringify({ error: "missing_env", request_id: ctx.requestId }),
-      { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "missing_env", {
+      status: 503,
+      requestId: ctx.requestId,
+    });
   }
 
   const client = createClient(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+  // Cron/service_role, ou admin/manager pelo botão "Verificar agora".
   try {
     const authorized = await isAuthorizedCronRequest(req, async () => {
       const { data, error } = await client
@@ -102,19 +105,27 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
       return (data as { value?: string | null } | null)?.value;
     });
     if (!authorized) {
-      return new Response(
-        JSON.stringify({ error: "unauthorized", request_id: ctx.requestId }),
-        { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      const caller = await getUserClient(req);
+      const { data: allowed, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
       );
+      if (roleError) throw roleError;
+      if (!allowed) {
+        return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
+      }
     }
   } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
+    }
     ctx.log("error", "cron_authorization_unavailable", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return new Response(
-      JSON.stringify({ error: "authorization_unavailable", request_id: ctx.requestId }),
-      { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "authorization_unavailable", {
+      status: 503,
+      requestId: ctx.requestId,
+    });
   }
 
   // Sem SLACK_WEBHOOK_URL a função NÃO para aqui: o threshold ainda é
@@ -132,10 +143,7 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
 
   if (error) {
     ctx.log("error", "query_failed", { error: error.message });
-    return new Response(
-      JSON.stringify({ error: "query_failed", detail: error.message, request_id: ctx.requestId }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "query_failed", { requestId: ctx.requestId });
   }
 
   const rows = (data ?? []) as ExhaustedRow[];

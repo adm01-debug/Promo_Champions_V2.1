@@ -22,6 +22,7 @@ export interface Quote {
   title: string;
   description: string | null;
   total_value: number;
+  currency?: string | null;
   status: string;
   external_reference: string | null;
   valid_until: string | null;

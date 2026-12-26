@@ -1246,6 +1246,7 @@ export type Database = {
       alteracao_pedido: {
         Row: {
           aprovada_em: string | null
+          cobrada_em: string | null
           encerrada_em: string | null
           encerrada_por: string | null
           id: string
@@ -1254,6 +1255,7 @@ export type Database = {
           order_id: string
           outras_mudancas: string | null
           prazo_anterior: string | null
+          prazo_em: string | null
           prazo_novo: string | null
           prova_cliente_id: string | null
           solicitado_em: string
@@ -1265,6 +1267,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           aprovada_em?: string | null
+          cobrada_em?: string | null
           encerrada_em?: string | null
           encerrada_por?: string | null
           id?: string
@@ -1273,6 +1276,7 @@ export type Database = {
           order_id: string
           outras_mudancas?: string | null
           prazo_anterior?: string | null
+          prazo_em?: string | null
           prazo_novo?: string | null
           prova_cliente_id?: string | null
           solicitado_em?: string
@@ -1283,6 +1287,7 @@ export type Database = {
         }
         Update: {
           aprovada_em?: string | null
+          cobrada_em?: string | null
           encerrada_em?: string | null
           encerrada_por?: string | null
           id?: string
@@ -1291,6 +1296,7 @@ export type Database = {
           order_id?: string
           outras_mudancas?: string | null
           prazo_anterior?: string | null
+          prazo_em?: string | null
           prazo_novo?: string | null
           prova_cliente_id?: string | null
           solicitado_em?: string
@@ -5325,6 +5331,7 @@ export type Database = {
           referencia_id: string | null
           solicitado_por: string | null
           tipo: string
+          valor_referencia: number | null
         }
         ComputedFields: never
         Insert: {
@@ -5338,6 +5345,7 @@ export type Database = {
           referencia_id?: string | null
           solicitado_por?: string | null
           tipo: string
+          valor_referencia?: number | null
         }
         Update: {
           created_at?: string
@@ -5350,6 +5358,7 @@ export type Database = {
           referencia_id?: string | null
           solicitado_por?: string | null
           tipo?: string
+          valor_referencia?: number | null
         }
         Relationships: []
       }
@@ -5394,6 +5403,7 @@ export type Database = {
       }
       comercial_parametro_orcamento: {
         Row: {
+          alteracao_aprovacao_horas: number
           criado_em: string
           criado_por: string | null
           id: number
@@ -5404,6 +5414,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          alteracao_aprovacao_horas?: number
           criado_em?: string
           criado_por?: string | null
           id?: never
@@ -5413,6 +5424,7 @@ export type Database = {
           validade_dias: number
         }
         Update: {
+          alteracao_aprovacao_horas?: number
           criado_em?: string
           criado_por?: string | null
           id?: never
@@ -26528,6 +26540,7 @@ export type Database = {
         Returns: {
           aprovada_em: string
           areas_para_decidir: string[]
+          atrasada: boolean
           cliente: string
           decisoes: Json
           encerrada_em: string
@@ -26541,6 +26554,7 @@ export type Database = {
           posso_cancelar: boolean
           posso_confirmar: boolean
           prazo_anterior: string
+          prazo_em: string
           prazo_novo: string
           quote_id: string
           solicitado_em: string
@@ -27164,6 +27178,7 @@ export type Database = {
       }
       comercial_parametro_orcamento_definir: {
         Args: {
+          p_alteracao_aprovacao_horas?: number
           p_motivo?: string
           p_pedido_minimo: number
           p_pedido_minimo_modo: string
@@ -27174,6 +27189,7 @@ export type Database = {
       comercial_parametro_orcamento_vigente: {
         Args: Record<PropertyKey, never>
         Returns: {
+          alteracao_aprovacao_horas: number
           pedido_minimo: number
           pedido_minimo_modo: string
           validade_dias: number

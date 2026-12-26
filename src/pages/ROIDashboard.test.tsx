@@ -100,7 +100,7 @@ describe('ROIDashboard', () => {
     expect(screen.queryByTestId('roi-aviso-comissao')).not.toBeInTheDocument();
   });
 
-  it('avisa quais vendedores entraram com a taxa do cadastro, nao com a regra', async () => {
+  it('avisa quais vendedores entraram com o padrao de 4%, nao com a regra', async () => {
     estado.comissao = { semRegra: 2, total: 3, falhou: false };
     const { default: Page } = await import('./ROIDashboard');
     render(

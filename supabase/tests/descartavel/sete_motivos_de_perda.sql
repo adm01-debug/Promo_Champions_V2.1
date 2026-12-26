@@ -2,6 +2,7 @@
 -- run-sql-tests.sh, que roda contra producao.
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql
+--   psql <url> -f supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/sete_motivos_de_perda.sql
 BEGIN;
 CREATE FUNCTION pg_temp.logar(p uuid) RETURNS void LANGUAGE sql AS $$
@@ -55,5 +56,22 @@ SELECT pg_temp.logar(NULL);
 UPDATE public.sales SET loss_reason = 'texto antigo' WHERE id = 'c0000000-0000-4000-8000-000000000001';
 SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
 UPDATE public.sales SET notes = 'obs' WHERE id = 'c0000000-0000-4000-8000-000000000001';
+-- vencer sem resposta tambem e perda: motivo sai sozinho e chega na venda; o que ja havia fica
+SELECT pg_temp.logar(NULL);
+INSERT INTO public.sales (id, client_name, product_name, amount, status) VALUES
+  ('c0000000-0000-4000-8000-000000000008', 'C', 'P', 10, 'proposal'),
+  ('c0000000-0000-4000-8000-000000000009', 'C', 'P', 10, 'proposal');
+INSERT INTO public.quotes (id, client_name, title, total_value, status, sent_at, sale_id, rejection_reason) VALUES
+  ('d0000000-0000-4000-8000-000000000008', 'C', 'vence calado', 5000, 'sent', now(), 'c0000000-0000-4000-8000-000000000008', NULL),
+  ('d0000000-0000-4000-8000-000000000009', 'C', 'vence com motivo', 5000, 'sent', now(), 'c0000000-0000-4000-8000-000000000009', 'Prazo');
+UPDATE public.quotes SET status = 'expired' WHERE id IN
+  ('d0000000-0000-4000-8000-000000000008', 'd0000000-0000-4000-8000-000000000009');
+DO $$ BEGIN
+  IF (SELECT string_agg(q.rejection_reason || '/' || s.loss_reason, ',' ORDER BY q.id)
+        FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id
+       WHERE q.status = 'expired' AND q.title LIKE 'vence%') IS DISTINCT FROM 'Sem resposta/Sem resposta,Prazo/Prazo' THEN
+    RAISE EXCEPTION 'orcamento vencido saiu sem motivo';
+  END IF;
+END $$;
 DO $$ BEGIN RAISE NOTICE 'OK sete_motivos_de_perda'; END $$;
 ROLLBACK;

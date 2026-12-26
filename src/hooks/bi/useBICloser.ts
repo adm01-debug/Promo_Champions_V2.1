@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useQuery } from '@tanstack/react-query';
 import {
   isWonSaleStatus,
@@ -111,7 +112,6 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
         previousSalesRes,
         lastYearSalesRes,
         goalRes,
-        salespersonRes,
         pipelineRes,
         allClosersRes,
         dealOutcomesRes,
@@ -144,11 +144,6 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
           .eq('salesperson_id', targetSalespersonId)
           .eq('month', format(now, 'yyyy-MM') + '-01')
           .maybeSingle(),
-        supabase
-          .from('salespeople')
-          .select('commission_rate')
-          .eq('id', targetSalespersonId)
-          .single(),
         supabase
           .from('sales')
           .select('id, amount, status, client_name, created_at')
@@ -187,9 +182,7 @@ export function useBICloser({ dateRange, salespersonId }: UseBICloserOptions) {
             })
           : { data: null };
       const commissionRate =
-        taxaDoBanco == null
-          ? salespersonRes.data?.commission_rate || 10
-          : Number(taxaDoBanco);
+        taxaDoBanco == null ? COMISSAO_PADRAO_PCT : Number(taxaDoBanco);
       const pipelineDeals = pipelineRes.data || [];
       const allClosers = allClosersRes.data || [];
       const dealOutcomes = dealOutcomesRes.data || [];
