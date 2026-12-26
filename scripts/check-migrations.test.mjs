@@ -157,10 +157,12 @@ test('regra 9: cópia idêntica em outra PR não é colisão; conteúdo ou nome 
     { numero: 2, head: 'h2', paths: [path] }, // mesmo nome, outro conteúdo
     { numero: 3, head: 'h3', paths: ['supabase/migrations/20270120000000_outra.sql'] },
     { numero: 4, head: 'h4', paths: [path] }, // API respondeu erro
+    { numero: 5, head: 'h5', paths: [path] }, // rede caiu no meio
   ];
   const sha = { h1: 'igual', h2: 'diferente', h3: 'igual' };
   const fetchImpl = async (url) => {
     const ref = url.split('ref=')[1];
+    if (ref === 'h5') throw new Error('fetch failed');
     return { ok: ref in sha, json: async () => ({ sha: sha[ref] }) };
   };
   const identicas = await copiasIdenticas(minhas, fila, 1665, {
@@ -173,7 +175,7 @@ test('regra 9: cópia idêntica em outra PR não é colisão; conteúdo ou nome 
   const problemas = colisoesDeVersaoNaFila(minhas, fila, 1665, identicas);
   assert.deepEqual(
     problemas.map((p) => /#(\d+)/.exec(p)[1]),
-    ['2', '3', '4'],
+    ['2', '3', '4', '5'],
   );
 });
 
