@@ -26210,74 +26210,7 @@ export type Database = {
       }
       add_salesperson_xp: {
         Args: {
-          alteracao_pedido_aprovador_definir: {
-        Args: { p_area: string; p_ativo: boolean; p_email: string }
-        Returns: undefined
-      }
-      alteracao_pedido_aprovadores: {
-        Args: Record<PropertyKey, never>
-        Returns: {
-          area: string
-          email: string
-          nome: string
-          user_id: string
-        }[]
-      }
-      alteracao_pedido_cancelar: {
-        Args: { p_id: string }
-        Returns: undefined
-      }
-      alteracao_pedido_confirmar_cliente: {
-        Args: { p_id: string; p_prova_id: string }
-        Returns: undefined
-      }
-      alteracao_pedido_decidir: {
-        Args: {
-          p_aprovar: boolean
-          p_area: string
-          p_id: string
-          p_observacao?: string
-        }
-        Returns: string
-      }
-      alteracao_pedido_listar: {
-        Args: { p_order_id?: string }
-        Returns: {
-          aprovada_em: string
-          areas_para_decidir: string[]
-          cliente: string
-          decisoes: Json
-          encerrada_em: string
-          id: string
-          itens: Json
-          motivo: string
-          numero: string
-          order_id: string
-          outras_mudancas: string
-          pedi_eu: boolean
-          posso_cancelar: boolean
-          posso_confirmar: boolean
-          prazo_anterior: string
-          prazo_novo: string
-          quote_id: string
-          solicitado_em: string
-          status: string
-          valor_anterior: number
-          valor_novo: number
-          vendedor: string
-        }[]
-      }
-      alteracao_pedido_solicitar: {
-        Args: {
-          p_itens: Json
-          p_motivo: string
-          p_order_id: string
-          p_outras_mudancas?: string
-          p_prazo_novo?: string
-        }
-        Returns: string
-      }
-      p_salesperson_id: string
+          p_salesperson_id: string
           p_source?: string
           p_xp_amount: number
         }
@@ -26344,6 +26277,73 @@ export type Database = {
           rows_returned: number
           total_exec_ms: number
         }[]
+      }
+      alteracao_pedido_aprovador_definir: {
+        Args: { p_area: string; p_ativo: boolean; p_email: string }
+        Returns: undefined
+      }
+      alteracao_pedido_aprovadores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          area: string
+          email: string
+          nome: string
+          user_id: string
+        }[]
+      }
+      alteracao_pedido_cancelar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      alteracao_pedido_confirmar_cliente: {
+        Args: { p_id: string; p_prova_id: string }
+        Returns: undefined
+      }
+      alteracao_pedido_decidir: {
+        Args: {
+          p_aprovar: boolean
+          p_area: string
+          p_id: string
+          p_observacao?: string
+        }
+        Returns: string
+      }
+      alteracao_pedido_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          aprovada_em: string
+          areas_para_decidir: string[]
+          cliente: string
+          decisoes: Json
+          encerrada_em: string
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          order_id: string
+          outras_mudancas: string
+          pedi_eu: boolean
+          posso_cancelar: boolean
+          posso_confirmar: boolean
+          prazo_anterior: string
+          prazo_novo: string
+          quote_id: string
+          solicitado_em: string
+          status: string
+          valor_anterior: number
+          valor_novo: number
+          vendedor: string
+        }[]
+      }
+      alteracao_pedido_solicitar: {
+        Args: {
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+          p_outras_mudancas?: string
+          p_prazo_novo?: string
+        }
+        Returns: string
       }
       anonymize_data_subject: {
         Args: {
