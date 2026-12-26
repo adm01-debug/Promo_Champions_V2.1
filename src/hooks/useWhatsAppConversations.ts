@@ -20,8 +20,8 @@ export const whatsappConversationsKey = (saleId: string | null | undefined) =>
 /**
  * Lê o histórico gravado em whatsapp_conversations para uma venda.
  *
- * A policy de SELECT da tabela já limita as linhas ao dono da venda
- * (supabase/migrations/20260515113801_*.sql), então basta filtrar por sale_id.
+ * A policy de SELECT da tabela já limita as linhas ao dono da venda e a gestor/admin
+ * (supabase/migrations/20270314000000_*.sql), então basta filtrar por sale_id.
  */
 export function useWhatsAppConversations(
   saleId: string | null | undefined,
