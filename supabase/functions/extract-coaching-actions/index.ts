@@ -1,6 +1,10 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import {
+  EntradaExtractCoachingActions,
+  lerEntradaInterna,
+} from "../_shared/entrada-interna.ts";
+import {
   getServiceClient,
   getUserClient,
   UnauthorizedError,
@@ -38,7 +42,7 @@ const ALLOWED_CATEGORIES = [
 const ALLOWED_SEVERITY = ["info", "warning", "critical"];
 
 Deno.serve(
-  withRequestId("extract-coaching-actions", async (req, _ctx) => {
+  withRequestId("extract-coaching-actions", async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
@@ -54,8 +58,14 @@ Deno.serve(
     try {
       const caller = await getUserClient(req);
 
-      const { recording_id } = await req.json();
-      if (!recording_id) throw new Error("recording_id obrigatório");
+      // Antes: recording_id ausente virava throw e saía como 500.
+      const entrada = await lerEntradaInterna(
+        req,
+        EntradaExtractCoachingActions,
+        { requestId: ctx.requestId, corsHeaders },
+      );
+      if (!entrada.ok) return entrada.resposta;
+      const { recording_id } = entrada.dados;
 
       const lovableKey = Deno.env.get('DEEPSEEK_API_KEY');
       if (!lovableKey) throw new Error("LOVABLE_API_KEY ausente");

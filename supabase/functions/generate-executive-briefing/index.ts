@@ -1,5 +1,9 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaGenerateExecutiveBriefing,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import {
@@ -81,7 +85,7 @@ Retorne via tool call \`generate_briefing\` com:
 Tom: estratégico, direto, sem jargão vazio.`;
 
 Deno.serve(
-  withRequestId('generate-executive-briefing', async (req, _ctx) => {
+  withRequestId('generate-executive-briefing', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -120,8 +124,14 @@ Deno.serve(
         'escreve executive_briefings e lê histórico cross-user'
       );
 
-      const body = await req.json().catch(() => ({}));
-      const generated_by: 'auto' | 'manual' = body?.auto ? 'auto' : 'manual';
+      const entrada = await lerEntradaInterna(
+        req,
+        EntradaGenerateExecutiveBriefing,
+        { requestId: ctx.requestId, corsHeaders }
+      );
+      if (!entrada.ok) return entrada.resposta;
+      const body = entrada.dados;
+      const generated_by: 'auto' | 'manual' = body.auto ? 'auto' : 'manual';
       const today = toBusinessDate();
 
       // Idempotência por dia
