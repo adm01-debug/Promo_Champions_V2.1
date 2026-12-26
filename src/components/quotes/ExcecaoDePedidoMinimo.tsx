@@ -1,3 +1,4 @@
+// domain-boundary-ok: mesmo pedido de exceção que o pedido já usa para frete e prazo.
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useParametroOrcamento } from '@/hooks/comercial/useParametroOrcamento';
 import type { Quote } from '@/hooks/useQuotes';

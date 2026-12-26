@@ -16,7 +16,7 @@ import { withEdgeCircuitBreaker, CircuitBreakerOpenError } from "../_shared/circ
 import { withRetry, RetryError } from "../_shared/retry.ts";
 import { fetchWithTrace } from "../_shared/fetch-with-timeout.ts";
 import { escalateCriticalAlert, runbookUrl } from "../_shared/alert-escalation.ts";
-import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { getUserClient, isAdminOrManager, UnauthorizedError } from "../_shared/auth-client.ts";
 import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 interface ExhaustedRow {
@@ -105,13 +105,7 @@ Deno.serve(withRequestId("edge-retry-threshold-alert", async (req, ctx) => {
       return (data as { value?: string | null } | null)?.value;
     });
     if (!authorized) {
-      const caller = await getUserClient(req);
-      const { data: allowed, error: roleError } = await caller.client.rpc(
-        "is_admin_or_manager" as never,
-        { _user_id: caller.userId } as never,
-      );
-      if (roleError) throw roleError;
-      if (!allowed) {
+      if (!(await isAdminOrManager(await getUserClient(req)))) {
         return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
       }
     }
