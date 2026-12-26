@@ -24,6 +24,7 @@ import {
   type FilaDescontoLinha,
   type AlcadaAtiva,
 } from '@/hooks/comercial/useAlcadaDesconto';
+import { margemDoDesconto } from '@/lib/pricing/margemDoDesconto';
 import { Percent, Clock, AlertTriangle, Check, X, ShieldCheck } from 'lucide-react';
 
 const PADRAO_DO_DONO = 10;
@@ -51,7 +52,8 @@ function LinhaFila({
   onDecidir: (
     decisao: 'approved' | 'rejected',
     percentual: number,
-    comentario: string
+    comentario: string,
+    margemExibida: number | null
   ) => void;
   salvando: boolean;
 }) {
@@ -60,6 +62,19 @@ function LinhaFila({
   );
   const [comentario, setComentario] = useState('');
   const pendente = linha.status === 'pending';
+  // Pendente: a conta segue o percentual que está sendo concedido, não o pedido.
+  // Já decidido: vale o que ficou registrado.
+  const previa = pendente
+    ? margemDoDesconto(
+        linha.valor_original,
+        linha.custo_total,
+        concedido.trim() === '' ? Number.NaN : Number(concedido)
+      )
+    : null;
+  const semCusto = !linha.custo_total;
+  const abaixo = previa ? previa.abaixoDe2xCusto : linha.abaixo_de_2x_custo;
+  const margemValor = previa ? previa.margemValor : linha.margem_valor;
+  const margemPct = previa ? previa.margemPct : linha.margem_percentual;
 
   return (
     <div className="rounded-lg border p-4 space-y-3">
@@ -77,9 +92,14 @@ function LinhaFila({
           <Badge variant="outline">
             Pede {pct(linha.percentual_pedido)} · alcada {pct(linha.alcada_percentual)}
           </Badge>
-          {linha.abaixo_de_2x_custo && (
+          {abaixo && (
             <Badge variant="destructive" className="gap-1">
               <AlertTriangle className="h-3 w-3" /> abaixo de 2x o custo
+            </Badge>
+          )}
+          {semCusto && (
+            <Badge variant="outline" className="gap-1 text-status-warning">
+              <AlertTriangle className="h-3 w-3" /> margem nao conferida
             </Badge>
           )}
           {pendente && linha.horas_restantes !== null && (
@@ -102,7 +122,7 @@ function LinhaFila({
         </div>
         <div>
           <p className="text-muted-foreground">Valor com desconto</p>
-          <p className="font-medium">{brl(linha.valor_pedido)}</p>
+          <p className="font-medium">{brl(previa?.liquido ?? linha.valor_pedido)}</p>
         </div>
         <div>
           <p className="text-muted-foreground">Custo informado</p>
@@ -110,15 +130,24 @@ function LinhaFila({
         </div>
         <div>
           <p className="text-muted-foreground">Margem</p>
-          <p
-            className={
-              linha.abaixo_de_2x_custo ? 'font-medium text-destructive' : 'font-medium'
-            }
-          >
-            {brl(linha.margem_valor)} ({pct(linha.margem_percentual)})
+          <p className={abaixo ? 'font-medium text-destructive' : 'font-medium'}>
+            {brl(margemValor)} ({pct(margemPct)})
           </p>
         </div>
       </div>
+
+      {semCusto && (
+        <p role="status" className="text-xs text-status-warning">
+          O orcamento veio sem custo: o sistema nao sabe se a venda fica abaixo de 2x.
+          Confira antes de aprovar.
+        </p>
+      )}
+      {pendente && abaixo && (
+        <p role="status" className="text-xs text-destructive">
+          Com {pct(Number(concedido))} a venda sai por menos de 2x o custo. Voce pode
+          aprovar; o Financeiro ainda pode recusar.
+        </p>
+      )}
 
       {linha.justificativa && (
         <p className="text-sm">
@@ -153,14 +182,18 @@ function LinhaFila({
           </div>
           <Button
             disabled={salvando}
-            onClick={() => onDecidir('approved', Number(concedido), comentario)}
+            onClick={() =>
+              onDecidir('approved', Number(concedido), comentario, margemValor)
+            }
           >
             <Check className="mr-1 h-4 w-4" /> Aprovar
           </Button>
           <Button
             variant="outline"
             disabled={salvando}
-            onClick={() => onDecidir('rejected', Number(concedido), comentario)}
+            onClick={() =>
+              onDecidir('rejected', Number(concedido), comentario, margemValor)
+            }
           >
             <X className="mr-1 h-4 w-4" /> Recusar
           </Button>
@@ -391,7 +424,7 @@ function AbaFila({
           key={linha.request_id}
           linha={linha}
           salvando={decidir.isPending}
-          onDecidir={(decisao, percentualConcedido, comentario) =>
+          onDecidir={(decisao, percentualConcedido, comentario, margemExibida) =>
             decidir.mutate({
               requestId: linha.request_id,
               decisao,
@@ -399,7 +432,7 @@ function AbaFila({
               percentualConcedido: Number.isNaN(percentualConcedido)
                 ? null
                 : percentualConcedido,
-              margemExibida: linha.margem_valor,
+              margemExibida,
             })
           }
         />
