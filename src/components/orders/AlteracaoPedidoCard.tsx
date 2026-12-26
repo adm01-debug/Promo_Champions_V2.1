@@ -30,6 +30,8 @@ interface Props {
 
 type Rascunho = Record<string, { quantidade: string; preco: string }>;
 
+const LINHA_VAZIA = { quantidade: '', preco: '' };
+
 const rascunhoDe = (itens: OrderItemRow[]): Rascunho =>
   Object.fromEntries(
     itens.map(i => [
@@ -96,7 +98,7 @@ export function AlteracaoPedidoCard({ pedido, itens }: Props) {
   const editar = (id: string, campo: 'quantidade' | 'preco', valor: string) =>
     setRascunho(r => ({
       ...r,
-      [id]: { quantidade: '', preco: '', ...r[id], [campo]: valor },
+      [id]: { ...LINHA_VAZIA, ...r[id], [campo]: valor },
     }));
 
   return (
