@@ -57,7 +57,7 @@ const CASOS: Record<string, Caso> = {
   },
   "auto-enroll-cadence": {
     schema: EntradaAutoEnrollCadence,
-    valido: { sale_ids: [UUID], mode: "batch" },
+    valido: { sale_ids: [UUID] },
     obrigatorios: [],
     aceitaVazio: true,
   },
