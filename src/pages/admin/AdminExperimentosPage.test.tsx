@@ -88,6 +88,14 @@ describe('AdminExperimentosPage', () => {
     expect(screen.getByText('Ativo')).toBeTruthy();
   });
 
+  it('mostra erro, e não "sem variante", quando a atribuição falha', async () => {
+    db.tables.experiments = [experimento];
+    db.errors['experiment_assignments:write'] = { message: 'sem permissão' };
+    renderPage();
+    expect(await screen.findByText('erro ao carregar')).toBeTruthy();
+    expect(screen.queryByText('sem variante')).toBeNull();
+  });
+
   it('estado vazio', async () => {
     renderPage();
     expect(await screen.findByText(/Nenhum experimento criado/)).toBeTruthy();
