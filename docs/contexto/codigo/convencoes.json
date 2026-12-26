@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)",
+   "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)",
+   "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)",
    "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)",
-   "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)",
-   "fix(db): renumera a constraint de quarentena para 20270297 (#1781)",
-   "feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)",
-   "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)"
+   "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

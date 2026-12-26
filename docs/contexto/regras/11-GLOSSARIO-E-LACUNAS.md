@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0fe3158e8d` · branch `main` · 2026-12-25 23:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e0de903afb` · branch `main` · 2026-12-26 04:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -176,7 +176,7 @@
 | `evento_destinos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `evento_inbox` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `evento_inbox_erros` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `evento_publicacao_falha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
+| `evento_publicacao_falha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `executive_briefings` | Tabela public.executive_briefings. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), briefing_date date NOT NULL DEFAULT CURRENT_DATE, pulse_score integer NOT NULL DEFAULT 0, headline text NOT NULL, narrative text NOT NULL DEFAULT ''::text, key_wins jsonb NOT NULL DEFAULT '[]'::jsonb, key_risks jsonb NOT NULL DEFAULT '[]'::jsonb, recommended_actions jsonb NOT NULL DEFAULT '[]'::jsonb, generated_by text NOT NULL DEFAULT 'manual'::text, created_by uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). | 11 colunas | migration |
 | `expansion_opportunities` | Tabela public.expansion_opportunities. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), account_id uuid NOT NULL, playbook_id uuid NULLABLE, type expansion_type NOT NULL DEFAULT 'upsell'::expansion_type, estimated_value numeric(14,2) NOT NULL DEFAULT 0, status expansion_opp_status NOT NULL DEFAULT 'identified'::expansion_opp_status, confidence_score integer NOT NULL DEFAULT 50, notes text NULLABLE, owner_salesperson_id uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: account_id → public.accounts(id); owner_salesperson_id → public.salespeople(id); playbook_id → public.expansion_playbooks(id). | 11 colunas | migration |
 | `expansion_playbooks` | Tabela public.expansion_playbooks. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), name text NOT NULL, description text NULLABLE, trigger_type text NOT NULL DEFAULT 'usage_threshold'::text, trigger_config jsonb NOT NULL DEFAULT '{}'::jsonb, recommended_action text NULLABLE, expansion_type expansion_type NOT NULL DEFAULT 'upsell'::expansion_type, is_active boolean NOT NULL DEFAULT true, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). | 10 colunas | migration |

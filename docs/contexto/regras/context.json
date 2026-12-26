@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
+  "sha": "e0de903afb688ea748d618610d57b2866c934c8f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 23:39 UTC",
-  "files_total": 4975,
-  "code_files": 4518,
-  "code_lines": 640716
+  "generated_at": "2026-12-26 04:10 UTC",
+  "files_total": 4977,
+  "code_files": 4519,
+  "code_lines": 640903
  },
  "version": "1.3.2",
- "facts_hash": "bc23e3679dd23ea9",
+ "facts_hash": "6c46f70e6748e165",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1032,
+   ".sql": 1033,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -36270,34 +36270,6 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
-     },
-     {
-      "name": "versao",
-      "type": "integer",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "dados",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "ids",
-      "type": "jsonb",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "republicado_em",
-      "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [],
@@ -36368,58 +36340,56 @@
     "columns": [
      {
       "name": "evento_id",
-      "type": "uuid not null primary key",
-      "fk": "evento_inbox.evento_id ON DELETE CASCADE",
+      "type": "uuid primary key references public.evento_inbox(evento_id) on delete cascade",
+      "fk": "evento_inbox.evento_id on delete cascade",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "tipo",
       "type": "text not null",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "erro",
       "type": "text not null",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "tentativas",
-      "type": "integer default 1 not null",
+      "type": "int not null default 1",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "primeiro_em",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz not null default now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "ultimo_em",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz not null default now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "resolvido_em",
-      "type": "timestamp with time zone",
+      "type": "timestamptz",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      }
     ],
-    "constraints": [
-     "constraint evento_inbox_erros_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES evento_inbox(evento_id) ON DELETE CASCADE"
-    ],
-    "src": "supabase/schema.sql",
+    "constraints": [],
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -36427,45 +36397,42 @@
     "columns": [
      {
       "name": "tipo",
-      "type": "text not null primary key",
+      "type": "text primary key check (tipo ~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$')",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "versao",
-      "type": "integer default 1 not null",
+      "type": "int not null default 1 check (versao >= 1)",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "dono",
       "type": "text not null",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "chave_negocio",
       "type": "text",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      },
      {
       "name": "criado_em",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz not null default now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
      }
     ],
-    "constraints": [
-     "constraint contratos_produzidos_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$'::text))",
-     "constraint contratos_produzidos_versao_check CHECK ((versao >= 1))"
-    ],
-    "src": "supabase/schema.sql",
+    "constraints": [],
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -48256,6 +48223,24 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_evento_inbox_processar",
+    "when": "AFTER INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ao_receber",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "name": "trg_champions_falha_republicada_entrega",
+    "when": "AFTER UPDATE OF REPUBLICADO_EM",
+    "table": "evento_publicacao_falha",
+    "function": "champions_falha_republicada_entrega",
+    "condition": "old.republicado_em is null and new.republicado_em is not null and new.evento_id is not null",
+    "each": "row",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -49390,15 +49375,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_champions_falha_republicada_entrega",
-    "when": "AFTER UPDATE OF REPUBLICADO_EM",
-    "table": "evento_publicacao_falha",
-    "function": "champions_falha_republicada_entrega",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_channel_credentials_limpa_segredos",
     "when": "AFTER DELETE",
     "table": "channel_credentials",
@@ -49678,11 +49654,11 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_evento_inbox_processar",
-    "when": "AFTER INSERT",
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
     "table": "evento_inbox",
-    "function": "evento_inbox_ao_receber",
-    "condition": "",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -59241,7 +59217,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if not exists (select 1 from public.evento_inbox i where i.evento_id = p_evento_id) then return false; end if; update public.evento_inbox i set processado_em = null where i.evento_id = p_evento_id and i.processado_em is not null; perform public.evento_inbox_processar(p_evento_id, null); return true; end;",
+    "body": "begin update public.evento_inbox i set processado_em = null where i.evento_id = p_evento_id and i.processado_em is not null; return found; end;",
     "raises": [],
     "tables": [
      "evento_inbox"
@@ -59593,17 +59569,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; c_site constant text := 'https://promo-champions-v2-1.vercel.app'; c_na_jornada constant text[] := ARRAY['confirmed','preparing','shipped']; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico n …",
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
     "raises": [
      "chave invalida para indicadores-360"
     ],
     "tables": [
-     "base",
      "commissions",
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
-     "unnest",
      "v_meta",
      "v_n_pedidos",
      "v_nome",
@@ -59684,12 +59658,12 @@
    },
    "eventos_publicar": {
     "args": "p_tipo text, p_origem text, p_dados jsonb DEFAULT '{}'::jsonb, p_ids jsonb DEFAULT '{}'::jsonb, p_chave_unica text DEFAULT NULL::text, p_versao integer DEFAULT 1",
-    "returns": "text",
+    "returns": "uuid",
     "lang": "plpgsql",
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; if not exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) then insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids) values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb)); raise warning ' …",
+    "body": "declare v_id uuid; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); v_tem_destino boolean; begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; select exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) into v_tem_destino; insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, c …",
     "raises": [
      "chave_negocio_obrigatoria: %",
      "versao_invalida: % v%"
@@ -59699,27 +59673,28 @@
      "evento_publicacao_falha",
      "outbox",
      "outbox_entregas",
-     "v_id"
+     "v_id",
+     "v_tem_destino"
     ]
    },
    "eventos_receber": {
-    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb, p_processar text DEFAULT NULL::text",
+    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb",
     "returns": "boolean",
     "lang": "plpgsql",
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_novo boolean; begin if p_tipo = 'kit.rota.teste' then insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados, processado_em) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb), now()) on conflict (evento_id) do nothing; return found; end if; insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; v_novo := found; if v_novo then begin perform public.evento_inbox_processar(p_evento_id, p_processar); exception when othe …",
+    "body": "begin insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; return found; end;",
     "raises": [],
     "tables": [
      "evento_inbox"
     ]
    },
    "evento_inbox_processar": {
-    "args": "p_evento_id uuid, p_processar text DEFAULT NULL::text",
+    "args": "p_evento_id uuid, p_processar text default null",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare i public.evento_inbox%rowtype; v_fn text := coalesce( nullif(btrim(coalesce(p_processar, '')), ''), case when to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null then 'public.eventos_tratador_do_sistema' else 'public.tarefas_processar_evento' end); v_ret jsonb; begin select * into i from public.evento_inbox where evento_id = p_evento_id; if not found or i.processado_em is not null then return null; end if; if v_fn = 'public.tarefas_processar_evento' then if to_regprocedure(v_fn || '(uuid,text,text,jsonb)') is null then return null; end if; elsif to_regprocedure(v_fn || '(uuid)') is null then return null; end if; begin if v_fn = 'public.tarefas_processar_evento' th …",
@@ -59736,7 +59711,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin begin perform public.evento_inbox_processar(new.evento_id, null); exception when others then null; end; return null; end;",
@@ -59757,10 +59732,10 @@
     ]
    },
    "eventos_republicar_sem_destino": {
-    "args": "p_tipo text DEFAULT NULL::text, p_limite integer DEFAULT 500",
-    "returns": "integer",
+    "args": "p_tipo text default null, p_limite int default 500",
+    "returns": "int",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare r record; v_id text; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null and f.dados is not null and (p_tipo is null or f.tipo = p_tipo) and exists (select 1 from public.evento_destinos d where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos))) order by f.id limit p_limite for update of f skip locked loop v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1)); if v_id is n …",
@@ -59777,7 +59752,7 @@
     "args": "p_token text",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin if p_token is null or length(p_token) < 32 or to_regclass('vault.decrypted_secrets') is null then return false; end if; return exists ( select 1 from vault.decrypted_secrets s where s.name = 'promo_eventos_cron_secret' and s.decrypted_secret = p_token ); end;",
@@ -59790,7 +59765,7 @@
     "args": "p_nome text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v text; begin if p_nome is null or p_nome !~ '^PROMO_EVENTOS_[A-Z0-9_]+$' or to_regclass('vault.decrypted_secrets') is null or not exists (select 1 from public.evento_destinos d where d.segredo_env = p_nome) then return null; end if; select s.decrypted_secret into v from vault.decrypted_secrets s where s.name = lower(p_nome) limit 1; return v; end;",
@@ -59802,10 +59777,10 @@
     ]
    },
    "eventos_destino_salvar": {
-    "args": "p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean DEFAULT true, p_max_tentativas integer DEFAULT 8",
+    "args": "p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean default true, p_max_tentativas int default 8",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_nome text := nullif(btrim(coalesce(p_nome, '')), ''); v_tipo text; begin if v_nome is null then raise exception 'nome_obrigatorio' using errcode = '22023'; end if; if p_url is null or not (p_url ~ '^https://' or p_url ~ '^http://(localhost|127\\.0\\.0\\.1)(:|/|$)') then raise exception 'url_invalida: % (https ou localhost/127.0.0.1)', p_url using errcode = '22023'; end if; if p_tipos is null or cardinality(p_tipos) = 0 then raise exception 'tipos_obrigatorios' using errcode = '22023'; end if; foreach v_tipo in array p_tipos loop if v_tipo is null or (v_tipo <> '*' and v_tipo !~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$') then raise exception 'tipo_invalido: %', v_tipo using errcode = '22023'; end …",
@@ -59826,7 +59801,7 @@
     "args": "p_nome text, p_ativo boolean",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_nome text := nullif(btrim(coalesce(p_nome, '')), ''); begin if v_nome is null or p_ativo is null then raise exception 'parametro_invalido' using errcode = '22023'; end if; if not exists (select 1 from public.evento_destinos d where d.nome = v_nome) then raise exception 'destino_inexistente: %', v_nome using errcode = '22023'; end if; update public.evento_destinos set ativo = p_ativo where nome = v_nome; return p_ativo; end;",
@@ -59839,10 +59814,10 @@
     ]
    },
    "eventos_rota_testar": {
-    "args": "p_origem text, p_destino text DEFAULT NULL::text",
+    "args": "p_origem text, p_destino text default null",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare d record; v_origem text := nullif(btrim(coalesce(p_origem, '')), ''); v_id uuid; v_ret jsonb := '[]'::jsonb; begin if v_origem is null then raise exception 'origem_obrigatoria' using errcode = '22023'; end if; if p_destino is not null and not exists (select 1 from public.evento_destinos x where x.nome = p_destino) then raise exception 'destino_inexistente: %', p_destino using errcode = '22023'; end if; for d in select x.nome, x.ativo from public.evento_destinos x where p_destino is null or x.nome = p_destino order by x.nome loop if not d.ativo then v_ret := v_ret || jsonb_build_object('destino', d.nome, 'resultado', 'desligado'); continue; end if; v_id := null; select o.evento_id int …",
@@ -59861,7 +59836,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -59882,10 +59857,10 @@
     ]
    },
    "champions_fato_publicar": {
-    "args": "p_tipo text, p_origem text, p_dados jsonb DEFAULT '{}'::jsonb, p_ids jsonb DEFAULT '{}'::jsonb, p_chave_unica text DEFAULT NULL::text, p_versao integer DEFAULT 1",
+    "args": "p_tipo text, p_origem text, p_dados jsonb default '{}'::jsonb, p_ids jsonb default '{}'::jsonb, p_chave_unica text default null, p_versao int default 1",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_ret text; v_id uuid; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin v_ret := public.eventos_publicar(p_tipo, p_origem, p_dados, p_ids, p_chave_unica, p_versao); if v_ret = 'sem_destino_ativo' then insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, chave_unica) where chave_unica is not null do nothing returning evento_id into v_id; if v_id is null then select o.evento_id into v_id from public.outbox o where o.tipo = p_tipo and o.chave_unica = v_chave; end if; return v_id; end if; v_id := v_ret::uuid; insert into p …",
@@ -59901,7 +59876,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin insert into public.outbox_entregas (evento_id, destino) select new.evento_id, d.nome from public.evento_destinos d where d.ativo and (new.tipo = any (d.tipos) or '*' = any (d.tipos)) and exists (select 1 from public.outbox o where o.evento_id = new.evento_id) on conflict (evento_id, destino) do nothing; return null; end;",
@@ -59913,10 +59888,10 @@
     ]
    },
    "champions_outbox_enfileirar_sem_entrega": {
-    "args": "p_tipo text DEFAULT NULL::text, p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_limite integer DEFAULT 500",
-    "returns": "integer",
+    "args": "p_tipo text default null, p_desde timestamptz default null, p_limite int default 500",
+    "returns": "int",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare r record; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select o.evento_id, o.tipo, o.chave_unica from public.outbox o where o.tipo <> 'kit.rota.teste' and (p_tipo is null or o.tipo = p_tipo) and (p_desde is null or o.ocorrido_em >= p_desde) and not exists (select 1 from public.outbox_entregas e where e.evento_id = o.evento_id) and exists (select 1 from public.evento_destinos d where d.ativo and (o.tipo = any (d.tipos) or '*' = any (d.tipos))) order by o.ocorrido_em, o.evento_id limit p_limite for update of o skip locked loop insert into public.outbox_entregas (evento_id, destino) select r.even …",
@@ -59976,6 +59951,21 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
+    ]
+   },
+   "evento_inbox_ligacao_hello": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_ref text := new.ids->>'origem_registro_id'; v_sessao text := new.ids->>'hello_call_session_id'; v_cliente uuid; v_status text := new.dados->>'status'; v_seg int := greatest(coalesce((new.dados->>'duracao_segundos')::int, 0), 0); v_agente text := nullif(btrim(coalesce(new.dados->>'agente', '')), ''); v_quando timestamptz; v_texto text; begin if new.tipo <> 'ligacao.registrada' or coalesce(new.dados->>'origem_sistema', '') <> 'champions' or v_sessao is null or v_ref is null or v_ref !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return new; end if; begin select c.id into v_cliente from public.clients c where c.id = v_ref::uuid; if v_cliente is null then ret …",
+    "raises": [],
+    "tables": [
+     "client_interactions",
+     "clients",
+     "v_cliente"
     ]
    },
    "como": {
@@ -67740,27 +67730,11 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "evento_inbox_erros_abertos_idx",
-    "table": "evento_inbox_erros",
-    "columns": "ultimo_em DESC",
-    "unique": false,
-    "where": "WHERE (resolvido_em IS NULL)",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "evento_inbox_tipo_idx",
     "table": "evento_inbox",
     "columns": "tipo, recebido_em",
     "unique": false,
     "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "evento_publicacao_falha_aberta_idx",
-    "table": "evento_publicacao_falha",
-    "columns": "tipo, id",
-    "unique": false,
-    "where": "WHERE (republicado_em IS NULL)",
     "src": "supabase/schema.sql"
    },
    {
@@ -74788,14 +74762,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "outbox_entregas_destino_idx",
-    "table": "outbox_entregas",
-    "columns": "destino",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "outbox_entregas_evento_idx",
     "table": "outbox_entregas",
     "columns": "evento_id",
@@ -75738,7 +75704,7 @@
     "src": "supabase/schema.sql"
    },
    "evento_fila_saude": {
-    "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL))) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60. …",
+    "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE (f.motivo = 'sem_destino'::text)) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60.0), 2), (0)::numeric) AS idade_mi …",
     "src": "supabase/schema.sql"
    },
    "vw_pedidos_reais": {
@@ -75746,16 +75712,16 @@
     "src": "supabase/schema.sql"
    },
    "evento_fila_motivos": {
-    "body": "SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e.destino, count(*) AS quantidade, min(e.proxima_tentativa_em) AS mais_antiga FROM outbox_entregas e WHERE (e.status = 'morto'::text) GROUP BY e.destino UNION ALL SELECT 'entrega_com_erro'::text AS motivo, e.destino, count(*) AS quantidade, min(e.proxima_tentativa_em) AS mais_antiga FROM outbox_entre …",
-    "src": "supabase/schema.sql"
+    "body": "select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'morto' group by e.destino union all select 'entrega_com_erro', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'erro' group by e.destino union all select 'inbox_com_erro', null, count(*), …",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    "evento_rota_saude": {
-    "body": "SELECT d.nome AS destino, d.ativo, CASE WHEN (NOT d.ativo) THEN 'desligado'::text WHEN (t.status IS NULL) THEN 'sem_teste'::text WHEN (t.status = 'entregue'::text) THEN 'ok'::text WHEN ((t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND (t.ultimo_erro IS NULL)) THEN 'aguardando'::text ELSE 'falhando'::text END AS situacao, t.pedido_em AS ultimo_teste_em, t.status AS ultimo_teste_status, t.entregue_em AS ultimo_teste_entregue_em, t.ultimo_erro AS ultimo_teste_erro, r.ultima_entrega_real_em FROM ((evento_destinos d LEFT JOIN LATERAL ( SELECT o.ocorrido_em AS pedido_em, e.status, e. …",
-    "src": "supabase/schema.sql"
+    "body": "select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, t.status as ultimo_teste_status, t.entregue_em as ultimo_teste_entregue_em, t.ultimo_erro as ultimo_teste_erro, r.ultima_entrega_real_em from public.evento_destinos d left join lateral ( select o.ocorrido_em as pedido_em, e.status, e.entregue_em, e.ultimo_erro from public.outbox_entregas e join pub …",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    "evento_rota_entrada": {
-    "body": "SELECT origem, max(recebido_em) AS ultimo_teste_recebido_em, count(*) AS testes_recebidos FROM evento_inbox i WHERE (tipo = 'kit.rota.teste'::text) GROUP BY origem",
-    "src": "supabase/schema.sql"
+    "body": "select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    }
   },
   "sources": [
@@ -76723,6 +76689,7 @@
    "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
    "supabase/migrations/20270277000000_bitrix_fora_de_verdade.sql",
    "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
+   "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
    "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
    "supabase/migrations/20270292000000_auditoria_conversao_so_com_quote_existente.sql",
    "supabase/migrations/20270293000000_saved_filters_nao_dispara_duas_vezes.sql",
@@ -89537,6 +89504,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "award_bonus_if_eligible",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "award_bonus_if_eligible",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "indicadores_360_champions",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -91776,14 +91759,6 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "contratos_produzidos",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
     "privs": "select, insert, update, delete, maintain",
     "object": "conversation_analyses",
     "objkind": "table",
@@ -92721,14 +92696,6 @@
    {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_fila_motivos",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "evento_fila_saude",
     "objkind": "table",
     "roles": "service_role",
@@ -92738,14 +92705,6 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "evento_inbox",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_inbox_erros",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -92763,22 +92722,6 @@
     "privs": "select, update, usage",
     "object": "evento_publicacao_falha_id_seq",
     "objkind": "sequence",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_rota_entrada",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_rota_saude",
-    "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -97793,14 +97736,6 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "private.champions_outbox_enfileirar_sem_entrega",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
     "object": "private.check_is_first_activation",
     "objkind": "function",
     "roles": "service_role",
@@ -100529,39 +100464,7 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "evento_inbox_ao_receber",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "evento_inbox_processar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_cron_valido",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_destino_ativar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_destino_salvar",
+    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -100617,39 +100520,7 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "eventos_republicar_sem_destino",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
     "object": "eventos_reservar_lote",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_rota_testar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_segredo_destino",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_tratador_do_sistema",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -102427,7 +102298,7 @@
     "privs": "execute",
     "object": "indicadores_360_champions",
     "objkind": "function",
-    "roles": "service_role",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -105313,9 +105184,94 @@
   ],
   "raises": [
    {
+    "function": "eventos_republicar_sem_destino",
+    "msg": "limite_invalido",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "nome_obrigatorio",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "url_invalida: % (https ou localhost/127.0.0.1)",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "tipos_obrigatorios",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "tipo_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "segredo_env_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "max_tentativas_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_ativar",
+    "msg": "parametro_invalido",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_ativar",
+    "msg": "destino_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_rota_testar",
+    "msg": "origem_obrigatoria",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_rota_testar",
+    "msg": "destino_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "tipo_nao_tratado: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
     "function": "champions_outbox_enfileirar_sem_entrega",
     "msg": "limite_invalido",
-    "src": "supabase/schema.sql"
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    {
     "function": "guard_activity_soft_delete",
@@ -106013,46 +105969,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "eventos_destino_ativar",
-    "msg": "parametro_invalido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_ativar",
-    "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "nome_obrigatorio",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "url_invalida: % (https ou localhost/127.0.0.1)",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "tipos_obrigatorios",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "tipo_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "segredo_env_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "max_tentativas_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "eventos_publicar",
     "msg": "chave_negocio_obrigatoria: %",
     "src": "supabase/schema.sql"
@@ -106065,51 +105981,6 @@
    {
     "function": "eventos_reenviar_janela",
     "msg": "janela_invalida",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_republicar_sem_destino",
-    "msg": "limite_invalido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_rota_testar",
-    "msg": "origem_obrigatoria",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_rota_testar",
-    "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "tipo_nao_tratado: %",
     "src": "supabase/schema.sql"
    },
    {
@@ -130213,8 +130084,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 973,
-   "lines": 92777,
+   "files": 974,
+   "lines": 92964,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -174465,7 +174336,7 @@
    {
     "table": "evento_inbox_erros",
     "column": "evento_id",
-    "rule": "PK; FK → evento_inbox.evento_id ON DELETE CASCADE"
+    "rule": "PK; FK → evento_inbox.evento_id on delete cascade"
    },
    {
     "table": "evento_inbox_erros",
@@ -174493,19 +174364,14 @@
     "rule": "default now()"
    },
    {
-    "table": "evento_inbox_erros",
-    "column": "(tabela)",
-    "rule": "constraint evento_inbox_erros_evento_id_fkey FOREIGN KEY (evento_id) REFERENCES evento_inbox(evento_id) ON DELETE CASCADE"
-   },
-   {
     "table": "contratos_produzidos",
     "column": "tipo",
-    "rule": "PK"
+    "rule": "PK; CHECK tipo ~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$'"
    },
    {
     "table": "contratos_produzidos",
     "column": "versao",
-    "rule": "default 1"
+    "rule": "default 1; CHECK versao >= 1"
    },
    {
     "table": "contratos_produzidos",
@@ -174516,16 +174382,6 @@
     "table": "contratos_produzidos",
     "column": "criado_em",
     "rule": "default now()"
-   },
-   {
-    "table": "contratos_produzidos",
-    "column": "(tabela)",
-    "rule": "constraint contratos_produzidos_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$'::text))"
-   },
-   {
-    "table": "contratos_produzidos",
-    "column": "(tabela)",
-    "rule": "constraint contratos_produzidos_versao_check CHECK ((versao >= 1))"
    },
    {
     "table": "ids",
@@ -194793,6 +194649,10 @@
    {
     "file": "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
     "line": "-- WHERE checked_at > now() - interval '1 hour' GROUP BY 1;"
+   },
+   {
+    "file": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
+    "line": "AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')"
    },
    {
     "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
@@ -228728,6 +228588,24 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_evento_inbox_processar",
+    "when": "AFTER INSERT",
+    "table": "evento_inbox",
+    "function": "evento_inbox_ao_receber",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "name": "trg_champions_falha_republicada_entrega",
+    "when": "AFTER UPDATE OF REPUBLICADO_EM",
+    "table": "evento_publicacao_falha",
+    "function": "champions_falha_republicada_entrega",
+    "condition": "old.republicado_em is null and new.republicado_em is not null and new.evento_id is not null",
+    "each": "row",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
     "name": "audit_activities_trigger",
     "when": "AFTER UPDATE",
     "table": "activities",
@@ -229862,15 +229740,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_champions_falha_republicada_entrega",
-    "when": "AFTER UPDATE OF REPUBLICADO_EM",
-    "table": "evento_publicacao_falha",
-    "function": "champions_falha_republicada_entrega",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_channel_credentials_limpa_segredos",
     "when": "AFTER DELETE",
     "table": "channel_credentials",
@@ -230150,11 +230019,11 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_evento_inbox_processar",
-    "when": "AFTER INSERT",
+    "name": "trg_evento_inbox_ligacao_hello",
+    "when": "BEFORE INSERT",
     "table": "evento_inbox",
-    "function": "evento_inbox_ao_receber",
-    "condition": "",
+    "function": "evento_inbox_ligacao_hello",
+    "condition": "(new.tipo = 'ligacao.registrada'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -239713,7 +239582,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "begin if not exists (select 1 from public.evento_inbox i where i.evento_id = p_evento_id) then return false; end if; update public.evento_inbox i set processado_em = null where i.evento_id = p_evento_id and i.processado_em is not null; perform public.evento_inbox_processar(p_evento_id, null); return true; end;",
+    "body": "begin update public.evento_inbox i set processado_em = null where i.evento_id = p_evento_id and i.processado_em is not null; return found; end;",
     "raises": [],
     "tables": [
      "evento_inbox"
@@ -240065,17 +239934,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; c_site constant text := 'https://promo-champions-v2-1.vercel.app'; c_na_jornada constant text[] := ARRAY['confirmed','preparing','shipped']; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico n …",
+    "body": "DECLARE c_estreia constant date := DATE '2027-01-05'; c_formalizado constant text[] := ARRAY['confirmed','preparing','shipped','delivered']; v_empresa text; v_nome text; v_itens jsonb := '[]'::jsonb; v_inicio_mes date := date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo'))::date; v_fim_mes date := (date_trunc('month', (now() AT TIME ZONE 'America/Sao_Paulo')) + interval '1 month - 1 day')::date; v_faturado numeric; v_n_pedidos int; v_meta numeric; v_ticket numeric; v_ticket_tipico numeric; v_rec record; BEGIN SELECT c.nome, c.empresa_id INTO v_nome, v_empresa FROM public.indicadores_360_chaves c WHERE c.chave_hash = encode(extensions.digest(p_chave, 'sha256'), 'hex') AND c.ativo AND …",
     "raises": [
      "chave invalida para indicadores-360"
     ],
     "tables": [
-     "base",
      "commissions",
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
-     "unnest",
      "v_meta",
      "v_n_pedidos",
      "v_nome",
@@ -240156,12 +240023,12 @@
    },
    "eventos_publicar": {
     "args": "p_tipo text, p_origem text, p_dados jsonb DEFAULT '{}'::jsonb, p_ids jsonb DEFAULT '{}'::jsonb, p_chave_unica text DEFAULT NULL::text, p_versao integer DEFAULT 1",
-    "returns": "text",
+    "returns": "uuid",
     "lang": "plpgsql",
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; if not exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) then insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids) values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb)); raise warning ' …",
+    "body": "declare v_id uuid; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); v_tem_destino boolean; begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; select exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) into v_tem_destino; insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, c …",
     "raises": [
      "chave_negocio_obrigatoria: %",
      "versao_invalida: % v%"
@@ -240171,27 +240038,28 @@
      "evento_publicacao_falha",
      "outbox",
      "outbox_entregas",
-     "v_id"
+     "v_id",
+     "v_tem_destino"
     ]
    },
    "eventos_receber": {
-    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb, p_processar text DEFAULT NULL::text",
+    "args": "p_evento_id uuid, p_tipo text, p_origem text, p_ocorrido_em timestamp with time zone, p_ids jsonb, p_dados jsonb",
     "returns": "boolean",
     "lang": "plpgsql",
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_novo boolean; begin if p_tipo = 'kit.rota.teste' then insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados, processado_em) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb), now()) on conflict (evento_id) do nothing; return found; end if; insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; v_novo := found; if v_novo then begin perform public.evento_inbox_processar(p_evento_id, p_processar); exception when othe …",
+    "body": "begin insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) values (p_evento_id, p_tipo, p_origem, p_ocorrido_em, coalesce(p_ids, '{}'::jsonb), coalesce(p_dados, '{}'::jsonb)) on conflict (evento_id) do nothing; return found; end;",
     "raises": [],
     "tables": [
      "evento_inbox"
     ]
    },
    "evento_inbox_processar": {
-    "args": "p_evento_id uuid, p_processar text DEFAULT NULL::text",
+    "args": "p_evento_id uuid, p_processar text default null",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare i public.evento_inbox%rowtype; v_fn text := coalesce( nullif(btrim(coalesce(p_processar, '')), ''), case when to_regprocedure('public.eventos_tratador_do_sistema(uuid)') is not null then 'public.eventos_tratador_do_sistema' else 'public.tarefas_processar_evento' end); v_ret jsonb; begin select * into i from public.evento_inbox where evento_id = p_evento_id; if not found or i.processado_em is not null then return null; end if; if v_fn = 'public.tarefas_processar_evento' then if to_regprocedure(v_fn || '(uuid,text,text,jsonb)') is null then return null; end if; elsif to_regprocedure(v_fn || '(uuid)') is null then return null; end if; begin if v_fn = 'public.tarefas_processar_evento' th …",
@@ -240208,7 +240076,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin begin perform public.evento_inbox_processar(new.evento_id, null); exception when others then null; end; return null; end;",
@@ -240229,10 +240097,10 @@
     ]
    },
    "eventos_republicar_sem_destino": {
-    "args": "p_tipo text DEFAULT NULL::text, p_limite integer DEFAULT 500",
-    "returns": "integer",
+    "args": "p_tipo text default null, p_limite int default 500",
+    "returns": "int",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare r record; v_id text; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null and f.dados is not null and (p_tipo is null or f.tipo = p_tipo) and exists (select 1 from public.evento_destinos d where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos))) order by f.id limit p_limite for update of f skip locked loop v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1)); if v_id is n …",
@@ -240249,7 +240117,7 @@
     "args": "p_token text",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin if p_token is null or length(p_token) < 32 or to_regclass('vault.decrypted_secrets') is null then return false; end if; return exists ( select 1 from vault.decrypted_secrets s where s.name = 'promo_eventos_cron_secret' and s.decrypted_secret = p_token ); end;",
@@ -240262,7 +240130,7 @@
     "args": "p_nome text",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v text; begin if p_nome is null or p_nome !~ '^PROMO_EVENTOS_[A-Z0-9_]+$' or to_regclass('vault.decrypted_secrets') is null or not exists (select 1 from public.evento_destinos d where d.segredo_env = p_nome) then return null; end if; select s.decrypted_secret into v from vault.decrypted_secrets s where s.name = lower(p_nome) limit 1; return v; end;",
@@ -240274,10 +240142,10 @@
     ]
    },
    "eventos_destino_salvar": {
-    "args": "p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean DEFAULT true, p_max_tentativas integer DEFAULT 8",
+    "args": "p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean default true, p_max_tentativas int default 8",
     "returns": "text",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_nome text := nullif(btrim(coalesce(p_nome, '')), ''); v_tipo text; begin if v_nome is null then raise exception 'nome_obrigatorio' using errcode = '22023'; end if; if p_url is null or not (p_url ~ '^https://' or p_url ~ '^http://(localhost|127\\.0\\.0\\.1)(:|/|$)') then raise exception 'url_invalida: % (https ou localhost/127.0.0.1)', p_url using errcode = '22023'; end if; if p_tipos is null or cardinality(p_tipos) = 0 then raise exception 'tipos_obrigatorios' using errcode = '22023'; end if; foreach v_tipo in array p_tipos loop if v_tipo is null or (v_tipo <> '*' and v_tipo !~ '^[a-z0-9_]+(\\.[a-z0-9_]+)+$') then raise exception 'tipo_invalido: %', v_tipo using errcode = '22023'; end …",
@@ -240298,7 +240166,7 @@
     "args": "p_nome text, p_ativo boolean",
     "returns": "boolean",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_nome text := nullif(btrim(coalesce(p_nome, '')), ''); begin if v_nome is null or p_ativo is null then raise exception 'parametro_invalido' using errcode = '22023'; end if; if not exists (select 1 from public.evento_destinos d where d.nome = v_nome) then raise exception 'destino_inexistente: %', v_nome using errcode = '22023'; end if; update public.evento_destinos set ativo = p_ativo where nome = v_nome; return p_ativo; end;",
@@ -240311,10 +240179,10 @@
     ]
    },
    "eventos_rota_testar": {
-    "args": "p_origem text, p_destino text DEFAULT NULL::text",
+    "args": "p_origem text, p_destino text default null",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare d record; v_origem text := nullif(btrim(coalesce(p_origem, '')), ''); v_id uuid; v_ret jsonb := '[]'::jsonb; begin if v_origem is null then raise exception 'origem_obrigatoria' using errcode = '22023'; end if; if p_destino is not null and not exists (select 1 from public.evento_destinos x where x.nome = p_destino) then raise exception 'destino_inexistente: %', p_destino using errcode = '22023'; end if; for d in select x.nome, x.ativo from public.evento_destinos x where p_destino is null or x.nome = p_destino order by x.nome loop if not d.ativo then v_ret := v_ret || jsonb_build_object('destino', d.nome, 'resultado', 'desligado'); continue; end if; v_id := null; select o.evento_id int …",
@@ -240333,7 +240201,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -240354,10 +240222,10 @@
     ]
    },
    "champions_fato_publicar": {
-    "args": "p_tipo text, p_origem text, p_dados jsonb DEFAULT '{}'::jsonb, p_ids jsonb DEFAULT '{}'::jsonb, p_chave_unica text DEFAULT NULL::text, p_versao integer DEFAULT 1",
+    "args": "p_tipo text, p_origem text, p_dados jsonb default '{}'::jsonb, p_ids jsonb default '{}'::jsonb, p_chave_unica text default null, p_versao int default 1",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v_ret text; v_id uuid; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin v_ret := public.eventos_publicar(p_tipo, p_origem, p_dados, p_ids, p_chave_unica, p_versao); if v_ret = 'sem_destino_ativo' then insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, chave_unica) where chave_unica is not null do nothing returning evento_id into v_id; if v_id is null then select o.evento_id into v_id from public.outbox o where o.tipo = p_tipo and o.chave_unica = v_chave; end if; return v_id; end if; v_id := v_ret::uuid; insert into p …",
@@ -240373,7 +240241,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "begin insert into public.outbox_entregas (evento_id, destino) select new.evento_id, d.nome from public.evento_destinos d where d.ativo and (new.tipo = any (d.tipos) or '*' = any (d.tipos)) and exists (select 1 from public.outbox o where o.evento_id = new.evento_id) on conflict (evento_id, destino) do nothing; return null; end;",
@@ -240385,10 +240253,10 @@
     ]
    },
    "champions_outbox_enfileirar_sem_entrega": {
-    "args": "p_tipo text DEFAULT NULL::text, p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_limite integer DEFAULT 500",
-    "returns": "integer",
+    "args": "p_tipo text default null, p_desde timestamptz default null, p_limite int default 500",
+    "returns": "int",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare r record; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select o.evento_id, o.tipo, o.chave_unica from public.outbox o where o.tipo <> 'kit.rota.teste' and (p_tipo is null or o.tipo = p_tipo) and (p_desde is null or o.ocorrido_em >= p_desde) and not exists (select 1 from public.outbox_entregas e where e.evento_id = o.evento_id) and exists (select 1 from public.evento_destinos d where d.ativo and (o.tipo = any (d.tipos) or '*' = any (d.tipos))) order by o.ocorrido_em, o.evento_id limit p_limite for update of o skip locked loop insert into public.outbox_entregas (evento_id, destino) select r.even …",
@@ -240448,6 +240316,21 @@
      "integration_secret_refs",
      "jsonb_each_text",
      "v_id"
+    ]
+   },
+   "evento_inbox_ligacao_hello": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "declare v_ref text := new.ids->>'origem_registro_id'; v_sessao text := new.ids->>'hello_call_session_id'; v_cliente uuid; v_status text := new.dados->>'status'; v_seg int := greatest(coalesce((new.dados->>'duracao_segundos')::int, 0), 0); v_agente text := nullif(btrim(coalesce(new.dados->>'agente', '')), ''); v_quando timestamptz; v_texto text; begin if new.tipo <> 'ligacao.registrada' or coalesce(new.dados->>'origem_sistema', '') <> 'champions' or v_sessao is null or v_ref is null or v_ref !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then return new; end if; begin select c.id into v_cliente from public.clients c where c.id = v_ref::uuid; if v_cliente is null then ret …",
+    "raises": [],
+    "tables": [
+     "client_interactions",
+     "clients",
+     "v_cliente"
     ]
    },
    "como": {
@@ -240676,9 +240559,94 @@
   },
   "db_raises": [
    {
+    "function": "eventos_republicar_sem_destino",
+    "msg": "limite_invalido",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "nome_obrigatorio",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "url_invalida: % (https ou localhost/127.0.0.1)",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "tipos_obrigatorios",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "tipo_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "segredo_env_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_salvar",
+    "msg": "max_tentativas_invalido: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_ativar",
+    "msg": "parametro_invalido",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_destino_ativar",
+    "msg": "destino_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_rota_testar",
+    "msg": "origem_obrigatoria",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_rota_testar",
+    "msg": "destino_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "tipo_nao_tratado: %",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
+   },
+   {
     "function": "champions_outbox_enfileirar_sem_entrega",
     "msg": "limite_invalido",
-    "src": "supabase/schema.sql"
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    {
     "function": "guard_activity_soft_delete",
@@ -241376,46 +241344,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "eventos_destino_ativar",
-    "msg": "parametro_invalido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_ativar",
-    "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "nome_obrigatorio",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "url_invalida: % (https ou localhost/127.0.0.1)",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "tipos_obrigatorios",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "tipo_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "segredo_env_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_destino_salvar",
-    "msg": "max_tentativas_invalido: %",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "eventos_publicar",
     "msg": "chave_negocio_obrigatoria: %",
     "src": "supabase/schema.sql"
@@ -241428,51 +241356,6 @@
    {
     "function": "eventos_reenviar_janela",
     "msg": "janela_invalida",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_republicar_sem_destino",
-    "msg": "limite_invalido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_rota_testar",
-    "msg": "origem_obrigatoria",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_rota_testar",
-    "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "tipo_nao_tratado: %",
     "src": "supabase/schema.sql"
    },
    {
@@ -242559,7 +242442,7 @@
     "src": "supabase/schema.sql"
    },
    "evento_fila_saude": {
-    "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL))) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60. …",
+    "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE (f.motivo = 'sem_destino'::text)) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60.0), 2), (0)::numeric) AS idade_mi …",
     "src": "supabase/schema.sql"
    },
    "vw_pedidos_reais": {
@@ -242567,16 +242450,16 @@
     "src": "supabase/schema.sql"
    },
    "evento_fila_motivos": {
-    "body": "SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e.destino, count(*) AS quantidade, min(e.proxima_tentativa_em) AS mais_antiga FROM outbox_entregas e WHERE (e.status = 'morto'::text) GROUP BY e.destino UNION ALL SELECT 'entrega_com_erro'::text AS motivo, e.destino, count(*) AS quantidade, min(e.proxima_tentativa_em) AS mais_antiga FROM outbox_entre …",
-    "src": "supabase/schema.sql"
+    "body": "select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'morto' group by e.destino union all select 'entrega_com_erro', e.destino, count(*), min(e.proxima_tentativa_em) from public.outbox_entregas e where e.status = 'erro' group by e.destino union all select 'inbox_com_erro', null, count(*), …",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    "evento_rota_saude": {
-    "body": "SELECT d.nome AS destino, d.ativo, CASE WHEN (NOT d.ativo) THEN 'desligado'::text WHEN (t.status IS NULL) THEN 'sem_teste'::text WHEN (t.status = 'entregue'::text) THEN 'ok'::text WHEN ((t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND (t.ultimo_erro IS NULL)) THEN 'aguardando'::text ELSE 'falhando'::text END AS situacao, t.pedido_em AS ultimo_teste_em, t.status AS ultimo_teste_status, t.entregue_em AS ultimo_teste_entregue_em, t.ultimo_erro AS ultimo_teste_erro, r.ultima_entrega_real_em FROM ((evento_destinos d LEFT JOIN LATERAL ( SELECT o.ocorrido_em AS pedido_em, e.status, e. …",
-    "src": "supabase/schema.sql"
+    "body": "select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, t.status as ultimo_teste_status, t.entregue_em as ultimo_teste_entregue_em, t.ultimo_erro as ultimo_teste_erro, r.ultima_entrega_real_em from public.evento_destinos d left join lateral ( select o.ocorrido_em as pedido_em, e.status, e.entregue_em, e.ultimo_erro from public.outbox_entregas e join pub …",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    },
    "evento_rota_entrada": {
-    "body": "SELECT origem, max(recebido_em) AS ultimo_teste_recebido_em, count(*) AS testes_recebidos FROM evento_inbox i WHERE (tipo = 'kit.rota.teste'::text) GROUP BY origem",
-    "src": "supabase/schema.sql"
+    "body": "select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem",
+    "src": "supabase/migrations/20270299000000_barramento_kit_0207.sql"
    }
   },
   "pagination": [
@@ -255142,6 +255025,7 @@
    "supabase/migrations/20270258000000_restricao_dominio_link_relatorio.sql",
    "supabase/migrations/20270259000000_update_own_sale_aceita_valor.sql",
    "supabase/migrations/20270260000000_cron_auto_teste_de_integracoes.sql",
+   "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
    "supabase/migrations/20270299000000_barramento_kit_0207.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
@@ -268010,6 +267894,22 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "award_bonus_if_eligible",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "award_bonus_if_eligible",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "indicadores_360_champions",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -270249,14 +270149,6 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "contratos_produzidos",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
     "privs": "select, insert, update, delete, maintain",
     "object": "conversation_analyses",
     "objkind": "table",
@@ -271194,14 +271086,6 @@
    {
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_fila_motivos",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "evento_fila_saude",
     "objkind": "table",
     "roles": "service_role",
@@ -271211,14 +271095,6 @@
     "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "evento_inbox",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_inbox_erros",
     "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -271236,22 +271112,6 @@
     "privs": "select, update, usage",
     "object": "evento_publicacao_falha_id_seq",
     "objkind": "sequence",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_rota_entrada",
-    "objkind": "table",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
-    "object": "evento_rota_saude",
-    "objkind": "table",
     "roles": "service_role",
     "src": "supabase/schema.sql"
    },
@@ -276266,14 +276126,6 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "private.champions_outbox_enfileirar_sem_entrega",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
     "object": "private.check_is_first_activation",
     "objkind": "function",
     "roles": "service_role",
@@ -279002,39 +278854,7 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "evento_inbox_ao_receber",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "evento_inbox_processar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_cron_valido",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_destino_ativar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_destino_salvar",
+    "object": "evento_inbox_ligacao_hello",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -279090,39 +278910,7 @@
    {
     "kind": "grant",
     "privs": "execute",
-    "object": "eventos_republicar_sem_destino",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
     "object": "eventos_reservar_lote",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_rota_testar",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_segredo_destino",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "eventos_tratador_do_sistema",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -280900,7 +280688,7 @@
     "privs": "execute",
     "object": "indicadores_360_champions",
     "objkind": "function",
-    "roles": "service_role",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -379425,6 +379213,14 @@
    "path": "supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql",
    "lines": 99
   },
+  "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql": {
+   "path": "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
+   "lines": 187,
+   "temporal": [
+    "AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')"
+   ],
+   "uses_service_role": true
+  },
   "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql": {
    "path": "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
    "lines": 89,
@@ -382061,10 +381857,41 @@
   }
  },
  "git": {
-  "sha": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
+  "sha": "e0de903afb688ea748d618610d57b2866c934c8f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e0de903",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)",
+    "files": [
+     "docs/DATA_DICTIONARY.md",
+     "docs/FUNCIONALIDADES_SISTEMA.md",
+     "docs/RLS_MATRIX.md",
+     "docs/estado/BITRIX-ENUM.md"
+    ]
+   },
+   {
+    "sha": "69f6d15",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
+   {
+    "sha": "12f3395",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)",
+    "files": [
+     "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
+    ]
+   },
    {
     "sha": "0fe3158",
     "date": "2026-12-25",
@@ -382347,46 +382174,6 @@
      "src/integrations/supabase/types.ts",
      "supabase/functions/external-db-bridge/index.ts"
     ]
-   },
-   {
-    "sha": "9b8d80a",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)",
-    "files": [
-     "tests/e2e/pages-ligacoes-escrita.spec.ts"
-    ]
-   },
-   {
-    "sha": "f099648",
-    "date": "2026-12-24",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#1777)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
-   },
-   {
-    "sha": "a57e98a",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "feat(pedidos): data do evento do cliente e comissao com a taxa cadastrada (#1766)",
-    "files": [
-     "docs/contratos/indicadores-360-champions.md",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "src/components/quotes/QuoteDetailDialog.tsx",
-     "src/hooks/useQuotes.ts",
-     "src/pages/Orcamentos.tsx",
-     "src/test/factories.ts",
-     "supabase/migrations/20270269000000_data_do_evento_do_cliente.sql",
-     "supabase/migrations/20270273000000_comissao_regra_da_taxa_cadastrada.sql",
-     "supabase/migrations/20270274000000_deal_health_scores_compara_com_o_vendedor.sql",
-     "supabase/migrations/20270275000000_aprovacao_so_marca_com_efeito.sql",
-     "supabase/schema.sql",
-     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -382395,23 +382182,15 @@
     7
    ],
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
-    6
-   ],
-   [
     "src/integrations/supabase/types.ts",
-    4
+    5
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    3
+    "scripts/db-audit/legacy-ledger-versions.txt",
+    5
    ],
    [
     "src/components/settings/ApiIntegrationSettings.tsx",
-    2
-   ],
-   [
-    "docs/contratos/indicadores-360-champions.md",
     2
    ],
    [
@@ -382419,12 +382198,28 @@
     2
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "docs/qa/05-PROGRESSO.md",
     2
    ],
    [
-    "graphify-out/manifest.json",
-    2
+    "docs/DATA_DICTIONARY.md",
+    1
+   ],
+   [
+    "docs/FUNCIONALIDADES_SISTEMA.md",
+    1
+   ],
+   [
+    "docs/RLS_MATRIX.md",
+    1
+   ],
+   [
+    "docs/estado/BITRIX-ENUM.md",
+    1
+   ],
+   [
+    "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql",
+    1
    ],
    [
     "src/components/admin/connections/WebhooksTab.test.tsx",
@@ -382460,14 +382255,6 @@
    ],
    [
     "docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md",
-    1
-   ],
-   [
-    "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
-    1
-   ],
-   [
-    "supabase/tests/porta_indicadores_360_assertions.sql",
     1
    ]
   ]

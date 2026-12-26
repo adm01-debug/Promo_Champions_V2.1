@@ -4,8 +4,8 @@
  "stack": {
   "linguagens": [
    "TypeScript (3385)",
-   "SQL (1032)",
-   "Markdown (312)",
+   "SQL (1033)",
+   "Markdown (313)",
    "JavaScript (97)",
    "JSON (40)",
    "YAML (37)",
@@ -1391,7 +1391,7 @@
   {
    "arquivo": "docs/DATA_DICTIONARY.md",
    "titulo": "Dicionário de Dados — Promo Champions V2.1",
-   "linhas": 7104
+   "linhas": 7084
   },
   {
    "arquivo": "docs/DATA_RETENTION.md",
@@ -1466,7 +1466,7 @@
   {
    "arquivo": "docs/FUNCIONALIDADES_SISTEMA.md",
    "titulo": "📋 Levantamento Completo de Funcionalidades — Sales Arena",
-   "linhas": 599
+   "linhas": 598
   },
   {
    "arquivo": "docs/GAPS_CLASSE_MUNDIAL.md",
@@ -1511,7 +1511,7 @@
   {
    "arquivo": "docs/RLS_MATRIX.md",
    "titulo": "Matriz RLS — tabela × papel",
-   "linhas": 620
+   "linhas": 619
   },
   {
    "arquivo": "docs/ROLLBACK.md",
@@ -1655,7 +1655,7 @@
   },
   {
    "pasta": "docs/estado",
-   "arquivos_md": 24
+   "arquivos_md": 25
   },
   {
    "pasta": "docs/runbooks",

@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
+  "commit": "e0de903afb688ea748d618610d57b2866c934c8f",
   "branch": "main",
-  "data_commit": "2026-12-25T22:07:12Z",
+  "data_commit": "2026-12-26T00:04:43Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e0de903",
+    "data": "2026-12-26",
+    "assunto": "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)"
+   },
+   {
+    "sha": "69f6d15",
+    "data": "2026-12-25",
+    "assunto": "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)"
+   },
+   {
+    "sha": "12f3395",
+    "data": "2026-12-25",
+    "assunto": "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)"
+   },
    {
     "sha": "0fe3158",
     "data": "2026-12-25",
@@ -116,28 +131,13 @@
     "sha": "29953ea",
     "data": "2026-12-25",
     "assunto": "chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)"
-   },
-   {
-    "sha": "4aa4116",
-    "data": "2026-12-25",
-    "assunto": "fix(db): auditoria de conversao recusa orcamento inexistente (#1798)"
-   },
-   {
-    "sha": "f8be620",
-    "data": "2026-12-24",
-    "assunto": "docs: roteiro da migração de formato das chaves do Supabase (#1792)"
-   },
-   {
-    "sha": "cfb4028",
-    "data": "2026-12-25",
-    "assunto": "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)"
    }
   ],
-  "arquivos_mudados_7d": 454,
+  "arquivos_mudados_7d": 457,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 133
+    "mudancas": 132
    },
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 88
+    "mudancas": 85
    },
    {
     "pasta": "src/components/conversational",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "pasta": "src/hooks/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 61
+    "mudancas": 62
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -214,11 +214,11 @@
     "mudancas": 35
    },
    {
-    "arquivo": "deno.lock",
-    "mudancas": 24
+    "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 25
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "deno.lock",
     "mudancas": 24
    },
    {
@@ -270,14 +270,6 @@
     "mudancas": 6
    },
    {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 6
-   },
-   {
     "arquivo": ".env.example",
     "mudancas": 5
    },
@@ -295,6 +287,14 @@
    },
    {
     "arquivo": "src/pages/Orcamentos.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/PoliticaFrete.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/RaceSpectator.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4970,
+  "arquivos_total": 4972,
   "arquivos_codigo": 3486,
-  "linhas_codigo": 570232,
+  "linhas_codigo": 570067,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,12 +326,12 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 448,
-  "migrations": 973,
+  "migrations": 974,
   "cron_jobs": 74,
   "testes": 739,
   "workflows": 35,
   "scripts": 89,
-  "docs_md": 312
+  "docs_md": 313
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -672,7 +672,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29460
+   "linhas": 29295
   },
   "src/lib": {
    "arquivos": 170,
@@ -738,7 +738,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29048
+   "linhas": 28883
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

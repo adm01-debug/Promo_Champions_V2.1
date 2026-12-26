@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0fe3158e8d` · branch `main` · 2026-12-25 23:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e0de903afb` · branch `main` · 2026-12-26 04:10 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
-| … +4032 linhas — lista completa em `context.json` | | |
+| … +4029 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,6 +634,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
+| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
+| trg_champions_falha_republicada_entrega | AFTER UPDATE OF REPUBLICADO_EM | `evento_publicacao_falha` | `champions_falha_republicada_entrega` | `old.republicado_em is null and new.republicado_em is not null and new.evento_id is not null` |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -760,7 +762,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
 | trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
-| trg_champions_falha_republicada_entrega | AFTER UPDATE OF REPUBLICADO_EM | `evento_publicacao_falha` | `champions_falha_republicada_entrega` |  |
 | trg_channel_credentials_limpa_segredos | AFTER DELETE | `channel_credentials` | `channel_credentials_limpa_segredos` |  |
 | trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
 | trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
@@ -792,7 +793,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
 | trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
 | trg_estorno_comissao_no_cancelamento | AFTER UPDATE OF STATUS | `orders` | `tg_estorno_comissao_no_cancelamento` |  |
-| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
+| trg_evento_inbox_ligacao_hello | BEFORE INSERT | `evento_inbox` | `evento_inbox_ligacao_hello` | `(new.tipo = 'ligacao.registrada'::text)` |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
@@ -922,14 +923,30 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
 | update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
 | update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
-| update_message_templates_updated_at | BEFORE UPDATE | `message_templates` | `update_updated_at_column` |  |
-| … +44 linhas — lista completa em `context.json` | | | | |
+| … +45 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/schema.sql` |
+| `eventos_republicar_sem_destino` | limite_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | nome_obrigatorio | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | tipo_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_ativar` | parametro_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_destino_ativar` | destino_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_rota_testar` | origem_obrigatoria | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_rota_testar` | destino_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `eventos_tratador_do_sistema` | tipo_nao_tratado: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `guard_follow_up_audit_log_update` | Log de auditoria de follow-up: só status e retry_count podem ser alterados | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -1069,26 +1086,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
-| `eventos_destino_ativar` | parametro_invalido | `supabase/schema.sql` |
-| `eventos_destino_ativar` | destino_inexistente: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
-| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
-| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
-| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
 | `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
-| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
-| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
-| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | tipo_nao_tratado: % | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -2317,9 +2317,9 @@ _nenhum item encontrado_
 | `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
 | `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
 | `vw_pedidos_reais` | `SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, pr …` |
-| `evento_fila_motivos` | `SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e …` |
-| `evento_rota_saude` | `SELECT d.nome AS destino, d.ativo, CASE WHEN (NOT d.ativo) THEN 'desligado'::text WHEN (t.status IS NULL) THEN 'sem_teste'::text WHEN (t.status = 'entregue'::text) THEN 'ok'::text WHEN ((t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND (t.ultimo_erro IS NULL)) THEN 'aguardando'::text …` |
-| `evento_rota_entrada` | `SELECT origem, max(recebido_em) AS ultimo_teste_recebido_em, count(*) AS testes_recebidos FROM evento_inbox i WHERE (tipo = 'kit.rota.teste'::text) GROUP BY origem` |
+| `evento_fila_motivos` | `select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxi …` |
+| `evento_rota_saude` | `select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, …` |
+| `evento_rota_entrada` | `select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -4190,7 +4190,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
 | `expires_at: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),` | `supabase/functions/deal-risk-digest/index.ts` |
-| … +220 linhas — lista completa em `context.json` | |
+| … +221 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
