@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 739,
+ "total": 740,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 617
+  "unit": 618
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 599
+   "arquivos": 600
   },
   {
    "padrao": "tests/",
@@ -3299,6 +3299,15 @@
    "casos": 11
   },
   {
+   "arquivo": "src/hooks/sales/useSalesInsights.test.tsx",
+   "tipo": "unit",
+   "linhas": 86,
+   "testa": [
+    "src/hooks/sales/useSalesInsights.ts"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
    "tipo": "unit",
    "linhas": 182,
@@ -6578,6 +6587,7 @@
   "src/hooks/sales/useSalesBattles.ts": 1,
   "src/hooks/sales/useSalesChartData.ts": 2,
   "src/hooks/sales/useSalesEnablement.ts": 3,
+  "src/hooks/sales/useSalesInsights.ts": 1,
   "src/hooks/sales/useSalespeople.ts": 1,
   "src/hooks/sales/useSalespersonActivityReport.ts": 1,
   "src/hooks/sales/useSalespersonCoaching.ts": 1,
@@ -7202,7 +7212,6 @@
    "src/hooks/revenue/useWinProbabilityCalibration.ts",
    "src/hooks/sales/useCommissionRate.ts",
    "src/hooks/sales/useSalesData.ts",
-   "src/hooks/sales/useSalesInsights.ts",
    "src/hooks/sales/useSalespeopleList.ts",
    "src/hooks/sales/useSalespeopleMin.ts",
    "src/hooks/sales/useSalespersonCustomFields.ts",

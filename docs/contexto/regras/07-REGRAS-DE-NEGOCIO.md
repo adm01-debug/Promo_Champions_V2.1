@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e0de903afb` · branch `main` · 2026-12-26 04:10 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8ec6a07e28` · branch `main` · 2026-12-26 05:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2799,6 +2799,10 @@ _nenhum item encontrado_
   ```
   const compras = rows.reduce((acc, r) => acc + r.compras, 0); const total = rows.reduce((acc, r) => acc + r.valor, 0); return compras > 0 ? total / compras : 0;
   ```
+- **taxaDeRecompra(rows: AgregadoCliente[])** — `src/hooks/sales/useSalesInsights.ts`
+  ```
+  
+  ```
 - **textoValido(valor: string)** — `src/hooks/sales/useUpdateOwnSale.ts`
   ```
   const limpo = valor.trim(); return limpo.length >= 2 && limpo.length <= 200;
@@ -4916,7 +4920,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (4859 testes em 652 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (4862 testes em 653 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5220,7 +5224,7 @@ _nenhum item encontrado_
 | `src/hooks/cadences/useCadenceChannelStats.test.ts` | 6 | fetchCadenceChannelStats · conta no banco (HEAD + count exato) filtrando o período, sem trazer linhas · usa janela de N dias incluindo hoje (N=30 → hoje e os 29 anteriores; N=1 → só hoje) · calcula taxa geral e por canal a partir das contagens reais (acima de 1000 linhas) … |
 | `src/hooks/crm/client360Ganhas.test.ts` | 6 | apenasVendasGanhas · mantém os três status de venda ganha, inclusive closed · descarta perdida, cancelada e tudo que ainda está em aberto · não soma no LTV o valor de proposta perdida nem de pedido cancelado … |
 | `src/hooks/customer-success/useFilteredCS360Data.test.ts` | 6 | buildWhitespaceAnalysis (F0083) · marca como lacuna a categoria do catalogo que a conta nunca comprou · ordena pela receita na mesa: conta sem compra fica a frente · ignora pedido sem conta e soma receita do periodo … |
-| … +352 linhas — lista completa em `context.json` | | |
+| … +353 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

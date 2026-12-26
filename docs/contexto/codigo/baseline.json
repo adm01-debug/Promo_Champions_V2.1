@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e0de903afb688ea748d618610d57b2866c934c8f",
+  "commit": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
   "branch": "main",
-  "data_commit": "2026-12-26T00:04:43Z",
+  "data_commit": "2026-12-26T04:42:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8ec6a07",
+    "data": "2026-12-26",
+    "assunto": "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)"
+   },
+   {
+    "sha": "78a0dd0",
+    "data": "2026-12-26",
+    "assunto": "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)"
+   },
    {
     "sha": "e0de903",
     "data": "2026-12-26",
@@ -121,19 +131,9 @@
     "sha": "00efd8d",
     "data": "2026-12-25",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1799)"
-   },
-   {
-    "sha": "9a10012",
-    "data": "2026-12-25",
-    "assunto": "infra(ci): tira a suite quote-to-sale de PR para parar de gravar em producao (#1790)"
-   },
-   {
-    "sha": "29953ea",
-    "data": "2026-12-25",
-    "assunto": "chore: tira o ultimo rastro do bitrix24 do codigo e documenta a varredura (#1786)"
    }
   ],
-  "arquivos_mudados_7d": 457,
+  "arquivos_mudados_7d": 459,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -148,12 +148,12 @@
     "mudancas": 114
    },
    {
-    "pasta": "src/components/analytics",
+    "pasta": "src/components/conversational",
     "mudancas": 85
    },
    {
-    "pasta": "src/components/conversational",
-    "mudancas": 85
+    "pasta": "src/components/analytics",
+    "mudancas": 83
    },
    {
     "pasta": "src/components/competitive",
@@ -180,11 +180,11 @@
     "mudancas": 58
    },
    {
-    "pasta": "src/components/deal-intelligence",
-    "mudancas": 53
+    "pasta": "src/hooks/sales",
+    "mudancas": 55
    },
    {
-    "pasta": "src/hooks/sales",
+    "pasta": "src/components/deal-intelligence",
     "mudancas": 53
    },
    {
@@ -235,7 +235,7 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 7
+    "mudancas": 8
    },
    {
     "arquivo": "src/routes/AppRoutes.tsx",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4972,
-  "arquivos_codigo": 3486,
-  "linhas_codigo": 570067,
+  "arquivos_total": 4973,
+  "arquivos_codigo": 3487,
+  "linhas_codigo": 570160,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 448,
   "migrations": 974,
   "cron_jobs": 74,
-  "testes": 739,
+  "testes": 740,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 313
@@ -667,8 +667,8 @@
    "linhas": 1125
   },
   "src/hooks": {
-   "arquivos": 771,
-   "linhas": 92436
+   "arquivos": 772,
+   "linhas": 92529
   },
   "src/integrations": {
    "arquivos": 5,

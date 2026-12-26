@@ -8868,7 +8868,7 @@
    "hooks_exportados": [
     "useSalesInsights"
    ],
-   "linhas": 186,
+   "linhas": 193,
    "dominio": "hooks/sales",
    "tabelas": [
     "clients"
@@ -8885,7 +8885,7 @@
    "usado_por_arquivos": [
     "src/components/bi/BISalesInsights.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalespeople.ts",

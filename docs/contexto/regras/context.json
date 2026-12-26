@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e0de903afb688ea748d618610d57b2866c934c8f",
+  "sha": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-26 04:10 UTC",
-  "files_total": 4977,
-  "code_files": 4519,
-  "code_lines": 640903
+  "generated_at": "2026-12-26 05:06 UTC",
+  "files_total": 4978,
+  "code_files": 4520,
+  "code_lines": 640996
  },
  "version": "1.3.2",
- "facts_hash": "6c46f70e6748e165",
+ "facts_hash": "1bccf4f97b6f8bc2",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -468,7 +468,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1780,
+   ".tsx": 1781,
    ".ts": 1604,
    ".sql": 1033,
    ".mjs": 91,
@@ -128542,8 +128542,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 771,
-   "lines": 92436,
+   "files": 772,
+   "lines": 92529,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -191869,6 +191869,12 @@
     "body": "const compras = rows.reduce((acc, r) => acc + r.compras, 0); const total = rows.reduce((acc, r) => acc + r.valor, 0); return compras > 0 ? total / compras : 0;"
    },
    {
+    "file": "src/hooks/sales/useSalesInsights.ts",
+    "name": "taxaDeRecompra",
+    "params": "rows: AgregadoCliente[]",
+    "body": ""
+   },
+   {
     "file": "src/hooks/sales/useUpdateOwnSale.ts",
     "name": "textoValido",
     "params": "valor: string",
@@ -206481,6 +206487,18 @@
    {
     "file": "src/hooks/sales/useSalesEnablement.test.tsx",
     "name": "não insere se a consulta do vendedor falhar"
+   },
+   {
+    "file": "src/hooks/sales/useSalesInsights.test.tsx",
+    "name": "useSalesInsights — taxa de recompra"
+   },
+   {
+    "file": "src/hooks/sales/useSalesInsights.test.tsx",
+    "name": "compara o acumulado de hoje com o acumulado no fechamento do mês anterior"
+   },
+   {
+    "file": "src/hooks/sales/useSalesInsights.test.tsx",
+    "name": "lê além do teto de 1000 linhas do PostgREST"
    },
    {
     "file": "src/hooks/sales/useSalespersonActivityReport.test.tsx",
@@ -337912,9 +337930,22 @@
     "sendNotification"
    ]
   },
+  "src/hooks/sales/useSalesInsights.test.tsx": {
+   "path": "src/hooks/sales/useSalesInsights.test.tsx",
+   "lines": 86,
+   "is_test": true,
+   "temporal": [
+    "const fimDoMesPassado = endOfMonth(subMonths(new Date(), 1)).toISOString();"
+   ],
+   "tests": [
+    "useSalesInsights — taxa de recompra",
+    "compara o acumulado de hoje com o acumulado no fechamento do mês anterior",
+    "lê além do teto de 1000 linhas do PostgREST"
+   ]
+  },
   "src/hooks/sales/useSalesInsights.ts": {
    "path": "src/hooks/sales/useSalesInsights.ts",
-   "lines": 186,
+   "lines": 193,
    "exports": [
     "function useSalesInsights"
    ],
@@ -337941,6 +337972,11 @@
      "name": "calcAvgTicket",
      "params": "rows: AgregadoCliente[]",
      "body": "const compras = rows.reduce((acc, r) => acc + r.compras, 0); const total = rows.reduce((acc, r) => acc + r.valor, 0); return compras > 0 ? total / compras : 0;"
+    },
+    {
+     "name": "taxaDeRecompra",
+     "params": "rows: AgregadoCliente[]",
+     "body": ""
     }
    ],
    "temporal": [
@@ -381857,10 +381893,29 @@
   }
  },
  "git": {
-  "sha": "e0de903afb688ea748d618610d57b2866c934c8f",
+  "sha": "8ec6a07e2870a2499fad0480da86536dbb40fcc0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8ec6a07",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)",
+    "files": [
+     "src/hooks/sales/useSalesInsights.test.tsx",
+     "src/hooks/sales/useSalesInsights.ts"
+    ]
+   },
+   {
+    "sha": "78a0dd0",
+    "date": "2026-12-26",
+    "author": "adm01-debug",
+    "subject": "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)",
+    "files": [
+     "docs/estado/policies-snapshot.json"
+    ]
+   },
    {
     "sha": "e0de903",
     "date": "2026-12-25",
@@ -382149,31 +382204,6 @@
     "files": [
      ".github/workflows/pr-checks.yml"
     ]
-   },
-   {
-    "sha": "d8289f1",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)",
-    "files": [
-     "supabase/functions/_shared/webhook-validator.ts",
-     "supabase/functions/run-retry-tests/contract_test.ts"
-    ]
-   },
-   {
-    "sha": "4a33d0d",
-    "date": "2026-12-24",
-    "author": "adm01-debug",
-    "subject": "docs(crm): fecha a etapa 043 com a medicao em producao (#1784)",
-    "files": [
-     "docs/estado/policies-snapshot.json",
-     "docs/qa/05-PROGRESSO.md",
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "src/hooks/useICPData.ts",
-     "src/hooks/usePipeline.ts",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/external-db-bridge/index.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -382183,23 +382213,27 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    5
+    4
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
-    5
+    4
    ],
    [
     "src/components/settings/ApiIntegrationSettings.tsx",
     2
    ],
    [
-    "supabase/functions/external-db-bridge/index.ts",
-    2
+    "src/hooks/sales/useSalesInsights.test.tsx",
+    1
    ],
    [
-    "docs/qa/05-PROGRESSO.md",
-    2
+    "src/hooks/sales/useSalesInsights.ts",
+    1
+   ],
+   [
+    "docs/estado/policies-snapshot.json",
+    1
    ],
    [
     "docs/DATA_DICTIONARY.md",
@@ -382251,10 +382285,6 @@
    ],
    [
     "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
-    1
-   ],
-   [
-    "docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md",
     1
    ]
   ]

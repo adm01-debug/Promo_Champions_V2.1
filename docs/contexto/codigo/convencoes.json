@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (599)",
+   "co-localizado (*.test) (600)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)",
+   "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)",
    "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)",
    "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)",
-   "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)",
-   "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)",
-   "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)"
+   "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
