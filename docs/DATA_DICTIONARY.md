@@ -38,7 +38,6 @@ Total: **393 tabelas** no schema `public`.
 - [`automation_workflows`](#automation_workflows) — 13 col · 🔒 · 1 policies
 - [`available_spins`](#available_spins) — 4 col · 🔒 · 2 policies
 - [`battle_participants`](#battle_participants) — 6 col · 🔒 · 2 policies
-- [`bitrix24_sync_logs`](#bitrix24_sync_logs) — 11 col · 🔒 · 1 policies
 - [`blocked_ips`](#blocked_ips) — 10 col · 🔒 · 1 policies
 - [`buying_committee`](#buying_committee) — 12 col · 🔒 · 2 policies
 - [`buying_committee_members`](#buying_committee_members) — 13 col · 🔒 · 0 policies
@@ -924,24 +923,6 @@ Total: **393 tabelas** no schema `public`.
 | `team_name`      | TEXT        | sim      | —                   | —                       | —          |
 | `current_score`  | INTEGER     | NOT NULL | `0`                 | —                       | —          |
 | `joined_at`      | TIMESTAMPTZ | NOT NULL | `now()`             | —                       | —          |
-
-### `bitrix24_sync_logs`
-
-**RLS habilitada** · 1 policies: `Admins and managers can view sync logs`
-
-| Coluna                  | Tipo                     | Nulo     | Default             | Constraints | Comentário |
-| ----------------------- | ------------------------ | -------- | ------------------- | ----------- | ---------- |
-| `id`                    | UUID                     | NOT NULL | `gen_random_uuid()` | PK          | —          |
-| `sync_type`             | TEXT                     | NOT NULL | `'sync-all'`        | —           | —          |
-| `status`                | TEXT                     | NOT NULL | `'success'`         | —           | —          |
-| `companies_from_bitrix` | INTEGER                  | sim      | `0`                 | —           | —          |
-| `companies_to_bitrix`   | INTEGER                  | sim      | `0`                 | —           | —          |
-| `deals_from_bitrix`     | INTEGER                  | sim      | `0`                 | —           | —          |
-| `deals_to_bitrix`       | INTEGER                  | sim      | `0`                 | —           | —          |
-| `error_message`         | TEXT                     | sim      | —                   | —           | —          |
-| `duration_ms`           | INTEGER                  | sim      | —                   | —           | —          |
-| `triggered_by`          | TEXT                     | sim      | `'manual'`          | —           | —          |
-| `created_at`            | TIMESTAMP WITH TIME ZONE | NOT NULL | `now()`             | —           | —          |
 
 ### `blocked_ips`
 
@@ -3212,7 +3193,6 @@ Total: **393 tabelas** no schema `public`.
 | `capital_social`    | DECIMAL(15,2)            | sim      | —                   | —                          | —          |
 | `num_colaboradores` | INTEGER                  | sim      | —                   | —                          | —          |
 | `is_icp_match`      | BOOLEAN                  | sim      | `false`             | —                          | —          |
-| `bitrix_id`         | TEXT                     | sim      | —                   | —                          | —          |
 | `created_at`        | TIMESTAMP WITH TIME ZONE | NOT NULL | `now()`             | —                          | —          |
 | `updated_at`        | TIMESTAMP WITH TIME ZONE | NOT NULL | `now()`             | —                          | —          |
 | `icp_score`         | INTEGER                  | sim      | `0`                 | —                          | —          |
