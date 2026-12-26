@@ -32,9 +32,7 @@ describe('motivoCanonico (dados antigos no relatorio)', () => {
     expect(motivoCanonico('Preço')).toBe('Valor');
     expect(motivoCanonico('Sem orçamento')).toBe('Valor');
     expect(motivoCanonico('Concorrência')).toBe('Perdeu para concorrente');
-    expect(motivoCanonico('Comprou de outro fornecedor')).toBe(
-      'Perdeu para concorrente'
-    );
+    expect(motivoCanonico('Comprou de outro fornecedor')).toBe('Perdeu para concorrente');
     expect(motivoCanonico('Prazo de entrega')).toBe('Prazo');
     expect(motivoCanonico('Sem resposta do cliente')).toBe('Sem resposta');
     expect(motivoCanonico('Decisão interna do cliente')).toBe('Desistiu da compra');

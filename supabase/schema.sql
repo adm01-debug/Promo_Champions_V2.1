@@ -8434,7 +8434,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (562)
+-- 8. FUNCOES (565)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -30262,9 +30262,76 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.eh_motivo_de_perda(p_motivo text)
+ RETURNS boolean
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(p_motivo = ANY (ARRAY[
+    'Valor',
+    'Prazo',
+    'Atendimento',
+    'Desistiu da compra',
+    'Perdeu para concorrente',
+    'Sem resposta',
+    'Sem estoque/produto'
+  ]::text[]), false)
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_sales_motivo_de_perda_da_lista()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NULLIF(btrim(NEW.loss_reason), '') IS NULL THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE' AND NEW.loss_reason IS NOT DISTINCT FROM OLD.loss_reason THEN
+    RETURN NEW;
+  END IF;
+  -- Copia do motivo do proprio orcamento rejeitado (tr_sync_quote_to_sale): o
+  -- orcamento ja passou pela lista, ou e anterior a ela.
+  IF pg_trigger_depth() > 1 THEN
+    RETURN NEW;
+  END IF;
+  IF NOT private.eh_motivo_de_perda(NEW.loss_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_quotes_motivo_de_perda_da_lista()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_rejeitando boolean := NEW.status = 'rejected'
+    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'rejected');
+  v_mudou boolean := TG_OP = 'INSERT'
+    OR NEW.rejection_reason IS DISTINCT FROM OLD.rejection_reason;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RETURN NEW;
+  END IF;
+  IF (v_rejeitando OR (v_mudou AND NULLIF(btrim(NEW.rejection_reason), '') IS NOT NULL))
+     AND NOT private.eh_motivo_de_perda(NEW.rejection_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 
 -- ==========================================================
--- 9. TRIGGERS (352)
+-- 9. TRIGGERS (354)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -30618,6 +30685,8 @@ CREATE TRIGGER user_app_settings_touch_updated_at BEFORE UPDATE ON public.user_a
 CREATE TRIGGER v4_callback_metrics_updated_at BEFORE UPDATE ON public.v4_callback_metrics FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER validate_race_event_trigger BEFORE INSERT ON public.race_events FOR EACH ROW EXECUTE FUNCTION validate_race_event();
 CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista();
+CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF status, rejection_reason ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista();
 
 -- ==========================================================
 -- 10. ROW LEVEL SECURITY
@@ -34436,7 +34505,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integer) TO service_role;
 
 -- ==========================================================
--- 13. REVOKE EXECUTE DE PUBLIC (29)
+-- 13. REVOKE EXECUTE DE PUBLIC (32)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
@@ -34467,6 +34536,9 @@ REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.eh_motivo_de_perda(p_motivo text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_sales_motivo_de_perda_da_lista() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_quotes_motivo_de_perda_da_lista() FROM PUBLIC;
 
 -- ==========================================================
 -- 14. COMENTARIOS (4670)
