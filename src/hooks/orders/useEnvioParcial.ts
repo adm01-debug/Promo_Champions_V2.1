@@ -60,7 +60,8 @@ export function saldoPorItem(
   for (const e of envios) {
     if (e.status !== 'autorizado') continue;
     for (const i of e.itens) {
-      if (i.item_id in saldo) saldo[i.item_id] -= i.quantidade;
+      const atual = saldo[i.item_id];
+      if (atual !== undefined) saldo[i.item_id] = atual - i.quantidade;
     }
   }
   return saldo;

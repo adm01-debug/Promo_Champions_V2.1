@@ -157,7 +157,7 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens }: Props) {
                       min={0}
                       max={saldo[i.id]}
                       step={1}
-                      disabled={saldo[i.id] <= 0}
+                      disabled={(saldo[i.id] ?? 0) <= 0}
                       value={quantidades[i.id] ?? ''}
                       onChange={e =>
                         setQuantidades(q => ({ ...q, [i.id]: e.target.value }))
