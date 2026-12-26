@@ -1,3 +1,4 @@
+-- types-drift: pre-migration (as 3 colunas novas de follow_up_settings nascem nesta migration; types.ts já as declara)
 -- Dá efeito a "Dias de Cadência" e "Reativação Automática (Classe A)" da tela de
 -- Follow-up: até aqui os dois eram gravados em follow_up_settings e ninguém lia.
 --
