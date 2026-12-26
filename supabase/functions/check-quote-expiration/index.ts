@@ -76,15 +76,19 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
       message: `O orçamento ${quote.quote_number || quote.title} para ${quote.client_name} expira em breve (${quote.valid_until}).`,
       action_url: '/orcamentos',
       action_label: 'Ver orçamentos',
-      metadata: { quote_id: quote.id },
+      metadata: { quote_id: quote.id, valid_until: quote.valid_until },
     })) || [];
 
-  // A função roda todo dia: não repete o aviso do mesmo orçamento ao mesmo
-  // destinatário (lido também conta). Se a consulta falhar, não insere nada,
-  // mas a expiração abaixo continua.
+  // A função roda todo dia: não repete o aviso do mesmo orçamento e validade ao
+  // mesmo destinatário (lido também conta). O sync do Gifts muda a validade, e
+  // validade nova avisa de novo. Aviso antigo sem `valid_until` não bloqueia: no
+  // máximo uma repetição. Se a consulta falhar, não insere nada, mas a expiração
+  // abaixo continua.
   let newNotifications: typeof rawNotifications = [];
   try {
-    const sent = await chunkedIn<{ user_id: string; metadata: { quote_id: string } }>(
+    const key = (n: { user_id: string; metadata: { quote_id: string; valid_until?: string } }) =>
+      `${n.user_id}:${n.metadata.quote_id}:${n.metadata.valid_until}`;
+    const sent = await chunkedIn<Parameters<typeof key>[0]>(
       rawNotifications.map(n => n.metadata.quote_id),
       chunk => supabase
         .from('notifications')
@@ -93,8 +97,8 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
         .in('metadata->>quote_id', chunk),
       { label: 'check-quote-expiration.sent-notifications' },
     );
-    const sentKeys = new Set(sent.map(n => `${n.user_id}:${n.metadata.quote_id}`));
-    newNotifications = rawNotifications.filter(n => !sentKeys.has(`${n.user_id}:${n.metadata.quote_id}`));
+    const sentKeys = new Set(sent.map(key));
+    newNotifications = rawNotifications.filter(n => !sentKeys.has(key(n)));
   } catch (error) {
     ctx.log('error', 'dedupe_failed', {
       error: error instanceof Error ? error.message : String(error),

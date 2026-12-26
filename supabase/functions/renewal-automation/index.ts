@@ -167,13 +167,24 @@ Deno.serve(withRequestId("renewal-automation", async (req, ctx) => {
 
     // A função roda todo dia: não repete o aviso da mesma renovação na mesma
     // faixa (lido também conta). Se a consulta falhar, lança e nada é inserido.
+    // O PostgREST corta em 1000 linhas por resposta: lê todas as páginas.
     const sent = await chunkedIn<{ user_id: string; metadata: { renewal_id: string; bucket: number } }>(
       notifRows.map((n) => (n.metadata as { renewal_id: string }).renewal_id),
-      (chunk) => supabase
-        .from("notifications")
-        .select("user_id, metadata")
-        .in("type", ["renewal_urgent", "renewal_upcoming"])
-        .in("metadata->>renewal_id", chunk),
+      async (chunk) => {
+        const data = [];
+        for (let from = 0; ; from += 1000) {
+          const page = await supabase
+            .from("notifications")
+            .select("user_id, metadata")
+            .in("type", ["renewal_urgent", "renewal_upcoming"])
+            .in("metadata->>renewal_id", chunk)
+            .order("id")
+            .range(from, from + 999);
+          if (page.error) return page;
+          data.push(...page.data);
+          if (page.data.length < 1000) return { data, error: null };
+        }
+      },
       { label: "renewal-automation.sent-notifications" },
     );
     const sentKeys = new Set(sent.map((n) => `${n.user_id}:${n.metadata.renewal_id}:${n.metadata.bucket}`));

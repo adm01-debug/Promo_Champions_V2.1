@@ -64,8 +64,9 @@ function projetar(linha: Row, select: string, vendedores: Row[]): Row {
 /** Aplica os filtros `eq`/`in` da URL, inclusive em chave de jsonb (`a->>b`). */
 function filtrar(linhas: Row[], filtros: URLSearchParams): Row[] {
   for (const [coluna, filtro] of filtros) {
-    // `limit` não filtra; `gte` é a janela do pode fechar, irrelevante no teste dele.
-    if (['select', 'limit'].includes(coluna) || filtro.startsWith('gte.')) continue;
+    // Paginação não filtra; `gte` é a janela do pode fechar, irrelevante no teste dele.
+    const paginacao = ['select', 'order', 'offset', 'limit'].includes(coluna);
+    if (paginacao || filtro.startsWith('gte.')) continue;
     const partes = /^(?:eq\.(.*)|in\.\((.*)\))$/.exec(filtro);
     if (!partes) throw new Error(`filtro não suportado: ${coluna}=${filtro}`);
     const aceitos = (partes[1] ?? partes[2]).replaceAll('"', '').split(',');
@@ -103,7 +104,12 @@ async function executar(
         return Response.json({ message: 'falhou' }, { status: 500 });
       }
       linhas = tabelas[tabela] ?? [];
-      if (tabela === 'notifications') linhas = filtrar(linhas, url.searchParams);
+      if (tabela === 'notifications') {
+        // Como o PostgREST: no máximo 1000 linhas por resposta.
+        const de = Number(url.searchParams.get('offset') ?? 0);
+        const limite = Math.min(Number(url.searchParams.get('limit') ?? 1000), 1000);
+        linhas = filtrar(linhas, url.searchParams).slice(de, de + limite);
+      }
       if (tabela === 'salespeople') {
         const id = url.searchParams.get('id') ?? '';
         const ids = id.replace(/^(eq\.|in\.\()|\)$/g, '').replaceAll('"', '').split(',');
@@ -325,9 +331,9 @@ Deno.test({
     const { gravado } = await executar('check-quote-expiration', cron(), {
       ...orcamentos(),
       notifications: [
-        lido(LOGIN, 'quote_expiring', { quote_id: 'q0' }),
+        lido(LOGIN, 'quote_expiring', { quote_id: 'q0', valid_until: '2099-01-01' }),
         // Outro destinatário não bloqueia o aviso de quem ainda não recebeu.
-        lido(SEM_LOGIN, 'quote_expiring', { quote_id: 'q1' }),
+        lido(SEM_LOGIN, 'quote_expiring', { quote_id: 'q1', valid_until: '2099-01-01' }),
       ],
     });
 
@@ -336,6 +342,52 @@ Deno.test({
       ['q1'],
       'orçamentos avisados'
     );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'orçamento expirando: validade nova avisa de novo e fica gravada',
+  async fn() {
+    const { gravado } = await executar('check-quote-expiration', cron(), {
+      ...orcamentos(),
+      notifications: [
+        lido(LOGIN, 'quote_expiring', { quote_id: 'q0', valid_until: '2098-12-01' }),
+        // Aviso antigo, sem `valid_until`: não dá para saber a validade avisada.
+        lido(LOGIN, 'quote_expiring', { quote_id: 'q1' }),
+      ],
+    });
+
+    iguais(
+      gravado.notifications.map(n => n.metadata),
+      [
+        { quote_id: 'q0', valid_until: '2099-01-01' },
+        { quote_id: 'q1', valid_until: '2099-01-01' },
+      ],
+      'metadata dos avisos'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'renovação: acha o aviso já enviado além das 1000 primeiras linhas',
+  async fn() {
+    // Repetições antigas, gravadas com o id de vendedor, vêm antes na resposta.
+    const antigas = Array.from({ length: 1000 }, () =>
+      lido(COM_LOGIN, 'renewal_urgent', { renewal_id: 'r0', bucket: 30 })
+    );
+    const { corpo, gravado } = await executar('renewal-automation', cron(), {
+      ...renovacoes(),
+      notifications: [
+        ...antigas,
+        lido(LOGIN, 'renewal_urgent', { renewal_id: 'r0', bucket: 30 }),
+        lido(LOGIN, 'renewal_urgent', { renewal_id: 'r1', bucket: 30 }),
+      ],
+    });
+
+    iguais(corpo.notifications_created, 0, 'avisos criados');
+    iguais(gravado.notifications ?? [], [], 'avisos gravados');
   },
 });
 
