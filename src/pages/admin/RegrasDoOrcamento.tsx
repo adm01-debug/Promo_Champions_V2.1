@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FilaDeExcecoes } from '@/components/comercial/FilaDeExcecoesDeFrete';
 import { formatBRL } from '@/lib/money';
 import type { ParametroOrcamento } from '@/lib/quotes/regrasDoOrcamento';
 import {
@@ -24,10 +25,12 @@ import {
 
 /** Teto decidido pelo dono (14/12/2026); o banco recusa valor maior. */
 const VALIDADE_TETO = 7;
+/** Uma semana de trabalho; o banco recusa valor maior. */
+const HORAS_TETO = 40;
 
 const MODO_LABEL: Record<string, string> = {
   avisar: 'Só avisa o vendedor',
-  bloquear: 'Bloqueia o envio',
+  bloquear: 'Só sai com exceção aprovada',
 };
 
 function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
@@ -35,11 +38,14 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
   const [dias, setDias] = useState(String(vigente.validade_dias));
   const [minimo, setMinimo] = useState(String(vigente.pedido_minimo));
   const [modo, setModo] = useState(vigente.pedido_minimo_modo);
+  const [horas, setHoras] = useState(String(vigente.alteracao_aprovacao_horas));
   const [motivo, setMotivo] = useState('');
 
   const nDias = Number(dias);
   const nMinimo = Number(minimo);
   const diasOk = Number.isInteger(nDias) && nDias >= 1 && nDias <= VALIDADE_TETO;
+  const nHoras = Number(horas);
+  const horasOk = Number.isInteger(nHoras) && nHoras >= 1 && nHoras <= HORAS_TETO;
   const minimoOk = minimo.trim() !== '' && Number.isFinite(nMinimo) && nMinimo >= 0;
 
   return (
@@ -94,6 +100,27 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
           </Select>
         </div>
         <div className="space-y-1">
+          <Label htmlFor="horas-aprovacao">
+            Prazo de cada aprovação na alteração de pedido (horas úteis)
+          </Label>
+          <Input
+            id="horas-aprovacao"
+            type="number"
+            min={1}
+            max={HORAS_TETO}
+            value={horas}
+            onChange={e => setHoras(e.target.value)}
+          />
+          <p
+            className={
+              horasOk ? 'text-xs text-muted-foreground' : 'text-xs text-destructive'
+            }
+          >
+            De 1 a {HORAS_TETO}, de segunda a sexta, das 8h às 18h. Passou do prazo, quem
+            falta decidir é cobrado.
+          </p>
+        </div>
+        <div className="space-y-1">
           <Label htmlFor="motivo-regra">Motivo da mudança</Label>
           <Input
             id="motivo-regra"
@@ -103,13 +130,16 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
         </div>
         <div className="sm:col-span-2">
           <Button
-            disabled={!diasOk || !minimoOk || !motivo.trim() || definir.isPending}
+            disabled={
+              !diasOk || !minimoOk || !horasOk || !motivo.trim() || definir.isPending
+            }
             onClick={() =>
               definir.mutate(
                 {
                   validade_dias: nDias,
                   pedido_minimo: nMinimo,
                   pedido_minimo_modo: modo,
+                  alteracao_aprovacao_horas: nHoras,
                   motivo,
                 },
                 { onSuccess: () => setMotivo('') }
@@ -141,7 +171,8 @@ export default function RegrasDoOrcamento() {
         <div>
           <h1 className="text-2xl font-semibold">Regras do orçamento</h1>
           <p className="text-sm text-muted-foreground">
-            Validade da proposta e pedido mínimo, definidos pelo Coordenador Comercial.
+            Validade da proposta, pedido mínimo e prazo das aprovações, definidos pelo
+            Coordenador Comercial.
           </p>
         </div>
       </header>
@@ -162,6 +193,8 @@ export default function RegrasDoOrcamento() {
       {vigente.data && (
         <Formulario key={JSON.stringify(vigente.data)} vigente={vigente.data} />
       )}
+
+      <FilaDeExcecoes tipo="pedido_minimo" />
 
       <Card>
         <CardHeader>
@@ -184,6 +217,7 @@ export default function RegrasDoOrcamento() {
               <Badge variant="secondary">
                 {MODO_LABEL[h.pedido_minimo_modo] ?? h.pedido_minimo_modo}
               </Badge>
+              <span>aprovação em {h.alteracao_aprovacao_horas} h úteis</span>
               <span className="text-muted-foreground">
                 {new Date(h.criado_em).toLocaleString('pt-BR')}
                 {h.motivo ? ` · ${h.motivo}` : ''}

@@ -35,7 +35,7 @@ vi.mock('@/integrations/supabase/client', () => ({
 
 import { PedirExcecaoComercial } from './PedirExcecaoComercial';
 
-const renderCard = (tipo: 'prazo' | 'frete' = 'prazo') =>
+const renderCard = (tipo: 'prazo' | 'frete' | 'pedido_minimo' = 'prazo') =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
@@ -67,6 +67,16 @@ describe('PedirExcecaoComercial', () => {
     expect(
       await screen.findByText('Nenhuma exceção pedida para este pedido.')
     ).toBeInTheDocument();
+  });
+
+  it('pedido mínimo fala em orçamento, não em pedido', async () => {
+    renderCard('pedido_minimo');
+    expect(
+      await screen.findByText('Nenhuma exceção pedida para este orçamento.')
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Pedir exceção de pedido mínimo' })
+    ).toBeEnabled();
   });
 
   it('grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário', async () => {

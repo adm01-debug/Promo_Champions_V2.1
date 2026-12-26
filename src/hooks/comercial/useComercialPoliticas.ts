@@ -283,8 +283,10 @@ export function useSalvarPeriodoPico() {
 
 export interface ExcecaoComercial {
   id: string;
-  tipo: 'frete' | 'prazo' | 'desconto';
+  tipo: 'frete' | 'prazo' | 'desconto' | 'pedido_minimo';
   referencia_id: string | null;
+  /** Só em `pedido_minimo`: valor do orçamento quando a exceção foi pedida. */
+  valor_referencia: number | null;
   motivo: string;
   decisao: 'pendente' | 'aprovada' | 'recusada' | null;
   decidido_em: string | null;
@@ -292,14 +294,14 @@ export interface ExcecaoComercial {
   created_at: string;
 }
 
-export function useExcecoes(tipo: 'frete' | 'prazo') {
+export function useExcecoes(tipo: 'frete' | 'prazo' | 'pedido_minimo') {
   return useQuery({
     queryKey: ['comercial-excecoes', tipo],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('comercial_excecao')
         .select(
-          'id, tipo, referencia_id, motivo, decisao, decidido_em, observacao, created_at'
+          'id, tipo, referencia_id, valor_referencia, motivo, decisao, decidido_em, observacao, created_at'
         )
         .eq('tipo', tipo)
         .order('created_at', { ascending: false })

@@ -33,6 +33,9 @@ INSERT INTO public.user_roles (user_id, role) VALUES
 INSERT INTO public.salespeople (id, name, auth_user_id) VALUES
   ('b0000000-0000-4000-8000-000000000001', 'Vendedor 1', 'a0000000-0000-4000-8000-000000000001');
 
+-- a 20270335000000 deixa o minimo em 'bloquear'; aqui a validade e testada antes dele
+SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000002');
+SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'avisar', 'teste');
 SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
 INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by) VALUES
   ('d0000000-0000-4000-8000-000000000001', 'C', 'padrao', 100, 'draft', 'b0000000-0000-4000-8000-000000000001'),

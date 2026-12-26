@@ -53,6 +53,8 @@ const alteracao = (extra: Record<string, unknown> = {}) => ({
   motivo: 'cliente desistiu do copo',
   status: 'em_aprovacao',
   solicitado_em: '2026-12-26T12:00:00Z',
+  prazo_em: '2026-12-28T15:00:00Z',
+  atrasada: false,
   posso_confirmar: false,
   posso_cancelar: false,
   areas_para_decidir: [],
@@ -107,6 +109,16 @@ describe('AlteracaoPedidoCard', () => {
         p_motivo: 'mais canetas',
       })
     );
+  });
+
+  it('mostra até quando as áreas decidem e avisa quando passou', async () => {
+    estado.lista = [alteracao()];
+    const { unmount } = renderCard();
+    expect(await screen.findByText(/^Decidir até/)).toBeInTheDocument();
+    unmount();
+    estado.lista = [alteracao({ atrasada: true })];
+    renderCard();
+    expect(await screen.findByText(/^Fora do prazo/)).toBeInTheDocument();
   });
 
   it('sem mudança, ou com quantidade apagada, não envia', async () => {

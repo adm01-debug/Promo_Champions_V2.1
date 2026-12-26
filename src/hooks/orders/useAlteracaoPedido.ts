@@ -62,6 +62,9 @@ export interface AlteracaoPedido {
   status: StatusAlteracao;
   solicitado_em: string;
   aprovada_em: string | null;
+  /** Até quando as quatro áreas decidem (horas úteis do parâmetro). */
+  prazo_em: string | null;
+  atrasada: boolean;
   posso_confirmar: boolean;
   posso_cancelar: boolean;
   areas_para_decidir: AreaAprovadora[];

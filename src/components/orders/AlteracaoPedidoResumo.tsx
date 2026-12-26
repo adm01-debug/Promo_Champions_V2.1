@@ -91,6 +91,16 @@ export function AlteracaoPedidoResumo({ alteracao: a }: { alteracao: AlteracaoPe
       </div>
       <Mudancas a={a} />
       <Aprovacoes a={a} />
+      {a.status === 'em_aprovacao' && a.prazo_em && (
+        <p
+          className={
+            a.atrasada ? 'text-xs text-destructive' : 'text-xs text-muted-foreground'
+          }
+        >
+          {a.atrasada ? 'Fora do prazo: era para decidir até ' : 'Decidir até '}
+          {new Date(a.prazo_em).toLocaleString('pt-BR')}
+        </p>
+      )}
 
       {a.areas_para_decidir.length > 0 && (
         <div className="space-y-2 rounded-md border p-3">

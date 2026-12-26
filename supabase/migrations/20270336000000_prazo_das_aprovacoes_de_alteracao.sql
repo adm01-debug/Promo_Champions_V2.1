@@ -136,8 +136,10 @@ BEGIN
       ARRAY(
         SELECT p.user_id FROM public.alteracao_pedido_aprovador p
          WHERE p.ativo
+           AND p.user_id IS DISTINCT FROM r.solicitado_por
            AND NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d
-                            WHERE d.alteracao_id = r.id AND d.area = p.area)
+                            WHERE d.alteracao_id = r.id
+                              AND (d.area = p.area OR d.aprovador = p.user_id))
         UNION
         SELECT u.user_id FROM public.user_roles u
          WHERE u.role::text = 'admin'
