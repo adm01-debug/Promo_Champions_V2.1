@@ -1746,7 +1746,7 @@
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
     "roles": "authenticated",
-    "using": "(salesperson_id = auth.uid())",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
     "with_check": ""
   },
   {
@@ -2071,26 +2071,6 @@
   },
   {
     "schema": "public",
-    "tabela": "combo_tracking",
-    "nome": "Users can insert own combo_tracking",
-    "permissiva": "PERMISSIVE",
-    "comando": "INSERT",
-    "roles": "authenticated",
-    "using": "",
-    "with_check": "(salesperson_id = ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()) LIMIT 1))"
-  },
-  {
-    "schema": "public",
-    "tabela": "combo_tracking",
-    "nome": "Users can update own combo_tracking",
-    "permissiva": "PERMISSIVE",
-    "comando": "UPDATE",
-    "roles": "authenticated",
-    "using": "(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))",
-    "with_check": "(salesperson_id = ( SELECT s.id FROM salespeople s WHERE (s.auth_user_id = auth.uid()) LIMIT 1))"
-  },
-  {
-    "schema": "public",
     "tabela": "comercial_alcada_desconto",
     "nome": "Alcada vigente e legivel",
     "permissiva": "PERMISSIVE",
@@ -2147,6 +2127,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1 FROM comercial_excecao e WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "comercial_parametro_orcamento",
+    "nome": "comercial_parametro_orcamento_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "pode_aprovar_comercial()",
     "with_check": ""
   },
   {
@@ -5027,7 +5017,7 @@
     "comando": "INSERT",
     "roles": "authenticated",
     "using": "",
-    "with_check": "(salesperson_id = ( SELECT salespeople.id FROM salespeople WHERE (salespeople.auth_user_id = auth.uid()) LIMIT 1))"
+    "with_check": "((salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)) AND (league_id IN ( SELECT l.id FROM leagues l WHERE (l.tier = ( SELECT min(m.tier) AS min FROM leagues m)))) AND (weekly_xp = 0) AND (COALESCE(last_reset_xp, 0) = 0) AND (COALESCE(current_streak, 0) = 0) AND (COALESCE(max_streak, 0) = 0) AND (promoted_at IS NULL) AND (demoted_at IS NULL))"
   },
   {
     "schema": "public",
@@ -5937,6 +5927,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((auth.uid() IS NOT NULL) AND (user_email = get_current_user_email()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "pedido_envio_parcial",
+    "nome": "pedido_envio_parcial_select",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1 FROM orders o WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id())))))",
     "with_check": ""
   },
   {
@@ -10445,9 +10445,9 @@
     "nome": "Users can log WhatsApp messages",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
-    "roles": "public",
+    "roles": "authenticated",
     "using": "",
-    "with_check": "(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))"
+    "with_check": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))"
   },
   {
     "schema": "public",
@@ -10455,8 +10455,8 @@
     "nome": "Users can view WhatsApp conversations for their sales",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
-    "roles": "public",
-    "using": "(EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid()))))",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM sales s WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
     "with_check": ""
   },
   {
