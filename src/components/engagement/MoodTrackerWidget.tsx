@@ -1,6 +1,7 @@
 import React from 'react';
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { Heart, Sparkles } from 'lucide-react';
@@ -49,16 +50,29 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
 
   const today = format(new Date(), 'yyyy-MM-dd');
 
-  const { data: todayMood } = useTodayMood(salesperson?.id, today);
+  const { data: todayMood, isError, refetch } = useTodayMood(salesperson?.id, today);
 
   const submitMood = useSubmitMood(salesperson?.id, today);
 
   const currentMood = todayMood ?? selectedMood;
-  const alreadySubmitted = todayMood !== null || hasSubmitted;
+  const alreadySubmitted = typeof todayMood === 'number' || hasSubmitted;
+  // `undefined` = ainda não se sabe (sem vendedor, carregando ou erro): não deixa
+  // escolher, mas também não afirma que já está registrado.
+  const bloqueado = todayMood === undefined || alreadySubmitted;
+
+  // O AuthContext entrega `salesperson` nulo também enquanto o cadastro carrega,
+  // por isso o texto não afirma que o usuário não tem vendedor.
+  let aviso: string | null = null;
+  if (!salesperson) aviso = 'O check-in precisa do seu cadastro de vendedor.';
+  else if (todayMood === undefined) {
+    aviso = isError
+      ? 'Não foi possível verificar o check-in de hoje.'
+      : 'Verificando o check-in de hoje...';
+  }
 
   const handleSelect = useCallback(
     (value: number) => {
-      if (alreadySubmitted) return;
+      if (bloqueado) return;
       setSelectedMood(value);
       submitMood.mutate(value, {
         onSuccess: () => {
@@ -70,7 +84,7 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
         onError: () => setSelectedMood(null),
       });
     },
-    [alreadySubmitted, submitMood]
+    [bloqueado, submitMood]
   );
 
   return (
@@ -90,10 +104,10 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
           {MOODS.map(mood => (
             <motion.button
               key={mood.value}
-              whileHover={{ scale: alreadySubmitted ? 1 : 1.15 }}
-              whileTap={{ scale: alreadySubmitted ? 1 : 0.9 }}
+              whileHover={{ scale: bloqueado ? 1 : 1.15 }}
+              whileTap={{ scale: bloqueado ? 1 : 0.9 }}
               onClick={() => handleSelect(mood.value)}
-              disabled={alreadySubmitted}
+              disabled={bloqueado}
               aria-label={`Humor: ${mood.label}`}
               aria-checked={currentMood === mood.value}
               role="radio"
@@ -101,7 +115,7 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
                 'flex flex-col items-center gap-1 p-2 rounded-xl border transition-all flex-1',
                 mood.color,
                 currentMood === mood.value && 'ring-2 ring-primary shadow-md scale-110',
-                alreadySubmitted && currentMood !== mood.value && 'opacity-40'
+                bloqueado && currentMood !== mood.value && 'opacity-40'
               )}
             >
               <span className="text-xl sm:text-2xl">{mood.emoji}</span>
@@ -111,6 +125,17 @@ function MoodTrackerWidgetImpl({ className }: { className?: string }) {
             </motion.button>
           ))}
         </div>
+
+        {aviso && (
+          <div role="status" className="mt-3 text-center text-xs text-muted-foreground">
+            <p>{aviso}</p>
+            {isError && todayMood === undefined && (
+              <Button variant="link" size="sm" onClick={() => void refetch()}>
+                Tentar de novo
+              </Button>
+            )}
+          </div>
+        )}
 
         <AnimatePresence>
           {alreadySubmitted && (
