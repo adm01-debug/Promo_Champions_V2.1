@@ -42,6 +42,11 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/hooks/use-toast';
 import { logger } from '@/lib/log/logger';
+import {
+  AvisoLimiteLigacoes,
+  ErroLimiteLigacoes,
+} from '@/components/shared/AvisoLimiteLigacoes';
+import { useLimiteDeLigacoes } from '@/hooks/sales/useLimiteDeLigacoes';
 
 const log = logger.for('TodaysCadenceTasks');
 
@@ -86,6 +91,13 @@ export function TodaysCadenceTasks() {
   const [callResult, setCallResult] = useState<string>('nao_atendeu');
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const limiteDeLigacoes = useLimiteDeLigacoes(
+    (tasks ?? []).flatMap(t => {
+      const step = t.cadence_step as Record<string, unknown> | null;
+      const pc = t.prospect_cadence as Record<string, unknown> | null;
+      return step?.action_type === 'call' && pc?.sale_id ? [String(pc.sale_id)] : [];
+    })
+  );
 
   const handleAction = (taskId: string, action: 'complete' | 'skip') => {
     setNotesTaskId(taskId);
@@ -377,6 +389,21 @@ export function TodaysCadenceTasks() {
                         ) : null}
                       </div>
                     </div>
+
+                    {step?.action_type === 'call' &&
+                      !!prospectCadence?.sale_id &&
+                      (limiteDeLigacoes.isError ? (
+                        <ErroLimiteLigacoes />
+                      ) : (
+                        <AvisoLimiteLigacoes
+                          ligacoes={
+                            limiteDeLigacoes.ligacoesPorVenda[
+                              String(prospectCadence.sale_id)
+                            ] ?? 0
+                          }
+                          limite={limiteDeLigacoes.limite}
+                        />
+                      ))}
 
                     {/* Notes area */}
                     {isNotesOpen && (

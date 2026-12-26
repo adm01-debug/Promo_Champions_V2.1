@@ -3,6 +3,19 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const limite = vi.hoisted(() => ({ ligacoes: 0, idsPedidos: [] as string[] }));
+
+vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
+  useLimiteDeLigacoes: (ids: string[]) => {
+    limite.idsPedidos = ids;
+    return {
+      limite: 2,
+      ligacoesPorVenda: { 'sale-1': limite.ligacoes },
+      isError: false,
+    };
+  },
+}));
+
 const estado = vi.hoisted(() => ({
   rpc: vi.fn(),
   regras: [] as unknown[],
@@ -124,5 +137,15 @@ describe('TodaysCadenceTasks — regra de desfecho "tentar novamente"', () => {
     );
 
     await waitFor(() => expect(estado.rpc).not.toHaveBeenCalled());
+  });
+});
+
+describe('TodaysCadenceTasks — limite de ligações por dia', () => {
+  it('avisa na tarefa de ligação do lead que já atingiu o limite', () => {
+    limite.ligacoes = 2;
+    renderizar();
+    expect(limite.idsPedidos).toEqual(['sale-1']);
+    expect(screen.getByRole('alert')).toHaveTextContent('2 hoje, máximo de 2');
+    expect(screen.getByRole('button', { name: /^Concluir$/ })).toBeEnabled();
   });
 });
