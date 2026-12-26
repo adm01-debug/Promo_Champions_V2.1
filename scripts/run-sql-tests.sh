@@ -306,6 +306,10 @@ remote_checks() {
   # dinheiro -- total que nao fecha, comissao acima da base, preco negativo.
   echo "[sql-tests] remote — integridade_comercial_assertions.sql (orçamento, pedido, venda, comissão, estoque)"
   remote_suite_psql integridade_comercial_assertions.sql --single-transaction || rc=1
+  # Barramento: fato sem destino ativo continua na outbox (kit 0.20.7 guarda em
+  # private.champions_fato_publicar). Reaproveita o invariante da PR #1751.
+  echo "[sql-tests] remote — champions_fato_sem_destino_fica_na_outbox_assertions.sql (fato não some)"
+  remote_suite_psql champions_fato_sem_destino_fica_na_outbox_assertions.sql --single-transaction || rc=1
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
