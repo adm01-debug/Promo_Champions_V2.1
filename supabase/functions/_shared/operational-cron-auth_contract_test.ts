@@ -26,7 +26,8 @@ Deno.test("jobs operacionais autenticam antes de acessar dados privilegiados", a
     assertMatch(source, /req\.method\s*!==\s*["']POST["']/);
     assertStringIncludes(source, "isAuthorizedCronRequest(req");
     assertMatch(source, /\.eq\(["']key["'],\s*["']coaching_cron_secret["']\)/);
-    assertMatch(source, /error:\s*["']unauthorized["']/);
+    // 401 explícito: corpo cru legado ou o envelope padrão (AGENTS.md §7).
+    assertMatch(source, /error:\s*["']unauthorized["']|errorEnvelope\(\s*["']UNAUTHORIZED["']/);
     // deno-lint-ignore no-control-regex -- o teste procura control chars no source de propósito
     assertNotMatch(source, /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/);
 

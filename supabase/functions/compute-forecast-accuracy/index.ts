@@ -3,6 +3,9 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
+import { getServiceClient } from "../_shared/auth-client.ts";
+import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 
 
@@ -11,25 +14,27 @@ function classifyBias(variancePct: number): "optimistic" | "pessimistic" | "accu
   return variancePct < 0 ? "optimistic" : "pessimistic";
 }
 
-Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
+Deno.serve(withRequestId("compute-forecast-accuracy", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization") ?? "";
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_ANON_KEY")!,
-      { global: { headers: { Authorization: authHeader } } },
-    );
+    // pg_cron/service_role não têm JWT de usuário: apuram com service_role.
+    // Usuário segue no client dele, sob RLS.
+    let supabase = getServiceClient("job interno agendado apura o forecast de toda a equipe");
+    if (!(await isAuthorizedCronJob(req, supabase))) {
+      const authHeader = req.headers.get("Authorization") ?? "";
+      supabase = createClient(
+        Deno.env.get("SUPABASE_URL")!,
+        Deno.env.get("SUPABASE_ANON_KEY")!,
+        { global: { headers: { Authorization: authHeader } } },
+      );
 
-    const token = authHeader.replace("Bearer ", "");
-    const { data: authData, error: authErr } = await supabase.auth.getUser(token);
-    if (authErr || !authData?.user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const token = authHeader.replace("Bearer ", "");
+      const { data: authData, error: authErr } = await supabase.auth.getUser(token);
+      if (authErr || !authData?.user) {
+        return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
+      }
     }
 
     const today = toBusinessDate();
@@ -111,9 +116,12 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
     for (const row of (joined as Array<{
       owner_id: string | null;
       source: string;
-      forecast_accuracy: Array<{ mape: number; bias: string }> | null;
+      forecast_accuracy: { mape: number; bias: string } | Array<{ mape: number; bias: string }> | null;
     }>) ?? []) {
-      if (!row.forecast_accuracy || row.forecast_accuracy.length === 0) continue;
+      // forecast_accuracy é 1:1 com o snapshot (UNIQUE snapshot_id): o PostgREST
+      // devolve objeto, não lista.
+      const apuracoes = [row.forecast_accuracy ?? []].flat();
+      if (apuracoes.length === 0) continue;
       const key = `${row.owner_id ?? "all"}__${row.source}`;
       const a = agg.get(key) ?? {
         owner_id: row.owner_id,
@@ -121,7 +129,7 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
         mapes: [],
         biases: [],
       };
-      for (const fa of row.forecast_accuracy) {
+      for (const fa of apuracoes) {
         a.mapes.push(Number(fa.mape));
         a.biases.push(fa.bias);
       }
@@ -154,7 +162,23 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
       });
     }
     if (confidenceRows.length > 0) {
-      await supabase.from("forecast_confidence_scores").upsert(confidenceRows, { onConflict: "owner_id,source" });
+      const { error: confErr } = await supabase
+        .from("forecast_confidence_scores")
+        .upsert(confidenceRows, { onConflict: "owner_id,source" });
+      // owner_id nulo nunca conflita no UNIQUE(owner_id, source): o upsert insere
+      // outra linha "Geral". Apaga as anteriores só depois de a nova estar gravada.
+      const semDono = confidenceRows.filter((r) => r.owner_id === null).map((r) => r.source as string);
+      if (!confErr && semDono.length > 0) {
+        const { error: delErr } = await supabase
+          .from("forecast_confidence_scores")
+          .delete()
+          .is("owner_id", null)
+          // Poucas origens de forecast (lista fechada): não estoura a URL.
+          // chunked-in-lint-ignore-next-line
+          .in("source", semDono)
+          .lt("computed_at", confidenceAt);
+        if (delErr) throw delErr;
+      }
     }
 
     return new Response(JSON.stringify({ computed, scored: agg.size }), {
@@ -162,9 +186,8 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, _ctx) => {
     });
   } catch (e) {
     console.error('compute-forecast-accuracy error:', e);
-    return new Response(
-      JSON.stringify({ error: e instanceof Error ? e.message : "Unknown error" }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-    );
+    return errorEnvelope("INTERNAL_ERROR", "falha ao apurar o forecast", {
+      requestId: ctx.requestId,
+    });
   }
 }));
