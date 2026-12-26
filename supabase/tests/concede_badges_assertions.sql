@@ -40,9 +40,10 @@ DECLARE
   v_liga_diamante uuid;
   v_mes timestamp := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '1 month';
 BEGIN
-  UPDATE public.app_config
-     SET value = to_jsonb(now() - interval '400 days')
-   WHERE key = 'badges.ativacao';
+  -- Upsert: o marco e dado, um banco montado so pelo schema.sql nao o tem.
+  INSERT INTO public.app_config (key, value)
+  VALUES ('badges.ativacao', to_jsonb(now() - interval '400 days'))
+  ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 
   INSERT INTO public.collectible_badges (name, unlock_condition, unlock_threshold, xp_reward)
   VALUES ('probe primeira', 'first_sale', 1, 50),
