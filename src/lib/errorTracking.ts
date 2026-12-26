@@ -4,6 +4,13 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+import {
+  assinaturaDoEvento,
+  criarTetoPorSessao,
+  limparEvento,
+  limparTrilha,
+  resumirParaFora,
+} from './sentryPrivacidade';
 
 type ErrorSeverity = 'low' | 'medium' | 'high' | 'critical';
 type ErrorCategory = 'runtime' | 'network' | 'auth' | 'database' | 'ui' | 'unknown';
@@ -43,10 +50,41 @@ async function initSentry(): Promise<void> {
   if (!dsn) return;
   try {
     const sdk = await import('@sentry/react');
+    const cabeNoTeto = criarTetoPorSessao();
+    // Decisão do dono (25/12/2026): nenhuma informação de pessoa sai do sistema.
+    // Sem gravação de tela e sem desempenho; a última barreira é `sentryPrivacidade`.
     sdk.init({
       dsn,
       environment: import.meta.env.MODE,
-      dataCollection: { userInfo: false },
+      tracesSampleRate: 0,
+      replaysSessionSampleRate: 0,
+      replaysOnErrorSampleRate: 0,
+      // GUARD: a partir do SDK 11 a coleta vem LIGADA por padrão. Cada categoria é
+      // desligada às claras.
+      dataCollection: {
+        userInfo: false,
+        cookies: false,
+        httpHeaders: { allow: ['user-agent'] },
+        httpBodies: [],
+        urlQueryParams: false,
+        graphQL: { document: false, variables: false },
+        genAI: { inputs: false, outputs: false },
+        mcp: { inputs: false, outputs: false },
+        databaseQueryData: false,
+        queues: false,
+        stackFrameVariables: false,
+      },
+      denyUrls: [
+        /^chrome-extension:\/\//,
+        /^moz-extension:\/\//,
+        /^safari(-web)?-extension:\/\//,
+      ],
+      beforeBreadcrumb: limparTrilha,
+      beforeSend(event) {
+        limparEvento(event);
+        // O plano gratuito aceita 5.000 erros por mês somando todos os sistemas.
+        return cabeNoTeto(assinaturaDoEvento(event)) ? event : null;
+      },
     });
     sentry = sdk;
     for (const b of BREADCRUMBS) {
@@ -125,7 +163,9 @@ export function captureError(
     metadata?: Record<string, unknown>;
     severity?: ErrorSeverity;
     category?: ErrorCategory;
-  }
+  },
+  // O que vai ao Sentry, quando difere do que se grava em `error_logs`; `null` não envia.
+  paraFora: Error | string | null = error
 ): void {
   const msg = typeof error === 'string' ? error : error.message;
   const stack = typeof error === 'string' ? undefined : error.stack;
@@ -148,14 +188,25 @@ export function captureError(
   ERROR_BUFFER.push(tracked);
 
   try {
-    sentry?.captureException(error instanceof Error ? error : new Error(msg), {
-      extra: {
-        severity: tracked.severity,
-        category: tracked.category,
-        component: tracked.component,
-        metadata: tracked.metadata,
-      },
-    });
+    if (paraFora !== null) {
+      // Só campos técnicos: o resto de `metadata` é texto livre e fica em `error_logs`.
+      const { source, componentStack, filename, lineno, colno } = tracked.metadata ?? {};
+      sentry?.captureException(
+        paraFora instanceof Error ? paraFora : new Error(paraFora),
+        {
+          extra: {
+            severity: tracked.severity,
+            category: tracked.category,
+            component: tracked.component,
+            source,
+            componentStack,
+            filename,
+            lineno,
+            colno,
+          },
+        }
+      );
+    }
   } catch {
     /* idem: tracking nunca pode lançar */
   }
@@ -230,7 +281,16 @@ export function initErrorTracking(): void {
         originalError(...args);
         return;
       }
-      captureError(message, { severity: 'high', metadata: { source: 'console.error' } });
+      captureError(
+        message,
+        { severity: 'high', metadata: { source: 'console.error' } },
+        // A linha do `logger.error` já é enviada por ele: não gastar a cota em dobro.
+        ehLinhaDoLogger(args)
+          ? null
+          : first instanceof Error
+            ? first
+            : resumirParaFora(args)
+      );
     } catch {
       /* never break console */
     }
@@ -248,12 +308,21 @@ export function initErrorTracking(): void {
         originalWarn(...args);
         return;
       }
-      captureError(message, { severity: 'low', metadata: { source: 'console.warn' } });
+      // Aviso fica em `error_logs`: no Sentry gastaria a cota de erros.
+      captureError(
+        message,
+        { severity: 'low', metadata: { source: 'console.warn' } },
+        null
+      );
     } catch {
       /* never break console */
     }
     originalWarn(...args);
   };
+}
+
+function ehLinhaDoLogger([linha]: unknown[]): boolean {
+  return typeof linha === 'string' && /^\{"ts":"[^"]+","level":"error",/.test(linha);
 }
 
 function safeStringify(value: unknown): string {
