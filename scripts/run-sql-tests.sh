@@ -301,11 +301,14 @@ remote_checks() {
   # uso e serie de score com buraco. E gate: orfao ou score invalido e bug.
   echo "[sql-tests] remote — integridade_tabelas_com_dados_assertions.sql (invariantes das tabelas com dado)"
   remote_suite_psql integridade_tabelas_com_dados_assertions.sql --single-transaction || rc=1
+<<<<<<< HEAD
   # Nucleo comercial (orcamento, pedido, venda, comissao, estoque): 37 FKs e
   # as regras de valor destas tabelas nao tinham suite. Aqui o erro custa
   # dinheiro -- total que nao fecha, comissao acima da base, preco negativo.
   echo "[sql-tests] remote — integridade_comercial_assertions.sql (orçamento, pedido, venda, comissão, estoque)"
   remote_suite_psql integridade_comercial_assertions.sql --single-transaction || rc=1
+=======
+>>>>>>> 216e092b6 (test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura)
   # Sonda read-only da fila de entrega ao Supply (#731): relatório, não gate.
   # Não falha por dado — fila vazia é estado válido; falha só se o SQL quebrar.
   echo "[sql-tests] remote — supply_outbox_diagnostics.sql (sonda read-only da fila)"
