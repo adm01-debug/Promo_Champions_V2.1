@@ -890,7 +890,13 @@ jobs:
       - instrucoes-agentes
       - migrations-gate
       - deno-tests
-    if: always()
+    # So roda na carga do evento (`pull_request`/`push`). Em `workflow_dispatch`
+    # os jobs do `needs` podem nao ter sido criados e o gate aprovaria/reprovaria
+    # por ausencia, nao por resultado; em `push` os jobs pesados nem existem e
+    # todos ficariam `skipped` (aprovaria sem nada ter rodado — o proprio motivo
+    # do detect-changes estar no `needs`). O ruleset exige este check apenas em
+    # pull request, entao restringir aqui nao afrouxa o portao da main.
+    if: always() && (github.event_name == 'pull_request' || github.event_name == 'push')
     steps:
       - name: Check required jobs
         run: |
