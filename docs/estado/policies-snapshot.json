@@ -2631,6 +2631,16 @@
   },
   {
     "schema": "public",
+    "tabela": "contratos_produzidos",
+    "nome": "contratos_produzidos_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "public",
     "tabela": "conversation_analyses",
     "nome": "Authenticated can insert conversations",
     "permissiva": "PERMISSIVE",
@@ -3833,6 +3843,16 @@
     "schema": "public",
     "tabela": "evento_inbox",
     "nome": "evento_inbox_service_role",
+    "permissiva": "PERMISSIVE",
+    "comando": "ALL",
+    "roles": "service_role",
+    "using": "true",
+    "with_check": "true"
+  },
+  {
+    "schema": "public",
+    "tabela": "evento_inbox_erros",
+    "nome": "evento_inbox_erros_service_role",
     "permissiva": "PERMISSIVE",
     "comando": "ALL",
     "roles": "service_role",
