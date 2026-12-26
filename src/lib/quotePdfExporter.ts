@@ -3,6 +3,8 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
+
 export async function generateQuotePDF(quote: Quote, items: QuoteItem[]) {
   const { default: jsPDF } = await import('jspdf');
   const { default: autoTable } = await import('jspdf-autotable');
@@ -26,7 +28,11 @@ export async function generateQuotePDF(quote: Quote, items: QuoteItem[]) {
   doc.text(`Status: ${quote.status.toUpperCase()}`, 14, 35);
 
   if (quote.valid_until) {
-    doc.text(`Válido até: ${format(new Date(quote.valid_until), 'dd/MM/yyyy')}`, 14, 41);
+    doc.text(
+      `Válido até: ${format(dataDaValidade(quote.valid_until), 'dd/MM/yyyy')}`,
+      14,
+      41
+    );
   }
 
   // Client info

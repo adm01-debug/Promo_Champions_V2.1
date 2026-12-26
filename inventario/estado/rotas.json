@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 195,
+    "urls": 196,
     "paginas_distintas": 185,
-    "itens_de_menu": 231,
+    "itens_de_menu": 232,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1076,
+    "hooks_distintos": 1077,
     "problemas": 0
   },
   "urls": [
@@ -1924,6 +1924,29 @@
         "pricing_rules",
         "products"
       ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/regras-do-orcamento",
+      "componente": "ComercialApprover",
+      "arquivo": "src/routes/AppRoutes.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Regras do orçamento",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 0,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
       "imports_quebrados": []
     },
     {
@@ -11871,7 +11894,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 48,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11924,6 +11947,10 @@
         {
           "nome": "useOverrideQuoteApprovalFreeEmail",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useParametroOrcamento",
+          "arquivo": "src/hooks/comercial/useParametroOrcamento.ts"
         },
         {
           "nome": "usePermissions",
@@ -11985,6 +12012,8 @@
         "comercial_desconto_decidir",
         "comercial_desconto_fila",
         "comercial_desconto_solicitar",
+        "comercial_parametro_orcamento_definir",
+        "comercial_parametro_orcamento_vigente",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_convert_quote_to_sale",
@@ -12006,6 +12035,7 @@
         "cadence_tasks",
         "cadences",
         "comercial_alcada_desconto",
+        "comercial_parametro_orcamento",
         "ip_whitelist",
         "known_devices",
         "login_attempts",
@@ -21419,6 +21449,12 @@
         "/atividades",
         "/portfolio",
         "/produtos"
+      ]
+    },
+    "useParametroOrcamento": {
+      "arquivo": "src/hooks/comercial/useParametroOrcamento.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "usePauseCadence": {
