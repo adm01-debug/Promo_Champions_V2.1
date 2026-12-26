@@ -63,6 +63,8 @@ AS $$
 DECLARE
   e      public.evento_inbox%ROWTYPE;
   v_dp   text;
+  v_regra text;
+  v_ant  private.comissao_percentual_dp%ROWTYPE;
   v_mail text;
   v_ids  uuid[];
   v_n    integer;
@@ -78,12 +80,19 @@ BEGIN
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
+    v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra');
+    -- Encerramento pode vir so com a data do fim: o resto e o que ja valia nessa regra.
+    IF e.dados->>'vigencia_fim' IS NOT NULL THEN
+      SELECT * INTO v_ant FROM private.comissao_percentual_dp c
+       WHERE c.dp_colaborador_id = v_dp AND c.regra = v_regra
+         AND c.ocorrido_em <= COALESCE(e.ocorrido_em, now())
+       ORDER BY c.ocorrido_em DESC, c.recebido_em DESC LIMIT 1;
+    END IF;
     INSERT INTO private.comissao_percentual_dp
       (evento_id, dp_colaborador_id, regra, percentual, vigencia_inicio, vigencia_fim, origem, ocorrido_em)
-    VALUES (e.evento_id, v_dp,
-            COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra'),
-            (e.dados->>'percentual')::numeric,
-            (e.dados->>'vigencia_inicio')::date, (e.dados->>'vigencia_fim')::date,
+    VALUES (e.evento_id, v_dp, v_regra,
+            COALESCE((e.dados->>'percentual')::numeric, v_ant.percentual),
+            COALESCE((e.dados->>'vigencia_inicio')::date, v_ant.vigencia_inicio), (e.dados->>'vigencia_fim')::date,
             e.dados->>'origem', COALESCE(e.ocorrido_em, now()))
     ON CONFLICT (evento_id) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;

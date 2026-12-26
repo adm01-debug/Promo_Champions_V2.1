@@ -63,6 +63,12 @@ SELECT pg_temp.exige(pg_temp.taxa('2026-09-30') = 7 AND pg_temp.taxa('2026-10-01
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
   '{"percentual":6.5,"vigencia_inicio":"2026-01-01","vigencia_fim":"2026-11-30","origem":"pessoa"}', now() - interval '4 hours');
 SELECT pg_temp.exige(pg_temp.taxa('2026-11-30') = 6.5 AND pg_temp.taxa('2026-12-01') = 4, 'encerrada a ultima, vale o padrao');
+-- encerramento so com a data do fim tambem encerra
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"percentual":8,"vigencia_inicio":"2026-12-01","origem":"pessoa","regra_id":"R-3"}', now() - interval '220 minutes');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
+  '{"vigencia_fim":"2026-12-10","origem":"pessoa","regra_id":"R-3"}', now() - interval '200 minutes');
+SELECT pg_temp.exige(pg_temp.taxa('2026-12-10') = 8 AND pg_temp.taxa('2026-12-11') = 4, 'encerramento sem percentual');
 -- cancelada (fim antes do inicio): nunca valeu
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
   '{"percentual":11,"vigencia_inicio":"2026-12-01","origem":"pessoa","regra_id":"R-2"}', now() - interval '3 hours');
