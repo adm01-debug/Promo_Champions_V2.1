@@ -33,7 +33,6 @@ import {
   ArrowUpDown,
   DollarSign,
   AlertTriangle,
-  Swords,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -163,76 +162,60 @@ const PriceEvolution = () => {
                 <AlertTriangle className="h-4 w-4 text-status-warning" /> Alertas Recentes
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {alerts.slice(0, 4).map(alert => {
-                  // Preço de concorrente não é alta nossa: não tem fornecedor nem %.
-                  const isCompetitor = alert.alert_type === 'competitor_threat';
-                  return (
-                    <Card
-                      key={alert.id}
-                      className={cn(
-                        'p-3 glass border-border/40 cursor-pointer transition-all hover-lift-sm',
-                        !alert.is_read && 'border-status-warning/30 bg-status-warning/5'
-                      )}
-                      onClick={() => !alert.is_read && markAsRead.mutate(alert.id)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div
+                {alerts.slice(0, 4).map(alert => (
+                  <Card
+                    key={alert.id}
+                    className={cn(
+                      'p-3 glass border-border/40 cursor-pointer transition-all hover-lift-sm',
+                      !alert.is_read && 'border-status-warning/30 bg-status-warning/5'
+                    )}
+                    onClick={() => !alert.is_read && markAsRead.mutate(alert.id)}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={cn(
+                          'p-2 rounded-lg',
+                          alert.alert_type === 'price_drop'
+                            ? 'bg-status-success/10'
+                            : 'bg-destructive/10'
+                        )}
+                      >
+                        {alert.alert_type === 'price_drop' ? (
+                          <TrendingDown className="h-4 w-4 text-status-success" />
+                        ) : (
+                          <TrendingUp className="h-4 w-4 text-destructive" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium truncate">
+                          {alert.products?.name}
+                        </p>
+                        <p className="text-[10px] text-muted-foreground">
+                          {alert.suppliers?.name}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p
                           className={cn(
-                            'p-2 rounded-lg',
+                            'text-xs font-bold',
                             alert.alert_type === 'price_drop'
-                              ? 'bg-status-success/10'
-                              : isCompetitor
-                                ? 'bg-status-warning/10'
-                                : 'bg-destructive/10'
+                              ? 'text-status-success'
+                              : 'text-destructive'
                           )}
                         >
-                          {isCompetitor ? (
-                            <Swords className="h-4 w-4 text-status-warning" />
-                          ) : alert.alert_type === 'price_drop' ? (
-                            <TrendingDown className="h-4 w-4 text-status-success" />
-                          ) : (
-                            <TrendingUp className="h-4 w-4 text-destructive" />
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-xs font-medium truncate">
-                            {alert.products?.name}
-                          </p>
-                          <p className="text-[10px] text-muted-foreground">
-                            {isCompetitor
-                              ? 'Preço de concorrente'
-                              : alert.suppliers?.name}
-                          </p>
-                        </div>
-                        <div className="text-right">
-                          <p
-                            className={cn(
-                              'text-xs font-bold',
-                              alert.alert_type === 'price_drop'
-                                ? 'text-status-success'
-                                : isCompetitor
-                                  ? 'text-status-warning'
-                                  : 'text-destructive'
-                            )}
-                          >
-                            {isCompetitor
-                              ? alert.new_price != null
-                                ? formatBRL(alert.new_price, { decimals: 2 })
-                                : 'Concorrente'
-                              : alert.price_change_percent != null
-                                ? `${alert.price_change_percent > 0 ? '+' : ''}${alert.price_change_percent.toFixed(1)}%`
-                                : ''}
-                          </p>
-                          {!alert.is_read && (
-                            <Badge variant="outline" className="text-[8px] mt-0.5">
-                              Novo
-                            </Badge>
-                          )}
-                        </div>
+                          {alert.price_change_percent != null
+                            ? `${alert.price_change_percent > 0 ? '+' : ''}${alert.price_change_percent.toFixed(1)}%`
+                            : ''}
+                        </p>
+                        {!alert.is_read && (
+                          <Badge variant="outline" className="text-[8px] mt-0.5">
+                            Novo
+                          </Badge>
+                        )}
                       </div>
-                    </Card>
-                  );
-                })}
+                    </div>
+                  </Card>
+                ))}
               </div>
             </motion.div>
           )}
