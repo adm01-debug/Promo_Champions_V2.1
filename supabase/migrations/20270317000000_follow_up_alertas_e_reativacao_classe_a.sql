@@ -8,7 +8,11 @@
 --   * Classe A = lead_scores.score >= 80; congelado = 15+ dias sem movimento
 --     (mesmas faixas da tela, sobre sales.updated_at);
 --   * não cria tarefa se a venda já tem tarefa aberta ou foi trabalhada depois
---     de congelar.
+--     de congelar;
+--   * a tarefa automática de negócio parado (create-stagnant-tasks, 08:00 UTC,
+--     descrição "Deal estagnado há ...") não conta nesse bloqueio: senão quase
+--     todo Classe A chegaria aos 15 dias já com ela. Se ainda está pendente, a
+--     mais nova é promovida (prioridade alta) em vez de criar outra.
 --
 -- O registro do que já foi feito fica em follow_up_audit_logs (user_id nulo =
 -- "Sistema"; não conta em desafio de follow-up, que filtra por user_id).
@@ -90,9 +94,20 @@ BEGIN
    LIMIT 1;
 
   IF v_cfg.auto_reactivate_class_a IS TRUE AND v_cfg.auto_reactivate_since IS NOT NULL THEN
-    WITH alvo AS (
+    WITH automatica AS (
+      SELECT t.id, t.sale_id, t.created_at
+        FROM public.tasks t
+       WHERE t.status = 'pending'
+         AND t.deleted_at IS NULL
+         AND t.task_type = 'follow_up'
+         AND t.description LIKE 'Deal estagnado há %'
+    ), alvo AS (
       SELECT s.id, s.client_name, s.product_name, s.salesperson_id,
-             floor(extract(epoch FROM p_agora - s.updated_at) / 86400)::int AS dias
+             floor(extract(epoch FROM p_agora - s.updated_at) / 86400)::int AS dias,
+             (SELECT a.id FROM automatica a
+               WHERE a.sale_id = s.id
+               ORDER BY a.created_at DESC
+               LIMIT 1) AS tarefa_parado
         FROM public.sales s
         JOIN public.lead_scores ls ON ls.sale_id = s.id AND ls.score >= 80
         JOIN public.salespeople sp ON sp.id = s.salesperson_id AND sp.is_active
@@ -105,12 +120,22 @@ BEGIN
                SELECT 1 FROM public.tasks t
                 WHERE t.sale_id = s.id
                   AND ((t.deleted_at IS NULL AND t.status IN ('pending', 'in_progress'))
-                       OR coalesce(t.completed_at, t.created_at) >= congelou.em))
+                       OR coalesce(t.completed_at, t.created_at) >= congelou.em)
+                  AND NOT EXISTS (SELECT 1 FROM automatica a WHERE a.id = t.id))
          AND NOT EXISTS (
                SELECT 1 FROM public.follow_up_audit_logs l
                 WHERE l.sale_id = s.id
                   AND l.action_type = 'auto_reactivation_task'
                   AND l.created_at >= s.updated_at)
+    ), promovidas AS (
+      UPDATE public.tasks t
+         SET priority = 'high',
+             title = 'Reativação Classe A: ' || a.client_name,
+             description = 'Lead Classe A congelado há ' || a.dias
+               || ' dias sem movimento. ' || t.description
+        FROM alvo a
+       WHERE t.id = a.tarefa_parado
+      RETURNING t.id, t.sale_id
     ), criadas AS (
       INSERT INTO public.tasks
         (title, description, salesperson_id, sale_id, priority, task_type, due_date)
@@ -120,12 +145,16 @@ BEGIN
              a.salesperson_id, a.id, 'high', 'follow_up',
              (p_agora AT TIME ZONE 'America/Sao_Paulo')::date
         FROM alvo a
+       WHERE a.tarefa_parado IS NULL
       RETURNING id, sale_id
     )
     INSERT INTO public.follow_up_audit_logs (sale_id, action_type, details, status, created_at)
-    SELECT c.sale_id, 'auto_reactivation_task', jsonb_build_object('task_id', c.id),
+    SELECT r.sale_id, 'auto_reactivation_task',
+           jsonb_build_object('task_id', r.id, 'promovida', r.promovida),
            'success', p_agora
-      FROM criadas c;
+      FROM (SELECT id, sale_id, true AS promovida FROM promovidas
+             UNION ALL
+            SELECT id, sale_id, false FROM criadas) r;
     GET DIAGNOSTICS v_tarefas = ROW_COUNT;
   END IF;
 
@@ -185,7 +214,7 @@ END;
 $$;
 
 COMMENT ON FUNCTION private.follow_up_rotina_diaria(timestamptz) IS
-  'Rotina diária do Follow-up: avisa nos cadence_days e cria tarefa para Classe A congelado. Só pg_cron.';
+  'Rotina diária do Follow-up: avisa nos cadence_days e cria (ou promove) tarefa para Classe A congelado. Só pg_cron.';
 
 REVOKE ALL ON FUNCTION private.follow_up_rotina_diaria(timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION private.follow_up_rotina_diaria(timestamptz) TO service_role;

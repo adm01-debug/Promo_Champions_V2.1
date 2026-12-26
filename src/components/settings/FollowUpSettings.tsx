@@ -289,7 +289,9 @@ export function FollowUpSettings() {
                   </p>
                   <p className="text-[11px] text-muted-foreground">
                     Lead Score 80+ e 15 dias sem movimento. Roda 1x por dia e vale para
-                    quem congelar depois de ligado.
+                    quem congelar depois de ligado. Se a tarefa automática de negócio
+                    parado ainda estiver pendente, ela vira prioridade alta em vez de
+                    duplicar.
                   </p>
                 </div>
                 <Switch
