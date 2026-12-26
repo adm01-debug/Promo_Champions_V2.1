@@ -15,8 +15,9 @@ export interface GamifiedProfile {
   // Streak
   currentStreak: number;
   longestStreak: number;
-  // League
+  // League (null = não inscrito em liga)
   league: string | null;
+  leagueTier: number | null;
   leaguePoints: number;
   // Badges
   badgeCount: number;
@@ -58,9 +59,10 @@ export function useGamifiedProfile(salespersonId?: string) {
             .select('current_streak, longest_streak')
             .eq('salesperson_id', salespersonId)
             .maybeSingle(),
+          // A liga que o sistema mantém é a de league_members (XP da semana).
           supabase
-            .from('salesperson_leagues')
-            .select('league, points')
+            .from('league_members')
+            .select('weekly_xp, leagues(name, tier)')
             .eq('salesperson_id', salespersonId)
             .maybeSingle(),
           supabase
@@ -79,6 +81,9 @@ export function useGamifiedProfile(salespersonId?: string) {
 
       if (spRes.error) throw spRes.error;
       if (salesRes.error) throw salesRes.error;
+      // Falha de leitura não pode virar "sem liga" nem "0 badges".
+      if (leagueRes.error) throw leagueRes.error;
+      if (badgeRes.error) throw badgeRes.error;
       if (!spRes.data) return null;
       const sp = spRes.data;
       const sales = salesRes.data || [];
@@ -123,8 +128,9 @@ export function useGamifiedProfile(salespersonId?: string) {
         dealsCount: sales.length,
         currentStreak: streakRes.data?.current_streak || 0,
         longestStreak: streakRes.data?.longest_streak || 0,
-        league: leagueRes.data?.league || null,
-        leaguePoints: leagueRes.data?.points || 0,
+        league: leagueRes.data?.leagues?.name ?? null,
+        leagueTier: leagueRes.data?.leagues?.tier ?? null,
+        leaguePoints: leagueRes.data?.weekly_xp ?? 0,
         badgeCount,
         totalXp,
         kudosReceived: kudosRes.data?.length || 0,

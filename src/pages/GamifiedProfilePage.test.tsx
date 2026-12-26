@@ -14,6 +14,8 @@ import type { GamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
 const AUTH_USER_ID = 'auth-user-0000-0000';
 const SALESPERSON_ID = 'sp-1111-2222';
 
+const perfilState = { isError: false };
+
 const authState: {
   salesperson: { id: string } | null;
   isLoading: boolean;
@@ -65,26 +67,29 @@ vi.mock('@/hooks/gamification/useGamifiedProfile', () => ({
   useGamifiedProfile: (salespersonId?: string) => {
     idsRecebidos.perfil.push(salespersonId);
     return {
-      data: salespersonId
-        ? ({
-            id: salespersonId,
-            name: 'Vendedor Logado',
-            avatar_url: null,
-            role: 'closer',
-            rank: 3,
-            totalSales: 12000,
-            dealsCount: 4,
-            currentStreak: 2,
-            longestStreak: 7,
-            league: 'Liga Ouro',
-            leaguePoints: 120,
-            badgeCount: 5,
-            totalXp: 400,
-            kudosReceived: 9,
-            h2hWins: 2,
-            h2hLosses: 1,
-          } satisfies GamifiedProfile)
-        : null,
+      isError: perfilState.isError,
+      data:
+        salespersonId && !perfilState.isError
+          ? ({
+              id: salespersonId,
+              name: 'Vendedor Logado',
+              avatar_url: null,
+              role: 'closer',
+              rank: 3,
+              totalSales: 12000,
+              dealsCount: 4,
+              currentStreak: 2,
+              longestStreak: 7,
+              league: 'Liga Ouro',
+              leagueTier: 3,
+              leaguePoints: 120,
+              badgeCount: 5,
+              totalXp: 400,
+              kudosReceived: 9,
+              h2hWins: 2,
+              h2hLosses: 1,
+            } satisfies GamifiedProfile)
+          : null,
       isLoading: false,
     };
   },
@@ -137,6 +142,7 @@ describe('GamifiedProfilePage', () => {
   beforeEach(() => {
     authState.salesperson = { id: SALESPERSON_ID };
     authState.isLoading = false;
+    perfilState.isError = false;
     idsRecebidos.perfil = [];
     idsRecebidos.xp = [];
     idsRecebidos.historicoXP = [];
@@ -201,6 +207,14 @@ describe('GamifiedProfilePage', () => {
 
     expect(screen.getByText('Últimos XP')).toBeInTheDocument();
     expect(screen.getByText('Nenhum XP registrado')).toBeInTheDocument();
+  });
+
+  it('falha na leitura do perfil mostra o erro, não um perfil zerado', () => {
+    perfilState.isError = true;
+    renderPage();
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar');
+    expect(screen.queryByTestId('badges-gallery')).not.toBeInTheDocument();
   });
 
   it('usuario sem vendedor vinculado ve o motivo, nao um perfil em branco', () => {

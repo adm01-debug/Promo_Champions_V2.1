@@ -3,7 +3,17 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Zap, Target, Flame, Trophy, Star, Gift, TrendingUp, Clock } from 'lucide-react';
+import {
+  Zap,
+  Target,
+  Flame,
+  Trophy,
+  Star,
+  Gift,
+  TrendingUp,
+  Clock,
+  Award,
+} from 'lucide-react';
 import { format, formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -25,6 +35,7 @@ const SOURCE_CONFIG: Record<
   streak: { icon: Flame, color: 'text-streak', label: 'Sequência' },
   bonus: { icon: Trophy, color: 'text-coins', label: 'Bônus' },
   sale: { icon: TrendingUp, color: 'text-primary', label: 'Venda' },
+  badge: { icon: Award, color: 'text-coins', label: 'Badge' },
   test: { icon: Gift, color: 'text-info', label: 'Teste' },
   default: { icon: Star, color: 'text-xp', label: 'XP' },
 };
