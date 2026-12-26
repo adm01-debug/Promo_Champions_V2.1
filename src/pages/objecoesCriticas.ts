@@ -62,7 +62,7 @@ function normalizar(v: string | null): string | null {
 /**
  * Motivos de perda do período, do mais frequente para o menos.
  *
- * Agrupa pela lista do dono (Valor, Prazo, Atendimento, Desistiu da compra):
+ * Agrupa pela lista do dono (7 motivos):
  * perda gravada com a lista antiga ("Preço", "Prazo de entrega"…) é contada no
  * motivo novo correspondente, sem regravar nada no banco (`motivoCanonico`).
  *
