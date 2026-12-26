@@ -1,6 +1,7 @@
 -- SO EM BANCO DESCARTAVEL (cria pedido de teste). Nao entra no run-sql-tests.sh.
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql
+--   psql <url> -f supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/alteracao_de_pedido.sql
 BEGIN;
 CREATE FUNCTION pg_temp.logar(p uuid) RETURNS void LANGUAGE sql AS $$
@@ -109,6 +110,20 @@ SELECT pg_temp.exige((SELECT areas_para_decidir @> '{financeiro,arte_final}' FRO
 SELECT public.alteracao_pedido_decidir(pg_temp.aberta(), 'financeiro', true);
 SELECT pg_temp.deve_falhar($$SELECT public.alteracao_pedido_decidir(pg_temp.aberta(), 'arte_final', true)$$, 'JA_DECIDIU');
 SELECT pg_temp.exige((SELECT status = 'em_aprovacao' FROM public.alteracao_pedido), 'tres nao bastam');
+-- prazo de 4 h uteis: cobra uma vez, e so quem ainda pode decidir
+SELECT pg_temp.exige((SELECT prazo_em = public.comercial_horas_uteis_somar(solicitado_em, 4) FROM public.alteracao_pedido), 'prazo de 4 h uteis');
+SELECT pg_temp.exige((SELECT NOT atrasada AND prazo_em IS NOT NULL FROM public.alteracao_pedido_listar()), 'lista mostra o prazo');
+SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now()) = 0, 'no prazo nao cobra');
+SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now() + interval '10 days') = 1, 'passou do prazo');
+SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now() + interval '11 days') = 0, 'uma cobranca so');
+SELECT pg_temp.exige((SELECT array_agg(user_id ORDER BY user_id) = ARRAY[pg_temp.u(5), pg_temp.u(6)] FROM public.notifications
+  WHERE title LIKE '%fora do prazo%' AND message LIKE '%falta decidir: arte-final'), 'cobrados: arte-final e gestao');
+-- o prazo e parametro de tela, e gravar outra regra nao o apaga
+SELECT pg_temp.logar(pg_temp.u(2));
+SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste', 6);
+SELECT public.comercial_parametro_orcamento_definir(6, 3500, 'bloquear', 'teste');
+SELECT pg_temp.exige((SELECT alteracao_aprovacao_horas = 6 AND validade_dias = 6 FROM public.comercial_parametro_orcamento_vigente()), 'horas mantidas');
+SELECT pg_temp.deve_falhar($$SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste', 0)$$, 'aprovacao_horas_check');
 SELECT pg_temp.logar(pg_temp.u(5));
 SELECT pg_temp.exige(public.alteracao_pedido_decidir(pg_temp.aberta(), 'arte_final', true) = 'aguardando_cliente', 'quarta aprovacao');
 SELECT pg_temp.exige((SELECT total = 950 FROM public.orders WHERE order_number = 'PED-T1'), 'pedido intacto ate o cliente aprovar');

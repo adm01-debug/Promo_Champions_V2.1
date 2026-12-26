@@ -12,6 +12,7 @@ const P: ParametroOrcamento = {
   validade_dias: 7,
   pedido_minimo: 3500,
   pedido_minimo_modo: 'avisar',
+  alteracao_aprovacao_horas: 4,
 };
 
 describe('regras do orçamento', () => {

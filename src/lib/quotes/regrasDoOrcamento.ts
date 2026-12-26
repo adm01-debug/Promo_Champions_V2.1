@@ -7,6 +7,8 @@ export interface ParametroOrcamento {
   validade_dias: number;
   pedido_minimo: number;
   pedido_minimo_modo: 'avisar' | 'bloquear';
+  /** Horas úteis para cada área decidir a alteração de um pedido formalizado. */
+  alteracao_aprovacao_horas: number;
 }
 
 /** Última data aceita para a proposta, em 'AAAA-MM-DD'. O banco confere de novo. */
@@ -29,7 +31,7 @@ export function avisoDePedidoMinimo(
   if (!p || moeda !== 'BRL' || total <= 0 || total >= p.pedido_minimo) return null;
   const minimo = formatBRL(p.pedido_minimo, { decimals: 2 });
   return p.pedido_minimo_modo === 'bloquear'
-    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar o rascunho, mas não para enviar.`
+    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar o rascunho, mas não para enviar sem exceção aprovada pelo Coordenador Comercial.`
     : `Abaixo do pedido mínimo de ${minimo}.`;
 }
 
