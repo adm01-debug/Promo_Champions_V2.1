@@ -7,7 +7,7 @@
     "itens_de_menu": 231,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1070,
+    "hooks_distintos": 1071,
     "problemas": 0
   },
   "urls": [
@@ -4033,7 +4033,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useActivities",
@@ -4060,6 +4060,10 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
+          "nome": "useContactFrequencyRules",
+          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
+        },
+        {
           "nome": "useCreateActivity",
           "arquivo": "src/hooks/activities/useActivities.ts"
         },
@@ -4074,6 +4078,10 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "usePagination",
@@ -4129,14 +4137,19 @@
         "activity_audit_logs",
         "activity_goals",
         "blocked_ips",
+        "cadence_tasks",
+        "call_logs",
         "clients",
         "ip_whitelist",
         "known_devices",
         "login_attempts",
         "rate_limit_logs",
+        "sales",
         "sales_goals",
         "salespeople",
-        "sdr_alert_configs"
+        "salesperson_preferences",
+        "sdr_alert_configs",
+        "twilio_call_sessions"
       ],
       "imports_quebrados": []
     },
@@ -4876,7 +4889,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 71,
+      "arquivos_lidos": 73,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -5007,6 +5020,10 @@
           "arquivo": "src/hooks/cadences/useLeadLogs.ts"
         },
         {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
+        },
+        {
           "nome": "useMessageTemplates",
           "arquivo": "src/hooks/useMultichannel.ts"
         },
@@ -5095,6 +5112,7 @@
         "record_successful_login_attempt"
       ],
       "tabelas": [
+        "activities",
         "blocked_ips",
         "cadence_ab_assignments",
         "cadence_ab_tests",
@@ -5107,6 +5125,7 @@
         "cadence_tasks",
         "cadence_versions",
         "cadences",
+        "call_logs",
         "channel_interactions",
         "error_logs",
         "intent_audit_logs",
@@ -5121,6 +5140,7 @@
         "salespeople",
         "salesperson_preferences",
         "tabela",
+        "twilio_call_sessions",
         "user_roles"
       ],
       "imports_quebrados": []
@@ -6012,7 +6032,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 91,
+      "arquivos_lidos": 93,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6143,6 +6163,10 @@
           "arquivo": "src/hooks/useSystemSoundSettings.ts"
         },
         {
+          "nome": "useTerritoryOptions",
+          "arquivo": "src/hooks/sales/useTerritoryOptions.ts"
+        },
+        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -6237,6 +6261,7 @@
         "tasks",
         "team_custom_fields",
         "teams",
+        "territories",
         "user_2fa",
         "user_2fa_backup_codes",
         "user_mfa_settings",
@@ -9399,7 +9424,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 23,
+      "arquivos_lidos": 28,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9416,6 +9441,10 @@
         {
           "nome": "useCheckIPStatus",
           "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
+          "nome": "useContactFrequencyRules",
+          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useCreateQueue",
@@ -9436,6 +9465,10 @@
         {
           "nome": "useInitiateCall",
           "arquivo": "src/hooks/dialer/useClickToCall.ts"
+        },
+        {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useLogCall",
@@ -9506,7 +9539,9 @@
       ],
       "tabelas": [
         "account_contacts",
+        "activities",
         "blocked_ips",
+        "cadence_tasks",
         "call_logs",
         "channel_credentials",
         "dialer_queue_items",
@@ -9517,6 +9552,7 @@
         "rate_limit_logs",
         "sales",
         "salespeople",
+        "salesperson_preferences",
         "twilio_call_sessions",
         "user_roles"
       ],
@@ -11080,7 +11116,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -11123,6 +11159,10 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
+          "nome": "useContactFrequencyRules",
+          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
+        },
+        {
           "nome": "useCreateActivity",
           "arquivo": "src/hooks/activities/useActivities.ts"
         },
@@ -11133,6 +11173,10 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useSalespeople",
@@ -11177,6 +11221,8 @@
         "activity_goals",
         "app_config",
         "blocked_ips",
+        "cadence_tasks",
+        "call_logs",
         "clients",
         "ip_whitelist",
         "known_devices",
@@ -11185,7 +11231,9 @@
         "sales",
         "sales_goals",
         "salespeople",
+        "salesperson_preferences",
         "salesperson_xp",
+        "twilio_call_sessions",
         "xp_history"
       ],
       "imports_quebrados": []
@@ -15135,7 +15183,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 89,
+      "arquivos_lidos": 92,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15164,6 +15212,10 @@
         {
           "nome": "useClients",
           "arquivo": "src/hooks/crm/useClients.ts"
+        },
+        {
+          "nome": "useContactFrequencyRules",
+          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useConversationAnalyses",
@@ -15208,6 +15260,10 @@
         {
           "nome": "useLeadTemperatureDistribution",
           "arquivo": "src/hooks/useSDRMetrics.ts"
+        },
+        {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useNextItem",
@@ -15311,6 +15367,7 @@
         "app_config",
         "audit_logs",
         "blocked_ips",
+        "cadence_tasks",
         "call_logs",
         "channel_credentials",
         "clients",
@@ -15328,6 +15385,7 @@
         "sales",
         "sales_goals",
         "salespeople",
+        "salesperson_preferences",
         "salesperson_xp",
         "sdr_alert_history",
         "sdr_performance_settings",
@@ -16080,7 +16138,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 75,
+      "arquivos_lidos": 80,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16109,6 +16167,10 @@
         {
           "nome": "useClients",
           "arquivo": "src/hooks/crm/useClients.ts"
+        },
+        {
+          "nome": "useContactFrequencyRules",
+          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useCreateActivity",
@@ -16141,6 +16203,10 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
+        },
+        {
+          "nome": "useLimiteDeLigacoes",
+          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useProductRecommendations",
@@ -16249,6 +16315,7 @@
         "cadence_steps",
         "cadence_tasks",
         "cadences",
+        "call_logs",
         "circuit_breaker_events",
         "clients",
         "ip_whitelist",
@@ -16261,8 +16328,10 @@
         "sales_goals",
         "sales_with_markup",
         "salespeople",
+        "salesperson_preferences",
         "saved_filters",
         "territories",
+        "twilio_call_sessions",
         "user_app_settings",
         "user_roles",
         "whatsapp_conversations"
@@ -18801,8 +18870,13 @@
     "useContactFrequencyRules": {
       "arquivo": "src/hooks/sales/useContactFrequencyRules.ts",
       "urls": [
+        "/atividades",
         "/cadencias",
-        "/cadencias-orcamentos"
+        "/cadencias-orcamentos",
+        "/engagement/dialer",
+        "/metas-atividades",
+        "/sdr",
+        "/vendas"
       ]
     },
     "useContactSendProfile": {
@@ -20849,6 +20923,17 @@
       "arquivo": "src/hooks/gamification/useLevelUpCelebration.ts",
       "urls": [
         "/vendedores"
+      ]
+    },
+    "useLimiteDeLigacoes": {
+      "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts",
+      "urls": [
+        "/atividades",
+        "/cadencias",
+        "/engagement/dialer",
+        "/metas-atividades",
+        "/sdr",
+        "/vendas"
       ]
     },
     "useLimpezaLogs": {
@@ -23524,6 +23609,7 @@
     "useTerritoryOptions": {
       "arquivo": "src/hooks/sales/useTerritoryOptions.ts",
       "urls": [
+        "/configuracoes",
         "/vendas"
       ]
     },

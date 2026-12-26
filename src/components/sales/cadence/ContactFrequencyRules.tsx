@@ -57,7 +57,7 @@ export function ContactFrequencyRules() {
             )}
           </div>
           <CardDescription>
-            Evite incomodar o lead e garanta que mensagens humanas tenham prioridade.
+            Evite incomodar o lead com contatos em excesso.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
@@ -66,7 +66,8 @@ export function ContactFrequencyRules() {
             <AlertDescription>
               Aplicadas automaticamente no envio das cadências: e-mails e mensagens fora
               do horário silencioso, acima do teto diário ou antes do intervalo mínimo
-              ficam retidos para a próxima janela.
+              ficam retidos para a próxima janela. O limite de ligações não bloqueia: ao
+              atingi-lo, as telas de ligação mostram um aviso (zero = sem limite).
             </AlertDescription>
           </Alert>
           {!hasSalesperson && (
@@ -174,13 +175,14 @@ export function ContactFrequencyRules() {
             <div className="space-y-0.5">
               <Label className="text-base">Priorizar Mensagens Humanas</Label>
               <p className="text-sm text-muted-foreground">
-                Se o lead responder ou mostrar alto interesse, pausar fluxos automáticos
-                para permitir intervenção humana.
+                Ainda não altera os envios. Para parar quando o lead responder, use as
+                regras da cadência (&quot;O cliente respondeu&quot;).
               </p>
             </div>
             <Switch
+              aria-label="Priorizar Mensagens Humanas"
               checked={config.prioritize_human}
-              onCheckedChange={v => setConfig(prev => ({ ...prev, prioritize_human: v }))}
+              disabled
             />
           </div>
 
