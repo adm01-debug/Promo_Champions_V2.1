@@ -40,7 +40,7 @@ export const useFilteredWinLossAnalyses = (filters: WinLossFilterState) =>
       const { data, error } = await q;
       if (error) throw error;
       // Perda analisada com a lista antiga ("Preço", "Prazo de entrega"…) entra no
-      // motivo do dono (Valor, Prazo, Atendimento, Desistiu da compra); o banco
+      // motivo da lista do dono (7 motivos); o banco
       // não é regravado e texto fora das listas aparece como veio.
       let rows = ((data ?? []) as WLAnalysisRow[]).map(r =>
         r.outcome === 'lost'

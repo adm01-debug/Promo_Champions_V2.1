@@ -16,8 +16,9 @@ export function useTodayMood(salespersonId: string | undefined, today: string) {
         .eq('salesperson_id', salespersonId)
         .eq('entry_date', today)
         .maybeSingle();
-      if (error || !data) return null;
-      return data.mood_value;
+      // Falha de leitura não é "sem registro hoje": o widget mostra estado de erro.
+      if (error) throw error;
+      return data?.mood_value ?? null;
     },
     enabled: !!salespersonId,
   });

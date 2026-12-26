@@ -79,7 +79,16 @@ const DESTRUCTIVE_EXEMPTION = /DELETE\/TRUNCATE SEM WHERE: INTENCIONAL/;
 // `migrationsPorPr` é [{ numero, paths: [...] }] com os caminhos completos de
 // supabase/migrations/ de cada PR aberta. O próprio PR deve ser excluído pelo
 // chamador (ou vem como `numero` igual a `prAtual`, e aqui é ignorado).
-export function colisoesDeVersaoNaFila(versoesDestePr, migrationsPorPr, prAtual) {
+//
+// `identicas` traz as chaves `<numero>:<path>` das PRs que carregam o MESMO
+// arquivo, byte a byte (ver copiasIdenticas). Não é colisão: é a mesma DDL em
+// uma entrega que junta outras, e pular a segunda não perde nada.
+export function colisoesDeVersaoNaFila(
+  versoesDestePr,
+  migrationsPorPr,
+  prAtual,
+  identicas = new Set(),
+) {
   const problemas = [];
   for (const { numero, paths } of migrationsPorPr) {
     if (prAtual !== undefined && prAtual !== null && Number(numero) === Number(prAtual)) continue;
@@ -90,6 +99,7 @@ export function colisoesDeVersaoNaFila(versoesDestePr, migrationsPorPr, prAtual)
       const versao = nome.slice(0, nome.indexOf('_'));
       const minha = versoesDestePr.get(versao);
       if (minha === undefined) continue;
+      if (nome === minha && identicas.has(`${numero}:${path}`)) continue;
       problemas.push(
         `${MIGRATIONS_DIR}/${minha}: versão '${versao}' já está ocupada pela PR aberta #${numero} ` +
           `(${nome}) — o ledger supabase_migrations.schema_migrations registra cada versão uma ` +
@@ -99,6 +109,35 @@ export function colisoesDeVersaoNaFila(versoesDestePr, migrationsPorPr, prAtual)
     }
   }
   return problemas;
+}
+
+// Regra 9: quais arquivos de outras PRs são cópia exata do que este PR traz.
+// Compara o hash do blob do git (o mesmo do `git hash-object`), então um espaço
+// de diferença já deixa de ser cópia. Resposta ruim da API = não é cópia: a
+// dúvida continua reprovando.
+export async function copiasIdenticas(
+  versoesDestePr,
+  migrationsPorPr,
+  prAtual,
+  { repoSlug, token, hashLocal, fetchImpl = fetch },
+) {
+  const identicas = new Set();
+  for (const { numero, paths, head } of migrationsPorPr) {
+    if (Number(numero) === Number(prAtual) || !head) continue;
+    for (const path of paths) {
+      const nome = path.slice(MIGRATIONS_DIR.length + 1);
+      if (!path.startsWith(`${MIGRATIONS_DIR}/`) || !NAME_PATTERN.test(nome)) continue;
+      if (versoesDestePr.get(nome.slice(0, nome.indexOf('_'))) !== nome) continue;
+      const resposta = await fetchImpl(
+        `https://api.github.com/repos/${repoSlug}/contents/${path}?ref=${head}`,
+        { headers: { Authorization: `Bearer ${token}`, 'User-Agent': 'check-migrations-gate' } },
+      );
+      if (!resposta.ok) continue;
+      const { sha } = await resposta.json();
+      if (sha && sha === hashLocal(path)) identicas.add(`${numero}:${path}`);
+    }
+  }
+  return identicas;
 }
 
 // Regra 9 (parte de rede): lista as migrations de cada PR aberta.
@@ -112,7 +151,7 @@ export async function migrationsDasPrsAbertas(repoSlug, token, fetchImpl = fetch
   repository(owner:$owner,name:$name){
     pullRequests(states:OPEN,first:50,after:$cursor){
       pageInfo{hasNextPage endCursor}
-      nodes{ number files(first:100){nodes{path}} }
+      nodes{ number headRefOid files(first:100){nodes{path}} }
     }
   }
 }`;
@@ -136,6 +175,7 @@ export async function migrationsDasPrsAbertas(repoSlug, token, fetchImpl = fetch
     for (const no of pr.nodes ?? []) {
       resultado.push({
         numero: no.number,
+        head: no.headRefOid,
         paths: (no.files?.nodes ?? []).map((f) => f.path),
       });
     }
@@ -417,10 +457,19 @@ if (baseRef) {
         const prAtual = /refs\/pull\/(\d+)\//.exec(process.env.GITHUB_REF ?? '')?.[1];
         try {
           const migrationsPorPr = await migrationsDasPrsAbertas(repoSlug, token);
+          const identicas = await copiasIdenticas(versoesAdicionadas, migrationsPorPr, prAtual, {
+            repoSlug,
+            token,
+            hashLocal: (path) => git(['hash-object', path]).trim(),
+          });
+          for (const copia of identicas) {
+            warnings.push(`regra 9: a PR aberta #${copia.replace(':', ' traz cópia idêntica de ')}`);
+          }
           for (const problema of colisoesDeVersaoNaFila(
             versoesAdicionadas,
             migrationsPorPr,
             prAtual,
+            identicas,
           )) {
             fail(problema);
           }
