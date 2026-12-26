@@ -1,6 +1,10 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import {
+  EntradaEngagementScoreRecompute,
+  lerEntradaInterna,
+} from "../_shared/entrada-interna.ts";
+import {
   getServiceClient,
   getUserClient,
   UnauthorizedError,
@@ -8,7 +12,7 @@ import {
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 Deno.serve(
-  withRequestId("engagement-score-recompute", async (req, _ctx) => {
+  withRequestId("engagement-score-recompute", async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: corsHeaders });
@@ -59,15 +63,13 @@ Deno.serve(
         "bulk_recompute_engagement opera sobre todos os owners",
       );
 
-      let ownerId: string | null = null;
-      if (req.method === "POST") {
-        try {
-          const body = await req.json();
-          ownerId = (body?.ownerId as string | undefined) ?? null;
-        } catch {
-          ownerId = null;
-        }
-      }
+      const entrada = await lerEntradaInterna(
+        req,
+        EntradaEngagementScoreRecompute,
+        { requestId: ctx.requestId, corsHeaders },
+      );
+      if (!entrada.ok) return entrada.resposta;
+      const ownerId: string | null = entrada.dados.ownerId ?? null;
 
       const { data, error } = await admin.rpc("bulk_recompute_engagement", {
         _owner_id: ownerId,
