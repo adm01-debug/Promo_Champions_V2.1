@@ -1,11 +1,8 @@
 import type { TerritoryOption } from '@/hooks/sales/useTerritoryOptions';
+import { normalizarTerritorio } from '@/lib/territorio';
 
 /** Valor do Select quando o usuario escolhe nao vincular territorio. */
 export const SEM_TERRITORIO = '__sem_territorio__';
-
-function normalizar(valor: string): string {
-  return valor.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-}
 
 // territories.name nasce de COALESCE(product_name, category, 'Outros'), logo o
 // territorio da venda e o que casa com o produto e, na falta dele, a categoria.
@@ -16,7 +13,9 @@ export function sugerirTerritorio(
 ): string | undefined {
   for (const alvo of [productName, category]) {
     if (!alvo || !alvo.trim()) continue;
-    const achado = territorios.find(t => normalizar(t.name) === normalizar(alvo));
+    const achado = territorios.find(
+      t => normalizarTerritorio(t.name) === normalizarTerritorio(alvo)
+    );
     if (achado) return achado.id;
   }
   return undefined;

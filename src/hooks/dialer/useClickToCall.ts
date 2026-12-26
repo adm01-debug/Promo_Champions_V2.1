@@ -54,6 +54,7 @@ export const useInitiateCall = () => {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['twilio-sessions'] });
+      qc.invalidateQueries({ queryKey: ['call-logs'] });
       toast.success('Chamada iniciada');
     },
     onError: (e: Error) => toast.error(`Erro: ${e.message}`),
