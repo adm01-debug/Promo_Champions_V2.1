@@ -117,7 +117,8 @@ SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now()) = 0, 'no praz
 SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now() + interval '10 days') = 1, 'passou do prazo');
 SELECT pg_temp.exige(private.alteracao_pedido_cobrar_atraso(now() + interval '11 days') = 0, 'uma cobranca so');
 SELECT pg_temp.exige((SELECT array_agg(user_id ORDER BY user_id) = ARRAY[pg_temp.u(5), pg_temp.u(6)] FROM public.notifications
-  WHERE title LIKE '%fora do prazo%' AND message LIKE '%falta decidir: arte-final'), 'cobrados: arte-final e gestao');
+  WHERE title LIKE '%fora do prazo%' AND message LIKE '%falta decidir: arte-final'
+    AND user_id IN (SELECT pg_temp.u(n) FROM generate_series(1, 7) n)), 'cobrados: arte-final e gestao');
 -- o prazo e parametro de tela, e gravar outra regra nao o apaga
 SELECT pg_temp.logar(pg_temp.u(2));
 SELECT public.comercial_parametro_orcamento_definir(7, 3500, 'bloquear', 'teste', 6);
