@@ -1,6 +1,7 @@
-// `notifications.user_id` é o id de login (auth.users), nunca `salespeople.id`:
-// o sino e a RLS filtram por `auth.uid()`. Estes testes executam as edge
-// functions com um PostgREST falso e olham o que elas realmente gravam.
+// `notifications.user_id` é o id de login (auth.users), não `salespeople.id`:
+// o sino e a RLS filtram por `auth.uid()`. Exceção: churn de vendedor sem login,
+// que admin/gestor leem no histórico. Estes testes executam as edge functions
+// com um PostgREST falso e olham o que elas realmente gravam.
 //
 // Sem import de std: roda onde deno.land é bloqueado.
 
@@ -124,7 +125,7 @@ const opcoes = { sanitizeOps: false, sanitizeResources: false };
 
 Deno.test({
   ...opcoes,
-  name: 'churn: aviso vai para o login e quem não tem login ainda ganha a tarefa',
+  name: 'churn: aviso vai para o login; sem login fica no histórico com o id de vendedor',
   async fn() {
     const antiga = new Date(Date.now() - 70 * 86400000).toISOString();
     const { status, corpo, gravado } = await executar(
@@ -146,10 +147,10 @@ Deno.test({
     );
 
     iguais(status, 200, 'status');
-    iguais(corpo.created, 1, 'avisos criados');
+    iguais(corpo.created, 2, 'avisos criados');
     iguais(
       gravado.notifications.map(n => n.user_id),
-      [LOGIN],
+      [LOGIN, SEM_LOGIN],
       'destinatários'
     );
     iguais(

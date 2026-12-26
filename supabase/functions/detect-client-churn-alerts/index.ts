@@ -281,46 +281,44 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
         a.threshold_days > 0 ? ` · limite ${a.level}: ${a.threshold_days}d` : '';
       const message = `${a.client_name} está há ${a.days_since} dias sem comprar${avgPart}${limitPart}.`;
 
-      // Sem login não há sino; a tarefa e o estado seguem normalmente.
-      const authUserId = loginBySeller.get(a.salesperson_id);
-      if (authUserId) {
-        const { valid: validNotifications, invalid: invalidNotifications } =
-          partitionNotificationBatch([
-            {
-              user_id: authUserId,
-              type: 'churn_alert',
-              category: 'sales',
-              priority,
-              title,
-              message,
-              icon: '⏰',
-              action_url: `/clientes?search=${encodeURIComponent(a.client_name)}`,
-              action_label: 'Ver cliente',
-              metadata: {
-                client_name: a.client_name,
-                days_since: a.days_since,
-                level: a.level,
-                expected_interval_days: a.expected_interval_days,
-                threshold_days: a.threshold_days,
-              },
-              expires_at: new Date(now.getTime() + 7 * 86400000).toISOString(),
+      // Sem login não há sino, mas o histórico do admin/gestor precisa do alerta:
+      // nesse caso a linha fica com o id de vendedor.
+      const { valid: validNotifications, invalid: invalidNotifications } =
+        partitionNotificationBatch([
+          {
+            user_id: loginBySeller.get(a.salesperson_id) ?? a.salesperson_id,
+            type: 'churn_alert',
+            category: 'sales',
+            priority,
+            title,
+            message,
+            icon: '⏰',
+            action_url: `/clientes?search=${encodeURIComponent(a.client_name)}`,
+            action_label: 'Ver cliente',
+            metadata: {
+              client_name: a.client_name,
+              days_since: a.days_since,
+              level: a.level,
+              expected_interval_days: a.expected_interval_days,
+              threshold_days: a.threshold_days,
             },
-          ]);
-        if (invalidNotifications.length > 0) {
-          log('error', 'invalid_churn_notification', {
-            reasons: invalidNotifications.map(i => i.reason),
-          });
-          continue;
-        }
-        const { error: insErr } = await supabase
-          .from('notifications')
-          .insert(validNotifications);
-        if (insErr) {
-          log('error', 'notification_insert_failed', { error: insErr.message });
-          continue;
-        }
-        created++;
+            expires_at: new Date(now.getTime() + 7 * 86400000).toISOString(),
+          },
+        ]);
+      if (invalidNotifications.length > 0) {
+        log('error', 'invalid_churn_notification', {
+          reasons: invalidNotifications.map(i => i.reason),
+        });
+        continue;
       }
+      const { error: insErr } = await supabase
+        .from('notifications')
+        .insert(validNotifications);
+      if (insErr) {
+        log('error', 'notification_insert_failed', { error: insErr.message });
+        continue;
+      }
+      created++;
 
       // Auto-create follow-up task with dedup + cooldown per client/salesperson
       let newTaskId: string | null = null;

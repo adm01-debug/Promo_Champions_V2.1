@@ -147,7 +147,7 @@ const AdminHistoricoAlertasChurn = () => {
     return m;
   }, [salespeople]);
 
-  // Os alertas novos usam o id de login; os antigos, o id de vendedor.
+  // Alertas usam o id de login; os antigos e os de vendedor sem login, o de vendedor.
   const sellerUserIds = React.useMemo(() => {
     if (salespersonId === 'all') return null;
     const authId = salespeople?.find(s => s.id === salespersonId)?.auth_user_id;
