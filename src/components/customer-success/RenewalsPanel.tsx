@@ -98,7 +98,8 @@ export function RenewalsPanel() {
   const aviso = Number(form.noticeDays);
   const valido =
     !!form.accountId &&
-    !!form.date &&
+    // Ano com 5+ dígitos grava no banco e derruba o gráfico do CS 360.
+    /^\d{4}-/.test(form.date) &&
     form.value.trim() !== '' &&
     valor >= 0 &&
     Number.isInteger(aviso) &&
@@ -237,6 +238,7 @@ export function RenewalsPanel() {
                 <Input
                   id="rn-data"
                   type="date"
+                  max="9999-12-31"
                   value={form.date}
                   onChange={e => setForm({ ...form, date: e.target.value })}
                 />

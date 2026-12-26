@@ -77,7 +77,10 @@ export function QbrSchedulePanel() {
   const [paraExcluir, setParaExcluir] = useState<QbrSchedule | null>(null);
 
   const agendas = data ?? [];
-  const proxima = form.lastDate ? proximaQbr(form.lastDate, form.frequency) : null;
+  // O campo de data aceita ano com 5 ou 6 dígitos, que o date-fns não interpreta.
+  const proxima = /^\d{4}-/.test(form.lastDate)
+    ? proximaQbr(form.lastDate, form.frequency)
+    : null;
   const valido = !!form.accountId && !!proxima;
 
   const abrirNova = () => {
@@ -224,6 +227,7 @@ export function QbrSchedulePanel() {
                 <Input
                   id="qbr-ultima"
                   type="date"
+                  max="9999-12-31"
                   value={form.lastDate}
                   onChange={e => setForm({ ...form, lastDate: e.target.value })}
                 />

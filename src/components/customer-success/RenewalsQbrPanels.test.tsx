@@ -138,6 +138,21 @@ describe('RenewalsPanel', () => {
     });
   });
 
+  it('não grava data com ano fora de 4 dígitos, que derrubaria o CS 360', async () => {
+    render(<RenewalsPanel />);
+    await userEvent.click(screen.getByRole('button', { name: /Nova renovação/ }));
+    await escolherConta();
+    fireEvent.change(screen.getByLabelText('Valor do contrato (R$)'), {
+      target: { value: '100' },
+    });
+
+    const data = screen.getByLabelText('Data de renovação');
+    expect(data).toHaveAttribute('max', '9999-12-31');
+    fireEvent.change(data, { target: { value: '20261-06-10' } });
+
+    expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+  });
+
   it('edita preservando os campos gravados', async () => {
     renovacoes.data = [RENOVACAO];
     render(<RenewalsPanel />);
@@ -218,6 +233,22 @@ describe('QbrSchedulePanel', () => {
     });
     expect(screen.getByText(/Essa data já passou/)).toBeInTheDocument();
   });
+
+  it.each(['20261-01-01', '202600-01-01', '275760-09-01'])(
+    'não derruba a tela com a última QBR em %s',
+    async ultima => {
+      render(<QbrSchedulePanel />);
+      await userEvent.click(screen.getByRole('button', { name: /Nova agenda/ }));
+      await escolherConta();
+
+      const campo = screen.getByLabelText('Última QBR (ou início do ciclo)');
+      expect(campo).toHaveAttribute('max', '9999-12-31');
+      fireEvent.change(campo, { target: { value: ultima } });
+
+      expect(screen.queryByText(/Próxima QBR:/)).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled();
+    }
+  );
 
   it('lista a agenda inativa, permite editar e só exclui após confirmar', async () => {
     agendas.data = [AGENDA];
