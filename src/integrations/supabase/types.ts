@@ -9883,6 +9883,9 @@ export type Database = {
       follow_up_settings: {
         Row: {
           auto_reactivate_class_a: boolean | null
+          auto_reactivate_since: string | null
+          cadence_alerts_enabled: boolean
+          cadence_alerts_since: string | null
           cadence_days: number[] | null
           created_at: string | null
           current_whatsapp_version_id: string | null
@@ -9893,6 +9896,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null
@@ -9902,6 +9908,9 @@ export type Database = {
         }
         Update: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null

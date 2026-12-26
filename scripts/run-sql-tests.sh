@@ -118,6 +118,8 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  echo "[sql-tests] remote -- follow_up_rotina_diaria_assertions.sql (alertas de cadencia e tarefa de Classe A sem duplicar nem retroagir)"
+  remote_suite_psql follow_up_rotina_diaria_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \

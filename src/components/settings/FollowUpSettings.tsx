@@ -50,6 +50,7 @@ export function FollowUpSettings() {
   const [whatsappTemplate, setWhatsappTemplate] = useState('');
   const [cadenceDays, setCadenceDays] = useState('');
   const [autoReactivate, setAutoReactivate] = useState(false);
+  const [cadenceAlerts, setCadenceAlerts] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const { data: settings, isLoading } = useFollowUpSettings();
@@ -59,6 +60,7 @@ export function FollowUpSettings() {
       setWhatsappTemplate(settings.whatsapp_template || '');
       setCadenceDays(settings.cadence_days?.join(', ') || '');
       setAutoReactivate(settings.auto_reactivate_class_a || false);
+      setCadenceAlerts(settings.cadence_alerts_enabled || false);
     }
   }, [settings]);
 
@@ -90,7 +92,7 @@ export function FollowUpSettings() {
       const days = cadenceDays
         .split(',')
         .map(d => parseInt(d.trim()))
-        .filter(d => !isNaN(d));
+        .filter(d => d > 0);
 
       // 1. Create a version record if template changed
       if (settings?.whatsapp_template && settings.whatsapp_template !== targetTemplate) {
@@ -109,6 +111,7 @@ export function FollowUpSettings() {
           whatsapp_template: targetTemplate,
           cadence_days: days,
           auto_reactivate_class_a: autoReactivate,
+          cadence_alerts_enabled: cadenceAlerts,
           updated_at: new Date().toISOString(),
         })
         .eq('id', settings?.id || '');
@@ -256,7 +259,26 @@ export function FollowUpSettings() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-4 bg-primary/5 rounded-xl border border-primary/10">
+              <div className="flex items-center justify-between gap-4 p-4 rounded-xl border">
+                <div className="space-y-0.5">
+                  <Label htmlFor="cadence-alerts" className="text-sm font-bold">
+                    Avisar nos dias de cadência
+                  </Label>
+                  <p className="text-[11px] text-muted-foreground">
+                    Aviso no app ao vendedor, 1x por dia, quando um negócio aberto
+                    completa esses dias sem movimento. O que passou antes de ligar não é
+                    avisado.
+                  </p>
+                </div>
+                <Switch
+                  id="cadence-alerts"
+                  checked={cadenceAlerts}
+                  onCheckedChange={setCadenceAlerts}
+                  disabled={!isAdmin}
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-4 p-4 bg-primary/5 rounded-xl border border-primary/10">
                 <div className="space-y-0.5">
                   <Label className="text-sm font-bold flex items-center gap-2">
                     <Zap className="h-4 w-4 text-amber-500" />
@@ -264,6 +286,10 @@ export function FollowUpSettings() {
                   </Label>
                   <p className="text-[11px] text-muted-foreground">
                     Gerar tarefa automaticamente para leads Classe A congelados.
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    Lead Score 80+ e 15 dias sem movimento. Roda 1x por dia e vale para
+                    quem congelar depois de ligado.
                   </p>
                 </div>
                 <Switch
