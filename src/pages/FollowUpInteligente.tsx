@@ -536,7 +536,11 @@ const FollowUpInteligente = memo(() => {
                             ? 'Tarefa Criada'
                             : log.action_type === 'lead_reactivated'
                               ? 'Lead Reativado'
-                              : log.action_type}
+                              : log.action_type === 'cadence_alert'
+                                ? 'Alerta de Cadência'
+                                : log.action_type === 'auto_reactivation_task'
+                                  ? 'Reativação Automática'
+                                  : log.action_type}
                       </span>
                       <span className="text-[10px] text-muted-foreground uppercase font-black">
                         {format(new Date(log.created_at), 'dd/MM/yyyy HH:mm', {
