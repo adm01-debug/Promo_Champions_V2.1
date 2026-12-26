@@ -545,7 +545,7 @@ continua no repositório, **não funcionalidade ativa**: o cron foi desagendado 
 ### 15.3 Security Dashboard (`/seguranca`)
 
 - IP Blocking & Whitelisting
-- Geo-blocking (`geo_blocked_regions`)
+- Cadastro de países (`geo_blocked_regions`): só cadastro, não bloqueia acesso
 - Known Devices
 - Active Sessions com refresh tracking
 - Login Attempts log
