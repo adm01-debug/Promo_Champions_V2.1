@@ -63,6 +63,9 @@ function renderizar() {
 }
 
 const botao = () => screen.getByRole('button', { name: /adicionar regra/i });
+// Ordem na tela: território, vendedor, template.
+const selects = () =>
+  screen.getAllByRole('combobox') as [HTMLElement, HTMLElement, HTMLElement];
 
 describe('FollowUpTerritoryRules', () => {
   beforeEach(() => {
@@ -79,7 +82,7 @@ describe('FollowUpTerritoryRules', () => {
     renderizar();
     await screen.findByRole('option', { name: 'Sudeste' });
     await screen.findByRole('option', { name: 'reativacao' });
-    const [territorio, vendedor, template] = screen.getAllByRole('combobox');
+    const [territorio, vendedor, template] = selects();
 
     fireEvent.change(territorio, { target: { value: 'Sudeste' } });
     fireEvent.change(vendedor, { target: { value: 'none' } });
@@ -99,7 +102,7 @@ describe('FollowUpTerritoryRules', () => {
   it('não deixa criar regra sem vendedor nem território', async () => {
     renderizar();
     await screen.findByRole('option', { name: 'reativacao' });
-    const [, , template] = screen.getAllByRole('combobox');
+    const [, , template] = selects();
     fireEvent.change(template, { target: { value: 'tpl-1' } });
     expect(botao()).toBeDisabled();
   });
