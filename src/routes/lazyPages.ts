@@ -395,6 +395,9 @@ export const AlcadaDesconto = lazyWithPrefetch(
 // ─── Special Pages (no MainLayout) ──────────────────────────────────
 export const RaceSpectator = lazyWithPrefetch(() => import('@/pages/RaceSpectator'));
 export const OrderDetailPage = lazyWithPrefetch(() => import('@/pages/OrderDetailPage'));
+export const EnviosParciais = lazyWithPrefetch(
+  () => import('@/pages/admin/EnviosParciais')
+);
 export const SalesReportPage = lazyWithPrefetch(() => import('@/pages/SalesReportPage'));
 export const AcompanhamentoPedidos = lazyWithPrefetch(
   () => import('@/pages/AcompanhamentoPedidos')

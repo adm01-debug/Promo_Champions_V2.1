@@ -10,6 +10,7 @@ import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
+import { EnvioParcialCard } from '@/components/orders/EnvioParcialCard';
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useOrder } from '@/hooks/orders/useOrder';
 import { useOrderNps } from '@/hooks/orders/useOrderNps';
@@ -140,6 +141,11 @@ export default function AcompanhamentoPedidoDetalhe() {
                 subtotal={Number(order.subtotal)}
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
+              />
+              <EnvioParcialCard
+                pedidoId={order.id}
+                statusDoPedido={order.status}
+                itens={data.items}
               />
               <PedirExcecaoComercial
                 tipo="prazo"

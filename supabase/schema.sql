@@ -3097,6 +3097,18 @@ CREATE TABLE IF NOT EXISTS public.password_reset_requests (
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.pedido_envio_parcial (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "order_id" uuid not null,
+    "itens" jsonb not null,
+    "motivo" text not null,
+    "status" text default 'pendente'::text not null,
+    "solicitado_por" uuid,
+    "solicitado_em" timestamp with time zone default now() not null,
+    "decidido_por" uuid,
+    "decidido_em" timestamp with time zone,
+    "observacao" text
+);
 CREATE TABLE IF NOT EXISTS public.performance_bets (
     "id" uuid default gen_random_uuid() not null primary key,
     "salesperson_id" uuid not null,
@@ -5748,6 +5760,8 @@ ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_ids_check CHECK ((jsonb_typ
 ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::text));
 ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text, 'entregue'::text, 'morto'::text])));
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'completed'::text, 'expired'::text])));
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_itens_check CHECK (((jsonb_typeof(itens) = 'array'::text) AND (jsonb_array_length(itens) > 0)));
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'autorizado'::text, 'recusado'::text, 'cancelado'::text])));
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_bet_type_check CHECK ((bet_type = ANY (ARRAY['deals'::text, 'revenue'::text, 'calls'::text, 'meetings'::text, 'activities'::text])));
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_status_check CHECK ((status = ANY (ARRAY['active'::text, 'won'::text, 'lost'::text, 'cancelled'::text])));
 ALTER TABLE ONLY public.permissions ADD CONSTRAINT permissions_name_key UNIQUE (name);
@@ -6228,6 +6242,9 @@ ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_evento_id
 ALTER TABLE ONLY public.page_analytics ADD CONSTRAINT page_analytics_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.password_history ADD CONSTRAINT password_history_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.personal_assistant_nudges ADD CONSTRAINT personal_assistant_nudges_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.pipeline_coverage_recommendations ADD CONSTRAINT pipeline_coverage_recommendations_snapshot_id_fkey FOREIGN KEY (snapshot_id) REFERENCES pipeline_coverage_snapshots(id) ON DELETE CASCADE;
@@ -8387,6 +8404,8 @@ CREATE INDEX idx_xp_history_salesperson_id ON public.xp_history USING btree (sal
 CREATE INDEX outbox_entregas_evento_idx ON public.outbox_entregas USING btree (evento_id);
 CREATE INDEX outbox_entregas_vez_idx ON public.outbox_entregas USING btree (proxima_tentativa_em) WHERE (status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text]));
 CREATE INDEX outbox_tipo_idx ON public.outbox USING btree (tipo, ocorrido_em);
+CREATE INDEX pedido_envio_parcial_order_idx ON public.pedido_envio_parcial USING btree (order_id, solicitado_em DESC);
+CREATE UNIQUE INDEX pedido_envio_parcial_um_pendente ON public.pedido_envio_parcial USING btree (order_id) WHERE (status = 'pendente'::text);
 CREATE INDEX race_events_season_salesperson_idx ON public.race_events USING btree (season_id, salesperson_id, created_at DESC);
 CREATE INDEX webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
 CREATE INDEX webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING btree (outcome, received_at DESC);
@@ -10190,6 +10209,76 @@ begin
   end if;
   return NEW;
 end;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_status text;
+  v_linha  record;
+  v_saida  jsonb := '[]'::jsonb;
+  v_agora  bigint := 0;
+  v_resta  bigint;
+BEGIN
+  SELECT status INTO v_status FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF v_status IS NULL THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_status NOT IN ('confirmed', 'preparing') THEN
+    RAISE EXCEPTION '[PEDIDO_FORA_DE_FASE] Envio parcial so em pedido formalizado e ainda nao despachado.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_itens IS NULL OR jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 THEN
+    RAISE EXCEPTION '[ITENS_INVALIDOS] Informe ao menos um item.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  FOR v_linha IN
+    WITH pedido AS (
+      SELECT e->>'item_id' AS item_id, (e->>'quantidade')::numeric AS quantidade
+        FROM jsonb_array_elements(p_itens) e
+    )
+    SELECT p.item_id, count(*) AS vezes, min(p.quantidade) AS quantidade,
+           i.id, i.product_name, i.quantity,
+           COALESCE((
+             SELECT sum((x->>'quantidade')::int)
+               FROM public.pedido_envio_parcial a, jsonb_array_elements(a.itens) x
+              WHERE a.order_id = p_order_id AND a.status = 'autorizado'
+                AND x->>'item_id' = i.id::text), 0) AS ja_autorizado
+      FROM pedido p
+      LEFT JOIN public.order_items i ON i.id::text = p.item_id AND i.order_id = p_order_id
+     GROUP BY p.item_id, i.id, i.product_name, i.quantity
+  LOOP
+    IF v_linha.id IS NULL OR v_linha.vezes > 1
+       OR v_linha.quantidade IS NULL OR v_linha.quantidade < 1
+       OR v_linha.quantidade <> trunc(v_linha.quantidade) THEN
+      RAISE EXCEPTION '[ITENS_INVALIDOS] Item repetido, de outro pedido ou com quantidade invalida.'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF v_linha.quantidade > v_linha.quantity - v_linha.ja_autorizado THEN
+      RAISE EXCEPTION '[QUANTIDADE_MAIOR_QUE_O_SALDO] % tem saldo de % para envio.',
+        v_linha.product_name, v_linha.quantity - v_linha.ja_autorizado
+        USING ERRCODE = 'check_violation';
+    END IF;
+    v_agora := v_agora + v_linha.quantidade::bigint;
+    v_saida := v_saida || jsonb_build_object(
+      'item_id', v_linha.id, 'produto', v_linha.product_name, 'quantidade', v_linha.quantidade::int);
+  END LOOP;
+
+  SELECT COALESCE((SELECT sum(i.quantity) FROM public.order_items i WHERE i.order_id = p_order_id), 0)
+       - COALESCE((SELECT sum((x->>'quantidade')::int)
+                     FROM public.pedido_envio_parcial a, jsonb_array_elements(a.itens) x
+                    WHERE a.order_id = p_order_id AND a.status = 'autorizado'), 0)
+    INTO v_resta;
+  IF v_agora >= v_resta THEN
+    RAISE EXCEPTION '[NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN v_saida;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.refresh_competitive_ranking()
@@ -24114,6 +24203,152 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_cancelar(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  UPDATE public.pedido_envio_parcial
+     SET status = 'cancelado', decidido_por = auth.uid(), decidido_em = now()
+   WHERE id = p_id AND status = 'pendente' AND solicitado_por = auth.uid();
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[JA_DECIDIDO] So quem pediu cancela, e so enquanto estiver pendente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_s   public.pedido_envio_parcial%ROWTYPE;
+  v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  IF p_autorizar IS NULL THEN
+    RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO v_s FROM public.pedido_envio_parcial WHERE id = p_id FOR UPDATE;
+  IF v_s.id IS NULL OR v_s.status <> 'pendente' THEN
+    RAISE EXCEPTION '[JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_s.solicitado_por = v_uid THEN
+    RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu o envio parcial nao pode autorizar.'
+      USING ERRCODE = '42501';
+  END IF;
+  IF p_autorizar THEN
+    PERFORM private.pedido_envio_parcial_conferir(v_s.order_id, v_s.itens);
+  ELSIF v_obs IS NULL THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que recusou.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  UPDATE public.pedido_envio_parcial
+     SET status = CASE WHEN p_autorizar THEN 'autorizado' ELSE 'recusado' END,
+         decidido_por = v_uid, decidido_em = now(), observacao = v_obs
+   WHERE id = p_id;
+
+  IF v_s.solicitado_por IS NOT NULL THEN
+    INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+    SELECT v_s.solicitado_por, 'envio_parcial',
+           CASE WHEN p_autorizar THEN 'Envio parcial autorizado' ELSE 'Envio parcial recusado' END,
+           'Pedido ' || o.order_number || COALESCE(': ' || v_obs, ''),
+           'approval', 'high', '/acompanhamento-pedidos/' || o.id, 'Ver pedido',
+           jsonb_build_object('order_id', o.id, 'envio_parcial_id', p_id)
+      FROM public.orders o WHERE o.id = v_s.order_id;
+  END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_fila()
+ RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, itens jsonb, motivo text, status text, solicitado_em timestamp with time zone, decidido_em timestamp with time zone, observacao text, pedi_eu boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT e.id, e.order_id, o.order_number, COALESCE(q.client_name, c.name), s.name, e.itens, e.motivo,
+         e.status, e.solicitado_em, e.decidido_em, e.observacao, e.solicitado_por = auth.uid()
+    FROM public.pedido_envio_parcial e
+    JOIN public.orders o ON o.id = e.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients c ON c.id = o.client_id
+    LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
+   ORDER BY (e.status = 'pendente') DESC, e.solicitado_em DESC
+   LIMIT 100;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_pedido public.orders%ROWTYPE;
+  v_itens  jsonb;
+  v_id     uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id;
+  -- Pedido de outro vendedor responde igual a pedido inexistente.
+  IF v_pedido.id IS NULL
+     OR NOT (public.pode_aprovar_comercial()
+             OR (v_pedido.salesperson_id IS NOT NULL
+                 AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+
+  v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  BEGIN
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    RETURNING id INTO v_id;
+  EXCEPTION WHEN unique_violation THEN
+    RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
+      USING ERRCODE = 'unique_violation';
+  END;
+
+  -- Avisa o Coordenador Comercial; enquanto ninguem tiver o papel, avisa a gestao.
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+  SELECT DISTINCT r.user_id, 'envio_parcial', 'Envio parcial aguardando autorizacao',
+         'Pedido ' || v_pedido.order_number || ': ' || btrim(p_motivo),
+         'approval', 'high', '/admin/envios-parciais', 'Decidir',
+         jsonb_build_object('order_id', p_order_id, 'envio_parcial_id', v_id)
+    FROM public.user_roles r
+   WHERE r.user_id <> v_uid
+     AND (r.role::text = 'coordenador_comercial'
+          OR (r.role::text IN ('admin', 'manager')
+              AND NOT EXISTS (SELECT 1 FROM public.user_roles c
+                               WHERE c.role::text = 'coordenador_comercial' AND c.user_id <> v_uid)));
+  RETURN v_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -30866,6 +31101,7 @@ ALTER TABLE IF EXISTS public.outbox_entregas ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.page_analytics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_reset_requests ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.pedido_envio_parcial ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.performance_bets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.performance_impact_factors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.permissions ENABLE ROW LEVEL SECURITY;
@@ -31891,6 +32127,9 @@ CREATE POLICY "Users can view own password history" ON public.password_history A
 CREATE POLICY "Admins can manage password_reset_requests" ON public.password_reset_requests AS PERMISSIVE FOR ALL TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role)) WITH CHECK (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Users can insert own reset requests" ON public.password_reset_requests AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((user_id = auth.uid()) AND (user_email = get_current_user_email()) AND (status = 'pending'::text)));
 CREATE POLICY "Users can view their own reset requests" ON public.password_reset_requests AS PERMISSIVE FOR SELECT TO "authenticated" USING (((auth.uid() IS NOT NULL) AND (user_email = get_current_user_email())));
+CREATE POLICY "pedido_envio_parcial_select" ON public.pedido_envio_parcial AS PERMISSIVE FOR SELECT TO "authenticated" USING (((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1
+   FROM orders o
+  WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id()))))));
 CREATE POLICY "Users can insert own bets" ON public.performance_bets AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = get_current_salesperson_id()));
 CREATE POLICY "Users can read own or all bets" ON public.performance_bets AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = ( SELECT salespeople.id
    FROM salespeople
@@ -33071,6 +33310,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_history 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_history TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_reset_requests TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_reset_requests TO service_role;
+GRANT DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.pedido_envio_parcial TO service_role;
+GRANT SELECT ON TABLE public.pedido_envio_parcial TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_bets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_bets TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_impact_factors TO authenticated;
@@ -34188,6 +34429,14 @@ GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_cancelar(p_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_cancelar(p_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pick_step_variant(_step_id uuid) TO authenticated;
@@ -34436,6 +34685,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 -- 13. REVOKE EXECUTE DE PUBLIC (29)
 -- ==========================================================
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.audit_scrub(p_data jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.bi_atividades_por_dia(p_desde timestamp with time zone, p_ate timestamp with time zone, p_salesperson_id uuid) FROM PUBLIC;
@@ -34460,6 +34710,10 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pedido_envio_parcial_cancelar(p_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
@@ -34709,6 +34963,7 @@ COMMENT ON TABLE public.outbound_messages IS 'Tabela public.outbound_messages. E
 COMMENT ON TABLE public.page_analytics IS 'Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy "Admins can view all analytics", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos.';
 COMMENT ON TABLE public.password_history IS 'Histórico de hashes de senha associado a usuários, para controles de segurança.';
 COMMENT ON TABLE public.password_reset_requests IS 'Solicitações de redefinição de senha e seu fluxo de revisão.';
+COMMENT ON TABLE public.pedido_envio_parcial IS 'Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026).';
 COMMENT ON TABLE public.performance_bets IS 'Tabela public.performance_bets. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, bet_type text NOT NULL, target_value numeric NOT NULL, xp_wagered integer NOT NULL DEFAULT 100, xp_multiplier numeric NOT NULL DEFAULT 2.0, current_value numeric NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''active''::text, description text NULLABLE, starts_at timestamp with time zone NOT NULL DEFAULT now(), ends_at timestamp with time zone NOT NULL, resolved_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.performance_impact_factors IS 'Tabela public.performance_impact_factors. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, factor_name text NULLABLE, impact_score numeric(5,2) NULLABLE, description text NULLABLE, recorded_at timestamp with time zone NULLABLE DEFAULT now().';
 COMMENT ON TABLE public.permissions IS 'Catálogo de permissões identificadas por recurso e ação.';
@@ -39131,6 +39386,8 @@ COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade 
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
+COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';
+COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) IS 'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}].';
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
 COMMENT ON FUNCTION public.process_weekly_league_reset() IS 'Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.';

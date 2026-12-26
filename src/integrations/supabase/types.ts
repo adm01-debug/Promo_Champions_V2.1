@@ -13257,6 +13257,54 @@ export type Database = {
         }
         Relationships: []
       }
+      pedido_envio_parcial: {
+        Row: {
+          decidido_em: string | null
+          decidido_por: string | null
+          id: string
+          itens: Json
+          motivo: string
+          observacao: string | null
+          order_id: string
+          solicitado_em: string
+          solicitado_por: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens: Json
+          motivo: string
+          observacao?: string | null
+          order_id: string
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+        }
+        Update: {
+          decidido_em?: string | null
+          decidido_por?: string | null
+          id?: string
+          itens?: Json
+          motivo?: string
+          observacao?: string | null
+          order_id?: string
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_envio_parcial_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       performance_bets: {
         Row: {
           bet_type: string
@@ -28080,6 +28128,35 @@ export type Database = {
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
         Returns: Json
+      }
+      pedido_envio_parcial_cancelar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      pedido_envio_parcial_decidir: {
+        Args: { p_autorizar: boolean; p_id: string; p_observacao?: string }
+        Returns: undefined
+      }
+      pedido_envio_parcial_fila: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cliente: string
+          decidido_em: string
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          observacao: string
+          order_id: string
+          pedi_eu: boolean
+          solicitado_em: string
+          status: string
+          vendedor: string
+        }[]
+      }
+      pedido_envio_parcial_solicitar: {
+        Args: { p_itens: Json; p_motivo: string; p_order_id: string }
+        Returns: string
       }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
