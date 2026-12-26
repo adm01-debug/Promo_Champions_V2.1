@@ -11,6 +11,9 @@ BEGIN;
 INSERT INTO public.salespeople (id, name, auth_user_id) VALUES
   ('00000000-0000-0000-0000-00000f011001', 'Vendedor Follow-up', '00000000-0000-0000-0000-00000f011a01');
 
+-- Base recém-montada pelo schema.sql não tem a linha de configuração.
+INSERT INTO public.follow_up_settings (cadence_days)
+SELECT '{3,5}' WHERE NOT EXISTS (SELECT 1 FROM public.follow_up_settings);
 UPDATE public.follow_up_settings
    SET cadence_days = '{3,5}', cadence_alerts_enabled = false, auto_reactivate_class_a = false;
 
