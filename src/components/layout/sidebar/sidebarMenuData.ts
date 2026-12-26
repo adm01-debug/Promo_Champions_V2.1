@@ -114,6 +114,7 @@ const gestaoMainItems: MenuItem[] = [
   { title: 'Alcada de desconto', url: '/admin/alcada-desconto', icon: Percent },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },
   { title: 'Relatórios', url: '/relatorios', icon: LineChart },
+  { title: 'Envios parciais', url: '/admin/envios-parciais', icon: Package },
   { title: 'Política de frete', url: '/politica-frete', icon: Truck },
   { title: 'Política de prazo', url: '/politica-prazo', icon: CalendarClock },
   { title: 'Race Circuito 🏎️', url: '/race-arena', icon: Flag },

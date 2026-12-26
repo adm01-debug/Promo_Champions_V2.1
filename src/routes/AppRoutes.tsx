@@ -203,6 +203,7 @@ import {
   Index,
   RaceSpectator,
   OrderDetailPage,
+  EnviosParciais,
   SalesReportPage,
   AcompanhamentoPedidos,
   AcompanhamentoPedidoDetalhe,
@@ -1175,6 +1176,14 @@ export function AppRoutes() {
                             <Manager>
                               <AdminComercial />
                             </Manager>
+                          }
+                        />
+                        <Route
+                          path="/admin/envios-parciais"
+                          element={
+                            <ComercialApprover>
+                              <EnviosParciais />
+                            </ComercialApprover>
                           }
                         />
                         <Route
