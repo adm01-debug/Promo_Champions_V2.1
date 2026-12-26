@@ -536,7 +536,7 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
     );
     const templateNameById = new Map(ruleTemplates.map((t) => [t.id, t.name]));
 
-    function ruleTemplateFor(enr: Enrollment): string | undefined {
+    const ruleTemplateFor = (enr: Enrollment): string | undefined => {
       if (!enr.owner_id) return undefined;
       const saleId = saleIdByContactKey.get(
         contactContextKey(enr.contact_type, enr.contact_id),
@@ -549,7 +549,7 @@ Deno.serve(withRequestId("sequence-runner", async (req, ctx) => {
       return templateId
         ? templateNameById.get(templateId) ?? undefined
         : undefined;
-    }
+    };
     // ────────────────────────────────────────────────────────────────────────
 
     for (const row of dueRows) {
