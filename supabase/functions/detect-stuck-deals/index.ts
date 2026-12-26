@@ -1,7 +1,12 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
-import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import {
+  getServiceClient,
+  getUserClient,
+  UnauthorizedError,
+} from "../_shared/auth-client.ts";
+import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
 import { OPEN_SALE_STATUSES } from "../_shared/sale-statuses.ts";
@@ -33,17 +38,23 @@ Deno.serve(withRequestId("detect-stuck-deals", async (req, ctx) => {
 
   try {
     // Varredura de todos os deals abertos + escrita em deal_velocity_alerts
-    // de outros usuários: restrito a admin/manager.
-    const caller = await getUserClient(req);
-    const { data: isManager, error: roleError } = await caller.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller.userId } as never,
+    // de outros usuários: restrito ao pg_cron/service_role e a admin/manager.
+    const interno = await isAuthorizedCronJob(
+      req,
+      getServiceClient("job interno agendado: le apenas o segredo do cron"),
     );
-    if (roleError) throw roleError;
-    if (!isManager) {
-      return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
-        requestId: ctx.requestId,
-      });
+    if (!interno) {
+      const caller = await getUserClient(req);
+      const { data: isManager, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!isManager) {
+        return errorEnvelope("FORBIDDEN", "apenas admin/manager", {
+          requestId: ctx.requestId,
+        });
+      }
     }
 
     const supabase = createClient(
