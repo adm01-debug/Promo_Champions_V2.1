@@ -8,6 +8,8 @@ import {
 } from "../_shared/auth-client.ts";
 import { isInternalServiceRequest } from "../_shared/internal-service-auth.ts";
 import { resolveChannelCredentials } from "../_shared/secret-refs.ts";
+import { type ErrorCode, errorEnvelope } from "../_shared/http-envelope.ts";
+import { recordOutboundInteraction } from "../_shared/channel-interactions.ts";
 
 interface Payload {
   ownerId: string;
@@ -17,6 +19,8 @@ interface Payload {
   templateId?: string;
   enrollmentId?: string;
   stepId?: string;
+  /** false em mensagem de sistema (código de MFA): não entra no /multichannel. */
+  registrarInteracao?: boolean;
 }
 
 interface ProviderResult {
@@ -68,6 +72,7 @@ function parsePayload(value: unknown): Payload | null {
     templateId: raw.templateId as string | undefined,
     enrollmentId: raw.enrollmentId as string | undefined,
     stepId: raw.stepId as string | undefined,
+    registrarInteracao: raw.registrarInteracao !== false,
   };
 }
 
@@ -209,21 +214,38 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
     });
   };
 
+  const fail = (
+    code: ErrorCode,
+    message: string,
+    status?: number,
+    details?: unknown,
+  ): Response => {
+    const res = errorEnvelope(code, message, {
+      requestId: ctx.requestId,
+      status,
+      details,
+    });
+    for (const [name, value] of Object.entries(responseCorsHeaders)) {
+      res.headers.set(name, value);
+    }
+    return res;
+  };
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: responseCorsHeaders });
   }
   if (req.method !== "POST") {
-    return json({ ok: false, error: "method_not_allowed" }, 405);
+    return fail("BAD_REQUEST", "method_not_allowed", 405);
   }
   if (req.headers.has("x-mock-provider")) {
-    return json({ ok: false, error: "mock_provider_disabled" }, 403);
+    return fail("FORBIDDEN", "mock_provider_disabled");
   }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!supabaseUrl || !serviceRoleKey) {
     ctx.log("error", "environment_not_configured");
-    return json({ ok: false, error: "service_not_configured" }, 503);
+    return fail("INTERNAL_ERROR", "service_not_configured", 503);
   }
 
   const internalRequest = isInternalServiceRequest(req);
@@ -234,12 +256,12 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
       caller = await getUserClient(req);
     } catch (error) {
       if (error instanceof UnauthorizedError) {
-        return json({ ok: false, error: "unauthorized" }, 401);
+        return fail("UNAUTHORIZED", "unauthorized");
       }
       ctx.log("error", "user_authentication_failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      return json({ ok: false, error: "service_not_configured" }, 503);
+      return fail("INTERNAL_ERROR", "service_not_configured", 503);
     }
   }
 
@@ -247,9 +269,9 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
   try {
     payload = parsePayload(await req.json());
   } catch {
-    return json({ ok: false, error: "invalid_json" }, 400);
+    return fail("BAD_REQUEST", "invalid_json");
   }
-  if (!payload) return json({ ok: false, error: "invalid_payload" }, 400);
+  if (!payload) return fail("BAD_REQUEST", "invalid_payload");
 
   // `record_outbound_message` é uma RPC privilegiada. Enrollment e step são
   // referências de auditoria internas, não uma escolha do navegador: aceitar
@@ -257,7 +279,7 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
   // uma cadência de terceiro. Jobs autenticados por service_role continuam
   // podendo propagar esses vínculos já carregados do banco.
   if (!internalRequest && (payload.enrollmentId || payload.stepId)) {
-    return json({ ok: false, error: "direct_cadence_reference_forbidden" }, 403);
+    return fail("FORBIDDEN", "direct_cadence_reference_forbidden");
   }
 
   let supabase;
@@ -269,7 +291,7 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
     ctx.log("error", "service_client_unavailable", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return json({ ok: false, error: "service_not_configured" }, 503);
+    return fail("INTERNAL_ERROR", "service_not_configured", 503);
   }
 
   if (caller && payload.ownerId !== caller.userId) {
@@ -280,9 +302,9 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
       );
     if (roleError) {
       ctx.log("error", "role_check_failed", { error: roleError.message });
-      return json({ ok: false, error: "authorization_unavailable" }, 503);
+      return fail("INTERNAL_ERROR", "authorization_unavailable", 503);
     }
-    if (!isAdminOrManager) return json({ ok: false, error: "forbidden" }, 403);
+    if (!isAdminOrManager) return fail("FORBIDDEN", "forbidden");
   }
 
   // LGPD: quem está na lista de supressão não pode ser contactado por
@@ -295,14 +317,11 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
   );
   if (optOutError) {
     ctx.log("error", "opt_out_check_failed", { error: optOutError.message });
-    return json({ ok: false, error: "send_failed" }, 500);
+    return fail("INTERNAL_ERROR", "send_failed");
   }
   if (optedOut === true) {
     ctx.log("info", "recipient_opted_out", { channel: payload.channel });
-    return json(
-      { ok: false, error: "recipient_opted_out", skipped: true },
-      409,
-    );
+    return fail("CONFLICT", "recipient_opted_out", 409, { skipped: true });
   }
 
   try {
@@ -325,7 +344,7 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
       !credential.credentials || typeof credential.credentials !== "object" ||
       Array.isArray(credential.credentials)
     ) {
-      return json({ ok: false, error: "invalid_provider_credentials" }, 502);
+      return fail("UPSTREAM_ERROR", "invalid_provider_credentials");
     }
     // Campos sensíveis podem viver fora do jsonb, via integration_secret_refs
     // (env/internal) — ref resolvido tem precedência sobre o texto puro.
@@ -397,31 +416,59 @@ Deno.serve(withRequestId("send-multichannel-message", async (req, ctx) => {
       },
     );
 
+    // A mensagem já saiu: falha no histórico do painel só vai para o log.
+    if (payload.registrarInteracao || !internalRequest) {
+      await recordOutboundInteraction(supabase, {
+        ownerId: payload.ownerId,
+        channel: payload.channel,
+        to: toDigits,
+        body: payload.body,
+        sent: result.ok,
+        enrollmentId: payload.enrollmentId,
+        providerMessageId: result.providerMessageId,
+      }).catch((error) => {
+        ctx.log("error", "channel_interaction_record_failed", {
+          error: error?.message ?? String(error),
+        });
+      });
+    }
+
     if (recordError) {
       ctx.log("error", "outbound_message_record_failed", {
         provider: credential.provider,
         provider_message_id: result.providerMessageId ?? null,
         error: recordError.message,
       });
+      if (!result.ok) {
+        return fail("UPSTREAM_ERROR", result.error ?? "send_failed", 502, {
+          providerMessageId: result.providerMessageId,
+          recorded: false,
+        });
+      }
       return json({
-        ok: result.ok,
+        ok: true,
         providerMessageId: result.providerMessageId,
-        error: result.error,
         recorded: false,
-      }, result.ok ? 202 : 502);
+      }, 202);
     }
 
+    if (!result.ok) {
+      return fail("UPSTREAM_ERROR", result.error ?? "send_failed", 502, {
+        providerMessageId: result.providerMessageId,
+        outboundMessageId,
+        recorded: true,
+      });
+    }
     return json({
-      ok: result.ok,
+      ok: true,
       providerMessageId: result.providerMessageId,
-      error: result.error,
       outboundMessageId,
       recorded: true,
-    }, result.ok ? 200 : 502);
+    });
   } catch (error) {
     ctx.log("error", "send_failed", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return json({ ok: false, error: "send_failed" }, 500);
+    return fail("INTERNAL_ERROR", "send_failed");
   }
 }));
