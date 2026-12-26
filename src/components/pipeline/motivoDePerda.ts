@@ -28,12 +28,11 @@
  */
 
 /**
- * Vocabulário controlado, e não texto livre: a lista do dono (Valor, Prazo,
- * Atendimento, Desistiu da compra), que mora no contrato compartilhado com as
+ * Vocabulário controlado, e não texto livre: os 7 motivos do dono, em lista que mora no contrato compartilhado com as
  * edge functions. Com texto livre, "preço", "Preço alto" e "caro" viram três
  * categorias e o agrupamento perde sentido.
  *
- * O motivo é OBRIGATÓRIO (cartão RB-042): sem um dos quatro, não grava. O
+ * O motivo é OBRIGATÓRIO (cartão RB-042): sem um da lista, não grava. O
  * concorrente que levou o negócio e a observação continuam opcionais.
  */
 import { ehMotivoDePerda } from '../../../supabase/functions/_shared/motivos-de-perda';
