@@ -3270,6 +3270,7 @@
       "tabelas": [
         "deal_stage_history",
         "sales",
+        "salespeople",
         "salespeople_public"
       ],
       "imports_quebrados": []

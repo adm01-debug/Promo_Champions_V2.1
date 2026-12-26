@@ -38,7 +38,7 @@ export function TaskAssignmentDialog() {
   const { data: catalog } = useTaskCatalog();
   const { assign } = useTaskAssignments();
   const { data: squads, assignToSquad } = useSquads();
-  const { data: salespeople } = useSalespeopleMin();
+  const { data: salespeople } = useSalespeopleMin({ idDeLogin: true });
 
   const toggle = (id: string) => {
     const next = new Set(selected);
