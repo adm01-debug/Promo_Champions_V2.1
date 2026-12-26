@@ -13,7 +13,7 @@ Deno.test("send-multichannel-message bloqueia mock forjado e exige autenticaçã
     "o cabeçalho de mock precisa ser bloqueado",
   );
   assert(
-    source.includes('error: "mock_provider_disabled"'),
+    source.includes('fail("FORBIDDEN", "mock_provider_disabled")'),
     "o mock não pode seguir para o provedor",
   );
   assert(
