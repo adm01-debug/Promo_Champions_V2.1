@@ -22,11 +22,14 @@ import {
   useFilaDesconto,
   useDecidirDesconto,
   type FilaDescontoLinha,
-  type AlcadaLinha,
+  type AlcadaAtiva,
 } from '@/hooks/comercial/useAlcadaDesconto';
 import { Percent, Clock, AlertTriangle, Check, X, ShieldCheck } from 'lucide-react';
 
 const PADRAO_DO_DONO = 10;
+
+/** 'AAAA-MM-DD' em dd/mm/aaaa sem passar por Date, que volta um dia no Brasil. */
+const dataBR = (iso: string) => iso.split('-').reverse().join('/');
 
 function brl(valor: number | null | undefined) {
   if (valor === null || valor === undefined) return '—';
@@ -184,10 +187,10 @@ function AbaParametros({
 }: {
   podeDecidir: boolean;
   vendedores: { id: string; name: string }[] | undefined;
-  vigentes: AlcadaLinha[] | undefined;
+  vigentes: AlcadaAtiva[] | undefined;
   carregandoAlcadas: boolean;
   alcadaGeral: number;
-  porVendedor: AlcadaLinha[];
+  porVendedor: AlcadaAtiva[];
 }) {
   const definir = useDefinirAlcada();
   const encerrar = useEncerrarAlcada();
@@ -311,18 +314,18 @@ function AbaParametros({
               <div>
                 <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
                 <p className="text-sm text-muted-foreground">
-                  desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
-                  {linha.vigencia_fim
-                    ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
-                    : ''}
+                  desde {dataBR(linha.vigencia_inicio)}
+                  {linha.vigencia_fim ? ` ate ${dataBR(linha.vigencia_fim)}` : ''}
                   {linha.motivo ? ` · ${linha.motivo}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-3">
+                {!linha.vigente && <Badge variant="secondary">agendada</Badge>}
                 <Badge variant="outline" className="text-base">
                   {pct(linha.percentual)}
                 </Badge>
-                {podeDecidir && (
+                {/* O banco so encerra linha aberta e ja iniciada. */}
+                {podeDecidir && linha.vigente && !linha.vigencia_fim && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -449,7 +452,8 @@ export default function AlcadaDesconto() {
 
   const alcadaGeral = useMemo(
     () =>
-      (vigentes ?? []).find(a => a.salesperson_id === null)?.percentual ?? PADRAO_DO_DONO,
+      (vigentes ?? []).find(a => a.vigente && a.salesperson_id === null)?.percentual ??
+      PADRAO_DO_DONO,
     [vigentes]
   );
   const porVendedor = useMemo(

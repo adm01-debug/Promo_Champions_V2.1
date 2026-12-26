@@ -181,6 +181,10 @@ export const useChannelStats = (days = 30) => {
       const channels: Channel[] = ['whatsapp', 'email', 'linkedin', 'sms', 'phone'];
       const stats = channels.map(ch => {
         const chData = interactions.filter(i => i.channel === ch);
+        // Taxa de resposta é sobre o que saiu: entrada e falha não contam.
+        const delivered = chData.filter(
+          i => i.direction === 'outbound' && i.status !== 'failed'
+        ).length;
         return {
           channel: ch,
           total: chData.length,
@@ -189,10 +193,9 @@ export const useChannelStats = (days = 30) => {
           replied: chData.filter(i => i.status === 'replied').length,
           failed: chData.filter(i => i.status === 'failed').length,
           responseRate:
-            chData.length > 0
+            delivered > 0
               ? Math.round(
-                  (chData.filter(i => i.status === 'replied').length / chData.length) *
-                    100
+                  (chData.filter(i => i.status === 'replied').length / delivered) * 100
                 )
               : 0,
         };

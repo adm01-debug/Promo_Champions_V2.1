@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Globe, ShieldCheck, Settings2 } from 'lucide-react';
+import { Globe, Settings2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 /**
- * Regioes efetivamente bloqueadas, lidas de public.geo_blocked_regions.
+ * Paises cadastrados em public.geo_blocked_regions. E so cadastro: nem o login
+ * nem o ip-gate consultam o pais, entao nada e bloqueado por esta lista.
  *
  * Substitui o GeoBlockingMap, que desenhava um "mapa" de quatro retangulos
  * (BR, US, CN, RU) com o comentario "Mock paths, in reality would be full
@@ -55,7 +56,7 @@ export function BlockedRegionsPanel() {
   if (isError) {
     return (
       <p role="alert" className="text-xs text-destructive">
-        Não foi possível ler as regiões bloqueadas.
+        Não foi possível ler os países cadastrados.
       </p>
     );
   }
@@ -67,25 +68,22 @@ export function BlockedRegionsPanel() {
       <div className="flex items-center justify-between gap-2">
         <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-1.5">
           <Globe className="h-3.5 w-3.5" />
-          Regiões bloqueadas
+          Países cadastrados
         </span>
-        <Badge
-          variant="outline"
-          className={
-            regioes.length === 0
-              ? 'border-success/30 bg-success/10 text-success text-[10px] font-black'
-              : 'border-destructive/30 bg-destructive/10 text-destructive text-[10px] font-black'
-          }
-        >
+        <Badge variant="outline" className="text-[10px] font-black">
           {regioes.length}
         </Badge>
       </div>
 
+      <p role="note" className="text-xs text-muted-foreground leading-relaxed">
+        Somente cadastro: o acesso não é bloqueado por país.
+      </p>
+
       {regioes.length === 0 ? (
         <div className="flex items-start gap-2 p-3 rounded-lg bg-white/5 border border-white/5">
-          <ShieldCheck className="h-4 w-4 text-success mt-0.5 shrink-0" />
+          <Globe className="h-4 w-4 text-muted-foreground mt-0.5 shrink-0" />
           <p className="text-xs text-muted-foreground leading-relaxed">
-            Nenhum país bloqueado. O acesso é liberado de qualquer região.
+            Nenhum país cadastrado.
           </p>
         </div>
       ) : (
@@ -94,7 +92,7 @@ export function BlockedRegionsPanel() {
             {regioes.map(r => (
               <li
                 key={r.country_code}
-                className="p-3 rounded-lg bg-destructive/5 border border-destructive/20"
+                className="p-3 rounded-lg bg-white/5 border border-white/5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold">
@@ -127,7 +125,7 @@ export function BlockedRegionsPanel() {
         className="w-full text-[10px] font-black uppercase tracking-widest"
       >
         <Settings2 className="h-3.5 w-3.5 mr-1.5" />
-        Gerenciar bloqueio geográfico
+        Gerenciar cadastro de países
       </Button>
     </div>
   );

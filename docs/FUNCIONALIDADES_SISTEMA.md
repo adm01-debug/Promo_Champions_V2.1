@@ -283,7 +283,6 @@
 - Dados de ICP por cliente (`icp_data`)
 - Campos: ramo_atividade, grupo_nicho, num_colaboradores, capital_social
 - Flag `is_icp_match` para classificação
-- `icp_data.bitrix_id` — legado do Bitrix24 (removido do ecossistema); a coluna segue no schema por compatibilidade
 
 ---
 
@@ -438,7 +437,7 @@
 
 ## 🔗 Integrações Externas
 
-- ~~**Bitrix24** — sincronização de empresas e deals~~ — removido em 21/12/2026; `bitrix24_sync_logs` fica só como histórico
+- ~~**Bitrix24** — sincronização de empresas e deals~~ — fora do ecossistema; tabela de logs e coluna `bitrix_id` apagadas do banco em 24/12/2026 (dump em `docs/arquivo/`)
 - **Resend** — envio de emails transacionais e alertas
 - **OpenAI** — assistente IA de vendas
 - **ElevenLabs** — síntese de voz para assistente

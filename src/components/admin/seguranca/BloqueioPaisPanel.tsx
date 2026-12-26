@@ -52,11 +52,11 @@ export function BloqueioPaisPanel() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Globe2 className="h-5 w-5 text-primary" />
-          Bloqueio por país
+          Cadastro de países
         </CardTitle>
         <CardDescription>
-          Consulta se um país está bloqueado. Para bloquear ou liberar países, use a aba
-          Geo Block em Configurações.
+          Somente cadastro: o sistema não identifica o país no login e nada é bloqueado.
+          Para incluir ou remover países, use a aba Países em Configurações.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -94,8 +94,8 @@ export function BloqueioPaisPanel() {
                 data-testid="resultado-pais"
               >
                 <span>{consulta.data.codigo}:</span>
-                <Badge variant={consulta.data.bloqueado ? 'destructive' : 'success'}>
-                  {consulta.data.bloqueado ? 'Bloqueado' : 'Liberado'}
+                <Badge variant="outline">
+                  {consulta.data.bloqueado ? 'No cadastro' : 'Fora do cadastro'}
                 </Badge>
               </div>
             )}
@@ -103,13 +103,13 @@ export function BloqueioPaisPanel() {
         )}
 
         <div className="space-y-2">
-          <h3 className="text-sm font-medium">Países bloqueados hoje</h3>
+          <h3 className="text-sm font-medium">Países cadastrados</h3>
           <EstadoConsulta
             isLoading={regioes.isLoading}
             error={regioes.error}
             vazio={lista.length === 0}
-            textoVazio="Nenhum país bloqueado."
-            textoErro="Falha ao ler os países bloqueados."
+            textoVazio="Nenhum país cadastrado."
+            textoErro="Falha ao ler os países cadastrados."
           >
             <Table>
               <TableHeader>
