@@ -685,6 +685,8 @@ export function respostaDeVersaoRecusada(
 // ---------------------------------------------------------------------------
 
 export type EstadoDeValidacao =
+  /** Recusa no envelope único 422 de `_shared/entrada-interna.ts` (CT-03). */
+  | "recusa_422"
   | "recusa_400"
   | "recusa_fora_do_padrao"
   | "sem_recusa";
@@ -745,29 +747,29 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "req.json() sem catch: corpo malformado vira 500 em index.ts:258 em vez de 400",
   },
   "analyze-stage-conversion": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:172",
-    nota: "days cai em 90 e owner_id em null; owner_id entra na gravação sem formato conferido",
+    nota: "schema EntradaAnalyzeStageConversion; days e owner_id conferidos e corpo vazio segue valendo para o cron",
   },
   "analyze-win-loss": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:194",
-    nota: "corpo inválido vira {} em silêncio; title e description entram no prompt da IA com ?? ''",
+    nota: "schema EntradaAnalyzeWinLoss; modo explain exige insight_id em vez de mandar título vazio ao prompt",
   },
   "auto-enroll-cadence": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:76",
-    nota: "sale_ids ?? [] sem checagem de tipo; cada id vai para o RPC find_matching_cadence_rule",
+    nota: "schema EntradaAutoEnrollCadence; sale_ids precisa ser lista de UUID antes de ir ao find_matching_cadence_rule",
   },
   "behavioral-analysis": {
-    estado: "recusa_fora_do_padrao",
+    estado: "recusa_422",
     evidencia: "index.ts:80",
-    nota: "texto com menos de 100 chars responde 200 {error, skipped:true}: o chamador não distingue sucesso de recusa",
+    nota: "schema EntradaBehavioralAnalysis; texto curto virou 422 em vez de 200 {error, skipped:true}",
   },
   "broadcast-sale-notification": {
-    estado: "recusa_fora_do_padrao",
+    estado: "recusa_422",
     evidencia: "index.ts:74",
-    nota: "sale_id ausente é throw e sai como 500 em index.ts:259, não 4xx",
+    nota: "schema EntradaBroadcastSaleNotification; sale_id ausente virou 422 em vez de throw -> 500",
   },
   "calculate-deal-health": {
     estado: "recusa_400",
@@ -785,9 +787,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "powerup_id obrigatório, só presença",
   },
   "create-stagnant-tasks": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:89",
-    nota: "action cai em 'create' e threshold_days em preferência/14; o catch de index.ts:102 engole JSON inválido",
+    nota: "schema EntradaCreateStagnantTasks; action e threshold_days conferidos, corpo vazio ainda é criação pelo cron",
   },
   "csat-ces-trigger": {
     estado: "recusa_400",
@@ -820,9 +822,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "recording_id obrigatório, só presença",
   },
   "detect-winloss-at-risk": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:44",
-    nota: "threshold cai em 40 e limit em 20 quando fora da faixa, sem recusar",
+    nota: "schema EntradaDetectWinlossAtRisk; faixas de threshold e limit recusam em vez de cair no default",
   },
   "dialer-queue-builder": {
     estado: "recusa_400",
@@ -845,14 +847,14 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "exige prompt e sale_ids não-vazio; tone fora da lista cai no default sem recusar",
   },
   "email-engagement-scorer": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:79",
-    nota: "sale_ids ?? [] e recompute_all entram sem checagem; os ids vão direto para o .in()",
+    nota: "schema EntradaEmailEngagementScorer; sale_ids precisa ser lista de UUID antes do .in()",
   },
   "engagement-score-recompute": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:66",
-    nota: "ownerId entra por cast e vai ao RPC bulk_recompute_engagement sem formato conferido",
+    nota: "schema EntradaEngagementScoreRecompute; ownerId conferido antes do bulk_recompute_engagement",
   },
   "export-winloss-pdf": {
     estado: "recusa_400",
@@ -860,9 +862,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "filters.period só é validado quando chega como number; salespersonIds, segments e sources são validados e nunca aplicados à query",
   },
   "extract-coaching-actions": {
-    estado: "recusa_fora_do_padrao",
+    estado: "recusa_422",
     evidencia: "index.ts:58",
-    nota: "recording_id ausente é throw e sai como 500 em index.ts:248, não 4xx",
+    nota: "schema EntradaExtractCoachingActions; recording_id ausente virou 422 em vez de throw -> 500",
   },
   "extract-committee-from-call": {
     estado: "recusa_400",
@@ -880,9 +882,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "recording_id exigido como string; JSON inválido sai 400 em index.ts:79",
   },
   "generate-executive-briefing": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:123",
-    nota: "auto e force lidos por truthiness; corpo inválido vira {} em silêncio",
+    nota: "schema EntradaGenerateExecutiveBriefing; auto e force precisam ser boolean, não truthiness",
   },
   "mfa-sms-code": {
     estado: "recusa_400",
@@ -910,9 +912,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "sale_id como UUID obrigatório no modo single; batch e limit são saneados sem recusa",
   },
   "predictive-intelligence": {
-    estado: "sem_recusa",
+    estado: "recusa_422",
     evidencia: "index.ts:104",
-    nota: "horizon_days cai em 90 e include_ai em true; não há nenhum 400 no arquivo",
+    nota: "schema EntradaPredictiveIntelligence; horizon_days conferido antes de virar data de corte",
   },
   "predictive-scoring-explain": {
     estado: "recusa_400",
@@ -945,9 +947,9 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
     nota: "query obrigatória com teto de 500 chars; entity_types tem teto de 5 itens mas o conteúdo não é conferido",
   },
   "send-alert-notifications": {
-    estado: "recusa_fora_do_padrao",
+    estado: "recusa_422",
     evidencia: "index.ts:455",
-    nota: "recipientEmail ausente é throw e sai como 500 em index.ts:540; o formato do e-mail não é conferido antes do envio",
+    nota: "schema EntradaSendAlertNotifications; recipientEmail ausente no manual virou 422 em vez de throw -> 500",
   },
   "start-race-season": {
     estado: "recusa_400",
