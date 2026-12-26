@@ -1,5 +1,9 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import {
+  EntradaDetectWinlossAtRisk,
+  lerEntradaInterna,
+} from "../_shared/entrada-interna.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { OPEN_SALE_STATUSES } from "../_shared/sale-statuses.ts";
@@ -36,21 +40,13 @@ Deno.serve(withRequestId("detect-winloss-at-risk", async (req, ctx) => {
     // chamador pode ler diretamente é exposto.
     const caller = await getUserClient(req);
 
-    let body: RequestBody = {};
-    if (req.method === "POST") {
-      try {
-        const text = await req.text();
-        if (text) body = JSON.parse(text) as RequestBody;
-      } catch {
-        body = {};
-      }
-    }
-    const threshold = typeof body.threshold === "number" && body.threshold >= 0 && body.threshold <= 100
-      ? body.threshold
-      : 40;
-    const limit = typeof body.limit === "number" && body.limit > 0 && body.limit <= 100
-      ? body.limit
-      : 20;
+    const entrada = await lerEntradaInterna(req, EntradaDetectWinlossAtRisk, {
+      requestId: ctx.requestId,
+      corsHeaders,
+    });
+    if (!entrada.ok) return entrada.resposta;
+    const threshold = entrada.dados.threshold ?? 40;
+    const limit = entrada.dados.limit ?? 20;
 
     const supabase = caller.client;
 
