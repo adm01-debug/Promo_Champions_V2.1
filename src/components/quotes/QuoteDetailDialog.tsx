@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { format, differenceInCalendarDays } from 'date-fns';
 import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
+import { ExcecaoDePedidoMinimo } from './ExcecaoDePedidoMinimo';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { generateQuotePDF } from '@/lib/quotePdfExporter';
@@ -341,6 +342,8 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
             />
           )}
         </Card>
+
+        <ExcecaoDePedidoMinimo quote={quote} />
 
         {/* Notes */}
         {quote.notes && (

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock, Truck } from 'lucide-react';
+import { CalendarClock, Coins, Truck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -53,15 +53,23 @@ const TEXTO: Record<
     campo: 'Por que este pedido precisa sair da política de frete',
     exemplo: 'Ex.: cliente recorrente; assumir o frete para fechar a recompra do ano.',
   },
+  pedido_minimo: {
+    titulo: 'Abaixo do pedido mínimo',
+    acao: 'Pedir exceção de pedido mínimo',
+    campo: 'Por que este orçamento precisa sair abaixo do mínimo',
+    exemplo: 'Ex.: primeira compra de um cliente com previsão de recompra maior.',
+  },
 };
 
 const ICONE: Record<TipoDeExcecao, typeof CalendarClock> = {
   prazo: CalendarClock,
   frete: Truck,
+  pedido_minimo: Coins,
 };
 
 interface PedirExcecaoComercialProps {
   tipo: TipoDeExcecao;
+  /** Id do pedido; em `pedido_minimo`, id do orçamento. */
   pedidoId: string;
   numeroDoPedido: string;
 }
@@ -85,6 +93,7 @@ export function PedirExcecaoComercial({
 
   const texto = TEXTO[tipo];
   const Icone = ICONE[tipo];
+  const documento = tipo === 'pedido_minimo' ? 'orçamento' : 'pedido';
   const lista = excecoes ?? [];
   const temPendente = lista.some(x => x.decisao === 'pendente');
 
@@ -117,7 +126,7 @@ export function PedirExcecaoComercial({
         {isError && (
           <div role="alert" className="space-y-2">
             <p className="text-destructive">
-              Não foi possível carregar os pedidos de exceção deste pedido.
+              Não foi possível carregar os pedidos de exceção deste {documento}.
             </p>
             <Button size="sm" variant="outline" onClick={() => refetch()}>
               Tentar de novo
@@ -127,7 +136,7 @@ export function PedirExcecaoComercial({
 
         {!isError && lista.length === 0 && (
           <p className="text-muted-foreground">
-            Nenhuma exceção pedida para este pedido.
+            Nenhuma exceção pedida para este {documento}.
           </p>
         )}
 
@@ -162,8 +171,8 @@ export function PedirExcecaoComercial({
             <DialogHeader>
               <DialogTitle>{texto.acao}</DialogTitle>
               <DialogDescription>
-                O pedido #{numeroDoPedido} vai para a fila da gestão comercial, que aprova
-                ou recusa. Nada muda enquanto não houver decisão.
+                O {documento} #{numeroDoPedido} vai para a fila da gestão comercial, que
+                aprova ou recusa. Nada muda enquanto não houver decisão.
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-2">
