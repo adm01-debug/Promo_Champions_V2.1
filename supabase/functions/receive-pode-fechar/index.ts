@@ -24,8 +24,8 @@ import { timingSafeEqual } from "../_shared/webhook-auth.ts";
 import {
   collectErrors,
   validateString,
-  validationErrorResponse,
 } from "../_shared/validation.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { validateNotificationBatch } from "../_shared/notification-categories.ts";
 import {
@@ -68,39 +68,43 @@ interface OrcamentoEncontrado {
   quote_number: string | null;
 }
 
-Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
+Deno.serve(withRequestId("receive-pode-fechar", async (req, ctx) => {
+  const { requestId } = ctx;
   const corsHeaders = getCorsHeaders(req);
 
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") {
-    return responder({ error: "Method not allowed" }, 405, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "Method not allowed", { status: 405, requestId });
   }
 
   const segredo = Deno.env.get("ZAPP_PODE_FECHAR_SECRET")?.trim() ?? "";
   if (segredo.length === 0) {
     console.error("[receive-pode-fechar] ZAPP_PODE_FECHAR_SECRET ausente — recusando");
-    return responder({ error: "Endpoint não configurado" }, 503, corsHeaders);
+    return errorEnvelope("INTERNAL_ERROR", "Endpoint não configurado", { status: 503, requestId });
   }
 
   const enviado = req.headers.get("x-zapp-secret")?.trim() ?? "";
   if (enviado.length === 0 || !timingSafeEqual(enviado, segredo)) {
-    return responder({ error: "Unauthorized" }, 401, corsHeaders);
+    return errorEnvelope("UNAUTHORIZED", "Unauthorized", { requestId });
   }
 
   const corpo = await readUtf8BodyWithinLimit(req, MAX_BODY_BYTES);
   if (corpo === null) {
-    return responder({ error: "Corpo excede o limite" }, 413, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "Corpo excede o limite", { status: 413, requestId });
   }
 
   let bruto: unknown;
   try {
     bruto = JSON.parse(corpo);
   } catch {
-    return responder({ error: "JSON inválido" }, 400, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "JSON inválido", { requestId });
   }
 
   if (typeof bruto !== "object" || bruto === null || Array.isArray(bruto)) {
-    return responder({ error: "Dados inválidos", details: ["corpo deve ser um objeto JSON"] }, 400, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "Dados inválidos", {
+      details: ["corpo deve ser um objeto JSON"],
+      requestId,
+    });
   }
   const campos = bruto as Record<string, unknown>;
   const errosValidacao = collectErrors([
@@ -111,12 +115,12 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
     validateString(campos.externalId, "externalId", { maxLength: 200 }),
   ]);
   if (errosValidacao.length > 0) {
-    return validationErrorResponse(errosValidacao, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "Dados inválidos", { details: errosValidacao, requestId });
   }
 
   const leitura = lerSinal(bruto);
   if (!leitura.ok) {
-    return responder({ error: "Dados inválidos", details: [leitura.motivo] }, 400, corsHeaders);
+    return errorEnvelope("BAD_REQUEST", "Dados inválidos", { details: [leitura.motivo], requestId });
   }
   const sinal: SinalPodeFechar = leitura.sinal;
 
@@ -137,7 +141,7 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
 
   if (erroDedupe) {
     console.error("[receive-pode-fechar] falha na consulta de dedupe:", erroDedupe.message);
-    return responder({ error: "Falha ao consultar deduplicação" }, 500, corsHeaders);
+    return errorEnvelope("INTERNAL_ERROR", "Falha ao consultar deduplicação", { requestId });
   }
   if (jaRegistrado && jaRegistrado.length > 0) {
     return responder({ ok: true, acao: "duplicado", chave }, 200, corsHeaders);
@@ -153,7 +157,7 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
 
   if (erroClientes) {
     console.error("[receive-pode-fechar] falha ao buscar cliente:", erroClientes.message);
-    return responder({ error: "Falha ao buscar cliente" }, 500, corsHeaders);
+    return errorEnvelope("INTERNAL_ERROR", "Falha ao buscar cliente", { requestId });
   }
 
   const candidatos = (clientes ?? []) as ClienteEncontrado[];
@@ -181,7 +185,7 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
 
   if (erroOrcamentos) {
     console.error("[receive-pode-fechar] falha ao buscar orçamentos:", erroOrcamentos.message);
-    return responder({ error: "Falha ao buscar orçamento" }, 500, corsHeaders);
+    return errorEnvelope("INTERNAL_ERROR", "Falha ao buscar orçamento", { requestId });
   }
 
   const orcamento = escolherOrcamento((orcamentos ?? []) as OrcamentoEncontrado[]);
@@ -198,14 +202,8 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
     vendedorId = (venda?.salesperson_id as string | null) ?? null;
   }
 
-  if (!vendedorId && orcamento?.created_by) {
-    const { data: porAuth } = await supabase
-      .from("salespeople")
-      .select("id")
-      .eq("auth_user_id", orcamento.created_by)
-      .maybeSingle();
-    vendedorId = (porAuth?.id as string | null) ?? null;
-  }
+  // quotes.created_by já é o id de vendedor (FK para salespeople).
+  if (!vendedorId) vendedorId = orcamento?.created_by ?? null;
 
   if (!vendedorId) {
     const { data: ultimaVenda } = await supabase
@@ -296,7 +294,7 @@ Deno.serve(withRequestId("receive-pode-fechar", async (req) => {
 
   if (erros.length > 0) {
     console.error("[receive-pode-fechar] falhas parciais:", erros.join(" | "));
-    return responder({ error: "Falha ao registrar o sinal", details: erros }, 500, corsHeaders);
+    return errorEnvelope("INTERNAL_ERROR", "Falha ao registrar o sinal", { details: erros, requestId });
   }
 
   return responder({
