@@ -52,7 +52,7 @@ BEGIN
     v_dados := v_dados || jsonb_build_object('gifts_orcamento_id', v_orc->>'external_quote_id');
   END IF;
 
-  PERFORM public.eventos_publicar(
+  PERFORM private.champions_fato_publicar(
     'pedido.formalizado',
     'promo_champions',
     v_dados,

@@ -268,6 +268,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.contact_engagement_score | ces_select_owner | SELECT | PERMISSIVE | public | `user_owns_engagement_contact(contact_id, contact_type)` |  |
 | public.contact_send_time_profile | STO profiles readable by managers and admins | SELECT | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR has_role(auth.uid(), 'salesperson'::app_role))` |  |
 | public.contact_send_time_profile | STO profiles writable by service role only | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
+| public.contratos_produzidos | contratos_produzidos_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.conversation_analyses | Authenticated can insert conversations | INSERT | PERMISSIVE | public |  | `((auth.uid() IS NOT NULL) AND (analyzed_by = auth.uid()))` |
 | public.conversation_analyses | Owner or manager can delete | DELETE | PERMISSIVE | public | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (analyzed_by = auth.uid()))` |  |
 | public.conversation_analyses | Owner or manager can update | UPDATE | PERMISSIVE | public | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (analyzed_by = auth.uid()))` |  |
@@ -389,6 +390,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.error_logs | authenticated can insert error logs | INSERT | PERMISSIVE | authenticated |  | `((user_id IS NULL) OR (user_id = auth.uid()))` |
 | public.evento_destinos | evento_destinos_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.evento_inbox | evento_inbox_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
+| public.evento_inbox_erros | evento_inbox_erros_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.evento_publicacao_falha | evento_publicacao_falha_service_role | ALL | PERMISSIVE | service_role | `true` | `true` |
 | public.executive_briefings | Admins can delete briefings | DELETE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |
 | public.executive_briefings | Admins can update briefings | UPDATE | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` |  |

@@ -10,6 +10,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
+| usada por views | public.evento_rota_entrada |
 
 
 ## Colunas
@@ -31,6 +32,13 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | evento_inbox_pkey | PRIMARY KEY | `PRIMARY KEY (evento_id)` |  |  | sim |
+
+
+## Referenciada por (FKs de outras tabelas)
+
+| tabela | constraint | colunas | on delete |
+|---|---|---|---|
+| public.evento_inbox_erros | evento_inbox_erros_evento_id_fkey | evento_id | CASCADE |
 
 
 ## Índices
@@ -58,7 +66,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
-| trg_evento_inbox_ligacao_hello | BEFORE | INSERT | ROW | enabled | public.evento_inbox_ligacao_hello |
+| trg_evento_inbox_processar | AFTER | INSERT | ROW | enabled | public.evento_inbox_ao_receber |
 
 
 ## Grants

@@ -988,3 +988,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270294000000 | [20270294000000_pausa_rotinas_de_expurgo](migrations/20270294000000_20270294000000_pausa_rotinas_de_expurgo.sql) | 0 |
 | 20270295000000 | [20270295000000_porta_360_no_contrato](migrations/20270295000000_20270295000000_porta_360_no_contrato.sql) | 0 |
 | 20270296000000 | [comentarios_sem_bitrix](migrations/20270296000000_comentarios_sem_bitrix.sql) | 0 |
+| 20270297000000 | [20270297000000_sales_outbox_constraint_quarentena_e_historico](migrations/20270297000000_20270297000000_sales_outbox_constraint_quarentena_e_historico.sql) | 0 |
+| 20270299000000 | [20270299000000_barramento_kit_0207](migrations/20270299000000_20270299000000_barramento_kit_0207.sql) | 0 |
+| 20270300000000 | [20270300000000_destinos_saem_do_placeholder](migrations/20270300000000_20270300000000_destinos_saem_do_placeholder.sql) | 0 |

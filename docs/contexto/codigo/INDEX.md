@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d5199ad38d7ad8b3db4586af1899b989a6bec831` (2026-12-25T20:18:56Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0fe3158e8dc62b736419f65d41e7a2f963f56c54` (2026-12-25T22:07:12Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3385), SQL (1030), Markdown (312), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3385), SQL (1032), Markdown (312), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4968 |
+| arquivos_total | 4970 |
 | arquivos_codigo | 3486 |
-| linhas_codigo | 570226 |
+| linhas_codigo | 570232 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,7 +46,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 588 |
 | edge_functions | 190 |
 | tabelas | 448 |
-| migrations | 971 |
+| migrations | 973 |
 | cron_jobs | 74 |
 | testes | 739 |
 | workflows | 35 |
@@ -446,7 +446,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `enrich-lead` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `error-log-alerter` (verify_jwt=false) — tabelas: _internal_secrets, notifications, user_roles; chamada por 0 arquivo(s) do front
 - `eventos-despachante` (verify_jwt=false) — tabelas: _internal_secrets; chamada por 0 arquivo(s) do front
-- `eventos-inbox` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front
+- `eventos-inbox` (verify_jwt=false) — tabelas: -; chamada por 0 arquivo(s) do front, por SQL/cron
 - `execute-workflow` (verify_jwt=false) — tabelas: activities, agenda_events, automation_runs, automation_workflows, sales, salespeople; chamada por 1 arquivo(s) do front
 - `expansion-detector` (verify_jwt=false) — tabelas: _internal_secrets, accounts, expansion_opportunities, expansion_playbooks, product_usage_summary; chamada por 1 arquivo(s) do front
 - `export-winloss-pdf` (verify_jwt=false) — tabelas: win_loss_analyses; chamada por 1 arquivo(s) do front
@@ -671,7 +671,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35319 nós · 99145 arestas · 1712 comunidades · grafo do commit `d5199ad3`
+- 35321 nós · 99145 arestas · 1714 comunidades · grafo do commit `0fe3158e`
 - comunidades maiores: Card (1211), Button (957), schema.sql (592), Parcial (501) (495), Badge (413), public (409), @tanstack/react-query (408), Índice (395), Parcial (325) (323), vitest (295), AlertDialogAction (286), public.sales (277)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -878,6 +878,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-25 `0fe3158` chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)
+- 2026-12-25 `d879fbc` fix(barramento): destinos do Champions saem do endereco de reserva (#1768)
+- 2026-12-25 `597f47a` fix(db): renumera a constraint de quarentena para 20270297 (#1781)
 - 2026-12-25 `d5199ad` feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)
 - 2026-12-25 `d95c9b1` docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)
 - 2026-12-25 `2830912` fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)
@@ -890,9 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-25 `fe7be4b` fix(db): sales_outbox aceita quarentena e historico tambem no repo (#1791)
 - 2026-12-25 `0e6abf5` fix(db): saved_filters para de rodar o gatilho de filtro padrao duas vezes (#1788)
 - 2026-12-25 `da7b22d` fix(ci): gate aceita migration legada do ledger como ja aplicada (#1801)
-- 2026-12-25 `dd10f92` fix(ci): gate de schema confunde ADD CONSTRAINT com coluna (#1800)
-- 2026-12-25 `67572f9` docs: reauditoria técnica das 20 dimensões (nota 6,2, era 6,0) (#1803)
-- 2026-12-25 `921c52d` chore: atualiza o grafo do Graphify [auto] (#1802)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

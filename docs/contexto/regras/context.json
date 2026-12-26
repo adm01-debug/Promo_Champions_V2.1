@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d5199ad38d7ad8b3db4586af1899b989a6bec831",
+  "sha": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-25 22:11 UTC",
-  "files_total": 4973,
-  "code_files": 4516,
-  "code_lines": 640665
+  "generated_at": "2026-12-25 23:39 UTC",
+  "files_total": 4975,
+  "code_files": 4518,
+  "code_lines": 640716
  },
  "version": "1.3.2",
- "facts_hash": "14965b3e92737c1f",
+ "facts_hash": "bc23e3679dd23ea9",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "languages": {
    ".tsx": 1780,
    ".ts": 1604,
-   ".sql": 1030,
+   ".sql": 1032,
    ".mjs": 91,
    ".js": 6,
    ".py": 6,
@@ -76729,7 +76729,9 @@
    "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql",
    "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
    "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
+   "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql",
    "supabase/migrations/20270299000000_barramento_kit_0207.sql",
+   "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
    "supabase/tests/anon-grant-estado.sql",
@@ -128323,7 +128325,7 @@
   {
    "module": "src/components",
    "files": 1574,
-   "lines": 238061,
+   "lines": 238067,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -130211,8 +130213,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 971,
-   "lines": 92732,
+   "files": 973,
+   "lines": 92777,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -292756,7 +292758,7 @@
   },
   "src/components/admin/connections/WebhooksTab.test.tsx": {
    "path": "src/components/admin/connections/WebhooksTab.test.tsx",
-   "lines": 87,
+   "lines": 93,
    "is_test": true,
    "tests": [
     "WebhooksTab (confirmação de remoção)",
@@ -379453,6 +379455,10 @@
    "path": "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
    "lines": 31
   },
+  "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql": {
+   "path": "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql",
+   "lines": 22
+  },
   "supabase/migrations/20270299000000_barramento_kit_0207.sql": {
    "path": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
    "lines": 1648,
@@ -379461,6 +379467,10 @@
     "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
    ],
    "uses_service_role": true
+  },
+  "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql": {
+   "path": "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql",
+   "lines": 23
   },
   "supabase/tests/anon-grant-estado.sql": {
    "path": "supabase/tests/anon-grant-estado.sql",
@@ -382051,10 +382061,38 @@
   }
  },
  "git": {
-  "sha": "d5199ad38d7ad8b3db4586af1899b989a6bec831",
+  "sha": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0fe3158",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)",
+    "files": [
+     "src/components/admin/connections/WebhooksTab.test.tsx",
+     "src/components/settings/ApiIntegrationSettings.tsx"
+    ]
+   },
+   {
+    "sha": "d879fbc",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)",
+    "files": [
+     "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql"
+    ]
+   },
+   {
+    "sha": "597f47a",
+    "date": "2026-12-25",
+    "author": "adm01-debug",
+    "subject": "fix(db): renumera a constraint de quarentena para 20270297 (#1781)",
+    "files": [
+     "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql"
+    ]
+   },
    {
     "sha": "d5199ad",
     "date": "2026-12-25",
@@ -382349,45 +382387,12 @@
      "supabase/schema.sql",
      "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql"
     ]
-   },
-   {
-    "sha": "3dcae37",
-    "date": "2026-12-24",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1771)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "a2c284c",
-    "date": "2026-12-24",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.20.0 (#1769)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "a322fbc",
-    "date": "2026-12-23",
-    "author": "adm01-debug",
-    "subject": "feat(indicadores): marca venda de teste e tira do calculo de negocio (#1767)",
-    "files": [
-     "docs/contratos/indicadores-360-champions.md",
-     "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
-     "supabase/migrations/20270268000000_painel_de_prazo_sem_venda_de_teste.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    9
+    7
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
@@ -382398,31 +382403,19 @@
     4
    ],
    [
-    "docs/contratos/indicadores-360-champions.md",
-    3
-   ],
-   [
     "docs/qa/05-PROGRESSO.md",
     3
    ],
    [
+    "src/components/settings/ApiIntegrationSettings.tsx",
+    2
+   ],
+   [
+    "docs/contratos/indicadores-360-champions.md",
+    2
+   ],
+   [
     "supabase/functions/external-db-bridge/index.ts",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
-    2
-   ],
-   [
-    "package-lock.json",
-    2
-   ],
-   [
-    "package.json",
     2
    ],
    [
@@ -382432,6 +382425,18 @@
    [
     "graphify-out/manifest.json",
     2
+   ],
+   [
+    "src/components/admin/connections/WebhooksTab.test.tsx",
+    1
+   ],
+   [
+    "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql",
+    1
    ],
    [
     "scripts/db/migration-ddl.test.mjs",

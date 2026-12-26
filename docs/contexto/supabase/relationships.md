@@ -177,6 +177,7 @@
 | public.embedded_report_tokens | report_id | public.custom_reports | id | CASCADE | NO ACTION |
 | public.entity_versions | changed_by | auth.users | id | SET NULL | NO ACTION |
 | public.error_log_alerts | error_log_id | public.error_logs | id | CASCADE | NO ACTION |
+| public.evento_inbox_erros | evento_id | public.evento_inbox | evento_id | CASCADE | NO ACTION |
 | public.expansion_opportunities | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.expansion_opportunities | owner_salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.expansion_opportunities | playbook_id | public.expansion_playbooks | id | SET NULL | NO ACTION |

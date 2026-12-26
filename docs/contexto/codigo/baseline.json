@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d5199ad38d7ad8b3db4586af1899b989a6bec831",
+  "commit": "0fe3158e8dc62b736419f65d41e7a2f963f56c54",
   "branch": "main",
-  "data_commit": "2026-12-25T20:18:56Z",
+  "data_commit": "2026-12-25T22:07:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0fe3158",
+    "data": "2026-12-25",
+    "assunto": "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)"
+   },
+   {
+    "sha": "d879fbc",
+    "data": "2026-12-25",
+    "assunto": "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)"
+   },
+   {
+    "sha": "597f47a",
+    "data": "2026-12-25",
+    "assunto": "fix(db): renumera a constraint de quarentena para 20270297 (#1781)"
+   },
    {
     "sha": "d5199ad",
     "data": "2026-12-25",
@@ -116,24 +131,9 @@
     "sha": "cfb4028",
     "data": "2026-12-25",
     "assunto": "fix(ci): regra 9 do Migrations Gate para de comparar a PR com ela mesma (#1787)"
-   },
-   {
-    "sha": "d8289f1",
-    "data": "2026-12-24",
-    "assunto": "chore(api): webhook de CRM para de aceitar a origem bitrix24 (#1782)"
-   },
-   {
-    "sha": "4a33d0d",
-    "data": "2026-12-24",
-    "assunto": "docs(crm): fecha a etapa 043 com a medicao em producao (#1784)"
-   },
-   {
-    "sha": "9b8d80a",
-    "data": "2026-12-24",
-    "assunto": "test: e2e com dado real das 3 ligações restantes, travado até liberação do dono (#1765)"
    }
   ],
-  "arquivos_mudados_7d": 451,
+  "arquivos_mudados_7d": 454,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 126
+    "mudancas": 127
    },
    {
     "pasta": "src/components/race",
@@ -282,10 +282,6 @@
     "mudancas": 5
    },
    {
-    "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 5
-   },
-   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 5
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/pages/GamifiedProfilePage.tsx",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "src/pages/Orcamentos.tsx",
     "mudancas": 5
    }
   ],
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 4968,
+  "arquivos_total": 4970,
   "arquivos_codigo": 3486,
-  "linhas_codigo": 570226,
+  "linhas_codigo": 570232,
   "rotas": 186,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -326,7 +326,7 @@
   "hooks": 588,
   "edge_functions": 190,
   "tabelas": 448,
-  "migrations": 971,
+  "migrations": 973,
   "cron_jobs": 74,
   "testes": 739,
   "workflows": 35,
@@ -652,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1574,
-   "linhas": 238062
+   "linhas": 238068
   },
   "src/config": {
    "arquivos": 7,

@@ -35,7 +35,7 @@ BEGIN
     );
   END IF;
 
-  PERFORM public.eventos_publicar(
+  PERFORM private.champions_fato_publicar(
     'champions.pedido.status',
     'promo_champions',
     v_dados,
