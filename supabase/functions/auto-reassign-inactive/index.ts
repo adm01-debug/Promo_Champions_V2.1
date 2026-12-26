@@ -1,6 +1,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
+import { type ErrorCode, errorEnvelope } from "../_shared/http-envelope.ts";
+import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronJob } from "../_shared/cron-job-auth.ts";
 import { WON_SALE_STATUSES } from "../_shared/sale-statuses.ts";
 
@@ -51,35 +53,58 @@ function parseBoundedPositiveInteger(
   return parsed;
 }
 
-Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
+Deno.serve(withRequestId("auto-reassign-inactive", async (req, ctx) => {
+  const erro = (code: ErrorCode, message: string, status?: number) =>
+    errorEnvelope(code, message, { status, requestId: ctx.requestId });
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: getCorsHeaders(req) });
   }
 
   if (req.method !== "POST") {
-    return json(req, { error: "method_not_allowed" }, 405);
+    return erro("BAD_REQUEST", "method_not_allowed", 405);
   }
 
-  // Este job usa service_role para alterar carteira; um JWT de usuário não é
-  // suficiente para dispará-lo nem para assumir seus privilégios.
-  // Aceita service_role ou o X-Cron-Secret do dispatcher interno de crons.
-  if (
-    !(await isAuthorizedCronJob(
+  // Este job usa service_role para alterar carteira. Dispara quem é serviço
+  // interno (service_role ou X-Cron-Secret) ou usuário logado admin/gestor
+  // (botão do painel); qualquer outro JWT não assume esses privilégios.
+  try {
+    const cron = await isAuthorizedCronJob(
       req,
       createClient(
         Deno.env.get("SUPABASE_URL")!,
         Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
       ),
-    ))
-  ) {
-    return json(req, { error: "unauthorized" }, 401);
+    );
+    if (!cron) {
+      const caller = await getUserClient(req);
+      const { data: allowed, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!allowed) return erro("FORBIDDEN", "forbidden");
+      ctx.log("info", "manual_run", { caller: caller.userId });
+    }
+  } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return erro("UNAUTHORIZED", "unauthorized");
+    }
+    ctx.log("error", "authorization_failed", {
+      error: error instanceof Error ? error.message : String(error),
+    });
+    return erro("INTERNAL_ERROR", "authorization_unavailable", 503);
   }
+
+  // `dryRun` só conta quantos clientes mudariam: a tela confirma antes.
+  const body = await req.json().catch(() => null);
+  const dryRun = body?.dryRun === true;
 
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !supabaseServiceKey) {
-      return json(req, { error: "service_not_configured" }, 503);
+      return erro("INTERNAL_ERROR", "service_not_configured", 503);
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
@@ -116,6 +141,7 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
       return json(req, {
         message: "Auto-reassignment is disabled",
         reassigned: 0,
+        enabled: false,
       });
     }
 
@@ -186,6 +212,7 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
       return json(req, {
         message: "No clients eligible for reassignment",
         reassigned: 0,
+        ...(dryRun ? { dry_run: true, eligible: 0 } : {}),
       });
     }
 
@@ -295,6 +322,14 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
       spIndex++;
     }
 
+    if (dryRun) {
+      return json(req, {
+        dry_run: true,
+        eligible: assignments.length,
+        reassigned: 0,
+      });
+    }
+
     // A RPC bloqueia a linha e compara o estado observado antes de gravar.
     // Assim, duas execuções concorrentes não conseguem alterar a mesma
     // carteira nem deixar uma reatribuição sem seu log de auditoria.
@@ -356,6 +391,6 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, _ctx) => {
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Unknown error";
     console.error("[auto-reassign-inactive] Error:", message);
-    return json(req, { error: message }, 500);
+    return erro("INTERNAL_ERROR", "internal_error");
   }
 }));

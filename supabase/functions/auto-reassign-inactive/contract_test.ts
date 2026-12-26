@@ -4,7 +4,7 @@ import { assert, assertStringIncludes } from "jsr:@std/assert@1";
 
 const sourceUrl = new URL("./index.ts", import.meta.url);
 
-Deno.test("auto-reassign-inactive aceita somente POST do serviço interno", async () => {
+Deno.test("auto-reassign-inactive aceita somente POST e autoriza antes de agir", async () => {
   const source = await Deno.readTextFile(sourceUrl);
   assert(
     /req\.method\s*!==\s*["']POST["']/.test(source),
