@@ -99,7 +99,7 @@ describe('ROI por Vendedor: comissao pela regra que o banco paga (EXP-03)', () =
     });
   });
 
-  it('vendedor sem regra ativa nao vira comissao 0%: cai no cadastro e a tela avisa', async () => {
+  it('vendedor sem regra ativa nao vira comissao 0%: entra com o padrao de 4% e a tela avisa', async () => {
     // LEFT JOIN LATERAL da RPC devolve percentage nulo para quem nao casa.
     rpcs.fn_commission_rates_for_salespeople = [
       { salesperson_id: 'sp1', rule_id: null, percentage: null },
@@ -109,12 +109,12 @@ describe('ROI por Vendedor: comissao pela regra que o banco paga (EXP-03)', () =
     await waitFor(() => expect(result.current.roiData.length).toBe(1));
 
     const [vendedorNoRoi] = result.current.roiData;
-    expect(vendedorNoRoi?.commissionPaid).toBe(1000);
-    expect(vendedorNoRoi?.commissionRateSource).toBe('cadastro');
+    expect(vendedorNoRoi?.commissionPaid).toBe(400);
+    expect(vendedorNoRoi?.commissionRateSource).toBe('padrao');
     expect(result.current.comissao).toMatchObject({ semRegra: 1, total: 1 });
   });
 
-  it('falha ao ler a regra nao derruba a tela, mas marca que a taxa veio do cadastro', async () => {
+  it('falha ao ler a regra nao derruba a tela, mas marca que entrou o padrao de 4%', async () => {
     rpcComErro.add('fn_commission_rates_for_salespeople');
 
     const { result } = renderHook(() => useROIDashboard(3), { wrapper });
@@ -122,7 +122,7 @@ describe('ROI por Vendedor: comissao pela regra que o banco paga (EXP-03)', () =
 
     expect(result.current.isError).toBe(false);
     const [vendedorNoRoi] = result.current.roiData;
-    expect(vendedorNoRoi?.commissionPaid).toBe(1000);
-    expect(vendedorNoRoi?.commissionRateSource).toBe('cadastro');
+    expect(vendedorNoRoi?.commissionPaid).toBe(400);
+    expect(vendedorNoRoi?.commissionRateSource).toBe('padrao');
   });
 });

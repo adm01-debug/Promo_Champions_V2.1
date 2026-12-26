@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -9,7 +10,7 @@ import { motion } from 'framer-motion';
 import { formatBRL } from '@/lib/money';
 export function CommissionCalculator() {
   const [saleAmount, setSaleAmount] = useState<number>(5000);
-  const [percentage, setPercentage] = useState<number>(5);
+  const [percentage, setPercentage] = useState<number>(COMISSAO_PADRAO_PCT);
 
   const commission = useMemo(
     () => (saleAmount * percentage) / 100,

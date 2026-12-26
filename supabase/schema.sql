@@ -4147,7 +4147,7 @@ CREATE TABLE IF NOT EXISTS public.salespeople (
     "name" text not null,
     "email" text,
     "avatar_url" text,
-    "commission_rate" numeric(5,2) default 10.00 not null,
+    "commission_rate" numeric(5,2) default 4.00 not null,
     "is_active" boolean default true not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null,
@@ -9352,38 +9352,7 @@ CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid,
  STABLE
  SET search_path TO 'public'
 AS $function$
-  WITH cfg AS (
-    -- Etapa 120: taxa fixada pelo gestor para este vendedor neste mes. `p_month`
-    -- NULL (a UI nao manda data) significa mes corrente. Vale como override.
-    SELECT c.rate
-    FROM public.salesperson_commission_configs c
-    WHERE c.salesperson_id = p_salesperson_id
-      AND c.month = date_trunc('month', COALESCE(p_month, now()))::date
-    LIMIT 1
-  ), regra AS (
-    -- Mesma ordem de 20261013130000: regra do vendedor > match de categoria >
-    -- faixa de valor > prioridade > global. Uma copia a menos no codigo.
-    SELECT r.id, r.percentage
-    FROM public.commission_rules r
-    WHERE r.is_active = true
-      AND (r.salesperson_id = p_salesperson_id OR r.salesperson_id IS NULL)
-      AND (r.category IS NULL OR r.category = p_category)
-      -- Sem COALESCE no valor de proposito: e a mesma expressao do trigger
-      -- original (`NEW.amount >= COALESCE(min_amount, 0)`), entao amount NULL
-      -- continua nao casando faixa nenhuma.
-      AND p_amount >= COALESCE(r.min_amount, 0)
-      AND (r.max_amount IS NULL OR p_amount <= r.max_amount)
-    ORDER BY
-      -- NULLS LAST e obrigatorio: `salesperson_id = p_salesperson_id` devolve NULL
-      -- para regra global, e o DESC do formato antigo punha NULL primeiro.
-      (r.salesperson_id = p_salesperson_id) DESC NULLS LAST,
-      (r.category IS NOT NULL) DESC,
-      r.priority DESC
-    LIMIT 1
-  )
-  SELECT NULL::uuid, cfg.rate FROM cfg
-  UNION ALL
-  SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
+  SELECT NULL::uuid, 4.00::numeric;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer DEFAULT 15, p_agora timestamp with time zone DEFAULT now())
@@ -9601,6 +9570,20 @@ BEGIN
     END IF;
 
     RETURN COALESCE(v_comissao_id, v_pedido.id);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.fn_trava_percentual_comissao_fechada()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path TO ''
+AS $function$
+BEGIN
+  NEW.percentage := OLD.percentage;
+  NEW.rule_id := OLD.rule_id;
+  NEW.commission_amount := CASE WHEN OLD.status = 'paid' THEN OLD.commission_amount
+                                ELSE round(NEW.base_amount * OLD.percentage / 100, 2) END;
+  RETURN NEW;
 END;
 $function$;
 
@@ -30554,6 +30537,7 @@ CREATE TRIGGER update_cohort_analyses_updated_at BEFORE UPDATE ON public.cohort_
 CREATE TRIGGER update_commercial_approvals_updated_at BEFORE UPDATE ON public.commercial_approval_requests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_commission_bonus_awards_updated_at BEFORE UPDATE ON public.commission_bonus_awards FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_commission_bonuses_updated_at BEFORE UPDATE ON public.commission_bonuses FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_trava_percentual_comissao_fechada BEFORE UPDATE ON public.commissions FOR EACH ROW WHEN (((old.status = ANY (ARRAY['approved'::text, 'paid'::text])) AND (new.percentage IS DISTINCT FROM old.percentage))) EXECUTE FUNCTION private.fn_trava_percentual_comissao_fechada();
 CREATE TRIGGER update_commission_rules_updated_at BEFORE UPDATE ON public.commission_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_commissions_updated_at BEFORE UPDATE ON public.commissions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_committee_coverage_updated_at BEFORE UPDATE ON public.deal_committee_coverage FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34438,6 +34422,7 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 -- ==========================================================
 -- 13. REVOKE EXECUTE DE PUBLIC (29)
 -- ==========================================================
+REVOKE EXECUTE ON FUNCTION private.fn_trava_percentual_comissao_fechada() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.sincronizar_territorio(p_territory_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.audit_scrub(p_data jsonb) FROM PUBLIC;

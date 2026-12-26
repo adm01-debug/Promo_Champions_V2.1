@@ -1,3 +1,4 @@
+import { AVISO_COMISSAO_DP } from '@/lib/comissao';
 import { useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -456,6 +457,9 @@ export default function AdminComercial() {
           </TabsContent>
 
           <TabsContent value="comissoes">
+            <p role="note" className="text-sm text-amber-600 dark:text-amber-500 mb-3">
+              {AVISO_COMISSAO_DP} Os percentuais desta aba não entram mais no cálculo.
+            </p>
             <Card className="glass border-border/40">
               <CardContent>
                 <Table>

@@ -102,7 +102,7 @@ describe('agregacao de vendas no banco (etapa 165)', () => {
       id: 'sp1',
       totalSales: 1500,
       completedSales: 3,
-      commission: 75,
+      commission: 60, // sem regra: padrao de 4%, nunca o cadastro
     });
     expect(tabelasLidas).not.toContain('sales');
   });

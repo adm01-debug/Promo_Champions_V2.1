@@ -1,3 +1,4 @@
+import { AVISO_COMISSAO_DP } from '@/lib/comissao';
 import { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useUnsavedDialogGuard } from '@/hooks/useUnsavedDialogGuard';
@@ -14,16 +15,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { toast } from '@/hooks/use-toast';
-import {
-  UserPlus,
-  Loader2,
-  Phone,
-  Target,
-  Users,
-  Mail,
-  Percent,
-  DollarSign,
-} from 'lucide-react';
+import { UserPlus, Loader2, Phone, Target, Users, Mail, DollarSign } from 'lucide-react';
 import { z } from 'zod';
 import {
   Form,
@@ -69,11 +61,6 @@ const salespersonSchema = z.object({
     .email('Email inválido')
     .max(255, 'Email muito longo')
     .or(z.literal('')),
-  commission_rate: z
-    .string()
-    .refine(val => !isNaN(parseFloat(val)), 'Valor inválido')
-    .refine(val => parseFloat(val) >= 0, 'Taxa mínima é 0%')
-    .refine(val => parseFloat(val) <= 100, 'Taxa máxima é 100%'),
   goal_amount: z
     .string()
     .refine(val => !isNaN(parseFloat(val)), 'Valor inválido')
@@ -97,7 +84,6 @@ export function SalespersonForm({ onSuccess }: SalespersonFormProps) {
       name: '',
       email: '',
       role: 'hybrid',
-      commission_rate: '10',
       goal_amount: '100000',
     },
   });
@@ -110,7 +96,6 @@ export function SalespersonForm({ onSuccess }: SalespersonFormProps) {
         .insert({
           name: data.name,
           email: data.email || null,
-          commission_rate: parseFloat(data.commission_rate),
           role: data.role,
         })
         .select()
@@ -283,29 +268,9 @@ export function SalespersonForm({ onSuccess }: SalespersonFormProps) {
             />
 
             <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="commission_rate"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-label flex items-center gap-1.5">
-                      <Percent className="h-3.5 w-3.5 text-muted-foreground" />
-                      Comissão
-                    </FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        type="number"
-                        step="0.5"
-                        min="0"
-                        max="100"
-                        className="glass border-border/50 focus:border-primary/50 transition-all"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <p className="text-xs text-muted-foreground self-end">
+                {AVISO_COMISSAO_DP}
+              </p>
 
               <FormField
                 control={form.control}

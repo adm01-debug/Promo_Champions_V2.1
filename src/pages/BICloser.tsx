@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import type { ReactNode } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useAuth } from '@/contexts/AuthContext';
@@ -494,7 +495,7 @@ function ConteudoBICloser({
                 salesperson={salesperson}
                 periodLabel={filters.periodLabel}
                 goalProgress={data?.goalProgress || 0}
-                commissionRate={data?.commissionRate || 10}
+                commissionRate={data?.commissionRate ?? COMISSAO_PADRAO_PCT}
                 currentRank={data?.currentRank || 999}
               />
 

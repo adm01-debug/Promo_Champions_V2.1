@@ -105,9 +105,15 @@ Deno.serve(withRequestId('sales-assistant-chat', async (req, _ctx) => {
       // Get salesperson info
       const { data: salesperson } = await supabase
         .from('salespeople')
-        .select('id, name, role, commission_rate')
+        .select('id, name, role')
         .eq('id', effectiveSalespersonId)
         .single();
+
+      // Percentual que o banco paga (nunca o digitado no cadastro).
+      const { data: taxaComissao } = await supabase.rpc('fn_commission_rate_for', {
+        p_salesperson_id: effectiveSalespersonId,
+      });
+      const comissaoPct = Number(taxaComissao ?? 4);
 
       // Get current month goals
       const currentMonth = toBusinessMonthStart();
@@ -258,7 +264,7 @@ ANÁLISE DE PERFORMANCE E SUGESTÕES AUTOMÁTICAS:`;
       salespersonContext = `CONTEXTO DO VENDEDOR:
 - Nome: ${salesperson?.name || 'Vendedor'}
 - Função: ${salesperson?.role === 'sdr' ? 'SDR' : salesperson?.role === 'closer' ? 'Closer' : 'Híbrido'}
-- Taxa de Comissão: ${salesperson?.commission_rate}%
+- Taxa de Comissão: ${comissaoPct}%
 
 MÉTRICAS DO MÊS:
 - Vendas Fechadas: R$ ${totalSales.toLocaleString('pt-BR')}
