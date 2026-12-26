@@ -138,7 +138,9 @@ export function CadenceAlertConfig() {
               Templates de Alerta
             </CardTitle>
             <CardDescription className="text-xs">
-              Configure o conteúdo das notificações Push e E-mail
+              Configure o conteúdo das notificações Push e E-mail. Vai ao vendedor
+              responsável quando a regra de desfecho vinculada é aplicada; fora dos dias e
+              horários da janela, não é enviado.
             </CardDescription>
           </div>
           {!editingId && (
