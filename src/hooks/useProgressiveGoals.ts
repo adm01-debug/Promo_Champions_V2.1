@@ -35,7 +35,11 @@ const LEVEL_TITLES: Record<number, string> = {
 };
 
 export function useProgressiveGoals(salespersonId?: string) {
-  const { data: goals, isLoading } = useQuery({
+  const {
+    data: goals,
+    isLoading,
+    isError,
+  } = useQuery({
     queryKey: ['progressive-goals', salespersonId],
     queryFn: async () => {
       if (!salespersonId) return [];
@@ -66,6 +70,7 @@ export function useProgressiveGoals(salespersonId?: string) {
     goals: goals || [],
     allGoals: allGoals.data || [],
     isLoading,
+    isError,
     getLabel: (type: string) =>
       GOAL_LABELS[type] || { label: type, icon: '🎯', unit: '' },
     getLevelTitle: (level: number) =>
