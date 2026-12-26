@@ -1,6 +1,7 @@
 -- O vendedor ve o que e dele (migration 20270314000000): follow-up de orcamento,
 -- historico de WhatsApp, card de churn, avisos de material e alerta de lead
--- quente usam o id certo (salespeople.id x auth.users.id).
+-- quente usam o id certo (salespeople.id x auth.users.id). O alerta de lead so
+-- aceita o dono da cadencia, a gestao ou a rotina sem usuario logado.
 --
 -- Assume o papel de verdade (SET LOCAL ROLE authenticated) com fixtures proprias.
 -- Tudo dentro de BEGIN/ROLLBACK: nada e gravado.
@@ -39,6 +40,8 @@ DECLARE
   v_boost uuid;
   v_n bigint;
   v_json jsonb;
+  v_sem_dono uuid;
+  v_alvo uuid;
 BEGIN
   INSERT INTO auth.users (id, email) VALUES
     (u_a, 'vvq-a-' || u_a || '@exemplo.test'),
@@ -149,6 +152,24 @@ BEGIN
   INSERT INTO public.cadence_funnel_rules (from_stage, to_stage, condition_type, condition_value)
   VALUES ('new', 'high_interest', 'manual', 1);
 
+  -- Outro vendedor nao dispara a cadencia alheia, nem uma sem vendedor.
+  INSERT INTO public.prospect_cadences (sale_id, cadence_id)
+  VALUES (v_sale, v_cad) RETURNING id INTO v_sem_dono;
+  PERFORM pg_temp.assumir(u_b);
+  FOREACH v_alvo IN ARRAY ARRAY[v_pc, v_sem_dono] LOOP
+    BEGIN
+      PERFORM public.process_lead_intent_event(v_alvo, 'manual', '{}'::jsonb);
+      RAISE EXCEPTION 'FAIL(VVQ.17): outro vendedor dispara cadencia que nao e dele';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+  END LOOP;
+  PERFORM pg_temp.voltar();
+  SELECT count(*) INTO v_n FROM public.intent_audit_logs WHERE lead_id IN (v_pc, v_sem_dono);
+  IF v_n <> 0 THEN RAISE EXCEPTION 'FAIL(VVQ.18): a tentativa recusada deixou % evento(s)', v_n; END IF;
+  IF has_function_privilege('anon', 'public.process_lead_intent_event(uuid, text, jsonb)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'FAIL(VVQ.19): anon executa o alerta de lead';
+  END IF;
+
   PERFORM pg_temp.assumir(u_a);
   v_json := public.process_lead_intent_event(v_pc, 'manual', '{}'::jsonb);
   IF NOT (v_json ->> 'transitioned')::boolean THEN
@@ -161,6 +182,14 @@ BEGIN
    WHERE user_id = u_a AND title LIKE '%Lead com Alto Interesse!';
   IF v_n <> 1 THEN RAISE EXCEPTION 'FAIL(VVQ.16): alerta de lead quente nao chegou'; END IF;
   PERFORM pg_temp.voltar();
+
+  -- A gestao e a rotina sem usuario logado (e-mail) continuam registrando.
+  PERFORM pg_temp.assumir(u_g);
+  PERFORM public.process_lead_intent_event(v_pc, 'manual', '{}'::jsonb);
+  PERFORM pg_temp.voltar();
+  PERFORM public.process_lead_intent_event(v_pc, 'manual', '{}'::jsonb);
+  SELECT count(*) INTO v_n FROM public.intent_audit_logs WHERE lead_id = v_pc;
+  IF v_n <> 3 THEN RAISE EXCEPTION 'FAIL(VVQ.20): esperava 3 eventos (dono, gestor, rotina), veio %', v_n; END IF;
 
   RAISE NOTICE 'OK: o vendedor ve o que e dele';
 END;

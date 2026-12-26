@@ -11,7 +11,9 @@
 --      boost de influencia ainda derrubava o registro de uso de quem nao e
 --      gestor (RLS de notifications).
 --   5. process_lead_intent_event: falhava ao inserir em cadence_tasks sem
---      cadence_step_id e notificava o id errado.
+--      cadence_step_id e notificava o id errado. Tambem nao conferia o dono:
+--      agora so o vendedor da cadencia ou a gestao (a rotina de e-mail, sem
+--      usuario logado, segue passando).
 --
 -- Idempotente: CREATE OR REPLACE, DROP POLICY IF EXISTS e backfill so onde o
 -- vendedor esta vazio.
@@ -314,6 +316,16 @@ BEGIN
         RETURN jsonb_build_object('error', 'Prospect not found');
     END IF;
 
+    -- SECURITY DEFINER ignora a RLS: repete aqui a regra de escrita de
+    -- prospect_cadences. COALESCE porque cadencia sem vendedor daria NULL.
+    -- auth.uid() NULL e a rotina de e-mail (service_role).
+    IF auth.uid() IS NOT NULL
+       AND NOT public.is_admin_or_manager(auth.uid())
+       AND NOT COALESCE(v_prospect.salesperson_id = public.get_current_salesperson_id(), false) THEN
+        RAISE EXCEPTION 'process_lead_intent_event: sem permissão para esta cadência'
+          USING ERRCODE = '42501';
+    END IF;
+
     -- Log the event
     INSERT INTO intent_audit_logs (lead_id, event_type, details)
     VALUES (p_prospect_cadence_id, p_event_type, p_details);
@@ -408,3 +420,6 @@ BEGIN
     );
 END;
 $function$;
+
+-- Sem login, auth.uid() e NULL e passaria pela checagem acima: anon nao executa.
+REVOKE ALL ON FUNCTION public.process_lead_intent_event(uuid, text, jsonb) FROM PUBLIC, anon;
