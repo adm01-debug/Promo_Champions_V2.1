@@ -10,6 +10,7 @@ import { dispositionLabel } from './dialerHelpers';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ClickToCallButton } from './ClickToCallButton';
+import { AvisoLimiteDoLead } from '@/components/shared/AvisoLimiteLigacoes';
 
 import { formatBRL } from '@/lib/money';
 interface Props {
@@ -119,6 +120,8 @@ export const CurrentCallCard = ({ itemId, saleId, score, onSkip }: Props) => {
             ))}
           </div>
         )}
+
+        <AvisoLimiteDoLead saleId={saleId} />
 
         <div className="flex flex-wrap gap-2 pt-2">
           <ClickToCallButton
