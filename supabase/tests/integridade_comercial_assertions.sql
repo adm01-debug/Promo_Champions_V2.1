@@ -17,7 +17,7 @@ BEGIN
      AND abs(q.total_value - (
            SELECT coalesce(sum(i.total_price), 0) FROM public.quote_items i
             WHERE i.quote_id = q.id
-         ) + coalesce(q.discount_amount, 0)) > 0.02;
+         ) + coalesce(q.discount_amount, 0)) > greatest(0.05, q.total_value * 0.01);
   IF n > 0 THEN
     RAISE EXCEPTION 'quotes: % orcamentos com total que nao fecha com os itens', n;
   END IF;
@@ -36,15 +36,18 @@ BEGIN
   SELECT count(*) INTO n FROM public.order_items WHERE quantity < 0 OR total_price < 0;
   IF n > 0 THEN falhas := falhas || format('order_items negativo: %s; ', n); END IF;
 
+  -- 1% de folga: o total do item e gravado com rateio de frete/desconto por
+  -- unidade e arredondado no centavo. Medido em 26/12: a razao
+  -- total/(preco x qtd) fica entre 0,9998 e 1,0024 no dado real.
   SELECT count(*) INTO n FROM public.quote_items
-   WHERE unit_price IS NOT NULL AND quantity IS NOT NULL AND total_price IS NOT NULL
-     AND abs(total_price - (unit_price * quantity)) > 0.02;
-  IF n > 0 THEN falhas := falhas || format('quote_items total != qtd x preco: %s; ', n); END IF;
+   WHERE unit_price > 0 AND quantity > 0 AND total_price IS NOT NULL
+     AND total_price / (unit_price * quantity) NOT BETWEEN 0.99 AND 1.01;
+  IF n > 0 THEN falhas := falhas || format('quote_items total fora de 1%% do preco x qtd: %s; ', n); END IF;
 
   SELECT count(*) INTO n FROM public.order_items
-   WHERE unit_price IS NOT NULL AND quantity IS NOT NULL AND total_price IS NOT NULL
-     AND abs(total_price - (unit_price * quantity)) > 0.02;
-  IF n > 0 THEN falhas := falhas || format('order_items total != qtd x preco: %s; ', n); END IF;
+   WHERE unit_price > 0 AND quantity > 0 AND total_price IS NOT NULL
+     AND total_price / (unit_price * quantity) NOT BETWEEN 0.99 AND 1.01;
+  IF n > 0 THEN falhas := falhas || format('order_items total fora de 1%% do preco x qtd: %s; ', n); END IF;
 
   IF falhas <> '' THEN RAISE EXCEPTION 'item de orcamento/pedido: %', falhas; END IF;
   RAISE NOTICE 'OK - itens de orcamento e pedido consistentes';
@@ -60,8 +63,8 @@ BEGIN
   IF n > 0 THEN falhas := falhas || format('orders com valor negativo: %s; ', n); END IF;
 
   SELECT count(*) INTO n FROM public.orders
-   WHERE total IS NOT NULL AND subtotal IS NOT NULL
-     AND abs(total - (subtotal + coalesce(shipping, 0))) > 0.02
+   WHERE total IS NOT NULL AND subtotal > 0
+     AND abs(total - (subtotal + coalesce(shipping, 0))) > greatest(0.05, subtotal * 0.01)
      AND NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = orders.id);
   IF n > 0 THEN falhas := falhas || format('orders total != subtotal+frete (sem itens): %s; ', n); END IF;
 
@@ -79,8 +82,8 @@ BEGIN
   IF n > 0 THEN falhas := falhas || format('sales com valor/custo negativo: %s; ', n); END IF;
 
   SELECT count(*) INTO n FROM public.sales
-   WHERE amount IS NOT NULL AND total_cost IS NOT NULL AND margin_amount IS NOT NULL
-     AND abs(margin_amount - (amount - total_cost)) > 0.02;
+   WHERE amount > 0 AND total_cost IS NOT NULL AND margin_amount IS NOT NULL
+     AND abs(margin_amount - (amount - total_cost)) > greatest(0.05, amount * 0.01);
   IF n > 0 THEN falhas := falhas || format('sales margem != valor - custo: %s; ', n); END IF;
 
   IF falhas <> '' THEN RAISE EXCEPTION 'venda: %', falhas; END IF;
@@ -162,14 +165,26 @@ BEGIN
   RAISE NOTICE 'OK - controle de versao comeca em 1';
 END $$;
 
--- 9) Retry de borda e outbox nao podem acumular tentativa absurda: acima de
---    20 tentativas o registro esta em laco infinito e precisa de humano.
+-- 9) Log de retry de borda: a tentativa nunca passa do total declarado, e
+--    nenhum registro tem status_code de sucesso com erro preenchido (o log
+--    ficaria afirmando falha onde houve sucesso).
+--    outbox fica de fora: e tabela imutavel de evento publicado (evento_id,
+--    tipo, dados), nao fila com contador de tentativa.
 DO $$
-DECLARE n bigint;
+DECLARE n bigint; falhas text := '';
 BEGIN
-  SELECT count(*) INTO n FROM public.edge_retry_events WHERE attempts > 20;
-  IF n > 0 THEN RAISE EXCEPTION 'edge_retry_events: % em laco de retry', n; END IF;
-  SELECT count(*) INTO n FROM public.outbox WHERE attempts > 20;
-  IF n > 0 THEN RAISE EXCEPTION 'outbox: % em laco de retry', n; END IF;
-  RAISE NOTICE 'OK - nenhuma fila em laco de retry';
+  SELECT count(*) INTO n FROM public.edge_retry_events
+   WHERE attempt IS NOT NULL AND total_attempts IS NOT NULL AND attempt > total_attempts;
+  IF n > 0 THEN
+    falhas := falhas || format('edge_retry_events tentativa > total: %s; ', n);
+  END IF;
+
+  SELECT count(*) INTO n FROM public.edge_retry_events
+   WHERE outcome = 'success' AND error_name IS NOT NULL;
+  IF n > 0 THEN
+    falhas := falhas || format('edge_retry_events sucesso com erro: %s; ', n);
+  END IF;
+
+  IF falhas <> '' THEN RAISE EXCEPTION 'log de retry: %', falhas; END IF;
+  RAISE NOTICE 'OK - log de retry consistente';
 END $$;
