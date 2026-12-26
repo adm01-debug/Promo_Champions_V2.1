@@ -3,7 +3,8 @@ import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
-import { ehMembroDoTime, montarMembros, type PessoaDoTime } from "./time.ts";
+import { type ErrorCode, errorEnvelope } from "../_shared/http-envelope.ts";
+import { ehMembroDoTime, idsDoTime, montarMembros, type PessoaDoTime } from "./time.ts";
 
 // Mesmo validador de send-transactional-email: formato são + anti-CRLF.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -63,6 +64,8 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
   }
 
   const headers = { ...corsHeaders, "Content-Type": "application/json" };
+  const falha = (code: ErrorCode, message: string, status?: number) =>
+    errorEnvelope(code, message, { status, requestId: ctx.requestId });
 
   const limited = enforceRateLimit(req, {
     name: "ranking-api",
@@ -74,14 +77,14 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
   try {
     const rawToken = req.headers.get("authorization");
     if (!rawToken) {
-      return new Response(JSON.stringify({ error: "Token de autenticação ausente" }), { status: 403, headers });
+      return falha("FORBIDDEN", "Token de autenticação ausente");
     }
     // Aceita tanto o token cru quanto o formato padrão "Bearer <token>".
     const token = rawToken.replace(/^Bearer\s+/i, "");
 
     const tokenData = await validateToken(token);
     if (!tokenData) {
-      return new Response(JSON.stringify({ error: "Token inválido ou expirado" }), { status: 403, headers });
+      return falha("FORBIDDEN", "Token inválido ou expirado");
     }
 
     const url = new URL(req.url);
@@ -93,6 +96,24 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
     // ===== USER ROUTES =====
     if (req.method === "GET" && route === "users") {
+      if (tokenData.team_id) {
+        const { sdrId, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
+        if (erro) {
+          ctx.log("error", "db_error", { detail: erro });
+          return falha("BAD_REQUEST", "db_error");
+        }
+        const data = await chunkedIn<Record<string, unknown>>(
+          idsDoTime(sdrId, closerIds),
+          (chunk) => supabase
+            .from("salespeople")
+            .select("id, name, email, avatar_url, role, score_total, is_active")
+            .eq("is_active", true)
+            .in("id", chunk),
+          { parallel: true, label: "ranking-api.users" },
+        );
+        return new Response(JSON.stringify({ data }), { status: 200, headers });
+      }
+
       const { data, error } = await supabase
         .from("salespeople")
         .select("id, name, email, avatar_url, role, score_total, is_active")
@@ -101,7 +122,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       return new Response(JSON.stringify({ data }), { status: 200, headers });
     }
@@ -112,7 +133,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       if (tokenData.team_id) {
         const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
         if (!ehMembroDoTime(userId, sdrId, closerIds)) {
-          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+          return falha("NOT_FOUND", "Usuário não encontrado");
         }
       }
 
@@ -124,9 +145,9 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
-      if (!data) return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+      if (!data) return falha("NOT_FOUND", "Usuário não encontrado");
       return new Response(JSON.stringify({ data }), { status: 200, headers });
     }
 
@@ -134,34 +155,78 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const body = await req.json();
       const { name, email } = body;
       if (!name || !email) {
-        return new Response(JSON.stringify({ error: "Campos 'name' e 'email' são obrigatórios" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Campos 'name' e 'email' são obrigatórios");
       }
       if (typeof name !== "string" || name.trim().length === 0 || name.length > 200) {
-        return new Response(JSON.stringify({ error: "Campo 'name' inválido (1-200 caracteres)" }), { status: 422, headers });
+        return falha("BAD_REQUEST", "Campo 'name' inválido (1-200 caracteres)", 422);
       }
       if (!isValidEmail(email)) {
-        return new Response(JSON.stringify({ error: "Campo 'email' com formato inválido" }), { status: 422, headers });
+        return falha("BAD_REQUEST", "Campo 'email' com formato inválido", 422);
       }
       if (body.role != null && !VALID_ROLES.has(body.role)) {
-        return new Response(JSON.stringify({ error: "Campo 'role' inválido (sdr|closer|hybrid)" }), { status: 422, headers });
+        return falha("BAD_REQUEST", "Campo 'role' inválido (sdr|closer|hybrid)", 422);
+      }
+
+      // Token de time cria o vendedor dentro do próprio time: `sdr` ocupa a
+      // vaga de SDR (só se vazia), `closer` e `hybrid` entram como closer.
+      const role = body.role || "hybrid";
+      if (tokenData.team_id) {
+        const { time, sdrId, erro } = await carregarTime(supabase, tokenData.team_id);
+        if (erro || !time) {
+          ctx.log("error", "db_error", { detail: erro ?? "time do token não encontrado" });
+          return falha("BAD_REQUEST", "db_error");
+        }
+        if (role === "sdr" && sdrId) {
+          return falha("CONFLICT", "O time do token já tem um SDR");
+        }
       }
 
       // Check existing
       const { data: existing } = await supabase.from("salespeople").select("id").eq("email", email).maybeSingle();
       if (existing) {
-        return new Response(JSON.stringify({ error: "Usuário com este email já existe" }), { status: 409, headers });
+        return falha("CONFLICT", "Usuário com este email já existe");
       }
 
       const { data, error } = await supabase.from("salespeople").insert({
         name: name.trim(),
         email,
-        role: body.role || "hybrid",
+        role,
         is_active: true,
       }).select("id, name, email, role").single();
 
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
+      }
+      if (tokenData.team_id) {
+        let vinculado: boolean;
+        let detalhe: string | undefined;
+        if (role === "sdr") {
+          const res = await supabase
+            .from("teams")
+            .update({ sdr_id: data.id })
+            .eq("id", tokenData.team_id)
+            .is("sdr_id", null)
+            .select("id");
+          vinculado = !res.error && (res.data?.length ?? 0) > 0;
+          detalhe = res.error?.message;
+        } else {
+          const res = await supabase
+            .from("team_closers")
+            .insert({ team_id: tokenData.team_id, closer_id: data.id });
+          vinculado = !res.error;
+          detalhe = res.error?.message;
+        }
+        if (!vinculado) {
+          // Sem o vínculo o vendedor ficaria fora do time do token: desfaz o insert.
+          const desfeito = await supabase.from("salespeople").delete().eq("id", data.id);
+          ctx.log("error", "vinculo_time_failed", {
+            detail: detalhe ?? "vaga de SDR ocupada",
+            salesperson_id: data.id,
+            desfeito: !desfeito.error,
+          });
+          return falha("BAD_REQUEST", "db_error");
+        }
       }
       return new Response(JSON.stringify({ data, message: "Usuário criado com sucesso" }), { status: 200, headers });
     }
@@ -169,12 +234,12 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
     // ===== TEAM ROUTES =====
     if (req.method === "GET" && route === "team") {
       if (!tokenData.team_id) {
-        return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Token não vinculado a um time");
       }
       const { time, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
       if (erro) {
         ctx.log("error", "db_error", { detail: erro });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       return new Response(
         JSON.stringify({ data: time ? { ...time, closers_count: closerIds.length } : null }),
@@ -184,12 +249,12 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
     if (req.method === "GET" && route === "team/users") {
       if (!tokenData.team_id) {
-        return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Token não vinculado a um time");
       }
       const { sdrId, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
       if (erro) {
         ctx.log("error", "db_error", { detail: erro });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       const idsDosMembros = [sdrId, ...closerIds].filter((id): id is string => !!id);
       const pessoas = idsDosMembros.length
@@ -210,14 +275,14 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
     if (req.method === "GET" && route === "team/logs") {
       if (!tokenData.team_id) {
-        return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Token não vinculado a um time");
       }
       // First resolve which salesperson_ids belong to this team, then filter
       // logs to those members — prevents cross-team data leakage.
       const { sdrId, closerIds, erro } = await carregarTime(supabase, tokenData.team_id);
       if (erro) {
         ctx.log("error", "db_error", { detail: erro });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       const memberIds = montarMembros(sdrId, closerIds, []).map((m) => m.salesperson_id);
       if (memberIds.length === 0) {
@@ -239,7 +304,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
     if (req.method === "GET" && route === "team/addfields") {
       if (!tokenData.team_id) {
-        return new Response(JSON.stringify({ error: "Token não vinculado a um time" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Token não vinculado a um time");
       }
       const { data, error } = await supabase
         .from("team_custom_fields")
@@ -250,7 +315,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       return new Response(JSON.stringify({ data }), { status: 200, headers });
     }
@@ -261,16 +326,16 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const { email, type, value, set_value } = body;
 
       if (!email || !type || value === undefined) {
-        return new Response(JSON.stringify({ error: "Campos 'email', 'type' e 'value' são obrigatórios" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Campos 'email', 'type' e 'value' são obrigatórios");
       }
 
       if (!["ADD", "REM", "SET"].includes(type)) {
-        return new Response(JSON.stringify({ error: "Tipo deve ser ADD, REM ou SET" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Tipo deve ser ADD, REM ou SET");
       }
 
       const numValue = Number(value);
       if (isNaN(numValue)) {
-        return new Response(JSON.stringify({ error: "Valor deve ser numérico" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Valor deve ser numérico");
       }
 
       const { data: user, error: userErr } = await supabase
@@ -280,13 +345,13 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
         .maybeSingle();
 
       if (userErr || !user) {
-        return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+        return falha("NOT_FOUND", "Usuário não encontrado");
       }
 
       if (tokenData.team_id) {
         const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
         if (!ehMembroDoTime(user.id, sdrId, closerIds)) {
-          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+          return falha("NOT_FOUND", "Usuário não encontrado");
         }
       }
 
@@ -308,7 +373,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
       if (updateErr) {
         ctx.log("error", "db_error", { detail: updateErr.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
 
       // Log the change
@@ -335,13 +400,13 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const { fieldid, value, set_points } = body;
 
       if (!fieldid || value === undefined) {
-        return new Response(JSON.stringify({ error: "Campos 'fieldid' e 'value' são obrigatórios" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "Campos 'fieldid' e 'value' são obrigatórios");
       }
 
       if (tokenData.team_id) {
         const { sdrId, closerIds } = await carregarTime(supabase, tokenData.team_id);
         if (!ehMembroDoTime(userId, sdrId, closerIds)) {
-          return new Response(JSON.stringify({ error: "Usuário não encontrado" }), { status: 404, headers });
+          return falha("NOT_FOUND", "Usuário não encontrado");
         }
       }
 
@@ -367,7 +432,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
 
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
 
       // Log
@@ -430,17 +495,17 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
         .limit(500);
       if (error) {
         ctx.log("error", "db_error", { detail: error.message });
-        return new Response(JSON.stringify({ error: "db_error" }), { status: 400, headers });
+        return falha("BAD_REQUEST", "db_error");
       }
       return new Response(JSON.stringify({ data }), { status: 200, headers });
     }
 
-    return new Response(JSON.stringify({ error: `Rota não encontrada: ${route}` }), { status: 404, headers });
+    return falha("NOT_FOUND", `Rota não encontrada: ${route}`);
 
   } catch (err) {
     ctx.log("error", "ranking_api_failed", {
       error: err instanceof Error ? err.message : String(err),
     });
-    return new Response(JSON.stringify({ error: "internal_error" }), { status: 500, headers });
+    return falha("INTERNAL_ERROR", "internal_error");
   }
 }));
