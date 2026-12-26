@@ -37,6 +37,15 @@ import {
 interface Props {
   quoteId: string;
   titulo: string;
+  /**
+   * Quem usa a prova para outra coisa que não aprovar o orçamento (alteração de
+   * pedido formalizado) recebe o id dela aqui, em vez do registro padrão.
+   */
+  confirmacao?: {
+    rotulo: string;
+    pendente: boolean;
+    onConfirmar: (evidenceId: string, fechar: () => void) => void;
+  };
 }
 
 interface Formulario {
@@ -76,14 +85,19 @@ function ProvaItem({
   prova,
   quoteId,
   podeLiberar,
+  confirmando,
+  onConfirmar,
 }: {
   prova: QuoteApprovalEvidence;
   quoteId: string;
   podeLiberar: boolean;
+  confirmando?: boolean;
+  onConfirmar?: (evidenceId: string) => void;
 }) {
   const [justificativa, setJustificativa] = useState('');
   const registrar = useRegisterQuoteClientApproval();
   const liberar = useOverrideQuoteApprovalFreeEmail();
+  const registrando = registrar.isPending || Boolean(confirmando);
   const gratuito = Boolean(prova.is_free_email);
   const liberado = Boolean(prova.override_by);
   const bloqueado = gratuito && !liberado;
@@ -159,11 +173,15 @@ function ProvaItem({
       <Button
         size="sm"
         className="gap-1"
-        disabled={bloqueado || registrar.isPending}
-        onClick={() => registrar.mutate({ quoteId, evidenceId: prova.id })}
+        disabled={bloqueado || registrando}
+        onClick={() =>
+          onConfirmar
+            ? onConfirmar(prova.id)
+            : registrar.mutate({ quoteId, evidenceId: prova.id })
+        }
       >
         <CheckCircle2 className="h-3.5 w-3.5" />
-        {registrar.isPending ? 'Registrando…' : 'Confirmar: este e-mail é a aprovação'}
+        {registrando ? 'Registrando…' : 'Confirmar: este e-mail é a aprovação'}
       </Button>
     </li>
   );
@@ -177,7 +195,7 @@ function ProvaItem({
  * vendedor anexa a resposta do cliente (.eml, .msg ou PDF do e-mail) e confirma
  * que é a aprovação. E-mail gratuito fica bloqueado até o coordenador liberar.
  */
-export const RegistrarAprovacaoDialog = ({ quoteId, titulo }: Props) => {
+export const RegistrarAprovacaoDialog = ({ quoteId, titulo, confirmacao }: Props) => {
   const [aberto, setAberto] = useState(false);
   const [arquivo, setArquivo] = useState<File | null>(null);
   const [erroArquivo, setErroArquivo] = useState<string | null>(null);
@@ -261,7 +279,7 @@ export const RegistrarAprovacaoDialog = ({ quoteId, titulo }: Props) => {
           className="gap-1 text-xs text-status-success border-status-success/30"
         >
           <CheckCircle2 className="h-3 w-3" />
-          Registrar aprovação (e-mail do cliente)
+          {confirmacao?.rotulo ?? 'Registrar aprovação (e-mail do cliente)'}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
@@ -294,6 +312,11 @@ export const RegistrarAprovacaoDialog = ({ quoteId, titulo }: Props) => {
                   prova={p}
                   quoteId={quoteId}
                   podeLiberar={podeLiberar}
+                  confirmando={confirmacao?.pendente}
+                  onConfirmar={
+                    confirmacao &&
+                    (id => confirmacao.onConfirmar(id, () => setAberto(false)))
+                  }
                 />
               ))}
             </ul>

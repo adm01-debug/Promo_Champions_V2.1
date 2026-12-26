@@ -207,6 +207,7 @@ import {
   AcompanhamentoPedidos,
   AcompanhamentoPedidoDetalhe,
   MomentosCriticos,
+  AlteracoesDePedido,
 } from './lazyPages';
 
 // Helper to wrap admin-only routes
@@ -1286,6 +1287,15 @@ export function AppRoutes() {
                           element={
                             <ProtectedRoute>
                               <AcompanhamentoPedidoDetalhe />
+                            </ProtectedRoute>
+                          }
+                        />
+
+                        <Route
+                          path="/alteracoes-de-pedido"
+                          element={
+                            <ProtectedRoute>
+                              <AlteracoesDePedido />
                             </ProtectedRoute>
                           }
                         />
