@@ -38,6 +38,7 @@ DECLARE
   v_sale uuid;
   v_asset uuid;
   v_boost uuid;
+  v_vendas uuid[];
   v_n bigint;
   v_json jsonb;
   v_sem_dono uuid;
@@ -128,9 +129,16 @@ BEGIN
   PERFORM pg_temp.voltar();
 
   -- (5) Boost: o 10o negocio nao derruba o registro do vendedor e avisa uma vez.
+  WITH novas AS (
+    INSERT INTO public.sales (salesperson_id, client_name, product_name, amount, status)
+    SELECT sp_a, 'VVQ cliente', 'VVQ produto ' || i, 1, 'pending' FROM generate_series(1, 9) i
+    RETURNING id
+  )
+  SELECT array_agg(id) INTO v_vendas FROM novas;
+
   INSERT INTO public.sales_enablement_assets (title) VALUES ('VVQ material boost') RETURNING id INTO v_boost;
   INSERT INTO public.asset_usage_logs (asset_id, user_id, action, deal_id)
-  SELECT v_boost, u_b, 'share', gen_random_uuid() FROM generate_series(1, 9);
+  SELECT v_boost, u_b, 'share', unnest(v_vendas);
 
   PERFORM pg_temp.assumir(u_a);
   INSERT INTO public.asset_usage_logs (asset_id, user_id, action, deal_id)
@@ -146,6 +154,25 @@ BEGIN
   SELECT count(*) INTO v_n FROM public.notifications
    WHERE user_id = u_b AND title LIKE '%VVQ material boost';
   IF v_n <> 1 THEN RAISE EXCEPTION 'FAIL(VVQ.13): o boost nao chegou aos demais vendedores'; END IF;
+
+  -- Insert em lote pela API: negocio inventado nao conta nem avisa ninguem.
+  INSERT INTO public.sales_enablement_assets (title) VALUES ('VVQ lote inventado') RETURNING id INTO v_asset;
+  PERFORM pg_temp.assumir(u_a);
+  INSERT INTO public.asset_usage_logs (asset_id, user_id, action, deal_id)
+  SELECT v_asset, u_a, 'share', gen_random_uuid() FROM generate_series(1, 1000);
+  PERFORM pg_temp.voltar();
+  SELECT count(*) INTO v_n FROM public.notifications WHERE title LIKE '%VVQ lote inventado';
+  IF v_n <> 0 THEN RAISE EXCEPTION 'FAIL(VVQ.21): negocio inexistente gerou % aviso(s)', v_n; END IF;
+
+  -- Lote com 10 negocios reais: um aviso por vendedor, nao um por linha.
+  INSERT INTO public.sales_enablement_assets (title) VALUES ('VVQ lote real') RETURNING id INTO v_asset;
+  PERFORM pg_temp.assumir(u_a);
+  INSERT INTO public.asset_usage_logs (asset_id, user_id, action, deal_id)
+  SELECT v_asset, u_a, 'share', unnest(v_vendas || v_sale);
+  PERFORM pg_temp.voltar();
+  SELECT count(*) INTO v_n FROM public.notifications
+   WHERE user_id IN (u_a, u_b) AND title LIKE '%VVQ lote real';
+  IF v_n <> 2 THEN RAISE EXCEPTION 'FAIL(VVQ.22): esperava 1 aviso por vendedor no lote, veio % para os dois', v_n; END IF;
 
   -- (6) Lead quente: cria a tarefa "ligar agora" e avisa o login do vendedor.
   UPDATE public.cadence_funnel_rules SET is_active = false;
