@@ -5759,7 +5759,7 @@ ALTER TABLE ONLY public.pipeline_coverage_snapshots ADD CONSTRAINT pipeline_cove
 ALTER TABLE ONLY public.pipeline_stages ADD CONSTRAINT pipeline_stage_order_positive CHECK (((stage_order IS NULL) OR (stage_order >= 0)));
 ALTER TABLE ONLY public.playbook_progress ADD CONSTRAINT playbook_progress_playbook_item_id_sale_id_key UNIQUE (playbook_item_id, sale_id);
 ALTER TABLE ONLY public.portfolio_settings ADD CONSTRAINT portfolio_settings_setting_key_key UNIQUE (setting_key);
-ALTER TABLE ONLY public.price_alerts ADD CONSTRAINT price_alerts_alert_type_check CHECK ((alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text])));
+ALTER TABLE ONLY public.price_alerts ADD CONSTRAINT price_alerts_alert_type_check CHECK ((alert_type = ANY (ARRAY['price_drop'::text, 'price_increase'::text, 'new_best_price'::text, 'competitor_threat'::text])));
 ALTER TABLE ONLY public.price_protection_rules ADD CONSTRAINT price_protection_rules_margem_0_100_chk CHECK (((min_margin_pct IS NULL) OR ((min_margin_pct >= (0)::numeric) AND (min_margin_pct < (100)::numeric)))) NOT VALID;
 ALTER TABLE ONLY public.pricing_rules ADD CONSTRAINT pricing_rules_desconto_0_100_chk CHECK (((discount_percentage IS NULL) OR ((discount_percentage >= (0)::numeric) AND (discount_percentage <= (100)::numeric)))) NOT VALID;
 ALTER TABLE ONLY public.pricing_rules ADD CONSTRAINT pricing_rules_min_quantity_positiva_chk CHECK (((min_quantity IS NULL) OR (min_quantity > 0))) NOT VALID;
@@ -14933,26 +14933,10 @@ CREATE OR REPLACE FUNCTION public.check_price_threats()
  LANGUAGE plpgsql
  SET search_path TO 'public'
 AS $function$
-DECLARE
-    v_min_margin DECIMAL;
 BEGIN
-    SELECT min_margin_pct INTO v_min_margin 
-    FROM public.price_protection_rules 
-    WHERE product_id = NEW.product_id;
-
-    -- Se o preço do concorrente for muito baixo
     IF NEW.price > 0 THEN
-        INSERT INTO public.price_alerts (
-            product_id,
-            alert_type,
-            message,
-            is_read
-        ) VALUES (
-            NEW.product_id,
-            'competitor_threat',
-            'Preço do concorrente detectado em ' || NEW.price || '. Risco de margem.',
-            false
-        );
+        INSERT INTO public.price_alerts (product_id, alert_type, new_price, is_read)
+        VALUES (NEW.product_id, 'competitor_threat', NEW.price, false);
     END IF;
 
     RETURN NEW;
@@ -29852,8 +29836,8 @@ CREATE OR REPLACE FUNCTION public.validate_mood_value()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-  IF NEW.mood_score IS NOT NULL AND (NEW.mood_score < 1 OR NEW.mood_score > 5) THEN
-    RAISE EXCEPTION 'mood_score must be between 1 and 5';
+  IF NEW.mood_value IS NOT NULL AND (NEW.mood_value < 1 OR NEW.mood_value > 5) THEN
+    RAISE EXCEPTION 'mood_value must be between 1 and 5';
   END IF;
   RETURN NEW;
 END;
@@ -30375,7 +30359,7 @@ CREATE TRIGGER trg_ai_agent_runs_updated_at BEFORE UPDATE ON public.ai_agent_run
 CREATE TRIGGER trg_ai_narrative_cache_updated_at BEFORE UPDATE ON public.ai_narrative_cache FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_app_config_updated_at BEFORE UPDATE ON public.app_config FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_asset_view_increment AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION increment_asset_view_count();
-CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE ON public.api_tokens FOR EACH ROW EXECUTE FUNCTION process_audit_log();
+CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE OF token, company_name, team_id, created_by, is_active, expires_at ON public.api_tokens FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER trg_audit_user_roles AFTER INSERT OR DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_user_roles_change();
 CREATE TRIGGER trg_auto_assign_lead_on_sale AFTER INSERT ON public.sales FOR EACH ROW WHEN ((new.salesperson_id IS NULL)) EXECUTE FUNCTION tg_auto_assign_lead_on_sale();
 CREATE TRIGGER trg_auto_coaching_after_summary AFTER INSERT OR UPDATE OF summarized_at ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION trigger_auto_coaching_on_recording();
@@ -37298,7 +37282,7 @@ COMMENT ON COLUMN public.portfolio_settings.is_public IS 'Lista de permitidos da
 COMMENT ON COLUMN public.portfolio_settings.setting_key IS 'Coluna setting_key da tabela public.portfolio_settings. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.portfolio_settings.setting_value IS 'Coluna setting_value da tabela public.portfolio_settings. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.portfolio_settings.updated_at IS 'Coluna updated_at da tabela public.portfolio_settings. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
-COMMENT ON COLUMN public.price_alerts.alert_type IS 'Tipo de alerta: price_drop, price_increase ou new_best_price.';
+COMMENT ON COLUMN public.price_alerts.alert_type IS 'Tipo de alerta: price_drop, price_increase, new_best_price ou competitor_threat.';
 COMMENT ON COLUMN public.price_alerts.created_at IS 'Data e hora de criação do alerta.';
 COMMENT ON COLUMN public.price_alerts.id IS 'Identificador único do alerta de preço.';
 COMMENT ON COLUMN public.price_alerts.is_read IS 'Indica se o alerta foi marcado como lido.';
