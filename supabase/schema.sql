@@ -31363,17 +31363,6 @@ CREATE POLICY "owner_full_access_cohorts" ON public.cohort_analyses AS PERMISSIV
 CREATE POLICY "Anyone authenticated can view badges" ON public.collectible_badges AS PERMISSIVE FOR SELECT TO public USING ((auth.uid() IS NOT NULL));
 CREATE POLICY "Admins can update combo_tracking" ON public.combo_tracking AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Anyone can read combo_tracking" ON public.combo_tracking AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "Users can insert own combo_tracking" ON public.combo_tracking AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = ( SELECT salespeople.id
-   FROM salespeople
-  WHERE (salespeople.auth_user_id = auth.uid())
- LIMIT 1)));
-CREATE POLICY "Users can update own combo_tracking" ON public.combo_tracking AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((salesperson_id = ( SELECT s.id
-   FROM salespeople s
-  WHERE (s.auth_user_id = auth.uid())
- LIMIT 1))) WITH CHECK ((salesperson_id = ( SELECT s.id
-   FROM salespeople s
-  WHERE (s.auth_user_id = auth.uid())
- LIMIT 1)));
 CREATE POLICY "Alcada vigente e legivel" ON public.comercial_alcada_desconto AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "Historico da alcada so para quem aprova" ON public.comercial_alcada_desconto_historico AS PERMISSIVE FOR SELECT TO "authenticated" USING (pode_aprovar_comercial());
 CREATE POLICY "comercial_excecao_insert" ON public.comercial_excecao AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text)));
@@ -31784,10 +31773,10 @@ CREATE POLICY "Users can view their own league history" ON public.league_history
   WHERE (salespeople.auth_user_id = auth.uid()))));
 CREATE POLICY "Admins can update league_members" ON public.league_members AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Anyone can read league_members" ON public.league_members AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "Users can insert own league_members" ON public.league_members AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = ( SELECT salespeople.id
-   FROM salespeople
-  WHERE (salespeople.auth_user_id = auth.uid())
- LIMIT 1)));
+CREATE POLICY "Users can insert own league_members" ON public.league_members AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((salesperson_id = ( SELECT get_current_salesperson_id() AS get_current_salesperson_id)) AND (league_id IN ( SELECT l.id
+   FROM leagues l
+  WHERE (l.tier = ( SELECT min(m.tier) AS min
+           FROM leagues m)))) AND (weekly_xp = 0) AND (COALESCE(last_reset_xp, 0) = 0) AND (COALESCE(current_streak, 0) = 0) AND (COALESCE(max_streak, 0) = 0) AND (promoted_at IS NULL) AND (demoted_at IS NULL)));
 CREATE POLICY "Admin ou gestor apaga liga vazia" ON public.leagues AS PERMISSIVE FOR DELETE TO "authenticated" USING ((is_admin_or_manager(auth.uid()) AND (NOT (EXISTS ( SELECT 1
    FROM league_members m
   WHERE (m.league_id = leagues.id))))));
