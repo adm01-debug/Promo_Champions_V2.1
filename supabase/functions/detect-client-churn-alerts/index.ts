@@ -7,7 +7,10 @@ import {
   isExpectedSharedSecret,
   isInternalServiceRequest,
 } from '../_shared/internal-service-auth.ts';
-import { partitionNotificationBatch } from '../_shared/notification-categories.ts';
+import {
+  partitionNotificationBatch,
+  type NotificationPriority,
+} from '../_shared/notification-categories.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { errorEnvelope, type ErrorCode } from '../_shared/http-envelope.ts';
@@ -28,10 +31,24 @@ const ABSOLUTE_THRESHOLDS: Record<Exclude<Level, 'low'>, number> = {
 interface AlertRow {
   salesperson_id: string;
   client_name: string;
+  client_ids: Set<string>;
   days_since: number;
   level: Level;
   expected_interval_days: number;
   threshold_days: number;
+}
+
+interface OpenTask {
+  salesperson_id: string;
+  client_id: string | null;
+  title: string;
+}
+
+/** Nome do cliente como palavra inteira no título ("Ana" não casa com "Analisar"). */
+function citaCliente(title: string, clientName: string): boolean {
+  const nome = clientName.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (!nome) return false;
+  return new RegExp(`(?<![\\p{L}\\p{N}])${nome}(?![\\p{L}\\p{N}])`, 'iu').test(title);
 }
 
 async function isAdminOrManagerRequest(req: Request): Promise<boolean> {
@@ -158,7 +175,7 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     cutoff.setFullYear(cutoff.getFullYear() - 3);
     const { data: sales, error } = await supabase
       .from('sales')
-      .select('salesperson_id, client_name, created_at, status')
+      .select('salesperson_id, client_id, client_name, created_at, status')
       .gte('created_at', cutoff.toISOString())
       .not('salesperson_id', 'is', null)
       .not('client_name', 'is', null);
@@ -168,21 +185,26 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     // Group by salesperson + client
     const groups = new Map<
       string,
-      { salesperson_id: string; client_name: string; dates: Date[] }
+      {
+        salesperson_id: string;
+        client_name: string;
+        client_ids: Set<string>;
+        dates: Date[];
+      }
     >();
     for (const s of sales ?? []) {
       if (!s.client_name || !s.salesperson_id) continue;
       if (s.status && String(s.status).toLowerCase().includes('cancel')) continue;
       const key = `${s.salesperson_id}::${s.client_name.trim().toLowerCase()}`;
-      const existing = groups.get(key);
-      const d = new Date(s.created_at);
-      if (existing) existing.dates.push(d);
-      else
-        groups.set(key, {
-          salesperson_id: s.salesperson_id,
-          client_name: s.client_name,
-          dates: [d],
-        });
+      const group = groups.get(key) ?? {
+        salesperson_id: s.salesperson_id,
+        client_name: s.client_name,
+        client_ids: new Set<string>(),
+        dates: [] as Date[],
+      };
+      group.dates.push(new Date(s.created_at));
+      if (s.client_id) group.client_ids.add(s.client_id);
+      groups.set(key, group);
     }
 
     const alerts: AlertRow[] = [];
@@ -202,6 +224,7 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
         alerts.push({
           salesperson_id: g.salesperson_id,
           client_name: g.client_name,
+          client_ids: g.client_ids,
           days_since: daysSince,
           level,
           expected_interval_days: Math.round(expected ?? 0),
@@ -239,6 +262,31 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     );
     const loginBySeller = new Map(sellers.map(s => [s.id, s.auth_user_id]));
 
+    // Tarefas abertas desses vendedores, de qualquer origem. Se a leitura falhar,
+    // lança antes de gravar. O PostgREST corta em 1000 linhas: lê todas as páginas.
+    const openTasks = autoTaskEnabled
+      ? await chunkedIn<OpenTask>(
+          [...loginBySeller.keys()],
+          async chunk => {
+            const data: OpenTask[] = [];
+            for (let from = 0; ; from += 1000) {
+              const page = await supabase
+                .from('tasks')
+                .select('salesperson_id, client_id, title')
+                .in('salesperson_id', chunk)
+                .in('status', ['pending', 'in_progress'])
+                .is('deleted_at', null)
+                .order('id')
+                .range(from, from + 999);
+              if (page.error) return page;
+              data.push(...page.data);
+              if (page.data.length < 1000) return { data, error: null };
+            }
+          },
+          { label: 'detect-client-churn-alerts.open-tasks' }
+        )
+      : [];
+
     let created = 0;
     let skipped = 0;
     let tasksCreated = 0;
@@ -265,8 +313,8 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
         continue;
       }
 
-      const priority =
-        a.level === 'critical' ? 'urgent' : a.level === 'high' ? 'high' : 'medium';
+      const priority: NotificationPriority =
+        a.level === 'critical' ? 'critical' : a.level === 'high' ? 'high' : 'medium';
       const title =
         a.level === 'critical'
           ? `🚨 Cliente em risco crítico de churn`
@@ -329,19 +377,15 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
         now.getTime() - prevState.lastTaskAt > autoTaskCooldownMs;
       const levelMeetsMin = LEVEL_RANK[a.level] >= LEVEL_RANK[autoTaskMinLevel];
       if (autoTaskEnabled && levelMeetsMin && taskCooldownOk) {
-        // Extra dedup: ensure there isn't already an open task for this client+salesperson
-        // referencing a churn alert in the description.
-        const { data: existingOpen } = await supabase
-          .from('tasks')
-          .select('id')
-          .eq('salesperson_id', a.salesperson_id)
-          .in('status', ['pending', 'in_progress'])
-          .ilike('description', '%[auto:churn]%')
-          .ilike('title', `%${a.client_name}%`)
-          .limit(1)
-          .maybeSingle();
+        // Não repete para quem já tem tarefa aberta do mesmo cliente.
+        const hasOpenTask = openTasks.some(
+          t =>
+            t.salesperson_id === a.salesperson_id &&
+            ((t.client_id !== null && a.client_ids.has(t.client_id)) ||
+              citaCliente(t.title, a.client_name))
+        );
 
-        if (!existingOpen) {
+        if (!hasOpenTask) {
           const dueDate = new Date(now.getTime() + autoTaskDueInDays * 86400000)
             .toISOString()
             .slice(0, 10);
@@ -372,6 +416,12 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
             log('error', 'auto_task_insert_failed', { error: taskErr.message });
           } else if (taskRow) {
             tasksCreated++;
+            // O mesmo cliente pode voltar nesta execução com outra grafia do nome.
+            openTasks.push({
+              salesperson_id: a.salesperson_id,
+              client_id: [...a.client_ids][0] ?? null,
+              title: taskTitle,
+            });
             newTaskId = taskRow.id;
             newTaskAt = taskRow.created_at ?? now.toISOString();
           }

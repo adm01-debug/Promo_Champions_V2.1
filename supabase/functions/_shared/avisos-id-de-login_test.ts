@@ -61,12 +61,16 @@ function projetar(linha: Row, select: string, vendedores: Row[]): Row {
   return Object.fromEntries(colunas.map(c => [c, linha[c]]));
 }
 
-/** Aplica os filtros `eq`/`in` da URL, inclusive em chave de jsonb (`a->>b`). */
+/** Aplica os filtros `eq`/`in`/`is.null` da URL, inclusive em chave de jsonb (`a->>b`). */
 function filtrar(linhas: Row[], filtros: URLSearchParams): Row[] {
   for (const [coluna, filtro] of filtros) {
     // Paginação não filtra; `gte` é a janela do pode fechar, irrelevante no teste dele.
     const paginacao = ['select', 'order', 'offset', 'limit'].includes(coluna);
     if (paginacao || filtro.startsWith('gte.')) continue;
+    if (filtro === 'is.null') {
+      linhas = linhas.filter(l => l[coluna] == null);
+      continue;
+    }
     const partes = /^(?:eq\.(.*)|in\.\((.*)\))$/.exec(filtro);
     if (!partes) throw new Error(`filtro não suportado: ${coluna}=${filtro}`);
     const aceitos = (partes[1] ?? partes[2]).replaceAll('"', '').split(',');
@@ -104,7 +108,9 @@ async function executar(
         return Response.json({ message: 'falhou' }, { status: 500 });
       }
       linhas = tabelas[tabela] ?? [];
-      if (tabela === 'notifications') {
+      // A consulta de tarefas da renovação usa `ilike`, que o falso não filtra.
+      const tarefasDoChurn = tabela === 'tasks' && nome === 'detect-client-churn-alerts';
+      if (tabela === 'notifications' || tarefasDoChurn) {
         // Como o PostgREST: no máximo 1000 linhas por resposta.
         const de = Number(url.searchParams.get('offset') ?? 0);
         const limite = Math.min(Number(url.searchParams.get('limit') ?? 1000), 1000);
@@ -435,5 +441,122 @@ Deno.test({
     iguais(renovacao.status, 500, 'status da renovação');
     iguais(renovacao.gravado.notifications ?? [], [], 'avisos de renovação');
     iguais(renovacao.gravado.tasks.length, 1, 'a tarefa é criada mesmo assim');
+  },
+});
+
+const churn = (clientes: Row[], tasks: Row[]) => ({
+  _internal_secrets: segredos,
+  churn_alert_settings: [{ enabled: true, min_level: 'high', auto_task_enabled: true }],
+  sales: clientes.map(c => ({
+    salesperson_id: COM_LOGIN,
+    created_at: new Date(Date.now() - 200 * 86400000).toISOString(),
+    status: 'won',
+    ...c,
+  })),
+  salespeople: vendedores,
+  tasks,
+});
+
+const tarefa = (title: string, extra: Row = {}): Row => ({
+  salesperson_id: COM_LOGIN,
+  client_id: null,
+  status: 'pending',
+  deleted_at: null,
+  title,
+  ...extra,
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'churn crítico: avisa com prioridade aceita pelo banco e cria a tarefa',
+  async fn() {
+    const { corpo, gravado } = await executar(
+      'detect-client-churn-alerts',
+      cron(),
+      churn([{ client_name: 'Cliente' }], [])
+    );
+
+    iguais(corpo.created, 1, 'avisos criados');
+    iguais(
+      gravado.notifications.map(n => n.priority),
+      ['critical'],
+      'prioridade do aviso'
+    );
+    iguais(corpo.tasks_created, 1, 'tarefas criadas');
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'churn: não cria tarefa para quem já tem tarefa aberta do mesmo cliente',
+  async fn() {
+    // Mais de 1000 tarefas abertas: a que importa vem na segunda página.
+    const outras = Array.from({ length: 1000 }, (_, i) => tarefa(`Outra ${i}`));
+    const { corpo, gravado } = await executar(
+      'detect-client-churn-alerts',
+      cron(),
+      churn(
+        [
+          { client_name: 'Acme', client_id: 'c-acme' },
+          { client_name: 'Beta (SP)' },
+          { client_name: 'Ana' },
+          { client_name: 'Delta' },
+        ],
+        [
+          ...outras,
+          tarefa('Retomar contato', { client_id: 'c-acme' }),
+          tarefa('Ligar para beta (sp) amanhã', { status: 'in_progress' }),
+          // Não contam: outra palavra, concluída, na lixeira e de outro vendedor.
+          tarefa('Analisar proposta'),
+          tarefa('Ligar para Delta', { status: 'completed' }),
+          tarefa('Ligar para Delta', { deleted_at: '2026-01-01T00:00:00Z' }),
+          tarefa('Ligar para Delta', { salesperson_id: SEM_LOGIN }),
+        ]
+      )
+    );
+
+    iguais(corpo.created, 4, 'avisos criados');
+    iguais(
+      gravado.tasks.map(t => t.title),
+      ['Follow-up de retenção · Ana', 'Follow-up de retenção · Delta'],
+      'tarefas criadas'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'churn: mesmo cliente com duas grafias ganha uma tarefa só',
+  async fn() {
+    const { corpo } = await executar(
+      'detect-client-churn-alerts',
+      cron(),
+      churn(
+        [
+          { client_name: 'Gama', client_id: 'c-gama' },
+          { client_name: 'Gama Ltda', client_id: 'c-gama' },
+        ],
+        []
+      )
+    );
+
+    iguais(corpo.created, 2, 'avisos criados');
+    iguais(corpo.tasks_created, 1, 'tarefas criadas');
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'churn: sem conseguir ler as tarefas, não grava nada',
+  async fn() {
+    const { status, gravado } = await executar(
+      'detect-client-churn-alerts',
+      cron(),
+      churn([{ client_name: 'Cliente' }], []),
+      'tasks'
+    );
+
+    iguais(status, 500, 'status');
+    iguais(gravado, {}, 'nada gravado');
   },
 });
