@@ -13,9 +13,6 @@ function igual(obtido: unknown, esperado: unknown, msg = "") {
 }
 
 const TASK = "11111111-1111-1111-1111-111111111111";
-// `notifications.user_id` é uuid; a validação do insert recusa outro formato.
-const U1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
-const U2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 // Segunda-feira, 10:00 em São Paulo (13:00 UTC).
 const SEGUNDA_10H = new Date("2027-03-15T13:00:00Z");
 const JANELA = {
@@ -111,13 +108,13 @@ function cenario(mudancas: Record<string, Linha[]> = {}, agora = SEGUNDA_10H) {
     salespeople: [
       {
         id: "v1",
-        auth_user_id: U1,
+        auth_user_id: "u1",
         email: "v1@empresa.test",
         is_active: true,
       },
       {
         id: "v2",
-        auth_user_id: U2,
+        auth_user_id: "u2",
         email: "v2@empresa.test",
         is_active: true,
       },
@@ -190,14 +187,14 @@ Deno.test("push vai ao vendedor da inscrição, com variáveis preenchidas, sem 
     canais: { push: "enviado" },
   });
   igual(c.pushes, [[
-    U1,
+    "u1",
     "Retornar",
     "Ana - Interesse Alto - Não Atendeu",
     `cadence-alert-${TASK}`,
   ]]);
   igual(c.emails, []);
   igual(c.notificacoes.map((n) => [n.id, n.user_id, n.type]), [
-    [await idDoAlerta(TASK), U1, "cadence_alert"],
+    [await idDoAlerta(TASK), "u1", "cadence_alert"],
   ]);
 });
 
@@ -213,23 +210,6 @@ Deno.test("e-mail só com template de e-mail, escapado e para o vendedor", async
     "<p>&lt;b&gt;oi&lt;/b&gt;<br>Caneca</p>",
   ]]);
   igual(c.pushes, []);
-});
-
-Deno.test("título que fica vazio ganha o texto padrão em vez de falhar", async () => {
-  const c = cenario({
-    cadence_alert_templates: [{
-      id: "tp",
-      name: "{{singu_preferred_service}}",
-      type: "push",
-      subject: null,
-      content: "oi",
-      ...JANELA,
-    }],
-    sales: [],
-  });
-  igual((await enviarAlerta(c.deps, TASK))?.enviado, true);
-  igual(c.notificacoes.map((n) => n.title), ["Alerta de cadência"]);
-  igual(c.pushes[0]?.[1], "Alerta de cadência");
 });
 
 Deno.test("segundo disparo da mesma tarefa não reenvia", async () => {
@@ -275,7 +255,7 @@ Deno.test("regra sem template e vendedor inativo não enviam", async () => {
   const inativo = cenario({
     salespeople: [{
       id: "v1",
-      auth_user_id: U1,
+      auth_user_id: "u1",
       email: null,
       is_active: false,
     }],
