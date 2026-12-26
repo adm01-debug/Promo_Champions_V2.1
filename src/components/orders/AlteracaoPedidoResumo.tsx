@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+// domain-boundary-ok: a nova aprovação do cliente é a mesma prova anexada ao orçamento.
 import { RegistrarAprovacaoDialog } from '@/components/quotes/RegistrarAprovacaoDialog';
 import { formatBRL } from '@/lib/money';
 import {
