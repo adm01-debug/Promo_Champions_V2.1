@@ -4,7 +4,9 @@
 -- Transacao propria (BEGIN/ROLLBACK). Rodar SEM --single-transaction.
 BEGIN;
 
-INSERT INTO public.leagues (name, tier) VALUES ('__teste_entrada__', -2), ('__teste_topo__', 99);
+-- tier e unico e vai de 1 a 5: usa as ligas que existem e so completa o que faltar.
+INSERT INTO public.leagues (name, tier) VALUES ('__teste_entrada__', 1), ('__teste_topo__', 5)
+ON CONFLICT (tier) DO NOTHING;
 INSERT INTO public.salespeople (name, auth_user_id)
 VALUES ('__teste_vendedor_combo__', '00000000-0000-4000-8000-00000000c0b0');
 INSERT INTO public.combo_tracking (salesperson_id, actions_count, current_multiplier)
@@ -22,8 +24,8 @@ DECLARE
   v_topo    uuid;
   v_linhas  integer;
 BEGIN
-  SELECT id INTO v_entrada FROM public.leagues WHERE name = '__teste_entrada__';
-  SELECT id INTO v_topo FROM public.leagues WHERE name = '__teste_topo__';
+  SELECT id INTO v_entrada FROM public.leagues ORDER BY tier ASC LIMIT 1;
+  SELECT id INTO v_topo FROM public.leagues ORDER BY tier DESC LIMIT 1;
 
   -- 1. UPDATE do proprio combo nao alcanca linha nenhuma.
   UPDATE public.combo_tracking SET current_multiplier = 3.0 WHERE salesperson_id = v_sp;
