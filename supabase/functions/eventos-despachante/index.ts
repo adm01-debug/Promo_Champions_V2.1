@@ -75,7 +75,13 @@ if (import.meta.main) {
       try {
         const resumo = await despacharLote({
           fila: criarFilaSupabase(supabase),
-          segredoDe: (nomeEnv) => Deno.env.get(nomeEnv),
+          // Variavel da function primeiro; sem ela, o cofre do banco (kit 0.20+).
+          segredoDe: async (nomeEnv) => {
+            const env = nomeEnv.startsWith('PROMO_EVENTOS_') ? Deno.env.get(nomeEnv) : undefined;
+            if (env) return env;
+            const { data, error } = await supabase.rpc('eventos_segredo_destino', { p_nome: nomeEnv });
+            return !error && typeof data === 'string' && data !== '' ? data : undefined;
+          },
         });
         ctx.log('info', 'lote_despachado', {
           entregues: resumo.entregues,
