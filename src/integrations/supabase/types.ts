@@ -6407,6 +6407,31 @@ export type Database = {
         }
         Relationships: []
       }
+      contratos_produzidos: {
+        Row: {
+          chave_negocio: string | null
+          criado_em: string
+          dono: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          chave_negocio?: string | null
+          criado_em?: string
+          dono?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: []
+      }
       conversation_analyses: {
         Row: {
           ai_model: string | null
@@ -9245,34 +9270,85 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_inbox_erros: {
+        Row: {
+          erro: string
+          evento_id: string
+          primeiro_em: string
+          resolvido_em: string | null
+          tentativas: number
+          tipo: string
+          ultimo_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          erro: string
+          evento_id: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo: string
+          ultimo_em?: string
+        }
+        Update: {
+          erro?: string
+          evento_id?: string
+          primeiro_em?: string
+          resolvido_em?: string | null
+          tentativas?: number
+          tipo?: string
+          ultimo_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "evento_inbox_erros_evento_id_fkey"
+            columns: ["evento_id"]
+            isOneToOne: true
+            referencedRelation: "evento_inbox"
+            referencedColumns: ["evento_id"]
+          },
+        ]
+      }
       evento_publicacao_falha: {
         Row: {
           chave_negocio: string | null
           criado_em: string
+          dados: Json | null
           evento_id: string | null
           id: number
+          ids: Json | null
           motivo: string
           origem: string | null
+          republicado_em: string | null
           tipo: string
+          versao: number | null
         }
         ComputedFields: never
         Insert: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo: string
           origem?: string | null
+          republicado_em?: string | null
           tipo: string
+          versao?: number | null
         }
         Update: {
           chave_negocio?: string | null
           criado_em?: string
+          dados?: Json | null
           evento_id?: string | null
           id?: number
+          ids?: Json | null
           motivo?: string
           origem?: string | null
+          republicado_em?: string | null
           tipo?: string
+          versao?: number | null
         }
         Relationships: []
       }
@@ -9883,6 +9959,9 @@ export type Database = {
       follow_up_settings: {
         Row: {
           auto_reactivate_class_a: boolean | null
+          auto_reactivate_since: string | null
+          cadence_alerts_enabled: boolean
+          cadence_alerts_since: string | null
           cadence_days: number[] | null
           created_at: string | null
           current_whatsapp_version_id: string | null
@@ -9893,6 +9972,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null
@@ -9902,6 +9984,9 @@ export type Database = {
         }
         Update: {
           auto_reactivate_class_a?: boolean | null
+          auto_reactivate_since?: string | null
+          cadence_alerts_enabled?: boolean
+          cadence_alerts_since?: string | null
           cadence_days?: number[] | null
           created_at?: string | null
           current_whatsapp_version_id?: string | null
@@ -13100,6 +13185,13 @@ export type Database = {
             columns: ["destino"]
             isOneToOne: false
             referencedRelation: "evento_fila_saude"
+            referencedColumns: ["destino"]
+          },
+          {
+            foreignKeyName: "outbox_entregas_destino_fkey"
+            columns: ["destino"]
+            isOneToOne: false
+            referencedRelation: "evento_rota_saude"
             referencedColumns: ["destino"]
           },
           {
@@ -24613,6 +24705,16 @@ export type Database = {
         }
         Relationships: []
       }
+      evento_fila_motivos: {
+        Row: {
+          destino: string | null
+          mais_antiga: string | null
+          motivo: string | null
+          quantidade: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       evento_fila_saude: {
         Row: {
           ativo: boolean | null
@@ -24622,6 +24724,29 @@ export type Database = {
           mortos: number | null
           pendentes: number | null
           sem_destino: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_entrada: {
+        Row: {
+          origem: string | null
+          testes_recebidos: number | null
+          ultimo_teste_recebido_em: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      evento_rota_saude: {
+        Row: {
+          ativo: boolean | null
+          destino: string | null
+          situacao: string | null
+          ultima_entrega_real_em: string | null
+          ultimo_teste_em: string | null
+          ultimo_teste_entregue_em: string | null
+          ultimo_teste_erro: string | null
+          ultimo_teste_status: string | null
         }
         ComputedFields: never
         Relationships: []
@@ -27041,6 +27166,26 @@ export type Database = {
         Args: { _cadence_id: string; _prioridade?: string; _quote_id: string }
         Returns: string
       }
+      evento_inbox_processar: {
+        Args: { p_evento_id: string; p_processar?: string }
+        Returns: Json
+      }
+      eventos_cron_valido: { Args: { p_token: string }; Returns: boolean }
+      eventos_destino_ativar: {
+        Args: { p_ativo: boolean; p_nome: string }
+        Returns: boolean
+      }
+      eventos_destino_salvar: {
+        Args: {
+          p_ativo?: boolean
+          p_max_tentativas?: number
+          p_nome: string
+          p_segredo_env: string
+          p_tipos: string[]
+          p_url: string
+        }
+        Returns: string
+      }
       eventos_finalizar: {
         Args: {
           p_destino: string
@@ -27068,6 +27213,7 @@ export type Database = {
           p_ids: Json
           p_ocorrido_em: string
           p_origem: string
+          p_processar?: string
           p_tipo: string
         }
         Returns: boolean
@@ -27084,7 +27230,20 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_republicar_sem_destino: {
+        Args: { p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
+      eventos_rota_testar: {
+        Args: { p_destino?: string; p_origem: string }
+        Returns: Json
+      }
+      eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
+      eventos_tratador_do_sistema: {
+        Args: { p_evento_id: string }
+        Returns: Json
+      }
       expire_pending_approval_requests: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -27920,7 +28079,9 @@ export type Database = {
         Args: { _column: string; _delta?: number }
         Returns: undefined
       }
-      indicadores_360_champions: { Args: { p_chave: string }; Returns: Json }
+      indicadores_360_champions:
+        | { Args: { desde?: string }; Returns: Json }
+        | { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
         Returns: {
