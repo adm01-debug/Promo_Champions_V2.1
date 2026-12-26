@@ -1,5 +1,6 @@
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useSequenceEnrollments } from '@/hooks/sequences/useSequenceEnrollments';
@@ -21,13 +22,18 @@ interface Props {
 }
 
 export function SequenceEnrollmentsDrawer({ open, onOpenChange, sequenceId }: Props) {
-  const { data, isLoading } = useSequenceEnrollments(sequenceId ?? undefined);
+  const { data, isLoading, isError, refetch } = useSequenceEnrollments(
+    sequenceId ?? undefined
+  );
+  const falhou = isError && !data;
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent className="max-h-[85vh]">
         <DrawerHeader>
-          <DrawerTitle>Contatos inscritos ({data?.length ?? 0})</DrawerTitle>
+          <DrawerTitle>
+            Contatos inscritos{falhou ? '' : ` (${data?.length ?? 0})`}
+          </DrawerTitle>
         </DrawerHeader>
         <ScrollArea className="px-4 pb-4 max-h-[70vh]">
           {isLoading ? (
@@ -35,6 +41,15 @@ export function SequenceEnrollmentsDrawer({ open, onOpenChange, sequenceId }: Pr
               {[1, 2, 3].map(i => (
                 <Skeleton key={i} className="h-16 w-full" />
               ))}
+            </div>
+          ) : falhou ? (
+            <div role="alert" className="space-y-2 text-center py-8">
+              <p className="text-sm text-destructive">
+                Não foi possível carregar os inscritos.
+              </p>
+              <Button variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
             </div>
           ) : (data?.length ?? 0) === 0 ? (
             <p className="text-sm text-muted-foreground text-center py-8">
