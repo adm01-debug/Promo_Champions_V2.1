@@ -101,6 +101,7 @@ const closerMainItems: MenuItem[] = [
   { title: 'Cadências de Orçamento', url: '/cadencias-orcamentos', icon: FileText },
   { title: 'Vendas', url: '/vendas', icon: ShoppingCart },
   { title: 'Acompanhamento', url: '/acompanhamento-pedidos', icon: Package },
+  { title: 'Alterações de pedido', url: '/alteracoes-de-pedido', icon: FileText },
   { title: 'Comissões', url: '/comissoes', icon: Wallet },
   { title: 'Agenda', url: '/agenda', icon: CalendarClock },
   { title: 'Clientes', url: '/clientes', icon: Users },
@@ -110,6 +111,7 @@ const closerMainItems: MenuItem[] = [
 
 const gestaoMainItems: MenuItem[] = [
   { title: 'Vendedores', url: '/vendedores', icon: Users },
+  { title: 'Alterações de pedido', url: '/alteracoes-de-pedido', icon: FileText },
   { title: 'Metas', url: '/metas', icon: Target },
   { title: 'Alcada de desconto', url: '/admin/alcada-desconto', icon: Percent },
   { title: 'Analytics', url: '/analytics', icon: BarChart3 },

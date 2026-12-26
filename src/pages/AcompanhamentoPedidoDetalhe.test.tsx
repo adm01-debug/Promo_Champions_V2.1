@@ -39,6 +39,9 @@ vi.mock('@/hooks/orders/useOrderNps', () => ({
 vi.mock('@/hooks/orders/useOrderTracking', () => ({
   useOrderTrackingDetail: () => estado.rastreio,
 }));
+vi.mock('@/components/orders/AlteracaoPedidoCard', () => ({
+  AlteracaoPedidoCard: () => null,
+}));
 vi.mock('@/components/orders/OrderStatusTimeline', () => ({
   OrderStatusTimeline: () => null,
 }));

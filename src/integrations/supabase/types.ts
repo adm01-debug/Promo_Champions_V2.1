@@ -1243,6 +1243,140 @@ export type Database = {
           },
         ]
       }
+      alteracao_pedido: {
+        Row: {
+          aprovada_em: string | null
+          encerrada_em: string | null
+          encerrada_por: string | null
+          id: string
+          itens: Json
+          motivo: string
+          order_id: string
+          outras_mudancas: string | null
+          prazo_anterior: string | null
+          prazo_novo: string | null
+          prova_cliente_id: string | null
+          solicitado_em: string
+          solicitado_por: string | null
+          status: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        ComputedFields: never
+        Insert: {
+          aprovada_em?: string | null
+          encerrada_em?: string | null
+          encerrada_por?: string | null
+          id?: string
+          itens?: Json
+          motivo: string
+          order_id: string
+          outras_mudancas?: string | null
+          prazo_anterior?: string | null
+          prazo_novo?: string | null
+          prova_cliente_id?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          valor_anterior: number
+          valor_novo: number
+        }
+        Update: {
+          aprovada_em?: string | null
+          encerrada_em?: string | null
+          encerrada_por?: string | null
+          id?: string
+          itens?: Json
+          motivo?: string
+          order_id?: string
+          outras_mudancas?: string | null
+          prazo_anterior?: string | null
+          prazo_novo?: string | null
+          prova_cliente_id?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          valor_anterior?: number
+          valor_novo?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alteracao_pedido_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alteracao_pedido_prova_cliente_id_fkey"
+            columns: ["prova_cliente_id"]
+            isOneToOne: false
+            referencedRelation: "quote_client_approval_evidence"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alteracao_pedido_aprovador: {
+        Row: {
+          alterado_em: string
+          alterado_por: string | null
+          area: string
+          ativo: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alterado_em?: string
+          alterado_por?: string | null
+          area: string
+          ativo?: boolean
+          user_id: string
+        }
+        Update: {
+          alterado_em?: string
+          alterado_por?: string | null
+          area?: string
+          ativo?: boolean
+          user_id?: string
+        }
+        Relationships: []
+      }
+      alteracao_pedido_decisao: {
+        Row: {
+          alteracao_id: string
+          aprovador: string
+          aprovou: boolean
+          area: string
+          decidido_em: string
+          observacao: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          alteracao_id: string
+          aprovador: string
+          aprovou: boolean
+          area: string
+          decidido_em?: string
+          observacao?: string | null
+        }
+        Update: {
+          alteracao_id?: string
+          aprovador?: string
+          aprovou?: boolean
+          area?: string
+          decidido_em?: string
+          observacao?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alteracao_pedido_decisao_alteracao_id_fkey"
+            columns: ["alteracao_id"]
+            isOneToOne: false
+            referencedRelation: "alteracao_pedido"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_tokens: {
         Row: {
           company_name: string
@@ -26143,6 +26277,73 @@ export type Database = {
           rows_returned: number
           total_exec_ms: number
         }[]
+      }
+      alteracao_pedido_aprovador_definir: {
+        Args: { p_area: string; p_ativo: boolean; p_email: string }
+        Returns: undefined
+      }
+      alteracao_pedido_aprovadores: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          area: string
+          email: string
+          nome: string
+          user_id: string
+        }[]
+      }
+      alteracao_pedido_cancelar: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      alteracao_pedido_confirmar_cliente: {
+        Args: { p_id: string; p_prova_id: string }
+        Returns: undefined
+      }
+      alteracao_pedido_decidir: {
+        Args: {
+          p_aprovar: boolean
+          p_area: string
+          p_id: string
+          p_observacao?: string
+        }
+        Returns: string
+      }
+      alteracao_pedido_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          aprovada_em: string
+          areas_para_decidir: string[]
+          cliente: string
+          decisoes: Json
+          encerrada_em: string
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          order_id: string
+          outras_mudancas: string
+          pedi_eu: boolean
+          posso_cancelar: boolean
+          posso_confirmar: boolean
+          prazo_anterior: string
+          prazo_novo: string
+          quote_id: string
+          solicitado_em: string
+          status: string
+          valor_anterior: number
+          valor_novo: number
+          vendedor: string
+        }[]
+      }
+      alteracao_pedido_solicitar: {
+        Args: {
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+          p_outras_mudancas?: string
+          p_prazo_novo?: string
+        }
+        Returns: string
       }
       anonymize_data_subject: {
         Args: {
