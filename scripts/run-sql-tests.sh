@@ -118,6 +118,10 @@ remote_checks() {
 
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
+  # Arena: venda ganha alimenta a meta progressiva e o alerta de ultrapassagem.
+  # Declara `-- pre-migration:` ate a 20270320000000 estar em producao.
+  echo "[sql-tests] remote -- arena_metas_e_ultrapassagem_assertions.sql (meta progressiva e ultrapassagem)"
+  remote_suite_psql arena_metas_e_ultrapassagem_assertions.sql || rc=1
 
   echo "[sql-tests] remote -- retry_dispatcher_assertions.sql (contrato do dispatcher e do reconciler)"
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \

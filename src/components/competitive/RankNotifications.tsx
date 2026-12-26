@@ -18,7 +18,7 @@ const RankNotificationsComponent: FC<RankNotificationsProps> = ({
   salespersonId,
   className,
 }) => {
-  const { notifications, unreadCount, isLoading, markAsRead, markAllRead } =
+  const { notifications, unreadCount, isLoading, isError, markAsRead, markAllRead } =
     useRankNotifications(salespersonId);
 
   if (isLoading) {
@@ -28,6 +28,14 @@ const RankNotificationsComponent: FC<RankNotificationsProps> = ({
           <div key={i} className="h-16 rounded-xl bg-muted/30 animate-pulse" />
         ))}
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p role="alert" className="py-6 text-center text-sm text-destructive">
+        Não foi possível carregar os alertas. Recarregue a página.
+      </p>
     );
   }
 
