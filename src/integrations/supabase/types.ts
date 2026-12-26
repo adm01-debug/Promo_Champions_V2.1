@@ -5251,6 +5251,37 @@ export type Database = {
           },
         ]
       }
+      comercial_parametro_orcamento: {
+        Row: {
+          criado_em: string
+          criado_por: string | null
+          id: number
+          motivo: string | null
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          motivo?: string | null
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }
+        Update: {
+          criado_em?: string
+          criado_por?: string | null
+          id?: never
+          motivo?: string | null
+          pedido_minimo?: number
+          pedido_minimo_modo?: string
+          validade_dias?: number
+        }
+        Relationships: []
+      }
       comercial_periodo_pico: {
         Row: {
           ativo: boolean
@@ -26745,6 +26776,23 @@ export type Database = {
       comercial_orcamento_valor: {
         Args: { p_quote_id: string }
         Returns: number
+      }
+      comercial_parametro_orcamento_definir: {
+        Args: {
+          p_motivo?: string
+          p_pedido_minimo: number
+          p_pedido_minimo_modo: string
+          p_validade_dias: number
+        }
+        Returns: undefined
+      }
+      comercial_parametro_orcamento_vigente: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          pedido_minimo: number
+          pedido_minimo_modo: string
+          validade_dias: number
+        }[]
       }
       comercial_politica_escolher_regra: {
         Args: { _fatos: Json; _regras: Json }

@@ -139,6 +139,40 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
     }
   }
 
+  // Validade padrão e pedido mínimo ANTES do e-mail: a mensagem precisa sair com a
+  // data, e o bloqueio não adianta depois que o cliente já recebeu a proposta.
+  const { data: preparo, error: preparoErr } = await svcSupabase.rpc(
+    "orcamento_preparar_envio" as never,
+    { p_quote_id: body.quote_id } as never,
+  );
+  // PGRST202 = função publicada antes da migration 20270331000000: segue como era.
+  if (preparoErr && preparoErr.code !== "PGRST202") {
+    console.error("[send-quote-to-client] falha ao conferir as regras do orçamento:", preparoErr);
+    return new Response(
+      JSON.stringify({ error: "Não foi possível conferir as regras do orçamento" }),
+      { status: 503, headers: { ...responseCorsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+  const regras = preparo as {
+    valid_until: string | null;
+    pedido_minimo: number;
+    bloqueado: boolean;
+  } | null;
+  if (regras?.bloqueado) {
+    const minimo = Number(regras.pedido_minimo).toFixed(2).replace(".", ",");
+    return new Response(
+      // 200 com success:false, como nas outras recusas de envio desta função: a tela
+      // lê o motivo no corpo.
+      JSON.stringify({
+        success: false,
+        channels: {},
+        motivo: `abaixo do pedido mínimo de R$ ${minimo}`,
+      }),
+      { status: 200, headers: { ...responseCorsHeaders, "Content-Type": "application/json" } },
+    );
+  }
+  if (regras) quote.valid_until = regras.valid_until;
+
   const results: Record<string, unknown> = {};
 
   // Gerar signed URL (30 dias) se houver PDF.

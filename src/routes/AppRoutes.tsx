@@ -192,6 +192,7 @@ import {
   AdminRankingApiPlaygroundPage,
   AdminComercial,
   AlcadaDesconto,
+  RegrasDoOrcamento,
   UsageAnalytics,
   Competencias,
   CustomerSuccessHubPage,
@@ -1182,6 +1183,14 @@ export function AppRoutes() {
                           element={
                             <ComercialApprover>
                               <AlcadaDesconto />
+                            </ComercialApprover>
+                          }
+                        />
+                        <Route
+                          path="/admin/regras-do-orcamento"
+                          element={
+                            <ComercialApprover>
+                              <RegrasDoOrcamento />
                             </ComercialApprover>
                           }
                         />

@@ -1328,6 +1328,15 @@ CREATE TABLE IF NOT EXISTS public.comercial_excecao_historico (
     "por" uuid,
     "em" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.comercial_parametro_orcamento (
+    "id" bigint generated always as identity not null primary key,
+    "validade_dias" integer not null,
+    "pedido_minimo" numeric(15,2) not null,
+    "pedido_minimo_modo" text not null,
+    "motivo" text,
+    "criado_por" uuid,
+    "criado_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS public.comercial_periodo_pico (
     "id" uuid default gen_random_uuid() not null primary key,
     "nome" text not null,
@@ -5594,6 +5603,9 @@ ALTER TABLE ONLY public.comercial_alcada_desconto_historico ADD CONSTRAINT comer
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decisao_check CHECK ((decisao = ANY (ARRAY['pendente'::text, 'aprovada'::text, 'recusada'::text])));
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text])));
 ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_acao_check CHECK ((acao = ANY (ARRAY['decidida'::text, 'alterada'::text, 'excluida'::text])));
+ALTER TABLE ONLY public.comercial_parametro_orcamento ADD CONSTRAINT comercial_parametro_orcamento_minimo_check CHECK ((pedido_minimo >= (0)::numeric));
+ALTER TABLE ONLY public.comercial_parametro_orcamento ADD CONSTRAINT comercial_parametro_orcamento_modo_check CHECK ((pedido_minimo_modo = ANY (ARRAY['avisar'::text, 'bloquear'::text])));
+ALTER TABLE ONLY public.comercial_parametro_orcamento ADD CONSTRAINT comercial_parametro_orcamento_validade_check CHECK (((validade_dias >= 1) AND (validade_dias <= 7)));
 ALTER TABLE ONLY public.comercial_periodo_pico ADD CONSTRAINT comercial_periodo_pico_check CHECK ((fim >= inicio));
 ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_situacao_check CHECK ((situacao = ANY (ARRAY['rascunho'::text, 'arquivada'::text])));
 ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_tipo_check CHECK ((tipo = ANY (ARRAY['frete'::text, 'prazo'::text])));
@@ -6083,6 +6095,7 @@ ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_decid
 ALTER TABLE ONLY public.comercial_excecao ADD CONSTRAINT comercial_excecao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_excecao_id_fkey FOREIGN KEY (excecao_id) REFERENCES comercial_excecao(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.comercial_excecao_historico ADD CONSTRAINT comercial_excecao_historico_por_fkey FOREIGN KEY (por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.comercial_parametro_orcamento ADD CONSTRAINT comercial_parametro_orcamento_criado_por_fkey FOREIGN KEY (criado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_politica ADD CONSTRAINT comercial_politica_created_by_fkey FOREIGN KEY (created_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.comercial_politica_avaliacao ADD CONSTRAINT comercial_politica_avaliacao_versao_id_fkey FOREIGN KEY (versao_id) REFERENCES comercial_politica_versao(id) ON DELETE RESTRICT;
@@ -7505,6 +7518,7 @@ CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ing
 CREATE INDEX call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
 CREATE INDEX comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC);
 CREATE INDEX comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
+CREATE INDEX comercial_parametro_orcamento_criado_por_idx ON public.comercial_parametro_orcamento USING btree (criado_por);
 CREATE INDEX evento_inbox_tipo_idx ON public.evento_inbox USING btree (tipo, recebido_em);
 CREATE INDEX evento_publicacao_falha_vez_idx ON public.evento_publicacao_falha USING btree (criado_em DESC);
 CREATE INDEX geocode_cache_created_at_idx ON public.geocode_cache USING btree (created_at);
@@ -10562,6 +10576,91 @@ BEGIN
         weekly_xp = league_members.weekly_xp + NEW.xp_amount,
         updated_at = now();
     RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_quotes_pedido_minimo()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_param record;
+BEGIN
+  IF auth.uid() IS NULL
+     OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won')
+     OR COALESCE(NEW.currency, 'BRL') <> 'BRL' THEN
+    RETURN NEW;
+  END IF;
+  -- Confere na saida do rascunho e quando o valor muda; o que ja foi enviado antes
+  -- do parametro segue ate o fim.
+  IF TG_OP = 'UPDATE'
+     AND OLD.status <> 'draft'
+     AND NEW.total_value IS NOT DISTINCT FROM OLD.total_value THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente();
+  IF v_param.pedido_minimo_modo = 'bloquear'
+     AND COALESCE(NEW.total_value, 0) < v_param.pedido_minimo THEN
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %.',
+      replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_quotes_validade_da_proposta()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  c_fuso  constant text := 'America/Sao_Paulo';
+  v_hoje  date := (now() AT TIME ZONE c_fuso)::date;
+  v_dias  integer;
+  v_base  date := v_hoje;
+  v_teto  date;
+BEGIN
+  IF NEW.status IS NULL OR NEW.status NOT IN ('draft', 'sent') THEN
+    RETURN NEW;
+  END IF;
+  -- Editar outro campo de orcamento antigo nao mexe na validade dele.
+  IF TG_OP = 'UPDATE'
+     AND NEW.valid_until IS NOT DISTINCT FROM OLD.valid_until
+     AND NEW.status IS NOT DISTINCT FROM OLD.status THEN
+    RETURN NEW;
+  END IF;
+
+  SELECT p.validade_dias INTO v_dias FROM public.comercial_parametro_orcamento_vigente() p;
+  v_dias := COALESCE(v_dias, 7);
+
+  -- O prazo corre do envio. Ja enviado: vale a data de envio que estava gravada,
+  -- para que reenviar ou sincronizar de novo nao empurre o prazo.
+  IF NEW.status = 'sent' THEN
+    IF TG_OP = 'UPDATE' AND OLD.status = 'sent' THEN
+      v_base := COALESCE((OLD.sent_at AT TIME ZONE c_fuso)::date, v_hoje);
+    END IF;
+    v_base := LEAST(v_base, v_hoje);
+  END IF;
+  v_teto := v_base + v_dias;
+
+  IF NEW.valid_until IS NULL THEN
+    -- Rascunho fica sem data: os dias so comecam a contar no envio.
+    IF NEW.status = 'sent' THEN
+      NEW.valid_until := v_teto;
+    END IF;
+  ELSIF NEW.valid_until > v_teto THEN
+    IF auth.uid() IS NOT NULL THEN
+      RAISE EXCEPTION '[VALIDADE_ACIMA_DO_MAXIMO] A proposta vale no maximo % dias corridos (ate %).',
+        v_dias, to_char(v_teto, 'DD/MM/YYYY')
+        USING ERRCODE = 'check_violation';
+    END IF;
+    NEW.valid_until := v_teto;
+  END IF;
+  RETURN NEW;
 END;
 $function$;
 
@@ -16319,6 +16418,38 @@ AS $function$
     (SELECT q.total_value FROM public.quotes q WHERE q.id = p_quote_id),
     0
   )
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF NOT public.pode_aprovar_comercial() THEN
+    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
+  END IF;
+  INSERT INTO public.comercial_parametro_orcamento
+    (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por)
+  VALUES (p_validade_dias, p_pedido_minimo, p_pedido_minimo_modo,
+          NULLIF(btrim(COALESCE(p_motivo, '')), ''), auth.uid());
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.comercial_parametro_orcamento_vigente()
+ RETURNS TABLE(validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT p.validade_dias, p.pedido_minimo, p.pedido_minimo_modo
+    FROM public.comercial_parametro_orcamento p
+   ORDER BY p.id DESC
+   LIMIT 1
 $function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb)
@@ -24040,6 +24171,43 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.orcamento_preparar_envio(p_quote_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_q      public.quotes%ROWTYPE;
+  v_param  record;
+  v_abaixo boolean;
+  v_teto   date;
+BEGIN
+  SELECT * INTO v_q FROM public.quotes WHERE id = p_quote_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'orcamento_nao_encontrado' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente();
+  v_abaixo := COALESCE(v_q.currency, 'BRL') = 'BRL'
+              AND COALESCE(v_q.total_value, 0) < v_param.pedido_minimo;
+
+  IF v_q.status = 'draft' AND NOT (v_abaixo AND v_param.pedido_minimo_modo = 'bloquear') THEN
+    v_teto := (now() AT TIME ZONE 'America/Sao_Paulo')::date + v_param.validade_dias;
+    IF v_q.valid_until IS NULL OR v_q.valid_until > v_teto THEN
+      UPDATE public.quotes SET valid_until = v_teto WHERE id = p_quote_id;
+      v_q.valid_until := v_teto;
+    END IF;
+  END IF;
+
+  RETURN jsonb_build_object(
+    'valid_until', v_q.valid_until,
+    'pedido_minimo', v_param.pedido_minimo,
+    'abaixo_do_minimo', v_abaixo,
+    'bloqueado', v_q.status = 'draft' AND v_abaixo AND v_param.pedido_minimo_modo = 'bloquear'
+  );
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean)
  RETURNS boolean
  LANGUAGE sql
@@ -30481,7 +30649,9 @@ CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF statu
 CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
+CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo();
 CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento();
+CREATE TRIGGER trg_quotes_validade_da_proposta BEFORE INSERT OR UPDATE OF valid_until, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_validade_da_proposta();
 CREATE TRIGGER trg_race_cars_guard_counters BEFORE INSERT OR UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION race_cars_guard_counters();
 CREATE TRIGGER trg_race_cars_updated BEFORE UPDATE ON public.race_cars FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_race_seasons_updated BEFORE UPDATE ON public.race_seasons FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -30710,6 +30880,7 @@ ALTER TABLE IF EXISTS public.comercial_alcada_desconto ENABLE ROW LEVEL SECURITY
 ALTER TABLE IF EXISTS public.comercial_alcada_desconto_historico ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.comercial_excecao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.comercial_excecao_historico ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.comercial_parametro_orcamento ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.comercial_periodo_pico ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.comercial_politica ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.comercial_politica_avaliacao ENABLE ROW LEVEL SECURITY;
@@ -31382,6 +31553,7 @@ CREATE POLICY "comercial_excecao_update" ON public.comercial_excecao AS PERMISSI
 CREATE POLICY "comercial_excecao_historico_select" ON public.comercial_excecao_historico AS PERMISSIVE FOR SELECT TO "authenticated" USING ((pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1
    FROM comercial_excecao e
   WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid()))))));
+CREATE POLICY "comercial_parametro_orcamento_select" ON public.comercial_parametro_orcamento AS PERMISSIVE FOR SELECT TO "authenticated" USING (pode_aprovar_comercial());
 CREATE POLICY "comercial_pico_insert" ON public.comercial_periodo_pico AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
 CREATE POLICY "comercial_pico_select" ON public.comercial_periodo_pico AS PERMISSIVE FOR SELECT TO "authenticated" USING (pode_gerir_politica_comercial(auth.uid()));
 CREATE POLICY "comercial_pico_update" ON public.comercial_periodo_pico AS PERMISSIVE FOR UPDATE TO "authenticated" USING (pode_gerir_politica_comercial(auth.uid())) WITH CHECK (pode_gerir_politica_comercial(auth.uid()));
@@ -32745,6 +32917,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_excecao
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_excecao_historico TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_excecao_historico TO service_role;
+GRANT DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE ON TABLE public.comercial_parametro_orcamento TO service_role;
+GRANT SELECT ON TABLE public.comercial_parametro_orcamento TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_periodo_pico TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.comercial_periodo_pico TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.comercial_politica TO authenticated;
@@ -33801,6 +33975,10 @@ GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(p_base timestamp wi
 GRANT EXECUTE ON FUNCTION public.comercial_horas_uteis_somar(p_base timestamp with time zone, p_horas numeric) TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(p_quote_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.comercial_orcamento_valor(p_quote_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_vigente() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_vigente() TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.comercial_politica_nova_versao(_politica_id uuid) TO authenticated;
@@ -34187,6 +34365,7 @@ GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO authenticated
 GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
@@ -34453,6 +34632,8 @@ REVOKE EXECUTE ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with t
 REVOKE EXECUTE ON FUNCTION public.check_failed_attempts(p_email text, p_minutes integer) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_condicao_casa(_fatos jsonb, _cond jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_fato_numero(_fatos jsonb, _campo text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.comercial_parametro_orcamento_vigente() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras jsonb, _fatos jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
@@ -34463,10 +34644,13 @@ REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_quotes_pedido_minimo() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.tg_quotes_validade_da_proposta() FROM PUBLIC;
 
 -- ==========================================================
 -- 14. COMENTARIOS (4670)
@@ -34563,6 +34747,7 @@ COMMENT ON TABLE public.collectible_badges IS 'Tabela public.collectible_badges.
 COMMENT ON TABLE public.combo_tracking IS 'Tabela public.combo_tracking. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, combo_date date NOT NULL DEFAULT CURRENT_DATE, actions_count integer NOT NULL DEFAULT 0, current_multiplier numeric(3,1) NOT NULL DEFAULT 1.0, current_tier integer NOT NULL DEFAULT 0, max_tier_today integer NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.comercial_alcada_desconto IS 'Decisao 14/12/2026: alcada de desconto do vendedor. salesperson_id NULL = padrao geral. Nunca se exclui: encerra-se a vigencia.';
 COMMENT ON TABLE public.comercial_alcada_desconto_historico IS 'Append-only: gatilho registra quem mudou o que na alcada de desconto. Sem UPDATE/DELETE.';
+COMMENT ON TABLE public.comercial_parametro_orcamento IS 'Validade padrao/maxima da proposta e pedido minimo. So cresce: a ultima linha vale e as anteriores sao o historico.';
 COMMENT ON TABLE public.commercial_approval_requests IS 'Tabela public.commercial_approval_requests. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), requester_id uuid NULLABLE, type text NOT NULL, entity_id uuid NULLABLE, competence_month date NOT NULL, new_values jsonb NOT NULL, old_values jsonb NULLABLE, status text NOT NULL DEFAULT ''pending''::text, approver_id uuid NULLABLE, justification text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(), updated_at timestamp with time zone NULLABLE DEFAULT now(), effective_at timestamp with time zone NULLABLE, approved_at timestamp with time zone NULLABLE. Relacionamentos FK: approver_id → auth.users(id); requester_id → auth.users(id).';
 COMMENT ON TABLE public.commission_bonus_awards IS 'Tabela public.commission_bonus_awards. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), bonus_id uuid NOT NULL, salesperson_id uuid NOT NULL, period_month date NOT NULL, computed_amount numeric(14,2) NOT NULL DEFAULT 0, bonus_kind text NOT NULL, status text NOT NULL DEFAULT ''pending''::text, awarded_at timestamp with time zone NOT NULL DEFAULT now(), paid_at timestamp with time zone NULLABLE, admin_notes text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: bonus_id → public.commission_bonuses(id); salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.commission_bonuses IS 'Tabela public.commission_bonuses. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), name text NOT NULL, description text NULLABLE, bonus_type text NOT NULL, trigger_condition jsonb NOT NULL DEFAULT ''{}''::jsonb, bonus_amount numeric(14,2) NOT NULL DEFAULT 0, bonus_kind text NOT NULL DEFAULT ''fixed''::text, salesperson_id uuid NULLABLE, priority integer NOT NULL DEFAULT 0, is_active boolean NOT NULL DEFAULT true, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
@@ -39094,6 +39279,8 @@ COMMENT ON FUNCTION public.comercial_desconto_avaliar_vendedor(p_quote_id uuid, 
 COMMENT ON FUNCTION public.comercial_desconto_decidir(p_request_id uuid, p_decisao text, p_comentario text, p_margem_exibida numeric, p_percentual_concedido numeric) IS 'Decisao do Coordenador Comercial: sem teto, sem segundo nivel; aplica no orcamento e guarda a margem vista.';
 COMMENT ON FUNCTION public.comercial_desconto_solicitar(p_quote_id uuid, p_percentual numeric, p_justificativa text, p_custo_total numeric, p_valor_original numeric) IS 'Acima da alcada: abre pedido ao Coordenador Comercial com prazo de 2h uteis. Dentro da alcada: nada a fazer.';
 COMMENT ON FUNCTION public.comercial_horas_uteis_somar(p_base timestamp with time zone, p_horas numeric) IS 'Soma horas dentro do expediente seg-sex 08:00-18:00 (America/Sao_Paulo). Usada no prazo de 2h uteis da aprovacao de desconto.';
+COMMENT ON FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text) IS 'Coordenador Comercial ou gestao grava novo parametro; o anterior fica no historico.';
+COMMENT ON FUNCTION public.comercial_parametro_orcamento_vigente() IS 'Validade da proposta (dias corridos) e pedido minimo que valem agora.';
 COMMENT ON FUNCTION public.compute_cohort_retention(_cohort_id uuid, _periods integer) IS 'Wrapper público de private.compute_cohort_retention (retenção por cohort de aquisição; o acesso à análise é checado na função private).';
 COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrapper público de private.compute_customer_health_v2: valida acesso à conta (admin/manager ou dono) e devolve o health score v2 com os fatores.';
 COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
@@ -39132,6 +39319,7 @@ COMMENT ON FUNCTION public.manage_stock_on_sale() IS 'Debita estoque uma unica v
 COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempotente e serializado; ordenação muda por semana.';
 COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).';
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
+COMMENT ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) IS 'Chamada pela edge send-quote-to-client antes do e-mail: grava a validade padrao e diz se o pedido minimo barra o envio.';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, edita, duplica e arquiva cadências: admin, gestor e Coordenador Comercial. Prova do papel coordenador: app_role ganhou coordenador_comercial nesta migration e as policies de escrita de cadences/cadence_steps chamam esta função em vez de is_admin_or_manager.';

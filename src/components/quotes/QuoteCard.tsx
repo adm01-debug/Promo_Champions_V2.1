@@ -22,7 +22,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import { differenceInDays } from 'date-fns';
+import { differenceInCalendarDays } from 'date-fns';
+import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
 import { EnrollQuoteCadenceDialog } from '@/components/cadences/quote/EnrollQuoteCadenceDialog';
 import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
 import { RegistrarAprovacaoDialog } from './RegistrarAprovacaoDialog';
@@ -45,7 +46,7 @@ const getStatusConfig = (status: string) =>
 
 const getExpirationInfo = (validUntil: string | null, status: string) => {
   if (!validUntil || (status !== 'sent' && status !== 'draft')) return null;
-  const days = differenceInDays(new Date(validUntil), new Date());
+  const days = differenceInCalendarDays(dataDaValidade(validUntil), new Date());
   if (days < 0) return { label: 'Expirado', color: 'text-destructive', urgent: true };
   if (days <= 3)
     return { label: `Expira em ${days}d`, color: 'text-status-warning', urgent: true };
@@ -71,6 +72,8 @@ export const QuoteCard = React.memo(function QuoteCard({
       if (error) throw error;
       const res = data as {
         success?: boolean;
+        /** Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */
+        motivo?: string;
         channels?: Record<string, { ok?: boolean; error?: string; skipped?: string }>;
         // A function devolve esses dois desde o conserto do link morto: ela não
         // aborta o envio quando a assinatura do PDF falha, porque a mensagem
@@ -84,7 +87,9 @@ export const QuoteCard = React.memo(function QuoteCard({
         const detail = Object.entries(res?.channels ?? {})
           .map(([ch, r]) => `${ch}: ${r?.error ?? r?.skipped ?? 'falhou'}`)
           .join(' · ');
-        toast.error(`Orçamento não enviado — ${detail || 'sem canal de contato'}`);
+        toast.error(
+          `Orçamento não enviado — ${res?.motivo || detail || 'sem canal de contato'}`
+        );
         return;
       }
       const sent = Object.entries(res?.channels ?? {})
@@ -144,7 +149,7 @@ export const QuoteCard = React.memo(function QuoteCard({
             )}
             {quote.valid_until && (
               <span className="text-xs">
-                Validade: {format(new Date(quote.valid_until), 'dd/MM/yyyy')}
+                Validade: {format(dataDaValidade(quote.valid_until), 'dd/MM/yyyy')}
               </span>
             )}
           </div>
