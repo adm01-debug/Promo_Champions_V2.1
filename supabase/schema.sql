@@ -13067,9 +13067,8 @@ BEGIN
 
   -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa.
   IF NEW.cadencia_id IS NULL THEN
-    SELECT sp.id INTO v_salesperson_id
-      FROM public.salespeople sp
-     WHERE sp.auth_user_id = NEW.created_by;
+    -- quotes.created_by ja e salespeople.id.
+    v_salesperson_id := NEW.created_by;
 
     INSERT INTO public.tasks (
       title, description, salesperson_id, priority, status, task_type, due_date, client_id
@@ -18083,9 +18082,9 @@ BEGIN
       USING ERRCODE = '22023';
   END IF;
 
-  SELECT sp.id INTO v_salesperson_id
+  -- quotes.created_by ja e salespeople.id (FK quotes_created_by_fkey).
+  SELECT q.created_by INTO v_salesperson_id
   FROM public.quotes q
-  LEFT JOIN public.salespeople sp ON sp.auth_user_id = q.created_by
   WHERE q.id = _quote_id;
 
   INSERT INTO public.prospect_cadences (
@@ -23788,6 +23787,7 @@ BEGIN
     IF NEW.view_count >= 50 AND OLD.view_count < 50 THEN
         INSERT INTO public.notifications (
             user_id,
+            type,
             title,
             message,
             category,
@@ -23795,13 +23795,15 @@ BEGIN
             action_url
         )
         SELECT 
-            sp.id,
+            sp.auth_user_id,
+            'info',
             '🚀 Novo Material IA Ativa: ' || NEW.title,
             'Este material atingiu o nível de Elite e agora possui suporte neural aprimorado.',
             'ai',
             'high',
             '/sales-enablement'
-        FROM public.salespeople sp;
+        FROM public.salespeople sp
+        WHERE sp.auth_user_id IS NOT NULL;
     END IF;
     RETURN NEW;
 END;
@@ -23810,12 +23812,21 @@ $function$;
 CREATE OR REPLACE FUNCTION public.notify_asset_influence_boost()
  RETURNS trigger
  LANGUAGE plpgsql
- SET search_path TO 'public'
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
 AS $function$
 DECLARE
     v_deals_count BIGINT;
     v_asset_title TEXT;
 BEGIN
+    -- So avisa quando o registro traz um negocio ainda nao contado para o material.
+    IF NEW.deal_id IS NULL OR EXISTS (
+        SELECT 1 FROM asset_usage_logs
+         WHERE asset_id = NEW.asset_id AND deal_id = NEW.deal_id AND id <> NEW.id
+    ) THEN
+        RETURN NEW;
+    END IF;
+
     -- Verifica quantos deals esse asset influenciou
     SELECT COUNT(DISTINCT deal_id) INTO v_deals_count 
     FROM asset_usage_logs 
@@ -23827,6 +23838,7 @@ BEGIN
         
         INSERT INTO public.notifications (
             user_id,
+            type,
             title,
             message,
             category,
@@ -23834,13 +23846,15 @@ BEGIN
             action_url
         )
         SELECT 
-            sp.id,
+            sp.auth_user_id,
+            'sales_milestone',
             '🔥 Boost de Eficiência: ' || v_asset_title,
-            'Este material acaba de influenciar seu ' || v_deals_count || 'º deal fechado! Considere usá-lo mais vezes.',
+            'Este material já foi usado em ' || v_deals_count || ' negócios. Considere usá-lo mais vezes.',
             'sales',
             'medium',
             '/sales-enablement'
-        FROM salespeople sp;
+        FROM salespeople sp
+        WHERE sp.auth_user_id IS NOT NULL;
     END IF;
     RETURN NEW;
 END;
@@ -24493,6 +24507,7 @@ DECLARE
     v_event_count INTEGER;
     v_transitioned BOOLEAN := FALSE;
     v_result JSONB;
+    v_user_id uuid;
 BEGIN
     -- Get prospect info
     SELECT pc.*, c.name as cadence_name, pc.salesperson_id
@@ -24536,21 +24551,35 @@ BEGIN
 
             -- If transitioned to "high_interest", create a "Ligar Agora" task
             IF v_rule.to_stage = 'high_interest' THEN
-                -- Create task
-                INSERT INTO cadence_tasks (
-                    prospect_cadence_id,
-                    scheduled_date,
-                    status,
-                    notes
+                -- cadence_tasks exige cadence_step_id (passo da cadencia) e este
+                -- aviso nao tem passo: vira uma tarefa comum do vendedor.
+                INSERT INTO tasks (
+                    title,
+                    description,
+                    salesperson_id,
+                    sale_id,
+                    client_id,
+                    priority,
+                    task_type,
+                    due_date
                 ) VALUES (
-                    p_prospect_cadence_id,
-                    CURRENT_DATE,
-                    'pending',
-                    'Gatilho de Intenção: ' || p_event_type || ' (' || v_event_count || ' vezes)'
+                    'Ligar agora: lead com alto interesse',
+                    'Gatilho de Intenção: ' || p_event_type || ' (' || v_event_count || ' vezes)',
+                    v_prospect.salesperson_id,
+                    v_prospect.sale_id,
+                    (SELECT q.client_id FROM quotes q WHERE q.id = v_prospect.quote_id),
+                    'high',
+                    'call',
+                    (now() AT TIME ZONE 'America/Sao_Paulo')::date
                 );
 
                 -- Notify salesperson
-                IF v_prospect.salesperson_id IS NOT NULL THEN
+                -- notifications.user_id e o id de login, nao o id do vendedor.
+                SELECT sp.auth_user_id INTO v_user_id
+                  FROM salespeople sp
+                 WHERE sp.id = v_prospect.salesperson_id;
+
+                IF v_user_id IS NOT NULL THEN
                     INSERT INTO notifications (
                         user_id,
                         type,
@@ -24561,7 +24590,7 @@ BEGIN
                         icon,
                         metadata
                     ) VALUES (
-                        v_prospect.salesperson_id,
+                        v_user_id,
                         'alert',
                         'sales',
                         'high',
@@ -31322,7 +31351,7 @@ CREATE POLICY "Admin/manager can log circuit breaker events" ON public.circuit_b
 CREATE POLICY "Admins and managers can view circuit breaker events" ON public.circuit_breaker_events AS PERMISSIVE FOR SELECT TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins can delete circuit breaker events" ON public.circuit_breaker_events AS PERMISSIVE FOR DELETE TO public USING (has_role(auth.uid(), 'admin'::app_role));
 CREATE POLICY "Admins can view all churn alert state" ON public.client_churn_alerts_state AS PERMISSIVE FOR SELECT TO "authenticated" USING (has_role(auth.uid(), 'admin'::app_role));
-CREATE POLICY "Users can view their own churn alert state" ON public.client_churn_alerts_state AS PERMISSIVE FOR SELECT TO "authenticated" USING ((salesperson_id = auth.uid()));
+CREATE POLICY "Users can view their own churn alert state" ON public.client_churn_alerts_state AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Portfolio interactions readable" ON public.client_interactions AS PERMISSIVE FOR SELECT TO public USING ((is_admin_or_manager(auth.uid()) OR (auth.uid() = user_id) OR (client_id IN ( SELECT client_portfolio.client_id
    FROM client_portfolio
   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id())))));
@@ -32472,12 +32501,12 @@ CREATE POLICY "Admins and managers can update weekly_challenges" ON public.weekl
 CREATE POLICY "Authenticated can view weekly challenges" ON public.weekly_challenges AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "Admins manage matchups" ON public.weekly_matchups AS PERMISSIVE FOR ALL TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Anyone can read matchups" ON public.weekly_matchups AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
-CREATE POLICY "Users can log WhatsApp messages" ON public.whatsapp_conversations AS PERMISSIVE FOR INSERT TO public WITH CHECK ((EXISTS ( SELECT 1
-   FROM sales
-  WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid())))));
-CREATE POLICY "Users can view WhatsApp conversations for their sales" ON public.whatsapp_conversations AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
-   FROM sales
-  WHERE ((sales.id = whatsapp_conversations.sale_id) AND (sales.salesperson_id = auth.uid())))));
+CREATE POLICY "Users can log WhatsApp messages" ON public.whatsapp_conversations AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((EXISTS ( SELECT 1
+   FROM sales s
+  WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
+CREATE POLICY "Users can view WhatsApp conversations for their sales" ON public.whatsapp_conversations AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM sales s
+  WHERE ((s.id = whatsapp_conversations.sale_id) AND ((s.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
 CREATE POLICY "Admins can manage template versions" ON public.whatsapp_template_versions AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
    FROM user_roles
   WHERE ((user_roles.user_id = auth.uid()) AND (user_roles.role = 'admin'::app_role)))));
