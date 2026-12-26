@@ -61,7 +61,28 @@ function projetar(linha: Row, select: string, vendedores: Row[]): Row {
   return Object.fromEntries(colunas.map(c => [c, linha[c]]));
 }
 
-async function executar(nome: string, req: Request, tabelas: Record<string, Row[]>) {
+/** Aplica os filtros `eq`/`in` da URL, inclusive em chave de jsonb (`a->>b`). */
+function filtrar(linhas: Row[], filtros: URLSearchParams): Row[] {
+  for (const [coluna, filtro] of filtros) {
+    // `limit` não filtra; `gte` é a janela do pode fechar, irrelevante no teste dele.
+    if (['select', 'limit'].includes(coluna) || filtro.startsWith('gte.')) continue;
+    const partes = /^(?:eq\.(.*)|in\.\((.*)\))$/.exec(filtro);
+    if (!partes) throw new Error(`filtro não suportado: ${coluna}=${filtro}`);
+    const aceitos = (partes[1] ?? partes[2]).replaceAll('"', '').split(',');
+    const [base, chave] = coluna.split('->>');
+    linhas = linhas.filter(l =>
+      aceitos.includes(String(chave ? (l[base] as Row)?.[chave] : l[base]))
+    );
+  }
+  return linhas;
+}
+
+async function executar(
+  nome: string,
+  req: Request,
+  tabelas: Record<string, Row[]>,
+  falhaAoLer?: string
+) {
   const handler = await carregar(nome);
   const gravado: Record<string, Row[]> = {};
 
@@ -78,7 +99,11 @@ async function executar(nome: string, req: Request, tabelas: Record<string, Row[
     if (tabela.startsWith('rpc/')) return Response.json(0);
 
     if (pedido.method === 'GET') {
+      if (tabela === falhaAoLer) {
+        return Response.json({ message: 'falhou' }, { status: 500 });
+      }
       linhas = tabelas[tabela] ?? [];
+      if (tabela === 'notifications') linhas = filtrar(linhas, url.searchParams);
       if (tabela === 'salespeople') {
         const id = url.searchParams.get('id') ?? '';
         const ids = id.replace(/^(eq\.|in\.\()|\)$/g, '').replaceAll('"', '').split(',');
@@ -258,5 +283,105 @@ Deno.test({
       [LOGIN],
       'destinatário'
     );
+  },
+});
+
+const lido = (user_id: string, type: string, metadata: Row): Row => ({
+  user_id,
+  type,
+  metadata,
+  read_at: new Date().toISOString(),
+});
+
+const orcamentos = () => ({
+  _internal_secrets: segredos,
+  quotes: ['q0', 'q1'].map(id => ({
+    id,
+    created_by: COM_LOGIN,
+    client_name: 'Cliente',
+    quote_number: id,
+    valid_until: '2099-01-01',
+  })),
+  salespeople: vendedores,
+});
+
+const renovacoes = () => ({
+  _internal_secrets: segredos,
+  renewals: ['r0', 'r1'].map(id => ({
+    id,
+    account_id: 'conta',
+    contract_value: 1000,
+    renewal_date: new Date(Date.now() + 20 * 86400000).toISOString().slice(0, 10),
+    status: 'upcoming',
+    owner_salesperson_id: COM_LOGIN,
+  })),
+  salespeople: vendedores,
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'orçamento expirando: não repete o aviso, mesmo já lido',
+  async fn() {
+    const { gravado } = await executar('check-quote-expiration', cron(), {
+      ...orcamentos(),
+      notifications: [
+        lido(LOGIN, 'quote_expiring', { quote_id: 'q0' }),
+        // Outro destinatário não bloqueia o aviso de quem ainda não recebeu.
+        lido(SEM_LOGIN, 'quote_expiring', { quote_id: 'q1' }),
+      ],
+    });
+
+    iguais(
+      gravado.notifications.map(n => (n.metadata as Row).quote_id),
+      ['q1'],
+      'orçamentos avisados'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'renovação: não repete na mesma faixa de dias; faixa nova avisa',
+  async fn() {
+    const { corpo, gravado } = await executar('renewal-automation', cron(), {
+      ...renovacoes(),
+      notifications: [
+        lido(LOGIN, 'renewal_urgent', { renewal_id: 'r0', bucket: 30 }),
+        // r1 só foi avisada na faixa anterior (60 dias).
+        lido(LOGIN, 'renewal_upcoming', { renewal_id: 'r1', bucket: 60 }),
+      ],
+    });
+
+    iguais(corpo.notifications_created, 1, 'avisos criados');
+    iguais(
+      gravado.notifications.map(n => (n.metadata as Row).renewal_id),
+      ['r1'],
+      'renovações avisadas'
+    );
+  },
+});
+
+Deno.test({
+  ...opcoes,
+  name: 'sem conseguir ler os avisos existentes, não insere aviso',
+  async fn() {
+    const orcamento = await executar(
+      'check-quote-expiration',
+      cron(),
+      orcamentos(),
+      'notifications'
+    );
+    iguais(orcamento.status, 200, 'status do orçamento');
+    iguais(orcamento.gravado.notifications ?? [], [], 'avisos de orçamento');
+
+    const renovacao = await executar(
+      'renewal-automation',
+      cron(),
+      renovacoes(),
+      'notifications'
+    );
+    iguais(renovacao.status, 500, 'status da renovação');
+    iguais(renovacao.gravado.notifications ?? [], [], 'avisos de renovação');
+    iguais(renovacao.gravado.tasks.length, 1, 'a tarefa é criada mesmo assim');
   },
 });

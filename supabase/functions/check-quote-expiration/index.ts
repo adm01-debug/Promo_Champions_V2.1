@@ -4,6 +4,7 @@ import { partitionNotificationBatch } from '../_shared/notification-categories.t
 import { toBusinessDate } from "../_shared/business-date.ts";
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { errorEnvelope } from '../_shared/http-envelope.ts';
+import { chunkedIn } from '../_shared/chunked-in.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -78,8 +79,30 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
       metadata: { quote_id: quote.id },
     })) || [];
 
-  if (rawNotifications.length > 0) {
-    const { valid, invalid } = partitionNotificationBatch(rawNotifications);
+  // A função roda todo dia: não repete o aviso do mesmo orçamento ao mesmo
+  // destinatário (lido também conta). Se a consulta falhar, não insere nada,
+  // mas a expiração abaixo continua.
+  let newNotifications: typeof rawNotifications = [];
+  try {
+    const sent = await chunkedIn<{ user_id: string; metadata: { quote_id: string } }>(
+      rawNotifications.map(n => n.metadata.quote_id),
+      chunk => supabase
+        .from('notifications')
+        .select('user_id, metadata')
+        .eq('type', 'quote_expiring')
+        .in('metadata->>quote_id', chunk),
+      { label: 'check-quote-expiration.sent-notifications' },
+    );
+    const sentKeys = new Set(sent.map(n => `${n.user_id}:${n.metadata.quote_id}`));
+    newNotifications = rawNotifications.filter(n => !sentKeys.has(`${n.user_id}:${n.metadata.quote_id}`));
+  } catch (error) {
+    ctx.log('error', 'dedupe_failed', {
+      error: error instanceof Error ? error.message : String(error),
+    });
+  }
+
+  if (newNotifications.length > 0) {
+    const { valid, invalid } = partitionNotificationBatch(newNotifications);
     if (invalid.length > 0) {
       ctx.log('warn', 'notifications_invalid', { count: invalid.length, samples: invalid.slice(0, 3).map(i => i.reason) });
     }

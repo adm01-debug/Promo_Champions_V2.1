@@ -165,9 +165,26 @@ Deno.serve(withRequestId("renewal-automation", async (req, ctx) => {
       else console.error("tasks batch insert error:", tErr);
     }
 
+    // A função roda todo dia: não repete o aviso da mesma renovação na mesma
+    // faixa (lido também conta). Se a consulta falhar, lança e nada é inserido.
+    const sent = await chunkedIn<{ user_id: string; metadata: { renewal_id: string; bucket: number } }>(
+      notifRows.map((n) => (n.metadata as { renewal_id: string }).renewal_id),
+      (chunk) => supabase
+        .from("notifications")
+        .select("user_id, metadata")
+        .in("type", ["renewal_urgent", "renewal_upcoming"])
+        .in("metadata->>renewal_id", chunk),
+      { label: "renewal-automation.sent-notifications" },
+    );
+    const sentKeys = new Set(sent.map((n) => `${n.user_id}:${n.metadata.renewal_id}:${n.metadata.bucket}`));
+    const newRows = notifRows.filter((n) => {
+      const m = n.metadata as { renewal_id: string; bucket: number };
+      return !sentKeys.has(`${n.user_id}:${m.renewal_id}:${m.bucket}`);
+    });
+
     // Batch insert all notifications in one query — com partition guard
-    if (notifRows.length > 0) {
-      const { valid, invalid } = partitionNotificationBatch(notifRows);
+    if (newRows.length > 0) {
+      const { valid, invalid } = partitionNotificationBatch(newRows);
       if (invalid.length > 0) {
         console.warn("[renewal-automation] notifications_invalid", { count: invalid.length, samples: invalid.slice(0, 3).map(i => i.reason) });
       }
