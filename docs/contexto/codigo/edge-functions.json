@@ -3863,15 +3863,16 @@
   {
    "nome": "mine-win-loss-patterns",
    "entrada": "supabase/functions/mine-win-loss-patterns/index.ts",
-   "arquivos": 6,
-   "linhas": 699,
+   "arquivos": 8,
+   "linhas": 764,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
    ],
    "tabelas": [
     "_internal_secrets",
-    "win_loss_analyses"
+    "win_loss_analyses",
+    "win_loss_patterns"
    ],
    "rpcs": [
     "is_admin_or_manager"
@@ -3882,7 +3883,9 @@
     "SUPABASE_URL"
    ],
    "buckets": [],
-   "chama_edges": [],
+   "chama_edges": [
+    "notify-critical-pattern"
+   ],
    "hosts_externos": [],
    "usa_shared": [
     "ai-gateway.ts",
@@ -4104,14 +4107,17 @@
     "cors.ts",
     "fetch-with-timeout.ts",
     "html-escape.ts",
+    "http-envelope.ts",
     "internal-service-auth.ts",
     "request-id.ts",
     "resend-unavailable-alert.ts"
    ],
    "chamada_pelo_front": [],
-   "chamada_por_edges": [],
+   "chamada_por_edges": [
+    "mine-win-loss-patterns"
+   ],
    "chamada_por_sql_ou_cron": false,
-   "orfa": true,
+   "orfa": false,
    "testes": 0
   },
   {

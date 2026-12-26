@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `162253991e` · branch `main` · 2026-12-26 05:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e555c37d75` · branch `main` · 2026-12-26 22:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -34,6 +34,9 @@
 | `ai_agent_runs` | enabled | authenticated: salesperson_id = public.get_current_salesperson_id() OR public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), ' | authenticated: ( salesperson_id = public.get_current_salesperson_id() OR public.has_role(auth.uid(), 'admin') ) AND status = 'pending' AND a | authenticated: salesperson_id = public.get_current_salesperson_id() OR public.has_role(auth.uid(), 'admin') | — |
 | `ai_narrative_cache` | enabled | authenticated: true<br>service_role: true | service_role: true | service_role: true | service_role: true |
 | `ai_sales_insights` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.sales s WHERE s.id = ai_sales_insights.sale_id AND (s.salesperson_id = public.get_current_sales<br>public: (EXISTS ( SELECT 1 FROM sales WHERE ((sales.id = ai_sales_insights.sale_id) AND (sales.salesperson_id = auth.uid())))) | — | — | — |
+| `alteracao_pedido` | enabled | — | — | — | — |
+| `alteracao_pedido_aprovador` | enabled | — | — | — | — |
+| `alteracao_pedido_decisao` | enabled | — | — | — | — |
 | `api_tokens` | enabled | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
 | `app_config` | enabled | — | — | — | — |
 | `approval_decisions` | enabled | authenticated: EXISTS ( SELECT 1 FROM public.approval_requests ar WHERE ar.id = request_id AND (ar.requester_id = auth.uid() OR public.is_ad | authenticated: public.is_admin_or_manager(auth.uid()) AND approver_id = auth.uid() | — | — |
@@ -105,6 +108,7 @@
 | `comercial_alcada_desconto_historico` | enabled | authenticated: public.pode_aprovar_comercial() | — | — | — |
 | `comercial_excecao` | enabled | authenticated: solicitado_por = auth.uid() OR public.pode_gerir_politica_comercial(auth.uid()) | authenticated: solicitado_por = auth.uid() AND COALESCE(decisao, 'pendente') = 'pendente' | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | — |
 | `comercial_excecao_historico` | enabled | authenticated: public.pode_gerir_politica_comercial(auth.uid()) OR EXISTS ( SELECT 1 FROM public.comercial_excecao e WHERE e.id = excecao_id | — | — | — |
+| `comercial_parametro_orcamento` | enabled | — | — | — | — |
 | `comercial_periodo_pico` | enabled | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | — |
 | `comercial_politica` | enabled | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | authenticated: public.pode_gerir_politica_comercial(auth.uid()) | — |
 | `comercial_politica_avaliacao` | enabled | authenticated: solicitado_por = auth.uid() OR public.pode_gerir_politica_comercial(auth.uid()) | — | — | — |
@@ -265,6 +269,7 @@
 | `page_analytics` | enabled | authenticated: salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())<br>authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid()) | authenticated: salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid()) | — |
 | `password_history` | enabled | public: (auth.uid() = user_id) | — | — | — |
 | `password_reset_requests` | enabled | authenticated: auth.uid() IS NOT NULL AND user_email = get_current_user_email()<br>authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: user_id = auth.uid() AND user_email = public.get_current_user_email() AND status = 'pending'<br>authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: has_role(auth.uid(), 'admin'::app_role) |
+| `pedido_envio_parcial` | enabled | — | — | — | — |
 | `performance_bets` | enabled | authenticated: salesperson_id = (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1) OR public.is_admin_or_manager(au | authenticated: salesperson_id = public.get_current_salesperson_id() | authenticated: salesperson_id = public.get_current_salesperson_id() | — |
 | `performance_impact_factors` | enabled | public: (auth.role() = 'authenticated'::text) | — | — | — |
 | `permissions` | enabled | authenticated: public.is_admin_or_manager(auth.uid())<br>public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) |
@@ -288,6 +293,7 @@
 | `price_history` | enabled | authenticated: is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | — | — |
 | `price_protection_rules` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) |
 | `pricing_rules` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) |
+| `private.progressive_goal_sales` | enabled | — | — | — | — |
 | `prize_wheel_prizes` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) |
 | `prize_wheel_spins` | enabled | authenticated: salesperson_id = get_current_salesperson_id() OR is_admin_or_manager(auth.uid()) | — | — | — |
 | `product_stock_log` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | — | — |
@@ -310,17 +316,11 @@
 | `quote_items` | enabled | public: (auth.role() = 'authenticated'::text) | public: (EXISTS ( SELECT 1 FROM quotes q WHERE ((q.id = quote_items.quote_id) AND (is_admin_or_manager(auth.uid()) OR (q.created_by = get_cu | public: (EXISTS ( SELECT 1 FROM quotes q WHERE ((q.id = quote_items.quote_id) AND (is_admin_or_manager(auth.uid()) OR (q.created_by = get_cu | public: is_admin_or_manager(auth.uid()) |
 | `quote_sync_inbound_log` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) | — | — | — |
 | `quote_sync_logs` | enabled | authenticated: public.has_role(auth.uid(), 'admin')<br>public: is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | — | — |
-| `quotes` | enabled | authenticated: get_current_salesperson_id() IS NOT NULL AND created_by IS NOT NULL AND created_by = get_current_salesperson_id()<br>authenticated: public.has_role(auth.uid(), 'admin') OR public.has_role(auth.uid(), 'manager')<br>public: (is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id())) | public: (is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id())) | public: (is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id())) | public: is_admin_or_manager(auth.uid()) |
-| `quotes_inbound` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role)<br>authenticated: seller_email = ( SELECT email FROM public.salespeople WHERE auth_user_id = auth.uid() AND is_active = true LIMIT 1 ) | — | — | — |
-| `race_badges` | enabled | authenticated: true | — | — | — |
-| `race_cars` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: salesperson_id IN (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid())<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
-| `race_daily_snapshots` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') | authenticated: public.has_role(auth.uid(), 'admin') |
-| `race_events` | enabled | authenticated: true | — | — | — |
-| … +144 linhas — lista completa em `context.json` | | | | | |
+| … +150 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 484 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 486 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/sales-assistant-chat/index.ts`
 - `supabase/functions/salesperson-coaching/index.ts`
 - `supabase/functions/schedule-optimal-send/index.ts`
-- … +334 (lista completa em `context.json`)
+- … +336 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -486,6 +486,15 @@
 - `admin_reset_query_stats`
 - `admin_settle_performance_bets`
 - `admin_top_queries`
+- `alteracao_pedido_aprovador_definir`
+- `alteracao_pedido_aprovadores`
+- `alteracao_pedido_areas_de`
+- `alteracao_pedido_avisar`
+- `alteracao_pedido_cancelar`
+- `alteracao_pedido_confirmar_cliente`
+- `alteracao_pedido_decidir`
+- `alteracao_pedido_listar`
+- `alteracao_pedido_solicitar`
 - `anonymize_data_subject`
 - `anonymize_jsonb_pii`
 - `append_agent_step`
@@ -516,6 +525,7 @@
 - `award_xp_on_quote_approved_via_cadence`
 - `award_xp_on_quote_cadence_task_complete`
 - `backfill_orders_conversion_seq`
+- `badges_desde`
 - `broadcast_sale_completed`
 - `bulk_approve_assignments`
 - `bulk_recompute_engagement`
@@ -567,6 +577,8 @@
 - `comercial_desconto_workflow_id`
 - `comercial_horas_uteis_somar`
 - `comercial_orcamento_valor`
+- `comercial_parametro_orcamento_definir`
+- `comercial_parametro_orcamento_vigente`
 - `comercial_politica_nova_versao`
 - `comercial_politica_publicar`
 - `complete_agent_run`
@@ -579,6 +591,8 @@
 - `compute_pipeline_inspection`
 - `compute_salesperson_retention_cohort`
 - `compute_scheduled_report_next_run`
+- `conceder_badges`
+- `conceder_badges_ranking_mensal`
 - `convert_quote_to_order`
 - `count_failed_login_attempts`
 - `count_reset_requests_24h`
@@ -750,6 +764,7 @@
 - `is_mfa_enabled`
 - `is_salesperson_active`
 - `is_webhook_host_allowed`
+- `lancar_ajuste_de_xp`
 - `log_audit_event`
 - `log_data_access`
 - `log_lead_stage_transition`
@@ -769,11 +784,19 @@
 - `mfa_sms_status`
 - `mirror_activity_to_account`
 - `next_dialer_item`
+- `notify_asset_influence_boost`
 - `notify_critical_moment_created`
 - `notify_critical_winloss_pattern`
+- `notify_rank_overtake`
 - `notify_sale_completion`
 - `notify_salesperson_on_bonus_paid`
+- `orcamento_preparar_envio`
 - `override_quote_approval_free_email`
+- `pedido_envio_parcial_cancelar`
+- `pedido_envio_parcial_conferir`
+- `pedido_envio_parcial_decidir`
+- `pedido_envio_parcial_fila`
+- `pedido_envio_parcial_solicitar`
 - `pedido_prazo_registrar`
 - `pick_step_variant`
 - `pode_aprovar_comercial`
@@ -787,6 +810,8 @@
 - `process_lead_intent_event`
 - `process_race_event_on_sale`
 - `process_weekly_league_reset`
+- `progressive_goal_apply`
+- `progressive_goal_from_sale`
 - `protect_pa_nudge_content`
 - `purge_old_telemetry`
 - `purge_telemetry_retention`
@@ -851,18 +876,24 @@
 - `tg_auto_assign_lead_on_sale`
 - `tg_credit_enqueue_from_order`
 - `tg_estorno_comissao_no_cancelamento`
+- `tg_order_items_guarda_formalizado`
 - `tg_order_items_personalizacao_gifts`
 - `tg_order_items_sku_gifts`
 - `tg_order_marca_primeira_venda`
 - `tg_orders_copia_data_evento`
 - `tg_orders_copia_vinculo_singu`
+- `tg_orders_guarda_formalizado`
 - `tg_orders_herda_marca_de_teste`
 - `tg_provisao_comissao_na_formalizacao`
 - `tg_publica_pedido_formalizado`
 - `tg_publica_status_do_pedido`
 - `tg_quote_items_sku_gifts`
 - `tg_quotes_herda_marca_de_teste`
+- `tg_quotes_motivo_de_perda_da_lista`
+- `tg_quotes_pedido_minimo`
 - `tg_quotes_propaga_data_evento`
+- `tg_quotes_validade_da_proposta`
+- `tg_sales_motivo_de_perda_da_lista`
 - `tg_sales_outbox_from_order`
 - `tg_supply_enqueue_from_order_item`
 - `tg_supply_outbox_personalizacao`
@@ -879,6 +910,13 @@
 - `transition_commission_status`
 - `transition_sale_status`
 - `trg_activities_auto_pause_sequences`
+- `trg_badges_atividade`
+- `trg_badges_duelo`
+- `trg_badges_liga`
+- `trg_badges_missao`
+- `trg_badges_reacao`
+- `trg_badges_roleta`
+- `trg_badges_venda`
 - `trg_deal_stage_history`
 - `trg_invalidate_forecast_narrative_cache`
 - `trg_recompute_engagement`
@@ -1055,17 +1093,17 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | select | `race_spectator_view`, `mv_competitive_ranking`, `race_spectator_view` |
 | grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status` |
 | grant | authenticated | all | `ids` |
-| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +424 |
+| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +433 |
 | grant | authenticated | insert | `email_opt_outs` |
 | grant | authenticated | insert, update, delete, maintain | `channel_credentials` |
-| grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +72 |
+| grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +74 |
 | grant | authenticated | select, delete | `email_opt_outs` |
-| grant | authenticated | select, delete, maintain | `quotes_inbound` |
+| grant | authenticated | select, delete, maintain | `quotes_inbound`, `salesperson_badges` |
 | grant | authenticated | select, insert | `call_recording_ingest_jobs`, `quote_client_approval_evidence`, `comercial_politica_avaliacao`, `quote_client_approval_evidence` |
 | grant | authenticated | select, insert, delete, maintain | `follow_up_audit_logs` |
 | grant | authenticated | select, insert, update | `password_reset_requests`, `password_reset_requests`, `v4_callback_alerts`, `personal_assistant_nudges`, `comercial_excecao` |
 | grant | authenticated | select, insert, update, delete | `external_seller_map`, `v4_callback_dead_letters`, `v4_callback_alert_settings`, `personal_assistant_briefings`, `commission_bonuses`, `commission_bonus_awards`, `client_churn_alerts_state`, `prize_wheel_prizes`, `internal_edge_job_allowlist`, `error_log_alerts`, `csp_violation_reports`, `calendario_feriado`, `internal_edge_job_allowlist`, `public` |
-| grant | authenticated | select, insert, update, delete, maintain | `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events`, `ai_agent_actions` … +419 |
+| grant | authenticated | select, insert, update, delete, maintain | `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events`, `ai_agent_actions` … +418 |
 | grant | authenticated | select, insert, update, maintain | `cadence_steps`, `cadence_tasks`, `cadences`, `prospect_cadences` |
 | grant | authenticated | select, maintain | `available_spins`, `csp_violation_reports`, `login_attempts`, `maintenance_log` |
 | grant | authenticated | select, update | `slow_query_alerts` |
@@ -1079,20 +1117,20 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres | execute | `retry_pending_internal_edge_jobs`, `retry_pending_internal_edge_jobs` |
 | grant | postgres, service_role | execute | `log_audit_event`, `retry_pending_internal_edge_jobs` |
 | grant | service_role | all | `web_vitals_samples`, `password_reset_requests`, `mv_competitive_ranking`, `competitive_ranking`, `password_reset_requests`, `external_seller_map`, `v4_callback_dead_letters`, `v4_callback_metrics`, `v4_callback_alert_settings`, `v4_callback_alerts`, `webhook_inbound_dedupe`, `quote_sync_inbound_log`, `quotes_inbound`, `webhook_inbound_log`, `maintenance_log` … +37 |
-| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +715 |
+| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +743 |
 | grant | service_role | select | `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health`, `v_platform_slo`, `v_web_vitals_p75`, `sales_with_markup`, `v_deleted_clients`, `sales_with_markup`, `v_quote_to_sale_invariants`, `evento_fila_saude`, `evento_fila_saude`, `evento_fila_motivos`, `evento_rota_saude`, `evento_rota_entrada` |
 | grant | service_role | select, insert, delete | `report_embed_rate` |
 | grant | service_role | select, insert, update | `cron_job_last_run`, `cron_job_last_run_cursor`, `contratos_produzidos` |
 | grant | service_role | select, insert, update, delete | `internal_edge_job_allowlist`, `error_log_alerts`, `csp_violation_reports`, `quote_client_approval_evidence` |
-| grant | service_role | select, insert, update, delete, truncate, references, trigger, maintain | `_internal_secrets`, `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events` … +462 |
-| grant | service_role | select, update, usage | `evento_publicacao_falha_id_seq`, `migration_log_id_seq`, `orders_conversion_seq`, `plan_rollback_ddl_id_seq` |
+| grant | service_role | select, insert, update, delete, truncate, references, trigger, maintain | `_internal_secrets`, `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events` … +472 |
+| grant | service_role | select, update, usage | `comercial_parametro_orcamento_id_seq`, `evento_publicacao_falha_id_seq`, `migration_log_id_seq`, `orders_conversion_seq`, `plan_rollback_ddl_id_seq` |
 | grant | service_role | usage | `evento_publicacao_falha_id_seq`, `evento_publicacao_falha_id_seq` |
 | grant | service_role, authenticated | execute | `is_webhook_host_allowed` |
 | revoke | PUBLIC | all | `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `increment_race_car_wins`, `increment_race_car_overtakes`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `v_platform_slo`, `dequeue_call_recording_ingest_jobs`, `complete_call_recording_ingest_job`, `record_login_attempt`, `fn_cleanup_webhook_dedupe`, `award_bonus_if_eligible`, `notify_salesperson_on_bonus_paid` … +45 |
-| revoke | PUBLIC | execute | `public`, `disable_totp`, `initialize_totp`, `disable_sms`, `has_pending_reset_request`, `get_mfa_status`, `public`, `public`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `detect_stalled_cron_jobs`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `bulk_transition_sale_status` … +32 |
+| revoke | PUBLIC | execute | `public`, `disable_totp`, `initialize_totp`, `disable_sms`, `has_pending_reset_request`, `get_mfa_status`, `public`, `public`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `detect_stalled_cron_jobs`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `bulk_transition_sale_status` … +31 |
 | revoke | PUBLIC, anon | all | `get_dashboard_kpis`, `fn_test_cleanup_dedupe_privileges`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `orders_conversion_seq`, `fn_convert_quote_to_sale`, `fn_admin_platform_slo`, `fn_record_conversion_attempt`, `v_quote_conversion_history`, `v_quote_conversion_metrics_daily`, `fn_admin_conversion_trail`, `fn_admin_cleanup_stale_logs`, `fn_admin_web_vitals_p75`, `fn_admin_reset_circuit`, `admin_get_cron_job_stats` … +109 |
 | revoke | PUBLIC, anon | execute | `fn_list_cron_jobs`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_get_orders_conversion_seq_last`, `fn_backfill_orders_conversion_seq`, `fn_admin_security_definer_exposure`, `fn_admin_wal_health`, `compute_salesperson_retention_cohort`, `compute_salesperson_retention_cohort` |
-| revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +161 |
+| revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +164 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_battle_achievements`, `compute_scheduled_report_next_run`, `fn_calculate_icp_score`, `increment_asset_view_count`, `maintain_sales_streaks`, `manage_stock_on_sale`, `generate_mfa_backup_codes`, `get_current_user_email`, `record_engagement_signal`, `is_authenticated`, `backfill_orders_conversion_seq`, `fn_slo_burn_rate`, `fn_check_slo_burn_rate`, `increment_race_car_wins`, `increment_race_car_overtakes` … +6 |
 | revoke | PUBLIC, anon, authenticated | insert | `approval_requests` |
 | revoke | PUBLIC, anon, authenticated | insert, update, delete | `maintenance_log` |
@@ -1194,6 +1232,7 @@ Middleware matcher (Next.js): nenhum
 | `comercial_periodo_pico` | `ativo` |
 | `evento_destinos` | `ativo` |
 | `indicadores_360_chaves` | `ativo` |
+| `alteracao_pedido_aprovador` | `ativo` |
 
 ## Auditoria (colunas de rastreio)
 
@@ -1499,7 +1538,7 @@ Middleware matcher (Next.js): nenhum
 | `external_seller_map` | `created_at`, `updated_at` |
 | `v4_callback_dead_letters` | `created_at`, `updated_at` |
 | `v4_callback_metrics` | `created_at`, `updated_at` |
-| … +59 linhas — lista completa em `context.json` | |
+| … +61 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 
@@ -1605,3 +1644,6 @@ Middleware matcher (Next.js): nenhum
 | `edge_retry_events` | `total_attempts` | `integer` |
 | `personal_assistant_nudges` | `feedback` | `text` |
 | `personal_assistant_nudges` | `feedback_at` | `timestamp` |
+| `private.progressive_goal_sales` | `amount` | `numeric` |
+| `alteracao_pedido` | `valor_anterior` | `numeric` |
+| `alteracao_pedido` | `valor_novo` | `numeric` |

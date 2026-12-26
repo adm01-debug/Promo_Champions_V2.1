@@ -218,6 +218,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.comercial_excecao | comercial_excecao_select | SELECT | PERMISSIVE | authenticated | `((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))` |  |
 | public.comercial_excecao | comercial_excecao_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
 | public.comercial_excecao_historico | comercial_excecao_historico_select | SELECT | PERMISSIVE | authenticated | `(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1    FROM comercial_excecao e   WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))` |  |
+| public.comercial_parametro_orcamento | comercial_parametro_orcamento_select | SELECT | PERMISSIVE | authenticated | `pode_aprovar_comercial()` |  |
 | public.comercial_periodo_pico | comercial_pico_insert | INSERT | PERMISSIVE | authenticated |  | `pode_gerir_politica_comercial(auth.uid())` |
 | public.comercial_periodo_pico | comercial_pico_select | SELECT | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` |  |
 | public.comercial_periodo_pico | comercial_pico_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
@@ -575,6 +576,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.password_reset_requests | Admins can manage password_reset_requests | ALL | PERMISSIVE | authenticated | `has_role(auth.uid(), 'admin'::app_role)` | `has_role(auth.uid(), 'admin'::app_role)` |
 | public.password_reset_requests | Users can insert own reset requests | INSERT | PERMISSIVE | authenticated |  | `((user_id = auth.uid()) AND (user_email = get_current_user_email()) AND (status = 'pending'::text))` |
 | public.password_reset_requests | Users can view their own reset requests | SELECT | PERMISSIVE | authenticated | `((auth.uid() IS NOT NULL) AND (user_email = get_current_user_email()))` |  |
+| public.pedido_envio_parcial | pedido_envio_parcial_select | SELECT | PERMISSIVE | authenticated | `((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id())))))` |  |
 | public.performance_bets | Users can insert own bets | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |
 | public.performance_bets | Users can read own or all bets | SELECT | PERMISSIVE | authenticated | `((salesperson_id = ( SELECT salespeople.id    FROM salespeople   WHERE (salespeople.auth_user_id = auth.uid())  LIMIT 1)) OR is_admin_or_manager(auth.uid()))` |  |
 | public.performance_bets | Users can update own bets | UPDATE | PERMISSIVE | authenticated | `(salesperson_id = get_current_salesperson_id())` |  |

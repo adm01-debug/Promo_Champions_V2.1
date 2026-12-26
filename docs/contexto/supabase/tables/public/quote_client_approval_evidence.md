@@ -68,6 +68,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.alteracao_pedido | alteracao_pedido_prova_cliente_id_fkey | prova_cliente_id | RESTRICT |
 | public.quotes | quotes_approval_evidence_id_fkey | approval_evidence_id | RESTRICT |
 
 

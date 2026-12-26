@@ -2931,6 +2931,357 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "'[]'::jsonb",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "itens",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prazo_anterior",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prazo_novo",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "outras_mudancas",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "valor_anterior",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "valor_novo",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "numeric"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "'em_aprovacao'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 10,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_por",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_em",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aprovada_em",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prova_cliente_id",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "encerrada_por",
+        "nullable": true,
+        "position": 15,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "encerrada_em",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "area",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "user_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "true",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ativo",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alterado_por",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alterado_em",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alteracao_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "area",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aprovador",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aprovou",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "observacao",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decidido_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Identificador único do token de API.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -13887,6 +14238,97 @@
         "position": 7,
         "schema": "public",
         "table": "comercial_excecao_historico",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": "a",
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "validade_dias",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pedido_minimo",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "numeric(15,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pedido_minimo_modo",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_por",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
         "type": "timestamp with time zone"
       },
       {
@@ -34168,6 +34610,136 @@
         "schema": "public",
         "table": "password_reset_requests",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "itens",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "jsonb"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "'pendente'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_por",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decidido_por",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decidido_em",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "observacao",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "text"
       },
       {
         "comment": "Coluna id da tabela public.performance_bets. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -65339,6 +65911,316 @@
       },
       {
         "columns": [
+          "status",
+          "prova_cliente_id",
+          "aprovada_em"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status <> 'aplicada'::text OR prova_cliente_id IS NOT NULL AND aprovada_em IS NOT NULL)",
+        "name": "alteracao_pedido_aplicada_tem_prova_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "encerrada_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (encerrada_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "alteracao_pedido_encerrada_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT",
+        "name": "alteracao_pedido_order_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "alteracao_pedido_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "prova_cliente_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (prova_cliente_id) REFERENCES quote_client_approval_evidence(id) ON DELETE RESTRICT",
+        "name": "alteracao_pedido_prova_cliente_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "quote_client_approval_evidence",
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "solicitado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "alteracao_pedido_solicitado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text, 'aplicada'::text, 'recusada'::text, 'cancelada'::text]))",
+        "name": "alteracao_pedido_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "valor_novo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (valor_novo >= 0::numeric)",
+        "name": "alteracao_pedido_valor_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alterado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (alterado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "alteracao_pedido_aprovador_alterado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "area"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text]))",
+        "name": "alteracao_pedido_aprovador_area_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "area",
+          "user_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (area, user_id)",
+        "name": "alteracao_pedido_aprovador_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE",
+        "name": "alteracao_pedido_aprovador_user_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alteracao_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (alteracao_id) REFERENCES alteracao_pedido(id) ON DELETE RESTRICT",
+        "name": "alteracao_pedido_decisao_alteracao_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "alteracao_pedido",
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "aprovador"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (aprovador) REFERENCES auth.users(id) ON DELETE RESTRICT",
+        "name": "alteracao_pedido_decisao_aprovador_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "area"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text]))",
+        "name": "alteracao_pedido_decisao_area_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alteracao_id",
+          "area"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (alteracao_id, area)",
+        "name": "alteracao_pedido_decisao_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alteracao_id",
+          "aprovador"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (alteracao_id, aprovador)",
+        "name": "alteracao_pedido_decisao_uma_por_pessoa",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -69598,6 +70480,93 @@
         "schema": "public",
         "table": "comercial_excecao_historico",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "criado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (criado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "comercial_parametro_orcamento_criado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "pedido_minimo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (pedido_minimo >= 0::numeric)",
+        "name": "comercial_parametro_orcamento_minimo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "pedido_minimo_modo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (pedido_minimo_modo = ANY (ARRAY['avisar'::text, 'bloquear'::text]))",
+        "name": "comercial_parametro_orcamento_modo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "comercial_parametro_orcamento_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "validade_dias"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (validade_dias >= 1 AND validade_dias <= 7)",
+        "name": "comercial_parametro_orcamento_validade_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -77741,6 +78710,114 @@
         "schema": "public",
         "table": "password_reset_requests",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "decidido_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "pedido_envio_parcial_decidido_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "itens"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (jsonb_typeof(itens) = 'array'::text AND jsonb_array_length(itens) > 0)",
+        "name": "pedido_envio_parcial_itens_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT",
+        "name": "pedido_envio_parcial_order_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "pedido_envio_parcial_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "solicitado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "pedido_envio_parcial_solicitado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['pendente'::text, 'autorizado'::text, 'recusado'::text, 'cancelado'::text]))",
+        "name": "pedido_envio_parcial_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -89671,6 +90748,73 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_user uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.alteracao_pedido_decidir",
+            "public.alteracao_pedido_listar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "54ab5b7b4aea2b94",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "alteracao_pedido_areas_de",
+        "owner": "postgres",
+        "returns": "text[]",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_users uuid[], p_order_id uuid, p_titulo text, p_texto text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.alteracao_pedido_confirmar_cliente",
+            "public.alteracao_pedido_decidir",
+            "public.alteracao_pedido_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "f808c16f2b804d71",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "alteracao_pedido_avisar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_ab_test_id uuid",
         "callers": {
           "code": [
@@ -90738,6 +91882,39 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "private.tg_quotes_motivo_de_perda_da_lista",
+            "private.tg_sales_motivo_de_perda_da_lista"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "720ac1cce87557d8",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "eh_motivo_de_perda",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
       },
       {
         "args": "lead_id uuid, new_data jsonb",
@@ -91896,6 +93073,39 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_order_id uuid, p_itens jsonb",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.pedido_envio_parcial_decidir",
+            "public.pedido_envio_parcial_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "4b8d49d70969ea5d",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_envio_parcial_conferir",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_salesperson_id uuid, p_delta numeric",
         "callers": {
           "code": [],
@@ -92382,6 +93592,198 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "sync_weekly_xp_from_history",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.order_items.trg_order_items_guarda_formalizado"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "d3da1ca61c6629ef",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_order_items_guarda_formalizado",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_orders_guarda_formalizado"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "43946b868ada4f83",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_guarda_formalizado",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_motivo_de_perda_da_lista"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "43f116c397074d2d",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_quotes_motivo_de_perda_da_lista",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_pedido_minimo"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "489c4d30b95d70eb",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_quotes_pedido_minimo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_validade_da_proposta"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6b5f4f12cbe14502",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_quotes_validade_da_proposta",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_sales_motivo_de_perda_da_lista"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "995a40ff56964f8a",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_sales_motivo_de_perda_da_lista",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -93511,6 +94913,216 @@
         "name": "admin_top_queries",
         "owner": "postgres",
         "returns": "TABLE(query text, calls bigint, total_exec_ms double precision, mean_exec_ms double precision, max_exec_ms double precision, rows_returned bigint, hit_ratio numeric)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_area text, p_email text, p_ativo boolean",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8149e9d54a4391b7",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_aprovador_definir",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8a820d9c62ffaf7f",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_aprovadores",
+        "owner": "postgres",
+        "returns": "TABLE(area text, user_id uuid, email text, nome text)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8a656fab8b7ce889",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_cancelar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_prova_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "86eade2fb1f90868",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_confirmar_cliente",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_area text, p_aprovar boolean, p_observacao text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b85d101ac5ec82cd",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_decidir",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2fe0ccdfe5b94a5c",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_listar",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, order_id uuid, quote_id uuid, numero text, cliente text, vendedor text, itens jsonb, prazo_anterior date, prazo_novo date, outras_mudancas text, valor_anterior numeric, valor_novo numeric, motivo text, status text, solicitado_em timestamp with time zone, aprovada_em timestamp with time zone, encerrada_em timestamp with time zone, pedi_eu boolean, posso_confirmar boolean, posso_cancelar boolean, areas_para_decidir text[], decisoes jsonb)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Pede mudanca em pedido formalizado. p_itens: [{\"item_id\", \"quantidade\", \"preco\"}]; quantidade 0 retira o item.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "9170b05d91170b77",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_solicitar",
+        "owner": "postgres",
+        "returns": "uuid",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -97548,6 +99160,70 @@
         "volatility": "stable"
       },
       {
+        "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Coordenador Comercial ou gestao grava novo parametro; o anterior fica no historico.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "5facdbe1213928cc",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "comercial_parametro_orcamento_definir",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "private.tg_quotes_pedido_minimo",
+            "private.tg_quotes_validade_da_proposta",
+            "public.orcamento_preparar_envio"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Validade da proposta (dias corridos) e pedido minimo que valem agora.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "bc1a5939744b78a5",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "comercial_parametro_orcamento_vigente",
+        "owner": "postgres",
+        "returns": "TABLE(validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_regras jsonb, _fatos jsonb",
         "callers": {
           "code": [
@@ -101532,9 +103208,13 @@
             {
               "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270311000000_funcoes_internas_sem_execute_para_usuario.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -103047,6 +104727,9 @@
             "private.add_salesperson_xp",
             "public.add_league_weekly_xp",
             "public.add_salesperson_xp",
+            "public.alteracao_pedido_confirmar_cliente",
+            "public.alteracao_pedido_listar",
+            "public.alteracao_pedido_solicitar",
             "public.append_agent_step",
             "public.approve_agent_run",
             "public.auto_add_client_to_portfolio",
@@ -103070,6 +104753,7 @@
             "public.increment_goal_progress",
             "public.increment_sales_streak",
             "public.match_semantic",
+            "public.pedido_envio_parcial_solicitar",
             "public.pedido_prazo_registrar",
             "public.process_lead_intent_event",
             "public.register_quote_client_approval",
@@ -104620,6 +106304,8 @@
             "public.admin_reset_query_stats",
             "public.admin_settle_performance_bets",
             "public.admin_top_queries",
+            "public.alteracao_pedido_aprovador_definir",
+            "public.alteracao_pedido_aprovadores",
             "public.append_agent_step",
             "public.approve_agent_run",
             "public.assign_task_to_squad",
@@ -104915,9 +106601,13 @@
             {
               "file": "supabase/migrations/20261211110000_guard_nulo_nas_rpcs_de_gamificacao.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270311000000_funcoes_internas_sem_execute_para_usuario.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -106420,9 +108110,13 @@
             {
               "file": "supabase/migrations/20260317222248_86053b52-4af4-4981-9cf3-64ff87d5fe6c.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270311000000_funcoes_internas_sem_execute_para_usuario.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -107194,6 +108888,36 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_quote_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Chamada pela edge send-quote-to-client antes do e-mail: grava a validade padrao e diz se o pedido minimo barra o envio.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "310ac00038563fb7",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "orcamento_preparar_envio",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_permitidos text[], _origem text, _em_iframe boolean",
         "callers": {
           "code": [
@@ -107264,6 +108988,126 @@
         "name": "override_quote_approval_free_email",
         "owner": "postgres",
         "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "06e16eb690a8d5c4",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_envio_parcial_cancelar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_autorizar boolean, p_observacao text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "13c085163738ab69",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_envio_parcial_decidir",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "e654d24ecb8d166a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_envio_parcial_fila",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, itens jsonb, motivo text, status text, solicitado_em timestamp with time zone, decidido_em timestamp with time zone, observacao text, pedi_eu boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Vendedor do pedido pede envio parcial. p_itens: [{\"item_id\": uuid, \"quantidade\": int}].",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2d18a3d2ed3fefba",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_envio_parcial_solicitar",
+        "owner": "postgres",
+        "returns": "uuid",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -107350,13 +109194,21 @@
           "code_total_files": 2,
           "cron": [],
           "db": [
+            "public.alteracao_pedido_cancelar",
+            "public.alteracao_pedido_confirmar_cliente",
+            "public.alteracao_pedido_listar",
+            "public.alteracao_pedido_solicitar",
             "public.comercial_alcada_definir",
             "public.comercial_alcada_encerrar",
             "public.comercial_alcada_historico",
             "public.comercial_desconto_decidir",
             "public.comercial_desconto_fila",
             "public.comercial_desconto_solicitar",
-            "public.decide_approval_request"
+            "public.comercial_parametro_orcamento_definir",
+            "public.decide_approval_request",
+            "public.pedido_envio_parcial_decidir",
+            "public.pedido_envio_parcial_fila",
+            "public.pedido_envio_parcial_solicitar"
           ],
           "triggers": [],
           "views": []
@@ -114049,6 +115901,12 @@
           "grantee": "service_role",
           "privileges": "USAGE, SELECT, UPDATE",
           "schema": "public",
+          "sequence": "comercial_parametro_orcamento_id_seq"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "USAGE, SELECT, UPDATE",
+          "schema": "public",
           "sequence": "evento_publicacao_falha_id_seq"
         },
         {
@@ -114322,6 +116180,24 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "ai_sales_insights"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "alteracao_pedido"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "alteracao_pedido_aprovador"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "alteracao_pedido_decisao"
         },
         {
           "grantee": "authenticated",
@@ -115234,6 +117110,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "comercial_excecao_historico"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "comercial_parametro_orcamento"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "comercial_parametro_orcamento"
         },
         {
           "grantee": "authenticated",
@@ -117172,6 +119060,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "password_reset_requests"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "pedido_envio_parcial"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "pedido_envio_parcial"
         },
         {
           "grantee": "authenticated",
@@ -120972,6 +122872,108 @@
       },
       {
         "columns": [
+          "order_id",
+          "solicitado_em"
+        ],
+        "definition": "CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_order_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "alteracao_pedido"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX alteracao_pedido_pkey ON public.alteracao_pedido USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "alteracao_pedido"
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX alteracao_pedido_uma_aberta ON public.alteracao_pedido USING btree (order_id) WHERE (status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_uma_aberta",
+        "predicate": "(status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]))",
+        "schema": "public",
+        "table": "alteracao_pedido"
+      },
+      {
+        "columns": [
+          "area",
+          "user_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX alteracao_pedido_aprovador_pkey ON public.alteracao_pedido_aprovador USING btree (area, user_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_aprovador_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador"
+      },
+      {
+        "columns": [
+          "user_id"
+        ],
+        "definition": "CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_aprovador_user_idx",
+        "predicate": "ativo",
+        "schema": "public",
+        "table": "alteracao_pedido_aprovador"
+      },
+      {
+        "columns": [
+          "alteracao_id",
+          "area"
+        ],
+        "definition": "CREATE UNIQUE INDEX alteracao_pedido_decisao_pkey ON public.alteracao_pedido_decisao USING btree (alteracao_id, area)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_decisao_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao"
+      },
+      {
+        "columns": [
+          "alteracao_id",
+          "aprovador"
+        ],
+        "definition": "CREATE UNIQUE INDEX alteracao_pedido_decisao_uma_por_pessoa ON public.alteracao_pedido_decisao USING btree (alteracao_id, aprovador)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "alteracao_pedido_decisao_uma_por_pessoa",
+        "predicate": null,
+        "schema": "public",
+        "table": "alteracao_pedido_decisao"
+      },
+      {
+        "columns": [
           "id"
         ],
         "definition": "CREATE UNIQUE INDEX api_tokens_pkey ON public.api_tokens USING btree (id)",
@@ -124333,6 +126335,34 @@
         "predicate": null,
         "schema": "public",
         "table": "comercial_excecao_historico"
+      },
+      {
+        "columns": [
+          "criado_por"
+        ],
+        "definition": "CREATE INDEX comercial_parametro_orcamento_criado_por_idx ON public.comercial_parametro_orcamento USING btree (criado_por)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_parametro_orcamento_criado_por_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX comercial_parametro_orcamento_pkey ON public.comercial_parametro_orcamento USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_parametro_orcamento_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento"
       },
       {
         "columns": [
@@ -131302,6 +133332,49 @@
         "predicate": null,
         "schema": "public",
         "table": "password_reset_requests"
+      },
+      {
+        "columns": [
+          "order_id",
+          "solicitado_em"
+        ],
+        "definition": "CREATE INDEX pedido_envio_parcial_order_idx ON public.pedido_envio_parcial USING btree (order_id, solicitado_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_envio_parcial_order_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "pedido_envio_parcial"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_envio_parcial_pkey ON public.pedido_envio_parcial USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_envio_parcial_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "pedido_envio_parcial"
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_envio_parcial_um_pendente ON public.pedido_envio_parcial USING btree (order_id) WHERE (status = 'pendente'::text)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_envio_parcial_um_pendente",
+        "predicate": "(status = 'pendente'::text)",
+        "schema": "public",
+        "table": "pedido_envio_parcial"
       },
       {
         "columns": [
@@ -141428,6 +143501,24 @@
       {
         "code": "rls_no_policies",
         "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.alteracao_pedido",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.alteracao_pedido_aprovador",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
+        "object": "public.alteracao_pedido_decisao",
+        "severity": "MÉDIA"
+      },
+      {
+        "code": "rls_no_policies",
+        "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
         "object": "public.indicadores_360_chaves",
         "severity": "MÉDIA"
       },
@@ -141436,6 +143527,36 @@
         "detail": "RLS ligado sem policies: inacessível via API (só service_role).",
         "object": "public.report_embed_rate",
         "severity": "MÉDIA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['encerrada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.alteracao_pedido.alteracao_pedido_encerrada_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['prova_cliente_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.alteracao_pedido.alteracao_pedido_prova_cliente_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.alteracao_pedido.alteracao_pedido_solicitado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['alterado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.alteracao_pedido_aprovador.alteracao_pedido_aprovador_alterado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['aprovador']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.alteracao_pedido_decisao.alteracao_pedido_decisao_aprovador_fkey",
+        "severity": "BAIXA"
       },
       {
         "code": "fk_without_index",
@@ -141501,6 +143622,18 @@
         "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['prazo_avaliacao_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.orders.orders_prazo_avaliacao_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.pedido_envio_parcial.pedido_envio_parcial_decidido_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.pedido_envio_parcial.pedido_envio_parcial_solicitado_por_fkey",
         "severity": "BAIXA"
       },
       {
@@ -152279,6 +154412,26 @@
         "name": "arena_metas_progressivas_e_ultrapassagem",
         "statements": null,
         "version": "20270320000000"
+      },
+      {
+        "name": "sete_motivos_de_perda_no_banco",
+        "statements": null,
+        "version": "20270330000000"
+      },
+      {
+        "name": "validade_e_pedido_minimo_do_orcamento",
+        "statements": null,
+        "version": "20270331000000"
+      },
+      {
+        "name": "envio_parcial_autorizado_pelo_coordenador",
+        "statements": null,
+        "version": "20270332000000"
+      },
+      {
+        "name": "alteracao_de_pedido_formalizado",
+        "statements": null,
+        "version": "20270333000000"
       }
     ],
     "policies": [
@@ -154837,6 +156990,18 @@
         "schema": "public",
         "table": "comercial_excecao_historico",
         "using": "(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1\n   FROM comercial_excecao e\n  WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "comercial_parametro_orcamento_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "using": "pode_aprovar_comercial()",
         "with_check": null
       },
       {
@@ -159123,6 +161288,18 @@
         "schema": "public",
         "table": "password_reset_requests",
         "using": "((auth.uid() IS NOT NULL) AND (user_email = get_current_user_email()))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "pedido_envio_parcial_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pedido_envio_parcial",
+        "using": "((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id())))))",
         "with_check": null
       },
       {
@@ -165956,6 +168133,15 @@
         "cycle": false,
         "data_type": "bigint",
         "increment": 1,
+        "name": "comercial_parametro_orcamento_id_seq",
+        "owned_by": "public.comercial_parametro_orcamento.id",
+        "schema": "public",
+        "start_value": 1
+      },
+      {
+        "cycle": false,
+        "data_type": "bigint",
+        "increment": 1,
         "name": "evento_publicacao_falha_id_seq",
         "owned_by": "public.evento_publicacao_falha.id",
         "schema": "public",
@@ -166376,6 +168562,51 @@
         "is_partition": false,
         "kind": "table",
         "name": "ai_sales_insights",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Mudanca em pedido formalizado: so vale com as 4 aprovacoes internas e o novo e-mail do cliente.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "alteracao_pedido",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Quem decide por area a alteracao de pedido formalizado. Sair da lista = ativo false.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "alteracao_pedido_aprovador",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Decisao de cada area sobre a alteracao do pedido. Uma por area e uma por pessoa; nao se edita.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "alteracao_pedido_decisao",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -167426,6 +169657,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "comercial_excecao_historico",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Validade padrao/maxima da proposta e pedido minimo. So cresce: a ultima linha vale e as anteriores sao o historico.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "comercial_parametro_orcamento",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -169796,6 +172042,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "password_reset_requests",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "pedido_envio_parcial",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -174595,6 +176856,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_order_items_guarda_formalizado BEFORE INSERT OR DELETE OR UPDATE ON order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_guarda_formalizado()",
+        "events": "INSERT OR DELETE OR UPDATE",
+        "function": "private.tg_order_items_guarda_formalizado",
+        "level": "ROW",
+        "name": "trg_order_items_guarda_formalizado",
+        "schema": "public",
+        "status": "enabled",
+        "table": "order_items",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_order_items_personalizacao_gifts",
@@ -174721,6 +176993,17 @@
         "function": "public.tg_orders_copia_vinculo_singu",
         "level": "ROW",
         "name": "trg_orders_copia_vinculo_singu",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, subtotal, shipping, quote_id, prazo_prometido ON orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_guarda_formalizado()",
+        "events": "UPDATE",
+        "function": "private.tg_orders_guarda_formalizado",
+        "level": "ROW",
+        "name": "trg_orders_guarda_formalizado",
         "schema": "public",
         "status": "enabled",
         "table": "orders",
@@ -175189,6 +177472,28 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF status, rejection_reason ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_quotes_motivo_de_perda_da_lista",
+        "level": "ROW",
+        "name": "trg_quotes_motivo_de_perda_da_lista",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_quotes_pedido_minimo",
+        "level": "ROW",
+        "name": "trg_quotes_pedido_minimo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento()",
         "events": "UPDATE",
         "function": "public.tg_quotes_propaga_data_evento",
@@ -175198,6 +177503,17 @@
         "status": "enabled",
         "table": "quotes",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quotes_validade_da_proposta BEFORE INSERT OR UPDATE OF valid_until, status ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_validade_da_proposta()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_quotes_validade_da_proposta",
+        "level": "ROW",
+        "name": "trg_quotes_validade_da_proposta",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_webhook_outbox_from_quote_approval AFTER UPDATE OF status ON quotes FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_quote_approval()",
@@ -175814,6 +178130,17 @@
         "status": "enabled",
         "table": "sales",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_sales_motivo_de_perda_da_lista",
+        "level": "ROW",
+        "name": "trg_sales_motivo_de_perda_da_lista",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER trg_sales_stamp_closed_at BEFORE INSERT OR UPDATE OF status ON sales FOR EACH ROW EXECUTE FUNCTION trg_sales_stamp_closed_at()",

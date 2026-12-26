@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2808,
- "arestas": 11472,
+ "nos": 2810,
+ "arestas": 11475,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -150,7 +150,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/http-envelope.ts",
-   "importado_por": 36
+   "importado_por": 37
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
@@ -222,6 +222,7 @@
   "supabase/functions/inbound-email-webhook/supressao_contato_test.ts",
   "supabase/functions/lead-scoring/lead-scoring_test.ts",
   "supabase/functions/log-web-vitals/security_test.ts",
+  "supabase/functions/mine-win-loss-patterns/alertas_test.ts",
   "supabase/functions/mine-win-loss-patterns/dimensoes_test.ts",
   "supabase/functions/mine-win-loss-patterns/substituir_test.ts",
   "supabase/functions/new-device-alert/config_guard_test.ts",

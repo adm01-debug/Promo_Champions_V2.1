@@ -358,6 +358,7 @@
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |
 | trg_registra_desfecho_da_venda | AFTER | INSERT OR UPDATE | ROW | enabled | private.registra_desfecho_da_venda |
+| trg_sales_motivo_de_perda_da_lista | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_sales_motivo_de_perda_da_lista |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
 | trg_ultrapassagem_ranking_ins | AFTER | INSERT | STATEMENT | enabled | private.notify_rank_overtake |
 | trg_ultrapassagem_ranking_upd | AFTER | UPDATE | STATEMENT | enabled | private.notify_rank_overtake |

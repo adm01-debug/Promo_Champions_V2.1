@@ -79,6 +79,13 @@ Uso e tamanho em `stats.md`.
 | public.ai_narrative_cache | idx_ai_narrative_cache_type | btree | narrative_type | não | sim |  |
 | public.ai_sales_insights | ai_sales_insights_pkey | btree | id | sim | sim |  |
 | public.ai_sales_insights | idx_ai_sales_insights_sale_id | btree | sale_id | não | sim |  |
+| public.alteracao_pedido | alteracao_pedido_order_idx | btree | order_id, solicitado_em | não | sim |  |
+| public.alteracao_pedido | alteracao_pedido_pkey | btree | id | sim | sim |  |
+| public.alteracao_pedido | alteracao_pedido_uma_aberta | btree | order_id | sim | sim | `(status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]))` |
+| public.alteracao_pedido_aprovador | alteracao_pedido_aprovador_pkey | btree | area, user_id | sim | sim |  |
+| public.alteracao_pedido_aprovador | alteracao_pedido_aprovador_user_idx | btree | user_id | não | sim | `ativo` |
+| public.alteracao_pedido_decisao | alteracao_pedido_decisao_pkey | btree | alteracao_id, area | sim | sim |  |
+| public.alteracao_pedido_decisao | alteracao_pedido_decisao_uma_por_pessoa | btree | alteracao_id, aprovador | sim | sim |  |
 | public.api_tokens | api_tokens_pkey | btree | id | sim | sim |  |
 | public.api_tokens | api_tokens_token_key | btree | token | sim | sim |  |
 | public.api_tokens | idx_api_tokens_team_id | btree | team_id | não | sim |  |
@@ -316,6 +323,8 @@ Uso e tamanho em `stats.md`.
 | public.comercial_excecao | comercial_excecao_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | comercial_excecao_historico_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | idx_comercial_excecao_historico | btree | excecao_id, em | não | sim |  |
+| public.comercial_parametro_orcamento | comercial_parametro_orcamento_criado_por_idx | btree | criado_por | não | sim |  |
+| public.comercial_parametro_orcamento | comercial_parametro_orcamento_pkey | btree | id | sim | sim |  |
 | public.comercial_periodo_pico | comercial_periodo_pico_pkey | btree | id | sim | sim |  |
 | public.comercial_politica | comercial_politica_pkey | btree | id | sim | sim |  |
 | public.comercial_politica | comercial_politica_tipo_nome_key | btree | tipo, nome | sim | sim |  |
@@ -807,6 +816,9 @@ Uso e tamanho em `stats.md`.
 | public.password_reset_requests | idx_password_reset_requests_status | btree | status, created_at | não | sim |  |
 | public.password_reset_requests | idx_password_reset_requests_user_id | btree | user_id | não | sim |  |
 | public.password_reset_requests | password_reset_requests_pkey | btree | id | sim | sim |  |
+| public.pedido_envio_parcial | pedido_envio_parcial_order_idx | btree | order_id, solicitado_em | não | sim |  |
+| public.pedido_envio_parcial | pedido_envio_parcial_pkey | btree | id | sim | sim |  |
+| public.pedido_envio_parcial | pedido_envio_parcial_um_pendente | btree | order_id | sim | sim | `(status = 'pendente'::text)` |
 | public.performance_bets | idx_performance_bets_salesperson | btree | salesperson_id | não | sim |  |
 | public.performance_bets | idx_performance_bets_status | btree | status | não | sim |  |
 | public.performance_bets | performance_bets_pkey | btree | id | sim | sim |  |

@@ -15307,6 +15307,9 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
   ],
+  "supabase/functions/mine-win-loss-patterns/alertas_test.ts": [
+   "supabase/functions/mine-win-loss-patterns/alertas.ts"
+  ],
   "supabase/functions/mine-win-loss-patterns/dimensoes.ts": [
    "supabase/functions/mine-win-loss-patterns/analise.ts"
   ],
@@ -15322,6 +15325,7 @@
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/mine-win-loss-patterns/alertas.ts",
    "supabase/functions/mine-win-loss-patterns/analise.ts",
    "supabase/functions/mine-win-loss-patterns/dimensoes.ts",
    "supabase/functions/mine-win-loss-patterns/substituir.ts"
@@ -15379,6 +15383,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/html-escape.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/internal-service-auth.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/resend-unavailable-alert.ts"

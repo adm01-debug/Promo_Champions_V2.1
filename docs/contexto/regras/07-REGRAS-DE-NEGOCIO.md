@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `162253991e` · branch `main` · 2026-12-26 05:18 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e555c37d75` · branch `main` · 2026-12-26 22:38 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
 | `salesperson_xp` | `total_xp` | default 0 |
 | `salesperson_xp` | `current_level` | default 1 |
-| … +4029 linhas — lista completa em `context.json` | | |
+| … +4099 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,8 +634,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
-| trg_champions_falha_republicada_entrega | AFTER UPDATE OF REPUBLICADO_EM | `evento_publicacao_falha` | `champions_falha_republicada_entrega` | `old.republicado_em is null and new.republicado_em is not null and new.evento_id is not null` |
 | audit_activities_trigger | AFTER UPDATE | `activities` | `audit_activity_changes` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `activities` | `audit_log_row_change` |  |
 | audit_business_changes | AFTER DELETE OR UPDATE | `client_portfolio` | `audit_log_row_change` |  |
@@ -665,6 +663,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | on_competitor_price_update | AFTER INSERT | `competitors_pricing` | `check_price_threats` |  |
 | refresh_monthly_summary_on_sale | AFTER INSERT OR DELETE OR UPDATE | `sales` | `trigger_refresh_monthly_summary` |  |
 | sales_status_no_vocabulario_trg | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `sales_status_no_vocabulario` |  |
+| set_updated_at | BEFORE UPDATE | `private.progressive_goal_sales` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `available_spins` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `buying_committee` | `handle_updated_at` |  |
 | set_updated_at | BEFORE UPDATE | `cadence_alert_templates` | `handle_updated_at` |  |
@@ -709,8 +708,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_check_battle_achievements | AFTER UPDATE OF WINNER_ID | `weekly_matchups` | `check_battle_achievements` |  |
 | tr_competitor_mention_health | AFTER INSERT OR UPDATE | `competitor_mentions` | `trigger_recalculate_deal_health` |  |
 | tr_critical_moment_health | AFTER INSERT OR UPDATE | `call_critical_moments` | `trigger_recalculate_deal_health` |  |
+| tr_follow_up_marca_ativacao | BEFORE INSERT OR UPDATE | `follow_up_settings` | `follow_up_marca_ativacao` |  |
 | tr_handle_sale_commissions | AFTER INSERT OR UPDATE | `sales` | `handle_sale_commissions` |  |
 | tr_handle_stock_on_sale | AFTER UPDATE | `sales` | `handle_stock_management` |  |
+| tr_lancar_ajuste_de_xp | AFTER INSERT | `xp_adjustments` | `lancar_ajuste_de_xp` |  |
 | tr_maintain_streaks | AFTER INSERT | `activities` | `maintain_sales_streaks` |  |
 | tr_manage_stock | BEFORE INSERT OR UPDATE | `sales` | `manage_stock_on_sale` |  |
 | tr_mirror_activity_to_account | AFTER INSERT | `activities` | `mirror_activity_to_account` |  |
@@ -739,7 +740,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_ai_narrative_cache_updated_at | BEFORE UPDATE | `ai_narrative_cache` | `update_updated_at_column` |  |
 | trg_app_config_updated_at | BEFORE UPDATE | `app_config` | `update_updated_at_column` |  |
 | trg_asset_view_increment | AFTER INSERT | `asset_usage_logs` | `increment_asset_view_count` |  |
-| trg_audit_api_tokens | AFTER INSERT OR DELETE OR UPDATE | `api_tokens` | `process_audit_log` |  |
 | trg_audit_user_roles | AFTER INSERT OR DELETE OR UPDATE | `user_roles` | `audit_user_roles_change` |  |
 | trg_auto_assign_lead_on_sale | AFTER INSERT | `sales` | `tg_auto_assign_lead_on_sale` | `(new.salesperson_id IS NULL)` |
 | trg_auto_coaching_after_summary | AFTER INSERT OR UPDATE OF SUMMARIZED_AT | `call_recordings` | `trigger_auto_coaching_on_recording` |  |
@@ -754,7 +754,13 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_award_sale_xp | AFTER INSERT OR UPDATE OF STATUS | `sales` | `trg_award_sale_xp` |  |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER UPDATE | `quotes` | `award_xp_on_quote_approved_via_cadence` |  |
 | trg_award_xp_on_quote_cadence_task_complete | AFTER UPDATE | `cadence_tasks` | `award_xp_on_quote_cadence_task_complete` |  |
+| trg_badges_atividade | AFTER INSERT | `activities` | `trg_badges_atividade` | `(new.salesperson_id IS NOT NULL)` |
+| trg_badges_liga | AFTER UPDATE OF LEAGUE_ID | `league_members` | `trg_badges_liga` | `(old.league_id IS DISTINCT FROM new.league_id)` |
+| trg_badges_missao | AFTER INSERT OR UPDATE OF COMPLETED_AT | `daily_challenge_progress` | `trg_badges_missao` | `(new.completed_at IS NOT NULL)` |
+| trg_badges_reacao | AFTER INSERT | `feed_reactions` | `trg_badges_reacao` |  |
+| trg_badges_roleta | AFTER INSERT | `prize_wheel_spins` | `trg_badges_roleta` |  |
 | trg_bcm_updated_at | BEFORE UPDATE | `buying_committee_members` | `update_updated_at_column` |  |
+| trg_bloquear_giro_direto | BEFORE INSERT | `prize_wheel_spins` | `bloquear_giro_direto` |  |
 | trg_cadence_steps_nova_versao | AFTER INSERT OR DELETE OR UPDATE | `cadence_steps` | `incrementar_versao_cadencia_por_passo` |  |
 | trg_cadence_versions_append_only | BEFORE DELETE OR UPDATE | `cadence_versions` | `bloquear_mudanca_historico_cadencia` |  |
 | trg_cadences_incrementa_versao | BEFORE UPDATE | `cadences` | `incrementar_versao_cadencia` |  |
@@ -762,6 +768,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_cadences_sem_exclusao | BEFORE DELETE | `cadences` | `recusar_exclusao_cadencia` |  |
 | trg_campaign_health_alerts_updated | BEFORE UPDATE | `campaign_health_alerts` | `update_updated_at_column` |  |
 | trg_ccm_updated_at | BEFORE UPDATE | `call_critical_moments` | `update_updated_at_column` |  |
+| trg_champions_falha_republicada_entrega | AFTER UPDATE OF REPUBLICADO_EM | `evento_publicacao_falha` | `champions_falha_republicada_entrega` |  |
 | trg_channel_credentials_limpa_segredos | AFTER DELETE | `channel_credentials` | `channel_credentials_limpa_segredos` |  |
 | trg_channel_credentials_updated_at | BEFORE UPDATE | `channel_credentials` | `update_updated_at_column` |  |
 | trg_churn_alert_settings_updated_at | BEFORE UPDATE | `churn_alert_settings` | `update_updated_at_column` |  |
@@ -793,9 +800,10 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_enforce_status_transition | BEFORE UPDATE OF STATUS | `sales` | `enforce_status_transition` |  |
 | trg_enqueue_v4_callback | AFTER UPDATE OF STATUS | `quotes` | `enqueue_v4_callback` |  |
 | trg_estorno_comissao_no_cancelamento | AFTER UPDATE OF STATUS | `orders` | `tg_estorno_comissao_no_cancelamento` |  |
-| trg_evento_inbox_ligacao_hello | BEFORE INSERT | `evento_inbox` | `evento_inbox_ligacao_hello` | `(new.tipo = 'ligacao.registrada'::text)` |
+| trg_evento_inbox_processar | AFTER INSERT | `evento_inbox` | `evento_inbox_ao_receber` |  |
 | trg_exp_opps_uat | BEFORE UPDATE | `expansion_opportunities` | `update_updated_at_column` |  |
 | trg_exp_playbooks_uat | BEFORE UPDATE | `expansion_playbooks` | `update_updated_at_column` |  |
+| trg_fixar_data_atividade | BEFORE INSERT OR UPDATE OF CREATED_AT | `activities` | `fixar_data_atividade` |  |
 | trg_forecast_cache_invalidate | AFTER UPDATE | `revenue_forecasts` | `trg_invalidate_forecast_narrative_cache` |  |
 | trg_generate_cadence_tasks | AFTER INSERT | `prospect_cadences` | `generate_cadence_tasks` |  |
 | trg_geo_access_logs_updated_at | BEFORE UPDATE | `geo_access_logs` | `update_updated_at_column` |  |
@@ -815,6 +823,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_notify_critical_moment | AFTER INSERT | `call_critical_moments` | `notify_critical_moment_created` |  |
 | trg_notify_critical_winloss | AFTER INSERT | `win_loss_patterns` | `notify_critical_winloss_pattern` |  |
 | trg_onb_journeys_uat | BEFORE UPDATE | `onboarding_journeys` | `update_updated_at_column` |  |
+| trg_order_items_guarda_formalizado | BEFORE INSERT OR DELETE OR UPDATE | `order_items` | `tg_order_items_guarda_formalizado` |  |
 | trg_order_items_sku_gifts | BEFORE INSERT | `order_items` | `tg_order_items_sku_gifts` |  |
 | trg_order_marca_primeira_venda | BEFORE INSERT | `orders` | `tg_order_marca_primeira_venda` |  |
 | trg_orders_herda_marca_de_teste | BEFORE INSERT OR UPDATE OF CLIENT_ID | `orders` | `tg_orders_herda_marca_de_teste` |  |
@@ -846,6 +855,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
 | trg_refresh_ranking_apos_venda | AFTER INSERT OR DELETE OR UPDATE | `sales` | `refresh_ranking_after_sales_change` |  |
 | trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
+| trg_sales_motivo_de_perda_da_lista | BEFORE INSERT OR UPDATE OF LOSS_REASON | `sales` | `tg_sales_motivo_de_perda_da_lista` |  |
 | trg_sales_outbox_updated_at | BEFORE UPDATE | `sales_outbox` | `tg_sales_outbox_touch_updated_at` |  |
 | trg_sales_stamp_closed_at | BEFORE INSERT OR UPDATE OF STATUS | `sales` | `trg_sales_stamp_closed_at` |  |
 | trg_sea_updated_at | BEFORE UPDATE | `sales_enablement_assets` | `update_updated_at_column` |  |
@@ -866,6 +876,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_svb_updated_at | BEFORE UPDATE | `stage_velocity_baselines` | `update_updated_at_column` |  |
 | trg_task_assignments_updated | BEFORE UPDATE | `task_assignments` | `update_updated_at_column` |  |
 | trg_task_catalog_updated | BEFORE UPDATE | `task_catalog` | `update_updated_at_column` |  |
+| trg_ultrapassagem_ranking_ins | AFTER INSERT | `sales` | `notify_rank_overtake` |  |
+| trg_ultrapassagem_ranking_upd | AFTER UPDATE | `sales` | `notify_rank_overtake` |  |
 | trg_v4_callback_alert_settings_updated_at | BEFORE UPDATE | `v4_callback_alert_settings` | `update_updated_at_column` |  |
 | trg_webhook_outbox_from_approval | AFTER INSERT OR UPDATE OF STATUS | `approval_requests` | `tg_webhook_outbox_from_approval` |  |
 | trg_webhook_outbox_from_client | AFTER INSERT | `clients` | `tg_webhook_outbox_from_client` |  |
@@ -911,44 +923,28 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_cs_tickets_updated_at | BEFORE UPDATE | `cs_tickets` | `update_updated_at_column` |  |
 | update_custom_reports_updated_at | BEFORE UPDATE | `custom_reports` | `update_updated_at_column` |  |
 | update_data_subject_requests_updated_at | BEFORE UPDATE | `data_subject_requests` | `update_updated_at_column` |  |
-| update_deal_stakeholders_updated_at | BEFORE UPDATE | `deal_stakeholders` | `update_updated_at_column` |  |
-| update_demand_forecasts_updated_at | BEFORE UPDATE | `demand_forecasts` | `update_updated_at_column` |  |
-| update_digital_signatures_updated_at | BEFORE UPDATE | `digital_signatures` | `update_updated_at_column` |  |
-| update_enriched_company_intelligence_updated_at | BEFORE UPDATE | `enriched_company_intelligence` | `update_updated_at_column` |  |
-| update_enrollment_rules_updated_at | BEFORE UPDATE | `cadence_enrollment_rules` | `update_updated_at_column` |  |
-| update_feature_flags_updated_at | BEFORE UPDATE | `feature_flags` | `update_updated_at_column` |  |
-| update_follow_up_templates_updated_at | BEFORE UPDATE | `follow_up_templates` | `update_updated_at_column` |  |
-| update_follow_up_territory_rules_updated_at | BEFORE UPDATE | `follow_up_territory_rules` | `update_updated_at_column` |  |
-| update_icp_data_updated_at | BEFORE UPDATE | `icp_data` | `update_updated_at_column` |  |
-| update_inventory_levels_updated_at | BEFORE UPDATE | `inventory_levels` | `update_updated_at_column` |  |
-| update_ip_whitelist_updated_at | BEFORE UPDATE | `ip_whitelist` | `update_updated_at_column` |  |
-| update_lead_scores_updated_at | BEFORE UPDATE | `lead_scores` | `update_updated_at_column` |  |
-| … +45 linhas — lista completa em `context.json` | | | | |
+| … +57 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `eventos_republicar_sem_destino` | limite_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | nome_obrigatorio | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | tipo_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_ativar` | parametro_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_destino_ativar` | destino_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_rota_testar` | origem_obrigatoria | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_rota_testar` | destino_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `eventos_tratador_do_sistema` | tipo_nao_tratado: % | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
-| `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/migrations/20270299000000_barramento_kit_0207.sql` |
+| `bloquear_giro_direto` | Giro da roleta so pode ser registrado pelo proprio giro | `supabase/schema.sql` |
+| `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `guard_follow_up_audit_log_update` | Log de auditoria de follow-up: só status e retry_count podem ser alterados | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [PEDIDO_FORA_DE_FASE] Envio parcial so em pedido formalizado e ainda nao despachado. | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [ITENS_INVALIDOS] Informe ao menos um item. | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [ITENS_INVALIDOS] Item repetido, de outro pedido ou com quantidade invalida. | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [QUANTIDADE_MAIOR_QUE_O_SALDO] % tem saldo de % para envio. | `supabase/schema.sql` |
+| `pedido_envio_parcial_conferir` | [NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial. | `supabase/schema.sql` |
+| `tg_order_items_guarda_formalizado` | [PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
+| `tg_orders_guarda_formalizado` | [PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
+| `tg_quotes_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento. | `supabase/schema.sql` |
+| `tg_quotes_pedido_minimo` | [ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. | `supabase/schema.sql` |
+| `tg_quotes_validade_da_proposta` | [VALIDADE_ACIMA_DO_MAXIMO] A proposta vale no maximo % dias corridos (ate %). | `supabase/schema.sql` |
+| `tg_sales_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda. | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
 | `add_salesperson_xp` | Not authorized | `supabase/schema.sql` |
@@ -959,6 +955,36 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `admin_reset_query_stats` | falha ao reiniciar as estatisticas de queries: % | `supabase/schema.sql` |
 | `admin_settle_performance_bets` | Apenas admin pode liquidar apostas | `supabase/schema.sql` |
 | `admin_top_queries` | access denied | `supabase/schema.sql` |
+| `alteracao_pedido_aprovador_definir` | not_authorized | `supabase/schema.sql` |
+| `alteracao_pedido_aprovador_definir` | [USUARIO_NAO_ENCONTRADO] Ninguem com este e-mail tem acesso ao Champions. | `supabase/schema.sql` |
+| `alteracao_pedido_aprovadores` | not_authorized | `supabase/schema.sql` |
+| `alteracao_pedido_cancelar` | [NAO_CANCELA] So quem pediu ou a gestao comercial cancela, e so antes de valer. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | not_authenticated | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [ALTERACAO_NAO_ENCONTRADA] Alteracao nao encontrada. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [FALTA_APROVACAO_INTERNA] A alteracao nao esta aguardando a aprovacao do cliente. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [PROVA_INVALIDA] O e-mail informado nao e deste pedido. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [PROVA_ANTIGA] O cliente precisa aprovar a alteracao: anexe o e-mail novo dele. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [EMAIL_GRATUITO] E-mail gratuito nao formaliza; o coordenador precisa liberar com justificativa. | `supabase/schema.sql` |
+| `alteracao_pedido_confirmar_cliente` | [PEDIDO_MUDOU] O pedido mudou ou ja foi despachado desde o pedido de alteracao. Cancele e refaca. | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | not_authenticated | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | not_authorized | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | decisao_invalida | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | [JA_DECIDIDA] Esta alteracao nao esta mais aguardando aprovacao interna. | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | [NAO_DECIDE_A_PROPRIA] Quem pediu a alteracao nao pode aprovar. | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | [MOTIVO_OBRIGATORIO] Diga por que recusou. | `supabase/schema.sql` |
+| `alteracao_pedido_decidir` | [JA_DECIDIU] Esta area ja decidiu, ou voce ja decidiu por outra area: cada aprovacao e de uma pessoa. | `supabase/schema.sql` |
+| `alteracao_pedido_listar` | not_authenticated | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | not_authenticated | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [PEDIDO_FORA_DE_FASE] So pedido formalizado e ainda nao despachado passa por alteracao. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [PEDIDO_SEM_ORCAMENTO] Este pedido nao tem orcamento de origem para receber a nova aprovacao do cliente. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [MOTIVO_OBRIGATORIO] Explique por que o pedido precisa mudar. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [ITENS_INVALIDOS] Lista de itens invalida. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [ITENS_INVALIDOS] Item repetido, de outro pedido, ou com quantidade ou preco invalido. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [NADA_MUDOU] Nenhuma mudanca foi informada. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [PEDIDO_VAZIO] Tirar todos os itens e cancelamento, nao alteracao. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [VALOR_INVALIDO] O pedido ficaria com valor negativo. | `supabase/schema.sql` |
+| `alteracao_pedido_solicitar` | [JA_EXISTE_ABERTA] Ja ha uma alteracao em andamento neste pedido. | `supabase/schema.sql` |
 | `anonymize_data_subject` | forbidden: somente admin/manager ou service_role podem anonimizar titulares | `supabase/schema.sql` |
 | `anonymize_data_subject` | pelo menos um identificador do titular é obrigatório (email, subject_id, phone ou ip) | `supabase/schema.sql` |
 | `anonymize_jsonb_pii` | forbidden: somente admin/manager ou service_role podem varrer PII em JSONB | `supabase/schema.sql` |
@@ -1037,6 +1063,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `comercial_desconto_solicitar` | not_authenticated | `supabase/schema.sql` |
 | `comercial_desconto_solicitar` | orcamento_nao_encontrado: % | `supabase/schema.sql` |
 | `comercial_desconto_solicitar` | not_authorized | `supabase/schema.sql` |
+| `comercial_parametro_orcamento_definir` | not_authenticated | `supabase/schema.sql` |
+| `comercial_parametro_orcamento_definir` | not_authorized | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | somente_coordenador_comercial_edita | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | politica_inexistente | `supabase/schema.sql` |
 | `comercial_politica_publicar` | somente_coordenador_comercial_publica | `supabase/schema.sql` |
@@ -1086,9 +1114,26 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
 | `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
+| `eventos_destino_ativar` | parametro_invalido | `supabase/schema.sql` |
+| `eventos_destino_ativar` | destino_inexistente: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
+| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
+| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
+| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
 | `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
+| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
+| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
+| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/schema.sql` |
+| `eventos_tratador_do_sistema` | tipo_nao_tratado: % | `supabase/schema.sql` |
 | `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
 | `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
 | `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
@@ -1157,11 +1202,24 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `mark_entity_for_reindex` | forbidden | `supabase/schema.sql` |
 | `mfa_sms_status` | unauthorized | `supabase/schema.sql` |
 | `next_dialer_item` | Not authorized for queue % | `supabase/schema.sql` |
+| `orcamento_preparar_envio` | orcamento_nao_encontrado | `supabase/schema.sql` |
 | `override_quote_approval_free_email` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
 | `override_quote_approval_free_email` | [FORBIDDEN] Só o coordenador libera e-mail gratuito | `supabase/schema.sql` |
 | `override_quote_approval_free_email` | [JUSTIFICATIVA_OBRIGATORIA] Escreva a justificativa (mínimo 10 caracteres) | `supabase/schema.sql` |
 | `override_quote_approval_free_email` | [EVIDENCE_NOT_FOUND] Prova não encontrada | `supabase/schema.sql` |
 | `override_quote_approval_free_email` | [NOT_FREE_EMAIL] Esta prova já é de e-mail corporativo; não precisa liberação | `supabase/schema.sql` |
+| `pedido_envio_parcial_cancelar` | [JA_DECIDIDO] So quem pediu cancela, e so enquanto estiver pendente. | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | not_authenticated | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | not_authorized | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | decisao_invalida | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | [JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente. | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | [NAO_DECIDE_O_PROPRIO] Quem pediu o envio parcial nao pode autorizar. | `supabase/schema.sql` |
+| `pedido_envio_parcial_decidir` | [MOTIVO_OBRIGATORIO] Diga por que recusou. | `supabase/schema.sql` |
+| `pedido_envio_parcial_fila` | not_authorized | `supabase/schema.sql` |
+| `pedido_envio_parcial_solicitar` | not_authenticated | `supabase/schema.sql` |
+| `pedido_envio_parcial_solicitar` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
+| `pedido_envio_parcial_solicitar` | [MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial. | `supabase/schema.sql` |
+| `pedido_envio_parcial_solicitar` | [JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido. | `supabase/schema.sql` |
 | `pedido_prazo_registrar` | avaliacao_inexistente | `supabase/schema.sql` |
 | `pedido_prazo_registrar` | avaliacao_nao_e_de_prazo | `supabase/schema.sql` |
 | `pedido_prazo_registrar` | pedido_inexistente | `supabase/schema.sql` |
@@ -1169,67 +1227,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `post_internal_edge_job` | internal_edge_job_secrets_missing | `supabase/schema.sql` |
 | `post_internal_edge_job` | internal_edge_job_base_url_must_be_https | `supabase/schema.sql` |
 | `prazo_pontualidade_painel` | sem_permissao | `supabase/schema.sql` |
+| `process_lead_intent_event` | process_lead_intent_event: sem permissão para esta cadência | `supabase/schema.sql` |
 | `process_weekly_league_reset` | Not authorized: apenas admin ou gestor pode resetar as ligas | `supabase/schema.sql` |
-| `protect_pa_nudge_content` | nudge.content is immutable | `supabase/schema.sql` |
-| `protect_pa_nudge_content` | nudge.salesperson_id is immutable | `supabase/schema.sql` |
-| `purge_old_telemetry` | refusing to purge with retention < 7 days (got %) | `supabase/schema.sql` |
-| `quotes_trava_desconto_acima_da_alcada` | desconto_acima_da_alcada: % > % (%), abra o pedido de aprovacao | `supabase/schema.sql` |
-| `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
-| `race_cars_guard_counters` | Contadores de corrida são gerenciados pelo servidor | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Esta operação é exclusiva do serviço interno | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Limite de inatividade inválido | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Carteira não encontrada | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Carteira foi alterada desde a seleção do job | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Carteira não atingiu o limite de inatividade observado | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Vendedor de destino inválido | `supabase/schema.sql` |
-| `reassign_inactive_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
-| `record_email_opt_out` | invalid_email | `supabase/schema.sql` |
-| `record_failed_login_attempt` | email_invalid | `supabase/schema.sql` |
-| `record_failed_login_attempt` | rate_limit_exceeded | `supabase/schema.sql` |
-| `record_successful_login_attempt` | not_authenticated | `supabase/schema.sql` |
-| `recusar_edicao_historico_excecao` | historico_de_excecao_so_cresce | `supabase/schema.sql` |
-| `recusar_exclusao_cadencia` | cadencia_nao_se_exclui_arquive | `supabase/schema.sql` |
-| `recusar_exclusao_regra_comercial` | regra_comercial_nao_se_exclui_arquive | `supabase/schema.sql` |
-| `refresh_cadence_advanced_stats` | Sem permissão para atualizar estatísticas de cadência | `supabase/schema.sql` |
-| `register_quote_client_approval` | [NOT_AUTHENTICATED] Sessão inválida ou expirada | `supabase/schema.sql` |
-| `register_quote_client_approval` | [QUOTE_NOT_FOUND] Orçamento não encontrado | `supabase/schema.sql` |
-| `register_quote_client_approval` | [FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação | `supabase/schema.sql` |
-| `register_quote_client_approval` | [ALREADY_APPROVED] Orçamento já está % | `supabase/schema.sql` |
-| `register_quote_client_approval` | [APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento. | `supabase/schema.sql` |
-| `register_quote_client_approval` | [FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa. | `supabase/schema.sql` |
-| `register_voice_recording_consent` | nao_autenticado | `supabase/schema.sql` |
-| `register_voice_recording_consent` | sem_permissao_para_registrar_consentimento | `supabase/schema.sql` |
-| `register_voice_recording_consent` | telefone_invalido | `supabase/schema.sql` |
-| `restore_deleted_record` | forbidden | `supabase/schema.sql` |
-| `restore_deleted_record` | actor_mismatch | `supabase/schema.sql` |
-| `restore_deleted_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
-| `restore_record` | forbidden | `supabase/schema.sql` |
-| `restore_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
-| `revoke_voice_recording_consent` | nao_autenticado | `supabase/schema.sql` |
-| `revoke_voice_recording_consent` | sem_permissao_para_revogar_consentimento | `supabase/schema.sql` |
-| `revoke_voice_recording_consent` | telefone_invalido | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Apenas administradores e gestores podem rotear clientes | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | client_id é obrigatório | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Estratégia de roteamento inválida: % | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | salesperson_id é obrigatório para atribuição manual | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Cliente não encontrado | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Cliente já possui uma carteira; use o fluxo explícito de transferência | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Nenhum closer ou híbrido ativo está disponível para roteamento | `supabase/schema.sql` |
-| `route_unassigned_client_portfolio` | Vendedor de destino inválido ou inativo | `supabase/schema.sql` |
-| `sales_status_no_vocabulario` | status "%" fora dos estágios de pipeline e do vocabulário de vendas | `supabase/schema.sql` |
-| `send_notification` | Not authorized to send notification to other users | `supabase/schema.sql` |
-| `setup_sms_mfa` | setup_sms_mfa exige usuario autenticado | `supabase/schema.sql` |
-| `setup_sms_mfa` | setup_sms_mfa exige telefone | `supabase/schema.sql` |
-| `soft_delete_record` | forbidden | `supabase/schema.sql` |
-| `soft_delete_record` | actor_mismatch | `supabase/schema.sql` |
-| `soft_delete_record` | unsupported_soft_delete_table | `supabase/schema.sql` |
-| `spin_prize_wheel` | Autenticação obrigatória para girar a roda | `supabase/schema.sql` |
-| `spin_prize_wheel` | Identificador idempotente obrigatório | `supabase/schema.sql` |
-| `spin_prize_wheel` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
-| `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
-| `spin_prize_wheel` | Nenhum giro disponível | `supabase/schema.sql` |
-| `spin_prize_wheel` | Roleta sem premios ativos | `supabase/schema.sql` |
-| … +42 linhas — lista completa em `context.json` | | |
+| … +101 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1394,6 +1394,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `comercial_politica` | `situacao` | `arquivada`, `rascunho` | `rascunho` |
 | `comercial_politica_versao` | `situacao` | `arquivada`, `publicada`, `rascunho` | `rascunho` |
 | `outbox_entregas` | `status` | `entregue`, `enviando`, `erro`, `morto`, `pendente` | `pendente` |
+| `alteracao_pedido` | `status` | `aguardando_cliente`, `aplicada`, `cancelada`, `em_aprovacao`, `recusada` | `em_aprovacao` |
+| `pedido_envio_parcial` | `status` | `autorizado`, `cancelado`, `pendente`, `recusado` | `pendente` |
 
 ### E.2 Mapas de transição declarados no código
 
@@ -2321,9 +2323,9 @@ _nenhum item encontrado_
 | `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
 | `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
 | `vw_pedidos_reais` | `SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, pr …` |
-| `evento_fila_motivos` | `select 'sem_destino'::text as motivo, null::text as destino, count(*)::bigint as quantidade, min(f.criado_em) as mais_antiga from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null group by 1 union all select 'entrega_morta', e.destino, count(*), min(e.proxi …` |
-| `evento_rota_saude` | `select d.nome as destino, d.ativo, case when not d.ativo then 'desligado' when t.status is null then 'sem_teste' when t.status = 'entregue' then 'ok' when t.status in ('pendente', 'enviando') and t.ultimo_erro is null then 'aguardando' else 'falhando' end as situacao, t.pedido_em as ultimo_teste_em, …` |
-| `evento_rota_entrada` | `select i.origem, max(i.recebido_em) as ultimo_teste_recebido_em, count(*)::bigint as testes_recebidos from public.evento_inbox i where i.tipo = 'kit.rota.teste' group by i.origem` |
+| `evento_fila_motivos` | `SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e …` |
+| `evento_rota_saude` | `SELECT d.nome AS destino, d.ativo, CASE WHEN (NOT d.ativo) THEN 'desligado'::text WHEN (t.status IS NULL) THEN 'sem_teste'::text WHEN (t.status = 'entregue'::text) THEN 'ok'::text WHEN ((t.status = ANY (ARRAY['pendente'::text, 'enviando'::text])) AND (t.ultimo_erro IS NULL)) THEN 'aguardando'::text …` |
+| `evento_rota_entrada` | `SELECT origem, max(recebido_em) AS ultimo_teste_recebido_em, count(*) AS testes_recebidos FROM evento_inbox i WHERE (tipo = 'kit.rota.teste'::text) GROUP BY origem` |
 
 ### G.3 Funções de cálculo/decisão no código
 
@@ -3896,7 +3898,7 @@ _nenhum item encontrado_
 | `LARGURA` | `595.28` | `supabase/functions/export-winloss-pdf/index.ts` |
 | `ALTURA` | `841.89` | `supabase/functions/export-winloss-pdf/index.ts` |
 | `MARGEM` | `56` | `supabase/functions/export-winloss-pdf/index.ts` |
-| … +113 linhas — lista completa em `context.json` | | |
+| … +114 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4814,7 +4816,7 @@ _nenhum item encontrado_
 | Endereço IP inválido | `src/components/security/BlockedIPsPanel.tsx` |
 | Informe o motivo do bloqueio | `src/components/security/BlockedIPsPanel.tsx` |
 |  className= | `src/components/security/BlockedRegionsPanel.tsx` |
-| … +933 linhas — lista completa em `context.json` | |
+| … +934 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5449,6 +5451,8 @@ _nenhum item encontrado_
 | `notify_sales_in_app` | `supabase/functions/external-db-bridge/index.ts` |
 | `invoke(` | `supabase/functions/extract-committee-from-call/index.ts` |
 | `invoke(` | `supabase/functions/mfa-sms-code/index.ts` |
+| `invoke(` | `supabase/functions/mine-win-loss-patterns/index.ts` |
+| `notify` | `supabase/functions/mine-win-loss-patterns/index.ts` |
 | `resend.emails.send` | `supabase/functions/new-device-alert/index.ts` |
 | `notify` | `supabase/functions/notify-critical-pattern/index.ts` |
 | `notify_critical_pattern_failed` | `supabase/functions/notify-critical-pattern/index.ts` |

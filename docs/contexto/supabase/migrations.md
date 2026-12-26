@@ -999,3 +999,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270317000000 | [follow_up_alertas_e_reativacao_classe_a](migrations/20270317000000_follow_up_alertas_e_reativacao_classe_a.sql) | 0 |
 | 20270319000000 | [concede_badges_colecionaveis](migrations/20270319000000_concede_badges_colecionaveis.sql) | 0 |
 | 20270320000000 | [arena_metas_progressivas_e_ultrapassagem](migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql) | 0 |
+| 20270330000000 | [sete_motivos_de_perda_no_banco](migrations/20270330000000_sete_motivos_de_perda_no_banco.sql) | 0 |
+| 20270331000000 | [validade_e_pedido_minimo_do_orcamento](migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql) | 0 |
+| 20270332000000 | [envio_parcial_autorizado_pelo_coordenador](migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql) | 0 |
+| 20270333000000 | [alteracao_de_pedido_formalizado](migrations/20270333000000_alteracao_de_pedido_formalizado.sql) | 0 |

@@ -87,6 +87,7 @@
 
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
+| trg_order_items_guarda_formalizado | BEFORE | INSERT OR DELETE OR UPDATE | ROW | enabled | private.tg_order_items_guarda_formalizado |
 | trg_order_items_personalizacao_gifts | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_order_items_personalizacao_gifts |
 | trg_order_items_sku_gifts | BEFORE | INSERT | ROW | enabled | public.tg_order_items_sku_gifts |
 | trg_supply_enqueue_from_order_item | AFTER | INSERT | ROW | enabled | public.tg_supply_enqueue_from_order_item |

@@ -68,10 +68,12 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.alteracao_pedido | alteracao_pedido_order_id_fkey | order_id | RESTRICT |
 | public.commissions | commissions_pedido_id_fkey | pedido_id | SET NULL |
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |
 | public.order_items | order_items_order_id_fkey | order_id | CASCADE |
 | public.order_status_events | order_status_events_order_id_fkey | order_id | CASCADE |
+| public.pedido_envio_parcial | pedido_envio_parcial_order_id_fkey | order_id | RESTRICT |
 | public.quote_conversion_audit | quote_conversion_audit_order_id_fkey | order_id | SET NULL |
 | public.sales_outbox | sales_outbox_order_id_fkey | order_id | CASCADE |
 | public.supply_outbox | supply_outbox_order_id_fkey | order_id | CASCADE |
@@ -150,6 +152,7 @@
 | trg_order_marca_primeira_venda | BEFORE | INSERT | ROW | enabled | public.tg_order_marca_primeira_venda |
 | trg_orders_copia_data_evento | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_data_evento |
 | trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
+| trg_orders_guarda_formalizado | BEFORE | UPDATE | ROW | enabled | private.tg_orders_guarda_formalizado |
 | trg_orders_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_herda_marca_de_teste |
 | trg_provisao_comissao_na_formalizacao | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_provisao_comissao_na_formalizacao |
 | trg_publica_pedido_formalizado | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_pedido_formalizado |

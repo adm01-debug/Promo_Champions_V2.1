@@ -203,7 +203,10 @@
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
 | trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
 | trg_quotes_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_herda_marca_de_teste |
+| trg_quotes_motivo_de_perda_da_lista | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_motivo_de_perda_da_lista |
+| trg_quotes_pedido_minimo | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_pedido_minimo |
 | trg_quotes_propaga_data_evento | AFTER | UPDATE | ROW | enabled | public.tg_quotes_propaga_data_evento |
+| trg_quotes_validade_da_proposta | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_validade_da_proposta |
 | trg_webhook_outbox_from_quote_approval | AFTER | UPDATE | ROW | enabled | public.tg_webhook_outbox_from_quote_approval |
 | update_quotes_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 

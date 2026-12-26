@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `162253991ecfde0322c89f6d65d0301f1e002d3d` (2026-12-26T05:14:52Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e555c37d75ded35c91fac579f9113437e884724a` (2026-12-26T21:22:16Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3403), SQL (1035), Markdown (313), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3405), SQL (1037), Markdown (314), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 4992 |
-| arquivos_codigo | 3504 |
-| linhas_codigo | 573395 |
+| arquivos_total | 4997 |
+| arquivos_codigo | 3506 |
+| linhas_codigo | 573460 |
 | rotas | 186 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -46,12 +46,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks | 589 |
 | edge_functions | 190 |
 | tabelas | 448 |
-| migrations | 974 |
+| migrations | 975 |
 | cron_jobs | 74 |
-| testes | 751 |
+| testes | 752 |
 | workflows | 35 |
 | scripts | 89 |
-| docs_md | 313 |
+| docs_md | 314 |
 
 ## Onde ficam as coisas
 - telas: src/pages (181)
@@ -469,12 +469,12 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `lead-scoring` — tabelas: deal_stage_history, lead_scores, sales, tasks; chamada por 0 arquivo(s) do front — **ÓRFÃ**
 - `log-web-vitals` (verify_jwt=false) — tabelas: web_vitals_samples; chamada por 1 arquivo(s) do front
 - `mfa-sms-code` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
-- `mine-win-loss-patterns` (verify_jwt=false) — tabelas: _internal_secrets, win_loss_analyses; chamada por 2 arquivo(s) do front
+- `mine-win-loss-patterns` (verify_jwt=false) — tabelas: _internal_secrets, win_loss_analyses, win_loss_patterns; chamada por 2 arquivo(s) do front
 - `multichannel-status-webhook` (verify_jwt=false) — tabelas: outbound_messages, sequence_enrollments, webhook_inbound_dedupe; chamada por 0 arquivo(s) do front
 - `new-device-alert` — tabelas: email_logs, known_devices, login_alerts, push_subscriptions; chamada por 0 arquivo(s) do front
 - `next-best-action` (verify_jwt=false) — tabelas: accounts, activities, deal_outcomes, lead_scores, sales, sales_goals, salespeople, sequence_enrollments, tasks; chamada por 1 arquivo(s) do front
 - `nlq-query` — tabelas: activities, sales, salespeople_public; chamada por 1 arquivo(s) do front
-- `notify-critical-pattern` — tabelas: -; chamada por 0 arquivo(s) do front — **ÓRFÃ**
+- `notify-critical-pattern` — tabelas: -; chamada por 0 arquivo(s) do front
 - `notify-quote-conversion` (verify_jwt=false) — tabelas: -; chamada por 1 arquivo(s) do front
 - `notify-ranking-position` (verify_jwt=false) — tabelas: ranking_notifications, sales, salespeople; chamada por 1 arquivo(s) do front
 - `notify-v4-quote-status` (verify_jwt=false) — tabelas: _internal_secrets, v4_callback_dead_letters; chamada por 1 arquivo(s) do front
@@ -657,7 +657,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - rotas_sem_arquivo: 1 — ex.: /contas/:id
 - componentes_ambiguos: 0
 - menu_sem_destino: 22 — ex.: Análises -> /dashboard/analises, Colete um power-up -> powerup, Competição -> /dashboard/competicao
-- edges_orfas: 25 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
+- edges_orfas: 24 — ex.: activity-goal-alerts, admin-conversion-trail, ai-agent-orchestrator
 - edges_chamadas_sem_pasta: 4 — ex.: calendario-api, credito-solicitacao, receber-venda-aprovada
 - tabelas_sem_rls: 5 — ex.: ab_tests, experiment_variants, experiments
 - tabelas_usadas_sem_definicao: 1 — ex.: table
@@ -671,13 +671,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 35447 nós · 99526 arestas · 1656 comunidades · grafo do commit `16225399`
-- comunidades maiores: Button (784), Card (759), react (715), schema.sql (590), Badge (496), Parcial (501) (495), @tanstack/react-query (432), Skeleton (418), Índice (394), public (381), getCorsHeaders (336), Parcial (325) (323)
+- 35593 nós · 99896 arestas · 1711 comunidades · grafo do commit `e555c37d`
+- comunidades maiores: Card (1170), Button (892), schema.sql (619), Parcial (501) (495), Badge (428), public (369), @tanstack/react-query (368), Parcial (325) (323), getCorsHeaders (313), vitest (303), framer-motion (283), public.sales (279)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (62)
+- supabase/schema.sql (64)
 - inventario/estado/rotas.json (45)
 - package.json (36)
 - package-lock.json (35)
@@ -685,9 +685,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - src/integrations/supabase/types.ts (24)
 - .github/workflows/pr-checks.yml (10)
 - scripts/db-audit/legacy-ledger-versions.txt (10)
+- docs/estado/policies-snapshot.json (9)
 - CHANGELOG.md (8)
-- docs/estado/policies-snapshot.json (8)
-- scripts/run-sql-tests.sh (7)
+- scripts/run-sql-tests.sh (8)
 - src/routes/AppRoutes.tsx (7)
 - supabase/config.toml (7)
 - docs/FUNCIONALIDADES_SEM_UI.md (6)
@@ -874,10 +874,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (523 linhas)
-- subpastas de docs/: docs/auditoria (62), docs/decisions (27), docs/estado (25), docs/runbooks (21), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/contratos (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (63), docs/decisions (27), docs/estado (25), docs/runbooks (21), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/benchmark (1), docs/contratos (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-26 `e555c37` chore(db): regenera schema.sql e snapshot apos as 4 migrations (20270330-20270333) (#1854)
+- 2026-12-26 `67e8cbe` docs: relatório da auditoria front-end de 2026-12-25 (#1827)
+- 2026-12-26 `1d6d1a2` fix(hooks): alerta de padrão crítico de ganho/perda passa a ser enviado (#1826)
+- 2026-12-26 `a0a0eca` fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)
 - 2026-12-26 `1622539` fix(ui): deixa claro que a lista de países é só cadastro (#1838)
 - 2026-12-26 `ecacf5c` fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)
 - 2026-12-26 `c3a1d54` test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)
@@ -889,10 +893,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `8ec6a07` fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)
 - 2026-12-26 `78a0dd0` fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)
 - 2026-12-26 `e0de903` docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)
-- 2026-12-25 `69f6d15` chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)
-- 2026-12-25 `12f3395` fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)
-- 2026-12-25 `0fe3158` chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)
-- 2026-12-25 `d879fbc` fix(barramento): destinos do Champions saem do endereco de reserva (#1768)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

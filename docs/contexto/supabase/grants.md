@@ -44,6 +44,9 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.ai_narrative_cache | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.ai_sales_insights | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.ai_sales_insights | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.alteracao_pedido | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.alteracao_pedido_aprovador | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.alteracao_pedido_decisao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.api_tokens | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.api_tokens | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.app_config | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -196,6 +199,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.comercial_excecao | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.comercial_excecao_historico | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.comercial_excecao_historico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.comercial_parametro_orcamento | authenticated | SELECT |
+| public.comercial_parametro_orcamento | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.comercial_periodo_pico | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.comercial_periodo_pico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.comercial_politica | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -519,6 +524,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.password_history | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.password_reset_requests | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.password_reset_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.pedido_envio_parcial | authenticated | SELECT |
+| public.pedido_envio_parcial | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.performance_bets | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.performance_bets | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.performance_impact_factors | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -999,6 +1006,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 
 | sequence | role | privilégios |
 |---|---|---|
+| public.comercial_parametro_orcamento_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.evento_publicacao_falha_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.migration_log_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.migration_log_id_seq | authenticated | USAGE, SELECT, UPDATE |

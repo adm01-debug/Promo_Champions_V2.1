@@ -31,6 +31,14 @@
 | public.agenda_events | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.ai_agent_actions | run_id | public.ai_agent_runs | id | CASCADE | NO ACTION |
 | public.ai_sales_insights | sale_id | public.sales | id | CASCADE | NO ACTION |
+| public.alteracao_pedido | encerrada_por | auth.users | id | SET NULL | NO ACTION |
+| public.alteracao_pedido | order_id | public.orders | id | RESTRICT | NO ACTION |
+| public.alteracao_pedido | prova_cliente_id | public.quote_client_approval_evidence | id | RESTRICT | NO ACTION |
+| public.alteracao_pedido | solicitado_por | auth.users | id | SET NULL | NO ACTION |
+| public.alteracao_pedido_aprovador | alterado_por | auth.users | id | SET NULL | NO ACTION |
+| public.alteracao_pedido_aprovador | user_id | auth.users | id | CASCADE | NO ACTION |
+| public.alteracao_pedido_decisao | alteracao_id | public.alteracao_pedido | id | RESTRICT | NO ACTION |
+| public.alteracao_pedido_decisao | aprovador | auth.users | id | RESTRICT | NO ACTION |
 | public.api_tokens | team_id | public.teams | id | SET NULL | NO ACTION |
 | public.approval_decisions | approver_id | auth.users | id | RESTRICT | NO ACTION |
 | public.approval_decisions | request_id | public.approval_requests | id | CASCADE | NO ACTION |
@@ -109,6 +117,7 @@
 | public.comercial_excecao | solicitado_por | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_excecao_historico | excecao_id | public.comercial_excecao | id | RESTRICT | NO ACTION |
 | public.comercial_excecao_historico | por | auth.users | id | SET NULL | NO ACTION |
+| public.comercial_parametro_orcamento | criado_por | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_politica | created_by | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_politica_avaliacao | solicitado_por | auth.users | id | SET NULL | NO ACTION |
 | public.comercial_politica_avaliacao | versao_id | public.comercial_politica_versao | id | RESTRICT | NO ACTION |
@@ -255,6 +264,9 @@
 | public.page_analytics | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.password_history | user_id | auth.users | id | CASCADE | NO ACTION |
 | public.password_reset_requests | user_id | auth.users | id | SET NULL | NO ACTION |
+| public.pedido_envio_parcial | decidido_por | auth.users | id | SET NULL | NO ACTION |
+| public.pedido_envio_parcial | order_id | public.orders | id | RESTRICT | NO ACTION |
+| public.pedido_envio_parcial | solicitado_por | auth.users | id | SET NULL | NO ACTION |
 | public.performance_bets | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.personal_assistant_nudges | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.pipeline_coverage_recommendations | snapshot_id | public.pipeline_coverage_snapshots | id | CASCADE | NO ACTION |
