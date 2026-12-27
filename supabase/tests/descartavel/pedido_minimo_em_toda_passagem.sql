@@ -1,6 +1,7 @@
 -- SO EM BANCO DESCARTAVEL (cria orcamentos de teste). Nao entra no run-sql-tests.sh.
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql
+--   psql <url> -f supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql
 \ir preparo_pedido_minimo.psql
 
@@ -18,11 +19,12 @@ SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'sent' WHERE id =
 SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'sent' WHERE id = pg_temp.q(2)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
 -- depois do envio, mudanca de valor, moeda ou taxa confere de novo; outro campo nao
 SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET total_value = 3000 WHERE id = pg_temp.q(3)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
-SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET currency = 'USD', exchange_rate = 0.5 WHERE id = pg_temp.q(3)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET currency = 'USD', exchange_rate = 6 WHERE id = pg_temp.q(3)$$, 'MOEDA_DA_INTEGRACAO');
 UPDATE public.quotes SET notes = 'obs' WHERE id = pg_temp.q(3);
 -- outra moeda vale pela taxa do orcamento: US$ 1.000 a 5,5 = R$ 5.500
 UPDATE public.quotes SET status = 'sent', sent_at = now() WHERE id = pg_temp.q(4);
-SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET exchange_rate = 3 WHERE id = pg_temp.q(4)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET exchange_rate = 6 WHERE id = pg_temp.q(4)$$, 'MOEDA_DA_INTEGRACAO');
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET currency = 'BRL', exchange_rate = 1 WHERE id = pg_temp.q(4)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
 SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'sent' WHERE id = pg_temp.q(5)$$, 'ABAIXO_DO_PEDIDO_MINIMO');
 
 -- a funcao do envio confere em qualquer situacao e nao devolve validade vencida

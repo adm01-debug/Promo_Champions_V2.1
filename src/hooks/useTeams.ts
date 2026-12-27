@@ -41,7 +41,7 @@ export const useTeams = () => {
           closers:team_closers(
             id,
             closer_id,
-            salesperson:salespeople(id, name, email, role, avatar_url)
+            salesperson:salespeople!inner(id, name, email, role, avatar_url)
           )
         `
         )

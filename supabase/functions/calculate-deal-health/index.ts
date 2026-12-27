@@ -442,6 +442,7 @@ Deno.serve(withRequestId('calculate-deal-health', async (req, ctx) => {
         ? await supabase
             .from('sales')
             .select('id')
+            .eq('eh_teste', false)
             .eq('salesperson_id', sp.id)
             .in('status', [...OPEN_SALE_STATUSES])
             .limit(50)

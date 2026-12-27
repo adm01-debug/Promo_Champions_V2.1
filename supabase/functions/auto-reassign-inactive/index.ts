@@ -225,13 +225,13 @@ Deno.serve(withRequestId("auto-reassign-inactive", async (req, ctx) => {
       { data: recentSales, error: salesError },
       { data: activePortfolios, error: portfolioError },
     ] = await Promise.all([
-      supabase.from("salespeople").select("id, name, role, is_active").eq(
+      supabase.from("salespeople").select("id, name, role, is_active").eq("eh_teste", false).eq(
         "is_active",
         true,
       ).in("role", ["closer", "hybrid"]).limit(500),
       // Ganha tem tres grafias: so "completed" ignorava "won" e "closed" (sync
       // Bitrix24) e fazia vendedor ativo parecer inativo na reatribuicao.
-      supabase.from("sales").select("salesperson_id, amount").in(
+      supabase.from("sales").select("salesperson_id, amount").eq("eh_teste", false).in(
         "status",
         [...WON_SALE_STATUSES],
       ).gte("created_at", thirtyDaysAgo.toISOString()).limit(10000),

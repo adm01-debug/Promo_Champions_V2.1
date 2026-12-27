@@ -56,6 +56,7 @@
     "graphify:test": "node --test scripts/graphify/*.test.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",
     "check:api-docs": "node scripts/gen-api-catalog.mjs --check",
+    "check:promo-tarefas": "node scripts/check-promo-tarefas.mjs",
     "graphify:verify": "node scripts/graphify/verify-output.mjs",
     "graphify:impact": "node scripts/graphify/impact-report.mjs",
     "graphify:contracts": "node scripts/graphify/static-contracts.mjs",

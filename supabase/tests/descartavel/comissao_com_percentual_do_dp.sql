@@ -2,6 +2,7 @@
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270337000000_comissao_unica_de_4_por_cento.sql
 --   psql <url> -f supabase/migrations/20270338000000_comissao_com_percentual_do_dp.sql
+--   psql <url> -f supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/comissao_com_percentual_do_dp.sql
 BEGIN;
 CREATE FUNCTION pg_temp.exige(ok boolean, m text) RETURNS void LANGUAGE plpgsql AS $$
@@ -69,6 +70,21 @@ SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id"
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
   '{"vigencia_fim":"2026-12-10","origem":"pessoa","regra_id":"R-3"}', now() - interval '200 minutes');
 SELECT pg_temp.exige(pg_temp.taxa('2026-12-10') = 8 AND pg_temp.taxa('2026-12-11') = 4, 'encerramento sem percentual');
+-- e vale igual quando chega antes da abertura
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-3"}',
+  '{"vigencia_fim":"2026-06-30","origem":"pessoa","regra_id":"R-9"}', '2026-06-20');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-3"}',
+  '{"percentual":8,"vigencia_inicio":"2026-01-01","origem":"pessoa","regra_id":"R-9"}', '2026-01-01');
+-- avisos da mesma mudanca saem com o mesmo ocorrido_em: quem ordena e definido_em
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-3","dp_comissao_regra_id":"R-10"}',
+  '{"percentual":10,"vigencia_inicio":"2027-07-01","origem":"pessoa","definido_em":"2026-12-26T18:00:00.000002Z"}', '2026-12-26T18:00:00Z');
+SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-3","dp_comissao_regra_id":"R-11"}',
+  '{"percentual":9,"vigencia_inicio":"2027-01-01","origem":"cargo","definido_em":"2026-12-26T18:00:00.000001Z"}', '2026-12-26T18:00:00Z');
+INSERT INTO public.salespeople (id, name, email) VALUES ('b0000000-0000-4000-8000-0000000000d3', 'Vendedor DP 3', 'tres.dp@teste.local');
+SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-3"}', '{"email_corporativo":"tres.dp@teste.local"}');
+SELECT pg_temp.exige((SELECT array_agg(r.percentage ORDER BY d) = ARRAY[8.00, 4.00, 9.00, 10.00]
+    FROM unnest(ARRAY['2026-06-30', '2026-07-01', '2027-06-30', '2027-07-01']::date[]) d,
+         LATERAL private.fn_commission_rule_for('b0000000-0000-4000-8000-0000000000d3', NULL, 0, d) r), 'encerramento antes da abertura e ordem por definido_em');
 -- cancelada (fim antes do inicio): nunca valeu
 SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id":"dp-1"}',
   '{"percentual":11,"vigencia_inicio":"2026-12-01","origem":"pessoa","regra_id":"R-2"}', now() - interval '3 hours');

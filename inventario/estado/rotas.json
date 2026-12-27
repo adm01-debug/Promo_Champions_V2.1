@@ -7,7 +7,7 @@
     "itens_de_menu": 235,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1087,
+    "hooks_distintos": 1094,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 37,
+      "arquivos_lidos": 43,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -308,6 +308,10 @@
           "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
         },
         {
+          "nome": "useGravarPedidoSetores",
+          "arquivo": "src/hooks/orders/usePedidoSetores.ts"
+        },
+        {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
@@ -326,6 +330,14 @@
         {
           "nome": "useOverrideQuoteApprovalFreeEmail",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "usePedidoFatos",
+          "arquivo": "src/hooks/orders/usePedidoFatos.ts"
+        },
+        {
+          "nome": "usePedidoSetores",
+          "arquivo": "src/hooks/orders/usePedidoSetores.ts"
         },
         {
           "nome": "usePedirExcecaoComercial",
@@ -381,6 +393,8 @@
         "pedido_envio_parcial_decidir",
         "pedido_envio_parcial_fila",
         "pedido_envio_parcial_solicitar",
+        "pedido_setores_gravar",
+        "pedido_setores_ler",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
         "register_quote_client_approval"
@@ -397,6 +411,7 @@
         "orders",
         "page_analytics",
         "pedido_envio_parcial",
+        "pedido_fato",
         "quote_client_approval_evidence",
         "quotes",
         "rate_limit_logs",
@@ -6278,7 +6293,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6317,6 +6332,10 @@
           "arquivo": "src/hooks/useFeatureFlagsAdmin.ts"
         },
         {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
+        },
+        {
           "nome": "useDesativarLegacy2FA",
           "arquivo": "src/hooks/security/useLegacy2FA.ts"
         },
@@ -6343,6 +6362,10 @@
         {
           "nome": "useLegacy2FA",
           "arquivo": "src/hooks/security/useLegacy2FA.ts"
+        },
+        {
+          "nome": "useMarcaDeTeste",
+          "arquivo": "src/hooks/admin/useMarcaDeTeste.ts"
         },
         {
           "nome": "useMeuHistoricoDeSenha",
@@ -6447,6 +6470,9 @@
         "webauthn"
       ],
       "rpcs": [
+        "admin_marca_de_teste_clientes",
+        "admin_marca_de_teste_definir",
+        "admin_marca_de_teste_historico",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
         "disable_sms",
@@ -12134,7 +12160,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12189,6 +12215,10 @@
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
+          "nome": "useMudancasPedidas",
+          "arquivo": "src/hooks/quotes/useMudancasPedidas.ts"
+        },
+        {
           "nome": "useOverrideQuoteApprovalFreeEmail",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
@@ -12219,6 +12249,10 @@
         {
           "nome": "useRegisterQuoteClientApproval",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useRegistrarMudanca",
+          "arquivo": "src/hooks/quotes/useMudancasPedidas.ts"
         },
         {
           "nome": "useRegrasDoOrcamento",
@@ -12269,6 +12303,7 @@
         "get_user_permissions",
         "is_ip_blocked",
         "is_ip_whitelisted",
+        "orcamento_registrar_mudanca",
         "override_quote_approval_free_email",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
@@ -12288,6 +12323,7 @@
         "ip_whitelist",
         "known_devices",
         "login_attempts",
+        "orcamento_mudanca",
         "price_protection_rules",
         "pricing_rules",
         "products",
@@ -14734,7 +14770,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 35,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14751,6 +14787,10 @@
         {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
+        },
+        {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -20185,6 +20225,13 @@
         "/previsao-demanda"
       ]
     },
+    "useDemonstracao": {
+      "arquivo": "src/hooks/admin/useDemonstracao.ts",
+      "urls": [
+        "/configuracoes",
+        "/relatorios/vendas"
+      ]
+    },
     "useDesativarLegacy2FA": {
       "arquivo": "src/hooks/security/useLegacy2FA.ts",
       "urls": [
@@ -20781,6 +20828,12 @@
         "/metas"
       ]
     },
+    "useGravarPedidoSetores": {
+      "arquivo": "src/hooks/orders/usePedidoSetores.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useHistoricalBenchmark": {
       "arquivo": "src/hooks/analytics/useHistoricalBenchmark.ts",
       "urls": [
@@ -21315,6 +21368,12 @@
         "/admin/supressao-emails"
       ]
     },
+    "useMarcaDeTeste": {
+      "arquivo": "src/hooks/admin/useMarcaDeTeste.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
     "useMarkAllNotificationsRead": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -21507,6 +21566,12 @@
       "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts",
       "urls": [
         "/deal-intelligence"
+      ]
+    },
+    "useMudancasPedidas": {
+      "arquivo": "src/hooks/quotes/useMudancasPedidas.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useMyBonusAwards": {
@@ -21777,6 +21842,18 @@
       "arquivo": "src/hooks/cadences/useQuoteCadenceMutations.ts",
       "urls": [
         "/cadencias-orcamentos"
+      ]
+    },
+    "usePedidoFatos": {
+      "arquivo": "src/hooks/orders/usePedidoFatos.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
+    "usePedidoSetores": {
+      "arquivo": "src/hooks/orders/usePedidoSetores.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "usePedirExcecaoComercial": {
@@ -22630,6 +22707,12 @@
       "arquivo": "src/hooks/security/useAdminSeguranca.ts",
       "urls": [
         "/admin/seguranca"
+      ]
+    },
+    "useRegistrarMudanca": {
+      "arquivo": "src/hooks/quotes/useMudancasPedidas.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useRegistrarPerda": {

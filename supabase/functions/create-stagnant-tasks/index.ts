@@ -116,6 +116,7 @@ Deno.serve(
         .select(
           'id, client_name, product_name, amount, status, salesperson_id, updated_at'
         )
+        .eq('eh_teste', false)
         .lt('updated_at', stagnantDate.toISOString())
         .in('status', [...OPEN_SALE_STATUSES])
         .order('updated_at', { ascending: true })
