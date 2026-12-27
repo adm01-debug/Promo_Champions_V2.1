@@ -163,7 +163,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (447)
+-- 4. TABELAS (450)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
@@ -175,6 +175,10 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "origem" text,
     "ocorrido_em" timestamp with time zone not null,
     "recebido_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.demonstracao_ligada (
+    "user_id" uuid not null primary key,
+    "ligada_em" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "tabela" text not null,
@@ -2956,7 +2960,11 @@ CREATE TABLE IF NOT EXISTS public.monthly_sales_summary (
     "deals" integer default 0,
     "won_deals" integer default 0,
     "updated_at" timestamp with time zone default now(),
-    "lost_deals" integer default 0 not null
+    "lost_deals" integer default 0 not null,
+    "demo_revenue" numeric default 0 not null,
+    "demo_deals" integer default 0 not null,
+    "demo_won_deals" integer default 0 not null,
+    "demo_lost_deals" integer default 0 not null
 );
 CREATE TABLE IF NOT EXISTS public.mood_entries (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -6625,10 +6633,297 @@ ALTER TABLE ONLY public.workflow_executions ADD CONSTRAINT workflow_executions_w
 ALTER TABLE ONLY public.workflow_rules ADD CONSTRAINT workflow_rules_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_assignment_id_fkey FOREIGN KEY (related_assignment_id) REFERENCES task_assignments(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY private.demonstracao_ligada ADD CONSTRAINT demonstracao_ligada_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 -- ==========================================================
--- 7. VIEWS (43)
+-- 7. VIEWS (49)
 -- ==========================================================
+CREATE OR REPLACE VIEW private.sales_visiveis AS
+ SELECT id,
+    client_name,
+    product_name,
+    amount,
+    status,
+    category,
+    created_at,
+    updated_at,
+    salesperson_id,
+    source,
+    pipeline_id,
+    forecast_category,
+    account_id,
+    broadcast_sent_at,
+    script_variant,
+    client_id,
+    product_id,
+    sku,
+    stock_reduced,
+    enrichment_data,
+    enrichment_status,
+    lost_to_competitor_id,
+    competitor_price_at_deal,
+    territory_id,
+    ai_prediction_score,
+    ai_prediction_reasoning,
+    whatsapp_last_interaction,
+    whatsapp_status,
+    sdr_id,
+    closer_id,
+    is_first_sale,
+    unit_cost,
+    total_cost,
+    cost_source,
+    cost_synced_at,
+    margin_amount,
+    markup_pct,
+    stage,
+    segment,
+    notes,
+    loss_reason,
+    competitor_name,
+    closed_at,
+    external_deal_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    deal_status,
+    eh_teste
+   FROM sales
+  WHERE ((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao));;
+
+CREATE OR REPLACE VIEW private.sales_reais AS
+ SELECT id,
+    client_name,
+    product_name,
+    amount,
+    status,
+    category,
+    created_at,
+    updated_at,
+    salesperson_id,
+    source,
+    pipeline_id,
+    forecast_category,
+    account_id,
+    broadcast_sent_at,
+    script_variant,
+    client_id,
+    product_id,
+    sku,
+    stock_reduced,
+    enrichment_data,
+    enrichment_status,
+    lost_to_competitor_id,
+    competitor_price_at_deal,
+    territory_id,
+    ai_prediction_score,
+    ai_prediction_reasoning,
+    whatsapp_last_interaction,
+    whatsapp_status,
+    sdr_id,
+    closer_id,
+    is_first_sale,
+    unit_cost,
+    total_cost,
+    cost_source,
+    cost_synced_at,
+    margin_amount,
+    markup_pct,
+    stage,
+    segment,
+    notes,
+    loss_reason,
+    competitor_name,
+    closed_at,
+    external_deal_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    deal_status,
+    eh_teste
+   FROM sales
+  WHERE (NOT eh_teste);;
+
+CREATE OR REPLACE VIEW private.quotes_visiveis AS
+ SELECT id,
+    sale_id,
+    client_name,
+    title,
+    description,
+    total_value,
+    status,
+    external_reference,
+    valid_until,
+    sent_at,
+    approved_at,
+    rejected_at,
+    rejection_reason,
+    created_by,
+    notes,
+    created_at,
+    updated_at,
+    quote_number,
+    subtotal,
+    discount_percent,
+    discount_amount,
+    client_email,
+    client_phone,
+    seller_name,
+    items,
+    source,
+    synced_from_external,
+    external_quote_id,
+    last_synced_at,
+    sync_status,
+    pdf_url,
+    currency,
+    exchange_rate,
+    billing_status,
+    contract_start_date,
+    contract_end_date,
+    subscription_type,
+    external_seller_id,
+    client_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    prioridade,
+    approved_by,
+    approval_channel,
+    approval_evidence_id,
+    cadencia_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    dados_pedido
+   FROM quotes
+  WHERE ((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao));;
+
+CREATE OR REPLACE VIEW private.quotes_reais AS
+ SELECT id,
+    sale_id,
+    client_name,
+    title,
+    description,
+    total_value,
+    status,
+    external_reference,
+    valid_until,
+    sent_at,
+    approved_at,
+    rejected_at,
+    rejection_reason,
+    created_by,
+    notes,
+    created_at,
+    updated_at,
+    quote_number,
+    subtotal,
+    discount_percent,
+    discount_amount,
+    client_email,
+    client_phone,
+    seller_name,
+    items,
+    source,
+    synced_from_external,
+    external_quote_id,
+    last_synced_at,
+    sync_status,
+    pdf_url,
+    currency,
+    exchange_rate,
+    billing_status,
+    contract_start_date,
+    contract_end_date,
+    subscription_type,
+    external_seller_id,
+    client_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    prioridade,
+    approved_by,
+    approval_channel,
+    approval_evidence_id,
+    cadencia_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    dados_pedido
+   FROM quotes
+  WHERE (NOT eh_teste);;
+
+CREATE OR REPLACE VIEW private.prospect_cadences_visiveis AS
+ SELECT id,
+    sale_id,
+    cadence_id,
+    salesperson_id,
+    status,
+    started_at,
+    current_step,
+    next_action_date,
+    completed_at,
+    created_at,
+    updated_at,
+    enrolled_via_rule_id,
+    enrollment_source,
+    paused_reason,
+    paused_at,
+    quote_id,
+    funnel_stage,
+    prioridade
+   FROM prospect_cadences pc
+  WHERE (( SELECT ve_demonstracao() AS ve_demonstracao) OR (NOT (EXISTS ( SELECT 1
+           FROM sales s
+          WHERE ((s.id = pc.sale_id) AND s.eh_teste)))));;
+
+CREATE OR REPLACE VIEW private.orders_visiveis AS
+ SELECT id,
+    user_id,
+    order_number,
+    status,
+    subtotal,
+    shipping,
+    total,
+    cancellation_reason,
+    created_at,
+    updated_at,
+    quote_id,
+    client_id,
+    salesperson_id,
+    notes,
+    metadata,
+    credit_status,
+    credit_limit_approved,
+    credit_max_installments,
+    credit_notes,
+    credit_decided_at,
+    prazo_prometido,
+    inicio_contagem,
+    prioridade_producao,
+    prazo_avaliacao_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    tipo_pedido,
+    entregas,
+    cliente_razao_social,
+    cliente_cnpj,
+    cliente_inscricao_estadual,
+    condicao_pagamento,
+    etapa,
+    etapa_em
+   FROM orders
+  WHERE ((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao));;
+
 CREATE OR REPLACE VIEW public.activities_active AS
  SELECT id,
     sale_id,
@@ -6835,15 +7130,26 @@ CREATE OR REPLACE VIEW public.coaching_impact_metrics AS
      LEFT JOIN sales_post sapo ON ((sapo.session_id = b.session_id)));;
 
 CREATE OR REPLACE VIEW public.competitive_ranking AS
- SELECT id,
-    name,
-    avatar_url,
-    role,
-    total_sales,
-    deals_count,
-    leads_count,
-    rank
-   FROM mv_competitive_ranking;;
+ SELECT mv_competitive_ranking.id,
+    mv_competitive_ranking.name,
+    mv_competitive_ranking.avatar_url,
+    mv_competitive_ranking.role,
+    mv_competitive_ranking.total_sales,
+    mv_competitive_ranking.deals_count,
+    mv_competitive_ranking.leads_count,
+    mv_competitive_ranking.rank
+   FROM mv_competitive_ranking
+  WHERE (NOT ( SELECT ve_demonstracao() AS ve_demonstracao))
+UNION ALL
+ SELECT ranking_com_demonstracao.id,
+    ranking_com_demonstracao.name,
+    ranking_com_demonstracao.avatar_url,
+    ranking_com_demonstracao.role,
+    ranking_com_demonstracao.total_sales,
+    ranking_com_demonstracao.deals_count,
+    ranking_com_demonstracao.leads_count,
+    ranking_com_demonstracao.rank
+   FROM ranking_com_demonstracao() ranking_com_demonstracao(id, name, avatar_url, role, total_sales, deals_count, leads_count, rank);;
 
 CREATE OR REPLACE VIEW public.contact_best_send_window AS
  SELECT contact_id,
@@ -7082,7 +7388,7 @@ CREATE OR REPLACE VIEW public.race_leaderboard_view AS
            FROM (((race_seasons rs
              CROSS JOIN race_cars rc)
              JOIN salespeople sp ON ((sp.id = rc.salesperson_id)))
-             LEFT JOIN sales s ON (((s.salesperson_id = rc.salesperson_id) AND ((s.created_at)::date >= rs.start_date) AND ((s.created_at)::date <= rs.end_date))))
+             LEFT JOIN private.sales_visiveis s ON (((s.salesperson_id = rc.salesperson_id) AND ((s.created_at)::date >= rs.start_date) AND ((s.created_at)::date <= rs.end_date))))
           WHERE ((rs.status = 'active'::text) AND (((sp.role)::text = rs.role_type) OR ((sp.role)::text = 'hybrid'::text)))
           GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname
         ), scored AS (
@@ -7756,13 +8062,13 @@ WITH monthly_sales AS (
          SELECT sales.salesperson_id,
             sum(sales.amount) AS total_sales,
             count(*) AS deals_count
-           FROM sales
+           FROM private.sales_reais sales
           WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text)) AND (COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)))
           GROUP BY sales.salesperson_id
         ), monthly_leads AS (
          SELECT sales.salesperson_id,
             count(*) AS leads_count
-           FROM sales
+           FROM private.sales_reais sales
           WHERE (sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text]))
           GROUP BY sales.salesperson_id
         )
@@ -7777,7 +8083,7 @@ WITH monthly_sales AS (
    FROM ((salespeople s
      LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
      LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
-  WHERE (s.is_active = true);
+  WHERE ((s.is_active = true) AND (NOT s.eh_teste));
 
 
 -- ==========================================================
@@ -8735,7 +9041,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (653)
+-- 8. FUNCOES (657)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9602,7 +9908,7 @@ BEGIN
       SELECT
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
-      FROM public.sales
+      FROM private.sales_visiveis
       WHERE status = 'completed'
       GROUP BY client_name
     ),
@@ -9612,7 +9918,7 @@ BEGIN
         date_trunc(%L, s.created_at) AS active_period,
         s.client_name
       FROM cohorts c
-      JOIN public.sales s ON s.client_name = c.client_name
+      JOIN private.sales_visiveis s ON s.client_name = c.client_name
       WHERE s.status = 'completed'
     ),
     cohort_size AS (
@@ -9729,7 +10035,7 @@ BEGIN
   FOR r IN
     SELECT s.salesperson_id,
            rank() OVER (ORDER BY sum(s.amount) DESC, count(*) DESC) AS posicao
-      FROM public.sales s
+      FROM private.sales_reais s
       JOIN public.salespeople p ON p.id = s.salesperson_id AND p.is_active
      WHERE s.status IN ('completed', 'won', 'closed')
        AND s.deleted_at IS NULL
@@ -10429,7 +10735,7 @@ BEGIN
                WHERE a.sale_id = s.id
                ORDER BY a.created_at DESC
                LIMIT 1) AS tarefa_parado
-        FROM public.sales s
+        FROM private.sales_reais s
         JOIN public.lead_scores ls ON ls.sale_id = s.id AND ls.score >= 80
         JOIN public.salespeople sp ON sp.id = s.salesperson_id AND sp.is_active
        CROSS JOIN LATERAL (SELECT s.updated_at + interval '360 hours' AS em) congelou
@@ -10489,7 +10795,7 @@ BEGIN
       -- sem despejar o atraso acumulado.
       SELECT DISTINCT ON (s.id)
              s.id AS sale_id, s.client_name, sp.auth_user_id AS user_id, m.dia
-        FROM public.sales s
+        FROM private.sales_reais s
         JOIN public.salespeople sp
           ON sp.id = s.salesperson_id AND sp.is_active AND sp.auth_user_id IS NOT NULL
        CROSS JOIN marcos m
@@ -11214,13 +11520,13 @@ BEGIN
              COALESCE(sum(s.amount) FILTER (WHERE s.id <> ALL (v_novas_ganhas)), 0) AS total_antes,
              count(s.id) FILTER (WHERE s.id <> ALL (v_novas_ganhas)) AS negocios_antes
         FROM public.salespeople p
-        LEFT JOIN public.sales s
+        LEFT JOIN private.sales_reais s
           ON s.salesperson_id = p.id
          AND s.status = ANY (v_ganhas)
          AND s.deleted_at IS NULL
          AND COALESCE(s.closed_at, s.updated_at) >= v_inicio
          AND COALESCE(s.closed_at, s.updated_at) < v_fim
-       WHERE p.is_active
+       WHERE p.is_active AND NOT p.eh_teste
        GROUP BY p.id
     ),
     posicoes AS (
@@ -12155,13 +12461,17 @@ BEGIN
         RETURN;
     END IF;
 
-    INSERT INTO public.monthly_sales_summary (month, revenue, deals, won_deals, lost_deals, updated_at)
+    INSERT INTO public.monthly_sales_summary (month, revenue, deals, won_deals, lost_deals, demo_revenue, demo_deals, demo_won_deals, demo_lost_deals, updated_at)
     SELECT
         to_char(created_at, 'YYYY-MM') as month,
-        SUM(CASE WHEN deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed') THEN amount ELSE 0 END)::NUMERIC as revenue,
-        COUNT(*)::INT as deals,
-        COUNT(CASE WHEN deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed') THEN 1 END)::INT as won_deals,
-        COUNT(CASE WHEN deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled') THEN 1 END)::INT as lost_deals,
+        COALESCE(SUM(amount) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed'))), 0)::NUMERIC as revenue,
+        COUNT(*) FILTER (WHERE NOT eh_teste)::INT as deals,
+        COUNT(*) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed')))::INT as won_deals,
+        COUNT(*) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled')))::INT as lost_deals,
+        COALESCE(SUM(amount) FILTER (WHERE eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed'))), 0)::NUMERIC as demo_revenue,
+        COUNT(*) FILTER (WHERE eh_teste)::INT as demo_deals,
+        COUNT(*) FILTER (WHERE eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed')))::INT as demo_won_deals,
+        COUNT(*) FILTER (WHERE eh_teste AND (deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled')))::INT as demo_lost_deals,
         now()
     FROM public.sales
     WHERE to_char(created_at, 'YYYY-MM') = p_month
@@ -12171,6 +12481,10 @@ BEGIN
         deals = EXCLUDED.deals,
         won_deals = EXCLUDED.won_deals,
         lost_deals = EXCLUDED.lost_deals,
+        demo_revenue = EXCLUDED.demo_revenue,
+        demo_deals = EXCLUDED.demo_deals,
+        demo_won_deals = EXCLUDED.demo_won_deals,
+        demo_lost_deals = EXCLUDED.demo_lost_deals,
         updated_at = EXCLUDED.updated_at;
 END;
 $function$;
@@ -12322,7 +12636,7 @@ BEGIN
         SELECT s.salesperson_id,
                SUM(s.amount) AS revenue,
                COUNT(*)::INTEGER AS deals
-          FROM public.sales s
+          FROM private.sales_reais s
          WHERE s.territory_id = p_territory_id
            AND s.deal_status = 'completed'::public.deal_status
            AND s.salesperson_id IS NOT NULL
@@ -12337,11 +12651,11 @@ BEGIN
 
     UPDATE public.territories
        SET total_revenue = COALESCE((
-             SELECT SUM(s.amount) FROM public.sales s
+             SELECT SUM(s.amount) FROM private.sales_reais s
               WHERE s.territory_id = p_territory_id
                 AND s.deal_status = 'completed'::public.deal_status), 0),
            total_deals = COALESCE((
-             SELECT COUNT(*) FROM public.sales s
+             SELECT COUNT(*) FROM private.sales_reais s
               WHERE s.territory_id = p_territory_id
                 AND s.deal_status = 'completed'::public.deal_status), 0),
            updated_at = now()
@@ -13443,7 +13757,7 @@ BEGIN
         -- Calculate progress based on bet type
         IF bet_record.bet_type = 'deals' THEN
             SELECT COUNT(*) INTO progress_val 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
@@ -13451,7 +13765,7 @@ BEGIN
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
@@ -13534,11 +13848,11 @@ DECLARE
 BEGIN
     FOR territory_rec IN
         SELECT DISTINCT COALESCE(product_name, category, 'Outros') as t_name
-          FROM public.sales
+          FROM private.sales_reais
          WHERE deal_status = 'completed'::public.deal_status
     LOOP
         SELECT salesperson_id, SUM(amount) INTO top_owner_id, top_revenue
-        FROM public.sales
+        FROM private.sales_reais
         WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
           AND deal_status = 'completed'::public.deal_status
           AND salesperson_id IS NOT NULL
@@ -13547,7 +13861,7 @@ BEGIN
         LIMIT 1;
 
         SELECT SUM(amount), COUNT(*) INTO total_revenue_val, total_deals_val
-        FROM public.sales
+        FROM private.sales_reais
         WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
           AND deal_status = 'completed'::public.deal_status;
 
@@ -14343,8 +14657,8 @@ BEGIN
                      FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id), '[]'::jsonb),
          a.prazo_em, a.status = 'em_aprovacao' AND now() > a.prazo_em
     FROM public.alteracao_pedido a
-    JOIN public.orders o ON o.id = a.order_id
-    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    JOIN private.orders_visiveis o ON o.id = a.order_id
+    LEFT JOIN private.quotes_visiveis q ON q.id = o.quote_id
     LEFT JOIN public.clients c ON c.id = o.client_id
     LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
    WHERE (p_order_id IS NULL OR a.order_id = p_order_id)
@@ -18150,7 +18464,7 @@ BEGIN
            p.id AS policy_id,
            p.max_hours,
            p.warning_hours
-    FROM public.sales s
+    FROM private.sales_reais s
     LEFT JOIN LATERAL (
       SELECT h.stage, h.entered_at
       FROM public.deal_stage_history h
@@ -19212,9 +19526,11 @@ BEGIN
          ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes,
          r.resolved_at
   FROM public.approval_requests r
-  LEFT JOIN public.quotes q ON q.id = r.quote_id
+  LEFT JOIN private.quotes_visiveis q ON q.id = r.quote_id
   LEFT JOIN public.salespeople s ON s.id = q.created_by
   WHERE r.quote_id IS NOT NULL
+    -- pedido de desconto de orcamento que a pessoa nao pode ver fica fora da fila
+    AND (q.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM public.quotes t WHERE t.id = r.quote_id))
     AND (p_status IS NULL OR p_status = 'all' OR r.status = p_status)
   ORDER BY (r.status = 'pending') DESC, r.created_at DESC
   LIMIT 200;
@@ -19638,13 +19954,13 @@ BEGIN
   IF p_challenge_type = 'sales' THEN
     -- WON canônico: ('completed','won','closed')
     SELECT count(*) INTO v_val
-      FROM public.sales s
+      FROM private.sales_reais s
      WHERE s.salesperson_id = p_salesperson_id
        AND s.status = ANY (ARRAY['completed','won','closed'])
        AND s.created_at::date BETWEEN p_start AND p_end;
   ELSIF p_challenge_type = 'proposals' THEN
     SELECT count(*) INTO v_val
-      FROM public.quotes q
+      FROM private.quotes_reais q
      WHERE q.created_by = p_salesperson_id
        AND q.created_at::date BETWEEN p_start AND p_end;
   ELSIF p_challenge_type = 'follow_up' THEN
@@ -19743,7 +20059,7 @@ BEGIN
     COUNT(*)::integer,
     COALESCE(SUM(s.amount), 0)::numeric,
     COALESCE(SUM(s.amount * w.w), 0)::numeric
-  FROM public.sales s
+  FROM private.sales_visiveis s
   LEFT JOIN weights w ON w.c = s.forecast_category
   WHERE s.created_at >= now() - (_horizon_days || ' days')::interval
     AND s.forecast_category IS NOT NULL
@@ -19813,7 +20129,7 @@ BEGIN
 
   FOR _r IN
     SELECT id, status, updated_at, salesperson_id
-    FROM public.sales
+    FROM private.sales_reais
     WHERE status NOT IN ('completed','won','closed','lost','cancelled')
   LOOP
     _flags := '[]'::jsonb;
@@ -19851,7 +20167,7 @@ AS $function$
     SELECT
       s.salesperson_id,
       date_trunc('month', MIN(s.created_at) AT TIME ZONE 'America/Sao_Paulo')::date AS cohort_month
-    FROM public.sales s
+    FROM private.sales_visiveis s
     WHERE s.status IN ('completed', 'won', 'closed') AND s.salesperson_id IS NOT NULL
     GROUP BY s.salesperson_id
   ),
@@ -19867,7 +20183,7 @@ AS $function$
       (EXTRACT(YEAR FROM AGE(date_trunc('month', s.created_at AT TIME ZONE 'America/Sao_Paulo'), fw.cohort_month))::int * 12 +
        EXTRACT(MONTH FROM AGE(date_trunc('month', s.created_at AT TIME ZONE 'America/Sao_Paulo'), fw.cohort_month))::int) AS month_offset
     FROM first_won fw
-    JOIN public.sales s
+    JOIN private.sales_visiveis s
       ON s.salesperson_id = fw.salesperson_id
      AND s.status IN ('completed', 'won', 'closed')
      AND s.created_at >= fw.cohort_month
@@ -20564,6 +20880,25 @@ BEGIN
   UPDATE public.sequence_steps SET subject = _v.subject, body = _v.body WHERE id = _step_id;
   DELETE FROM public.sequence_step_variants WHERE step_id = _step_id;
   RETURN true;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.demonstracao_definir(p_ligada boolean)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'Só o administrador pode mostrar os dados de demonstração.' USING ERRCODE = '42501';
+  END IF;
+  IF p_ligada THEN
+    INSERT INTO private.demonstracao_ligada (user_id) VALUES (auth.uid()) ON CONFLICT (user_id) DO NOTHING;
+  ELSE
+    DELETE FROM private.demonstracao_ligada WHERE user_id = auth.uid();
+  END IF;
+  RETURN COALESCE(p_ligada, false);
 END;
 $function$;
 
@@ -24258,9 +24593,9 @@ BEGIN
       COUNT(DISTINCT ci.deal_id)::INT AS replied,
       COUNT(DISTINCT s.id) FILTER (WHERE s.deal_status = 'completed')::INT AS converted
     FROM public.cadence_ab_assignments a
-    JOIN public.prospect_cadences pc ON pc.id = a.prospect_cadence_id
+    JOIN private.prospect_cadences_visiveis pc ON pc.id = a.prospect_cadence_id
     LEFT JOIN public.channel_interactions ci ON ci.deal_id = pc.sale_id AND ci.direction = 'inbound' AND ci.created_at >= pc.started_at
-    LEFT JOIN public.sales s ON s.id = pc.sale_id
+    LEFT JOIN private.sales_visiveis s ON s.id = pc.sale_id
     WHERE a.ab_test_id = _ab_test_id
     GROUP BY a.variant
   )
@@ -24402,7 +24737,7 @@ BEGIN
       COUNT(*) FILTER (WHERE pc.status = 'completed')::INT AS completed,
       COUNT(*) FILTER (WHERE pc.status = 'cancelled')::INT AS cancelled,
       COUNT(*) FILTER (WHERE pc.paused_reason LIKE 'response_detected%')::INT AS auto_paused
-    FROM public.prospect_cadences pc
+    FROM private.prospect_cadences_visiveis pc
     WHERE pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
   ),
@@ -24413,7 +24748,7 @@ BEGIN
       COUNT(ct.*) FILTER (WHERE ct.status = 'completed')::INT AS completed_t,
       COUNT(ct.*) FILTER (WHERE ct.status = 'skipped')::INT AS skipped_t
     FROM public.cadence_tasks ct
-    JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id
+    JOIN private.prospect_cadences_visiveis pc ON pc.id = ct.prospect_cadence_id
     WHERE pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
   ),
@@ -24421,7 +24756,7 @@ BEGIN
     SELECT
       pc.cadence_id,
       COUNT(DISTINCT pc.sale_id)::INT AS replied
-    FROM public.prospect_cadences pc
+    FROM private.prospect_cadences_visiveis pc
     JOIN public.channel_interactions ci ON ci.deal_id = pc.sale_id
     WHERE ci.direction = 'inbound'
       AND ci.created_at >= pc.started_at
@@ -24432,8 +24767,8 @@ BEGIN
     SELECT
       pc.cadence_id,
       COUNT(DISTINCT pc.sale_id)::INT AS converted
-    FROM public.prospect_cadences pc
-    JOIN public.sales s ON s.id = pc.sale_id
+    FROM private.prospect_cadences_visiveis pc
+    JOIN private.sales_visiveis s ON s.id = pc.sale_id
     WHERE s.deal_status = 'completed'
       AND pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
@@ -24639,7 +24974,7 @@ BEGIN
     COUNT(*)::bigint AS deal_count,
     COALESCE(SUM(s.amount), 0)::numeric AS revenue,
     COUNT(*) FILTER (WHERE s.status IN ('completed', 'won', 'closed'))::bigint AS won_count
-  FROM public.sales s
+  FROM private.sales_visiveis s
   JOIN public.clients c ON c.name = s.client_name
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE s.created_at >= _start
@@ -24647,7 +24982,7 @@ BEGIN
     AND (
       _is_privileged
       OR EXISTS (
-        SELECT 1 FROM public.sales s2
+        SELECT 1 FROM private.sales_visiveis s2
         WHERE s2.client_name = c.name AND s2.salesperson_id = _sp_id
       )
     )
@@ -24670,7 +25005,7 @@ BEGIN
         COUNT(q.id)::BIGINT as quotes_count,
         SUM(q.total_value)::NUMERIC as total_revenue,
         AVG(q.total_value)::NUMERIC as avg_ticket
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     WHERE q.client_id = _client_id
     AND q.created_at >= NOW() - (_months || ' months')::INTERVAL
     GROUP BY 1, 2
@@ -24691,7 +25026,7 @@ BEGIN
         p.name as product_name,
         SUM(qi.quantity)::BIGINT as total_quantity,
         SUM(qi.unit_price * qi.quantity)::NUMERIC as total_revenue
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     JOIN public.quote_items qi ON q.id = qi.quote_id
     JOIN public.products p ON qi.product_id = p.id
     WHERE q.client_id = _client_id
@@ -24860,7 +25195,7 @@ AS $function$
     e.recency_days,
     s.salesperson_id
   FROM public.email_engagement_scores e
-  JOIN public.sales s ON s.id = e.sale_id
+  JOIN private.sales_visiveis s ON s.id = e.sale_id
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE 
     public.has_role(auth.uid(), 'admin')
@@ -24952,7 +25287,7 @@ AS $function$
   ),
   volume_por_cliente AS (
     SELECT q.client_id, SUM(qi.quantity)::numeric AS unidades
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     JOIN public.quote_items qi ON qi.quote_id = q.id
     JOIN empresas e ON e.id = q.client_id
     CROSS JOIN parametros p
@@ -24964,7 +25299,7 @@ AS $function$
     SELECT
       COUNT(*) FILTER (WHERE q.sale_id IS NOT NULL)::numeric
         * 100 / NULLIF(COUNT(*), 0) AS pct
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     JOIN empresas e ON e.id = q.client_id
     CROSS JOIN parametros p
     WHERE q.created_at >= p.inicio
@@ -24972,7 +25307,7 @@ AS $function$
   ),
   pedidos_por_cliente AS (
     SELECT o.client_id, COUNT(*)::numeric / (SELECT meses FROM parametros) AS por_mes
-    FROM public.orders o
+    FROM private.orders_visiveis o
     JOIN empresas e ON e.id = o.client_id
     CROSS JOIN parametros p
     WHERE o.created_at >= p.inicio
@@ -24981,7 +25316,7 @@ AS $function$
   satisfacao AS (
     SELECT AVG(n.score)::numeric AS media
     FROM public.nps_surveys n
-    JOIN public.sales s ON s.id = n.sale_id
+    JOIN private.sales_visiveis s ON s.id = n.sale_id
     JOIN empresas e ON e.id = s.client_id
     CROSS JOIN parametros p
     WHERE n.score IS NOT NULL
@@ -25020,7 +25355,7 @@ BEGIN
             q.client_id,
             COUNT(q.id) as q_count,
             SUM(q.total_value) as total_rev
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (_months || ' months')::INTERVAL
         GROUP BY 1, 2, 3
@@ -25047,7 +25382,7 @@ BEGIN
     RETURN QUERY
     WITH cur AS (
         SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_now
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         JOIN public.quote_items qi ON q.id = qi.quote_id
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (_days || ' days')::INTERVAL
@@ -25056,7 +25391,7 @@ BEGIN
     ),
     prev AS (
         SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_prev
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         JOIN public.quote_items qi ON q.id = qi.quote_id
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (2 * _days || ' days')::INTERVAL
@@ -25265,7 +25600,7 @@ BEGIN
   -- access check
   IF NOT _is_privileged THEN
     IF NOT EXISTS (
-      SELECT 1 FROM public.sales WHERE client_name = _client_name AND salesperson_id = _sp_id
+      SELECT 1 FROM private.sales_visiveis WHERE client_name = _client_name AND salesperson_id = _sp_id
     ) THEN
       RETURN jsonb_build_object('error', 'forbidden');
     END IF;
@@ -25277,14 +25612,14 @@ BEGIN
     COALESCE(AVG(amount), 0)::numeric,
     MAX(created_at)
   INTO _total_purchases, _total_revenue, _avg_ticket, _last_date
-  FROM public.sales
+  FROM private.sales_visiveis
   WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed');
 
   -- avg cycle (days between consecutive won purchases)
   WITH ordered AS (
     SELECT created_at,
            LAG(created_at) OVER (ORDER BY created_at) AS prev_dt
-    FROM public.sales
+    FROM private.sales_visiveis
     WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed')
   )
   SELECT COALESCE(AVG(EXTRACT(EPOCH FROM (created_at - prev_dt)) / 86400.0), 0)
@@ -25301,7 +25636,7 @@ BEGIN
       COALESCE(SUM(amount) FILTER (WHERE salesperson_id IS DISTINCT FROM _sp_id), 0) / _total_revenue * 100
     ELSE 0 END
   INTO _share_me, _share_others
-  FROM public.sales
+  FROM private.sales_visiveis
   WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed');
 
   -- top internal competitor (other salesperson with most revenue)
@@ -25312,7 +25647,7 @@ BEGIN
     'deal_count', COUNT(*)::int
   )
   INTO _top_competitor
-  FROM public.sales s
+  FROM private.sales_visiveis s
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE s.client_name = _client_name
     AND s.status IN ('completed', 'won', 'closed')
@@ -27828,8 +28163,8 @@ BEGIN
   SELECT e.id, e.order_id, o.order_number, COALESCE(q.client_name, c.name), s.name, e.itens, e.motivo,
          e.status, e.solicitado_em, e.decidido_em, e.observacao, e.solicitado_por = auth.uid()
     FROM public.pedido_envio_parcial e
-    JOIN public.orders o ON o.id = e.order_id
-    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    JOIN private.orders_visiveis o ON o.id = e.order_id
+    LEFT JOIN private.quotes_visiveis q ON q.id = o.quote_id
     LEFT JOIN public.clients c ON c.id = o.client_id
     LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
    ORDER BY (e.status = 'pendente') DESC, e.solicitado_em DESC
@@ -28858,6 +29193,43 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.ranking_com_demonstracao()
+ RETURNS TABLE(id uuid, name text, avatar_url text, role salesperson_role, total_sales numeric, deals_count bigint, leads_count bigint, rank bigint)
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  SELECT r.* FROM (
+WITH monthly_sales AS (
+         SELECT sales.salesperson_id,
+            sum(sales.amount) AS total_sales,
+            count(*) AS deals_count
+           FROM sales
+          WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text)) AND (COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)))
+          GROUP BY sales.salesperson_id
+        ), monthly_leads AS (
+         SELECT sales.salesperson_id,
+            count(*) AS leads_count
+           FROM sales
+          WHERE (sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text]))
+          GROUP BY sales.salesperson_id
+        )
+ SELECT s.id,
+    s.name,
+    s.avatar_url,
+    s.role,
+    COALESCE(ms.total_sales, (0)::numeric) AS total_sales,
+    COALESCE(ms.deals_count, (0)::bigint) AS deals_count,
+    COALESCE(ml.leads_count, (0)::bigint) AS leads_count,
+    rank() OVER (ORDER BY COALESCE(ms.total_sales, (0)::numeric) DESC, COALESCE(ms.deals_count, (0)::bigint) DESC) AS rank
+   FROM ((salespeople s
+     LEFT JOIN monthly_sales ms ON ((s.id = ms.salesperson_id)))
+     LEFT JOIN monthly_leads ml ON ((s.id = ml.salesperson_id)))
+  WHERE (s.is_active = true)
+  ) r
+   WHERE public.ve_demonstracao()
 $function$;
 
 CREATE OR REPLACE FUNCTION public.reassign_inactive_client_portfolio(p_portfolio_id uuid, p_expected_salesperson_id uuid, p_expected_updated_at timestamp with time zone, p_to_salesperson_id uuid, p_inactivity_threshold_days integer, p_strategy text)
@@ -33784,6 +34156,25 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.ve_demonstracao()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM private.demonstracao_ligada d WHERE d.user_id = auth.uid())
+     AND public.has_role(auth.uid(), 'admin'::public.app_role)
+$function$;
+
+CREATE OR REPLACE FUNCTION public.vendedor_e_de_teste(p_vendedor uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = p_vendedor AND s.eh_teste)
+$function$;
+
 CREATE OR REPLACE FUNCTION public.verify_and_enable_sms(p_code text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -34113,7 +34504,7 @@ BEGIN
         ELSE 0 END,
       COALESCE(AVG(amount) FILTER (WHERE status IN ('completed','won','closed')), 0)::numeric,
       COALESCE(SUM(amount) FILTER (WHERE status IN ('completed','won','closed')), 0)::numeric
-    FROM public.sales
+    FROM private.sales_visiveis
     WHERE created_at >= now() - ($1 || ' days')::interval
       AND (public.is_admin_or_manager(auth.uid()) OR salesperson_id = public.get_current_salesperson_id())
     GROUP BY %I
@@ -34522,6 +34913,7 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.demonstracao_ligada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
@@ -34972,7 +35364,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1086)
+-- 11. POLICIES (1093)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -35255,6 +35647,7 @@ CREATE POLICY "Users can read assigned clients" ON public.clients AS PERMISSIVE 
 CREATE POLICY "Users can update own clients" ON public.clients AS PERMISSIVE FOR UPDATE TO public USING ((auth.uid() = user_id));
 CREATE POLICY "Users can view own clients" ON public.clients AS PERMISSIVE FOR SELECT TO public USING ((auth.uid() = user_id));
 CREATE POLICY "admin_delete_clients" ON public.clients AS PERMISSIVE FOR DELETE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.clients AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Admin or manager delete coaching" ON public.coaching_actions AS PERMISSIVE FOR DELETE TO public USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Admin or manager insert coaching" ON public.coaching_actions AS PERMISSIVE FOR INSERT TO public WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Salesperson updates own coaching status" ON public.coaching_actions AS PERMISSIVE FOR UPDATE TO public USING (((salesperson_id = get_current_salesperson_id()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
@@ -35310,6 +35703,7 @@ CREATE POLICY "Admins/Managers manage commission rules" ON public.commission_rul
 CREATE POLICY "Salespeople view own rules" ON public.commission_rules AS PERMISSIVE FOR SELECT TO public USING (((is_active = true) AND ((salesperson_id = get_current_salesperson_id()) OR (salesperson_id IS NULL))));
 CREATE POLICY "Admins/Managers manage all commissions" ON public.commissions AS PERMISSIVE FOR ALL TO public USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Salespeople view own commissions" ON public.commissions AS PERMISSIVE FOR SELECT TO public USING ((salesperson_id = get_current_salesperson_id()));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.commissions AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "admin manager write coverage history" ON public.committee_coverage_history AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "auth read coverage history" ON public.committee_coverage_history AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "admin manager write extraction runs" ON public.committee_extraction_runs AS PERMISSIVE FOR ALL TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))) WITH CHECK ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
@@ -35775,6 +36169,7 @@ CREATE POLICY "Admins and managers manage orders" ON public.orders AS PERMISSIVE
 CREATE POLICY "Salespeople view assigned orders" ON public.orders AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id IS NOT NULL) AND (salesperson_id = get_current_salesperson_id())));
 CREATE POLICY "Users insert own orders" ON public.orders AS PERMISSIVE FOR INSERT TO public WITH CHECK ((auth.uid() = user_id));
 CREATE POLICY "Users view own orders" ON public.orders AS PERMISSIVE FOR SELECT TO "authenticated" USING ((auth.uid() = user_id));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.orders AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Owners can insert their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Owners can update their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR UPDATE TO "authenticated" USING (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Owners can view their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
@@ -35992,6 +36387,7 @@ CREATE POLICY "Closers can read quotes" ON public.quotes AS PERMISSIVE FOR SELEC
 CREATE POLICY "Closers can update quotes" ON public.quotes AS PERMISSIVE FOR UPDATE TO public USING ((is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id())));
 CREATE POLICY "Salespeople can view own quotes" ON public.quotes AS PERMISSIVE FOR SELECT TO "authenticated" USING (((get_current_salesperson_id() IS NOT NULL) AND (created_by IS NOT NULL) AND (created_by = get_current_salesperson_id())));
 CREATE POLICY "admin_delete_quotes" ON public.quotes AS PERMISSIVE FOR DELETE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.quotes AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Admins e managers podem ler quotes_inbound" ON public.quotes_inbound AS PERMISSIVE FOR SELECT TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)));
 CREATE POLICY "Vendedores podem ver seus próprios orçamentos inbound" ON public.quotes_inbound AS PERMISSIVE FOR SELECT TO "authenticated" USING ((seller_email = ( SELECT salespeople.email
    FROM salespeople
@@ -36106,6 +36502,7 @@ CREATE POLICY "Users can enrich their own leads" ON public.sales AS PERMISSIVE F
 CREATE POLICY "Users can insert own sales" ON public.sales AS PERMISSIVE FOR INSERT TO public WITH CHECK (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Users can read own sales or admins all" ON public.sales AS PERMISSIVE FOR SELECT TO public USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "admin_delete_sales" ON public.sales AS PERMISSIVE FOR DELETE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.sales AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Admins can manage battles" ON public.sales_battles AS PERMISSIVE FOR ALL TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated can read sales_battles" ON public.sales_battles AS PERMISSIVE FOR SELECT TO public USING ((auth.uid() IS NOT NULL));
 CREATE POLICY "Authenticated users can view active assets" ON public.sales_enablement_assets AS PERMISSIVE FOR SELECT TO "authenticated" USING (((is_active = true) OR is_admin_or_manager(auth.uid())));
@@ -36114,6 +36511,7 @@ CREATE POLICY "Admins can delete goals" ON public.sales_goals AS PERMISSIVE FOR 
 CREATE POLICY "Admins can insert goals" ON public.sales_goals AS PERMISSIVE FOR INSERT TO public WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins can update goals" ON public.sales_goals AS PERMISSIVE FOR UPDATE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Users can read own goals or admins all" ON public.sales_goals AS PERMISSIVE FOR SELECT TO public USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.sales_goals AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT vendedor_e_de_teste(salesperson_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "sales_outbox_admin_read" ON public.sales_outbox AS PERMISSIVE FOR SELECT TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Admins can update sales_streaks" ON public.sales_streaks AS PERMISSIVE FOR UPDATE TO "authenticated" USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Anyone can read streaks" ON public.sales_streaks AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
@@ -36125,6 +36523,7 @@ CREATE POLICY "Admin can update any salesperson" ON public.salespeople AS PERMIS
 CREATE POLICY "Admins can insert salespeople" ON public.salespeople AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Users can delete own salesperson record" ON public.salespeople AS PERMISSIVE FOR DELETE TO "authenticated" USING ((auth_user_id = auth.uid()));
 CREATE POLICY "Users can read own full salesperson data" ON public.salespeople AS PERMISSIVE FOR SELECT TO "authenticated" USING (((auth_user_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.salespeople AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR (auth_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Authenticated can view earned badges" ON public.salesperson_badges AS PERMISSIVE FOR SELECT TO "authenticated" USING (true);
 CREATE POLICY "System can insert badges" ON public.salesperson_badges AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = get_current_salesperson_id()));
 CREATE POLICY "Users can update own badges" ON public.salesperson_badges AS PERMISSIVE FOR UPDATE TO "authenticated" USING ((salesperson_id = get_current_salesperson_id()));
@@ -36458,7 +36857,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1939)
+-- 12. GRANTS (1947)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -36684,7 +37083,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.committee_extract
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.committee_extraction_runs TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_chat_messages TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_chat_messages TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_ranking TO authenticated;
+GRANT SELECT ON TABLE public.competitive_ranking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_ranking TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.competitive_seasons TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.competitive_seasons TO service_role;
@@ -36958,7 +37357,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mood_entries TO a
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mood_entries TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mql_qualifications TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mql_qualifications TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.mv_competitive_ranking TO authenticated;
+GRANT SELECT ON TABLE public.mv_competitive_ranking TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.mv_competitive_ranking TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.notification_preferences TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.notification_preferences TO service_role;
@@ -37791,6 +38190,8 @@ GRANT EXECUTE ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p
 GRANT EXECUTE ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.demonstracao_definir(p_ligada boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.demonstracao_definir(p_ligada boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer, _worker_id text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer, _worker_id text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO authenticated;
@@ -38187,6 +38588,8 @@ GRANT EXECUTE ON FUNCTION public.purge_telemetry_retention() TO service_role;
 GRANT EXECUTE ON FUNCTION public.quotes_trava_desconto_acima_da_alcada() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.quotes_trava_desconto_acima_da_alcada() TO service_role;
 GRANT EXECUTE ON FUNCTION public.race_cars_guard_counters() TO service_role;
+GRANT EXECUTE ON FUNCTION public.ranking_com_demonstracao() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ranking_com_demonstracao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.reassign_inactive_client_portfolio(p_portfolio_id uuid, p_expected_salesperson_id uuid, p_expected_updated_at timestamp with time zone, p_to_salesperson_id uuid, p_inactivity_threshold_days integer, p_strategy text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.recompute_engagement_score(_contact_id uuid, _contact_type text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.recompute_engagement_score(_contact_id uuid, _contact_type text) TO service_role;
@@ -38389,6 +38792,10 @@ GRANT EXECUTE ON FUNCTION public.validate_mood_value() TO service_role;
 GRANT EXECUTE ON FUNCTION public.validate_race_event() TO service_role;
 GRANT EXECUTE ON FUNCTION public.validate_session(session_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.validate_session(session_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO service_role;
+GRANT EXECUTE ON FUNCTION public.vendedor_e_de_teste(p_vendedor uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.vendedor_e_de_teste(p_vendedor uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.verify_and_enable_sms(p_code text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.verify_and_enable_sms(p_code text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.verify_and_enable_totp(p_token text) TO authenticated;
@@ -38433,11 +38840,18 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4723)
+-- 14. COMENTARIOS (4738)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
+COMMENT ON TABLE private.demonstracao_ligada IS 'Administradores que estao vendo os dados de demonstracao. Linha existe = chave ligada.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
+COMMENT ON VIEW private.orders_visiveis IS 'Pedidos que quem consulta pode ver. Ver private.sales_visiveis.';
+COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda quem consulta pode ver. Ver private.sales_visiveis.';
+COMMENT ON VIEW private.quotes_reais IS 'Orcamentos sem marca de teste, com a chave ligada ou nao.';
+COMMENT ON VIEW private.quotes_visiveis IS 'Orcamentos que quem consulta pode ver. Ver private.sales_visiveis.';
+COMMENT ON VIEW private.sales_reais IS 'Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui.';
+COMMENT ON VIEW private.sales_visiveis IS 'Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui.';
 COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
@@ -40948,6 +41362,10 @@ COMMENT ON COLUMN public.migration_log.migration_name IS 'Nome ou identificador 
 COMMENT ON COLUMN public.migration_log.notes IS 'Observações adicionais sobre a migração.';
 COMMENT ON COLUMN public.migration_log.status IS 'Estado da execução da migração.';
 COMMENT ON COLUMN public.monthly_sales_summary.deals IS 'Coluna deals da tabela public.monthly_sales_summary. Tipo PostgreSQL: integer. Aceita NULL. Valor padrão: 0.';
+COMMENT ON COLUMN public.monthly_sales_summary.demo_deals IS 'Vendas de demonstracao no mes. Nao estao em deals.';
+COMMENT ON COLUMN public.monthly_sales_summary.demo_lost_deals IS 'Vendas de demonstracao perdidas no mes. Nao estao em lost_deals.';
+COMMENT ON COLUMN public.monthly_sales_summary.demo_revenue IS 'Receita de venda de demonstracao no mes. Nao esta em revenue.';
+COMMENT ON COLUMN public.monthly_sales_summary.demo_won_deals IS 'Vendas de demonstracao ganhas no mes. Nao estao em won_deals.';
 COMMENT ON COLUMN public.monthly_sales_summary.lost_deals IS 'Coluna lost_deals da tabela public.monthly_sales_summary. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.monthly_sales_summary.month IS 'Coluna month da tabela public.monthly_sales_summary. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
 COMMENT ON COLUMN public.monthly_sales_summary.revenue IS 'Coluna revenue da tabela public.monthly_sales_summary. Tipo PostgreSQL: numeric. Aceita NULL. Valor padrão: 0.';
@@ -43109,6 +43527,7 @@ COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrap
 COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
 COMMENT ON FUNCTION public.create_winloss_webhook_subscription(p_url text, p_events text[]) IS 'Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).';
 COMMENT ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) IS 'Etapa 047: aplica a mudanca da solicitacao e marca a decisao na mesma transacao; falha aplicando = nada marcado.';
+COMMENT ON FUNCTION public.demonstracao_definir(p_ligada boolean) IS 'Liga ou desliga, para quem chama, a exibicao dos dados de demonstracao. So administrador.';
 COMMENT ON FUNCTION public.enqueue_v4_callback() IS 'Enfileira em v4_callback_dead_letters a mudança de status de orçamento vindo do Gifts (external_quote_id) para o retorno ao Gifts. Corpo do contrato montado na edge notify-v4-quote-status (contrato-gifts.ts).';
 COMMENT ON FUNCTION public.enqueue_webhook_event(p_event text, p_source_table text, p_source_id uuid, p_payload jsonb) IS 'Enfileira um evento em webhook_outbox se houver webhook ativo assinando o evento. Usada pelas triggers de sales, clients, tasks e approval_requests.';
 COMMENT ON FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid) IS 'Tratador da caixa de entrada do Champions, chamado pelo roteador do kit (evento_inbox_processar). ligacao.registrada do Hello vira item no historico do cliente; tipo sem regra lanca tipo_nao_tratado. Falha lanca excecao (o kit grava em evento_inbox_erros).';
@@ -43155,6 +43574,7 @@ COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, ed
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
 COMMENT ON FUNCTION public.process_weekly_league_reset() IS 'Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.';
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
+COMMENT ON FUNCTION public.ranking_com_demonstracao() IS 'O mesmo ranking do mes com os dados de demonstracao. Vazio para quem nao esta com a chave ligada.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
 COMMENT ON FUNCTION public.record_successful_login_attempt(p_user_agent text) IS 'Registra sucesso exclusivamente para o e-mail do JWT autenticado. EXECUTE para authenticated restaurado em 20270107000000 (o harden de 20260831130000 revogou e nao devolveu; o front chama apos o signIn).';
@@ -43175,6 +43595,8 @@ COMMENT ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_
 COMMENT ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer) IS 'Transição de status via máquina de estados; p_expected_version aplica optimistic locking (conflito → optimistic_lock_conflict). Autoriza dono, closer ou admin/manager.';
 COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servidor chamando award_sale_xp. Idempotente pela própria RPC. Falha de XP vira WARNING: nunca aborta o INSERT/UPDATE da venda. Substitui a dependência do navegador em useSalesRealtime.ts:110.';
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
+COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador com a chave "mostrar demonstracao" ligada.';
+COMMENT ON FUNCTION public.vendedor_e_de_teste(p_vendedor uuid) IS 'Usada pela regra de acesso das metas: a conta de teste fica invisivel para quem consulta.';
 
 -- ==========================================================
 -- 15. ALTER DEFAULT PRIVILEGES (23)

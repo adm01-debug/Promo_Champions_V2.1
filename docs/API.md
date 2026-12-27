@@ -562,7 +562,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `alteracao_pedido_cancelar` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_confirmar_cliente` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_decidir` | 20270336000000_prazo_das_aprovacoes_de_alteracao.sql | authenticated | 1 arquivo(s) |
-| `alteracao_pedido_listar` | 20270336000000_prazo_das_aprovacoes_de_alteracao.sql | authenticated | 1 arquivo(s) |
+| `alteracao_pedido_listar` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_solicitar` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `anonymize_data_subject` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | 1 arquivo(s) |
 | `anonymize_jsonb_pii` | 20261208120000_jsonb_pii_varredura_automatica.sql | authenticated, service_role | 1 arquivo(s) |
@@ -651,7 +651,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `check_quote_expirations` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `check_rate_limit` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `check_report_embed_rate` | 20261217090000_rate_limit_embed_persistente.sql | service_role | — |
-| `check_sla_violations` | 20261202190000_sla_politicas_reseed_e_estagio_canonico.sql | — | 1 arquivo(s) |
+| `check_sla_violations` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
 | `check_webhook_rate_limit` | 20261117050000_webhook_ssrf_e_rate_limit.sql | service_role | — |
 | `claim_credit_outbox` | 20261128130000_analise_credito_primeira_venda.sql | service_role | — |
 | `claim_daily_challenge_reward` | 20261018190100_gamificacao_claim_matchups_rotations.sql | authenticated | 2 arquivo(s) |
@@ -678,7 +678,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `comercial_desconto_avaliar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
 | `comercial_desconto_avaliar_vendedor` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
 | `comercial_desconto_decidir` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
-| `comercial_desconto_fila` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
+| `comercial_desconto_fila` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `comercial_desconto_solicitar` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
 | `comercial_desconto_workflow_id` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
 | `comercial_fato_numero` | 20261230130000_politica_frete_e_prazo.sql | — | — |
@@ -691,13 +691,13 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `comercial_politica_publicar` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | authenticated, service_role | 1 arquivo(s) |
 | `complete_agent_run` | 20261027130000_agent_runs_owner_check_e_grants.sql | service_role | — |
 | `complete_call_recording_ingest_job` | 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql | service_role | — |
-| `compute_challenge_progress_value` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
+| `compute_challenge_progress_value` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | service_role | — |
 | `compute_cohort_retention` | 20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql | authenticated, service_role | 1 arquivo(s) |
 | `compute_customer_health_v2` | 20261216030000_g3_pipeline_vendas_rpcs_e_politicas.sql | authenticated, service_role | 1 arquivo(s) |
-| `compute_forecast_rollup` | 20260416231940_a82b593c-b778-454c-b3ac-97ab40286cfd.sql | — | — |
+| `compute_forecast_rollup` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | — |
 | `compute_optimal_send_time` | 20260417011542_fc8fac96-2267-42a9-83f9-fde79549238b.sql | authenticated, service_role | — |
-| `compute_pipeline_inspection` | 20261112190200_funcoes_activities_ignoram_soft_delete.sql | — | 1 arquivo(s) |
-| `compute_salesperson_retention_cohort` | 20261027120000_sales_status_canonizacao_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
+| `compute_pipeline_inspection` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
+| `compute_salesperson_retention_cohort` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `compute_scheduled_report_next_run` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
 | `convert_quote_to_order` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `count_failed_login_attempts` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
@@ -710,6 +710,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `decide_approval_request` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
 | `decide_commercial_approval` | 20270275000000_aprovacao_so_marca_com_efeito.sql | authenticated, service_role | 1 arquivo(s) |
 | `declare_step_winner` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | 1 arquivo(s) |
+| `demonstracao_definir` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `dequeue_call_recording_ingest_jobs` | 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql | service_role | — |
 | `detect_renewal_risks` | 20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql | — | — |
 | `detect_slow_queries` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
@@ -819,19 +820,19 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `generate_mfa_backup_codes` | 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql | — | — |
 | `generate_sales_forecast` | 20260104181001_stored_procedures_additional.sql | — | — |
 | `gerar_codigo_sms_mfa` | 20261209010000_mfa_sms_entrega_real.sql | authenticated | — |
-| `get_ab_test_results` | 20261201021500_fix_metricas_usam_deal_status.sql | — | 1 arquivo(s) |
+| `get_ab_test_results` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
 | `get_account_engagement_summary` | 20260417174827_5d14e75f-67d1-4c4d-b663-cac1ab830b39.sql | — | 1 arquivo(s) |
 | `get_active_salespeople` | 20260317232651_91700624-5f5f-49e4-b7fb-32b621dd1b10.sql | — | 8 arquivo(s) |
 | `get_app_config_number` | 20261001214000_app_config_sla_xp.sql | authenticated, service_role | — |
 | `get_auto_paused_count` | 20260416194617_15964d76-f47d-46e4-8278-553b2a12f680.sql | — | 1 arquivo(s) |
 | `get_bulk_job_summary` | 20260417172401_58a897ab-98e9-45fb-a275-94c9112b6be4.sql | authenticated | 1 arquivo(s) |
-| `get_cadence_metrics` | 20261201021500_fix_metricas_usam_deal_status.sql | — | 1 arquivo(s) |
+| `get_cadence_metrics` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
 | `get_campaign_delivery_stats` | 20260726201829_a1a4c133-a273-49ce-90de-29793d0be153.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_campaign_optout_rates` | 20260726201605_3607fd5d-02c0-4cd5-954f-0934fc3b2dbe.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_campaign_recovery_rates` | 20260802150910_dbc250ba-8d86-47fb-8b72-f7ce31d58576.sql | authenticated, service_role | 1 arquivo(s) |
-| `get_client_purchase_heatmap` | 20261027210000_r3_db_kpis_fixes.sql | authenticated | 1 arquivo(s) |
-| `get_client_seasonality` | 20261117030000_fix_seasonality_extract_cast.sql | authenticated, service_role | 3 arquivo(s) |
-| `get_client_top_products` | 20260524194411_8e8af783-c606-4d73-9c4f-d79d5bfa277b.sql | — | 2 arquivo(s) |
+| `get_client_purchase_heatmap` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
+| `get_client_seasonality` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 3 arquivo(s) |
+| `get_client_top_products` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 2 arquivo(s) |
 | `get_current_salesperson_id` | 20251214025653_0cf4785a-e064-43d9-9147-8030f118c23c.sql | anon, authenticated | 12 arquivo(s) |
 | `get_current_user_email` | 20251214203613_0747efdb-aa79-4b67-96d1-43465422df9a.sql | — | — |
 | `get_dashboard_kpis` | 20261201021500_fix_metricas_usam_deal_status.sql | authenticated, service_role | 4 arquivo(s) |
@@ -839,16 +840,16 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `get_detailed_kpis` | 20260522142405_6778f36e-85b5-459c-86da-b477c1f1e694.sql | — | — |
 | `get_dialer_queue_stats` | 20260417181059_373308ac-cd9e-4c9f-b695-1c5b3ba6d799.sql | — | 1 arquivo(s) |
 | `get_embedded_report_by_token` | 20270258000000_restricao_dominio_link_relatorio.sql | anon, authenticated, service_role | 1 arquivo(s) |
-| `get_engagement_leaderboard` | 20260417174122_6ffab81c-1745-49c8-9551-aa285faf02f3.sql | — | 1 arquivo(s) |
+| `get_engagement_leaderboard` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
 | `get_global_send_time_stats` | 20260417173508_8c5e3567-b605-4680-883e-e4e336d4b305.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_historical_benchmark` | 20261201021500_fix_metricas_usam_deal_status.sql | — | 1 arquivo(s) |
-| `get_industry_benchmark_stats` | 20261201220000_benchmark_setorial_real.sql | authenticated, service_role | 1 arquivo(s) |
-| `get_industry_seasonality` | 20261117030000_fix_seasonality_extract_cast.sql | authenticated, service_role | 1 arquivo(s) |
-| `get_industry_top_products` | 20261013152000_fix_kpis_auditoria_top25.sql | authenticated, service_role | 1 arquivo(s) |
+| `get_industry_benchmark_stats` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
+| `get_industry_seasonality` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
+| `get_industry_top_products` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_login_lockout_status` | 20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql | anon, authenticated, service_role | 1 arquivo(s) |
 | `get_mfa_status` | 20261001203500_mfa_native_migration_flag.sql | authenticated | 1 arquivo(s) |
 | `get_monthly_sales_benchmark` | 20261116220000_lost_deals_benchmark.sql | authenticated, service_role | 1 arquivo(s) |
-| `get_purchase_intelligence_summary` | 20261027210000_r3_db_kpis_fixes.sql | authenticated | 1 arquivo(s) |
+| `get_purchase_intelligence_summary` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
 | `get_recovery_by_failure_type` | 20260802150910_dbc250ba-8d86-47fb-8b72-f7ce31d58576.sql | authenticated, service_role | 1 arquivo(s) |
 | `get_revenue_forecast` | 20260416195725_4d7ca4a9-1812-4b95-83ca-d216d7fc129c.sql | — | — |
 | `get_salesperson_activity_report` | 20261219700000_get_salesperson_activity_report.sql | authenticated, service_role | — |
@@ -943,7 +944,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `override_quote_approval_free_email` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
 | `pedido_envio_parcial_cancelar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_decidir` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
-| `pedido_envio_parcial_fila` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
+| `pedido_envio_parcial_fila` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_solicitar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_prazo_registrar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `pedido_setores_gravar` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
@@ -956,7 +957,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | authenticated, service_role | — |
+| `private` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -967,6 +968,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `purge_telemetry_retention` | 20260831130001_repair_cron_and_fk_indexes.sql | service_role | — |
 | `quotes_trava_desconto_acima_da_alcada` | 20261230170000_alcada_desconto_parametrizada.sql | — | — |
 | `race_cars_guard_counters` | 20261019153000_lgpd_gamificacao_r2.sql | — | — |
+| `ranking_com_demonstracao` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
 | `reassign_inactive_client_portfolio` | 20260830000002_harden_lead_routing.sql | service_role | — |
 | `recompute_engagement_score` | 20260417105640_f90fe72d-ce4d-4999-9ab0-239b02795e32.sql | — | — |
 | `reconcile_forecast_accuracy` | 20261201021500_fix_metricas_usam_deal_status.sql | — | — |
@@ -1118,11 +1120,13 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `validate_mood_value` | 20270313000000_gravacoes_que_sempre_falham.sql | — | — |
 | `validate_race_event` | 20260419145440_18e5089e-576c-497e-8cb9-3fce68746a1b.sql | — | — |
 | `validate_session` | 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql | — | 1 arquivo(s) |
+| `ve_demonstracao` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
+| `vendedor_e_de_teste` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
 | `verify_and_enable_sms` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
 | `verify_and_enable_totp` | 20260402114944_69ceffa7-70a2-44d1-9c6d-ba4872fdbc77.sql | — | — |
 | `verify_mfa_code` | 20260402114944_69ceffa7-70a2-44d1-9c6d-ba4872fdbc77.sql | — | 1 arquivo(s) |
 | `verify_reauth_request` | 20261001203400_reauth_stepup_hardening.sql | authenticated | 1 arquivo(s) |
-| `win_rate_breakdown` | 20261027120000_sales_status_canonizacao_rpcs.sql | — | — |
+| `win_rate_breakdown` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | — |
 
 ### RPCs chamadas no front sem definição encontrada nas migrations
 

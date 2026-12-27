@@ -7,7 +7,7 @@
     "itens_de_menu": 235,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1090,
+    "hooks_distintos": 1091,
     "problemas": 0
   },
   "urls": [
@@ -6292,7 +6292,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 95,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6329,6 +6329,10 @@
         {
           "nome": "useDeleteFeatureFlag",
           "arquivo": "src/hooks/useFeatureFlagsAdmin.ts"
+        },
+        {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
         },
         {
           "nome": "useDesativarLegacy2FA",
@@ -6463,6 +6467,7 @@
       "rpcs": [
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
+        "demonstracao_definir",
         "disable_sms",
         "disable_totp",
         "fn_commission_rates_for_salespeople",
@@ -6476,6 +6481,7 @@
         "regenerate_backup_codes",
         "set_mfa_preferred_method",
         "setup_sms_mfa",
+        "ve_demonstracao",
         "verify_and_enable_sms",
         "verify_mfa_code",
         "verify_reauth_request"
@@ -14748,7 +14754,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 35,
+      "arquivos_lidos": 36,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14765,6 +14771,10 @@
         {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
+        },
+        {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -14797,10 +14807,12 @@
         "registrar-dispositivo-login"
       ],
       "rpcs": [
+        "demonstracao_definir",
         "is_ip_blocked",
         "is_ip_whitelisted",
         "record_failed_login_attempt",
-        "record_successful_login_attempt"
+        "record_successful_login_attempt",
+        "ve_demonstracao"
       ],
       "tabelas": [
         "blocked_ips",
@@ -20197,6 +20209,13 @@
       "arquivo": "src/hooks/useDemandForecast.ts",
       "urls": [
         "/previsao-demanda"
+      ]
+    },
+    "useDemonstracao": {
+      "arquivo": "src/hooks/admin/useDemonstracao.ts",
+      "urls": [
+        "/configuracoes",
+        "/relatorios/vendas"
       ]
     },
     "useDesativarLegacy2FA": {
