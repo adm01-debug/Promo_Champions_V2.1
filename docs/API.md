@@ -119,7 +119,7 @@ Total: 190 functions.
 | `pipeline-pulse-aggregator` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {error} |
 | `predict-deal-velocity` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | batch, limit, sale_id | JSON {count, error} |
 | `receive-quote-sync` | assinatura do provedor · verify_jwt off | só POST | ts, quote_id, form-urlencoded/texto | JSON |
-| `receive-quote-webhook` | API key · verify_jwt off | só POST | action, quote, pdf_base64, timestamp, contrato:quoteSync | JSON {error, message, accepted_statuses, success, quote_i… |
+| `receive-quote-webhook` | API key · verify_jwt off | só POST | action, quote, pdf_base64, timestamp, contrato:quoteSync | JSON {error, message, accepted_statuses, success} |
 | `recompute-stage-baselines` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON |
 | `send-quote-to-client` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | quote_id, channels, custom_message | JSON {error, success, channels, pdf_url, pdf_attached} |
 | `winloss-webhook-dispatcher` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | __request_id, event, __target_subscription_id, __replay_of | JSON |
@@ -699,7 +699,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `compute_pipeline_inspection` | 20261112190200_funcoes_activities_ignoram_soft_delete.sql | — | 1 arquivo(s) |
 | `compute_salesperson_retention_cohort` | 20261027120000_sales_status_canonizacao_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `compute_scheduled_report_next_run` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
-| `convert_quote_to_order` | 20260718000005_fix_trg_convert_quote_to_order_guard.sql | service_role | — |
+| `convert_quote_to_order` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `count_failed_login_attempts` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
 | `create_activities_from_action_items` | 20261202180000_action_items_viram_tarefas.sql | authenticated | 1 arquivo(s) |
@@ -1028,7 +1028,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_combo_on_activity` | 20261117001000_combo_gamificacao_trigger.sql | — | — |
 | `sync_performance_bets` | 20261112140200_activities_soft_delete_apostas_placar.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
-| `sync_quote_from_webhook` | 20261219630000_status_oficial_orcamento_so_no_champions.sql | service_role | — |
+| `sync_quote_from_webhook` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `sync_quote_to_sale_status` | 20270339000000_orcamento_vencido_sai_com_motivo.sql | service_role | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |

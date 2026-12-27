@@ -3,20 +3,25 @@
 -- pedido, e o vendedor ve onde ele esta.
 --
 -- 1. public.pedido_fato guarda cada aviso ligado a um pedido (uma linha por item, quando o aviso cita
---    itens). So cresce; o mesmo aviso nao entra duas vezes. Le quem ja le o pedido.
+--    itens). So cresce. O mesmo aviso nao entra duas vezes, nem o mesmo fato reenviado com outro
+--    evento_id: referencia e a remessa, a ordem ou o documento de que ele fala. Reenvio com outra
+--    quantidade e correcao: vale o ultimo. Le quem ja le o pedido, e o Coordenador Comercial.
 -- 2. orders.etapa e a etapa em que TODOS os itens ja chegaram. Compra, conferencia, gravacao e manuseio
 --    contam o item com 90 por cento da quantidade vendida (perda e sobra sao normais); despacho e
 --    entrega, so com tudo.
 -- 3. O primeiro aviso poe o pedido em preparacao; tudo despachado, enviado; tudo entregue, entregue.
---    Nunca volta e nunca mexe em pedido pendente ou cancelado (o aviso fica guardado, e a gestao e
---    avisada quando o pedido esta cancelado).
+--    Nunca volta e nunca mexe em pedido pendente ou cancelado, nem na etapa (o aviso fica guardado, e
+--    a gestao e avisada quando o pedido esta cancelado).
 -- 4. Cada tipo so vale vindo do sistema dono dele. Credito decidido usa a mesma
 --    aplicar_decisao_credito de hoje.
+--    Compra que junta pedidos anda os que existem; o que nao existe nao segura os outros. Aviso que
+--    falha (pedido inexistente, origem errada) avisa a gestao, alem de ficar em evento_inbox_erros.
 -- 5. Tipo que ninguem trata deixa de virar erro: fica na lista de avisos sem tratador do kit.
 --
 -- Nenhum destino e ligado e nenhum pedido existente muda aqui.
 --
--- Rollback: recriar public.eventos_tratador_do_sistema como em 20270338000000. A tabela e as colunas
+-- Rollback: recriar public.eventos_tratador_do_sistema como em 20270338000000 e DROP do gatilho
+-- trg_inbox_erro_de_pedido. A tabela e as colunas
 -- podem ficar.
 
 BEGIN;
@@ -30,7 +35,8 @@ CREATE TABLE IF NOT EXISTS public.pedido_fato (
   etapa text,
   titulo text NOT NULL,
   detalhe text,
-  quantidade numeric,
+  quantidade numeric CHECK (quantidade >= 0),
+  referencia text,
   ocorrido_em timestamptz NOT NULL,
   criado_em timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT pedido_fato_uma_vez UNIQUE NULLS NOT DISTINCT (evento_id, order_id, order_item_id),
@@ -38,18 +44,23 @@ CREATE TABLE IF NOT EXISTS public.pedido_fato (
     'gravado', 'manuseado', 'pronto_para_faturar', 'faturado', 'despachado', 'entregue'))
 );
 CREATE INDEX IF NOT EXISTS pedido_fato_order_idx ON public.pedido_fato (order_id, ocorrido_em);
+CREATE INDEX IF NOT EXISTS pedido_fato_referencia_idx ON public.pedido_fato (order_id, tipo, referencia) WHERE referencia IS NOT NULL;
 CREATE INDEX IF NOT EXISTS pedido_fato_item_idx ON public.pedido_fato (order_item_id) WHERE order_item_id IS NOT NULL;
 COMMENT ON TABLE public.pedido_fato IS
   'O que os outros setores avisaram sobre o pedido, um registro por aviso e item. So cresce: nao tem updated_at.';
+COMMENT ON COLUMN public.pedido_fato.referencia IS
+  'De que o aviso fala (remessa, ordem, documento). Dois avisos com a mesma referencia sao o mesmo fato: conta o ultimo.';
 ALTER TABLE public.pedido_fato ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.pedido_fato FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON SEQUENCE public.pedido_fato_id_seq FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.pedido_fato TO authenticated;
 GRANT SELECT, INSERT ON TABLE public.pedido_fato TO service_role;
 DROP POLICY IF EXISTS pedido_fato_le_quem_le_o_pedido ON public.pedido_fato;
 CREATE POLICY pedido_fato_le_quem_le_o_pedido ON public.pedido_fato
   FOR SELECT TO authenticated
   -- a consulta em orders passa pelas regras de acesso de quem le
-  USING (EXISTS (SELECT 1 FROM public.orders o WHERE o.id = pedido_fato.order_id));
+  USING (public.pode_aprovar_comercial()
+         OR EXISTS (SELECT 1 FROM public.orders o WHERE o.id = pedido_fato.order_id));
 
 ALTER TABLE public.orders
   ADD COLUMN IF NOT EXISTS etapa text,
@@ -58,7 +69,8 @@ COMMENT ON COLUMN public.orders.etapa IS
   'Etapa em que todos os itens ja chegaram, calculada dos avisos em pedido_fato. Nula: nenhum aviso ainda.';
 COMMENT ON COLUMN public.orders.etapa_em IS 'Quando a etapa mudou pela ultima vez.';
 
--- Quem pode publicar cada tipo (inicio do nome da origem). Nulo: nao e aviso de pedido.
+-- Quem pode publicar cada tipo: o nome que o sistema usa como origem, com ou sem versao no fim.
+-- Nulo: nao e aviso de pedido.
 CREATE OR REPLACE FUNCTION private.pedido_retorno_origem(p_tipo text)
 RETURNS text
 LANGUAGE sql
@@ -66,15 +78,15 @@ IMMUTABLE
 SET search_path = ''
 AS $$
   SELECT CASE
-    WHEN p_tipo = 'compra.emitida' THEN '^(promo_)?supply'
-    WHEN p_tipo IN ('triagem.ok', 'pedido.completo', 'devolucao.recebida') THEN '^estoki'
-    WHEN p_tipo IN ('os.fechada', 'layout.entregue') THEN '^(promo_)?design'
-    WHEN p_tipo IN ('gravacao.concluida', 'manuseio.concluido') THEN '^fast'
-    WHEN p_tipo = 'primeira_peca.registrada' THEN '^(fast|(promo_)?supply)'
-    WHEN p_tipo = 'primeira_peca.decidida' THEN '^(fast|(promo_)?(supply|design|champions))'
-    WHEN p_tipo IN ('nf.autorizada', 'titulo.pago', 'pagamento.efetuado', 'credito.decidido') THEN '^(promo_)?finance'
-    WHEN p_tipo IN ('despacho.data_confirmada', 'frete_final.apurado', 'pedido.despachado', 'pedido.entregue') THEN '^loggi'
-    WHEN p_tipo = 'corrida.status' THEN '^lalamove'
+    WHEN p_tipo = 'compra.emitida' THEN '^(promo_)?supply(_v[0-9]+)?$'
+    WHEN p_tipo IN ('triagem.ok', 'pedido.completo', 'devolucao.recebida') THEN '^estoki(_v[0-9]+)?$'
+    WHEN p_tipo IN ('os.fechada', 'layout.entregue') THEN '^(promo_)?design(_v[0-9]+)?$'
+    WHEN p_tipo IN ('gravacao.concluida', 'manuseio.concluido') THEN '^fast(_gravacoes)?(_v[0-9]+)?$'
+    WHEN p_tipo = 'primeira_peca.registrada' THEN '^(fast(_gravacoes)?|(promo_)?supply)(_v[0-9]+)?$'
+    WHEN p_tipo = 'primeira_peca.decidida' THEN '^(fast(_gravacoes)?|(promo_)?(supply|design|champions))(_v[0-9]+)?$'
+    WHEN p_tipo IN ('nf.autorizada', 'titulo.pago', 'pagamento.efetuado', 'credito.decidido') THEN '^(promo_)?finance(_v[0-9]+)?$'
+    WHEN p_tipo IN ('despacho.data_confirmada', 'frete_final.apurado', 'pedido.despachado', 'pedido.entregue') THEN '^loggi(_flow)?(_v[0-9]+)?$'
+    WHEN p_tipo = 'corrida.status' THEN '^lalamove(_v[0-9]+)?$'
   END
 $$;
 
@@ -96,11 +108,17 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  WITH por_item AS (
+  WITH fato AS (
+    -- o mesmo fato reenviado conta uma vez, pelo ultimo aviso
+    SELECT DISTINCT ON (f.etapa, f.order_item_id, COALESCE(f.referencia, f.id::text))
+           f.etapa, f.order_item_id, f.quantidade
+      FROM public.pedido_fato f
+     WHERE f.order_id = p_order_id AND f.etapa IS NOT NULL
+     ORDER BY f.etapa, f.order_item_id, COALESCE(f.referencia, f.id::text), f.ocorrido_em DESC, f.id DESC
+  ), por_item AS (
     SELECT i.id, f.etapa, sum(COALESCE(f.quantidade, i.quantity)) AS qtd, i.quantity
       FROM public.order_items i
-      JOIN public.pedido_fato f ON f.order_id = i.order_id AND f.etapa IS NOT NULL
-       AND (f.order_item_id = i.id OR f.order_item_id IS NULL)
+      JOIN fato f ON f.order_item_id = i.id OR f.order_item_id IS NULL
      WHERE i.order_id = p_order_id AND NOT i.eh_frete
      GROUP BY i.id, f.etapa, i.quantity
   ), do_item AS (
@@ -114,6 +132,23 @@ AS $$
   SELECT (ARRAY['arte_fechada', 'compra_emitida', 'material_aprovado', 'gravado', 'manuseado',
                 'pronto_para_faturar', 'faturado', 'despachado', 'entregue'])[min(COALESCE(ordem, 0))]
     FROM do_item
+$$;
+
+CREATE OR REPLACE FUNCTION private.pedido_retorno_avisar_gestao(p_evento_id uuid, p_tipo text, p_erro text)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, metadata)
+  SELECT DISTINCT r.user_id, 'pedido_etapa', 'Aviso de outro setor nao entrou no pedido',
+         'Aviso ' || p_tipo || ': ' || left(p_erro, 300), 'system', 'high',
+         jsonb_build_object('evento_id', p_evento_id, 'tipo', p_tipo)
+    FROM public.user_roles r
+   WHERE r.role::text IN ('admin', 'manager')
+     AND NOT EXISTS (SELECT 1 FROM public.notifications n
+                      WHERE n.user_id = r.user_id AND n.type = 'pedido_etapa'
+                        AND n.metadata->>'evento_id' = p_evento_id::text)
 $$;
 
 CREATE OR REPLACE FUNCTION private.pedido_tratar_retorno(p_evento_id uuid)
@@ -131,6 +166,10 @@ DECLARE
   v_detalhe text;
   v_avisa  boolean := false;  -- o vendedor precisa saber ou agir
   v_quando timestamptz;
+  v_ref    text;
+  v_varios boolean;
+  v_erro   text;
+  v_fora   text[] := '{}';
   v_linhas jsonb := '[]'::jsonb;  -- [{pedido, item, quantidade}]
   l        record;
   o        public.orders%ROWTYPE;
@@ -205,12 +244,35 @@ BEGIN
       END IF;
   END CASE;
 
+  -- De que ele fala: sem isto, o mesmo fato reenviado com outro evento_id contaria duas vezes.
+  v_ref := CASE
+    WHEN e.tipo IN ('pedido.completo', 'pedido.despachado', 'pedido.entregue') THEN d->>'remessa_id'
+    WHEN e.tipo = 'compra.emitida' THEN e.ids->>'supply_pedido_compra_id'
+    WHEN e.tipo = 'triagem.ok' THEN (e.ids->>'supply_pedido_compra_id') || '|' || (d->>'aprovado_em') || '|' || COALESCE(d->>'lote', '')
+    WHEN e.tipo IN ('gravacao.concluida', 'manuseio.concluido') THEN (e.ids->>'fast_ordem_id') || '|' || (d->>'concluido_em')
+    WHEN e.tipo = 'os.fechada' THEN e.ids->>'design_os_id'
+    WHEN e.tipo = 'layout.entregue' THEN (e.ids->>'layout_id') || '|' || (d->>'ciclo') || '|' || (d->>'situacao')
+    WHEN e.tipo = 'primeira_peca.registrada' THEN e.ids->>'primeira_peca_id'
+    WHEN e.tipo = 'primeira_peca.decidida' THEN (e.ids->>'primeira_peca_id') || '|' || (d->>'aprovador') || '|' || (d->>'decidida_em')
+    WHEN e.tipo = 'nf.autorizada' THEN e.ids->>'finance_nf_id'
+    WHEN e.tipo IN ('titulo.pago', 'pagamento.efetuado') THEN d->>'pagamento_id'
+    WHEN e.tipo = 'credito.decidido' THEN (e.ids->>'champions_credito_id') || '|' || (d->>'decidido_em')
+    WHEN e.tipo = 'despacho.data_confirmada' THEN (d->>'despacho_limite') || '|' || (d->>'confirmado_em')
+    WHEN e.tipo = 'frete_final.apurado' THEN d->>'apurado_em'
+    WHEN e.tipo = 'devolucao.recebida' THEN (e.ids->>'estoki_recebimento_id') || '|' || (d->>'recebida_em')
+    WHEN e.tipo = 'corrida.status' THEN (d->>'corrida_id') || '|' || (d->>'status')
+  END;
+  -- Sem o campo, so e o mesmo fato se tudo for igual, inclusive a hora em que aconteceu.
+  v_ref := COALESCE(NULLIF(btrim(v_ref), ''), md5(e.ids::text || d::text || COALESCE(e.ocorrido_em::text, '')));
+
   -- A quem o aviso se refere: por item quando ele cita itens e nao vale para o pedido inteiro.
   IF e.tipo = 'compra.emitida' AND jsonb_typeof(d->'itens') = 'array' THEN
     -- na v2 uma compra junta itens de varios pedidos; na v1 o pedido vem em ids
     SELECT COALESCE(jsonb_agg(jsonb_build_object('pedido', COALESCE(i->>'champions_pedido_id', e.ids->>'champions_pedido_id'),
                                                  'item', i->>'champions_item_id', 'quantidade', i->'quantidade')), '[]')
-      INTO v_linhas FROM jsonb_array_elements(d->'itens') i;
+      INTO v_linhas FROM jsonb_array_elements(d->'itens') i
+     -- compra para estoque vem na mesma ordem, sem pedido
+     WHERE COALESCE(i->>'champions_pedido_id', e.ids->>'champions_pedido_id', '') <> '';
   ELSIF e.tipo IN ('pedido.completo', 'pedido.despachado', 'pedido.entregue')
         AND NOT COALESCE((d->>'entrega_total')::boolean, false) THEN
     SELECT COALESCE(jsonb_agg(jsonb_build_object('pedido', e.ids->>'champions_pedido_id',
@@ -231,26 +293,43 @@ BEGIN
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'sem_pedido');
   END IF;
 
+  SELECT count(DISTINCT x->>'pedido') > 1 INTO v_varios FROM jsonb_array_elements(v_linhas) x;
+
   FOR l IN SELECT DISTINCT x->>'pedido' AS pedido FROM jsonb_array_elements(v_linhas) x ORDER BY 1 LOOP
+    v_erro := NULL;
+    o := NULL;
     IF l.pedido IS NULL OR l.pedido !~ c_uuid THEN
-      RAISE EXCEPTION 'pedido_invalido: %', COALESCE(l.pedido, 'vazio');
+      v_erro := 'pedido_invalido: ' || COALESCE(l.pedido, 'vazio');
+    ELSE
+      SELECT * INTO o FROM public.orders WHERE id = l.pedido::uuid FOR UPDATE;
+      IF o.id IS NULL THEN
+        v_erro := 'pedido_inexistente: ' || l.pedido;
+      ELSIF EXISTS (SELECT 1 FROM jsonb_array_elements(v_linhas) x
+                     WHERE x->>'pedido' = l.pedido AND x->>'item' IS NOT NULL
+                       AND NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = o.id AND i.id::text = lower(x->>'item'))) THEN
+        v_erro := 'item_fora_do_pedido: ' || l.pedido;
+      END IF;
     END IF;
-    SELECT * INTO o FROM public.orders WHERE id = l.pedido::uuid FOR UPDATE;
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'pedido_inexistente: %', l.pedido;
-    END IF;
-    IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_linhas) x
-                WHERE x->>'pedido' = l.pedido AND x->>'item' IS NOT NULL
-                  AND NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = o.id AND i.id::text = lower(x->>'item'))) THEN
-      RAISE EXCEPTION 'item_fora_do_pedido: %', l.pedido;
+    IF v_erro IS NOT NULL THEN
+      IF NOT v_varios THEN
+        RAISE EXCEPTION '%', v_erro;
+      END IF;
+      -- um pedido ruim nao segura os outros da mesma compra
+      v_fora := v_fora || v_erro;
+      CONTINUE;
     END IF;
 
-    INSERT INTO public.pedido_fato (evento_id, order_id, order_item_id, tipo, etapa, titulo, detalhe, quantidade, ocorrido_em)
-    SELECT e.evento_id, o.id, (x->>'item')::uuid, e.tipo, v_etapa, v_titulo, left(v_detalhe, 300),
-           sum((x->>'quantidade')::numeric), v_quando
-      FROM jsonb_array_elements(v_linhas) x
-     WHERE x->>'pedido' = l.pedido
-     GROUP BY x->>'item'
+    INSERT INTO public.pedido_fato (evento_id, order_id, order_item_id, tipo, etapa, titulo, detalhe, quantidade, referencia, ocorrido_em)
+    SELECT e.evento_id, o.id, g.item, e.tipo, v_etapa, v_titulo, left(v_detalhe, 300), g.quantidade, v_ref, v_quando
+      FROM (SELECT (x->>'item')::uuid AS item, sum((x->>'quantidade')::numeric) AS quantidade
+              FROM jsonb_array_elements(v_linhas) x WHERE x->>'pedido' = l.pedido GROUP BY 1) g
+     -- reenvio igual ao ultimo aviso do mesmo fato: nada a guardar nem a avisar de novo
+     WHERE NOT EXISTS (
+             SELECT 1 FROM (SELECT f.quantidade FROM public.pedido_fato f
+                             WHERE f.order_id = o.id AND f.tipo = e.tipo AND f.referencia = v_ref
+                               AND f.order_item_id IS NOT DISTINCT FROM g.item
+                             ORDER BY f.ocorrido_em DESC, f.id DESC LIMIT 1) u
+              WHERE u.quantidade IS NOT DISTINCT FROM g.quantidade)
     ON CONFLICT ON CONSTRAINT pedido_fato_uma_vez DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     v_pedidos := v_pedidos || l.pedido;
@@ -265,6 +344,7 @@ BEGIN
     v_nova := private.pedido_etapa_calcular(o.id);
     UPDATE public.orders SET etapa = v_nova, etapa_em = v_quando
      WHERE id = o.id AND etapa IS DISTINCT FROM v_nova
+       AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered')
        AND COALESCE(private.pedido_etapa_ordem(v_nova), 0) > COALESCE(private.pedido_etapa_ordem(etapa), 0);
     -- Avisos de producao so existem depois de o pedido seguir: pendente e cancelado nao andam.
     IF o.status = 'confirmed' AND v_etapa IS NOT NULL THEN
@@ -294,10 +374,40 @@ BEGIN
     END IF;
   END LOOP;
 
+  IF cardinality(v_pedidos) = 0 THEN
+    RAISE EXCEPTION '%', array_to_string(v_fora, '; ');
+  END IF;
+  IF cardinality(v_fora) > 0 THEN
+    PERFORM private.pedido_retorno_avisar_gestao(e.evento_id, e.tipo, array_to_string(v_fora, '; '));
+  END IF;
   RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'pedidos', to_jsonb(v_pedidos),
-                            'fatos', v_gravou, 'etapa', v_etapa);
+                            'fatos', v_gravou, 'etapa', v_etapa, 'fora', to_jsonb(v_fora));
 END;
 $$;
+
+-- O tratador que falha e desfeito inteiro pelo roteador do kit, que guarda o motivo em
+-- evento_inbox_erros. E dali que a gestao fica sabendo, uma vez por aviso.
+CREATE OR REPLACE FUNCTION private.tg_inbox_erro_de_pedido()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF private.pedido_retorno_origem(NEW.tipo) IS NOT NULL THEN
+    PERFORM private.pedido_retorno_avisar_gestao(NEW.evento_id, NEW.tipo, NEW.erro);
+  END IF;
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'gestao nao avisada do aviso %: % (%)', NEW.evento_id, SQLERRM, SQLSTATE;
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_inbox_erro_de_pedido ON public.evento_inbox_erros;
+CREATE TRIGGER trg_inbox_erro_de_pedido
+  AFTER INSERT ON public.evento_inbox_erros
+  FOR EACH ROW EXECUTE FUNCTION private.tg_inbox_erro_de_pedido();
 
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
@@ -400,6 +510,8 @@ REVOKE ALL ON FUNCTION private.pedido_retorno_origem(text) FROM PUBLIC, anon, au
 REVOKE ALL ON FUNCTION private.pedido_etapa_ordem(text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_etapa_calcular(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_tratar_retorno(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.pedido_retorno_avisar_gestao(uuid, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.tg_inbox_erro_de_pedido() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.eventos_tratador_do_sistema(uuid) FROM PUBLIC, anon, authenticated;
 
 COMMIT;

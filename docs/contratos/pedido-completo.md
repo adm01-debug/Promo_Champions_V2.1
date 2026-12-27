@@ -58,8 +58,9 @@ A linha de frete do Gifts (`gifts_tipo: "frete"`) vira `valor_frete`; não vai c
 ```
 
 - `itens` dentro da entrega só quando há mais de um endereço; a soma por item tem de dar o total.
-- Endereço incompleto é aceito e aparece como falta. `tipo` fora da lista e data fora de
-  `AAAA-MM-DD` são recusados com o nome do campo.
+- Endereço incompleto é aceito e aparece como falta. `tipo` fora da lista é recusado com o nome do
+  campo. `data_evento` que não existe é ignorada, o resto entra, e a resposta traz `avisos`.
+- `gifts_item_id` por linha é obrigatório na prática: é ele que separa duas cores do mesmo produto.
 - Nunca nome, e-mail ou telefone de contato: a pessoa vai só pelo `singu_contato_id`.
 
 ## Vendedor e pedido de teste

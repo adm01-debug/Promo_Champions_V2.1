@@ -236,6 +236,7 @@ BEGIN
       'faltas', (SELECT jsonb_agg(DISTINCT CASE x
                    WHEN 'empresa' THEN 'contato' WHEN 'razao_social' THEN 'cnpj' WHEN 'data_evento' THEN 'prazo'
                    WHEN 'itens' THEN 'item_sem_produto' WHEN 'fornecimento' THEN 'item_sem_produto'
+                   WHEN 'total_nao_confere' THEN 'item_sem_produto'
                    WHEN 'divisao_por_endereco' THEN 'endereco_entrega' ELSE x END) FROM unnest(v_falta) x)),
     (SELECT jsonb_object_agg(k, v) FROM jsonb_each(p->'ids') AS j(k, v)
       WHERE k IN ('champions_pedido_id', 'singu_empresa_id', 'dp_colaborador_id', 'gifts_orcamento_id')),
