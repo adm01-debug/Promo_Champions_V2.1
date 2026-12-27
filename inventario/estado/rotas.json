@@ -7,7 +7,7 @@
     "itens_de_menu": 235,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1094,
+    "hooks_distintos": 1101,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -278,6 +278,14 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useCaminhoDoCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useCancelamentos",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useCancelarAlteracao",
@@ -298,6 +306,14 @@
         {
           "nome": "useDecidirAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDecidirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDesistirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useEnviosParciaisDoPedido",
@@ -338,6 +354,10 @@
         {
           "nome": "usePedidoSetores",
           "arquivo": "src/hooks/orders/usePedidoSetores.ts"
+        },
+        {
+          "nome": "usePedirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "usePedirExcecaoComercial",
@@ -389,6 +409,13 @@
         "is_ip_blocked",
         "is_ip_whitelisted",
         "override_quote_approval_free_email",
+        "pedido_cancelamento_decidir",
+        "pedido_cancelamento_desistir",
+        "pedido_cancelamento_listar",
+        "pedido_cancelamento_previa",
+        "pedido_cancelamento_solicitar",
+        "pedido_direcao_definir",
+        "pedido_direcao_listar",
         "pedido_envio_parcial_cancelar",
         "pedido_envio_parcial_decidir",
         "pedido_envio_parcial_fila",
@@ -3212,7 +3239,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -3225,6 +3252,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCancelamentos",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useCancelarAlteracao",
@@ -3243,8 +3274,24 @@
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
         },
         {
+          "nome": "useDecidirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
           "nome": "useDefinirAprovador",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDefinirDirecao",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDesistirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDirecao",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -3296,6 +3343,13 @@
         "is_ip_blocked",
         "is_ip_whitelisted",
         "override_quote_approval_free_email",
+        "pedido_cancelamento_decidir",
+        "pedido_cancelamento_desistir",
+        "pedido_cancelamento_listar",
+        "pedido_cancelamento_previa",
+        "pedido_cancelamento_solicitar",
+        "pedido_direcao_definir",
+        "pedido_direcao_listar",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
         "register_quote_client_approval"
@@ -18526,6 +18580,12 @@
         "/race-arena/tv"
       ]
     },
+    "useCaminhoDoCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useCampaignDeliveryStats": {
       "arquivo": "src/hooks/email/useCampaignDeliveryStats.ts",
       "urls": [
@@ -18572,6 +18632,13 @@
       "arquivo": "src/hooks/sequences/useSendTimeOptimization.ts",
       "urls": [
         "/engagement/send-time"
+      ]
+    },
+    "useCancelamentos": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
       ]
     },
     "useCancelarAlteracao": {
@@ -19905,6 +19972,13 @@
         "/alteracoes-de-pedido"
       ]
     },
+    "useDecidirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useDecidirTeste": {
       "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
       "urls": [
@@ -19931,6 +20005,12 @@
     },
     "useDefinirAprovador": {
       "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
+      ]
+    },
+    "useDefinirDirecao": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
       "urls": [
         "/alteracoes-de-pedido"
       ]
@@ -20243,6 +20323,13 @@
         "/admin/design-inbound"
       ]
     },
+    "useDesistirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useDetectCoachingOpportunities": {
       "arquivo": "src/hooks/coaching/useCoachingOpportunities.ts",
       "urls": [
@@ -20286,6 +20373,12 @@
       "arquivo": "src/hooks/useDigitalSignatures.ts",
       "urls": [
         "/assinatura-digital"
+      ]
+    },
+    "useDirecao": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
       ]
     },
     "useDirtyFields": {
@@ -21851,6 +21944,12 @@
     },
     "usePedidoSetores": {
       "arquivo": "src/hooks/orders/usePedidoSetores.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
+    "usePedirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
       ]

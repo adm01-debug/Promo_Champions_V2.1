@@ -947,6 +947,13 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `orcamento_registrar_mudanca` | 20270349000000_cliente_pediu_mudanca_no_orcamento.sql | authenticated, service_role | 1 arquivo(s) |
 | `origem_de_embed_permitida` | 20270258000000_restricao_dominio_link_relatorio.sql | authenticated, service_role | — |
 | `override_quote_approval_free_email` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
+| `pedido_cancelamento_decidir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_cancelamento_desistir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_cancelamento_listar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_cancelamento_previa` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_cancelamento_solicitar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_direcao_definir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_direcao_listar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_cancelar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_decidir` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_fila` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
@@ -962,7 +969,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270352000000_sinal_e_modo_fiscal_do_financeiro.sql | authenticated, service_role | — |
+| `private` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
