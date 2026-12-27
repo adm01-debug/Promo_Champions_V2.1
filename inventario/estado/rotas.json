@@ -4,7 +4,7 @@
   "resumo": {
     "urls": 198,
     "paginas_distintas": 186,
-    "itens_de_menu": 235,
+    "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
     "hooks_distintos": 1103,
@@ -12568,6 +12568,11 @@
         {
           "rotulo": "Pipeline",
           "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Pipeline",
+          "perfil": "gestao",
           "grupo": null
         },
         {
