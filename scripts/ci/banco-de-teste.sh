@@ -15,7 +15,7 @@ cli="npx --yes supabase@${SUPABASE_CLI:-3.8.0}"
 
 cd "$pasta"
 $cli init --force >/dev/null
-sed -i -E 's/^major_version = .*/major_version = 17/' supabase/config.toml
+grep -q '"major_version": 17' supabase/config.jsonc || { echo '::error::o Supabase local não está no Postgres 17, como a base oficial'; exit 1; }
 $cli start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta,supavisor
 eval "$($cli status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
 echo "::add-mask::$SERVICE_ROLE_KEY"
