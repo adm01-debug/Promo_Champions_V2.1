@@ -91,8 +91,10 @@ describe('DadosDosSetoresCard', () => {
     await user.click(tela.getByRole('button', { name: 'Outro endereço de entrega' }));
     const divisao = tela.getAllByLabelText('Caneca (total 100)');
     expect(divisao).toHaveLength(2);
-    await user.type(divisao[0], '60');
-    await user.type(tela.getAllByLabelText('Cidade')[0], 'Campinas');
+    const [caneca] = divisao;
+    const [cidade] = tela.getAllByLabelText('Cidade');
+    await user.type(caneca!, '60');
+    await user.type(cidade!, 'Campinas');
     await user.click(tela.getByRole('button', { name: 'Guardar' }));
     await waitFor(() =>
       expect(rpc.mock.calls.at(-1)![1].p_dados.entregas).toEqual([

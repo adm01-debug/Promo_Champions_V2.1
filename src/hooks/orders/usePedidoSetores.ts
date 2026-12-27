@@ -32,7 +32,7 @@ export const FALTAS: Record<string, string> = {
   divisao_por_endereco: 'Quanto de cada item vai para cada endereço',
 };
 
-export interface Entrega {
+export type Entrega = {
   logradouro?: string;
   numero?: string;
   complemento?: string;
@@ -41,10 +41,10 @@ export interface Entrega {
   uf?: string;
   cep?: string;
   itens?: { champions_item_id: string; quantidade: number }[];
-  [campo: string]: unknown;
-}
+  [campo: string]: Json | undefined;
+};
 
-export interface PedidoSetores {
+export type PedidoSetores = {
   formalizado: boolean;
   cancelado: boolean;
   enviado_em: string | null;
@@ -62,9 +62,9 @@ export interface PedidoSetores {
     fornecimento: 'liso' | 'fabricado' | null;
     tem_produto: boolean;
   }[];
-}
+};
 
-export interface DadosParaGravar {
+export type DadosParaGravar = {
   tipo: string;
   razao_social: string;
   cnpj: string;
@@ -72,7 +72,7 @@ export interface DadosParaGravar {
   condicao_pagamento: string;
   entregas: Entrega[];
   itens: { id: string; fornecimento: string }[];
-}
+};
 
 const chave = (pedidoId: string) => ['pedido-setores', pedidoId] as const;
 
@@ -84,7 +84,7 @@ export function usePedidoSetores(pedidoId: string) {
         p_order_id: pedidoId,
       });
       if (error) throw error;
-      return data as unknown as PedidoSetores;
+      return data as PedidoSetores;
     },
   });
 }
@@ -95,10 +95,10 @@ export function useGravarPedidoSetores(pedidoId: string) {
     mutationFn: async (dados: DadosParaGravar) => {
       const { data, error } = await supabase.rpc('pedido_setores_gravar', {
         p_order_id: pedidoId,
-        p_dados: dados as unknown as Json,
+        p_dados: dados,
       });
       if (error) throw error;
-      return data as unknown as PedidoSetores;
+      return data as PedidoSetores;
     },
     onSuccess: dados => {
       qc.setQueryData(chave(pedidoId), dados);

@@ -54,7 +54,7 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
   const mudaEntrega = (n: number, novo: Partial<Entrega>) =>
     setEntregas(es => es.map((e, i) => (i === n ? { ...e, ...novo } : e)));
   const mudaQuantidade = (n: number, itemId: string, valor: string) => {
-    const outros = (entregas[n].itens ?? []).filter(i => i.champions_item_id !== itemId);
+    const outros = (entregas[n]?.itens ?? []).filter(i => i.champions_item_id !== itemId);
     const quantidade = Number(valor);
     mudaEntrega(n, {
       itens:
@@ -71,7 +71,7 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
         ),
         itens: dados.itens
           .filter(i => fornecimento[i.id])
-          .map(i => ({ id: i.id, fornecimento: fornecimento[i.id] })),
+          .map(i => ({ id: i.id, fornecimento: fornecimento[i.id] ?? '' })),
       },
       { onSuccess: aoTerminar }
     );
