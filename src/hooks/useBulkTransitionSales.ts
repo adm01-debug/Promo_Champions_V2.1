@@ -10,6 +10,15 @@ export interface BulkTransitionResult {
   p_skipped: Array<{ sale_id: string; motivo: string }>;
 }
 
+/** Venda ganha exige vendedor; no lote, as que não têm ficam de fora com este aviso. */
+const avisoSemVendedor = (skipped: BulkTransitionResult['p_skipped']) => {
+  const n = skipped.filter(s => s.motivo.includes('"salesperson_id"')).length;
+  if (n === 0) return undefined;
+  return {
+    description: `${n === 1 ? '1 está sem vendedor' : `${n} estão sem vendedor`}. Arraste uma por vez para "Venda Concluída" e escolha quem vendeu.`,
+  };
+};
+
 /**
  * Move várias vendas de etapa de uma vez pelo caminho canônico do banco
  * (`bulk_transition_sale_status`, que por sua vez usa `transition_sale_status`).
@@ -39,10 +48,11 @@ export const useBulkTransitionSales = () => {
         );
       } else if (result.p_updated > 0) {
         toast.warning(
-          `${result.p_updated} movidas para ${stageLabel}, ${result.p_skipped.length} ficaram de fora`
+          `${result.p_updated} movidas para ${stageLabel}, ${result.p_skipped.length} ficaram de fora`,
+          avisoSemVendedor(result.p_skipped)
         );
       } else {
-        toast.error('Nenhuma venda pôde ser movida');
+        toast.error('Nenhuma venda pôde ser movida', avisoSemVendedor(result.p_skipped));
       }
     },
     onError: error => {

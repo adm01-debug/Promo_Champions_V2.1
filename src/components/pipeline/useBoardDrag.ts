@@ -14,6 +14,8 @@ interface DragDeps {
   ) => void;
   celebrar: () => void;
   abrirMotivo?: (deal: Deal) => void;
+  /** Venda sem vendedor solta em "ganha": pergunta quem vendeu em vez de mover. */
+  pedirVendedor?: (deal: Deal) => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export const useBoardDrag = ({
   moverDeal,
   celebrar,
   abrirMotivo,
+  pedirVendedor,
 }: DragDeps) => {
   const onDragStart = (event: DragStartEvent) => {
     setActiveDeal(encontrarDeal(event.active.id as string) ?? null);
@@ -48,6 +51,10 @@ export const useBoardDrag = ({
       s => s.id === overId || dealsByStage?.[s.id]?.some(d => d.id === overId)
     );
     if (!destino || solto?.status === destino.id) return;
+    if (destino.id === 'won' && solto && !solto.salesperson_id && pedirVendedor) {
+      pedirVendedor(solto);
+      return;
+    }
     if (destino.id === 'won') celebrar();
     moverDeal(dealId, destino.id, solto?.version, solto);
     if (destino.id === 'lost' && solto) abrirMotivo?.(solto);
