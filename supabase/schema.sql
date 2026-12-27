@@ -176,10 +176,6 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "ocorrido_em" timestamp with time zone not null,
     "recebido_em" timestamp with time zone default now() not null
 );
-CREATE TABLE IF NOT EXISTS private.demonstracao_ligada (
-    "user_id" uuid not null primary key,
-    "ligada_em" timestamp with time zone default now() not null
-);
 CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "tabela" text not null,
     "registro" uuid not null,
@@ -192,6 +188,14 @@ CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
     "amount" numeric not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.territorios_antes_20270348 (
+    "id" uuid,
+    "current_owner_id" uuid,
+    "total_revenue" numeric,
+    "total_deals" integer,
+    "conquered_at" timestamp with time zone,
+    "guardado_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS private.vendedor_dp (
     "salesperson_id" uuid not null primary key,
@@ -6633,7 +6637,6 @@ ALTER TABLE ONLY public.workflow_executions ADD CONSTRAINT workflow_executions_w
 ALTER TABLE ONLY public.workflow_rules ADD CONSTRAINT workflow_rules_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.xp_adjustments ADD CONSTRAINT xp_adjustments_related_assignment_id_fkey FOREIGN KEY (related_assignment_id) REFERENCES task_assignments(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.xp_history ADD CONSTRAINT xp_history_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
-ALTER TABLE ONLY private.demonstracao_ligada ADD CONSTRAINT demonstracao_ligada_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 
 -- ==========================================================
 -- 7. VIEWS (49)
@@ -6880,9 +6883,7 @@ CREATE OR REPLACE VIEW private.prospect_cadences_visiveis AS
     funnel_stage,
     prioridade
    FROM prospect_cadences pc
-  WHERE (( SELECT ve_demonstracao() AS ve_demonstracao) OR (NOT (EXISTS ( SELECT 1
-           FROM sales s
-          WHERE ((s.id = pc.sale_id) AND s.eh_teste)))));;
+  WHERE (( SELECT ve_demonstracao() AS ve_demonstracao) OR (NOT cadencia_e_de_teste(sale_id, quote_id)));;
 
 CREATE OR REPLACE VIEW private.orders_visiveis AS
  SELECT id,
@@ -10973,7 +10974,7 @@ BEGIN
         -- Calculate current progress for this specific bet
         IF v_bet.bet_type = 'deals' THEN
             SELECT COUNT(*) INTO v_bet.current_value 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
@@ -10981,7 +10982,7 @@ BEGIN
               
         ELSIF v_bet.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
@@ -12661,6 +12662,12 @@ BEGIN
            updated_at = now()
      WHERE id = p_territory_id;
 
+    -- Sem venda de verdade, o territorio fica sem dono.
+    IF v_top_salesperson_id IS NULL AND v_current_owner_id IS NOT NULL THEN
+        UPDATE public.territories SET current_owner_id = NULL, conquered_at = NULL WHERE id = p_territory_id;
+        UPDATE public.territory_history SET lost_at = now() WHERE territory_id = p_territory_id AND lost_at IS NULL;
+    END IF;
+
     IF v_top_salesperson_id IS NOT NULL
        AND v_top_salesperson_id IS DISTINCT FROM v_current_owner_id THEN
         UPDATE public.territories
@@ -13628,7 +13635,7 @@ BEGIN
 
   -- Primeira venda de verdade: quem ja tinha venda ganha antes do marco nao leva.
   IF NOT EXISTS (
-    SELECT 1 FROM public.sales s
+    SELECT 1 FROM private.sales_reais s
      WHERE s.salesperson_id = NEW.salesperson_id
        AND s.id <> NEW.id
        AND s.deleted_at IS NULL
@@ -13640,7 +13647,7 @@ BEGIN
 
   v_mes := date_trunc('month', NEW.closed_at AT TIME ZONE 'America/Sao_Paulo');
   SELECT count(*) INTO v_total
-    FROM public.sales s
+    FROM private.sales_reais s
    WHERE s.salesperson_id = NEW.salesperson_id
      AND s.deleted_at IS NULL
      AND s.status IN ('completed', 'won', 'closed')
@@ -16268,6 +16275,10 @@ BEGIN
     RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002';
   END IF;
 
+  IF v_sale.eh_teste THEN
+    RAISE EXCEPTION 'Venda de teste não é distribuída' USING ERRCODE = 'P0001';
+  END IF;
+
   IF v_sale.salesperson_id IS NOT NULL THEN
     SELECT *
     INTO v_existing
@@ -16347,7 +16358,7 @@ BEGIN
     INTO v_chosen
     FROM public.salespeople AS s
     LEFT JOIN public.lead_assignments AS la ON la.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY MAX(la.assigned_at) NULLS FIRST, s.id
     LIMIT 1;
@@ -16355,10 +16366,10 @@ BEGIN
     SELECT s.id
     INTO v_chosen
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status NOT IN ('completed', 'won', 'closed', 'lost', 'cancelled')
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY COUNT(sa.id) ASC, s.id
     LIMIT 1;
@@ -16366,10 +16377,10 @@ BEGIN
     SELECT s.id
     INTO v_chosen
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status IN ('completed', 'won', 'closed')
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY COALESCE(SUM(sa.amount), 0) DESC, s.id
     LIMIT 1;
@@ -17512,6 +17523,16 @@ BEGIN
   NEW.version := COALESCE(OLD.version, 0) + 1;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = p_sale_id AND s.eh_teste)
+      OR EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = p_quote_id AND q.eh_teste)
 $function$;
 
 CREATE OR REPLACE FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid)
@@ -20883,25 +20904,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.demonstracao_definir(p_ligada boolean)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-BEGIN
-  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
-    RAISE EXCEPTION 'Só o administrador pode mostrar os dados de demonstração.' USING ERRCODE = '42501';
-  END IF;
-  IF p_ligada THEN
-    INSERT INTO private.demonstracao_ligada (user_id) VALUES (auth.uid()) ON CONFLICT (user_id) DO NOTHING;
-  ELSE
-    DELETE FROM private.demonstracao_ligada WHERE user_id = auth.uid();
-  END IF;
-  RETURN COALESCE(p_ligada, false);
-END;
-$function$;
-
 CREATE OR REPLACE FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer DEFAULT 10, _worker_id text DEFAULT 'edge-worker'::text)
  RETURNS SETOF call_recording_ingest_jobs
  LANGUAGE plpgsql
@@ -22270,6 +22272,7 @@ BEGIN
   SELECT salesperson_id INTO _winner_id
   FROM public.race_leaderboard_view
   WHERE season_id = _season_id
+    AND GREATEST(COALESCE(score, 0), COALESCE(total_sales, 0)) > 0
   ORDER BY progress DESC NULLS LAST, score DESC NULLS LAST, total_sales DESC NULLS LAST
   LIMIT 1;
 
@@ -22282,13 +22285,7 @@ BEGIN
     LIMIT 5
   ) t;
 
-  -- Atualiza temporada
-  UPDATE public.race_seasons
-  SET status = 'finished',
-      winner_id = _winner_id,
-      updated_at = now()
-  WHERE id = _season_id;
-
+  -- O evento entra antes de a temporada fechar: a trava de race_events so aceita temporada ativa.
   -- Insere evento de campeão do mês
   IF _winner_id IS NOT NULL THEN
     INSERT INTO public.race_events (season_id, salesperson_id, event_type, metadata)
@@ -22303,6 +22300,13 @@ BEGIN
       )
     );
   END IF;
+
+  -- Atualiza temporada
+  UPDATE public.race_seasons
+  SET status = 'finished',
+      winner_id = _winner_id,
+      updated_at = now()
+  WHERE id = _season_id;
 
   RETURN jsonb_build_object(
     'season_id', _season_id,
@@ -24994,7 +24998,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_client_seasonality(_client_id uuid, _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, quotes_count bigint, total_revenue numeric, avg_ticket numeric)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -25016,7 +25020,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_client_top_products(_client_id uuid, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_quantity bigint, total_revenue numeric)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -25343,7 +25347,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -25375,7 +25379,7 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -27809,7 +27813,7 @@ BEGIN
         SELECT pos INTO v_seller_rank
         FROM (
             SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) as pos
-            FROM public.sales
+            FROM private.sales_reais
             WHERE deal_status = 'completed'::deal_status
               AND created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
             GROUP BY salesperson_id
@@ -27823,7 +27827,7 @@ BEGIN
             FROM public.salespeople sp
             LEFT JOIN (
                 SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) as pos
-                FROM public.sales
+                FROM private.sales_reais
                 WHERE deal_status = 'completed'::deal_status
                   AND created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
                 GROUP BY salesperson_id
@@ -30679,7 +30683,7 @@ BEGIN
     INTO v_target
     FROM public.salespeople AS s
     LEFT JOIN public.client_portfolio AS cp ON cp.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY MAX(cp.assigned_at) NULLS FIRST, s.id
@@ -30689,7 +30693,7 @@ BEGIN
     INTO v_target
     FROM public.salespeople AS s
     LEFT JOIN public.client_portfolio AS cp ON cp.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY COUNT(cp.id) FILTER (WHERE cp.status = 'active') ASC, s.id
@@ -30698,11 +30702,11 @@ BEGIN
     SELECT s.id
     INTO v_target
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status IN ('completed', 'won', 'closed')
       AND sa.created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY COALESCE(SUM(sa.amount), 0) DESC, s.id
@@ -30717,7 +30721,7 @@ BEGIN
   PERFORM 1
   FROM public.salespeople
   WHERE id = v_target
-    AND is_active IS TRUE
+    AND is_active IS TRUE AND NOT eh_teste
     AND role IN ('closer', 'hybrid');
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Vendedor de destino inválido ou inativo'
@@ -31314,7 +31318,7 @@ CREATE OR REPLACE FUNCTION public.sync_battle_score()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM public.sales WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM public.sales WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
+AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
 
 CREATE OR REPLACE FUNCTION public.sync_challenge_progress(p_salesperson_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -31472,11 +31476,11 @@ BEGIN
     SET current_value = (
         CASE 
             WHEN b.bet_type = 'deals' THEN (
-                SELECT COUNT(*) FROM public.sales 
+                SELECT COUNT(*) FROM private.sales_reais 
                 WHERE salesperson_id = v_salesperson_id AND deal_status = 'completed' AND created_at >= b.starts_at AND created_at <= b.ends_at
             )
             WHEN b.bet_type = 'revenue' THEN (
-                SELECT COALESCE(SUM(amount), 0) FROM public.sales 
+                SELECT COALESCE(SUM(amount), 0) FROM private.sales_reais 
                 WHERE salesperson_id = v_salesperson_id AND deal_status = 'completed' AND created_at >= b.starts_at AND created_at <= b.ends_at
             )
             WHEN b.bet_type = 'calls' THEN (
@@ -34162,7 +34166,8 @@ CREATE OR REPLACE FUNCTION public.ve_demonstracao()
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  SELECT EXISTS (SELECT 1 FROM private.demonstracao_ligada d WHERE d.user_id = auth.uid())
+  SELECT COALESCE(NULLIF(current_setting('request.headers', true), '')::jsonb ->> 'x-demonstracao', '') = '1'
+     AND current_setting('transaction_read_only') = 'on'
      AND public.has_role(auth.uid(), 'admin'::public.app_role)
 $function$;
 
@@ -34603,8 +34608,8 @@ CREATE TRIGGER tr_maintain_streaks AFTER INSERT ON public.activities FOR EACH RO
 CREATE TRIGGER tr_manage_stock BEFORE INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION manage_stock_on_sale();
 CREATE TRIGGER tr_mirror_activity_to_account AFTER INSERT ON public.activities FOR EACH ROW EXECUTE FUNCTION mirror_activity_to_account();
 CREATE TRIGGER tr_notify_battle_victory AFTER UPDATE ON public.sales_battles FOR EACH ROW WHEN ((new.status = 'completed'::text)) EXECUTE FUNCTION fn_notify_victory();
-CREATE TRIGGER tr_notify_sale_completion AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION notify_sale_completion();
-CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((new.deal_status = 'completed'::deal_status)) EXECUTE FUNCTION fn_notify_victory();
+CREATE TRIGGER tr_notify_sale_completion AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW WHEN ((NOT new.eh_teste)) EXECUTE FUNCTION notify_sale_completion();
+CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (new.deal_status = 'completed'::deal_status))) EXECUTE FUNCTION fn_notify_victory();
 CREATE TRIGGER tr_on_sale_activation AFTER INSERT OR UPDATE OF status, is_first_sale ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_client_activation();
 CREATE TRIGGER tr_performance_update_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
 CREATE TRIGGER tr_performance_update_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
@@ -34622,7 +34627,7 @@ CREATE TRIGGER tr_sync_weekly_xp AFTER INSERT ON public.xp_history FOR EACH ROW 
 CREATE TRIGGER tr_template_versioning BEFORE UPDATE ON public.follow_up_settings FOR EACH ROW EXECUTE FUNCTION private.handle_template_versioning();
 CREATE TRIGGER tr_territory_conquest AFTER INSERT ON public.sales FOR EACH ROW WHEN ((new.deal_status = 'completed'::deal_status)) EXECUTE FUNCTION private.handle_territory_conquest();
 CREATE TRIGGER tr_update_product_stock AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION update_product_stock();
-CREATE TRIGGER tr_victory_sale AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((old.deal_status IS DISTINCT FROM new.deal_status)) EXECUTE FUNCTION auto_victory_post();
+CREATE TRIGGER tr_victory_sale AFTER UPDATE ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (old.deal_status IS DISTINCT FROM new.deal_status))) EXECUTE FUNCTION auto_victory_post();
 CREATE TRIGGER trg_ab_tests_updated_at BEFORE UPDATE ON public.ab_tests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_account_contacts_updated_at BEFORE UPDATE ON public.account_contacts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_accounts_updated_at BEFORE UPDATE ON public.accounts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34634,7 +34639,7 @@ CREATE TRIGGER trg_app_config_updated_at BEFORE UPDATE ON public.app_config FOR 
 CREATE TRIGGER trg_asset_view_increment AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION increment_asset_view_count();
 CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE OF token, company_name, team_id, created_by, is_active, expires_at ON public.api_tokens FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
 CREATE TRIGGER trg_audit_user_roles AFTER INSERT OR DELETE OR UPDATE ON public.user_roles FOR EACH ROW EXECUTE FUNCTION audit_user_roles_change();
-CREATE TRIGGER trg_auto_assign_lead_on_sale AFTER INSERT ON public.sales FOR EACH ROW WHEN ((new.salesperson_id IS NULL)) EXECUTE FUNCTION tg_auto_assign_lead_on_sale();
+CREATE TRIGGER trg_auto_assign_lead_on_sale AFTER INSERT ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (new.salesperson_id IS NULL))) EXECUTE FUNCTION tg_auto_assign_lead_on_sale();
 CREATE TRIGGER trg_auto_coaching_after_summary AFTER INSERT OR UPDATE OF summarized_at ON public.call_recordings FOR EACH ROW EXECUTE FUNCTION trigger_auto_coaching_on_recording();
 CREATE TRIGGER trg_auto_create_commission AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_create_commission();
 CREATE TRIGGER trg_auto_enroll_on_sale AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.auto_enroll_in_cadence();
@@ -34654,10 +34659,10 @@ CREATE TRIGGER trg_badges_liga AFTER UPDATE OF league_id ON public.league_member
 CREATE TRIGGER trg_badges_missao AFTER INSERT OR UPDATE OF completed_at ON public.daily_challenge_progress FOR EACH ROW WHEN ((new.completed_at IS NOT NULL)) EXECUTE FUNCTION private.trg_badges_missao();
 CREATE TRIGGER trg_badges_reacao AFTER INSERT ON public.feed_reactions FOR EACH ROW EXECUTE FUNCTION private.trg_badges_reacao();
 CREATE TRIGGER trg_badges_roleta AFTER INSERT ON public.prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.trg_badges_roleta();
-CREATE TRIGGER trg_badges_venda AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW WHEN (((new.salesperson_id IS NOT NULL) AND (new.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])))) EXECUTE FUNCTION private.trg_badges_venda();
+CREATE TRIGGER trg_badges_venda AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND ((new.salesperson_id IS NOT NULL) AND (new.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))))) EXECUTE FUNCTION private.trg_badges_venda();
 CREATE TRIGGER trg_bcm_updated_at BEFORE UPDATE ON public.buying_committee_members FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_bloquear_giro_direto BEFORE INSERT ON public.prize_wheel_spins FOR EACH ROW EXECUTE FUNCTION private.bloquear_giro_direto();
-CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION broadcast_sale_completed();
+CREATE TRIGGER trg_broadcast_sale_completed AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW WHEN ((NOT new.eh_teste)) EXECUTE FUNCTION broadcast_sale_completed();
 CREATE TRIGGER trg_cadence_steps_nova_versao AFTER INSERT OR DELETE OR UPDATE ON public.cadence_steps FOR EACH ROW EXECUTE FUNCTION incrementar_versao_cadencia_por_passo();
 CREATE TRIGGER trg_cadence_versions_append_only BEFORE DELETE OR UPDATE ON public.cadence_versions FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_historico_cadencia();
 CREATE TRIGGER trg_cadences_incrementa_versao BEFORE UPDATE ON public.cadences FOR EACH ROW EXECUTE FUNCTION incrementar_versao_cadencia();
@@ -34748,7 +34753,7 @@ CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assista
 CREATE TRIGGER trg_pab_updated_at BEFORE UPDATE ON public.personal_assistant_briefings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_price_protection_rules_updated_at BEFORE UPDATE ON public.price_protection_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pricing_rules_updated_at BEFORE UPDATE ON public.pricing_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION process_race_event_on_sale();
+CREATE TRIGGER trg_process_race_event_on_sale AFTER INSERT OR UPDATE OF status, salesperson_id ON public.sales FOR EACH ROW WHEN ((NOT new.eh_teste)) EXECUTE FUNCTION process_race_event_on_sale();
 CREATE TRIGGER trg_product_stock_log_sync_stock AFTER INSERT ON public.product_stock_log FOR EACH ROW EXECUTE FUNCTION sync_product_stock_from_log();
 CREATE TRIGGER trg_provisao_comissao_na_formalizacao AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_provisao_comissao_na_formalizacao();
 CREATE TRIGGER trg_publica_status_do_pedido AFTER INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_publica_status_do_pedido();
@@ -34913,9 +34918,9 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS private.demonstracao_ligada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.territorios_antes_20270348 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -35364,7 +35369,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1093)
+-- 11. POLICIES (1094)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -36332,6 +36337,7 @@ CREATE POLICY "Users can delete own prospect_cadences" ON public.prospect_cadenc
 CREATE POLICY "Users can insert own prospect_cadences" ON public.prospect_cadences AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Users can read own prospect_cadences" ON public.prospect_cadences AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Users can update own prospect_cadences" ON public.prospect_cadences AS PERMISSIVE FOR UPDATE TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.prospect_cadences AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT cadencia_e_de_teste(sale_id, quote_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Users can create their own push subscription" ON public.push_subscriptions AS PERMISSIVE FOR INSERT TO public WITH CHECK ((auth.uid() = user_id));
 CREATE POLICY "Users can delete own push subscriptions" ON public.push_subscriptions AS PERMISSIVE FOR DELETE TO "authenticated" USING ((user_id = auth.uid()));
 CREATE POLICY "Users can delete their own push subscription" ON public.push_subscriptions AS PERMISSIVE FOR DELETE TO public USING ((auth.uid() = user_id));
@@ -38043,6 +38049,8 @@ GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], 
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bump_row_version() TO service_role;
+GRANT EXECUTE ON FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) TO authenticated;
@@ -38190,8 +38198,6 @@ GRANT EXECUTE ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p
 GRANT EXECUTE ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.declare_step_winner(_step_id uuid, _variant_label text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.demonstracao_definir(p_ligada boolean) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.demonstracao_definir(p_ligada boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer, _worker_id text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.dequeue_call_recording_ingest_jobs(_batch_size integer, _worker_id text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO authenticated;
@@ -38844,14 +38850,14 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
-COMMENT ON TABLE private.demonstracao_ligada IS 'Administradores que estao vendo os dados de demonstracao. Linha existe = chave ligada.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
 COMMENT ON VIEW private.orders_visiveis IS 'Pedidos que quem consulta pode ver. Ver private.sales_visiveis.';
-COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda quem consulta pode ver. Ver private.sales_visiveis.';
+COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda e cujo orcamento quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.quotes_reais IS 'Orcamentos sem marca de teste, com a chave ligada ou nao.';
 COMMENT ON VIEW private.quotes_visiveis IS 'Orcamentos que quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.sales_reais IS 'Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui.';
 COMMENT ON VIEW private.sales_visiveis IS 'Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui.';
+COMMENT ON TABLE private.territorios_antes_20270348 IS 'Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar.';
 COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
@@ -43502,6 +43508,7 @@ COMMENT ON FUNCTION public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desd
 COMMENT ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb) IS 'Move varias vendas de etapa pelo caminho canonico (transition_sale_status). Retorna quantas foram atualizadas e a lista das que ficaram de fora com o motivo.';
 COMMENT ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) IS 'Atualiza o estagio (sales.status) de varias vendas. deals nao existe neste banco.';
 COMMENT ON FUNCTION public.bump_row_version() IS 'Incrementa a coluna version a cada UPDATE (optimistic locking).';
+COMMENT ON FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid) IS 'Usada pela regra de acesso das cadencias: a de venda ou de orcamento de teste fica invisivel para quem consulta.';
 COMMENT ON FUNCTION public.cadencia_motivo_de_parada(_prospect_cadence_id uuid) IS 'Motivo para o motor não enviar o próximo toque de uma inscrição (status da cadência, ganhou, perdeu, descadastrou). NULL = pode enviar. A decisão de parar é do dono da cadência, campo a campo (stop_on_*).';
 COMMENT ON FUNCTION public.cadencia_parar_por_motivo(_prospect_cadence_id uuid, _motivo text) IS 'Encerra a inscrição com o motivo do desfecho (ganhou, perdeu, descadastrou, pediu_para_parar) e descarta os toques pendentes. Idempotente: só age em inscrição ativa.';
 COMMENT ON FUNCTION public.cadencia_reagendar_tentativa(p_task_id uuid, p_outcome text) IS 'Executa a regra de desfecho next_action=retry: cria a próxima tarefa do mesmo passo em now() + retry_delay_hours enquanto a tentativa couber em max_retries e, ao estourar, aplica fallback_action (pause, finish ou next_step). Exige ser o vendedor da inscrição ou papel admin/gestor.';
@@ -43527,7 +43534,6 @@ COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrap
 COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
 COMMENT ON FUNCTION public.create_winloss_webhook_subscription(p_url text, p_events text[]) IS 'Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).';
 COMMENT ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) IS 'Etapa 047: aplica a mudanca da solicitacao e marca a decisao na mesma transacao; falha aplicando = nada marcado.';
-COMMENT ON FUNCTION public.demonstracao_definir(p_ligada boolean) IS 'Liga ou desliga, para quem chama, a exibicao dos dados de demonstracao. So administrador.';
 COMMENT ON FUNCTION public.enqueue_v4_callback() IS 'Enfileira em v4_callback_dead_letters a mudança de status de orçamento vindo do Gifts (external_quote_id) para o retorno ao Gifts. Corpo do contrato montado na edge notify-v4-quote-status (contrato-gifts.ts).';
 COMMENT ON FUNCTION public.enqueue_webhook_event(p_event text, p_source_table text, p_source_id uuid, p_payload jsonb) IS 'Enfileira um evento em webhook_outbox se houver webhook ativo assinando o evento. Usada pelas triggers de sales, clients, tasks e approval_requests.';
 COMMENT ON FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid) IS 'Tratador da caixa de entrada do Champions, chamado pelo roteador do kit (evento_inbox_processar). ligacao.registrada do Hello vira item no historico do cliente; tipo sem regra lanca tipo_nao_tratado. Falha lanca excecao (o kit grava em evento_inbox_erros).';
@@ -43574,7 +43580,7 @@ COMMENT ON FUNCTION public.pode_gerir_cadencias(_user_id uuid) IS 'Quem cria, ed
 COMMENT ON FUNCTION public.pode_gerir_politica_comercial(_user_id uuid) IS 'Quem cria, edita, publica e arquiva a política de frete e prazo: admin, gestor e Coordenador Comercial.';
 COMMENT ON FUNCTION public.process_weekly_league_reset() IS 'Etapa 072: reset semanal das ligas. Exige admin ou gestor (is_admin_or_manager); o cron roda como postgres e nao e afetado.';
 COMMENT ON FUNCTION public.purge_old_telemetry(_retention_days integer) IS 'P1: retenção automática de telemetria. Roda diariamente via pg_cron; substitui pg_partman.';
-COMMENT ON FUNCTION public.ranking_com_demonstracao() IS 'O mesmo ranking do mes com os dados de demonstracao. Vazio para quem nao esta com a chave ligada.';
+COMMENT ON FUNCTION public.ranking_com_demonstracao() IS 'O mesmo ranking do mes com os dados de demonstracao. Vazio sem a chave ligada.';
 COMMENT ON FUNCTION public.record_failed_login_attempt(p_email text, p_failure_reason text, p_user_agent text) IS 'Registro pré-login validado, com IP derivado do gateway e limite por minuto.';
 COMMENT ON FUNCTION public.record_login_attempt(p_email text, p_ip_address inet, p_success boolean) IS 'ORFA e sem EXECUTE para authenticated desde 20261202150000: insere em login_attempts com os valores do chamador, sem conferir auth.uid(), e login_attempts alimenta get_login_lockout_status — dava para travar o login de outra pessoa. O caminho oficial e record_failed_login_attempt / record_successful_login_attempt.';
 COMMENT ON FUNCTION public.record_successful_login_attempt(p_user_agent text) IS 'Registra sucesso exclusivamente para o e-mail do JWT autenticado. EXECUTE para authenticated restaurado em 20270107000000 (o harden de 20260831130000 revogou e nao devolveu; o front chama apos o signIn).';
@@ -43595,7 +43601,7 @@ COMMENT ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_
 COMMENT ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer) IS 'Transição de status via máquina de estados; p_expected_version aplica optimistic locking (conflito → optimistic_lock_conflict). Autoriza dono, closer ou admin/manager.';
 COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servidor chamando award_sale_xp. Idempotente pela própria RPC. Falha de XP vira WARNING: nunca aborta o INSERT/UPDATE da venda. Substitui a dependência do navegador em useSalesRealtime.ts:110.';
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
-COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador com a chave "mostrar demonstracao" ligada.';
+COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador, em leitura, quando a tela pede com o cabecalho x-demonstracao. Nunca em gravacao.';
 COMMENT ON FUNCTION public.vendedor_e_de_teste(p_vendedor uuid) IS 'Usada pela regra de acesso das metas: a conta de teste fica invisivel para quem consulta.';
 
 -- ==========================================================
