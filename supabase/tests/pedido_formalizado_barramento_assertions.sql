@@ -124,6 +124,11 @@ SELECT pg_temp.logar('a0000000-0000-4000-8000-0000000000e2');
 SELECT pg_temp.recusa(format('SELECT public.pedido_setores_ler(%L)', (SELECT id FROM ped WHERE n = 3)), 'PEDIDO_NAO_ENCONTRADO');
 SELECT pg_temp.recusa(format('SELECT public.pedido_setores_gravar(%L, %L)', (SELECT id FROM ped WHERE n = 3), '{}'), 'PEDIDO_NAO_ENCONTRADO');
 
+-- item criado por quem esta logado nao escolhe produto do Gifts nem se passa por frete
+INSERT INTO public.orders (id, order_number, status, total, salesperson_id) VALUES ('d1000000-0000-4000-8000-0000000000f9', 'E270-AVULSO', 'pending', 1, 'b0000000-0000-4000-8000-0000000000e2');
+INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_produto_id, eh_frete) VALUES ('d1000000-0000-4000-8000-0000000000f9', 'Avulso', 1, 1, 'qualquer', true);
+SELECT pg_temp.exige((SELECT gifts_produto_id IS NULL AND NOT eh_frete FROM public.order_items WHERE order_id = 'd1000000-0000-4000-8000-0000000000f9'), 'produto e frete vem do orcamento');
+
 -- (7) funcoes fechadas
 SELECT pg_temp.exige(NOT bool_or(has_function_privilege(r, f, 'execute')), 'funcao interna executavel por usuario')
   FROM unnest(ARRAY['anon', 'authenticated']) r,
