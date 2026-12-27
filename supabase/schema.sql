@@ -11093,6 +11093,8 @@ DECLARE
     v_review_reason TEXT;
     v_sdr_review_reason TEXT;
     v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda';
+    -- O administrador so tira a marca: a comissao que ja existe fica com o valor que tinha.
+    v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao();
 BEGIN
     IF (
         (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
@@ -11179,6 +11181,7 @@ BEGIN
          WHERE sale_id = NEW.id
            AND salesperson_id = v_target_closer_id
            AND status IN ('pending', 'approved')
+           AND NOT v_em_correcao
            AND (base_amount IS DISTINCT FROM NEW.amount
                 OR percentage IS DISTINCT FROM v_rule_percentage
                 OR rule_id IS DISTINCT FROM v_rule_id
@@ -11239,6 +11242,7 @@ BEGIN
              WHERE sale_id = NEW.id
                AND salesperson_id = NEW.sdr_id
                AND status IN ('pending', 'approved')
+               AND NOT v_em_correcao
                AND (base_amount IS DISTINCT FROM NEW.amount
                     OR percentage IS DISTINCT FROM v_sdr_rule_percentage
                     OR rule_id IS DISTINCT FROM v_sdr_rule_id
@@ -14492,7 +14496,7 @@ BEGIN
      WHERE x.eh_teste
   ), m AS (
     SELECT s.cid, count(*) AS n, sum(k.commission_amount) AS valor
-      FROM s JOIN public.commissions k ON k.sale_id = s.id AND k.eh_teste
+      FROM s JOIN public.commissions k ON k.sale_id = s.id AND k.eh_teste AND k.status = 'pending'
      WHERE NOT s.fica AND NOT EXISTS (SELECT 1 FROM public.salespeople v WHERE v.id = k.salesperson_id AND v.eh_teste)
      GROUP BY s.cid
   )
@@ -14581,8 +14585,9 @@ BEGIN
     END IF;
     IF EXISTS (SELECT 1 FROM public.credit_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada)
        OR EXISTS (SELECT 1 FROM public.sales_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada)
-       OR EXISTS (SELECT 1 FROM public.supply_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada) THEN
-      RAISE EXCEPTION '[PEDIDO_ENVIADO] Já saiu pedido deste cliente para outro setor. Cancele o pedido antes de devolver a marca.' USING ERRCODE = '22023';
+       OR EXISTS (SELECT 1 FROM public.supply_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada)
+       OR EXISTS (SELECT 1 FROM public.outbox x WHERE x.ids->>'champions_pedido_id' = ANY (v_orders::text[]) AND x.ocorrido_em > v_tirada) THEN
+      RAISE EXCEPTION '[PEDIDO_ENVIADO] Outro setor já foi avisado de um pedido deste cliente. A marca não pode mais voltar.' USING ERRCODE = '22023';
     END IF;
   END IF;
 
@@ -14604,7 +14609,7 @@ BEGIN
     'vendas', (SELECT count(*) FROM public.sales s WHERE s.id = ANY (v_sales) AND s.eh_teste = p_de_teste),
     'comissoes', count(*) FILTER (WHERE c.id = ANY (v_antes)),
     'comissoes_novas', count(*) FILTER (WHERE c.id <> ALL (v_antes)),
-    'valor_comissoes', COALESCE(sum(c.commission_amount), 0),
+    'valor_comissoes', COALESCE(sum(c.commission_amount), 0),  -- so as pendentes: sao as que mudam de fila
     'continuam_de_teste', CASE WHEN p_de_teste THEN 0 ELSE
         (SELECT count(*) FROM public.quotes q WHERE q.id = ANY (v_quotes) AND q.eh_teste)
       + (SELECT count(*) FROM public.orders o WHERE o.id = ANY (v_orders) AND o.eh_teste)
@@ -14612,7 +14617,7 @@ BEGIN
     'pedidos_sem_envio', CASE WHEN p_de_teste THEN 0 ELSE private.pedidos_sem_envio(v_orders) END)
     INTO v_efeito
     FROM public.commissions c
-   WHERE c.sale_id = ANY (v_sales) AND c.eh_teste = p_de_teste AND c.id <> ALL (v_prontas);
+   WHERE c.sale_id = ANY (v_sales) AND c.eh_teste = p_de_teste AND c.status = 'pending' AND c.id <> ALL (v_prontas);
 
   INSERT INTO private.marca_de_teste_historico (client_id, de_teste, motivo, feito_por, efeito)
   VALUES (p_client_id, p_de_teste, v_motivo, v_uid, v_efeito);

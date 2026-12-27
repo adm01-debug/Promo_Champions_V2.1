@@ -40,8 +40,8 @@ INSERT INTO public.clients (id, name, email, eh_teste) VALUES
   (pg_temp.c(3), 'De verdade', 'compras@empresa-tres.com.br', false);
 SELECT pg_temp.entra(NULL);
 
--- vendas: 1 ganha com comissao antiga bloqueada; 2 ganha sem comissao; 3 aberta; 4 da conta de teste;
--- 5 sem cliente no registro, so pelo orcamento; 6 de outro cliente de teste. Pedido de cliente novo nasce
+-- vendas: 1 ganha com comissao antiga bloqueada, a 10% (a regra de hoje daria 4%); 2 ganha sem comissao; 3 aberta; 4 da conta de teste;
+-- 5 sem cliente no registro, so pelo orcamento; 6 de outro cliente de teste; 7 com a comissao cancelada. Pedido de cliente novo nasce
 -- esperando o credito do Financeiro: 1 e 2 sao os que ficaram sem envio.
 INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, client_id) VALUES
   (pg_temp.s(1), 'Marcado', 'Caneca', 1000, 'completed', pg_temp.v(1), pg_temp.c(1)),
@@ -49,11 +49,13 @@ INSERT INTO public.sales (id, client_name, product_name, amount, status, salespe
   (pg_temp.s(3), 'Marcado', 'Caneca', 3000, 'pending', pg_temp.v(1), pg_temp.c(1)),
   (pg_temp.s(4), 'Marcado', 'Caneca', 4000, 'completed', pg_temp.v(2), pg_temp.c(1)),
   (pg_temp.s(5), 'Marcado', 'Caneca', 500, 'pending', pg_temp.v(1), NULL),
-  (pg_temp.s(6), 'Outro', 'Caneca', 600, 'completed', pg_temp.v(1), pg_temp.c(2));
+  (pg_temp.s(6), 'Outro', 'Caneca', 600, 'completed', pg_temp.v(1), pg_temp.c(2)),
+  (pg_temp.s(7), 'Marcado', 'Caneca', 700, 'completed', pg_temp.v(1), pg_temp.c(1));
 UPDATE public.sales SET eh_teste = true WHERE id = pg_temp.s(5);
 ALTER TABLE public.commissions DISABLE TRIGGER trg_commissions_de_teste;
 INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, eh_teste) VALUES
-  (pg_temp.s(1), pg_temp.v(1), 1000, 4, 40, 'pending', true),
+  (pg_temp.s(1), pg_temp.v(1), 1000, 10, 100, 'pending', true),
+  (pg_temp.s(7), pg_temp.v(1), 700, 10, 70, 'cancelled', true),
   (pg_temp.s(4), pg_temp.v(2), 4000, 4, 160, 'pending', true),
   (pg_temp.s(6), pg_temp.v(1), 600, 4, 24, 'pending', true);
 ALTER TABLE public.commissions ENABLE TRIGGER trg_commissions_de_teste;
@@ -97,7 +99,7 @@ SELECT pg_temp.exige((SELECT count(*) = 0 FROM private.marca_de_teste_historico 
 -- 2. a tela diz antes o que vai mudar
 CREATE TEMP TABLE previa AS SELECT * FROM public.admin_marca_de_teste_clientes() WHERE client_id IN (pg_temp.c(1), pg_temp.c(3));
 SELECT pg_temp.exige((SELECT count(*) = 1 FROM previa), 'so cliente marcado aparece');
-SELECT pg_temp.exige((SELECT (orcamentos, pedidos, vendas, comissoes, valor_comissoes, vendas_sem_comissao, continuam_de_teste) = (2::bigint, 2::bigint, 4::bigint, 1::bigint, 40::numeric, 1::bigint, 3::bigint) FROM previa), 'previa confere');
+SELECT pg_temp.exige((SELECT (orcamentos, pedidos, vendas, comissoes, valor_comissoes, vendas_sem_comissao, continuam_de_teste) = (2::bigint, 2::bigint, 5::bigint, 1::bigint, 100::numeric, 1::bigint, 3::bigint) FROM previa), 'previa confere');
 
 -- 3. pelo proprio usuario, como a tela faz: nem o administrador muda a marca direto na tabela
 SET LOCAL ROLE authenticated;
@@ -108,15 +110,16 @@ SELECT pg_temp.exige((SELECT eh_teste FROM public.sales WHERE id = pg_temp.s(1))
 SET LOCAL ROLE authenticated;
 CREATE TEMP TABLE efeito AS SELECT public.admin_marca_de_teste_definir(pg_temp.c(1), false, E'  Cliente real, conferido com o vendedor \n') AS j;
 RESET ROLE;
-SELECT pg_temp.exige((SELECT j = '{"orcamentos":2,"pedidos":2,"vendas":4,"comissoes":1,"comissoes_novas":1,"valor_comissoes":120.00,"continuam_de_teste":3,"pedidos_sem_envio":2}'::jsonb FROM efeito), 'efeito: ' || (SELECT j::text FROM efeito));
+SELECT pg_temp.exige((SELECT j = '{"orcamentos":2,"pedidos":2,"vendas":5,"comissoes":1,"comissoes_novas":1,"valor_comissoes":180.00,"continuam_de_teste":3,"pedidos_sem_envio":2}'::jsonb FROM efeito), 'efeito: ' || (SELECT j::text FROM efeito));
 SELECT pg_temp.exige((SELECT NOT eh_teste FROM public.clients WHERE id = pg_temp.c(1)), 'cliente sem a marca');
-SELECT pg_temp.exige((SELECT array_agg(eh_teste ORDER BY id) = ARRAY[false, false, false, true, false, true] FROM public.sales WHERE id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'vendas dele saem; a da conta de teste e a do outro cliente ficam');
+SELECT pg_temp.exige((SELECT array_agg(eh_teste ORDER BY id) = ARRAY[false, false, false, true, false, true, false] FROM public.sales WHERE id IN (SELECT pg_temp.s(n) FROM generate_series(1, 7) n)), 'vendas dele saem; a da conta de teste e a do outro cliente ficam');
 SELECT pg_temp.exige((SELECT array_agg(eh_teste ORDER BY id) = ARRAY[false, false, true, true] FROM public.quotes WHERE id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'orcamentos');
 SELECT pg_temp.exige((SELECT array_agg(eh_teste ORDER BY order_number) = ARRAY[false, false, true, true] FROM public.orders WHERE order_number LIKE 'M-_'), 'pedidos');
 
 -- 4. comissao: a antiga libera com o mesmo valor, a que faltava nasce, e nenhuma e aprovada sozinha
-SELECT pg_temp.exige((SELECT jsonb_agg(jsonb_build_array(right(sale_id::text, 1), commission_amount, status, eh_teste) ORDER BY sale_id) = '[["1", 40.00, "pending", false], ["2", 80.00, "pending", false], ["4", 160.00, "pending", true], ["6", 24.00, "pending", true]]'::jsonb
-  FROM public.commissions WHERE sale_id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'comissoes');
+SELECT pg_temp.exige((SELECT jsonb_agg(jsonb_build_array(right(sale_id::text, 1), commission_amount, status, eh_teste) ORDER BY sale_id) = '[["1", 100.00, "pending", false], ["2", 80.00, "pending", false], ["4", 160.00, "pending", true], ["6", 24.00, "pending", true], ["7", 70.00, "cancelled", false]]'::jsonb
+  FROM public.commissions WHERE sale_id IN (SELECT pg_temp.s(n) FROM generate_series(1, 7) n)), 'comissoes');
+SELECT pg_temp.exige((SELECT percentage = 10 AND base_amount = 1000 AND rule_id IS NULL AND NOT needs_review FROM public.commissions WHERE sale_id = pg_temp.s(1)), 'comissao antiga nao e recalculada');
 SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.credit_outbox WHERE order_id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n))
   AND (SELECT count(*) = 0 FROM public.sales_outbox WHERE order_id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'tirar a marca nao envia pedido a outro setor');
 
@@ -133,9 +136,10 @@ SELECT pg_temp.exige((SELECT NOT eh_teste FROM public.sales WHERE id = pg_temp.s
 
 -- 6. desfazer: volta tudo ao estado de teste, e a comissao que nasceu fica bloqueada
 CREATE TEMP TABLE volta AS SELECT public.admin_marca_de_teste_definir(pg_temp.c(1), true, 'Era de teste mesmo, corrigido') AS j;
-SELECT pg_temp.exige((SELECT j @> '{"orcamentos":2,"pedidos":2,"vendas":4,"comissoes":2,"comissoes_novas":0,"continuam_de_teste":0,"pedidos_sem_envio":0}'::jsonb FROM volta), 'volta: ' || (SELECT j::text FROM volta));
+SELECT pg_temp.exige((SELECT j @> '{"orcamentos":2,"pedidos":2,"vendas":5,"comissoes":2,"comissoes_novas":0,"valor_comissoes":180.00,"continuam_de_teste":0,"pedidos_sem_envio":0}'::jsonb FROM volta), 'volta: ' || (SELECT j::text FROM volta));
 SELECT pg_temp.exige((SELECT bool_and(eh_teste) FROM public.commissions WHERE sale_id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'comissoes bloqueadas de novo');
-SELECT pg_temp.exige((SELECT bool_and(eh_teste) FROM public.sales WHERE id IN (SELECT pg_temp.s(n) FROM generate_series(1, 6) n)), 'vendas de teste de novo');
+SELECT pg_temp.exige((SELECT commission_amount = 100 FROM public.commissions WHERE sale_id = pg_temp.s(1)), 'ida e volta nao mudam o valor');
+SELECT pg_temp.exige((SELECT bool_and(eh_teste) FROM public.sales WHERE id IN (SELECT pg_temp.s(n) FROM generate_series(1, 7) n)), 'vendas de teste de novo');
 SELECT pg_temp.exige((SELECT count(*) = 2 AND count(*) FILTER (WHERE pode_devolver) = 0 FROM public.admin_marca_de_teste_historico() WHERE client_id = pg_temp.c(1)), 'as duas mudancas ficam no historico');
 
 -- 7. com comissao aprovada, nao se devolve a marca; com pedido enviado, tambem nao
@@ -149,10 +153,28 @@ SELECT pg_temp.entra(1);
 SELECT pg_temp.recusa(pg_temp.c(1), true, 'Era de teste mesmo, corrigido', 'COMISSAO_FECHADA');
 ROLLBACK TO aberto;
 UPDATE private.marca_de_teste_historico SET feito_em = now() - interval '1 hour' WHERE client_id = pg_temp.c(1);
-SELECT pg_temp.entra(NULL);
-UPDATE public.orders SET credit_status = 'aprovado', status = 'confirmed' WHERE id = pg_temp.s(1);
-INSERT INTO public.sales_outbox (order_id, payload) VALUES (pg_temp.s(1), '{}') ON CONFLICT DO NOTHING;
-SELECT pg_temp.entra(1);
+-- cada fila sozinha impede: credito, venda e compra
+INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price) VALUES (pg_temp.s(1), pg_temp.s(1), 'Caneca', 1, 1000);
+SAVEPOINT fila;
+INSERT INTO public.credit_outbox (order_id, payload) VALUES (pg_temp.s(1), '{}');
+SELECT pg_temp.recusa(pg_temp.c(1), true, 'Era de teste mesmo, corrigido', 'PEDIDO_ENVIADO');
+ROLLBACK TO fila;
+INSERT INTO public.sales_outbox (order_id, payload) VALUES (pg_temp.s(1), '{}');
+SELECT pg_temp.recusa(pg_temp.c(1), true, 'Era de teste mesmo, corrigido', 'PEDIDO_ENVIADO');
+ROLLBACK TO fila;
+INSERT INTO public.supply_outbox (order_id, order_item_id, payload) VALUES (pg_temp.s(1), pg_temp.s(1), '{}');
+SELECT pg_temp.recusa(pg_temp.c(1), true, 'Era de teste mesmo, corrigido', 'PEDIDO_ENVIADO');
+ROLLBACK TO aberto;
+UPDATE private.marca_de_teste_historico SET feito_em = now() - interval '1 hour' WHERE client_id = pg_temp.c(1);
+-- aviso anterior a correcao, ou de pedido de outro cliente, nao impede; posterior impede
+INSERT INTO public.outbox (tipo, origem, ids, chave_unica, ocorrido_em) VALUES
+  ('champions.pedido.status', 'promo_champions', jsonb_build_object('champions_pedido_id', pg_temp.s(1)), 'marca:antes', now() - interval '2 hours'),
+  ('champions.pedido.status', 'promo_champions', jsonb_build_object('champions_pedido_id', pg_temp.s(6)), 'marca:outro', now());
+SAVEPOINT avisado;
+SELECT public.admin_marca_de_teste_definir(pg_temp.c(1), true, 'Era de teste mesmo, corrigido');
+ROLLBACK TO avisado;
+INSERT INTO public.outbox (tipo, origem, ids, chave_unica, ocorrido_em) VALUES
+  ('pedido.formalizado', 'promo_champions', jsonb_build_object('champions_pedido_id', pg_temp.s(1)), 'marca:depois', now());
 SELECT pg_temp.recusa(pg_temp.c(1), true, 'Era de teste mesmo, corrigido', 'PEDIDO_ENVIADO');
 
 -- 8. ninguem le nem grava o registro por fora

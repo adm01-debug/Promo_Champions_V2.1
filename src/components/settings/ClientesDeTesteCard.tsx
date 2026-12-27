@@ -47,6 +47,7 @@ const avisosDoCliente = (c: ClienteDeTeste) =>
       `${contar(c.comissoes, 'comissão bloqueada volta', 'comissões bloqueadas voltam')} para a fila de aprovação: ${formatBRL(c.valor_comissoes)}.`,
     c.vendas_sem_comissao > 0 &&
       `${contar(c.vendas_sem_comissao, 'venda ganha passa', 'vendas ganhas passam')} a ter comissão.`,
+    c.vendas > 0 && 'Aposta em andamento conta essas vendas na hora.',
     c.continuam_de_teste > 0 &&
       `${contar(c.continuam_de_teste, 'registro continua', 'registros continuam')} de teste, porque o vendedor é uma conta de teste.`,
   ].filter((a): a is string => Boolean(a));
@@ -288,6 +289,7 @@ function Correcao({
               avisos: [
                 'As vendas, os pedidos e os orçamentos dele saem das telas e das metas.',
                 'As comissões dele voltam a ficar bloqueadas.',
+                'Os pontos de aposta ganhos nesse meio-tempo ficam.',
               ],
             })
           }
