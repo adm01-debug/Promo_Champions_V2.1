@@ -28,7 +28,7 @@ SELECT pg_temp.q(n), 'L-' || lpad(n::text, 2, '0'), 'Empresa', 't', 1000, CASE W
        CASE n WHEN 10 THEN pg_temp.h('2027-01-08 15:00') WHEN 11 THEN pg_temp.h('2027-01-07 23:00') ELSE pg_temp.h('2027-01-11 10:00') END,
        CASE WHEN n = 6 THEN date '2027-01-11' ELSE date '2027-01-18' END, n = 7 FROM generate_series(1, 11) n;
 ALTER TABLE public.quotes ENABLE TRIGGER USER;
-INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email, uploaded_by, created_at) VALUES (pg_temp.q(8), 'manual_upload', 'compras@empresa.com.br', NULL, pg_temp.h('2027-01-11 12:00'));
+INSERT INTO public.quote_client_approval_evidence (quote_id, source, sender_email, uploaded_by, created_at) VALUES (pg_temp.q(8), 'fuxico', 'compras@empresa.com.br', NULL, pg_temp.h('2027-01-11 12:00'));
 INSERT INTO public.orcamento_mudanca (quote_id, texto, canal, registrado_por) VALUES (pg_temp.q(9), 'quero azul', 'email', NULL);
 
 -- a hora: nem antes das 24 h, nem de noite, nem em fim de semana ou feriado
