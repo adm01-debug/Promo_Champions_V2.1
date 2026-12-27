@@ -24,6 +24,7 @@ import { getCorsHeaders } from '../_shared/cors.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { errorEnvelope, jsonResponse } from '../_shared/http-envelope.ts';
 import { criarFilaSupabase, despacharLote } from '../_shared/promo-tarefas/eventos.ts';
+import { segredoDoDestino } from '../_shared/segredo-destino-eventos.ts';
 // OBS-03: todo edge deste repositorio passa por withRequestId (scripts/lint-request-id.ts).
 import { withRequestId } from '../_shared/request-id.ts';
 
@@ -75,7 +76,7 @@ if (import.meta.main) {
       try {
         const resumo = await despacharLote({
           fila: criarFilaSupabase(supabase),
-          segredoDe: (nomeEnv) => Deno.env.get(nomeEnv),
+          segredoDe: (nomeEnv) => segredoDoDestino(supabase, nomeEnv),
         });
         ctx.log('info', 'lote_despachado', {
           entregues: resumo.entregues,
