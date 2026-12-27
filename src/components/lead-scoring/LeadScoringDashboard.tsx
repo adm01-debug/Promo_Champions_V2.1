@@ -127,8 +127,8 @@ export function LeadScoringDashboard() {
         csvCell(l.email),
         l.score,
         csvCell(l.category),
-        csvCell(l.churnRisk?.risk_level || 'low'),
-        l.churnRisk?.risk_score || 0,
+        csvCell(l.churnRisk?.risk_level ?? 'Não avaliado'),
+        l.churnRisk?.risk_score ?? csvCell('Não avaliado'),
         csvCell(l.churnRisk?.factors.join('; ') || ''),
       ]);
 
@@ -258,6 +258,8 @@ export function LeadScoringDashboard() {
           onSelectLead={setSelectedLeadId}
           hasLeads={allLeads.length > 0}
           hotCount={hotCount}
+          evaluatedCount={allLeads.filter(l => l.churnRisk).length}
+          totalCount={allLeads.length}
         />
       </div>
 

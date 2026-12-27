@@ -20,7 +20,9 @@ import {
   Loader2,
   CheckCircle2,
 } from 'lucide-react';
-import { format, differenceInDays } from 'date-fns';
+import { format, differenceInCalendarDays } from 'date-fns';
+import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
+import { ExcecaoDePedidoMinimo } from './ExcecaoDePedidoMinimo';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { generateQuotePDF } from '@/lib/quotePdfExporter';
@@ -74,7 +76,7 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
 
   const expirationDays =
     quote.valid_until && (quote.status === 'sent' || quote.status === 'draft')
-      ? differenceInDays(new Date(quote.valid_until), new Date())
+      ? differenceInCalendarDays(dataDaValidade(quote.valid_until), new Date())
       : null;
 
   return (
@@ -209,7 +211,7 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
             <p className="font-semibold">{quote.salespeople?.name || '—'}</p>
             {quote.valid_until && (
               <p className="text-xs text-muted-foreground">
-                Válido até {format(new Date(quote.valid_until), 'dd/MM/yyyy')}
+                Válido até {format(dataDaValidade(quote.valid_until), 'dd/MM/yyyy')}
               </p>
             )}
             {quote.data_evento && (
@@ -340,6 +342,8 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
             />
           )}
         </Card>
+
+        <ExcecaoDePedidoMinimo quote={quote} />
 
         {/* Notes */}
         {quote.notes && (

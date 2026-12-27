@@ -235,7 +235,7 @@ export default function Configuracoes() {
                         className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
                       >
                         <MapPin className="h-3.5 w-3.5 mr-2" />
-                        Geo Block
+                        Países
                       </TabsTrigger>
                       <TabsTrigger
                         value="password-reset"

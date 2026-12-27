@@ -52,6 +52,12 @@ const actionIcons: Record<
   lead_reactivated: { icon: Zap, color: 'text-amber-500', label: 'Lead Reativado' },
   status_change: { icon: Clock, color: 'text-purple-500', label: 'Mudança de Status' },
   intent_trigger: { icon: Zap, color: 'text-red-500', label: 'Gatilho de Intenção' },
+  cadence_alert: { icon: Clock, color: 'text-orange-500', label: 'Alerta de Cadência' },
+  auto_reactivation_task: {
+    icon: RotateCw,
+    color: 'text-amber-500',
+    label: 'Reativação Automática',
+  },
 };
 
 interface AuditLog {
@@ -202,6 +208,10 @@ const FollowUpAudit = () => {
                   <SelectItem value="task_created">Tarefa Criada</SelectItem>
                   <SelectItem value="lead_reactivated">Lead Reativado</SelectItem>
                   <SelectItem value="status_change">Mudança de Status</SelectItem>
+                  <SelectItem value="cadence_alert">Alerta de Cadência</SelectItem>
+                  <SelectItem value="auto_reactivation_task">
+                    Reativação Automática
+                  </SelectItem>
                 </SelectContent>
               </Select>
               <div className="flex gap-2">

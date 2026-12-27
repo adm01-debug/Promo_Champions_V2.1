@@ -12,43 +12,30 @@ import { ProductUsageEventsPanel } from './ProductUsageEventsPanel';
 import type { WhitespaceAnalysis } from '@/hooks/customer-success/useFilteredCS360Data';
 import { SurveyTriggerDialog } from './SurveyTriggerDialog';
 import { CustomerHealthV2Panel } from './CustomerHealthV2Panel';
+import { RenewalsPanel } from './RenewalsPanel';
+import { QbrSchedulePanel } from './QbrSchedulePanel';
 import type {
   CS360AccountRow,
-  CS360Renewal,
   CS360Ticket,
   CS360UsageRow,
   CS360OnboardingRow,
   CS360ExpansionRow,
   CS360SurveyRow,
-  CS360QBRRow,
 } from '@/hooks/customer-success/useCustomerSuccess360';
 import {
   formatBRL,
-  daysUntil,
-  renewalSemaphore,
-  RENEWAL_STATUS_LABEL,
   TICKET_STATUS_LABEL,
   ONBOARDING_STATUS_LABEL,
   EXPANSION_TYPE_LABEL,
 } from './cs360Helpers';
 
-const SEMA_BG: Record<string, string> = {
-  green: 'bg-success/15 text-success border-success/30',
-  yellow: 'bg-warning/15 text-warning border-warning/30',
-  orange: 'bg-warning/20 text-warning border-warning/40',
-  red: 'bg-destructive/15 text-destructive border-destructive/30',
-  gray: 'bg-muted text-muted-foreground border-border',
-};
-
 interface CS360TabsProps {
   accounts: CS360AccountRow[];
-  renewals: CS360Renewal[];
   tickets: CS360Ticket[];
   usage: CS360UsageRow[];
   onboarding: CS360OnboardingRow[];
   expansion: CS360ExpansionRow[];
   surveys: CS360SurveyRow[];
-  qbrs: CS360QBRRow[];
   accountById: Map<string, CS360AccountRow>;
   evolutionData: EvolutionData[];
   cohortData: CohortData[];
@@ -59,13 +46,11 @@ interface CS360TabsProps {
 
 export function CS360Tabs({
   accounts,
-  renewals,
   tickets,
   usage,
   onboarding,
   expansion,
   surveys,
-  qbrs,
   accountById,
   evolutionData,
   cohortData,
@@ -201,44 +186,7 @@ export function CS360Tabs({
       </TabsContent>
 
       <TabsContent value="renewals" className="mt-4">
-        <Card className="glass border-border/50">
-          <CardHeader>
-            <CardTitle className="text-section-title text-sm">
-              Pipeline de renovação
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {renewals.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                Nenhuma renovação cadastrada ainda.
-              </p>
-            ) : (
-              renewals.map(r => {
-                const d = daysUntil(r.renewal_date);
-                const sema = renewalSemaphore(d);
-                return (
-                  <div
-                    key={r.id}
-                    className={`border rounded-lg p-3 flex items-center justify-between transition-all hover:translate-x-1 ${SEMA_BG[sema]}`}
-                  >
-                    <div>
-                      <div className="font-semibold text-sm">
-                        {accountById.get(r.account_id)?.name ?? '—'}
-                      </div>
-                      <div className="text-[10px] opacity-80 font-mono uppercase">
-                        {r.renewal_date} • {d !== null ? `${d}d` : '—'} •{' '}
-                        {RENEWAL_STATUS_LABEL[r.status]}
-                      </div>
-                    </div>
-                    <div className="font-bold text-sm">
-                      {formatBRL(Number(r.contract_value))}
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </CardContent>
-        </Card>
+        <RenewalsPanel />
       </TabsContent>
 
       <TabsContent value="tickets" className="mt-4">
@@ -494,37 +442,7 @@ export function CS360Tabs({
       </TabsContent>
 
       <TabsContent value="qbr" className="mt-4">
-        <Card className="glass border-border/50">
-          <CardHeader>
-            <CardTitle className="text-section-title text-sm">Agenda de QBR</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-2">
-            {qbrs.length === 0 ? (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                Nenhum QBR agendado ainda.
-              </p>
-            ) : (
-              qbrs.map(q => (
-                <div
-                  key={q.id}
-                  className="border border-border/40 rounded-lg p-3 flex items-center justify-between hover:bg-muted/30 transition-colors"
-                >
-                  <div>
-                    <div className="font-semibold text-sm">
-                      {accountById.get(q.account_id)?.name ?? '—'}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground uppercase">
-                      Frequência: {q.frequency} • Último: {q.last_qbr_at ?? '—'}
-                    </div>
-                  </div>
-                  <Badge variant="outline" className="text-[10px] font-mono">
-                    {q.next_qbr_at ?? 'Não agendado'}
-                  </Badge>
-                </div>
-              ))
-            )}
-          </CardContent>
-        </Card>
+        <QbrSchedulePanel />
       </TabsContent>
 
       <TabsContent value="integrations" className="mt-4">

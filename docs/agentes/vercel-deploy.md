@@ -9,7 +9,7 @@ checklist: `docs/DEPLOYMENT.md` (revisado 2026-10-18) — este arquivo é só o 
 | Domínio de produção | `https://promo-champions-v2-1.vercel.app` |
 | Domínio legado | `championgifts.lovable.app` ainda responde um bundle antigo — **não é** produção |
 | Preview URL pattern | `promo-champions-v2-1-git-<branch-slug>-juca1.vercel.app` |
-| Deploy do frontend | automático: integração Vercel↔GitHub builda e publica a `main` a cada push; cada PR gera preview próprio |
+| Deploy do frontend | automático: integração Vercel↔GitHub builda e publica a `main` a cada push. Ramo de agente (`claude/**`, `copilot/**`, `codex/**`, `devin/**`, `dependabot/**`, `automation/**`, `cursor/**`) não gera preview: `git.deploymentEnabled` em `vercel.json`, para não gastar o limite diário que a `main` usa |
 | Framework / build / output | Vite + React · `npm run build` · `dist/` |
 | `vercel.json` | só `rewrites` (SPA fallback) e headers de segurança (`CSP`, `HSTS`, `X-Frame-Options`); não define build command |
 | Env vars do frontend | `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` — **nunca podem ficar vazias** no painel da Vercel: `src/integrations/supabase/env.ts` tem fallback público, mas env **vazia** (não ausente) sobrescreve o fallback e o app morre no boot (incidente de 2026-10-12, ver `docs/DEPLOYMENT.md` §2) |

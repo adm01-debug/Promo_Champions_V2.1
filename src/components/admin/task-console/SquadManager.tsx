@@ -43,7 +43,7 @@ export function SquadManager() {
     id: string;
     name: string;
   } | null>(null);
-  const { data: salespeople } = useSalespeopleMin();
+  const { data: salespeople } = useSalespeopleMin({ idDeLogin: true });
 
   const { data: members } = useSquadMembers(activeSquad ?? undefined);
   const memberIds = new Set((members || []).map(m => m.user_id));

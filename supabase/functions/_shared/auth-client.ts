@@ -131,3 +131,15 @@ export async function requireAdmin(ctx: AuthenticatedContext): Promise<void> {
   if (error) throw new UnauthorizedError(`role_check_failed:${error.message}`);
   if (!data) throw new UnauthorizedError("admin_role_required");
 }
+
+/**
+ * Admin ou gestor, pela mesma função do banco que a RLS usa. Falha da consulta sobe
+ * como erro: quem chama decide entre 403 (não é) e 503 (não deu para saber).
+ */
+export async function isAdminOrManager(ctx: AuthenticatedContext): Promise<boolean> {
+  const { data, error } = await ctx.client.rpc("is_admin_or_manager" as never, {
+    _user_id: ctx.userId,
+  } as never);
+  if (error) throw error;
+  return data === true;
+}
