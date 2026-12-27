@@ -1202,9 +1202,19 @@ begin
     'private.champions_outbox_enfileirar_sem_entrega(text,timestamptz,integer)',
     'public.eventos_reprocessar_sem_tratador(text,timestamptz,integer)'
   ] loop
-    if has_function_privilege('authenticated', v, 'execute') or has_function_privilege('anon', v, 'execute') then
-      raise exception 'barramento_kit_0230: % ficou executavel por usuario logado ou anonimo', v;
-    end if;
+    -- to_regprocedure em vez do cast direto: funcao ausente tem de barrar a
+    -- conferencia, nao estourar 'does not exist' antes de avaliar a permissao.
+    declare
+      v_oid oid := to_regprocedure(v);
+    begin
+      if v_oid is null then
+        raise exception 'barramento_kit_0230: funcao % nao existe neste banco', v;
+      end if;
+      if has_function_privilege('authenticated', v_oid, 'execute')
+         or has_function_privilege('anon', v_oid, 'execute') then
+        raise exception 'barramento_kit_0230: % ficou executavel por usuario logado ou anonimo', v;
+      end if;
+    end;
   end loop;
   if pg_get_function_result('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)'::regprocedure) <> 'text' then
     raise exception 'barramento_kit_0230: eventos_publicar nao devolve text';
