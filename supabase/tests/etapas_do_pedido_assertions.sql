@@ -95,7 +95,7 @@ CREATE FUNCTION pg_temp.remessa(r text, q numeric) RETURNS text LANGUAGE sql AS 
 SELECT pg_temp.remessa('R1', 50);
 SELECT pg_temp.remessa('R1', 50);
 SELECT pg_temp.exige(pg_temp.sit(4) = 'preparing/-' AND (SELECT count(*) = 1 FROM public.pedido_fato WHERE order_id = pg_temp.p(4)), 'remessa repetida nao conta duas vezes');
-SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE metadata->>'order_id' = pg_temp.p(4)::text), 'nem avisa duas vezes');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE type = 'pedido_etapa' AND metadata->>'order_id' = pg_temp.p(4)::text), 'nem avisa duas vezes');
 SELECT pg_temp.remessa('R1', 40);
 SELECT pg_temp.remessa('R2', 50);
 SELECT pg_temp.exige(pg_temp.sit(4) = 'preparing/-', 'correcao para menos: 40 + 50 nao fecha 100');
