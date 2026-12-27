@@ -7,11 +7,13 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackButton } from '@/components/navigation/BackButton';
 import { AlteracaoPedidoCard } from '@/components/orders/AlteracaoPedidoCard';
+import { DadosDosSetoresCard } from '@/components/orders/DadosDosSetoresCard';
 import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
 import { EnvioParcialCard } from '@/components/orders/EnvioParcialCard';
+import { EtapasDoPedidoCard } from '@/components/orders/EtapasDoPedidoCard';
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useOrder } from '@/hooks/orders/useOrder';
 import { useOrderNps } from '@/hooks/orders/useOrderNps';
@@ -129,6 +131,12 @@ export default function AcompanhamentoPedidoDetalhe() {
                 </CardContent>
               </Card>
 
+              <EtapasDoPedidoCard
+                pedidoId={order.id}
+                etapa={order.etapa}
+                itens={data.items}
+              />
+
               <OrderTrackingBoard
                 status={order.status}
                 events={data.events}
@@ -143,6 +151,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
               />
+              <DadosDosSetoresCard pedidoId={order.id} />
               <EnvioParcialCard
                 pedidoId={order.id}
                 statusDoPedido={order.status}
