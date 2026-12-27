@@ -163,8 +163,21 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (456)
+-- 4. TABELAS (457)
 -- ==========================================================
+CREATE TABLE IF NOT EXISTS private.acesso_dp (
+    "evento_id" uuid not null primary key,
+    "dp_colaborador_id" text not null,
+    "acao" text not null,
+    "vale_de" timestamp with time zone not null,
+    "motivo" text,
+    "ocorrido_em" timestamp with time zone not null,
+    "recebido_em" timestamp with time zone default now() not null,
+    "aplicado_em" timestamp with time zone,
+    "salesperson_id" uuid,
+    "auth_user_id" uuid,
+    "resultado" text
+);
 CREATE TABLE IF NOT EXISTS private.alteracao_pedido_aprovador_previsto (
     "area" text not null,
     "email" text not null,
@@ -5709,6 +5722,8 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
+ALTER TABLE ONLY private.acesso_dp ADD CONSTRAINT acesso_dp_acao_check CHECK ((acao = ANY (ARRAY['revogar'::text, 'provisionar'::text])));
+ALTER TABLE ONLY private.acesso_dp ADD CONSTRAINT acesso_dp_resultado_check CHECK ((resultado = ANY (ARRAY['bloqueado'::text, 'liberado'::text, 'sem_conta'::text, 'superado'::text, 'unico_administrador'::text])));
 ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_area_check CHECK ((area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text])));
 ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_email_check CHECK (((email = lower(btrim(email))) AND (email ~~ '%_@_%._%'::text)));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_completo_check CHECK ((((percentual IS NULL) = (vigencia_inicio IS NULL)) AND ((percentual IS NOT NULL) OR (vigencia_fim IS NOT NULL))));
@@ -8184,8 +8199,10 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (956)
+-- 7.2 INDEXES (958)
 -- ==========================================================
+CREATE INDEX acesso_dp_a_aplicar ON private.acesso_dp USING btree (vale_de) WHERE (aplicado_em IS NULL);
+CREATE INDEX acesso_dp_por_colaborador ON private.acesso_dp USING btree (dp_colaborador_id, vale_de DESC);
 CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
 CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
@@ -9144,8 +9161,102 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (698)
+-- 8. FUNCOES (700)
 -- ==========================================================
+CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  a       private.acesso_dp%ROWTYPE;
+  v_sp    uuid;
+  v_uid   uuid;
+  v_fez   text;
+  v_nome  text;
+  v_n     integer := 0;
+BEGIN
+  -- Dois avisos da mesma pessoa ao mesmo tempo, ou dois administradores no mesmo instante, um de cada vez.
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
+  FOR a IN SELECT * FROM private.acesso_dp WHERE aplicado_em IS NULL AND vale_de <= p_agora ORDER BY vale_de, ocorrido_em FOR UPDATE LOOP
+    v_sp := NULL; v_uid := NULL; v_nome := NULL;
+    SELECT s.id, s.auth_user_id, s.name INTO v_sp, v_uid, v_nome
+      FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id WHERE v.dp_colaborador_id = a.dp_colaborador_id;
+    -- quem nao e vendedor traz o vinculo no proprio login
+    IF v_uid IS NULL THEN
+      SELECT u.id INTO v_uid FROM auth.users u WHERE u.raw_app_meta_data->>'dp_colaborador_id' = a.dp_colaborador_id ORDER BY u.created_at LIMIT 1;
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM private.acesso_dp n WHERE n.dp_colaborador_id = a.dp_colaborador_id AND n.evento_id <> a.evento_id
+                AND n.vale_de <= p_agora AND (n.vale_de, n.ocorrido_em, n.evento_id) > (a.vale_de, a.ocorrido_em, a.evento_id)) THEN
+      v_fez := 'superado';
+    ELSIF v_sp IS NULL AND v_uid IS NULL THEN
+      v_fez := 'sem_conta';
+    ELSIF a.acao = 'revogar' AND EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = v_uid AND r.role::text = 'admin')
+          AND NOT EXISTS (SELECT 1 FROM public.user_roles r JOIN auth.users u ON u.id = r.user_id
+                           WHERE r.role::text = 'admin' AND r.user_id <> v_uid AND (u.banned_until IS NULL OR u.banned_until <= p_agora)) THEN
+      v_fez := 'unico_administrador';
+    ELSIF a.acao = 'revogar' THEN
+      v_fez := 'bloqueado';
+      UPDATE public.salespeople SET is_active = false WHERE id = v_sp AND is_active;
+      UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;
+      DELETE FROM auth.sessions WHERE user_id = v_uid;
+    ELSE
+      v_fez := 'liberado';
+      UPDATE public.salespeople SET is_active = true WHERE id = v_sp AND NOT is_active;
+      UPDATE auth.users SET banned_until = NULL, updated_at = p_agora WHERE id = v_uid AND banned_until IS NOT NULL;
+    END IF;
+
+    UPDATE private.acesso_dp SET aplicado_em = p_agora, salesperson_id = v_sp, auth_user_id = v_uid, resultado = v_fez WHERE evento_id = a.evento_id;
+    IF v_fez IN ('bloqueado', 'liberado', 'unico_administrador') OR (v_fez = 'sem_conta' AND a.acao = 'provisionar') THEN
+      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+      SELECT r.user_id, 'acesso_dp', 'security', CASE WHEN v_fez = 'unico_administrador' THEN 'critical' ELSE 'medium' END,
+             CASE v_fez WHEN 'bloqueado' THEN 'Acesso retirado pelo Departamento Pessoal' WHEN 'liberado' THEN 'Acesso devolvido pelo Departamento Pessoal'
+                        WHEN 'sem_conta' THEN 'Departamento Pessoal pediu acesso para quem ainda nao tem conta'
+                        ELSE 'O Departamento Pessoal pediu para retirar o acesso do unico administrador' END,
+             CASE v_fez WHEN 'sem_conta' THEN 'Crie a conta no login do ecossistema. Colaborador ' || a.dp_colaborador_id
+                        WHEN 'unico_administrador' THEN 'Nada foi feito: sem ele, ninguem administra o sistema. Cadastre outro administrador primeiro.'
+                        ELSE COALESCE(v_nome, 'Colaborador ' || a.dp_colaborador_id) END,
+             '/configuracoes', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'resultado', v_fez)
+        FROM public.user_roles r WHERE r.role::text = 'admin';
+    END IF;
+    v_n := v_n + 1;
+  END LOOP;
+  RETURN v_n;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.acesso_tratar_evento(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e    public.evento_inbox%ROWTYPE;
+  v_dp text;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF e.origem IS DISTINCT FROM 'dp' THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  IF lower(btrim(COALESCE(e.dados->>'sistema', ''))) !~ '^(promo[_ -]?)?champions([_ -]?v[0-9._]+)?$' THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'outro_sistema');
+  END IF;
+  v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
+  IF v_dp IS NULL OR e.dados #>> '{vigencia,inicio}' IS NULL THEN
+    RAISE EXCEPTION 'acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio';
+  END IF;
+  INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em)
+  VALUES (e.evento_id, v_dp, split_part(e.tipo, '.', 2), (e.dados #>> '{vigencia,inicio}')::timestamptz, left(e.dados->>'motivo', 500), COALESCE(e.ocorrido_em, now()))
+  ON CONFLICT (evento_id) DO NOTHING;
+  PERFORM private.acesso_aplicar();
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo,
+    'resultado', COALESCE((SELECT x.resultado FROM private.acesso_dp x WHERE x.evento_id = e.evento_id), 'espera_a_data'));
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
  LANGUAGE plpgsql
@@ -10193,9 +10304,10 @@ CREATE OR REPLACE FUNCTION private.conta_desativada(p_uid uuid)
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  SELECT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid)
-     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE)
-     AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson')
+  SELECT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_uid AND u.banned_until > now())
+      OR (EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid)
+          AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE)
+          AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -23184,6 +23296,10 @@ begin
 
   if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'comissao.percentual.definido') then
     return private.dp_tratar_evento(p_evento_id);
+  end if;
+
+  if e.tipo in ('acesso.revogar', 'acesso.provisionar') then
+    return private.acesso_tratar_evento(p_evento_id);
   end if;
 
   if private.pedido_retorno_origem(e.tipo) is not null then
@@ -36313,6 +36429,7 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
+ALTER TABLE IF EXISTS private.acesso_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.alteracao_pedido_aprovador_previsto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
@@ -38269,7 +38386,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1991)
+-- 12. GRANTS (1993)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -39246,6 +39363,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.xp_adjustments TO
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_adjustments TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.xp_history TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.xp_history TO service_role;
+GRANT EXECUTE ON FUNCTION private.acesso_aplicar(p_agora timestamp with time zone) TO service_role;
+GRANT EXECUTE ON FUNCTION private.acesso_tratar_evento(p_evento_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.assign_cadence_variant(_ab_test_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.assign_cadence_variant(_ab_test_id uuid) TO service_role;
@@ -40296,9 +40415,10 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4780)
+-- 14. COMENTARIOS (4782)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
@@ -44940,6 +45060,7 @@ COMMENT ON COLUMN public.xp_history.salesperson_id IS 'Vendedor que recebeu ou t
 COMMENT ON COLUMN public.xp_history.source_id IS 'Identificador da origem do lançamento, quando disponível.';
 COMMENT ON COLUMN public.xp_history.source_type IS 'Tipo de evento ou origem que gerou o lançamento.';
 COMMENT ON COLUMN public.xp_history.xp_amount IS 'Quantidade de pontos de experiência do lançamento.';
+COMMENT ON FUNCTION private.acesso_aplicar(p_agora timestamp with time zone) IS 'Aplica os avisos de acesso do Departamento Pessoal cuja data chegou.';
 COMMENT ON FUNCTION private.auto_create_commission() IS 'Caminho legado (gatilho trg_auto_create_commission desabilitado). Usa a regra do mes, depois a taxa do vendedor e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.auto_pause_cadence_on_response() IS 'Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270215000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).';
 COMMENT ON FUNCTION private.champions_fato_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) IS 'Publica um fato do Champions pelo eventos_publicar do kit e garante a linha na outbox mesmo sem destino ativo. Devolve o evento_id.';
