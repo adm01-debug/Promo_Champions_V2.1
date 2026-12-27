@@ -412,7 +412,7 @@ const PADRAO_RECUSA_4XX = new RegExp(
   [
     /status:\s*4\d\d/, /status:\s*HTTP_STATUS/, /,\s*4\d\d\s*\)/,
     /validationErrorResponse/, /validationFailureResponse/,
-    /validationErrorEnvelope/, /errorEnvelope\(/, /jsonErr\(/,
+    /validationErrorEnvelope/, /errorEnvelope\(/, /jsonErr\(/, /falha\(/,
     /validateString/, /validateUUID/, /validateNumber/, /validateEnum/,
     /validateArray/, /collectErrors/, /safeParse/, /\.parse\(/,
     /throw new (Error|BadRequest)/,
