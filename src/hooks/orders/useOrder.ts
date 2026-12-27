@@ -21,6 +21,14 @@ export interface OrderRow {
   credit_max_installments?: number | null;
   credit_notes?: string | null;
   credit_decided_at?: string | null;
+  // Condições que o Financeiro define na aprovação; o modo fiscal ele pode mudar depois.
+  credit_refusal_reason?: string | null;
+  sinal_percentual?: number | null;
+  sinal_valor?: number | null;
+  modo_fiscal?: string | null;
+  modo_fiscal_versao?: number | null;
+  modo_fiscal_em?: string | null;
+  modo_fiscal_motivo?: string | null;
   // Etapa nos outros setores, calculada no banco pelos avisos recebidos.
   etapa?: string | null;
   created_at: string;

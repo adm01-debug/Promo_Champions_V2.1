@@ -13166,6 +13166,7 @@ export type Database = {
           credit_limit_approved: number | null
           credit_max_installments: number | null
           credit_notes: string | null
+          credit_refusal_reason: string | null
           credit_status: string
           data_evento: string | null
           eh_teste: boolean
@@ -13175,6 +13176,10 @@ export type Database = {
           id: string
           inicio_contagem: string | null
           metadata: Json | null
+          modo_fiscal: string | null
+          modo_fiscal_em: string | null
+          modo_fiscal_motivo: string | null
+          modo_fiscal_versao: number | null
           notes: string | null
           order_number: string
           prazo_avaliacao_id: string | null
@@ -13183,6 +13188,8 @@ export type Database = {
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
+          sinal_percentual: number | null
+          sinal_valor: number | null
           singu_contato_id: string | null
           singu_empresa_id: string | null
           status: string
@@ -13205,6 +13212,7 @@ export type Database = {
           credit_limit_approved?: number | null
           credit_max_installments?: number | null
           credit_notes?: string | null
+          credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
@@ -13214,6 +13222,10 @@ export type Database = {
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
+          modo_fiscal?: string | null
+          modo_fiscal_em?: string | null
+          modo_fiscal_motivo?: string | null
+          modo_fiscal_versao?: number | null
           notes?: string | null
           order_number: string
           prazo_avaliacao_id?: string | null
@@ -13222,6 +13234,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          sinal_percentual?: number | null
+          sinal_valor?: number | null
           singu_contato_id?: string | null
           singu_empresa_id?: string | null
           status?: string
@@ -13243,6 +13257,7 @@ export type Database = {
           credit_limit_approved?: number | null
           credit_max_installments?: number | null
           credit_notes?: string | null
+          credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
@@ -13252,6 +13267,10 @@ export type Database = {
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
+          modo_fiscal?: string | null
+          modo_fiscal_em?: string | null
+          modo_fiscal_motivo?: string | null
+          modo_fiscal_versao?: number | null
           notes?: string | null
           order_number?: string
           prazo_avaliacao_id?: string | null
@@ -13260,6 +13279,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          sinal_percentual?: number | null
+          sinal_valor?: number | null
           singu_contato_id?: string | null
           singu_empresa_id?: string | null
           status?: string
@@ -26866,9 +26887,23 @@ export type Database = {
         Args: {
           p_decisao: string
           p_limite?: number
+          p_modo_fiscal?: string
+          p_modo_fiscal_versao?: number
+          p_motivo_recusa?: string
           p_order_id: string
           p_parcelas?: number
           p_parecer?: string
+          p_sinal_percentual?: number
+          p_sinal_valor?: number
+        }
+        Returns: Json
+      }
+      aplicar_modo_fiscal: {
+        Args: {
+          p_modo_fiscal: string
+          p_motivo: string
+          p_order_id: string
+          p_versao: number
         }
         Returns: Json
       }

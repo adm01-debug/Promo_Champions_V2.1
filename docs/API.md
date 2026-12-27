@@ -569,7 +569,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `alteracao_pedido_solicitar` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `anonymize_data_subject` | 20261027140000_lgpd_gamificacao_r3.sql | authenticated, service_role | 1 arquivo(s) |
 | `anonymize_jsonb_pii` | 20261208120000_jsonb_pii_varredura_automatica.sql | authenticated, service_role | 1 arquivo(s) |
-| `aplicar_decisao_credito` | 20261219720000_supply_outbox_ids_pedido_e_item.sql | service_role | — |
+| `aplicar_decisao_credito` | 20270352000000_sinal_e_modo_fiscal_do_financeiro.sql | service_role | — |
+| `aplicar_modo_fiscal` | 20270352000000_sinal_e_modo_fiscal_do_financeiro.sql | service_role | — |
 | `append_agent_step` | 20261027130000_agent_runs_owner_check_e_grants.sql | service_role | — |
 | `approval_request_criar` | 20270125000000_approval_request_criar.sql | authenticated, service_role | 1 arquivo(s) |
 | `approve_agent_run` | 20261027130000_agent_runs_owner_check_e_grants.sql | — | 1 arquivo(s) |
@@ -961,7 +962,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270351000000_aprovador_previsto_antes_da_conta.sql | authenticated, service_role | — |
+| `private` | 20270352000000_sinal_e_modo_fiscal_do_financeiro.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |

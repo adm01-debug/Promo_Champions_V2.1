@@ -3181,7 +3181,14 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "cliente_inscricao_estadual" text,
     "condicao_pagamento" text,
     "etapa" text,
-    "etapa_em" timestamp with time zone
+    "etapa_em" timestamp with time zone,
+    "sinal_percentual" numeric(5,2),
+    "sinal_valor" numeric(12,2),
+    "modo_fiscal" text,
+    "modo_fiscal_versao" integer,
+    "modo_fiscal_em" timestamp with time zone,
+    "modo_fiscal_motivo" text,
+    "credit_refusal_reason" text
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5951,9 +5958,14 @@ ALTER TABLE ONLY public.objection_library ADD CONSTRAINT objection_library_objec
 ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_canal_check CHECK ((canal = ANY (ARRAY['whatsapp'::text, 'email'::text, 'telefone'::text, 'reuniao'::text])));
 ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_texto_check CHECK (((length(btrim(texto)) >= 3) AND (length(btrim(texto)) <= 2000)));
 ALTER TABLE ONLY public.order_items ADD CONSTRAINT order_items_fornecimento_check CHECK ((fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text])));
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_credit_refusal_reason_check CHECK ((credit_refusal_reason = ANY (ARRAY['credito'::text, 'margem'::text, 'outro'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_credit_status_check CHECK ((credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_entregas_check CHECK ((jsonb_typeof(entregas) = 'array'::text));
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_modo_fiscal_check CHECK ((modo_fiscal = ANY (ARRAY['remessa_e_venda_apos_entrega'::text, 'venda_na_saida'::text])));
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_modo_fiscal_versao_check CHECK ((modo_fiscal_versao > 0));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_order_number_key UNIQUE (order_number);
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_sinal_percentual_check CHECK (((sinal_percentual >= (0)::numeric) AND (sinal_percentual <= (100)::numeric)));
+ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_sinal_valor_check CHECK ((sinal_valor >= (0)::numeric));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_tipo_pedido_check CHECK ((tipo_pedido = ANY (ARRAY['padrao'::text, 'evento'::text, 'urgente'::text, 'amostra'::text, 'reposicao'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_total_non_negative CHECK (((total IS NULL) OR (total >= (0)::numeric)));
@@ -9082,7 +9094,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (666)
+-- 8. FUNCOES (669)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11467,6 +11479,16 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.modo_fiscal_nome(p_modo text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT CASE p_modo WHEN 'remessa_e_venda_apos_entrega' THEN 'remessa agora e nota de venda depois da entrega'
+                     WHEN 'venda_na_saida' THEN 'nota de venda na saida' END
+$function$;
+
 CREATE OR REPLACE FUNCTION private.notify_critical_moment_created()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -12301,7 +12323,10 @@ BEGIN
 
     IF e.tipo = 'credito.decidido' THEN
       PERFORM public.aplicar_decisao_credito(o.id, d->>'decisao', (d->>'limite_aprovado')::numeric,
-                                             (d->>'parcelas_max')::integer, d->>'motivo_codigo');
+                                             (d->>'parcelas_max')::integer, d->>'motivo_codigo',
+                                             p_sinal_percentual => (d->>'sinal_percentual')::numeric,
+                                             p_modo_fiscal => NULLIF(d->>'modo_fiscal', ''),
+                                             p_motivo_recusa => CASE WHEN d->>'motivo_codigo' IN ('credito', 'margem', 'outro') THEN d->>'motivo_codigo' END);
     END IF;
 
     v_nova := private.pedido_etapa_calcular(o.id);
@@ -13387,6 +13412,26 @@ BEGIN
     PERFORM private.pedido_minimo_avisar(auth.uid(), 'Pedido confirmado abaixo do minimo', v_texto,
       '/acompanhamento-pedidos/' || NEW.id, 'Ver pedido',
       jsonb_build_object('order_id', NEW.id, 'quote_id', NEW.quote_id, 'segurado', false));
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_orders_so_o_financeiro_define()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    -- Pedido nasce antes da analise: nada disto vem de quem o cria.
+    NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
+    NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
+  ELSIF auth.uid() IS NOT NULL THEN
+    NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
+    NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
+    NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
+    NEW.credit_refusal_reason := OLD.credit_refusal_reason;
   END IF;
   RETURN NEW;
 END;
@@ -16027,7 +16072,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric DEFAULT NULL::numeric, p_parcelas integer DEFAULT NULL::integer, p_parecer text DEFAULT NULL::text)
+CREATE OR REPLACE FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric DEFAULT NULL::numeric, p_parcelas integer DEFAULT NULL::integer, p_parecer text DEFAULT NULL::text, p_sinal_percentual numeric DEFAULT NULL::numeric, p_sinal_valor numeric DEFAULT NULL::numeric, p_modo_fiscal text DEFAULT NULL::text, p_modo_fiscal_versao integer DEFAULT NULL::integer, p_motivo_recusa text DEFAULT NULL::text)
  RETURNS jsonb
  LANGUAGE plpgsql
  SET search_path TO 'public'
@@ -16048,6 +16093,18 @@ BEGIN
   END IF;
 
   IF v_order.credit_status <> 'aguardando_credito' THEN
+    -- A mesma decisao chega pela porta e pelo barramento: a segunda completa o que a primeira nao trouxe.
+    IF v_order.credit_status = 'aprovado' AND p_decisao = 'aprovado' THEN
+      UPDATE public.orders
+         SET sinal_percentual = COALESCE(sinal_percentual, p_sinal_percentual),
+             sinal_valor = COALESCE(sinal_valor, p_sinal_valor),
+             modo_fiscal = COALESCE(modo_fiscal, p_modo_fiscal),
+             modo_fiscal_versao = COALESCE(modo_fiscal_versao, CASE WHEN p_modo_fiscal IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END),
+             modo_fiscal_em = COALESCE(modo_fiscal_em, CASE WHEN p_modo_fiscal IS NOT NULL THEN now() END)
+       WHERE id = p_order_id
+         AND ((sinal_percentual IS NULL AND p_sinal_percentual IS NOT NULL) OR (sinal_valor IS NULL AND p_sinal_valor IS NOT NULL)
+              OR (modo_fiscal IS NULL AND p_modo_fiscal IS NOT NULL));
+    END IF;
     RETURN jsonb_build_object('status', 'ja_decidido', 'credit_status', v_order.credit_status);
   END IF;
 
@@ -16057,6 +16114,12 @@ BEGIN
          credit_max_installments = p_parcelas,
          credit_notes = left(p_parecer, 2000),
          credit_decided_at = now(),
+         sinal_percentual = CASE WHEN p_decisao = 'aprovado' THEN p_sinal_percentual END,
+         sinal_valor = CASE WHEN p_decisao = 'aprovado' THEN p_sinal_valor END,
+         modo_fiscal = CASE WHEN p_decisao = 'aprovado' THEN p_modo_fiscal END,
+         modo_fiscal_versao = CASE WHEN p_decisao = 'aprovado' AND p_modo_fiscal IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END,
+         modo_fiscal_em = CASE WHEN p_decisao = 'aprovado' AND p_modo_fiscal IS NOT NULL THEN now() END,
+         credit_refusal_reason = CASE WHEN p_decisao = 'reprovado' THEN p_motivo_recusa END,
          updated_at = now()
    WHERE id = p_order_id;
 
@@ -16069,6 +16132,8 @@ BEGIN
         'Credito aprovado pelo Financeiro'
         || COALESCE(' - limite R$ ' || to_char(p_limite, 'FM999G999G990D00'), '')
         || COALESCE(' - ate ' || p_parcelas || 'x', '')
+        || COALESCE(' - sinal de ' || trim_scale(p_sinal_percentual) || '%', '')
+        || COALESCE(' - ' || private.modo_fiscal_nome(p_modo_fiscal), '')
       ELSE 'Credito reprovado pelo Financeiro' || COALESCE(': ' || left(p_parecer, 300), '')
     END
   );
@@ -16102,6 +16167,52 @@ BEGIN
   END IF;
 
   RETURN jsonb_build_object('status', 'aplicado', 'credit_status', p_decisao, 'itens_supply', v_itens);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.aplicar_modo_fiscal(p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  o public.orders%ROWTYPE;
+  v_motivo text := left(NULLIF(btrim(COALESCE(p_motivo, '')), ''), 1000);
+  v_recusa text;
+BEGIN
+  IF private.modo_fiscal_nome(p_modo_fiscal) IS NULL OR p_versao IS NULL OR p_versao < 1 OR v_motivo IS NULL THEN
+    RAISE EXCEPTION 'modo_fiscal_invalido' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF o.id IS NULL THEN
+    RETURN jsonb_build_object('status', 'pedido_nao_encontrado');
+  END IF;
+  -- Antes das recusas: repeticao de um aviso ja aplicado nao vira recusa depois que a nota sai.
+  IF p_versao <= COALESCE(o.modo_fiscal_versao, 0) THEN
+    RETURN jsonb_build_object('status', 'versao_ja_aplicada', 'modo_fiscal', o.modo_fiscal, 'modo_fiscal_versao', o.modo_fiscal_versao);
+  END IF;
+  v_recusa := CASE
+    WHEN o.credit_status IS DISTINCT FROM 'aprovado' THEN 'O pedido ainda nao tem credito aprovado no Champions.'
+    WHEN o.status = 'cancelled' THEN 'O pedido foi cancelado.'
+    WHEN EXISTS (SELECT 1 FROM public.pedido_fato f WHERE f.order_id = o.id AND f.etapa = 'faturado')
+      THEN 'A nota fiscal deste pedido ja foi emitida.' END;
+  IF v_recusa IS NOT NULL THEN
+    RETURN jsonb_build_object('status', 'recusado', 'motivo', v_recusa, 'modo_fiscal', o.modo_fiscal, 'modo_fiscal_versao', o.modo_fiscal_versao);
+  END IF;
+
+  UPDATE public.orders
+     SET modo_fiscal = p_modo_fiscal, modo_fiscal_versao = p_versao, modo_fiscal_em = now(), modo_fiscal_motivo = v_motivo
+   WHERE id = p_order_id;
+  INSERT INTO public.order_status_events (order_id, status, description)
+  VALUES (p_order_id, 'modo_fiscal_alterado', 'Modo fiscal mudou para ' || private.modo_fiscal_nome(p_modo_fiscal) || ': ' || v_motivo);
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, metadata)
+  SELECT s.auth_user_id, 'modo_fiscal_alterado', 'O Financeiro mudou o modo fiscal do pedido ' || o.order_number,
+         'Agora: ' || private.modo_fiscal_nome(p_modo_fiscal) || '. Motivo: ' || v_motivo,
+         'sales', 'high', '/acompanhamento-pedidos/' || o.id, jsonb_build_object('order_id', o.id, 'versao', p_versao)
+    FROM public.salespeople s
+   WHERE s.id = o.salesperson_id AND s.auth_user_id IS NOT NULL AND p_modo_fiscal IS DISTINCT FROM o.modo_fiscal;
+  RETURN jsonb_build_object('status', 'aplicado', 'modo_fiscal', p_modo_fiscal, 'modo_fiscal_versao', p_versao);
 END;
 $function$;
 
@@ -34993,7 +35104,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (392)
+-- 9. TRIGGERS (393)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -35220,6 +35331,7 @@ CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id,
 CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
 CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, subtotal, shipping, quote_id, prazo_prometido ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_guarda_formalizado();
 CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, quote_id, salesperson_id, eh_teste ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
+CREATE TRIGGER trg_orders_so_o_financeiro_define BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, credit_refusal_reason ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -37344,7 +37456,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1957)
+-- 12. GRANTS (1959)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -38389,6 +38501,7 @@ GRANT EXECUTE ON FUNCTION private.log_order_status_change() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.log_order_status_change() TO service_role;
 GRANT EXECUTE ON FUNCTION private.match_weekly_players() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.match_weekly_players() TO service_role;
+GRANT EXECUTE ON FUNCTION private.modo_fiscal_nome(p_modo text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO authenticated;
@@ -38460,7 +38573,8 @@ GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_
 GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO service_role;
-GRANT EXECUTE ON FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text, p_sinal_percentual numeric, p_sinal_valor numeric, p_modo_fiscal text, p_modo_fiscal_versao integer, p_motivo_recusa text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.aplicar_modo_fiscal(p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.append_agent_step(_run_id uuid, _tool_name text, _tool_input jsonb, _tool_output jsonb, _status text, _executed_by text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) TO service_role;
@@ -39337,7 +39451,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4751)
+-- 14. COMENTARIOS (4758)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
@@ -42005,6 +42119,7 @@ COMMENT ON COLUMN public.orders.cliente_inscricao_estadual IS 'Inscricao estadua
 COMMENT ON COLUMN public.orders.cliente_razao_social IS 'Razao social de faturamento informada no pedido; nula: a do cadastro do cliente.';
 COMMENT ON COLUMN public.orders.condicao_pagamento IS 'Condicao de pagamento como esta no aceite.';
 COMMENT ON COLUMN public.orders.created_at IS 'Coluna created_at da tabela public.orders. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
+COMMENT ON COLUMN public.orders.credit_refusal_reason IS 'Por que o Financeiro reprovou: credito, margem ou outro.';
 COMMENT ON COLUMN public.orders.data_evento IS 'Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.';
 COMMENT ON COLUMN public.orders.eh_teste IS 'Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.orders.entregas IS 'Enderecos de entrega, no formato de dados.entregas do contrato pedido.formalizado v2.';
@@ -42012,11 +42127,16 @@ COMMENT ON COLUMN public.orders.etapa IS 'Etapa em que todos os itens ja chegara
 COMMENT ON COLUMN public.orders.etapa_em IS 'Quando a etapa mudou pela ultima vez.';
 COMMENT ON COLUMN public.orders.id IS 'Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
 COMMENT ON COLUMN public.orders.metadata IS 'Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: ''{}''::jsonb.';
+COMMENT ON COLUMN public.orders.modo_fiscal IS 'Como a nota sai: remessa_e_venda_apos_entrega ou venda_na_saida. Definido pelo Financeiro.';
+COMMENT ON COLUMN public.orders.modo_fiscal_motivo IS 'Por que o modo fiscal mudou, nas palavras do Financeiro. Vazio enquanto vale o da aprovacao.';
+COMMENT ON COLUMN public.orders.modo_fiscal_versao IS 'Versao do modo fiscal no Financeiro: 1 na aprovacao, mais 1 a cada mudanca. So sobe.';
 COMMENT ON COLUMN public.orders.notes IS 'Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.';
 COMMENT ON COLUMN public.orders.order_number IS 'Coluna order_number da tabela public.orders. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.orders.quote_id IS 'Coluna quote_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.quotes(id).';
 COMMENT ON COLUMN public.orders.salesperson_id IS 'Coluna salesperson_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.salespeople(id).';
 COMMENT ON COLUMN public.orders.shipping IS 'Coluna shipping da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
+COMMENT ON COLUMN public.orders.sinal_percentual IS 'Sinal exigido, de 0 a 100. Definido pelo Financeiro na analise de credito.';
+COMMENT ON COLUMN public.orders.sinal_valor IS 'Valor do sinal, em reais, como o Financeiro calculou.';
 COMMENT ON COLUMN public.orders.singu_contato_id IS 'Id do contato no Singu que pediu, copiado do orçamento de origem.';
 COMMENT ON COLUMN public.orders.singu_empresa_id IS 'Id da empresa no Singu (dono do cadastro de clientes), copiado do orçamento de origem.';
 COMMENT ON COLUMN public.orders.status IS 'Coluna status da tabela public.orders. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''pending''::text. Validação CHECK: CHECK (status = ANY (ARRAY[''pending''::text, ''confirmed''::text, ''preparing''::text, ''shipped''::text, ''delivered''::text, ''cancelled''::text])).';
@@ -43988,6 +44108,7 @@ COMMENT ON FUNCTION public.admin_marca_de_teste_historico() IS 'As ultimas 200 m
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
 COMMENT ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) IS 'Pede mudanca em pedido formalizado. p_itens: [{"item_id", "quantidade", "preco"}]; quantidade 0 retira o item.';
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
+COMMENT ON FUNCTION public.aplicar_modo_fiscal(p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text) IS 'Mudanca do modo fiscal feita pelo Financeiro depois da aprovacao. Versao antiga nao muda nada; recusa com motivo quando nao cabe mais.';
 COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
 COMMENT ON FUNCTION public.arquivar_passo_cadencia(_step_id uuid, _motivo text) IS 'Tira um passo de uso sem apagar histórico: é o substituto do DELETE revogado em 20261230120400. Quem gere cadências (admin, gestor, Coordenador Comercial) executa; idempotente.';
