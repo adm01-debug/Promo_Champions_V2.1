@@ -22,7 +22,10 @@ INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active, eh_tes
   (pg_temp.v(2), 'Conta de Teste', 'vend2.dinheiro@teste.local', 'a4000000-0000-4000-8000-000000000002', true, true);
 INSERT INTO public.clients (id, name, eh_teste) VALUES ('c4000000-0000-4000-8000-000000000003', 'Cliente marcado', true);
 INSERT INTO public.progressive_goals (salesperson_id) SELECT pg_temp.v(n) FROM generate_series(1, 2) n;
-INSERT INTO public.webhooks (name, url, events, is_active) VALUES ('t', 'https://exemplo.invalid/x', ARRAY['deal.created', 'deal.won', 'client.created'], true);
+INSERT INTO public.webhooks (name, url, secret, events, is_active) VALUES ('t', 'https://exemplo.invalid/x', 'x', ARRAY['deal.created', 'deal.won', 'client.created'], true);
+
+-- o XP so e concedido a quem esta autenticado: aqui, o servico
+SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.jwt.claim.role', 'service_role', true);
 
 -- 1: de verdade; 2: conta de teste; 3: cliente de teste; 4: sem vendedor, com o prefixo dos testes
 INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, client_id) VALUES
@@ -64,9 +67,9 @@ UPDATE public.commissions SET status = 'approved' WHERE sale_id = pg_temp.s(1);
 SELECT pg_temp.exige((SELECT status = 'approved' FROM public.commissions WHERE sale_id = pg_temp.s(1)), 'comissao de verdade segue aprovando');
 
 -- bonus: conta de teste nao ganha; vendedora so conta o que e de verdade (5.000 de 15.000)
-INSERT INTO public.commission_bonuses (id, name, bonus_amount, bonus_kind, is_active, trigger_condition) VALUES
-  ('f4000000-0000-4000-8000-000000000001', 'Marco alto', 100, 'fixed', true, '{"milestone_amount": 9000}'),
-  ('f4000000-0000-4000-8000-000000000002', 'Percentual', 10, 'percentage', true, '{"milestone_amount": 1000}');
+INSERT INTO public.commission_bonuses (id, name, bonus_type, bonus_amount, bonus_kind, is_active, trigger_condition) VALUES
+  ('f4000000-0000-4000-8000-000000000001', 'Marco alto', 'milestone', 100, 'fixed', true, '{"milestone_amount": 9000}'),
+  ('f4000000-0000-4000-8000-000000000002', 'Percentual', 'milestone', 10, 'percentage', true, '{"milestone_amount": 1000}');
 SELECT pg_temp.entra(1);
 SELECT pg_temp.exige(public.award_bonus_if_eligible('f4000000-0000-4000-8000-000000000001', 0, 'fixed') IS NULL, 'venda de teste nao completa o marco');
 SELECT pg_temp.exige(public.award_bonus_if_eligible('f4000000-0000-4000-8000-000000000002', 0, 'percentage') IS NOT NULL, 'venda de verdade completa o marco');
