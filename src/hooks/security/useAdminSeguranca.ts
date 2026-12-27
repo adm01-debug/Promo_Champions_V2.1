@@ -160,7 +160,7 @@ export function useSimularRateLimit() {
 }
 
 // ---------------------------------------------------------------------------
-// Bloqueio por país (somente consulta)
+// Cadastro de países (somente consulta; não bloqueia o login)
 // ---------------------------------------------------------------------------
 
 export interface RegiaoBloqueada {
@@ -169,7 +169,7 @@ export interface RegiaoBloqueada {
   reason: string | null;
 }
 
-/** Países hoje bloqueados (`geo_blocked_regions`, RLS: admin/gestor). */
+/** Países ativos no cadastro (`geo_blocked_regions`, RLS: admin/gestor). */
 export function useRegioesBloqueadas() {
   return useQuery({
     queryKey: ['admin-seguranca', 'regioes-bloqueadas'],

@@ -17,7 +17,7 @@ export const GeoStatsCards = React.memo(function GeoStatsCards({
 }: GeoStatsCardsProps) {
   const stats = [
     {
-      label: 'Países Permitidos',
+      label: 'Países Ativos',
       value: activeCount,
       icon: Check,
       colorClass: 'emerald',

@@ -123,7 +123,6 @@ Policies efetivas: **1050** em **420** objetos (fonte: snapshot `contexto`).
 - `public.automation_workflows` — 2 (SELECT 1 · ALL 1)
 - `public.available_spins` — 1 (SELECT 1)
 - `public.battle_participants` — 4 (SELECT 1 · INSERT 2 · UPDATE 1)
-- `public.bitrix24_sync_logs` — 1 (SELECT 1)
 - `public.blocked_ips` — 1 (ALL 1)
 - `public.buying_committee` — 3 (SELECT 1 · ALL 2)
 - `public.buying_committee_members` — 4 (SELECT 1 · INSERT 1 · UPDATE 1 · DELETE 1)

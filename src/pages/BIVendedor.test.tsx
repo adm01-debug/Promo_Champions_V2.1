@@ -4,11 +4,14 @@ import { HelmetProvider } from 'react-helmet-async';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const estadoDoBi: { isError: boolean } = { isError: true };
+const estadoDoBi: { isError: boolean; data: unknown } = {
+  isError: true,
+  data: undefined,
+};
 
 vi.mock('@/hooks/bi/useBIVendedor', () => ({
   useBIVendedor: () => ({
-    data: undefined,
+    data: estadoDoBi.data,
     isLoading: false,
     isError: estadoDoBi.isError,
     refetch: vi.fn(),
@@ -28,7 +31,9 @@ vi.mock('@/contexts/AuthContext', () => ({
 
 vi.mock('@/components/bi/BIVendedorCharts', () => ({ BIVendedorCharts: () => null }));
 vi.mock('@/components/vendedor/RunRateProjectionCard', () => ({
-  RunRateProjectionCard: () => null,
+  RunRateProjectionCard: ({ commissionRate }: { commissionRate: number }) => (
+    <p>{`comissao:${commissionRate}`}</p>
+  ),
 }));
 
 const { default: BIVendedor } = await import('./BIVendedor');
@@ -49,6 +54,14 @@ function renderPagina() {
 describe('BIVendedor', () => {
   beforeEach(() => {
     estadoDoBi.isError = true;
+    estadoDoBi.data = undefined;
+  });
+
+  it('projeção usa o percentual do vendedor, não um número fixo', () => {
+    estadoDoBi.isError = false;
+    estadoDoBi.data = { commissionRate: 6.5, dealsByStage: [], activitiesByType: [] };
+    renderPagina();
+    expect(screen.getByText('comissao:6.5')).toBeInTheDocument();
   });
 
   it('falha de leitura nao vira painel zerado', () => {

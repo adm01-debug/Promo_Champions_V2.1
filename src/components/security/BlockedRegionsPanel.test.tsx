@@ -35,13 +35,14 @@ describe('BlockedRegionsPanel', () => {
     resultado = { data: [], error: null };
   });
 
-  it('sem pais bloqueado, diz que o acesso e liberado', async () => {
+  it('sem pais cadastrado, avisa que e so cadastro', async () => {
     montar();
-    expect(await screen.findByText(/Nenhum país bloqueado/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Nenhum país cadastrado/i)).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent(/não é bloqueado por país/i);
     expect(screen.getByText('0')).toBeInTheDocument();
   });
 
-  it('lista os paises bloqueados de verdade, com codigo e motivo', async () => {
+  it('lista os paises cadastrados, com codigo e motivo', async () => {
     resultado = {
       data: [
         {
@@ -77,7 +78,7 @@ describe('BlockedRegionsPanel', () => {
   it('o botao leva para a tela onde a gestao completa existe', async () => {
     montar();
     await userEvent.click(
-      await screen.findByRole('button', { name: /gerenciar bloqueio geográfico/i })
+      await screen.findByRole('button', { name: /gerenciar cadastro de países/i })
     );
     expect(navigate).toHaveBeenCalledWith('/configuracoes');
   });

@@ -12,7 +12,8 @@ import { supabase } from '@/integrations/supabase/client';
  * atraso por fornecedor. Faltava só a porta de entrada.
  */
 
-export type TipoDeExcecao = 'prazo' | 'frete';
+/** `prazo` e `frete` nascem de um pedido; `pedido_minimo`, de um orçamento em rascunho. */
+export type TipoDeExcecao = 'prazo' | 'frete' | 'pedido_minimo';
 
 export interface ExcecaoComercialDoPedido {
   id: string;
@@ -23,7 +24,11 @@ export interface ExcecaoComercialDoPedido {
   created_at: string;
 }
 
-const erroDe = (e: unknown, padrao: string) => (e instanceof Error ? e.message : padrao);
+/** As recusas do banco vêm como "[CODIGO] texto": só o texto é para o usuário. */
+const erroDe = (e: unknown, padrao: string) => {
+  const mensagem = (e as { message?: string } | null)?.message ?? '';
+  return mensagem.replace(/^\[[A-Z_]+\]\s*/, '') || padrao;
+};
 
 const chaveDoPedido = (tipo: TipoDeExcecao, pedidoId: string | null | undefined) =>
   ['comercial-excecao-do-pedido', tipo, pedidoId ?? null] as const;

@@ -5,11 +5,8 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
-import {
-  collectErrors,
-  validateString,
-  validationErrorResponse,
-} from "../_shared/validation.ts";
+import { collectErrors, validateString } from "../_shared/validation.ts";
+import { type ErrorCode, errorEnvelope } from "../_shared/http-envelope.ts";
 
 /**
  * Opcoes aceitas pelo corpo da requisicao. Tudo que a function le passa por
@@ -36,11 +33,28 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
       headers: { ...cors, "Content-Type": "application/json" },
     });
 
+  const fail = (
+    code: ErrorCode,
+    message: string,
+    status?: number,
+    details?: unknown,
+  ) => {
+    const res = errorEnvelope(code, message, {
+      requestId: ctx.requestId,
+      status,
+      details,
+    });
+    for (const [name, value] of Object.entries(cors)) {
+      res.headers.set(name, value);
+    }
+    return res;
+  };
+
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: cors });
   }
   if (req.method !== "POST") {
-    return json({ ok: false, error: "method_not_allowed" }, 405);
+    return fail("BAD_REQUEST", "method_not_allowed", 405);
   }
 
   const bruto = await req.json().catch(() => ({}));
@@ -60,7 +74,7 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
       : [],
   );
   if (erros.length > 0) {
-    return validationErrorResponse(erros, cors);
+    return fail("BAD_REQUEST", "Dados inválidos", 400, erros);
   }
 
   let caller;
@@ -68,12 +82,12 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
     caller = await getUserClient(req);
   } catch (error) {
     if (error instanceof UnauthorizedError) {
-      return json({ ok: false, error: "unauthorized" }, 401);
+      return fail("UNAUTHORIZED", "unauthorized");
     }
     ctx.log("error", "user_authentication_failed", {
       error: error instanceof Error ? error.message : String(error),
     });
-    return json({ ok: false, error: "internal_error" }, 500);
+    return fail("INTERNAL_ERROR", "internal_error");
   }
 
   const { data: gerado, error: erroGeracao } = await caller.client.rpc(
@@ -83,7 +97,7 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
     ctx.log("error", "sms_code_generation_failed", {
       detail: erroGeracao.message,
     });
-    return json({ ok: false, error: "internal_error" }, 500);
+    return fail("INTERNAL_ERROR", "internal_error");
   }
 
   const resultado = (gerado ?? {}) as {
@@ -116,13 +130,15 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
         body:
           `Seu codigo de verificacao Promo Champions e ${resultado.code}. ` +
           "Valido por 10 minutos.",
+        // O código não pode aparecer no histórico do /multichannel.
+        registrarInteracao: false,
       },
     },
   );
 
   if (erroEnvio) {
     ctx.log("error", "sms_dispatch_failed", { detail: erroEnvio.message });
-    return json({ ok: false, status: "falha_envio" }, 502);
+    return fail("UPSTREAM_ERROR", "falha_envio");
   }
 
   const envioOk = (envio as { ok?: boolean } | null)?.ok === true;
@@ -130,7 +146,7 @@ Deno.serve(withRequestId("mfa-sms-code", async (req, ctx) => {
     ctx.log("error", "sms_provider_rejected", {
       detail: (envio as { error?: string } | null)?.error ?? "sem_detalhe",
     });
-    return json({ ok: false, status: "falha_envio" }, 502);
+    return fail("UPSTREAM_ERROR", "falha_envio");
   }
 
   return json({ ok: true, status: "enviado", phone_number: resultado.phone_number });

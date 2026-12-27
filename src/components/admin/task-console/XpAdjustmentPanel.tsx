@@ -23,7 +23,7 @@ export function XpAdjustmentPanel() {
   const [amount, setAmount] = useState<string>('');
   const [reason, setReason] = useState('');
   const { data: history, adjust } = useXpAdjustments(30);
-  const { data: salespeople } = useSalespeopleMin();
+  const { data: salespeople } = useSalespeopleMin({ idDeLogin: true });
 
   const handleSubmit = async () => {
     const n = Number(amount);

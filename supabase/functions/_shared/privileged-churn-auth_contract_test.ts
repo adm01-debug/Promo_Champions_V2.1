@@ -1,5 +1,6 @@
 import {
   assert,
+  assertMatch,
   assertStringIncludes,
 } from 'https://deno.land/std@0.224.0/assert/mod.ts';
 
@@ -19,8 +20,9 @@ Deno.test(
       );
       assertStringIncludes(source, 'isExpectedSharedSecret(provided, expected)');
       assertStringIncludes(source, 'isAdminOrManagerRequest(req)');
-      assertStringIncludes(source, "error: 'forbidden'");
-      assertStringIncludes(source, "error: 'unauthorized'");
+      // Aceita o erro solto (legado) e o envelope de _shared/http-envelope.ts.
+      assertMatch(source, /error: 'forbidden'|fail\('FORBIDDEN'/);
+      assertMatch(source, /error: 'unauthorized'|fail\('UNAUTHORIZED'/);
 
       const authGate = source.indexOf('const isInternal =');
       const firstBusinessQuery = Math.min(

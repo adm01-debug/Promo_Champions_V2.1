@@ -283,7 +283,7 @@ Deno.serve(
           ? (new Date(closedAt).getTime() - new Date(s.created_at).getTime()) / 86400000
           : null;
 
-        // Lista do dono (Valor, Prazo, Atendimento, Desistiu da compra); motivo
+        // Lista do dono (7 motivos); motivo
         // gravado com a lista antiga é traduzido, texto desconhecido segue igual.
         let primary = outcome === 'lost' ? (motivoCanonico(s.loss_reason) ?? '') : '';
         let secondary: string[] = [];

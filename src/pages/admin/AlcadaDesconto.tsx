@@ -22,11 +22,15 @@ import {
   useFilaDesconto,
   useDecidirDesconto,
   type FilaDescontoLinha,
-  type AlcadaLinha,
+  type AlcadaAtiva,
 } from '@/hooks/comercial/useAlcadaDesconto';
+import { margemDoDesconto } from '@/lib/pricing/margemDoDesconto';
 import { Percent, Clock, AlertTriangle, Check, X, ShieldCheck } from 'lucide-react';
 
 const PADRAO_DO_DONO = 10;
+
+/** 'AAAA-MM-DD' em dd/mm/aaaa sem passar por Date, que volta um dia no Brasil. */
+const dataBR = (iso: string) => iso.split('-').reverse().join('/');
 
 function brl(valor: number | null | undefined) {
   if (valor === null || valor === undefined) return '—';
@@ -36,6 +40,64 @@ function brl(valor: number | null | undefined) {
 function pct(valor: number | null | undefined) {
   if (valor === null || valor === undefined) return '—';
   return `${Number(valor).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
+}
+
+/**
+ * Margem a mostrar. Pendente: segue o percentual que está sendo concedido, não o
+ * pedido. Já decidido: vale o que ficou registrado.
+ */
+function margemDaLinha(linha: FilaDescontoLinha, concedido: string) {
+  const semCusto = !linha.custo_total;
+  const previa =
+    linha.status === 'pending'
+      ? margemDoDesconto(
+          linha.valor_original,
+          linha.custo_total,
+          concedido.trim() === '' ? Number.NaN : Number(concedido)
+        )
+      : null;
+  if (!previa) {
+    return {
+      semCusto,
+      abaixo: linha.abaixo_de_2x_custo,
+      liquido: linha.valor_pedido,
+      margemValor: linha.margem_valor,
+      margemPct: linha.margem_percentual,
+    };
+  }
+  return {
+    semCusto,
+    abaixo: previa.abaixoDe2xCusto,
+    liquido: previa.liquido,
+    margemValor: previa.margemValor,
+    margemPct: previa.margemPct,
+  };
+}
+
+function AvisosDeMargem({
+  semCusto,
+  percentualAbaixo,
+}: {
+  semCusto: boolean;
+  /** Percentual que deixa a venda abaixo de 2x o custo; nulo quando não deixa. */
+  percentualAbaixo: number | null;
+}) {
+  return (
+    <>
+      {semCusto && (
+        <p role="status" className="text-xs text-status-warning">
+          O orcamento veio sem custo: o sistema nao sabe se a venda fica abaixo de 2x.
+          Confira antes de aprovar.
+        </p>
+      )}
+      {percentualAbaixo !== null && (
+        <p role="status" className="text-xs text-destructive">
+          Com {pct(percentualAbaixo)} a venda sai por menos de 2x o custo. Voce pode
+          aprovar; o Financeiro ainda pode recusar.
+        </p>
+      )}
+    </>
+  );
 }
 
 /** Linha da fila: margem em destaque, aviso quando a venda fica abaixo de 2x o custo. */
@@ -48,7 +110,8 @@ function LinhaFila({
   onDecidir: (
     decisao: 'approved' | 'rejected',
     percentual: number,
-    comentario: string
+    comentario: string,
+    margemExibida: number | null
   ) => void;
   salvando: boolean;
 }) {
@@ -57,6 +120,10 @@ function LinhaFila({
   );
   const [comentario, setComentario] = useState('');
   const pendente = linha.status === 'pending';
+  const { semCusto, abaixo, liquido, margemValor, margemPct } = margemDaLinha(
+    linha,
+    concedido
+  );
 
   return (
     <div className="rounded-lg border p-4 space-y-3">
@@ -74,9 +141,14 @@ function LinhaFila({
           <Badge variant="outline">
             Pede {pct(linha.percentual_pedido)} · alcada {pct(linha.alcada_percentual)}
           </Badge>
-          {linha.abaixo_de_2x_custo && (
+          {abaixo && (
             <Badge variant="destructive" className="gap-1">
               <AlertTriangle className="h-3 w-3" /> abaixo de 2x o custo
+            </Badge>
+          )}
+          {semCusto && (
+            <Badge variant="outline" className="gap-1 text-status-warning">
+              <AlertTriangle className="h-3 w-3" /> margem nao conferida
             </Badge>
           )}
           {pendente && linha.horas_restantes !== null && (
@@ -99,7 +171,7 @@ function LinhaFila({
         </div>
         <div>
           <p className="text-muted-foreground">Valor com desconto</p>
-          <p className="font-medium">{brl(linha.valor_pedido)}</p>
+          <p className="font-medium">{brl(liquido)}</p>
         </div>
         <div>
           <p className="text-muted-foreground">Custo informado</p>
@@ -107,15 +179,16 @@ function LinhaFila({
         </div>
         <div>
           <p className="text-muted-foreground">Margem</p>
-          <p
-            className={
-              linha.abaixo_de_2x_custo ? 'font-medium text-destructive' : 'font-medium'
-            }
-          >
-            {brl(linha.margem_valor)} ({pct(linha.margem_percentual)})
+          <p className={abaixo ? 'font-medium text-destructive' : 'font-medium'}>
+            {brl(margemValor)} ({pct(margemPct)})
           </p>
         </div>
       </div>
+
+      <AvisosDeMargem
+        semCusto={semCusto}
+        percentualAbaixo={pendente && abaixo ? Number(concedido) : null}
+      />
 
       {linha.justificativa && (
         <p className="text-sm">
@@ -150,14 +223,18 @@ function LinhaFila({
           </div>
           <Button
             disabled={salvando}
-            onClick={() => onDecidir('approved', Number(concedido), comentario)}
+            onClick={() =>
+              onDecidir('approved', Number(concedido), comentario, margemValor)
+            }
           >
             <Check className="mr-1 h-4 w-4" /> Aprovar
           </Button>
           <Button
             variant="outline"
             disabled={salvando}
-            onClick={() => onDecidir('rejected', Number(concedido), comentario)}
+            onClick={() =>
+              onDecidir('rejected', Number(concedido), comentario, margemValor)
+            }
           >
             <X className="mr-1 h-4 w-4" /> Recusar
           </Button>
@@ -184,10 +261,10 @@ function AbaParametros({
 }: {
   podeDecidir: boolean;
   vendedores: { id: string; name: string }[] | undefined;
-  vigentes: AlcadaLinha[] | undefined;
+  vigentes: AlcadaAtiva[] | undefined;
   carregandoAlcadas: boolean;
   alcadaGeral: number;
-  porVendedor: AlcadaLinha[];
+  porVendedor: AlcadaAtiva[];
 }) {
   const definir = useDefinirAlcada();
   const encerrar = useEncerrarAlcada();
@@ -311,18 +388,18 @@ function AbaParametros({
               <div>
                 <p className="font-medium">{nomeVendedor(linha.salesperson_id)}</p>
                 <p className="text-sm text-muted-foreground">
-                  desde {new Date(linha.vigencia_inicio).toLocaleDateString('pt-BR')}
-                  {linha.vigencia_fim
-                    ? ` ate ${new Date(linha.vigencia_fim).toLocaleDateString('pt-BR')}`
-                    : ''}
+                  desde {dataBR(linha.vigencia_inicio)}
+                  {linha.vigencia_fim ? ` ate ${dataBR(linha.vigencia_fim)}` : ''}
                   {linha.motivo ? ` · ${linha.motivo}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-3">
+                {!linha.vigente && <Badge variant="secondary">agendada</Badge>}
                 <Badge variant="outline" className="text-base">
                   {pct(linha.percentual)}
                 </Badge>
-                {podeDecidir && (
+                {/* O banco so encerra linha aberta e ja iniciada. */}
+                {podeDecidir && linha.vigente && !linha.vigencia_fim && (
                   <Button
                     variant="outline"
                     size="sm"
@@ -388,7 +465,7 @@ function AbaFila({
           key={linha.request_id}
           linha={linha}
           salvando={decidir.isPending}
-          onDecidir={(decisao, percentualConcedido, comentario) =>
+          onDecidir={(decisao, percentualConcedido, comentario, margemExibida) =>
             decidir.mutate({
               requestId: linha.request_id,
               decisao,
@@ -396,7 +473,7 @@ function AbaFila({
               percentualConcedido: Number.isNaN(percentualConcedido)
                 ? null
                 : percentualConcedido,
-              margemExibida: linha.margem_valor,
+              margemExibida,
             })
           }
         />
@@ -449,7 +526,8 @@ export default function AlcadaDesconto() {
 
   const alcadaGeral = useMemo(
     () =>
-      (vigentes ?? []).find(a => a.salesperson_id === null)?.percentual ?? PADRAO_DO_DONO,
+      (vigentes ?? []).find(a => a.vigente && a.salesperson_id === null)?.percentual ??
+      PADRAO_DO_DONO,
     [vigentes]
   );
   const porVendedor = useMemo(

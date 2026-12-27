@@ -67,7 +67,6 @@ export function CustomerSuccess360Hub() {
   const onboarding = data?.onboarding ?? [];
   const expansion = data?.expansion ?? [];
   const surveys = data?.surveys ?? [];
-  const qbrs = data?.qbrs ?? [];
   const orders = useMemo(() => data?.orders ?? [], [data]);
 
   const accountById = useMemo(() => {
@@ -152,13 +151,11 @@ export function CustomerSuccess360Hub() {
       <Tabs defaultValue="overview" className="w-full">
         <CS360Tabs
           accounts={accounts}
-          renewals={renewals}
           tickets={tickets}
           usage={usage}
           onboarding={onboarding}
           expansion={expansion}
           surveys={surveys}
-          qbrs={qbrs}
           accountById={accountById}
           evolutionData={evolutionData}
           cohortData={cohortData}

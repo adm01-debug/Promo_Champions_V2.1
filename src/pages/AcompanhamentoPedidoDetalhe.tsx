@@ -6,10 +6,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackButton } from '@/components/navigation/BackButton';
+import { AlteracaoPedidoCard } from '@/components/orders/AlteracaoPedidoCard';
 import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
+import { EnvioParcialCard } from '@/components/orders/EnvioParcialCard';
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useOrder } from '@/hooks/orders/useOrder';
 import { useOrderNps } from '@/hooks/orders/useOrderNps';
@@ -141,6 +143,11 @@ export default function AcompanhamentoPedidoDetalhe() {
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
               />
+              <EnvioParcialCard
+                pedidoId={order.id}
+                statusDoPedido={order.status}
+                itens={data.items}
+              />
               <PedirExcecaoComercial
                 tipo="prazo"
                 pedidoId={order.id}
@@ -151,6 +158,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 pedidoId={order.id}
                 numeroDoPedido={order.order_number}
               />
+              <AlteracaoPedidoCard pedido={order} itens={data.items} />
               {order.notes && (
                 <Card>
                   <CardHeader>

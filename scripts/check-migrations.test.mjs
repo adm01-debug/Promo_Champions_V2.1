@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   colisoesDeVersaoNaFila,
+  copiasIdenticas,
   findDestructiveWithoutScope,
   hasUtf8Bom,
   migrationsDasPrsAbertas,
@@ -147,6 +148,37 @@ test('regra 9: acusa todas as colisões quando o PR adiciona mais de uma migrati
   assert.equal(colisoesDeVersaoNaFila(minhas, fila, 1665).length, 2);
 });
 
+test('regra 9: cópia idêntica em outra PR não é colisão; conteúdo ou nome diferente continua sendo', async () => {
+  const nome = '20270120000000_a.sql';
+  const path = `supabase/migrations/${nome}`;
+  const minhas = new Map([['20270120000000', nome]]);
+  const fila = [
+    { numero: 1, head: 'h1', paths: [path] }, // mesmo arquivo
+    { numero: 2, head: 'h2', paths: [path] }, // mesmo nome, outro conteúdo
+    { numero: 3, head: 'h3', paths: ['supabase/migrations/20270120000000_outra.sql'] },
+    { numero: 4, head: 'h4', paths: [path] }, // API respondeu erro
+    { numero: 5, head: 'h5', paths: [path] }, // rede caiu no meio
+  ];
+  const sha = { h1: 'igual', h2: 'diferente', h3: 'igual' };
+  const fetchImpl = async (url) => {
+    const ref = url.split('ref=')[1];
+    if (ref === 'h5') throw new Error('fetch failed');
+    return { ok: ref in sha, json: async () => ({ sha: sha[ref] }) };
+  };
+  const identicas = await copiasIdenticas(minhas, fila, 1665, {
+    repoSlug: 'dono/repo',
+    token: 'tok',
+    hashLocal: () => 'igual',
+    fetchImpl,
+  });
+  assert.deepEqual([...identicas], [`1:${path}`]);
+  const problemas = colisoesDeVersaoNaFila(minhas, fila, 1665, identicas);
+  assert.deepEqual(
+    problemas.map((p) => /#(\d+)/.exec(p)[1]),
+    ['2', '3', '4', '5'],
+  );
+});
+
 test('regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR', async () => {
   const chamadas = [];
   const paginas = [
@@ -156,7 +188,7 @@ test('regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR', 
           pullRequests: {
             pageInfo: { hasNextPage: true, endCursor: 'c1' },
             nodes: [
-              { number: 10, files: { nodes: [{ path: 'supabase/migrations/1_a.sql' }] } },
+              { number: 10, headRefOid: 'abc', files: { nodes: [{ path: 'supabase/migrations/1_a.sql' }] } },
             ],
           },
         },
@@ -167,7 +199,7 @@ test('regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR', 
         repository: {
           pullRequests: {
             pageInfo: { hasNextPage: false, endCursor: null },
-            nodes: [{ number: 11, files: { nodes: [{ path: 'src/x.ts' }] } }],
+            nodes: [{ number: 11, headRefOid: 'def', files: { nodes: [{ path: 'src/x.ts' }] } }],
           },
         },
       },
@@ -183,8 +215,8 @@ test('regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR', 
   assert.equal(chamadas[1].cursor, 'c1');
   assert.equal(chamadas[0].url, 'https://api.github.com/graphql');
   assert.deepEqual(r, [
-    { numero: 10, paths: ['supabase/migrations/1_a.sql'] },
-    { numero: 11, paths: ['src/x.ts'] },
+    { numero: 10, head: 'abc', paths: ['supabase/migrations/1_a.sql'] },
+    { numero: 11, head: 'def', paths: ['src/x.ts'] },
   ]);
 });
 

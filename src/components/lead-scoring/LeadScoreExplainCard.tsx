@@ -85,13 +85,17 @@ export const LeadScoreExplainCard = React.memo(
       },
       {
         title: 'Step 03: Telemetria de Risco (Churn Guard)',
-        description:
-          churnRisk && churnRisk.risk_score > 30
+        description: !churnRisk
+          ? 'NÃO AVALIADO: o risco de churn deste lead ainda não foi calculado.'
+          : churnRisk.risk_score > 30
             ? `ALERTA: Detectamos padrões de desengajamento (vazamento neural). O sistema aplicou uma penalidade de segurança para refletir o risco real de perda do ativo.`
             : 'ESTÁVEL: A telemetria não detectou sinais de evasão. O lead mantém integridade estrutural máxima em relação ao objetivo de conversão.',
         icon: ShieldAlert,
-        color:
-          churnRisk && churnRisk.risk_score > 50 ? 'text-rose-500' : 'text-emerald-500',
+        color: !churnRisk
+          ? 'text-muted-foreground'
+          : churnRisk.risk_score > 50
+            ? 'text-rose-500'
+            : 'text-emerald-500',
         impact: churnRisk ? -Math.round(churnRisk.risk_score / 2) : 0,
         badge: 'RISK MITIGATION',
       },

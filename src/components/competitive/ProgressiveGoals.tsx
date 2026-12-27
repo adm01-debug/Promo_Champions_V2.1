@@ -26,7 +26,7 @@ const LEVEL_COLORS: Record<number, string> = {
 };
 
 const ProgressiveGoalsComponent: FC<ProgressiveGoalsProps> = ({ salespersonId }) => {
-  const { goals, isLoading, getLabel, getLevelTitle } =
+  const { goals, isLoading, isError, getLabel, getLevelTitle } =
     useProgressiveGoals(salespersonId);
 
   if (isLoading) {
@@ -36,6 +36,14 @@ const ProgressiveGoalsComponent: FC<ProgressiveGoalsProps> = ({ salespersonId })
           <div key={i} className="h-28 rounded-xl bg-muted/30 animate-pulse" />
         ))}
       </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <p role="alert" className="py-6 text-center text-sm text-destructive">
+        Não foi possível carregar as metas. Recarregue a página.
+      </p>
     );
   }
 
@@ -115,10 +123,12 @@ const ProgressiveGoalsComponent: FC<ProgressiveGoalsProps> = ({ salespersonId })
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="flex items-center gap-1 text-xs text-accent">
-                      <Zap className="h-3 w-3" />
-                      {goal.total_xp_earned} XP total
-                    </div>
+                    {goal.total_xp_earned > 0 && (
+                      <div className="flex items-center gap-1 text-xs text-accent">
+                        <Zap className="h-3 w-3" />
+                        {goal.total_xp_earned} XP total
+                      </div>
+                    )}
                     <p className="text-[10px] text-muted-foreground">
                       {goal.completed_levels} níveis concluídos
                     </p>
@@ -140,12 +150,18 @@ const ProgressiveGoalsComponent: FC<ProgressiveGoalsProps> = ({ salespersonId })
                   <Progress value={pct} className="h-3" />
                   <p className="text-[10px] text-muted-foreground text-center">{pct}%</p>
                   <div className="flex justify-center pt-1">
-                    <RegistrarAvancoMetaDialog
-                      goalId={goal.id}
-                      rotuloDaMeta={label.label}
-                      progressoAtual={goal.current_progress}
-                      alvo={goal.current_target}
-                    />
+                    {goal.goal_type === 'revenue' ? (
+                      <p className="text-[10px] text-muted-foreground">
+                        Avança automaticamente a cada venda ganha.
+                      </p>
+                    ) : (
+                      <RegistrarAvancoMetaDialog
+                        goalId={goal.id}
+                        rotuloDaMeta={label.label}
+                        progressoAtual={goal.current_progress}
+                        alvo={goal.current_target}
+                      />
+                    )}
                   </div>
                 </div>
 

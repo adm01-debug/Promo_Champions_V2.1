@@ -40,8 +40,8 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
         ['Email', sanitizeCsvCell(lead.email)],
         ['Neural Score', lead.score],
         ['Category', sanitizeCsvCell(lead.category)],
-        ['Churn Risk Score', lead.churnRisk?.risk_score || 0],
-        ['Risk Level', sanitizeCsvCell(lead.churnRisk?.risk_level || 'low')],
+        ['Churn Risk Score', lead.churnRisk?.risk_score ?? 'Não avaliado'],
+        ['Risk Level', sanitizeCsvCell(lead.churnRisk?.risk_level ?? 'Não avaliado')],
         ['Risk Factors', sanitizeCsvCell((lead.churnRisk?.factors || []).join('; '))],
         ['Extraction Date', new Date().toISOString()],
       ];
@@ -240,9 +240,11 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                     <ShieldAlert
                       className={cn(
                         'h-4 w-4',
-                        lead.churnRisk && lead.churnRisk.risk_score > 50
-                          ? 'text-status-error animate-pulse'
-                          : 'text-emerald-500'
+                        !lead.churnRisk
+                          ? 'text-muted-foreground'
+                          : lead.churnRisk.risk_score > 50
+                            ? 'text-status-error animate-pulse'
+                            : 'text-emerald-500'
                       )}
                     />
                     <span className="text-[10px] font-black uppercase tracking-widest">
@@ -287,7 +289,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-xl font-black italic tracking-tighter">
-                      {lead.churnRisk?.risk_score || 0}%
+                      {lead.churnRisk ? `${lead.churnRisk.risk_score}%` : '—'}
                     </span>
                     <span className="text-[8px] font-black text-muted-foreground uppercase opacity-40">
                       Risk
@@ -299,17 +301,21 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                   <div
                     className={cn(
                       'w-2 h-2 rounded-full',
-                      (lead.churnRisk?.risk_score || 0) > 50
-                        ? 'bg-status-error shadow-[0_0_8px_rgba(var(--status-error-rgb),0.5)]'
-                        : 'bg-emerald-500'
+                      !lead.churnRisk
+                        ? 'bg-muted-foreground'
+                        : lead.churnRisk.risk_score > 50
+                          ? 'bg-status-error shadow-[0_0_8px_rgba(var(--status-error-rgb),0.5)]'
+                          : 'bg-emerald-500'
                     )}
                   />
                   <span className="text-[9px] font-black uppercase tracking-widest">
-                    {lead.churnRisk?.risk_level === 'critical'
-                      ? 'CRITICAL EVASION'
-                      : lead.churnRisk?.risk_level === 'high'
-                        ? 'HIGH ALERT'
-                        : 'STABLE PATTERN'}
+                    {!lead.churnRisk
+                      ? 'NÃO AVALIADO'
+                      : lead.churnRisk.risk_level === 'critical'
+                        ? 'CRITICAL EVASION'
+                        : lead.churnRisk.risk_level === 'high'
+                          ? 'HIGH ALERT'
+                          : 'STABLE PATTERN'}
                   </span>
                 </div>
               </div>

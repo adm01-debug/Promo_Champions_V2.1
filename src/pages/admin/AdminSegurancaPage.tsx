@@ -3,7 +3,7 @@
  *
  *  - Login e redefinição: falhas por e-mail (política de bloqueio), consulta de
  *    um e-mail (falhas + pedidos de redefinição) e simulador de rate limit
- *  - País: consulta de bloqueio geográfico (somente leitura)
+ *  - Países: consulta do cadastro (somente leitura; não bloqueia acesso)
  *  - Visitantes: visitantes identificados do site (LGPD, somente leitura)
  *  - Eventos: registro manual de evento de segurança + lista de eventos
  *  - MFA: status de segundo fator por usuário
@@ -44,7 +44,7 @@ export default function AdminSegurancaPage() {
         <Tabs defaultValue="login" className="w-full">
           <TabsList className="flex h-auto flex-wrap justify-start gap-1">
             <TabsTrigger value="login">Login e redefinição</TabsTrigger>
-            <TabsTrigger value="pais">Bloqueio por país</TabsTrigger>
+            <TabsTrigger value="pais">Cadastro de países</TabsTrigger>
             <TabsTrigger value="visitantes">Visitantes</TabsTrigger>
             <TabsTrigger value="eventos">Eventos</TabsTrigger>
             <TabsTrigger value="mfa">Segundo fator</TabsTrigger>
