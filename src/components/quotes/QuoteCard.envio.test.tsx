@@ -17,6 +17,12 @@ vi.mock('@/integrations/supabase/client', () => ({
   supabase: { functions: { invoke } },
 }));
 
+// Os outros botoes do cartao tem teste proprio e dependem de sessao e de cadencias.
+vi.mock('./RegistrarAprovacaoDialog', () => ({ RegistrarAprovacaoDialog: () => null }));
+vi.mock('@/components/cadences/quote/EnrollQuoteCadenceDialog', () => ({
+  EnrollQuoteCadenceDialog: () => null,
+}));
+
 type Props = ComponentProps<typeof QuoteCard>;
 const quote = {
   id: 'q1',
