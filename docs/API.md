@@ -950,7 +950,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `pedido_cancelamento_decidir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_cancelamento_desistir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_cancelamento_listar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
-| `pedido_cancelamento_responder_compra` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
+| `pedido_cancelamento_previa` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_cancelamento_solicitar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_direcao_definir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
 | `pedido_direcao_listar` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
