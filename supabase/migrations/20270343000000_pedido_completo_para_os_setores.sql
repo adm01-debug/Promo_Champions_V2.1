@@ -175,6 +175,12 @@ DECLARE
     NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id);
   s jsonb;
 BEGIN
+  -- Produto e frete vem do orcamento, nao de quem esta logado.
+  IF auth.uid() IS NOT NULL THEN
+    NEW.gifts_produto_id := NULL;
+    NEW.gifts_variante_id := NULL;
+    NEW.eh_frete := false;
+  END IF;
   IF COALESCE(jsonb_array_length(v_cand), 0) <> 1 THEN
     RETURN NEW;
   END IF;
