@@ -956,7 +956,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270345000000_etapas_do_pedido_pelos_setores.sql | authenticated, service_role | — |
+| `private` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1042,14 +1042,14 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `tg_order_marca_primeira_venda` | 20261128130000_analise_credito_primeira_venda.sql | — | — |
 | `tg_orders_copia_data_evento` | 20270269000000_data_do_evento_do_cliente.sql | — | — |
 | `tg_orders_copia_vinculo_singu` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
-| `tg_orders_herda_marca_de_teste` | 20270267000000_marca_de_venda_de_teste.sql | — | — |
+| `tg_orders_herda_marca_de_teste` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | — | — |
 | `tg_provisao_comissao_na_formalizacao` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
 | `tg_publica_pedido_formalizado` | 20270343000000_pedido_completo_para_os_setores.sql | — | — |
 | `tg_publica_status_do_pedido` | 20270230000000_produtor_status_do_pedido_no_barramento.sql | — | — |
 | `tg_quote_approval_evidence_before_insert` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_quote_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
 | `tg_quotes_guard_client_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
-| `tg_quotes_herda_marca_de_teste` | 20270267000000_marca_de_venda_de_teste.sql | — | — |
+| `tg_quotes_herda_marca_de_teste` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | — | — |
 | `tg_quotes_propaga_data_evento` | 20270269000000_data_do_evento_do_cliente.sql | — | — |
 | `tg_sales_outbox_from_order` | 20261219100000_sales_outbox_payload_contrato_finance.sql | — | — |
 | `tg_sales_outbox_touch_updated_at` | 20261211120000_sales_outbox_para_finance.sql | — | — |
