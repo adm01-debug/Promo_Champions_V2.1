@@ -589,7 +589,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `auto_add_client_to_portfolio` | 20260706160605_b3261767-3d5c-4a1e-9f5a-f5a5847ecc3d.sql | service_role | — |
 | `auto_assign_lead` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
 | `auto_create_commission` | 20260512174142_73f7e0f7-d80e-4c9f-8493-97027a0d9672.sql | — | — |
-| `auto_create_sale_followup` | 20260509162507_90a60455-df25-4ebc-844e-d47c5dc02cdf.sql | — | — |
+| `auto_create_sale_followup` | 20270359000000_retorno_de_pos_venda_em_toda_venda_ganha.sql | — | — |
 | `auto_enroll_in_cadence` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `auto_enroll_quote_cadence` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | — |
 | `auto_link_sale_to_account` | 20260417174827_5d14e75f-67d1-4c4d-b663-cac1ab830b39.sql | — | — |
