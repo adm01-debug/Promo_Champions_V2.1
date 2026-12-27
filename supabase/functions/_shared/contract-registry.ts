@@ -888,8 +888,8 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "mfa-sms-code": {
     estado: "recusa_400",
-    evidencia: "index.ts:52",
-    nota: "acao e codigo são validados em index.ts:52-61 e nunca usados depois: validação sem efeito",
+    evidencia: "index.ts:66",
+    nota: "acao e codigo são validados em index.ts:66-75 e nunca usados depois: validação sem efeito",
   },
   "next-best-action": {
     estado: "recusa_400",
@@ -948,7 +948,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "send-alert-notifications": {
     estado: "recusa_422",
-    evidencia: "index.ts:340",
+    evidencia: "index.ts:359",
     nota: "schema EntradaSendAlertNotifications; recipientEmail ausente no manual virou 422 em vez de throw -> 500",
   },
   "start-race-season": {
