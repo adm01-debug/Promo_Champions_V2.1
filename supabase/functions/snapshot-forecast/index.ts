@@ -64,6 +64,7 @@ Deno.serve(withRequestId("snapshot-forecast", async (req, _ctx) => {
       // "in_progress" nao existe no CHECK e lead/qualified/proposal/
       // prospecting ficavam fora do snapshot de forecast.
       .in("status", [...OPEN_SALE_STATUSES_QUERY])
+      .eq("eh_teste", false)
       .limit(10000);
     if (salesErr) throw salesErr;
 
