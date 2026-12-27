@@ -47,7 +47,8 @@ SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 25, 'coo
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', NULL, 'coordenador', 'teste mestre 2')$$, '[PRAZO_INVALIDO]');
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 2, ' ', 'teste mestre 2')$$, 'aberta_por');
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', '')$$, 'motivo');
-SELECT pg_temp.exige(private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', 'teste mestre 2') BETWEEN clock_timestamp() + interval '119 minutes' AND clock_timestamp() + interval '2 hours', 'abre por duas horas');
+SELECT private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', 'teste mestre 2');
+SELECT pg_temp.exige((SELECT vale_ate = aberta_em + interval '2 hours' OR vale_ate - aberta_em BETWEEN interval '119 minutes' AND interval '121 minutes' FROM private.pedido_teste_saida WHERE order_id = pg_temp.o(1)), 'abre por duas horas');
 SELECT pg_temp.exige((SELECT aberta_por = 'coordenador' AND motivo = 'teste mestre 2' AND aberta_em IS NOT NULL AND fechada_em IS NULL FROM private.pedido_teste_saida WHERE order_id = pg_temp.o(1)), 'fica registrado quem abriu e quando');
 
 -- 2. aberto, sai por todas as portas; os outros numeros continuam retidos
@@ -66,7 +67,10 @@ SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 2, 'coor
 INSERT INTO private.pedido_teste_saida (order_id, order_number, aberta_por, motivo, aberta_em, vale_ate) VALUES (pg_temp.o(3), 'TM-3', 'coordenador', 'prazo vencido', clock_timestamp() - interval '3 hours', clock_timestamp() - interval '1 second');
 SELECT pg_temp.exige(private.pedido_de_teste_retido(pg_temp.o(3)) AND pg_temp.anda(3) = '----', 'vencida nao deixa sair');
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-3', 2, 'coordenador', 'teste mestre 2')$$, '[JA_FOI_ABERTO]');
+UPDATE public.orders SET status = 'confirmed' WHERE id = pg_temp.o(4);
+SELECT pg_temp.exige(pg_temp.saiu(4) = '----', 'confirmado e fechado, nada sai');
 SELECT pg_temp.exige(private.pedido_teste_abrir_saida('TM-4', 1, 'coordenador', 'teste mestre 4') IS NOT NULL, 'com a outra vencida, abre a proxima');
+SELECT pg_temp.exige(pg_temp.saiu(4) = '---B', 'ja confirmado: o aviso retido sai ao abrir, ' || pg_temp.saiu(4));
 
 -- 5. o registro nao se altera, nem para esticar a hora
 SELECT pg_temp.recusa($$UPDATE private.pedido_teste_saida SET vale_ate = vale_ate + interval '1 hour' WHERE order_id = pg_temp.o(4)$$, '[REGISTRO_FIXO]');

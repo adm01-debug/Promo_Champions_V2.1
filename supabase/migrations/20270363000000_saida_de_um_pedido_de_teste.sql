@@ -94,6 +94,8 @@ BEGIN
   VALUES (v_order, p_order_number, p_quem, p_motivo, clock_timestamp(), clock_timestamp() + make_interval(hours => p_horas))
   RETURNING vale_ate INTO v_ate;
   RAISE NOTICE 'saida do pedido de teste % aberta por % ate %', p_order_number, p_quem, v_ate;
+  -- Pedido que ja estava confirmado: o aviso que ficou retido sai agora.
+  PERFORM private.pedido_formalizado_publicar(v_order);
   RETURN v_ate;
 END;
 $$;
