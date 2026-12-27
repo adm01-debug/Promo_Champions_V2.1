@@ -6293,7 +6293,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 95,
+      "arquivos_lidos": 96,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6468,7 +6468,6 @@
       "rpcs": [
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
-        "demonstracao_definir",
         "disable_sms",
         "disable_totp",
         "fn_commission_rates_for_salespeople",
@@ -6482,7 +6481,6 @@
         "regenerate_backup_codes",
         "set_mfa_preferred_method",
         "setup_sms_mfa",
-        "ve_demonstracao",
         "verify_and_enable_sms",
         "verify_mfa_code",
         "verify_reauth_request"
@@ -14755,7 +14753,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 36,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14808,12 +14806,10 @@
         "registrar-dispositivo-login"
       ],
       "rpcs": [
-        "demonstracao_definir",
         "is_ip_blocked",
         "is_ip_whitelisted",
         "record_failed_login_attempt",
-        "record_successful_login_attempt",
-        "ve_demonstracao"
+        "record_successful_login_attempt"
       ],
       "tabelas": [
         "blocked_ips",

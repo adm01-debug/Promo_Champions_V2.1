@@ -15,15 +15,14 @@ export function DemonstracaoBanner() {
     >
       <FlaskConical aria-hidden="true" className="h-4 w-4 shrink-0" />
       <span>
-        <strong>Demonstração ligada.</strong> As telas somam dados de teste aos reais. Só
-        você está vendo assim.
+        <strong>Demonstração ligada, só para olhar.</strong> As telas somam dados de teste
+        aos reais, nesta aba. Para gravar, desligue.
       </span>
       <Button
         size="sm"
         variant="outline"
         className="h-7 border-amber-950/40 bg-transparent text-amber-950 hover:bg-amber-500 hover:text-amber-950"
-        disabled={definir.isPending}
-        onClick={() => definir.mutate(false)}
+        onClick={() => void definir(false)}
       >
         Mostrar só dados reais
       </Button>
