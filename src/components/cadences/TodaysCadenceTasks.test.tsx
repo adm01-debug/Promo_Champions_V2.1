@@ -3,7 +3,6 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-
 const limite = vi.hoisted(() => ({ ligacoes: 0, idsPedidos: [] as string[] }));
 
 vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({

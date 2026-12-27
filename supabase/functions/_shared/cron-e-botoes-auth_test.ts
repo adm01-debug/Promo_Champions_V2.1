@@ -82,7 +82,8 @@ function gravarScores(metodo: string, url: URL, token: string, corpo: string): R
     scores.splice(0, scores.length, ...scores.filter((l) => !apagadas.has(l)));
     return json([]);
   }
-  for (const nova of JSON.parse(corpo) as Linha[]) {
+  const enviado = JSON.parse(corpo) as Linha | Linha[];
+  for (const nova of Array.isArray(enviado) ? enviado : [enviado]) {
     const i = scores.findIndex((l) =>
       nova.owner_id !== null && l.owner_id === nova.owner_id && l.source === nova.source
     );
