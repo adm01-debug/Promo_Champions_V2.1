@@ -2023,6 +2023,14 @@
     "arquivos": 2
    },
    {
+    "host": "champions.gift.app.br",
+    "arquivos": 2
+   },
+   {
+    "host": "edge.test",
+    "arquivos": 2
+   },
+   {
     "host": "evil.example",
     "arquivos": 2
    },
@@ -2144,10 +2152,6 @@
    },
    {
     "host": "edge-function.test",
-    "arquivos": 1
-   },
-   {
-    "host": "edge.test",
     "arquivos": 1
    },
    {

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b4a719e3df5458dee48fb565e497c0e515b193bf",
+  "sha": "9c7e97cfa07562572e915d77663b316230aaf623",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-27 22:45 UTC",
+  "generated_at": "2026-12-27 22:49 UTC",
   "files_total": 5112,
   "code_files": 4650,
-  "code_lines": 672578
+  "code_lines": 672585
  },
  "version": "1.3.2",
- "facts_hash": "2c86f29123225697",
+ "facts_hash": "cce9b8d60cea951d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -141539,7 +141539,7 @@
   {
    "module": "supabase/functions",
    "files": 483,
-   "lines": 92735,
+   "lines": 92742,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -379503,7 +379503,7 @@
   },
   "supabase/functions/_shared/cors.ts": {
    "path": "supabase/functions/_shared/cors.ts",
-   "lines": 126,
+   "lines": 127,
    "exports": [
     "function allowedOriginPatterns",
     "function matchOrigin",
@@ -379536,7 +379536,7 @@
   },
   "supabase/functions/_shared/cors_test.ts": {
    "path": "supabase/functions/_shared/cors_test.ts",
-   "lines": 11
+   "lines": 17
   },
   "supabase/functions/_shared/cron-job-auth.ts": {
    "path": "supabase/functions/_shared/cron-job-auth.ts",
@@ -409113,10 +409113,21 @@
   }
  },
  "git": {
-  "sha": "b4a719e3df5458dee48fb565e497c0e515b193bf",
+  "sha": "9c7e97cfa07562572e915d77663b316230aaf623",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9c7e97c",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "fix: libera champions.gift.app.br no CORS das edge functions (#1894)",
+    "files": [
+     "docs/RUNBOOK.md",
+     "supabase/functions/_shared/cors.ts",
+     "supabase/functions/_shared/cors_test.ts"
+    ]
+   },
    {
     "sha": "b4a719e",
     "date": "2026-12-27",
@@ -409703,16 +409714,6 @@
      "supabase/tests/ligacao_hello_historico_assertions.sql",
      "supabase/tests/pedido_formalizado_barramento_assertions.sql"
     ]
-   },
-   {
-    "sha": "d95c9b1",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)",
-    "files": [
-     "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
-     "docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md"
-    ]
    }
   ],
   "hot_files": [
@@ -409781,19 +409782,19 @@
     2
    ],
    [
-    "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
-    2
+    "docs/RUNBOOK.md",
+    1
+   ],
+   [
+    "supabase/functions/_shared/cors.ts",
+    1
+   ],
+   [
+    "supabase/functions/_shared/cors_test.ts",
+    1
    ],
    [
     ".github/workflows/auto-apply-migrations.yml",
-    1
-   ],
-   [
-    ".github/workflows/deploy.yml",
-    1
-   ],
-   [
-    ".promo-tarefas.lock",
     1
    ]
   ]

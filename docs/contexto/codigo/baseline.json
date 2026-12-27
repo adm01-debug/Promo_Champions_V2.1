@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b4a719e3df5458dee48fb565e497c0e515b193bf",
+  "commit": "9c7e97cfa07562572e915d77663b316230aaf623",
   "branch": "main",
-  "data_commit": "2026-12-27T22:29:12Z",
+  "data_commit": "2026-12-27T22:48:44Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9c7e97c",
+    "data": "2026-12-27",
+    "assunto": "fix: libera champions.gift.app.br no CORS das edge functions (#1894)"
+   },
    {
     "sha": "b4a719e",
     "data": "2026-12-27",
@@ -126,18 +131,13 @@
     "sha": "69f6d15",
     "data": "2026-12-25",
     "assunto": "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)"
-   },
-   {
-    "sha": "12f3395",
-    "data": "2026-12-25",
-    "assunto": "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)"
    }
   ],
-  "arquivos_mudados_7d": 718,
+  "arquivos_mudados_7d": 720,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 163
+    "mudancas": 165
    },
    {
     "pasta": "src/components/admin",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 35
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 23
+    "mudancas": 22
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 247
+    "commits": 248
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 28
+    "commits": 27
    },
    {
     "autor": "github-actions[bot]",
@@ -316,7 +316,7 @@
  "contagens": {
   "arquivos_total": 5107,
   "arquivos_codigo": 3567,
-  "linhas_codigo": 585800,
+  "linhas_codigo": 585807,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -712,7 +712,7 @@
   },
   "supabase/functions": {
    "arquivos": 483,
-   "linhas": 92735
+   "linhas": 92742
   },
   "tailwind.config.ts": {
    "arquivos": 1,

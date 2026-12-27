@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b4a719e3df5458dee48fb565e497c0e515b193bf` (2026-12-27T22:29:12Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9c7e97cfa07562572e915d77663b316230aaf623` (2026-12-27T22:48:44Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5107 |
 | arquivos_codigo | 3567 |
-| linhas_codigo | 585800 |
+| linhas_codigo | 585807 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -680,18 +680,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36744 nós · 103299 arestas · 1689 comunidades · grafo do commit `b4a719e3`
-- comunidades maiores: Card (688), schema.sql (653), cn (545), Parcial (501) (495), public (485), Button (421), getCorsHeaders (410), Label (356), vitest (346), public.quotes (344), Parcial (325) (323), useUserRoles (298)
+- 36744 nós · 103300 arestas · 1670 comunidades · grafo do commit `9c7e97cf`
+- comunidades maiores: schema.sql (630), cn (504), Parcial (501) (495), lucide-react (473), Button (471), public (459), Badge (458), getCorsHeaders (453), vitest (355), CardHeader (338), SelectContent (325), Parcial (325) (323)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/schema.sql (65)
 - inventario/estado/rotas.json (48)
-- package.json (35)
-- package-lock.json (34)
+- package.json (34)
+- package-lock.json (33)
 - src/integrations/supabase/types.ts (25)
-- deno.lock (23)
+- deno.lock (22)
 - scripts/db-audit/legacy-ledger-versions.txt (11)
 - .github/workflows/pr-checks.yml (10)
 - docs/estado/policies-snapshot.json (9)
@@ -888,6 +888,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-27 `9c7e97c` fix: libera champions.gift.app.br no CORS das edge functions (#1894)
 - 2026-12-27 `b4a719e` ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)
 - 2026-12-27 `58d9421` [DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)
 - 2026-12-27 `e20d92a` ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)
@@ -902,7 +903,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `a0a0eca` fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)
 - 2026-12-26 `1622539` fix(ui): deixa claro que a lista de países é só cadastro (#1838)
 - 2026-12-26 `ecacf5c` fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)
-- 2026-12-26 `c3a1d54` test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
