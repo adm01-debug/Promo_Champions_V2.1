@@ -129,6 +129,27 @@ INSERT INTO public.orders (id, order_number, status, total, salesperson_id) VALU
 INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_produto_id, eh_frete) VALUES ('d1000000-0000-4000-8000-0000000000f9', 'Avulso', 1, 1, 'qualquer', true);
 SELECT pg_temp.exige((SELECT gifts_produto_id IS NULL AND NOT eh_frete FROM public.order_items WHERE order_id = 'd1000000-0000-4000-8000-0000000000f9'), 'produto e frete vem do orcamento');
 
+-- duas cores do mesmo produto, mesma quantidade e preco: cada item fica com a sua, com ou sem a linha em quote_items
+INSERT INTO public.quotes (id, client_name, title, status, created_by, external_quote_id, total_value, singu_empresa_id, singu_contato_id, items, dados_pedido)
+SELECT ('d1000000-0000-4000-8000-0000000000b' || n)::uuid, 'Prova E270', 't', 'draft', 'b0000000-0000-4000-8000-0000000000e1', 'CORES-E270-' || n, 4000, 'emp-singu-1', 'cont-singu-1',
+       jsonb_build_array(jsonb_build_object('gifts_item_id', 'e1000000-0000-4000-8000-0000000000a1', 'gifts_produto_id', 'gp-1', 'gifts_variante_id', 'azul', 'product_name', 'Copo', 'quantity', 100, 'unit_price', 20, 'subtotal', 2000, 'color_name', 'Azul', 'fornecimento', 'liso'),
+                         jsonb_build_object('gifts_item_id', 'e1000000-0000-4000-8000-0000000000a2', 'gifts_produto_id', 'gp-1', 'gifts_variante_id', 'preto', 'product_name', 'Copo', 'quantity', 100, 'unit_price', 20, 'subtotal', 2000, 'color_name', 'Preto', 'fornecimento', 'liso')),
+       (SELECT dados_pedido FROM public.quotes WHERE external_quote_id = 'GIFTS-E270-1')
+  FROM generate_series(1, 3) n;
+INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price, gifts_item_id, color_name)
+SELECT ('d1000000-0000-4000-8000-0000000000b' || n)::uuid, 'Copo', 100, 20, 2000,
+       CASE WHEN n = 1 THEN ('e1000000-0000-4000-8000-0000000000a' || c)::uuid END, CASE WHEN n = 1 THEN CASE c WHEN 1 THEN 'Azul' ELSE 'Preto' END END
+  FROM generate_series(1, 3) n, generate_series(1, 2) c WHERE n < 3 OR c = 1;  -- no 3 uma das linhas sumiu
+INSERT INTO public.quote_client_approval_evidence (id, quote_id, source, sender_email)
+SELECT ('f1000000-0000-4000-8000-0000000000b' || n)::uuid, ('d1000000-0000-4000-8000-0000000000b' || n)::uuid, 'fuxico', 'compras@cliente.example' FROM generate_series(1, 3) n;
+UPDATE public.quotes SET status = 'approved', approval_evidence_id = ('f1000000-0000-4000-8000-0000000000b' || right(external_quote_id, 1))::uuid WHERE external_quote_id LIKE 'CORES-E270-%';
+SELECT pg_temp.exige((SELECT string_agg(i.gifts_variante_id || '/' || i.color_name, ',' ORDER BY i.gifts_variante_id) = 'azul/Azul,preto/Preto'
+    FROM public.order_items i JOIN public.orders o ON o.id = i.order_id WHERE o.quote_id = ('d1000000-0000-4000-8000-0000000000b' || n)::uuid), 'duas cores, caso ' || n) FROM generate_series(1, 2) n;
+SELECT pg_temp.exige((SELECT i.gifts_item_id IS NULL AND i.gifts_produto_id IS NULL FROM public.order_items i JOIN public.orders o ON o.id = i.order_id
+    WHERE o.quote_id = 'd1000000-0000-4000-8000-0000000000b3'), 'falta uma linha: nao escolhe a cor');
+SELECT pg_temp.exige((SELECT private.pedido_formalizado_montar(id)->'faltas' @> '["item_sem_produto","total_nao_confere"]' FROM public.orders WHERE quote_id = 'd1000000-0000-4000-8000-0000000000b3'), 'itens que nao somam o total sao falta');
+SELECT pg_temp.exige((SELECT NOT private.pedido_formalizado_montar(id)->'faltas' ? 'total_nao_confere' FROM public.orders WHERE quote_id = 'd1000000-0000-4000-8000-0000000000b1'), 'soma certa nao e falta');
+
 -- (7) funcoes fechadas
 SELECT pg_temp.exige(NOT bool_or(has_function_privilege(r, f, 'execute')), 'funcao interna executavel por usuario')
   FROM unnest(ARRAY['anon', 'authenticated']) r,

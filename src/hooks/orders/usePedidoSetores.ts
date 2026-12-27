@@ -29,6 +29,8 @@ export const FALTAS: Record<string, string> = {
   item_sem_produto: 'Produto do Promo Gifts em todos os itens',
   fornecimento: 'Liso ou fabricado em cada item',
   endereco_entrega: 'Endereço de entrega completo',
+  total_nao_confere:
+    'Itens que somem o total do pedido (confira quantidade e preço; use a alteração de pedido)',
   divisao_por_endereco: 'Quanto de cada item vai para cada endereço',
 };
 

@@ -87,6 +87,34 @@ SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE user_i
 SELECT pg_temp.exige(pg_temp.chega('tipo.novo', 'supply', '{}', '{}') IS NULL, 'tipo sem tratador nao e erro');
 SELECT pg_temp.exige((SELECT quantidade = 1 FROM public.evento_inbox_sem_tratador WHERE tipo = 'tipo.novo'), 'fica na lista');
 
+-- a mesma remessa reenviada com outro evento_id conta uma vez; corrigida, vale a ultima
+INSERT INTO public.orders (id, order_number, status, total, salesperson_id) SELECT pg_temp.p(n), 'E605-' || n, CASE n WHEN 5 THEN 'pending' ELSE 'confirmed' END, 10, 'b0000000-0000-4000-8000-0000000000f1' FROM generate_series(4, 6) n;
+INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price) SELECT pg_temp.i(n + 2), pg_temp.p(n), 'Copo', 100, 1 FROM generate_series(4, 6) n;
+CREATE FUNCTION pg_temp.remessa(r text, q numeric) RETURNS text LANGUAGE sql AS $$
+  SELECT pg_temp.chega('pedido.despachado', 'loggi_flow', pg_temp.ids(4, NULL), jsonb_build_object('remessa_id', r, 'entrega_total', false, 'itens', jsonb_build_array(pg_temp.ids(4, 6) || jsonb_build_object('quantidade', q)))) $$;
+SELECT pg_temp.remessa('R1', 50);
+SELECT pg_temp.remessa('R1', 50);
+SELECT pg_temp.exige(pg_temp.sit(4) = 'preparing/-' AND (SELECT count(*) = 1 FROM public.pedido_fato WHERE order_id = pg_temp.p(4)), 'remessa repetida nao conta duas vezes');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE metadata->>'order_id' = pg_temp.p(4)::text), 'nem avisa duas vezes');
+SELECT pg_temp.remessa('R1', 40);
+SELECT pg_temp.remessa('R2', 50);
+SELECT pg_temp.exige(pg_temp.sit(4) = 'preparing/-', 'correcao para menos: 40 + 50 nao fecha 100');
+SELECT pg_temp.remessa('R2', 60);
+SELECT pg_temp.exige(pg_temp.sit(4) = 'shipped/despachado', 'correcao para mais: 40 + 60 fecha');
+
+-- compra que junta pedidos: o inexistente nao segura os outros, item de estoque nao tem pedido
+SELECT pg_temp.exige(pg_temp.chega('compra.emitida', 'supply', '{"supply_pedido_compra_id":"oc-mista"}', jsonb_build_object('numero', 'OC-9', 'itens', jsonb_build_array(
+  pg_temp.ids(6, 8) || '{"quantidade":100}', pg_temp.ids(9, 1) || '{"quantidade":1}', '{"quantidade":30}'::jsonb))) IS NULL, 'compra mista entra');
+SELECT pg_temp.exige(pg_temp.sit(6) = 'preparing/compra_emitida', 'o pedido bom anda');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE user_id = pg_temp.u(3) AND title = 'Aviso de outro setor nao entrou no pedido' AND message LIKE '%compra.emitida%pedido_inexistente%'), 'gestao sabe do que ficou fora');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE user_id = pg_temp.u(3) AND message LIKE 'Aviso triagem.ok: pedido_inexistente%'), 'e do aviso de um pedido so');
+SELECT pg_temp.exige(pg_temp.chega('triagem.ok', 'estoki', pg_temp.ids(6, 8), '{"quantidade_aprovada":-5}') IS NOT NULL, 'quantidade negativa e recusada');
+
+-- pendente: guarda o aviso, sem status nem etapa; cancelado tambem
+SELECT pg_temp.chega('pedido.entregue', 'loggi_flow', pg_temp.ids(5, NULL), '{"remessa_id":"R9","entrega_total":true}');
+SELECT pg_temp.exige(pg_temp.sit(5) = 'pending/-' AND (SELECT count(*) = 1 FROM public.pedido_fato WHERE order_id = pg_temp.p(5)), 'pendente nao anda');
+SELECT pg_temp.exige(pg_temp.sit(3) = 'cancelled/-', 'cancelado nao muda de etapa');
+
 -- le quem le o pedido; ninguem logado grava
 SELECT pg_temp.logar(pg_temp.u(1));
 SET LOCAL ROLE authenticated;
@@ -97,6 +125,11 @@ DO $$ BEGIN
 EXCEPTION WHEN insufficient_privilege THEN NULL; END $$;
 SELECT pg_temp.logar(pg_temp.u(2));
 SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.pedido_fato), 'outro vendedor nao le');
+RESET ROLE;
+UPDATE public.user_roles SET role = 'coordenador_comercial' WHERE user_id = pg_temp.u(3);
+SELECT pg_temp.logar(pg_temp.u(3));
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.exige((SELECT count(*) > 0 FROM public.pedido_fato WHERE order_id = pg_temp.p(1)), 'coordenador le');
 RESET ROLE;
 SELECT 'etapas_do_pedido: OK' AS result;
 ROLLBACK;
