@@ -17,6 +17,12 @@ vi.mock('@/hooks/orders/useAlteracaoPedido', async original => ({
   }),
   useDefinirAprovador: () => ({ mutate: definir, isPending: false }),
 }));
+vi.mock('@/hooks/orders/useCancelamentoPedido', async original => ({
+  ...(await original<typeof import('@/hooks/orders/useCancelamentoPedido')>()),
+  useCancelamentos: () => ({ data: [], isLoading: false, isError: false }),
+  useDirecao: () => ({ data: [], isLoading: false, isError: false }),
+  useDefinirDirecao: () => ({ mutate: vi.fn(), isPending: false }),
+}));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 
 const abre = () => {

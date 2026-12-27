@@ -9,16 +9,17 @@
 -- direcao. Quem pede nao aprova.
 --
 -- 1. public.pedido_cancelamento_solicitar: vendedor do pedido ou gestao pede, com motivo e o que o cliente
---    escreveu. Vale para pedido pendente, confirmado ou em preparo; despachado nao se cancela aqui.
--- 2. Material comprado: "sim" quando ha aviso de compra ou de etapa posterior; "nao" quando o pedido nunca
---    foi confirmado nem chegou a Compras; no resto ninguem sabe, e Compras responde
---    (public.pedido_cancelamento_responder_compra). Sem aviso nao quer dizer que nao houve compra.
--- 3. public.pedido_cancelamento_decidir: confere de novo a compra na hora de decidir; se o aviso chegou
---    nesse meio-tempo, a decisao passa para a direcao.
--- 4. Aprovado: o pedido cancela, a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja
---    existe), alteracao e envio parcial abertos se encerram, o que ainda nao saiu para outro setor nao sai
---    mais, e o barramento recebe um pedido.cancelado por item, todos com o mesmo champions_cancelamento_id.
--- 5. Quem esta logado nao cancela mais pedido confirmado mudando a situacao direto.
+--    escreveu. Pedido ainda nao confirmado e sem pagamento cancela na hora, com o mesmo registro e o mesmo
+--    aviso; os outros esperam a decisao. Despachado nao se cancela aqui.
+-- 2. Quem diz se o material foi comprado e Compras, pelo aviso de compra emitida (ou de etapa posterior).
+--    Sem aviso, pedido confirmado fica "nao confirmado" e segue o caminho da direcao: nao ter recebido o
+--    aviso nao prova que nao houve compra. "Nao" so para pedido nunca confirmado que nao chegou a Compras.
+-- 3. public.pedido_cancelamento_decidir: confere de novo a compra na hora de decidir; se a resposta mudou
+--    para pior, a decisao passa para a direcao.
+-- 4. Cancelado: a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja existe), alteracao
+--    e envio parcial abertos se encerram, o que ainda nao saiu para outro setor nao sai mais, e o barramento
+--    recebe um pedido.cancelado por item, todos com o mesmo champions_cancelamento_id.
+-- 5. Quem esta logado nao cancela mais pedido mudando a situacao direto: sempre ha motivo e registro.
 -- 6. private.pedido_direcao: os e-mails da direcao. Vale para quem tem conta com aquele e-mail confirmado;
 --    cadastra o administrador, antes ou depois de a conta existir.
 --
@@ -48,25 +49,21 @@ CREATE TABLE IF NOT EXISTS private.pedido_cancelamento (
   solicitado_por      uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   solicitado_em       timestamptz NOT NULL DEFAULT now(),
   material_comprado   text NOT NULL CHECK (material_comprado IN ('sim', 'nao', 'nao_confirmado')),
-  material_dito_por   uuid REFERENCES auth.users(id) ON DELETE SET NULL,
-  material_dito_em    timestamptz,
-  material_observacao text,
-  status              text NOT NULL CHECK (status IN ('aguardando_compras', 'aguardando_decisao', 'aprovado', 'recusado', 'desistido')),
+  direto              boolean NOT NULL DEFAULT false,
+  status              text NOT NULL CHECK (status IN ('aguardando_decisao', 'aprovado', 'recusado', 'desistido')),
   decidido_por        uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   decidido_em         timestamptz,
   observacao          text,
   fase                text,
   destino_do_sinal    text CHECK (destino_do_sinal IN ('devolver', 'credito_cliente')),
-  -- a regra do dono na propria linha: comprado vira credito, nao comprado volta
-  CONSTRAINT pedido_cancelamento_destino_segue_a_compra CHECK (status <> 'aprovado'
-    OR (material_comprado = 'sim' AND destino_do_sinal IS NOT DISTINCT FROM 'credito_cliente')
-    OR (material_comprado = 'nao' AND destino_do_sinal IS NOT DISTINCT FROM 'devolver')),
-  CONSTRAINT pedido_cancelamento_sem_resposta_espera CHECK (status IN ('recusado', 'desistido')
-    OR (status = 'aguardando_compras') = (material_comprado = 'nao_confirmado'))
+  -- a regra do dono na propria linha: so volta o sinal do que nao foi comprado, ou do que nem foi confirmado
+  CONSTRAINT pedido_cancelamento_destino_segue_a_compra CHECK (status <> 'aprovado' OR COALESCE(
+    destino_do_sinal = CASE WHEN material_comprado = 'nao' OR (direto AND material_comprado <> 'sim') THEN 'devolver' ELSE 'credito_cliente' END, false))
 );
+COMMENT ON COLUMN private.pedido_cancelamento.direto IS 'Cancelado na hora por quem pediu: pedido ainda nao confirmado e sem pagamento.';
 COMMENT ON TABLE private.pedido_cancelamento IS 'Pedidos de cancelamento e a decisao de cada um. O id e o champions_cancelamento_id que vai para os setores.';
 CREATE UNIQUE INDEX IF NOT EXISTS pedido_cancelamento_um_por_vez ON private.pedido_cancelamento (order_id)
-  WHERE status IN ('aguardando_compras', 'aguardando_decisao', 'aprovado');
+  WHERE status IN ('aguardando_decisao', 'aprovado');
 CREATE INDEX IF NOT EXISTS pedido_cancelamento_por_pedido ON private.pedido_cancelamento (order_id, solicitado_em DESC);
 ALTER TABLE private.pedido_cancelamento ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON private.pedido_cancelamento FROM PUBLIC, anon, authenticated;
@@ -112,6 +109,24 @@ AS $$
     ELSE 'nao_confirmado' END
 $$;
 
+-- O caminho do cancelamento, se fosse pedido agora: direto, gestao, direcao ou nao_cancela.
+CREATE OR REPLACE FUNCTION private.pedido_cancelamento_caminho(p_order_id uuid)
+RETURNS text
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  SELECT CASE
+    WHEN o.status NOT IN ('pending', 'confirmed', 'preparing') THEN 'nao_cancela'
+    WHEN o.status = 'pending' AND m.comprado <> 'sim'
+     AND NOT EXISTS (SELECT 1 FROM public.pedido_fato f WHERE f.order_id = o.id AND f.tipo = 'titulo.pago') THEN 'direto'
+    WHEN m.comprado = 'nao' THEN 'gestao'
+    ELSE 'direcao' END
+    FROM public.orders o, LATERAL (SELECT private.pedido_material_comprado(o.id) AS comprado) m
+   WHERE o.id = p_order_id
+$$;
+
 CREATE OR REPLACE FUNCTION private.pedido_cancelamento_ve(p_salesperson_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -149,12 +164,9 @@ DECLARE
   v_falta  text;
 BEGIN
   SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id;
-  IF c.status = 'aguardando_compras' THEN
-    v_titulo := 'Cancelamento: o material deste pedido ja foi comprado?';
-    v_falta := 'cadastre quem responde por Compras';
-    SELECT array_agg(a.user_id) INTO v_quem FROM public.alteracao_pedido_aprovador a WHERE a.area = 'compras' AND a.ativo;
-  ELSIF c.material_comprado = 'sim' THEN
-    v_titulo := 'Cancelamento com material comprado: a direcao decide';
+  IF c.material_comprado <> 'nao' THEN
+    v_titulo := CASE c.material_comprado WHEN 'sim' THEN 'Cancelamento com material comprado: a direcao decide'
+                                         ELSE 'Cancelamento sem resposta de Compras: a direcao decide' END;
     v_falta := 'cadastre alguem da direcao que nao seja quem pediu';
     SELECT array_agg(u.id) INTO v_quem
       FROM private.pedido_direcao d JOIN auth.users u ON lower(u.email) = d.email AND u.email_confirmed_at IS NOT NULL
@@ -175,9 +187,76 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------------------------ 3. pedir
+-- ------------------------------------------------------------------ 3. cancelar de fato
+-- Chamada com o pedido ja travado, por quem pede (caminho direto) ou por quem decide.
+CREATE OR REPLACE FUNCTION private.pedido_cancelamento_efetivar(p_id uuid, p_por uuid, p_observacao text)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  c      private.pedido_cancelamento%ROWTYPE;
+  o      public.orders%ROWTYPE;
+  v_dest text;
+  v_fase text;
+  v_dp   text;
+  i      record;
+BEGIN
+  SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id;
+  SELECT * INTO o FROM public.orders WHERE id = c.order_id;
+  v_dest := CASE WHEN c.material_comprado = 'nao' OR (c.direto AND c.material_comprado <> 'sim') THEN 'devolver' ELSE 'credito_cliente' END;
+  v_fase := CASE WHEN o.etapa IS NULL THEN 'arte'
+                 WHEN o.etapa IN ('arte_fechada', 'compra_emitida') THEN 'compra'
+                 WHEN o.etapa = 'material_aprovado' THEN 'gravacao'
+                 ELSE 'expedicao' END;
+  UPDATE private.pedido_cancelamento
+     SET status = 'aprovado', decidido_por = p_por, decidido_em = now(), observacao = p_observacao, destino_do_sinal = v_dest, fase = v_fase
+   WHERE id = p_id;
+
+  -- A mesma permissao da alteracao aprovada: private.tg_orders_guarda_formalizado a reconhece.
+  PERFORM set_config('champions.alteracao_pedido', o.id::text, true);
+  UPDATE public.orders SET status = 'cancelled', cancellation_reason = c.motivo WHERE id = o.id;
+  PERFORM set_config('champions.alteracao_pedido', '', true);
+  UPDATE public.sales s SET status = 'cancelled', loss_reason = COALESCE(NULLIF(btrim(s.loss_reason), ''), 'Desistiu da compra')
+    FROM public.quotes q
+   WHERE q.id = o.quote_id AND s.id = q.sale_id AND s.status IN ('won', 'completed', 'closed');
+  UPDATE public.alteracao_pedido SET status = 'cancelada', encerrada_por = p_por, encerrada_em = now()
+   WHERE order_id = o.id AND status IN ('em_aprovacao', 'aguardando_cliente');
+  UPDATE public.pedido_envio_parcial SET status = 'cancelado' WHERE order_id = o.id AND status = 'pendente';
+  -- O que ainda nao saiu para Compras, Financeiro e venda nao sai mais.
+  UPDATE public.supply_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+  UPDATE public.credit_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+  UPDATE public.sales_outbox  SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+
+  -- Quem aprovou vai com o id do DP, nunca com e-mail. Sem o id, o Financeiro trata como pendencia.
+  v_dp := COALESCE((SELECT v.dp_colaborador_id FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id
+                     WHERE s.auth_user_id = p_por LIMIT 1),
+                   (SELECT NULLIF(btrim(u.raw_app_meta_data->>'dp_colaborador_id'), '') FROM auth.users u WHERE u.id = p_por));
+  FOR i IN SELECT oi.id FROM public.order_items oi WHERE oi.order_id = o.id AND NOT oi.eh_frete ORDER BY oi.created_at, oi.id LOOP
+    PERFORM private.champions_fato_publicar(
+      'pedido.cancelado', 'promo_champions',
+      -- custo_incorrido vai nulo, nao ausente: o Champions nao sabe, e cada setor informa o seu.
+      jsonb_build_object('fase_em_que_cancelou', v_fase, 'motivo', c.motivo, 'custo_incorrido', NULL, 'destino_do_sinal', v_dest,
+                         'material_comprado', c.material_comprado, 'pedido_numero', o.order_number,
+                         'aprovado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+        || CASE WHEN v_dp IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('aprovado_por_dp_colaborador_id', v_dp) END,
+      jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', o.id::text, 'champions_item_id', i.id::text,
+                                           'champions_cancelamento_id', p_id::text, 'singu_empresa_id', NULLIF(btrim(o.singu_empresa_id), ''))),
+      'cancelamento:' || p_id || ':' || i.id, 1);
+  END LOOP;
+
+  -- Quem fez nao precisa de aviso; quem pediu e o vendedor do pedido, sim.
+  PERFORM private.pedido_cancelamento_avisar(
+    ARRAY(SELECT x FROM unnest(ARRAY[c.solicitado_por, (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = o.salesperson_id)]) x WHERE x IS DISTINCT FROM p_por),
+    o.id, 'Pedido cancelado', CASE WHEN c.direto THEN 'ainda nao estava confirmado'
+                                   WHEN v_dest = 'devolver' THEN 'o sinal volta inteiro ao cliente' ELSE 'o sinal vira credito do cliente' END);
+END;
+$$;
+
+-- ------------------------------------------------------------------ 4. pedir
 CREATE OR REPLACE FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text)
-RETURNS uuid
+RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
@@ -187,7 +266,7 @@ DECLARE
   o          public.orders%ROWTYPE;
   v_motivo   text := btrim(COALESCE(p_motivo, ''), E' \t\r\n\u00a0');
   v_mensagem text := btrim(COALESCE(p_mensagem_cliente, ''), E' \t\r\n\u00a0');
-  v_material text;
+  v_caminho  text;
   v_id       uuid;
 BEGIN
   IF v_uid IS NULL THEN
@@ -206,50 +285,41 @@ BEGIN
   END IF;
   IF o.status = 'cancelled' THEN
     RAISE EXCEPTION '[JA_CANCELADO] Este pedido já está cancelado.' USING ERRCODE = '22023';
-  ELSIF o.status NOT IN ('pending', 'confirmed', 'preparing') THEN
+  END IF;
+  v_caminho := private.pedido_cancelamento_caminho(o.id);
+  IF v_caminho = 'nao_cancela' THEN
     RAISE EXCEPTION '[JA_DESPACHADO] Pedido despachado ou entregue não se cancela por aqui.' USING ERRCODE = '22023';
   END IF;
 
-  v_material := private.pedido_material_comprado(o.id);
   BEGIN
-    INSERT INTO private.pedido_cancelamento (order_id, motivo, mensagem_cliente, solicitado_por, material_comprado, status)
-    VALUES (o.id, v_motivo, v_mensagem, v_uid, v_material,
-            CASE WHEN v_material = 'nao_confirmado' THEN 'aguardando_compras' ELSE 'aguardando_decisao' END)
+    INSERT INTO private.pedido_cancelamento (order_id, motivo, mensagem_cliente, solicitado_por, material_comprado, direto, status)
+    VALUES (o.id, v_motivo, v_mensagem, v_uid, private.pedido_material_comprado(o.id), v_caminho = 'direto', 'aguardando_decisao')
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_ABERTO] Já há um cancelamento em andamento neste pedido.' USING ERRCODE = '22023';
   END;
+  IF v_caminho = 'direto' THEN
+    PERFORM private.pedido_cancelamento_efetivar(v_id, v_uid, NULL);
+    RETURN 'cancelado';
+  END IF;
   PERFORM private.pedido_cancelamento_chamar(v_id);
-  RETURN v_id;
+  RETURN v_caminho;
 END;
 $$;
 
--- ------------------------------------------------------------------ 4. Compras responde
-CREATE OR REPLACE FUNCTION public.pedido_cancelamento_responder_compra(p_id uuid, p_comprado boolean, p_observacao text DEFAULT NULL)
-RETURNS void
+-- O que acontece se a pessoa pedir agora: a tela diz antes.
+CREATE OR REPLACE FUNCTION public.pedido_cancelamento_previa(p_order_id uuid)
+RETURNS text
 LANGUAGE plpgsql
+STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-DECLARE
-  v_uid uuid := auth.uid();
-  c     private.pedido_cancelamento%ROWTYPE;
 BEGIN
-  IF v_uid IS NULL OR NOT ('compras' = ANY (private.alteracao_pedido_areas_de(v_uid))) THEN
-    RAISE EXCEPTION '[SO_COMPRAS] Só quem responde por Compras diz se o material foi comprado.' USING ERRCODE = '42501';
+  IF auth.uid() IS NULL OR NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = p_order_id AND private.pedido_cancelamento_ve(o.salesperson_id)) THEN
+    RETURN 'nao_cancela';
   END IF;
-  IF p_comprado IS NULL THEN
-    RAISE EXCEPTION '[RESPOSTA_INVALIDA] Diga se o material foi comprado.' USING ERRCODE = '22023';
-  END IF;
-  SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id FOR UPDATE;
-  IF c.id IS NULL OR c.status <> 'aguardando_compras' THEN
-    RAISE EXCEPTION '[JA_RESPONDIDO] Este cancelamento não está esperando resposta de Compras.' USING ERRCODE = '22023';
-  END IF;
-  UPDATE private.pedido_cancelamento
-     SET material_comprado = CASE WHEN p_comprado THEN 'sim' ELSE 'nao' END, status = 'aguardando_decisao',
-         material_dito_por = v_uid, material_dito_em = now(), material_observacao = left(NULLIF(btrim(p_observacao), ''), 1000)
-   WHERE id = p_id;
-  PERFORM private.pedido_cancelamento_chamar(p_id);
+  RETURN private.pedido_cancelamento_caminho(p_order_id);
 END;
 $$;
 
@@ -267,10 +337,7 @@ DECLARE
   v_obs     text := left(NULLIF(btrim(COALESCE(p_observacao, '')), ''), 1000);
   v_direcao boolean;
   v_gestao  boolean;
-  v_dest    text;
-  v_fase    text;
-  v_dp      text;
-  i         record;
+  v_compra  text;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada.' USING ERRCODE = '42501';
@@ -287,26 +354,28 @@ BEGIN
   IF p_aprovar IS NULL THEN
     RAISE EXCEPTION '[DECISAO_INVALIDA] Aprove ou recuse.' USING ERRCODE = '22023';
   END IF;
-  IF c.status = 'aguardando_compras' THEN
-    RAISE EXCEPTION '[FALTA_COMPRAS] Compras ainda não disse se o material foi comprado.' USING ERRCODE = '22023';
-  ELSIF c.status <> 'aguardando_decisao' THEN
+  IF c.status <> 'aguardando_decisao' THEN
     RAISE EXCEPTION '[JA_DECIDIDO] Este cancelamento já foi encerrado.' USING ERRCODE = '22023';
   END IF;
   IF c.solicitado_por = v_uid THEN
     RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu o cancelamento não decide.' USING ERRCODE = '42501';
   END IF;
 
-  -- O aviso de compra pode chegar depois do pedido, ou depois da resposta de Compras: a alcada muda.
-  IF p_aprovar AND c.material_comprado = 'nao' AND private.pedido_material_comprado(o.id) = 'sim' THEN
-    UPDATE private.pedido_cancelamento
-       SET material_comprado = 'sim', material_dito_por = NULL, material_dito_em = now(),
-           material_observacao = 'O aviso de compra chegou depois do pedido de cancelamento.'
-     WHERE id = p_id;
-    PERFORM private.pedido_cancelamento_chamar(p_id);
-    RETURN 'passou_para_a_direcao';
+  -- A resposta de Compras pode mudar entre o pedido e a decisao. So muda para pior: compra nao se desfaz aqui.
+  IF p_aprovar THEN
+    v_compra := private.pedido_material_comprado(o.id);
+    IF v_compra <> c.material_comprado AND c.material_comprado <> 'sim' AND v_compra <> 'nao' THEN
+      UPDATE private.pedido_cancelamento SET material_comprado = v_compra WHERE id = p_id;
+      -- O destino do sinal mudou: quem ia aprovar leu outra coisa na tela, mesmo que tambem seja da direcao.
+      IF c.material_comprado = 'nao' THEN
+        PERFORM private.pedido_cancelamento_chamar(p_id);
+        RETURN 'passou_para_a_direcao';
+      END IF;
+      c.material_comprado := v_compra;
+    END IF;
   END IF;
-  IF c.material_comprado = 'sim' AND NOT v_direcao THEN
-    RAISE EXCEPTION '[SO_A_DIRECAO] O material já foi comprado: só a direção decide.' USING ERRCODE = '42501';
+  IF c.material_comprado <> 'nao' AND NOT v_direcao THEN
+    RAISE EXCEPTION '[SO_A_DIRECAO] O material já foi comprado, ou Compras não confirmou: só a direção decide.' USING ERRCODE = '42501';
   ELSIF c.material_comprado = 'nao' AND NOT v_gestao THEN
     RAISE EXCEPTION '[SO_A_GESTAO] Antes da compra, quem decide é a gestão comercial.' USING ERRCODE = '42501';
   END IF;
@@ -323,50 +392,7 @@ BEGIN
   IF o.status NOT IN ('pending', 'confirmed', 'preparing') THEN
     RAISE EXCEPTION '[JA_DESPACHADO] O pedido foi despachado ou encerrado enquanto esperava a decisão. Recuse este cancelamento.' USING ERRCODE = '22023';
   END IF;
-  v_dest := CASE c.material_comprado WHEN 'sim' THEN 'credito_cliente' ELSE 'devolver' END;
-  v_fase := CASE WHEN o.etapa IS NULL THEN 'arte'
-                 WHEN o.etapa IN ('arte_fechada', 'compra_emitida') THEN 'compra'
-                 WHEN o.etapa = 'material_aprovado' THEN 'gravacao'
-                 ELSE 'expedicao' END;
-  UPDATE private.pedido_cancelamento
-     SET status = 'aprovado', decidido_por = v_uid, decidido_em = now(), observacao = v_obs, destino_do_sinal = v_dest, fase = v_fase
-   WHERE id = p_id;
-
-  -- A mesma permissao da alteracao aprovada: private.tg_orders_guarda_formalizado a reconhece.
-  PERFORM set_config('champions.alteracao_pedido', o.id::text, true);
-  UPDATE public.orders SET status = 'cancelled', cancellation_reason = c.motivo WHERE id = o.id;
-  PERFORM set_config('champions.alteracao_pedido', '', true);
-  UPDATE public.sales s SET status = 'cancelled', loss_reason = COALESCE(NULLIF(btrim(s.loss_reason), ''), 'Desistiu da compra')
-    FROM public.quotes q
-   WHERE q.id = o.quote_id AND s.id = q.sale_id AND s.status IN ('won', 'completed', 'closed');
-  UPDATE public.alteracao_pedido SET status = 'cancelada', encerrada_por = v_uid, encerrada_em = now()
-   WHERE order_id = o.id AND status IN ('em_aprovacao', 'aguardando_cliente');
-  UPDATE public.pedido_envio_parcial SET status = 'cancelado' WHERE order_id = o.id AND status = 'pendente';
-  -- O que ainda nao saiu para Compras, Financeiro e venda nao sai mais.
-  UPDATE public.supply_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-  UPDATE public.credit_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-  UPDATE public.sales_outbox  SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-
-  -- Quem aprovou vai com o id do DP, nunca com e-mail. Sem o id, o Financeiro trata como pendencia.
-  v_dp := COALESCE((SELECT v.dp_colaborador_id FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id
-                     WHERE s.auth_user_id = v_uid LIMIT 1),
-                   (SELECT NULLIF(btrim(u.raw_app_meta_data->>'dp_colaborador_id'), '') FROM auth.users u WHERE u.id = v_uid));
-  FOR i IN SELECT oi.id FROM public.order_items oi WHERE oi.order_id = o.id AND NOT oi.eh_frete ORDER BY oi.created_at, oi.id LOOP
-    PERFORM private.champions_fato_publicar(
-      'pedido.cancelado', 'promo_champions',
-      -- custo_incorrido vai nulo, nao ausente: o Champions nao sabe, e cada setor informa o seu.
-      jsonb_build_object('fase_em_que_cancelou', v_fase, 'motivo', c.motivo, 'custo_incorrido', NULL, 'destino_do_sinal', v_dest,
-                         'material_comprado', c.material_comprado, 'pedido_numero', o.order_number,
-                         'aprovado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
-        || CASE WHEN v_dp IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('aprovado_por_dp_colaborador_id', v_dp) END,
-      jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', o.id::text, 'champions_item_id', i.id::text,
-                                           'champions_cancelamento_id', p_id::text, 'singu_empresa_id', NULLIF(btrim(o.singu_empresa_id), ''))),
-      'cancelamento:' || p_id || ':' || i.id, 1);
-  END LOOP;
-
-  PERFORM private.pedido_cancelamento_avisar(
-    ARRAY[c.solicitado_por, (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = o.salesperson_id)], o.id,
-    'Cancelamento aprovado', CASE v_dest WHEN 'devolver' THEN 'o sinal volta inteiro ao cliente' ELSE 'o sinal vira credito do cliente' END);
+  PERFORM private.pedido_cancelamento_efetivar(p_id, v_uid, v_obs);
   RETURN 'aprovado';
 END;
 $$;
@@ -380,7 +406,7 @@ AS $$
 BEGIN
   UPDATE private.pedido_cancelamento
      SET status = 'desistido', decidido_por = auth.uid(), decidido_em = now()
-   WHERE id = p_id AND status IN ('aguardando_compras', 'aguardando_decisao') AND auth.uid() IS NOT NULL
+   WHERE id = p_id AND status = 'aguardando_decisao' AND auth.uid() IS NOT NULL
      AND (solicitado_por = auth.uid() OR public.pode_aprovar_comercial());
   IF NOT FOUND THEN
     RAISE EXCEPTION '[NAO_DESISTE] Só quem pediu ou a gestão desiste, e só antes da decisão.' USING ERRCODE = '22023';
@@ -392,8 +418,8 @@ $$;
 -- Com pedido: o historico dele. Sem pedido: o que esta aberto e a pessoa pode ver.
 CREATE OR REPLACE FUNCTION public.pedido_cancelamento_listar(p_order_id uuid DEFAULT NULL)
 RETURNS TABLE (id uuid, order_id uuid, numero text, motivo text, mensagem_cliente text, solicitado_por text, solicitado_em timestamptz,
-               material_comprado text, material_observacao text, status text, decidido_por text, decidido_em timestamptz, observacao text,
-               destino_do_sinal text, posso_responder_compra boolean, posso_decidir boolean, posso_desistir boolean)
+               material_comprado text, direto boolean, status text, decidido_por text, decidido_em timestamptz, observacao text,
+               destino_do_sinal text, posso_decidir boolean, posso_desistir boolean)
 LANGUAGE plpgsql
 STABLE
 SECURITY DEFINER
@@ -403,27 +429,24 @@ DECLARE
   v_uid     uuid := auth.uid();
   v_gestao  boolean;
   v_direcao boolean;
-  v_compras boolean;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada.' USING ERRCODE = '42501';
   END IF;
   v_gestao := public.pode_aprovar_comercial();
   v_direcao := private.e_da_direcao(v_uid);
-  v_compras := 'compras' = ANY (private.alteracao_pedido_areas_de(v_uid));
   RETURN QUERY
   SELECT c.id, c.order_id, o.order_number, c.motivo, c.mensagem_cliente, private.nome_da_conta(c.solicitado_por), c.solicitado_em,
-         c.material_comprado, c.material_observacao, c.status, private.nome_da_conta(c.decidido_por), c.decidido_em, c.observacao,
+         c.material_comprado, c.direto, c.status, private.nome_da_conta(c.decidido_por), c.decidido_em, c.observacao,
          c.destino_do_sinal,
-         v_compras AND c.status = 'aguardando_compras',
          c.status = 'aguardando_decisao' AND c.solicitado_por IS DISTINCT FROM v_uid
-           AND CASE c.material_comprado WHEN 'sim' THEN v_direcao ELSE v_gestao END,
-         c.status IN ('aguardando_compras', 'aguardando_decisao') AND (COALESCE(c.solicitado_por = v_uid, false) OR v_gestao)
+           AND CASE c.material_comprado WHEN 'nao' THEN v_gestao ELSE v_direcao END,
+         c.status = 'aguardando_decisao' AND (COALESCE(c.solicitado_por = v_uid, false) OR v_gestao)
     FROM private.pedido_cancelamento c
     JOIN public.orders o ON o.id = c.order_id
-   WHERE (v_gestao OR v_direcao OR v_compras OR private.pedido_cancelamento_ve(o.salesperson_id))
+   WHERE (v_gestao OR v_direcao OR private.pedido_cancelamento_ve(o.salesperson_id))
      AND (c.order_id = p_order_id
-          OR (p_order_id IS NULL AND NOT o.eh_teste AND c.status IN ('aguardando_compras', 'aguardando_decisao')))
+          OR (p_order_id IS NULL AND NOT o.eh_teste AND c.status = 'aguardando_decisao'))
    ORDER BY c.solicitado_em DESC
    LIMIT 200;
 END;
@@ -483,14 +506,15 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
-  IF auth.uid() IS NULL
-     OR OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered')
-     OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
+  IF auth.uid() IS NULL OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
     RETURN NEW;
   END IF;
-  IF NEW.status = 'cancelled' THEN
-    RAISE EXCEPTION '[CANCELA_COM_APROVACAO] Pedido confirmado só é cancelado pelo pedido de cancelamento, com aprovação.'
+  IF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled' THEN
+    RAISE EXCEPTION '[CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro.'
       USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+    RETURN NEW;
   END IF;
   IF NEW.status = 'pending'
      OR NEW.total IS DISTINCT FROM OLD.total
@@ -506,9 +530,9 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(uuid, text, text) IS 'Pede o cancelamento do pedido, com motivo e o que o cliente escreveu. Vendedor do pedido ou gestao.';
-COMMENT ON FUNCTION public.pedido_cancelamento_responder_compra(uuid, boolean, text) IS 'Compras diz se o material do pedido ja foi comprado.';
-COMMENT ON FUNCTION public.pedido_cancelamento_decidir(uuid, boolean, text) IS 'Aprova ou recusa: gestao comercial antes da compra, direcao depois. Aprovado, cancela o pedido e avisa os setores.';
+COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(uuid, text, text) IS 'Pede o cancelamento, com motivo e o que o cliente escreveu. Nao confirmado e sem pagamento, cancela na hora.';
+COMMENT ON FUNCTION public.pedido_cancelamento_previa(uuid) IS 'O caminho do cancelamento deste pedido agora: direto, gestao, direcao ou nao_cancela.';
+COMMENT ON FUNCTION public.pedido_cancelamento_decidir(uuid, boolean, text) IS 'Aprova ou recusa: gestao comercial antes da compra, direcao depois ou sem resposta de Compras. Aprovado, cancela o pedido e avisa os setores.';
 COMMENT ON FUNCTION public.pedido_cancelamento_desistir(uuid) IS 'Quem pediu, ou a gestao, desiste antes da decisao.';
 COMMENT ON FUNCTION public.pedido_cancelamento_listar(uuid) IS 'Cancelamentos de um pedido, ou os abertos que a pessoa pode ver, com o que ela pode fazer em cada um.';
 COMMENT ON FUNCTION public.pedido_direcao_definir(text, boolean) IS 'Administrador inclui ou tira alguem da direcao, pelo e-mail.';
@@ -517,19 +541,21 @@ COMMENT ON FUNCTION public.pedido_direcao_listar() IS 'Quem e a direcao, e se ja
 REVOKE ALL ON FUNCTION private.e_da_direcao(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.nome_da_conta(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_material_comprado(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.pedido_cancelamento_caminho(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_cancelamento_ve(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.pedido_cancelamento_efetivar(uuid, uuid, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_cancelamento_avisar(uuid[], uuid, text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_cancelamento_chamar(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_orders_guarda_formalizado() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.pedido_cancelamento_solicitar(uuid, text, text) FROM PUBLIC, anon;
-REVOKE ALL ON FUNCTION public.pedido_cancelamento_responder_compra(uuid, boolean, text) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.pedido_cancelamento_previa(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_cancelamento_decidir(uuid, boolean, text) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_cancelamento_desistir(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_cancelamento_listar(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_direcao_definir(text, boolean) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_direcao_listar() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_solicitar(uuid, text, text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_responder_compra(uuid, boolean, text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_previa(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_decidir(uuid, boolean, text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_desistir(uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_listar(uuid) TO authenticated;
