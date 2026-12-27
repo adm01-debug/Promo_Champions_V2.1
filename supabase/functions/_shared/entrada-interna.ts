@@ -144,7 +144,8 @@ export const EntradaAnalyzeStageConversion = z
       .max(365, "Máximo de 365 dias")
       .optional(),
     owner_id: uuid.nullish(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -157,7 +158,8 @@ export const EntradaAnalyzeWinLoss = z
     insight_id: uuid.optional(),
     title: z.string().max(500, "No máximo 500 caracteres").optional(),
     description: z.string().max(8192, "No máximo 8192 caracteres").optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict()
   .refine((v) => v.mode !== "explain" || typeof v.insight_id === "string", {
@@ -169,7 +171,8 @@ export const EntradaAnalyzeWinLoss = z
 export const EntradaAutoEnrollCadence = z
   .object({
     sale_ids: idsDeVenda.optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -183,7 +186,8 @@ export const EntradaCreateStagnantTasks = z
       .min(1, "Mínimo de 1 dia")
       .max(365, "Máximo de 365 dias")
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -207,7 +211,8 @@ export const EntradaDetectWinlossAtRisk = z
     force: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -218,7 +223,8 @@ export const EntradaEmailEngagementScorer = z
     recompute_all: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -226,7 +232,8 @@ export const EntradaEmailEngagementScorer = z
 export const EntradaEngagementScoreRecompute = z
   .object({
     ownerId: uuid.nullish(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -239,7 +246,8 @@ export const EntradaGenerateExecutiveBriefing = z
     force: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -255,7 +263,8 @@ export const EntradaPredictiveIntelligence = z
     include_ai: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -273,7 +282,8 @@ export const EntradaBehavioralAnalysis = z
     contactName: z.string().max(200, "No máximo 200 caracteres").optional(),
     channel: z.string().max(60, "No máximo 60 caracteres").optional(),
     dealId: uuid.optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -281,7 +291,8 @@ export const EntradaBehavioralAnalysis = z
 export const EntradaBroadcastSaleNotification = z
   .object({
     sale_id: uuid,
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -289,7 +300,8 @@ export const EntradaBroadcastSaleNotification = z
 export const EntradaExtractCoachingActions = z
   .object({
     recording_id: uuid,
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -306,6 +318,7 @@ export const EntradaSendAlertNotifications = z
       .email("Precisa ser um e-mail válido")
       .max(320, "No máximo 320 caracteres")
       .optional(),
-    ...envelopeDoCron,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();

@@ -28,14 +28,34 @@ const DIR = new URL("../", import.meta.url).pathname;
 const ACEITA_E_IGNORA: Record<string, string> = {
   "analyze-win-loss.insight_id":
     "src/hooks/win-loss/useInsightExplanation.ts manda junto de mode/title/description",
-  "email-engagement-scorer.scheduled_at":
-    "envelopeDoCron: pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada",
-  "engagement-score-recompute.scheduled_at":
-    "envelopeDoCron: pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada",
   "detect-winloss-at-risk.force":
     "src/hooks/win-loss/useAtRiskFromPatterns.ts manda no botão atualizar",
   "send-alert-notifications.scheduled_at":
     "o dispatcher do cron manda; o handler decide o destinatário por outro caminho",
+  "auto-enroll-cadence.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "predictive-intelligence.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "extract-coaching-actions.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "analyze-win-loss.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "create-stagnant-tasks.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "generate-executive-briefing.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "detect-winloss-at-risk.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "behavioral-analysis.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "analyze-stage-conversion.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "broadcast-sale-notification.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "email-engagement-scorer.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
+  "engagement-score-recompute.scheduled_at":
+    "pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada; o handler ignora",
 };
 
 /** Corpo do `z.object` de um schema, por contagem de chaves (regex não aguenta aninhamento). */
