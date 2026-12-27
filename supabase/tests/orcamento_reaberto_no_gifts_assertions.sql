@@ -66,8 +66,8 @@ SELECT pg_temp.exige((SELECT reaberto_em IS NOT NULL AND gifts_situacao_em = now
 SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.prospect_cadences WHERE id = pg_temp.p(3))
   AND (SELECT string_agg(status, ',' ORDER BY status) = 'completed,skipped' FROM public.cadence_tasks WHERE prospect_cadence_id = pg_temp.p(3)), 'lembretes da proposta velha encerrados; o feito continua feito');
 SELECT pg_temp.exige((SELECT count(*) = 1 AND bool_and(content = 'Orçamento O-1 reaberto no Promo Gifts' AND metadata->>'situacao_anterior' = 'sent') FROM public.client_interactions WHERE client_id = pg_temp.p(9)), 'linha do tempo do cliente');
-SELECT pg_temp.exige(pg_temp.avisa(1, 'pending', 'sent', 10) = 'aviso_antigo' AND pg_temp.avisa(1, 'draft', 'pending', 5) = 'ja_em_rascunho'
-  AND (SELECT count(*) = 1 FROM public.client_interactions WHERE client_id = pg_temp.p(9)), 'repetido nao registra de novo');
+SELECT pg_temp.exige(pg_temp.avisa(1, 'pending', 'sent', 10) = 'aviso_antigo' AND pg_temp.avisa(1, 'draft', 'pending', 5) = 'ja_em_rascunho', 'repetido');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.client_interactions WHERE client_id = pg_temp.p(9)), 'repetido nao registra de novo');
 
 -- 3. enviado de novo e um aviso velho atrasado: continua enviado
 UPDATE public.quotes SET status = 'sent', sent_at = now() WHERE id = pg_temp.q(1);
@@ -75,7 +75,8 @@ SELECT pg_temp.exige(pg_temp.avisa(1, 'pending', 'sent', 2) = 'aviso_antigo' AND
 
 -- 4. vencido ou recusado: o cartao sai de Perdido, volta para a etapa de onde saiu e perde o motivo
 SELECT pg_temp.exige(pg_temp.avisa(2, 'pending', 'expired') = 'reaberto' AND pg_temp.ve(2) = 'draft|negotiation|-', 'vencido: ' || pg_temp.ve(2));
-SELECT pg_temp.exige(pg_temp.avisa(3, 'draft', 'rejected') = 'reaberto' AND pg_temp.ve(3) = 'draft|qualified|-' AND (SELECT rejection_reason IS NULL FROM public.quotes WHERE id = pg_temp.q(3)), 'recusado: ' || pg_temp.ve(3));
+SELECT pg_temp.exige(pg_temp.avisa(3, 'draft', 'rejected') = 'reaberto' AND pg_temp.ve(3) = 'draft|qualified|-', 'recusado: ' || pg_temp.ve(3));
+SELECT pg_temp.exige((SELECT rejection_reason IS NULL FROM public.quotes WHERE id = pg_temp.q(3)), 'motivo da recusa sai do orcamento');
 SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.deal_outcomes WHERE sale_id IN (pg_temp.s(2), pg_temp.s(3))), 'deixa de contar como perda');
 
 -- 5. aprovado nao volta atras; cartao que o vendedor perdeu a mao continua perdido
@@ -84,9 +85,11 @@ SELECT pg_temp.exige(pg_temp.avisa(5, 'pending', 'sent') = 'reaberto' AND pg_tem
 SELECT pg_temp.exige(pg_temp.avisa(6, 'draft', 'pending') = 'ja_em_rascunho' AND pg_temp.ve(6) LIKE 'draft|%', 'rascunho segue rascunho');
 
 -- 6. cadencia parada por "pediu mudanca" fica parada, esperando o reenvio; sem cartao tambem reabre
-SELECT pg_temp.exige(pg_temp.avisa(7, 'pending', 'sent') = 'reaberto' AND (SELECT status = 'paused' FROM public.prospect_cadences WHERE id = pg_temp.p(7))
+SELECT pg_temp.exige(pg_temp.avisa(7, 'pending', 'sent') = 'reaberto', 'reabre com pedido de mudanca');
+SELECT pg_temp.exige((SELECT status = 'paused' FROM public.prospect_cadences WHERE id = pg_temp.p(7))
   AND (SELECT bool_and(status = 'pending') FROM public.cadence_tasks WHERE prospect_cadence_id = pg_temp.p(7)), 'pediu mudanca continua parada');
-SELECT pg_temp.exige(pg_temp.avisa(8, 'pending', 'sent') = 'reaberto' AND pg_temp.ve(8) = 'draft|-|-' AND (SELECT status = 'cancelled' FROM public.prospect_cadences WHERE id = pg_temp.p(8)), 'sem cartao');
+SELECT pg_temp.exige(pg_temp.avisa(8, 'pending', 'sent') = 'reaberto' AND pg_temp.ve(8) = 'draft|-|-', 'sem cartao: ' || pg_temp.ve(8));
+SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.prospect_cadences WHERE id = pg_temp.p(8)), 'sem cartao');
 
 -- 7. rascunho feito aqui, fora da reabertura, segue como antes; e so o servidor chama a funcao
 UPDATE public.quotes SET status = 'draft' WHERE id = pg_temp.q(1);
