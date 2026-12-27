@@ -7,7 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AlteracaoPedidoResumo } from '@/components/orders/AlteracaoPedidoResumo';
+import { CancelamentoResumo } from '@/components/orders/CancelamentoResumo';
+import { DirecaoCard } from '@/components/orders/DirecaoCard';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { useCancelamentos } from '@/hooks/orders/useCancelamentoPedido';
 import {
   AREAS,
   ROTULO_AREA,
@@ -122,6 +125,39 @@ function CadastroDeAprovadores() {
   );
 }
 
+function CancelamentosAbertos() {
+  const cancelamentos = useCancelamentos();
+  if (cancelamentos.isLoading) return <Skeleton className="h-24 w-full" />;
+  if (cancelamentos.isError) {
+    return (
+      <div role="alert" className="space-y-2 text-sm">
+        <p className="text-destructive">Não foi possível carregar os cancelamentos.</p>
+        <Button size="sm" variant="outline" onClick={() => void cancelamentos.refetch()}>
+          Tentar de novo
+        </Button>
+      </div>
+    );
+  }
+  if (!cancelamentos.data?.length) return null;
+  return (
+    <section className="space-y-3" aria-labelledby="titulo-cancelamentos">
+      <h2 id="titulo-cancelamentos" className="text-lg font-semibold">
+        Cancelamentos em andamento
+      </h2>
+      {cancelamentos.data.map(c => (
+        <Card key={c.id}>
+          <CardHeader>
+            <CardTitle className="text-base">Pedido {c.numero}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <CancelamentoResumo cancelamento={c} />
+          </CardContent>
+        </Card>
+      ))}
+    </section>
+  );
+}
+
 export default function AlteracoesDePedido() {
   const { isAdmin } = useUserRoles();
   const alteracoes = useAlteracoesPedido();
@@ -137,10 +173,13 @@ export default function AlteracoesDePedido() {
           <h1 className="text-2xl font-semibold">Alterações de pedido</h1>
           <p className="text-sm text-muted-foreground">
             Pedido formalizado só muda com quatro aprovações internas e nova aprovação do
-            cliente por e-mail.
+            cliente por e-mail. Cancelamento passa pela gestão ou, com o material já
+            comprado, pela direção.
           </p>
         </div>
       </header>
+
+      <CancelamentosAbertos />
 
       {alteracoes.isLoading && <Skeleton className="h-40 w-full" />}
       {alteracoes.isError && (
@@ -171,6 +210,7 @@ export default function AlteracoesDePedido() {
       ))}
 
       {isAdmin && <CadastroDeAprovadores />}
+      {isAdmin && <DirecaoCard />}
     </div>
   );
 }
