@@ -13647,6 +13647,7 @@ export type Database = {
           order_id: string
           order_item_id: string | null
           quantidade: number | null
+          referencia: string | null
           tipo: string
           titulo: string
         }
@@ -13661,6 +13662,7 @@ export type Database = {
           order_id: string
           order_item_id?: string | null
           quantidade?: number | null
+          referencia?: string | null
           tipo: string
           titulo: string
         }
@@ -13674,6 +13676,7 @@ export type Database = {
           order_id?: string
           order_item_id?: string | null
           quantidade?: number | null
+          referencia?: string | null
           tipo?: string
           titulo?: string
         }
