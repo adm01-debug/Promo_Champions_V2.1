@@ -21,7 +21,16 @@ BEGIN
   RETURN (SELECT commission_amount FROM public.commissions WHERE sale_id = p_id);
 END $$;
 
-INSERT INTO auth.users (id, email) VALUES ('a0000000-0000-4000-8000-0000000000d1', 'vend.dp@teste.local');
+INSERT INTO auth.users (id, email) VALUES ('a0000000-0000-4000-8000-0000000000d1', 'vend.dp@teste.local'), ('a0000000-0000-4000-8000-0000000000d9', 'adm.dp@teste.local');
+INSERT INTO public.user_roles (user_id, role) VALUES ('a0000000-0000-4000-8000-0000000000d9', 'admin') ON CONFLICT DO NOTHING;
+-- desde 20270364000000 o e-mail igual so sugere: quem liga e o administrador
+CREATE FUNCTION pg_temp.liga(p_dp text, p_vendedor uuid, p_desfaz text DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-0000000000d9", "role": "authenticated"}', true), set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000d9', true);
+  IF p_desfaz IS NOT NULL THEN PERFORM public.colaborador_dp_desfazer(p_desfaz, 'cadastro novo no DP'); END IF;
+  PERFORM public.colaborador_dp_confirmar(p_dp, p_vendedor);
+  PERFORM set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true);
+END $$;
 INSERT INTO public.salespeople (id, name, auth_user_id, commission_rate) VALUES
   ('b0000000-0000-4000-8000-0000000000d1', 'Vendedor DP', 'a0000000-0000-4000-8000-0000000000d1', 12);
 
@@ -37,6 +46,8 @@ SELECT pg_temp.chega('colaborador.atualizado', 'singu', '{"dp_colaborador_id":"d
 SELECT pg_temp.chega('comissao.percentual.definido', 'singu', '{"dp_colaborador_id":"dp-1"}', '{"percentual":90,"vigencia_inicio":"2026-01-01"}');
 SELECT pg_temp.exige((SELECT count(*) = 2 FROM public.evento_inbox_erros WHERE erro LIKE 'origem_nao_e_dono%'), 'origem errada vira erro registrado');
 SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-1"}', '{"email_corporativo":" Vend.DP@teste.local "}');
+SELECT pg_temp.exige(pg_temp.taxa() = 4, 'e-mail igual nao liga sozinho');
+SELECT pg_temp.liga('dp-1', 'b0000000-0000-4000-8000-0000000000d1');
 SELECT pg_temp.exige(pg_temp.taxa() = 6.5, 'percentual do DP');
 SELECT pg_temp.exige(pg_temp.vende('c0000000-0000-4000-8000-0000000000d2') = 65, 'venda a 6,5%');
 -- colaborador que nao vende e ignorado, sem erro
@@ -82,6 +93,7 @@ SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id"
   '{"percentual":9,"vigencia_inicio":"2027-01-01","origem":"cargo","definido_em":"2026-12-26T18:00:00.000001Z"}', '2026-12-26T18:00:00Z');
 INSERT INTO public.salespeople (id, name, email) VALUES ('b0000000-0000-4000-8000-0000000000d3', 'Vendedor DP 3', 'tres.dp@teste.local');
 SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-3"}', '{"email_corporativo":"tres.dp@teste.local"}');
+SELECT pg_temp.liga('dp-3', 'b0000000-0000-4000-8000-0000000000d3');
 SELECT pg_temp.exige((SELECT array_agg(r.percentage ORDER BY d) = ARRAY[8.00, 4.00, 9.00, 10.00]
     FROM unnest(ARRAY['2026-06-30', '2026-07-01', '2027-06-30', '2027-07-01']::date[]) d,
          LATERAL private.fn_commission_rule_for('b0000000-0000-4000-8000-0000000000d3', NULL, 0, d) r), 'encerramento antes da abertura e ordem por definido_em');
@@ -97,10 +109,12 @@ SELECT pg_temp.chega('comissao.percentual.definido', 'dp', '{"dp_colaborador_id"
   '{"percentual":5,"vigencia_inicio":"2026-01-01","origem":"cargo"}');
 SELECT pg_temp.chega('colaborador.criado', 'dp', '{"dp_colaborador_id":"dp-2"}', '{"email_corporativo":"vend.dp@teste.local"}', now() + interval '1 hour');
 SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-1"}', '{"email_corporativo":"vend.dp@teste.local"}', now() - interval '3 days');
+SELECT pg_temp.liga('dp-2', 'b0000000-0000-4000-8000-0000000000d1', 'dp-1');
 SELECT pg_temp.exige(pg_temp.taxa('2026-12-15') = 5, 'vale o cadastro mais novo do DP');
 -- a mesma pessoa com dois cadastros de vendedor: os dois ligam
 INSERT INTO public.salespeople (id, name, email) VALUES ('b0000000-0000-4000-8000-0000000000d2', 'Vendedor DP 2', 'outro.dp@teste.local');
 SELECT pg_temp.chega('colaborador.atualizado', 'dp', '{"dp_colaborador_id":"dp-2"}', '{"email_corporativo":"outro.dp@teste.local"}', now() + interval '2 hours');
+SELECT pg_temp.liga('dp-2', 'b0000000-0000-4000-8000-0000000000d2');
 SELECT pg_temp.exige((SELECT percentage = 5 FROM private.fn_commission_rule_for('b0000000-0000-4000-8000-0000000000d2', NULL, 0, '2026-12-15')), 'segundo cadastro liga');
 SELECT pg_temp.exige((SELECT count(*) = 3 FROM public.evento_inbox_erros), 'troca de cadastro sem erro');
 
