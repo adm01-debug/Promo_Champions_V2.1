@@ -23651,6 +23651,7 @@ AS $function$
 declare
   v_id text;
   v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
+  v_tem_destino boolean;
 begin
   -- Sem chave de negócio não há idempotência: publicar assim é o caminho do
   -- pagamento em dobro. Recusar é mais barato que descobrir depois.
@@ -23661,37 +23662,50 @@ begin
     raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023';
   end if;
 
-  -- Sem destino ativo que assine o tipo não há o que entregar: registrar a
-  -- tentativa e sair SEM gravar na outbox (era aqui que o evento se perdia em
-  -- silêncio). Devolve 'sem_destino_ativo'; o motivo fica em
-  -- evento_publicacao_falha e aparece na coluna `sem_destino` de evento_fila_saude
-  -- e como linha `motivo = 'sem_destino'` da mesma view.
-  if not exists (
+  select exists (
     select 1 from public.evento_destinos d
      where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
-  ) then
-    insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids)
-    values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao,
-            coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb));
-    raise warning 'sem_destino_ativo: %', p_tipo;
-    return 'sem_destino_ativo';
-  end if;
+  ) into v_tem_destino;
 
+  -- O evento nasce SEMPRE, com ou sem destino ativo. A falha é registrada para
+  -- aparecer em evento_fila_saude, mas não impede a gravação: sem a linha na
+  -- outbox não existe nada para reenfileirar quando o destino entrar no ar.
   insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica)
-  values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave)
+  values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb),
+          coalesce(p_ids, '{}'::jsonb), v_chave)
   on conflict (tipo, chave_unica) where chave_unica is not null do nothing
   returning evento_id::text into v_id;
 
   if v_id is null then
+    -- Chave já publicada. Antes isto voltava na hora: evento guardado esperando
+    -- destino nunca ganhava entrega e ficava na outbox para sempre. Agora a
+    -- ausência de entrega é completada -- só para destino ativo que assina o
+    -- tipo, e só quando ainda não existe entrega (on conflict do nothing),
+    -- então republicar não duplica nada nem ressuscita entrega entregue.
     select o.evento_id::text into v_id from public.outbox o
       where o.tipo = p_tipo and o.chave_unica = v_chave;
-    return v_id;                                       -- já publicado: nada novo a entregar
+    if v_id is null then
+      return null;
+    end if;
   end if;
 
-  insert into public.outbox_entregas (evento_id, destino)
-  select v_id::uuid, d.nome
-    from public.evento_destinos d
-   where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos));
+  if v_tem_destino then
+    insert into public.outbox_entregas (evento_id, destino)
+    select v_id::uuid, d.nome
+      from public.evento_destinos d
+     where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos))
+    on conflict do nothing;
+  end if;
+
+  if not v_tem_destino then
+    insert into public.evento_publicacao_falha
+      (evento_id, tipo, chave_negocio, origem, motivo, versao, dados, ids)
+    values (v_id::uuid, p_tipo, v_chave, p_origem, 'sem_destino', p_versao,
+            coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb));
+    raise warning 'sem_destino_ativo: % (evento % guardado na outbox)', p_tipo, v_id;
+    return v_id;
+  end if;
+
   return v_id;
 end;
 $function$;
