@@ -26720,6 +26720,42 @@ export type Database = {
           xact_rollback: number
         }[]
       }
+      admin_marca_de_teste_clientes: {
+        Args: never
+        Returns: {
+          client_id: string
+          cnpj: string
+          comissoes: number
+          continuam_de_teste: number
+          criado_em: string
+          email: string
+          empresa: string
+          nome: string
+          orcamentos: number
+          pedidos: number
+          valor_comissoes: number
+          vendas: number
+          vendas_sem_comissao: number
+        }[]
+      }
+      admin_marca_de_teste_definir: {
+        Args: { p_client_id: string; p_de_teste: boolean; p_motivo: string }
+        Returns: Json
+      }
+      admin_marca_de_teste_historico: {
+        Args: never
+        Returns: {
+          client_id: string
+          de_teste: boolean
+          efeito: Json
+          feito_em: string
+          feito_por: string
+          id: string
+          motivo: string
+          nome: string
+          pode_devolver: boolean
+        }[]
+      }
       admin_reset_query_stats: {
         Args: Record<PropertyKey, never>
         Returns: undefined

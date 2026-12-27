@@ -21,6 +21,7 @@ import { ApiIntegrationSettings } from '@/components/settings/ApiIntegrationSett
 import { CustomFieldsManager } from '@/components/settings/CustomFieldsManager';
 import { FeatureFlagsAdmin } from '@/components/settings/FeatureFlagsAdmin';
 import { DemonstracaoCard } from '@/components/settings/DemonstracaoCard';
+import { ClientesDeTesteCard } from '@/components/settings/ClientesDeTesteCard';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -407,8 +408,9 @@ export default function Configuracoes() {
                   <CircuitBreakerDashboard />
                 </TabsContent>
 
-                <TabsContent value="demonstracao" className="mt-6">
+                <TabsContent value="demonstracao" className="mt-6 space-y-6">
                   <DemonstracaoCard />
+                  <ClientesDeTesteCard />
                 </TabsContent>
 
                 <TabsContent value="feature-flags" className="mt-6">

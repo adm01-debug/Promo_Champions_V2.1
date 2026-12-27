@@ -7,7 +7,7 @@
     "itens_de_menu": 235,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1093,
+    "hooks_distintos": 1094,
     "problemas": 0
   },
   "urls": [
@@ -6292,7 +6292,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 96,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6361,6 +6361,10 @@
         {
           "nome": "useLegacy2FA",
           "arquivo": "src/hooks/security/useLegacy2FA.ts"
+        },
+        {
+          "nome": "useMarcaDeTeste",
+          "arquivo": "src/hooks/admin/useMarcaDeTeste.ts"
         },
         {
           "nome": "useMeuHistoricoDeSenha",
@@ -6465,6 +6469,9 @@
         "webauthn"
       ],
       "rpcs": [
+        "admin_marca_de_teste_clientes",
+        "admin_marca_de_teste_definir",
+        "admin_marca_de_teste_historico",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
         "disable_sms",
@@ -12152,7 +12159,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 53,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAuth",
@@ -21358,6 +21365,12 @@
       "arquivo": "src/hooks/email/useFailedDrafts.ts",
       "urls": [
         "/admin/supressao-emails"
+      ]
+    },
+    "useMarcaDeTeste": {
+      "arquivo": "src/hooks/admin/useMarcaDeTeste.ts",
+      "urls": [
+        "/configuracoes"
       ]
     },
     "useMarkAllNotificationsRead": {

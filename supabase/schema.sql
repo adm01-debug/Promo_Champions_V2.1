@@ -163,7 +163,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (451)
+-- 4. TABELAS (453)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
@@ -181,6 +181,18 @@ CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "registro" uuid not null,
     "marcado_em" timestamp with time zone default now() not null,
     PRIMARY KEY ("tabela", "registro")
+);
+CREATE TABLE IF NOT EXISTS private.marca_de_teste_correcao (
+    "transacao" xid8 default pg_current_xact_id() not null primary key
+);
+CREATE TABLE IF NOT EXISTS private.marca_de_teste_historico (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "client_id" uuid not null,
+    "de_teste" boolean not null,
+    "motivo" text not null,
+    "feito_por" uuid not null,
+    "feito_em" timestamp with time zone default now() not null,
+    "efeito" jsonb default '{}'::jsonb not null
 );
 CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
     "sale_id" uuid not null primary key,
@@ -5656,6 +5668,7 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_completo_check CHECK ((((percentual IS NULL) = (vigencia_inicio IS NULL)) AND ((percentual IS NOT NULL) OR (vigencia_fim IS NOT NULL))));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
+ALTER TABLE ONLY private.marca_de_teste_historico ADD CONSTRAINT marca_de_teste_historico_motivo_check CHECK (((length(motivo) >= 10) AND (length(motivo) <= 500)));
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.account_contacts ADD CONSTRAINT account_contacts_buying_role_check CHECK ((buying_role = ANY (ARRAY['decision_maker'::text, 'champion'::text, 'influencer'::text, 'blocker'::text, 'user'::text, 'technical'::text])));
@@ -8103,7 +8116,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (946)
+-- 7.2 INDEXES (953)
 -- ==========================================================
 CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
 CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
@@ -8543,6 +8556,7 @@ CREATE INDEX idx_login_attempts_ip ON public.login_attempts USING btree (ip_addr
 CREATE INDEX idx_maintenance_log_job_started ON public.maintenance_log USING btree (job_name, started_at DESC);
 CREATE INDEX idx_maintenance_log_started_at ON public.maintenance_log USING btree (started_at DESC);
 CREATE INDEX idx_maintenance_log_status ON public.maintenance_log USING btree (status) WHERE (status = ANY (ARRAY['running'::text, 'failed'::text]));
+CREATE INDEX idx_marca_de_teste_historico_cliente ON private.marca_de_teste_historico USING btree (client_id, feito_em DESC);
 CREATE INDEX idx_message_templates_channel ON public.message_templates USING btree (channel);
 CREATE INDEX idx_message_templates_salesperson ON public.message_templates USING btree (salesperson_id);
 CREATE INDEX idx_message_templates_stage ON public.message_templates USING btree (pipeline_stage) WHERE (pipeline_stage IS NOT NULL);
@@ -9059,7 +9073,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (660)
+-- 8. FUNCOES (665)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11390,6 +11404,15 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.marca_de_teste_em_correcao()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM private.marca_de_teste_correcao c WHERE c.transacao = pg_current_xact_id_if_assigned())
+$function$;
+
 CREATE OR REPLACE FUNCTION private.match_weekly_players()
  RETURNS void
  LANGUAGE plpgsql
@@ -12310,6 +12333,22 @@ BEGIN
   RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'pedidos', to_jsonb(v_pedidos),
                             'fatos', v_gravou, 'etapa', v_etapa, 'fora', to_jsonb(v_fora));
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedidos_sem_envio(p_pedidos uuid[])
+ RETURNS bigint
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT count(*)
+    FROM public.orders o
+   WHERE o.id = ANY (p_pedidos) AND NOT o.eh_teste
+     AND ((o.credit_status = 'aguardando_credito' AND o.status <> 'cancelled'
+           AND NOT EXISTS (SELECT 1 FROM public.credit_outbox x WHERE x.order_id = o.id))
+       OR (o.status IN ('confirmed', 'preparing', 'shipped', 'delivered')
+           AND COALESCE(o.credit_status, 'nao_aplicavel') IN ('nao_aplicavel', 'aprovado')
+           AND NOT EXISTS (SELECT 1 FROM public.sales_outbox x WHERE x.order_id = o.id)))
 $function$;
 
 CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
@@ -13459,7 +13498,7 @@ CREATE OR REPLACE FUNCTION private.tg_sales_herda_marca_de_teste()
  SET search_path TO ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NOT NULL THEN
+  IF auth.uid() IS NOT NULL AND NOT private.marca_de_teste_em_correcao() THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
   -- Marca que veio da regra acompanha o cadastro; a posta de outro jeito fica.
@@ -14419,6 +14458,190 @@ AS $function$
     END AS rollback_ratio_pct
   FROM snap
   ORDER BY captured_at ASC;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_marca_de_teste_clientes()
+ RETURNS TABLE(client_id uuid, nome text, empresa text, email text, cnpj text, criado_em timestamp with time zone, orcamentos bigint, pedidos bigint, vendas bigint, comissoes bigint, valor_comissoes numeric, vendas_sem_comissao bigint, continuam_de_teste bigint)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT COALESCE(public.has_role(auth.uid(), 'admin'::public.app_role), false) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] Só o administrador vê os clientes de teste.' USING ERRCODE = '42501';
+  END IF;
+  -- "fica": sem contar o cliente, o registro ainda e de teste pela conta ou pelo prefixo.
+  RETURN QUERY
+  WITH q AS (
+    SELECT x.client_id AS cid, private.orcamento_e_de_teste(NULL, x.created_by, x.client_name) AS fica
+      FROM public.quotes x JOIN public.clients c ON c.id = x.client_id AND c.eh_teste
+     WHERE x.eh_teste
+  ), o AS (
+    SELECT c.id AS cid,
+           private.orcamento_e_de_teste(NULL, x.salesperson_id, COALESCE(k.client_name, x.metadata->>'client_name'))
+             OR COALESCE(private.orcamento_e_de_teste(NULL, k.created_by, k.client_name), false) AS fica
+      FROM public.orders x LEFT JOIN public.quotes k ON k.id = x.quote_id
+      JOIN public.clients c ON c.id = COALESCE(x.client_id, k.client_id) AND c.eh_teste
+     WHERE x.eh_teste
+  ), s AS (
+    SELECT x.id, c.id AS cid,
+           private.orcamento_e_de_teste(NULL, COALESCE(x.closer_id, x.salesperson_id), x.client_name) AS fica,
+           (x.status IN ('completed', 'won') OR x.deal_status = 'completed') AND COALESCE(x.closer_id, x.salesperson_id) IS NOT NULL AS ganha
+      FROM public.sales x JOIN public.clients c ON c.eh_teste
+       AND c.id = COALESCE(x.client_id, (SELECT k.client_id FROM public.quotes k WHERE k.sale_id = x.id AND k.client_id IS NOT NULL LIMIT 1))
+     WHERE x.eh_teste
+  ), m AS (
+    SELECT s.cid, count(*) AS n, sum(k.commission_amount) AS valor
+      FROM s JOIN public.commissions k ON k.sale_id = s.id AND k.eh_teste
+     WHERE NOT s.fica AND NOT EXISTS (SELECT 1 FROM public.salespeople v WHERE v.id = k.salesperson_id AND v.eh_teste)
+     GROUP BY s.cid
+  )
+  SELECT c.id, c.name, c.company, c.email, c.cnpj, c.created_at,
+         (SELECT count(*) FROM q WHERE q.cid = c.id AND NOT q.fica),
+         (SELECT count(*) FROM o WHERE o.cid = c.id AND NOT o.fica),
+         (SELECT count(*) FROM s WHERE s.cid = c.id AND NOT s.fica),
+         COALESCE(m.n, 0), COALESCE(m.valor, 0),
+         (SELECT count(*) FROM s WHERE s.cid = c.id AND NOT s.fica AND s.ganha
+             AND NOT EXISTS (SELECT 1 FROM public.commissions k WHERE k.sale_id = s.id)),
+         (SELECT count(*) FROM q WHERE q.cid = c.id AND q.fica)
+           + (SELECT count(*) FROM o WHERE o.cid = c.id AND o.fica)
+           + (SELECT count(*) FROM s WHERE s.cid = c.id AND s.fica)
+    FROM public.clients c LEFT JOIN m ON m.cid = c.id
+   WHERE c.eh_teste AND c.deleted_at IS NULL
+   ORDER BY COALESCE(m.valor, 0) DESC, c.name;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_marca_de_teste_definir(p_client_id uuid, p_de_teste boolean, p_motivo text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid      uuid := auth.uid();
+  v_motivo   text := regexp_replace(COALESCE(p_motivo, ''), '^[\s\u00a0\u200b\ufeff]+|[\s\u00a0\u200b\ufeff]+$', '', 'g');
+  v_atual    boolean;
+  v_tirada   timestamptz;
+  v_quotes   uuid[];
+  v_orders   uuid[];
+  v_sales    uuid[];
+  v_antes    uuid[];
+  v_prontas  uuid[];
+  v_efeito   jsonb;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
+  END IF;
+  IF NOT public.has_role(v_uid, 'admin'::public.app_role) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] Só o administrador muda a marca de teste.' USING ERRCODE = '42501';
+  END IF;
+  IF p_de_teste IS NULL THEN
+    RAISE EXCEPTION '[MARCA_INVALIDA] Diga se o cliente é de teste ou de verdade.' USING ERRCODE = '22023';
+  END IF;
+  IF length(v_motivo) NOT BETWEEN 10 AND 500 THEN
+    RAISE EXCEPTION '[MOTIVO_INVALIDO] Escreva o motivo, de 10 a 500 letras.' USING ERRCODE = '22023';
+  END IF;
+
+  -- Trava o cliente: dois cliques seguidos viram uma mudanca so.
+  SELECT c.eh_teste INTO v_atual FROM public.clients c WHERE c.id = p_client_id AND c.deleted_at IS NULL FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[CLIENTE_NAO_ENCONTRADO] Cliente não encontrado.' USING ERRCODE = 'PT404';
+  END IF;
+  IF v_atual = p_de_teste THEN
+    RAISE EXCEPTION '%', CASE WHEN p_de_teste THEN '[SEM_MUDANCA] Este cliente já está marcado como teste.'
+                              ELSE '[SEM_MUDANCA] Este cliente já está sem a marca de teste.' END USING ERRCODE = '22023';
+  END IF;
+
+  -- O que e dele: pelo cadastro ou, sem cliente no registro, pelo orcamento.
+  SELECT COALESCE(array_agg(q.id), '{}') INTO v_quotes
+    FROM public.quotes q WHERE q.client_id = p_client_id AND q.eh_teste <> p_de_teste;
+  SELECT COALESCE(array_agg(o.id), '{}') INTO v_orders
+    FROM public.orders o
+   WHERE o.eh_teste <> p_de_teste
+     AND (o.client_id = p_client_id
+          OR (o.client_id IS NULL AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = o.quote_id AND q.client_id = p_client_id)));
+  SELECT COALESCE(array_agg(s.id), '{}') INTO v_sales
+    FROM public.sales s
+   WHERE s.eh_teste <> p_de_teste
+     AND (s.client_id = p_client_id
+          OR (s.client_id IS NULL AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.sale_id = s.id AND q.client_id = p_client_id)));
+
+  IF p_de_teste THEN
+    SELECT max(h.feito_em) INTO v_tirada
+      FROM private.marca_de_teste_historico h WHERE h.client_id = p_client_id AND NOT h.de_teste;
+    IF v_tirada IS NULL THEN
+      RAISE EXCEPTION '[NAO_FOI_TIRADA] Só volta a ser de teste o cliente que teve a marca tirada aqui.' USING ERRCODE = '22023';
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.commissions c
+                WHERE c.sale_id = ANY (v_sales) AND NOT c.eh_teste
+                  AND (c.approved_at > v_tirada OR c.paid_at > v_tirada OR c.firme_em > v_tirada
+                       OR (c.status IN ('approved', 'paid') AND c.updated_at > v_tirada))) THEN
+      RAISE EXCEPTION '[COMISSAO_FECHADA] Já há comissão deste cliente aprovada ou paga. Resolva a comissão antes de devolver a marca.' USING ERRCODE = '22023';
+    END IF;
+    IF EXISTS (SELECT 1 FROM public.credit_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada)
+       OR EXISTS (SELECT 1 FROM public.sales_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada)
+       OR EXISTS (SELECT 1 FROM public.supply_outbox x WHERE x.order_id = ANY (v_orders) AND x.created_at > v_tirada) THEN
+      RAISE EXCEPTION '[PEDIDO_ENVIADO] Já saiu pedido deste cliente para outro setor. Cancele o pedido antes de devolver a marca.' USING ERRCODE = '22023';
+    END IF;
+  END IF;
+
+  SELECT COALESCE(array_agg(c.id), '{}'), COALESCE(array_agg(c.id) FILTER (WHERE c.eh_teste = p_de_teste), '{}')
+    INTO v_antes, v_prontas
+    FROM public.commissions c WHERE c.sale_id = ANY (v_sales);
+
+  -- A ordem importa: o pedido olha o orcamento, e a comissao acompanha a venda.
+  INSERT INTO private.marca_de_teste_correcao DEFAULT VALUES;
+  UPDATE public.clients SET eh_teste = p_de_teste WHERE id = p_client_id;
+  UPDATE public.quotes SET eh_teste = p_de_teste WHERE id = ANY (v_quotes);
+  UPDATE public.orders SET eh_teste = p_de_teste WHERE id = ANY (v_orders);
+  UPDATE public.sales  SET eh_teste = p_de_teste WHERE id = ANY (v_sales);
+  DELETE FROM private.marca_de_teste_correcao WHERE transacao = pg_current_xact_id();
+
+  SELECT jsonb_build_object(
+    'orcamentos', (SELECT count(*) FROM public.quotes q WHERE q.id = ANY (v_quotes) AND q.eh_teste = p_de_teste),
+    'pedidos', (SELECT count(*) FROM public.orders o WHERE o.id = ANY (v_orders) AND o.eh_teste = p_de_teste),
+    'vendas', (SELECT count(*) FROM public.sales s WHERE s.id = ANY (v_sales) AND s.eh_teste = p_de_teste),
+    'comissoes', count(*) FILTER (WHERE c.id = ANY (v_antes)),
+    'comissoes_novas', count(*) FILTER (WHERE c.id <> ALL (v_antes)),
+    'valor_comissoes', COALESCE(sum(c.commission_amount), 0),
+    'continuam_de_teste', CASE WHEN p_de_teste THEN 0 ELSE
+        (SELECT count(*) FROM public.quotes q WHERE q.id = ANY (v_quotes) AND q.eh_teste)
+      + (SELECT count(*) FROM public.orders o WHERE o.id = ANY (v_orders) AND o.eh_teste)
+      + (SELECT count(*) FROM public.sales s WHERE s.id = ANY (v_sales) AND s.eh_teste) END,
+    'pedidos_sem_envio', CASE WHEN p_de_teste THEN 0 ELSE private.pedidos_sem_envio(v_orders) END)
+    INTO v_efeito
+    FROM public.commissions c
+   WHERE c.sale_id = ANY (v_sales) AND c.eh_teste = p_de_teste AND c.id <> ALL (v_prontas);
+
+  INSERT INTO private.marca_de_teste_historico (client_id, de_teste, motivo, feito_por, efeito)
+  VALUES (p_client_id, p_de_teste, v_motivo, v_uid, v_efeito);
+  RETURN v_efeito;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.admin_marca_de_teste_historico()
+ RETURNS TABLE(id uuid, client_id uuid, nome text, de_teste boolean, motivo text, feito_por text, feito_em timestamp with time zone, efeito jsonb, pode_devolver boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT COALESCE(public.has_role(auth.uid(), 'admin'::public.app_role), false) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] Só o administrador vê este histórico.' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT h.id, h.client_id, COALESCE(c.name, 'Cliente excluído'), h.de_teste, h.motivo,
+         COALESCE((SELECT v.name FROM public.salespeople v WHERE v.auth_user_id = h.feito_por LIMIT 1),
+                  (SELECT u.email::text FROM auth.users u WHERE u.id = h.feito_por), 'Conta removida'),
+         h.feito_em, h.efeito,
+         NOT h.de_teste AND NOT COALESCE(c.eh_teste, true) AND c.deleted_at IS NULL
+           AND h.feito_em = max(h.feito_em) OVER (PARTITION BY h.client_id)
+    FROM private.marca_de_teste_historico h
+    LEFT JOIN public.clients c ON c.id = h.client_id
+   ORDER BY h.feito_em DESC
+   LIMIT 200;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.admin_reset_query_stats()
@@ -32344,7 +32567,7 @@ AS $function$
 DECLARE
   q public.quotes%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NOT NULL THEN
+  IF auth.uid() IS NOT NULL AND NOT private.marca_de_teste_em_correcao() THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
   IF TG_OP = 'UPDATE' AND OLD.eh_teste THEN
@@ -32541,7 +32764,7 @@ CREATE OR REPLACE FUNCTION public.tg_quotes_herda_marca_de_teste()
  SET search_path TO ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NOT NULL THEN
+  IF auth.uid() IS NOT NULL AND NOT private.marca_de_teste_em_correcao() THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
   -- Marca que veio da regra acompanha o cadastro: passou para vendedor e cliente de verdade, sai.
@@ -35097,6 +35320,8 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.marca_de_teste_correcao ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.marca_de_teste_historico ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.territorios_antes_20270348 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
@@ -37045,7 +37270,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1951)
+-- 12. GRANTS (1957)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -38131,6 +38356,12 @@ GRANT EXECUTE ON FUNCTION public.admin_get_cron_job_stats(_limit integer) TO aut
 GRANT EXECUTE ON FUNCTION public.admin_get_cron_job_stats(_limit integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.admin_get_rollback_rate_series(_hours integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_get_rollback_rate_series(_hours integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_clientes() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_clientes() TO service_role;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_definir(p_client_id uuid, p_de_teste boolean, p_motivo text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_definir(p_client_id uuid, p_de_teste boolean, p_motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_historico() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_marca_de_teste_historico() TO service_role;
 GRANT EXECUTE ON FUNCTION public.admin_reset_query_stats() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.admin_reset_query_stats() TO service_role;
 GRANT EXECUTE ON FUNCTION public.admin_settle_performance_bets() TO authenticated;
@@ -39032,11 +39263,13 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4744)
+-- 14. COMENTARIOS (4750)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
+COMMENT ON TABLE private.marca_de_teste_correcao IS 'Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia.';
+COMMENT ON TABLE private.marca_de_teste_historico IS 'Cada mudanca da marca de teste de um cliente feita pelo administrador: motivo, autor e efeito. Nao se apaga nem se altera.';
 COMMENT ON VIEW private.orders_visiveis IS 'Pedidos que quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda e cujo orcamento quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.quotes_reais IS 'Orcamentos sem marca de teste, com a chave ligada ou nao.';
@@ -39496,6 +39729,7 @@ COMMENT ON TABLE public.xp_adjustments IS 'Tabela public.xp_adjustments. Estrutu
 COMMENT ON TABLE public.xp_history IS 'Lançamentos históricos de pontos de experiência concedidos a vendedores.';
 COMMENT ON COLUMN private.comissao_percentual_dp.ocorrido_em IS 'Ordem dos avisos: dados.definido_em do DP; sem ele, o ocorrido_em do envelope.';
 COMMENT ON COLUMN private.comissao_percentual_dp.percentual IS 'Nulo (com vigencia_inicio nula) = aviso so de encerramento: vale para o que a regra ja tinha.';
+COMMENT ON COLUMN private.marca_de_teste_historico.de_teste IS 'Como o cliente ficou: falso = a marca foi tirada.';
 COMMENT ON COLUMN public._internal_secrets.key IS 'Coluna key da tabela public._internal_secrets. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
 COMMENT ON COLUMN public._internal_secrets.updated_at IS 'Coluna updated_at da tabela public._internal_secrets. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public._internal_secrets.value IS 'Coluna value da tabela public._internal_secrets. Tipo PostgreSQL: text. Não aceita NULL.';
@@ -43673,6 +43907,9 @@ COMMENT ON FUNCTION private.sync_client_total_value() IS 'Mantem clients.total_v
 COMMENT ON FUNCTION private.sync_weekly_xp() IS 'ÓRFÃ desde 2026-05-12: o trigger dela foi criado dentro de um IF EXISTS sobre public.xp_logs (migration 20260512143013, linhas 118-128) e essa tabela nunca existiu neste schema — tr_sync_weekly_xp jamais foi criado. Não pode ser pendurada em public.xp_history verbatim: o ramo INSERT não informa league_id (NOT NULL sem default) e levanta 23502 para vendedor sem inscrição, desfazendo a gravação de XP. Substituída por private.sync_weekly_xp_from_history() em 20270128000000.';
 COMMENT ON FUNCTION private.sync_weekly_xp_from_history() IS 'Alimenta public.league_members.weekly_xp a cada linha de public.xp_history (trigger tr_sync_weekly_xp). Só UPDATE: vendedor sem inscrição em liga é ignorado de propósito, para que o ranking nunca desfaça a gravação de XP.';
 COMMENT ON FUNCTION public.add_league_weekly_xp(p_salesperson_id uuid, p_xp integer) IS 'Caminho MANUAL de admin/gestor para creditar XP de liga (grant só para service_role). O caminho automático passou a ser o trigger tr_sync_weekly_xp em public.xp_history (20270128000000); esta função seguia sem nenhum chamador em src/ e supabase/functions/.';
+COMMENT ON FUNCTION public.admin_marca_de_teste_clientes() IS 'Clientes marcados como teste e o que muda se a marca sair. So administrador.';
+COMMENT ON FUNCTION public.admin_marca_de_teste_definir(p_client_id uuid, p_de_teste boolean, p_motivo text) IS 'Administrador tira a marca de teste de um cliente (ou devolve a que tirou), com motivo. Orcamentos, pedidos, vendas e comissoes acompanham.';
+COMMENT ON FUNCTION public.admin_marca_de_teste_historico() IS 'As ultimas 200 mudancas da marca de teste: quem, quando, motivo e efeito. So administrador.';
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
 COMMENT ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) IS 'Pede mudanca em pedido formalizado. p_itens: [{"item_id", "quantidade", "preco"}]; quantidade 0 retira o item.';
 COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
