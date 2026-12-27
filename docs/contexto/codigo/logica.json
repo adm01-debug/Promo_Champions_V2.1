@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 118,
+ "total": 122,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 96,
+  "lib": 100,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 645,
+   "usado_por": 648,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -584,7 +584,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 28883,
+   "linhas": 29403,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -929,6 +929,37 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/comissao.ts",
+   "camada": "lib",
+   "exports": [
+    "AVISO_COMISSAO_DP",
+    "COMISSAO_PADRAO_PCT"
+   ],
+   "export_default": null,
+   "linhas": 11,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 13,
+   "usado_por_modulos": [
+    "components/financeiro",
+    "components/vendedores",
+    "hooks/bi",
+    "hooks/dashboard",
+    "hooks/sales",
+    "pages",
+    "pages/admin",
+    "services"
+   ],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/comissaoProvisoria.ts",
    "camada": "lib",
    "exports": [
@@ -1223,7 +1254,7 @@
     "initErrorTracking"
    ],
    "export_default": null,
-   "linhas": 266,
+   "linhas": 335,
    "tabelas": [
     "error_logs"
    ],
@@ -1625,7 +1656,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 203,
+   "usado_por": 208,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -1636,6 +1667,7 @@
     "components/closer",
     "components/coaching",
     "components/collaboration",
+    "components/comercial",
     "components/competitive",
     "components/customer-success",
     "components/dashboard",
@@ -1683,6 +1715,7 @@
     "hooks/sales",
     "lib",
     "lib/orderTracking",
+    "lib/quotes",
     "pages",
     "pages/admin",
     "utils"
@@ -2174,6 +2207,30 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/pricing/margemDoDesconto.ts",
+   "camada": "lib",
+   "exports": [
+    "MargemDoDesconto",
+    "margemDoDesconto"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "pages/admin"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/pricing/regrasDePreco.ts",
    "camada": "lib",
    "exports": [
@@ -2239,7 +2296,7 @@
     "generateQuotePDF"
    ],
    "export_default": null,
-   "linhas": 161,
+   "linhas": 167,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2298,6 +2355,40 @@
    "usado_por_modulos": [
     "components/quotes",
     "hooks"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/quotes/regrasDoOrcamento.ts",
+   "camada": "lib",
+   "exports": [
+    "ParametroOrcamento",
+    "avisoDePedidoMinimo",
+    "dataDaValidade",
+    "recusaDoOrcamento",
+    "validadeMaxima"
+   ],
+   "export_default": null,
+   "linhas": 53,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [
+    "date-fns"
+   ],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 8,
+   "usado_por_modulos": [
+    "components/quotes",
+    "hooks",
+    "hooks/comercial",
+    "lib",
+    "pages",
+    "pages/admin"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -2781,6 +2872,41 @@
    "usado_por_modulos": [
     "components/admin",
     "hooks/security"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/sentryPrivacidade.ts",
+   "camada": "lib",
+   "exports": [
+    "JANELA_DO_TETO_MS",
+    "TETO_EVENTOS_POR_JANELA",
+    "TETO_REPETICAO_POR_ABA",
+    "assinaturaDoEvento",
+    "criarTetoPorSessao",
+    "limparEvento",
+    "limparSpan",
+    "limparTrilha",
+    "mascararTexto",
+    "mascararValor",
+    "resumirParaFora",
+    "semQueryString",
+    "semRotulos"
+   ],
+   "export_default": null,
+   "linhas": 318,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 1,
+   "usado_por_modulos": [
+    "lib"
    ],
    "coberto_por_testes": 1,
    "orfao": false
@@ -3678,7 +3804,7 @@
     "biService"
    ],
    "export_default": null,
-   "linhas": 402,
+   "linhas": 403,
    "tabelas": [
     "achievements",
     "activities",
@@ -3773,7 +3899,7 @@
     "comboService"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 47,
    "tabelas": [
     "combo_tracking"
    ],

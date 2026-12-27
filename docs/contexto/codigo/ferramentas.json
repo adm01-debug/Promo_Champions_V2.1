@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3405)",
-   "SQL (1037)",
-   "Markdown (314)",
+   "TypeScript (3437)",
+   "SQL (1069)",
+   "Markdown (315)",
    "JavaScript (97)",
    "JSON (40)",
    "YAML (37)",
@@ -1371,7 +1371,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 1080
+   "linhas": 1127
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -1694,11 +1694,11 @@
    "arquivos_md": 2
   },
   {
-   "pasta": "docs/benchmark",
-   "arquivos_md": 1
+   "pasta": "docs/contratos",
+   "arquivos_md": 2
   },
   {
-   "pasta": "docs/contratos",
+   "pasta": "docs/benchmark",
    "arquivos_md": 1
   },
   {
@@ -2213,6 +2213,10 @@
     "arquivos": 1
    },
    {
+    "host": "p.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "preview.lovable.app",
     "arquivos": 1
    },
@@ -2265,11 +2269,19 @@
     "arquivos": 1
    },
    {
+    "host": "supabase.teste",
+    "arquivos": 1
+   },
+   {
     "host": "test.invalid",
     "arquivos": 1
    },
    {
     "host": "usyxfpqlsspldubptrdl.supabase.co.evil.example",
+    "arquivos": 1
+   },
+   {
+    "host": "www.promogifts.com.br",
     "arquivos": 1
    },
    {
@@ -2437,23 +2449,23 @@
  "permissoes": {
   "papeis_no_codigo": [
    {
-    "papel": "user",
-    "ocorrencias": 52
+    "papel": "alert",
+    "ocorrencias": 59
    },
    {
-    "papel": "alert",
-    "ocorrencias": 50
+    "papel": "user",
+    "ocorrencias": 52
    },
    {
     "papel": "system",
     "ocorrencias": 43
    },
    {
-    "papel": "admin",
-    "ocorrencias": 26
+    "papel": "closer",
+    "ocorrencias": 27
    },
    {
-    "papel": "closer",
+    "papel": "admin",
     "ocorrencias": 26
    },
    {
@@ -2462,7 +2474,7 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 17
+    "ocorrencias": 20
    },
    {
     "papel": "hybrid",
@@ -2470,7 +2482,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 11
+    "ocorrencias": 12
    },
    {
     "papel": "manager",
@@ -2506,6 +2518,10 @@
    },
    {
     "papel": "group",
+    "ocorrencias": 4
+   },
+   {
+    "papel": "note",
     "ocorrencias": 4
    },
    {
@@ -2550,10 +2566,6 @@
    },
    {
     "papel": "listitem",
-    "ocorrencias": 2
-   },
-   {
-    "papel": "note",
     "ocorrencias": 2
    },
    {
@@ -2755,13 +2767,15 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/navigation/NavigationGuard.tsx"
   ],
-  "rotas_protegidas": 47,
+  "rotas_protegidas": 48,
   "rotas_publicas": [
    "/*",
    "/abm",
    "/acesso-negado",
    "/admin/alcada-desconto",
+   "/admin/envios-parciais",
    "/admin/regras-comissao",
+   "/admin/regras-do-orcamento",
    "/agenda",
    "/agentes",
    "/analytics",

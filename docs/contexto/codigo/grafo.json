@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2810,
- "arestas": 11475,
+ "nos": 2826,
+ "arestas": 11586,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 805
+   "importado_por": 810
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 651
+   "importado_por": 658
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 648
+   "importado_por": 651
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 627
+   "importado_por": 631
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,23 +26,23 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 381
+   "importado_por": 386
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 244
+   "importado_por": 250
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 204
+   "importado_por": 209
+  },
+  {
+   "arquivo": "src/components/ui/label.tsx",
+   "importado_por": 197
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
    "importado_por": 192
-  },
-  {
-   "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 191
   },
   {
    "arquivo": "supabase/functions/_shared/cors.ts",
@@ -50,15 +50,15 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 182
+   "importado_por": 183
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 154
+   "importado_por": 156
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 139
+   "importado_por": 142
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -70,7 +70,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 114
+   "importado_por": 115
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -85,12 +85,12 @@
    "importado_por": 91
   },
   {
-   "arquivo": "src/components/ui/tooltip.tsx",
+   "arquivo": "src/components/ui/textarea.tsx",
    "importado_por": 84
   },
   {
-   "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 82
+   "arquivo": "src/components/ui/tooltip.tsx",
+   "importado_por": 84
   },
   {
    "arquivo": "src/components/ui/progress.tsx",
@@ -109,12 +109,12 @@
    "importado_por": 65
   },
   {
-   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
+   "arquivo": "src/hooks/useUserRoles.ts",
    "importado_por": 58
   },
   {
-   "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 57
+   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
+   "importado_por": 58
   },
   {
    "arquivo": "src/lib/supabase/realtime.ts",
@@ -134,10 +134,14 @@
   },
   {
    "arquivo": "supabase/functions/_shared/chunked-in.ts",
-   "importado_por": 43
+   "importado_por": 44
   },
   {
    "arquivo": "supabase/functions/_shared/business-date.ts",
+   "importado_por": 41
+  },
+  {
+   "arquivo": "supabase/functions/_shared/http-envelope.ts",
    "importado_por": 41
   },
   {
@@ -147,10 +151,6 @@
   {
    "arquivo": "supabase/functions/_shared/validation.ts",
    "importado_por": 39
-  },
-  {
-   "arquivo": "supabase/functions/_shared/http-envelope.ts",
-   "importado_por": 37
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
@@ -195,6 +195,7 @@
   "supabase/functions/check-lead-sla/embed_fk_test.ts",
   "supabase/functions/customer-success-hub/fator-suporte_test.ts",
   "supabase/functions/customer-success-hub/recommended-action_test.ts",
+  "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
   "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts",
   "supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts",
   "supabase/functions/detect-winloss-at-risk/action_matrix_combinations_test.ts",
@@ -249,6 +250,7 @@
   "supabase/functions/send-password-reset/authz_test.ts",
   "supabase/functions/send-quote-to-client/authz_test.ts",
   "supabase/functions/send-quote-to-client/pdf_fallback_test.ts",
+  "supabase/functions/send-quote-to-client/regras_do_orcamento_test.ts",
   "supabase/functions/send-transactional-email/callers_test.ts",
   "supabase/functions/send-transactional-email/contract_test.ts",
   "supabase/functions/sequence-runner/integrity_test.ts",
@@ -275,7 +277,7 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 141,
+   "depende_de": 142,
    "importado_por": 3
   },
   {
@@ -285,8 +287,8 @@
   },
   {
    "modulo": "lib",
-   "depende_de": 9,
-   "importado_por": 109
+   "depende_de": 10,
+   "importado_por": 111
   },
   {
    "modulo": "components/ui",
@@ -301,7 +303,7 @@
   {
    "modulo": "contexts",
    "depende_de": 6,
-   "importado_por": 41
+   "importado_por": 42
   },
   {
    "modulo": "lib/supabase",
@@ -324,14 +326,14 @@
    "importado_por": 30
   },
   {
+   "modulo": "pages/admin",
+   "depende_de": 30,
+   "importado_por": 1
+  },
+  {
    "modulo": "components/dashboard",
    "depende_de": 28,
    "importado_por": 2
-  },
-  {
-   "modulo": "pages/admin",
-   "depende_de": 26,
-   "importado_por": 1
   },
   {
    "modulo": "components/admin",

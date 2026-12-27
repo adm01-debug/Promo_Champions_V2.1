@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 186,
+  "urls": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 182,
-  "lazy": 249
+  "itens_menu": 185,
+  "lazy": 252
  },
  "urls": [
   {
@@ -242,7 +242,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 111
+   "arquivos_puxados": 112
   },
   {
    "protegida": false,
@@ -509,50 +509,131 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAcao",
+    "useAlteracoesPedido",
+    "useAprovadoresDeAlteracao",
+    "useAuth",
     "useBackNavigation",
     "useCallback",
+    "useCancelarAlteracao",
+    "useCancelarEnvioParcial",
+    "useCheckIPStatus",
+    "useConfirmarClienteNaAlteracao",
+    "useContext",
+    "useDecidirAlteracao",
     "useEffect",
+    "useEnviosParciaisDoPedido",
     "useExcecoesDoPedido",
+    "useFilaEnvioParcial",
+    "useIdleTimeout",
     "useLocation",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useMemo",
     "useMutation",
     "useNavigate",
     "useOrder",
     "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
+    "useOverrideQuoteApprovalFreeEmail",
     "usePedirExcecaoComercial",
+    "usePermissions",
     "useQuery",
     "useQueryClient",
-    "useState"
+    "useQuoteApprovalEvidences",
+    "useRef",
+    "useRegisterQuoteClientApproval",
+    "useSecurityStats",
+    "useSolicitarAlteracao",
+    "useSolicitarEnvioParcial",
+    "useState",
+    "useToast",
+    "useUploadQuoteApprovalEvidence"
    ],
    "hooks_locais": [
+    "useAlteracoesPedido",
+    "useAprovadoresDeAlteracao",
+    "useAuth",
     "useBackNavigation",
+    "useCancelarAlteracao",
+    "useCancelarEnvioParcial",
+    "useCheckIPStatus",
+    "useConfirmarClienteNaAlteracao",
+    "useDecidirAlteracao",
+    "useEnviosParciaisDoPedido",
     "useExcecoesDoPedido",
+    "useFilaEnvioParcial",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
     "useOrder",
     "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
-    "usePedirExcecaoComercial"
+    "useOverrideQuoteApprovalFreeEmail",
+    "usePedirExcecaoComercial",
+    "usePermissions",
+    "useQuoteApprovalEvidences",
+    "useRegisterQuoteClientApproval",
+    "useSecurityStats",
+    "useSolicitarAlteracao",
+    "useSolicitarEnvioParcial",
+    "useToast",
+    "useUploadQuoteApprovalEvidence"
    ],
    "tabelas": [
+    "blocked_ips",
     "comercial_excecao",
+    "ip_whitelist",
+    "known_devices",
+    "login_attempts",
     "nps_surveys",
     "order_items",
     "order_status_events",
     "orders",
     "page_analytics",
-    "quotes"
+    "pedido_envio_parcial",
+    "quote_client_approval_evidence",
+    "quotes",
+    "rate_limit_logs",
+    "salespeople",
+    "user_roles"
    ],
-   "rpcs": [],
-   "edges": [],
+   "rpcs": [
+    "alteracao_pedido_aprovador_definir",
+    "alteracao_pedido_aprovadores",
+    "alteracao_pedido_cancelar",
+    "alteracao_pedido_confirmar_cliente",
+    "alteracao_pedido_decidir",
+    "alteracao_pedido_listar",
+    "alteracao_pedido_solicitar",
+    "get_user_permissions",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "override_quote_approval_free_email",
+    "pedido_envio_parcial_cancelar",
+    "pedido_envio_parcial_decidir",
+    "pedido_envio_parcial_fila",
+    "pedido_envio_parcial_solicitar",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
+    "register_quote_client_approval"
+   ],
+   "edges": [
+    "ip-gate",
+    "registrar-dispositivo-login"
+   ],
    "canais_realtime": [],
    "flags": [],
    "papeis": [
+    "admin",
     "alert",
     "alertdialog",
-    "dialog"
+    "dialog",
+    "manager"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 52
   },
   {
    "protegida": true,
@@ -713,7 +794,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 77
+   "arquivos_puxados": 78
   },
   {
    "protegida": false,
@@ -819,9 +900,10 @@
     "hybrid",
     "manager",
     "salesperson",
-    "sdr"
+    "sdr",
+    "status"
    ],
-   "arquivos_puxados": 27
+   "arquivos_puxados": 29
   },
   {
    "protegida": true,
@@ -1205,9 +1287,10 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [
-    "admin"
+    "admin",
+    "note"
    ],
-   "arquivos_puxados": 25
+   "arquivos_puxados": 26
   },
   {
    "protegida": true,
@@ -1541,6 +1624,53 @@
     "sdr"
    ],
    "arquivos_puxados": 31
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "ComercialApprover"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/envios-parciais",
+   "componente": "EnviosParciais",
+   "arquivo": "src/pages/admin/EnviosParciais.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAcao",
+    "useCallback",
+    "useDecidirEnvioParcial",
+    "useEnviosParciaisDoPedido",
+    "useFilaEnvioParcial",
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useDecidirEnvioParcial",
+    "useEnviosParciaisDoPedido",
+    "useFilaEnvioParcial"
+   ],
+   "tabelas": [
+    "pedido_envio_parcial"
+   ],
+   "rpcs": [
+    "pedido_envio_parcial_cancelar",
+    "pedido_envio_parcial_decidir",
+    "pedido_envio_parcial_fila",
+    "pedido_envio_parcial_solicitar"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 12
   },
   {
    "protegida": true,
@@ -2301,8 +2431,10 @@
    "edges": [],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
-   "arquivos_puxados": 21
+   "papeis": [
+    "note"
+   ],
+   "arquivos_puxados": 22
   },
   {
    "protegida": true,
@@ -2347,6 +2479,98 @@
     "products"
    ],
    "rpcs": [],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 19
+  },
+  {
+   "protegida": false,
+   "wrappers": [
+    "ComercialApprover"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/admin/regras-do-orcamento",
+   "componente": "RegrasDoOrcamento",
+   "arquivo": "src/pages/admin/RegrasDoOrcamento.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAcao",
+    "useAvaliacoesRecentes",
+    "useCallback",
+    "useDecidirExcecao",
+    "useDefinirParametroOrcamento",
+    "useEnviosParciaisDoPedido",
+    "useExcecoes",
+    "useFilaEnvioParcial",
+    "useHistoricoDaExcecao",
+    "useHistoricoParametroOrcamento",
+    "useMutation",
+    "useNovaVersao",
+    "usePainelPontualidade",
+    "useParametroOrcamento",
+    "usePeriodosPico",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useQuery",
+    "useQueryClient",
+    "useSalvarPeriodoPico",
+    "useSalvarRegras",
+    "useSimularFrete",
+    "useSimularPrazo",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useAvaliacoesRecentes",
+    "useDecidirExcecao",
+    "useDefinirParametroOrcamento",
+    "useEnviosParciaisDoPedido",
+    "useExcecoes",
+    "useFilaEnvioParcial",
+    "useHistoricoDaExcecao",
+    "useHistoricoParametroOrcamento",
+    "useNovaVersao",
+    "usePainelPontualidade",
+    "useParametroOrcamento",
+    "usePeriodosPico",
+    "usePoliticas",
+    "usePublicarVersao",
+    "useSalvarPeriodoPico",
+    "useSalvarRegras",
+    "useSimularFrete",
+    "useSimularPrazo"
+   ],
+   "tabelas": [
+    "comercial_excecao",
+    "comercial_excecao_historico",
+    "comercial_parametro_orcamento",
+    "comercial_periodo_pico",
+    "comercial_politica",
+    "comercial_politica_avaliacao",
+    "comercial_politica_versao",
+    "pedido_envio_parcial",
+    "salespeople"
+   ],
+   "rpcs": [
+    "comercial_parametro_orcamento_definir",
+    "comercial_parametro_orcamento_vigente",
+    "comercial_politica_nova_versao",
+    "comercial_politica_publicar",
+    "frete_politica_simular",
+    "pedido_envio_parcial_cancelar",
+    "pedido_envio_parcial_decidir",
+    "pedido_envio_parcial_fila",
+    "pedido_envio_parcial_solicitar",
+    "prazo_politica_simular",
+    "prazo_pontualidade_painel"
+   ],
    "edges": [],
    "canais_realtime": [],
    "flags": [],
@@ -3447,6 +3671,116 @@
    "arquivos_puxados": 24
   },
   {
+   "protegida": true,
+   "wrappers": [
+    "ProtectedRoute"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/alteracoes-de-pedido",
+   "componente": "AlteracoesDePedido",
+   "arquivo": "src/pages/AlteracoesDePedido.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAcao",
+    "useAlteracoesPedido",
+    "useAprovadoresDeAlteracao",
+    "useAuth",
+    "useCallback",
+    "useCancelarAlteracao",
+    "useCheckIPStatus",
+    "useConfirmarClienteNaAlteracao",
+    "useContext",
+    "useDecidirAlteracao",
+    "useDefinirAprovador",
+    "useEffect",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useMemo",
+    "useMutation",
+    "useOverrideQuoteApprovalFreeEmail",
+    "usePermissions",
+    "useQuery",
+    "useQueryClient",
+    "useQuoteApprovalEvidences",
+    "useRef",
+    "useRegisterQuoteClientApproval",
+    "useSecurityStats",
+    "useState",
+    "useToast",
+    "useUploadQuoteApprovalEvidence",
+    "useUserRoles"
+   ],
+   "hooks_locais": [
+    "useAlteracoesPedido",
+    "useAprovadoresDeAlteracao",
+    "useAuth",
+    "useCancelarAlteracao",
+    "useCheckIPStatus",
+    "useConfirmarClienteNaAlteracao",
+    "useDecidirAlteracao",
+    "useDefinirAprovador",
+    "useIdleTimeout",
+    "useLogLoginAttempt",
+    "useLoginAttempts",
+    "useOverrideQuoteApprovalFreeEmail",
+    "usePermissions",
+    "useQuoteApprovalEvidences",
+    "useRegisterQuoteClientApproval",
+    "useSecurityStats",
+    "useToast",
+    "useUploadQuoteApprovalEvidence",
+    "useUserRoles"
+   ],
+   "tabelas": [
+    "blocked_ips",
+    "ip_whitelist",
+    "known_devices",
+    "login_attempts",
+    "quote_client_approval_evidence",
+    "rate_limit_logs",
+    "salespeople",
+    "user_roles"
+   ],
+   "rpcs": [
+    "alteracao_pedido_aprovador_definir",
+    "alteracao_pedido_aprovadores",
+    "alteracao_pedido_cancelar",
+    "alteracao_pedido_confirmar_cliente",
+    "alteracao_pedido_decidir",
+    "alteracao_pedido_listar",
+    "alteracao_pedido_solicitar",
+    "get_user_permissions",
+    "is_ip_blocked",
+    "is_ip_whitelisted",
+    "override_quote_approval_free_email",
+    "record_failed_login_attempt",
+    "record_successful_login_attempt",
+    "register_quote_client_approval"
+   ],
+   "edges": [
+    "ip-gate",
+    "registrar-dispositivo-login"
+   ],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "admin",
+    "alert",
+    "closer",
+    "coordenador_comercial",
+    "hybrid",
+    "manager",
+    "salesperson",
+    "sdr"
+   ],
+   "arquivos_puxados": 32
+  },
+  {
    "protegida": false,
    "wrappers": [
     "Manager"
@@ -3583,7 +3917,7 @@
    "papeis": [
     "button"
    ],
-   "arquivos_puxados": 108
+   "arquivos_puxados": 109
   },
   {
    "protegida": false,
@@ -4247,7 +4581,6 @@
     "sales_streaks",
     "salespeople",
     "salesperson_badges",
-    "salesperson_leagues",
     "salesperson_xp",
     "tournament_matches",
     "tournament_participants",
@@ -4278,6 +4611,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "closer",
     "coordenador_comercial",
     "hybrid",
@@ -4286,7 +4620,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 118
+   "arquivos_puxados": 119
   },
   {
    "protegida": false,
@@ -4480,7 +4814,7 @@
     "status",
     "user"
    ],
-   "arquivos_puxados": 50
+   "arquivos_puxados": 51
   },
   {
    "protegida": false,
@@ -4598,7 +4932,7 @@
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": true,
@@ -5029,7 +5363,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 59
+   "arquivos_puxados": 60
   },
   {
    "protegida": false,
@@ -5117,7 +5451,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -5289,7 +5623,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 42
   },
   {
    "protegida": false,
@@ -5561,7 +5895,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 99
+   "arquivos_puxados": 100
   },
   {
    "protegida": false,
@@ -6078,7 +6412,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 72
+   "arquivos_puxados": 73
   },
   {
    "protegida": false,
@@ -6144,7 +6478,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 29
+   "arquivos_puxados": 30
   },
   {
    "protegida": false,
@@ -6543,7 +6877,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 120
+   "arquivos_puxados": 122
   },
   {
    "protegida": false,
@@ -6825,7 +7159,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 154
+   "arquivos_puxados": 155
   },
   {
    "protegida": false,
@@ -7159,7 +7493,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 154
+   "arquivos_puxados": 155
   },
   {
    "protegida": false,
@@ -9939,7 +10273,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -10230,7 +10564,7 @@
     "admin",
     "manager"
    ],
-   "arquivos_puxados": 41
+   "arquivos_puxados": 42
   },
   {
    "protegida": false,
@@ -10353,7 +10687,7 @@
     "admin",
     "combobox"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -10899,7 +11233,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 63
+   "arquivos_puxados": 65
   },
   {
    "protegida": false,
@@ -11045,11 +11379,13 @@
     "useDealsForQuotes",
     "useDecidirDesconto",
     "useDefinirAlcada",
+    "useDefinirParametroOrcamento",
     "useDeleteQuote",
     "useEffect",
     "useEncerrarAlcada",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
+    "useExcecoesDoPedido",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
     "useFilaDesconto",
@@ -11058,6 +11394,7 @@
     "useFormField",
     "useFunnelRules",
     "useHistoricoAlcada",
+    "useHistoricoParametroOrcamento",
     "useId",
     "useIdleTimeout",
     "useInvalidarRegras",
@@ -11069,7 +11406,9 @@
     "useNavigationType",
     "useOverrideQuoteApprovalFreeEmail",
     "usePageTransitionConfig",
+    "useParametroOrcamento",
     "usePauseCadence",
+    "usePedirExcecaoComercial",
     "usePermissions",
     "useProdutosParaRegras",
     "useProspectCadences",
@@ -11123,21 +11462,26 @@
     "useDealsForQuotes",
     "useDecidirDesconto",
     "useDefinirAlcada",
+    "useDefinirParametroOrcamento",
     "useDeleteQuote",
     "useEncerrarAlcada",
     "useEnrollInCadence",
     "useEnrollQuoteInCadence",
+    "useExcecoesDoPedido",
     "useExcluirRegraEscalonamento",
     "useExcluirRegraProtecao",
     "useFilaDesconto",
     "useFormDraft",
     "useFunnelRules",
     "useHistoricoAlcada",
+    "useHistoricoParametroOrcamento",
     "useIdleTimeout",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useOverrideQuoteApprovalFreeEmail",
+    "useParametroOrcamento",
     "usePauseCadence",
+    "usePedirExcecaoComercial",
     "usePermissions",
     "useProdutosParaRegras",
     "useProspectCadences",
@@ -11175,6 +11519,8 @@
     "cadence_tasks",
     "cadences",
     "comercial_alcada_desconto",
+    "comercial_excecao",
+    "comercial_parametro_orcamento",
     "ip_whitelist",
     "known_devices",
     "login_attempts",
@@ -11199,6 +11545,8 @@
     "comercial_desconto_decidir",
     "comercial_desconto_fila",
     "comercial_desconto_solicitar",
+    "comercial_parametro_orcamento_definir",
+    "comercial_parametro_orcamento_vigente",
     "devolver_cadencia_ao_uso",
     "enroll_quote_in_cadence",
     "fn_convert_quote_to_sale",
@@ -11226,7 +11574,7 @@
     "manager",
     "status"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 87
   },
   {
    "protegida": false,
@@ -11295,13 +11643,13 @@
     "known_devices",
     "kudos",
     "league_history",
+    "league_members",
     "login_attempts",
     "rate_limit_logs",
     "sales",
     "sales_streaks",
     "salespeople",
     "salesperson_badges",
-    "salesperson_leagues",
     "salesperson_xp",
     "weekly_matchups",
     "xp_history"
@@ -11319,7 +11667,9 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert"
+   ],
    "arquivos_puxados": 38
   },
   {
@@ -11648,7 +11998,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 140
+   "arquivos_puxados": 141
   },
   {
    "protegida": false,
@@ -11732,10 +12082,13 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAcao",
     "useAvaliacoesRecentes",
     "useCallback",
     "useDecidirExcecao",
+    "useEnviosParciaisDoPedido",
     "useExcecoes",
+    "useFilaEnvioParcial",
     "useHistoricoDaExcecao",
     "useMemo",
     "useMutation",
@@ -11755,7 +12108,9 @@
    "hooks_locais": [
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
+    "useEnviosParciaisDoPedido",
     "useExcecoes",
+    "useFilaEnvioParcial",
     "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
@@ -11774,12 +12129,17 @@
     "comercial_politica",
     "comercial_politica_avaliacao",
     "comercial_politica_versao",
+    "pedido_envio_parcial",
     "salespeople"
    ],
    "rpcs": [
     "comercial_politica_nova_versao",
     "comercial_politica_publicar",
     "frete_politica_simular",
+    "pedido_envio_parcial_cancelar",
+    "pedido_envio_parcial_decidir",
+    "pedido_envio_parcial_fila",
+    "pedido_envio_parcial_solicitar",
     "prazo_politica_simular",
     "prazo_pontualidade_painel"
    ],
@@ -11789,7 +12149,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 16
+   "arquivos_puxados": 18
   },
   {
    "protegida": false,
@@ -11806,10 +12166,13 @@
    "definida_em": "src/routes/AppRoutes.tsx",
    "redireciona": null,
    "hooks": [
+    "useAcao",
     "useAvaliacoesRecentes",
     "useCallback",
     "useDecidirExcecao",
+    "useEnviosParciaisDoPedido",
     "useExcecoes",
+    "useFilaEnvioParcial",
     "useHistoricoDaExcecao",
     "useMemo",
     "useMutation",
@@ -11829,7 +12192,9 @@
    "hooks_locais": [
     "useAvaliacoesRecentes",
     "useDecidirExcecao",
+    "useEnviosParciaisDoPedido",
     "useExcecoes",
+    "useFilaEnvioParcial",
     "useHistoricoDaExcecao",
     "useNovaVersao",
     "usePainelPontualidade",
@@ -11848,12 +12213,17 @@
     "comercial_politica",
     "comercial_politica_avaliacao",
     "comercial_politica_versao",
+    "pedido_envio_parcial",
     "salespeople"
    ],
    "rpcs": [
     "comercial_politica_nova_versao",
     "comercial_politica_publicar",
     "frete_politica_simular",
+    "pedido_envio_parcial_cancelar",
+    "pedido_envio_parcial_decidir",
+    "pedido_envio_parcial_fila",
+    "pedido_envio_parcial_solicitar",
     "prazo_politica_simular",
     "prazo_pontualidade_painel"
    ],
@@ -11863,7 +12233,7 @@
    "papeis": [
     "alert"
    ],
-   "arquivos_puxados": 15
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -11963,7 +12333,7 @@
     "hybrid",
     "navigation"
    ],
-   "arquivos_puxados": 49
+   "arquivos_puxados": 50
   },
   {
    "protegida": false,
@@ -12311,7 +12681,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 58
+   "arquivos_puxados": 59
   },
   {
    "protegida": false,
@@ -14390,7 +14760,7 @@
    "papeis": [
     "sdr"
    ],
-   "arquivos_puxados": 19
+   "arquivos_puxados": 20
   },
   {
    "protegida": false,
@@ -14987,7 +15357,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 76
+   "arquivos_puxados": 78
   },
   {
    "protegida": false,
@@ -15170,7 +15540,7 @@
     "hybrid",
     "sdr"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 35
   },
   {
    "protegida": false,
@@ -15420,7 +15790,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -16331,6 +16701,15 @@
    "resolve_para": "src/pages/AdminAlertasChurn.tsx"
   },
   {
+   "rotulo": "Alterações de pedido",
+   "destino": "/alteracoes-de-pedido",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/AlteracoesDePedido.tsx"
+  },
+  {
    "rotulo": "Análise de Crédito",
    "destino": "/admin/analise-credito",
    "grupo": null,
@@ -16833,6 +17212,15 @@
    "papeis_nao_resolvidos": null,
    "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
    "resolve_para": null
+  },
+  {
+   "rotulo": "Envios parciais",
+   "destino": "/admin/envios-parciais",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/EnviosParciais.tsx"
   },
   {
    "rotulo": "Equipe (Activity)",
@@ -17492,6 +17880,15 @@
    "resolve_para": "src/pages/admin/AdminRegrasDePrecoPage.tsx"
   },
   {
+   "rotulo": "Regras do orçamento",
+   "destino": "/admin/regras-do-orcamento",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/admin/RegrasDoOrcamento.tsx"
+  },
+  {
    "rotulo": "Relatório de Atividades",
    "destino": "/relatorio-atividades",
    "grupo": null,
@@ -17940,6 +18337,7 @@
   "AdminWebVitalsPage": "src/pages/admin/AdminWebVitalsPage.tsx",
   "Agenda": "src/pages/Agenda.tsx",
   "AlcadaDesconto": "src/pages/admin/AlcadaDesconto.tsx",
+  "AlteracoesDePedido": "src/pages/AlteracoesDePedido.tsx",
   "Analytics": "src/pages/Analytics.tsx",
   "AnalyticsModule": "src/components/dashboard/modules/AnalyticsModule.tsx",
   "ApprovalWorkflows": "src/pages/ApprovalWorkflowsPage.tsx",
@@ -18003,6 +18401,7 @@
   "EmbedReport": "src/pages/EmbedReportPage.tsx",
   "EmbeddedReportByTokenPage": "src/pages/EmbeddedReportByTokenPage.tsx",
   "EngagementModule": "src/components/dashboard/modules/EngagementModule.tsx",
+  "EnviosParciais": "src/pages/admin/EnviosParciais.tsx",
   "Estoque": "src/pages/Estoque.tsx",
   "EvolutionCurvesPage": "src/pages/EvolutionCurvesPage.tsx",
   "FeatureFlagsAdmin": "src/pages/FeatureFlagsAdmin.tsx",
@@ -18086,6 +18485,7 @@
   "RaceSpectator": "src/pages/RaceSpectator.tsx",
   "RankingCompetitivo": "src/pages/RankingCompetitivo.tsx",
   "RecentProspects": "src/components/sdr/RecentProspects.tsx",
+  "RegrasDoOrcamento": "src/pages/admin/RegrasDoOrcamento.tsx",
   "RelatorioAtividades": "src/pages/RelatorioAtividades.tsx",
   "Relatorios": "src/pages/Relatorios.tsx",
   "RelatoriosEmail": "src/pages/RelatoriosEmail.tsx",

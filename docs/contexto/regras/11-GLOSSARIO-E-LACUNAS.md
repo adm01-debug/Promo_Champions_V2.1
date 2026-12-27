@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ce03f4777a` · branch `main` · 2026-12-27 07:12 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `abd922b147` · branch `main` · 2026-12-27 12:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -25,7 +25,7 @@
 | `ai_agent_runs` | Tabela public.ai_agent_runs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, agent_type text NOT NULL, goal text NULLABLE, target_entity_type text NULLABLE, target_entity_id uuid NULLABLE, status text NOT NULL DEFAULT 'pending'::text, steps jsonb NOT NULL DEFAULT '[]'::jsonb, result jsonb NULLABLE, requires_approval boolean NOT NULL DEFAULT true, approved_by uuid NULLABLE, error_message text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), completed_at timestamp with time zone NULLABLE. | 15 colunas | migration |
 | `ai_narrative_cache` | Tabela public.ai_narrative_cache. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), cache_key text NOT NULL, narrative_type text NOT NULL, payload_hash text NOT NULL, narrative text NOT NULL, model text NULLABLE, tokens_input integer NULLABLE, tokens_output integer NULLABLE, hit_count integer NOT NULL DEFAULT 0, expires_at timestamp with time zone NOT NULL, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). | 12 colunas | migration |
 | `ai_sales_insights` | Tabela public.ai_sales_insights. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NULLABLE, insight_type text NOT NULL, insight_content jsonb NOT NULL, confidence_score double precision NULLABLE DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id). | 6 colunas | migration |
-| `alteracao_pedido` | Mudanca em pedido formalizado: so vale com as 4 aprovacoes internas e o novo e-mail do cliente. | 16 colunas | migration |
+| `alteracao_pedido` | Mudanca em pedido formalizado: so vale com as 4 aprovacoes internas e o novo e-mail do cliente. | 18 colunas | migration |
 | `alteracao_pedido_aprovador` | Quem decide por area a alteracao de pedido formalizado. Sair da lista = ativo false. | 5 colunas | migration |
 | `alteracao_pedido_decisao` | Decisao de cada area sobre a alteracao do pedido. Uma por area e uma por pessoa; nao se edita. | 6 colunas | migration |
 | `api_tokens` | Tokens de API e seus metadados de propriedade, validade e uso. | 10 colunas | migration |
@@ -97,9 +97,9 @@
 | `combo_tracking` | Tabela public.combo_tracking. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, combo_date date NOT NULL DEFAULT CURRENT_DATE, actions_count integer NOT NULL DEFAULT 0, current_multiplier numeric(3,1) NOT NULL DEFAULT 1.0, current_tier integer NOT NULL DEFAULT 0, max_tier_today integer NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id). | 9 colunas | migration |
 | `comercial_alcada_desconto` | Decisao 14/12/2026: alcada de desconto do vendedor. salesperson_id NULL = padrao geral. Nunca se exclui: encerra-se a vigencia. | 8 colunas | migration |
 | `comercial_alcada_desconto_historico` | Append-only: gatilho registra quem mudou o que na alcada de desconto. Sem UPDATE/DELETE. | 11 colunas | migration |
-| `comercial_excecao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
+| `comercial_excecao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 11 colunas | migration |
 | `comercial_excecao_historico` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
-| `comercial_parametro_orcamento` | Validade padrao/maxima da proposta e pedido minimo. So cresce: a ultima linha vale e as anteriores sao o historico. | 7 colunas | migration |
+| `comercial_parametro_orcamento` | Validade padrao/maxima da proposta e pedido minimo. So cresce: a ultima linha vale e as anteriores sao o historico. | 9 colunas | migration |
 | `comercial_periodo_pico` | _(sem COMMENT ON TABLE — significado não documentado)_ | 7 colunas | migration |
 | `comercial_politica` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `comercial_politica_avaliacao` | _(sem COMMENT ON TABLE — significado não documentado)_ | 9 colunas | migration |
@@ -284,7 +284,9 @@
 | `price_history` | Histórico de alterações de preços de produtos e fornecedores. | 9 colunas | migration |
 | `price_protection_rules` | Tabela public.price_protection_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, min_margin_pct numeric(5,2) NULLABLE DEFAULT 10.0, target_position text NULLABLE DEFAULT 'match'::text, auto_apply boolean NULLABLE DEFAULT false, is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 8 colunas | migration |
 | `pricing_rules` | Tabela public.pricing_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), name text NOT NULL, rule_type text NOT NULL, product_id uuid NULLABLE, min_quantity integer NULLABLE, discount_percentage numeric(5,2) NULLABLE, active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 9 colunas | migration |
+| `private.comissao_percentual_dp` | Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce. | 9 colunas | migration |
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
+| `private.vendedor_dp` | Vendedor do Champions = colaborador do DP. So os eventos do DP gravam. | 5 colunas | migration |
 | `prize_wheel_prizes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
 | `prize_wheel_spins` | Tabela public.prize_wheel_spins. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, prize_type text NOT NULL, prize_value integer NOT NULL DEFAULT 0, prize_label text NOT NULL, trigger_type text NOT NULL DEFAULT 'mission'::text, spun_at timestamp with time zone NOT NULL DEFAULT now(), request_id uuid NULLABLE. Relacionamentos FK: salesperson_id → public.salespeople(id). | 8 colunas | migration |
 | `product_stock_log` | Tabela public.product_stock_log. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, change_amount integer NOT NULL, reason text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 5 colunas | migration |
@@ -305,9 +307,7 @@
 | `quote_client_approval_evidence` | RN-24: prova (e-mail do cliente) que sustenta a aprovação de um orçamento. Imutável para usuário; override de e-mail gratuito só pela RPC override_quote_approval_free_email. | 28 colunas | migration |
 | `quote_conversion_audit` | Tabela public.quote_conversion_audit. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), quote_id uuid NOT NULL, sale_id uuid NULLABLE, order_id uuid NULLABLE, order_number text NULLABLE, previous_status text NULLABLE, new_status text NULLABLE, reused_order boolean NOT NULL DEFAULT false, idempotent boolean NOT NULL DEFAULT false, success boolean NOT NULL, error_code text NULLABLE, error_message text NULLABLE, latency_ms integer NULLABLE, request_id text NULLABLE, actor_user_id uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). | 16 colunas | migration |
 | `quote_items` | Itens de produto e valores que compõem um orçamento. | 12 colunas | migration |
-| `quote_sync_inbound_log` | Tabela public.quote_sync_inbound_log. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), correlation_key text NULLABLE, event text NULLABLE, status text NOT NULL, http_status integer NOT NULL, error_message text NULLABLE, external_quote_id text NULLABLE, quote_id uuid NULLABLE, payload jsonb NOT NULL DEFAULT '{}'::jsonb, source text NOT NULL DEFAULT 'v4'::text, received_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(). | 12 colunas | migration |
-| `quote_sync_logs` | Tabela public.quote_sync_logs. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), external_quote_id text NULLABLE, quote_number text NULLABLE, action text NOT NULL, status text NOT NULL DEFAULT 'success'::text, details jsonb NULLABLE, error_message text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), source text NULLABLE DEFAULT 'gift_store'::text. | 9 colunas | migration |
-| … +492 linhas — lista completa em `context.json` | | | |
+| … +497 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -528,6 +528,7 @@
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/_shared/channel-interactions.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/ai-agent-orchestrator/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/analyze-win-loss/decide-caller.test.ts` |
+| dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/calculate-committee-coverage/index.ts` |
 | dinâmico | 2 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/export-winloss-pdf/index.ts` |
 | dinâmico | 4 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/external-db-bridge/index.ts` |
 | dinâmico | 1 chamada(s) `.from(variável)` — tabela só conhecida em runtime | `supabase/functions/mine-win-loss-patterns/decide-caller.test.ts` |
@@ -643,7 +644,7 @@
 - `status_transitions.status_destino` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `stage_probabilities.stage` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `plan_rollback_ddl.etapa` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 24/450 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
+- 24/452 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

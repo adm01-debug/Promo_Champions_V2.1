@@ -3,25 +3,25 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (181)"
+   "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1237)",
-   "src/pages (190)",
+   "src/components (1241)",
+   "src/pages (193)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (568)",
+   "src/hooks (571)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (96)",
+   "src/lib (100)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (609)",
+   "co-localizado (*.test) (625)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -41,13 +41,13 @@
  "nomenclatura": {
   "componentes": "PascalCase (97%)",
   "hooks": "use + PascalCase",
-  "servicos": "camelCase (97%)",
+  "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (99%)",
   "tabelas": "snake_case (92%)"
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1436)"
+  ".tsx (1443)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat: main igual ao banco e regras do pedido ligadas de ponta a ponta (#1857)",
    "chore: atualiza o grafo do Graphify [auto] (#1840)",
    "chore(db): regenera schema.sql e snapshot apos as 4 migrations (20270330-20270333) (#1854)",
    "docs: relatório da auditoria front-end de 2026-12-25 (#1827)",
-   "fix(hooks): alerta de padrão crítico de ganho/perda passa a ser enviado (#1826)",
-   "fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)"
+   "fix(hooks): alerta de padrão crítico de ganho/perda passa a ser enviado (#1826)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

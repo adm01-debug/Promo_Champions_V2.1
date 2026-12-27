@@ -186,7 +186,7 @@
   {
    "arquivo": "scripts/check-migrations.mjs",
    "descricao": "Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório):",
-   "linhas": 469,
+   "linhas": 522,
    "env": [
     "GH_TOKEN",
     "GITHUB_REF",
@@ -816,7 +816,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 353,
+   "linhas": 375,
    "env": [],
    "npm_scripts": [
     "test:sql"

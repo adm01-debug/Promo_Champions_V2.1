@@ -2410,7 +2410,8 @@
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
-   "src/hooks/comercial/useComercialPoliticas.ts"
+   "src/hooks/comercial/useComercialPoliticas.ts",
+   "src/lib/money.ts"
   ],
   "src/components/comercial/HistoricoDaExcecao.tsx": [
    "src/components/ui/badge.tsx",
@@ -4489,6 +4490,7 @@
    "src/lib/utils.ts"
   ],
   "src/components/engagement/MoodTrackerWidget.tsx": [
+   "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/engagement/useMoodEntry.ts",
@@ -4586,6 +4588,7 @@
    "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/slider.tsx",
+   "src/lib/comissao.ts",
    "src/lib/money.ts"
   ],
   "src/components/focus/FocusModeToggle.tsx": [
@@ -5400,6 +5403,41 @@
    "src/components/ui/card.tsx",
    "src/hooks/orders/useOrderTracking.ts"
   ],
+  "src/components/orders/AlteracaoPedidoCard.tsx": [
+   "src/components/orders/AlteracaoPedidoResumo.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/hooks/orders/useAlteracaoPedido.ts",
+   "src/hooks/orders/useOrder.ts",
+   "src/lib/money.ts"
+  ],
+  "src/components/orders/AlteracaoPedidoResumo.tsx": [
+   "src/components/quotes/RegistrarAprovacaoDialog.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/orders/useAlteracaoPedido.ts",
+   "src/lib/money.ts"
+  ],
+  "src/components/orders/EnvioParcialCard.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/components/ui/textarea.tsx",
+   "src/contexts/AuthContext.tsx",
+   "src/hooks/orders/useEnvioParcial.ts",
+   "src/hooks/orders/useOrder.ts"
+  ],
   "src/components/orders/OrderItemsCard.tsx": [
    "src/components/orders/orderHelpers.ts",
    "src/components/ui/card.tsx",
@@ -6144,6 +6182,12 @@
   "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx": [
    "src/hooks/comercial/useAlcadaDesconto.ts"
   ],
+  "src/components/quotes/ExcecaoDePedidoMinimo.tsx": [
+   "src/components/orders/PedirExcecaoComercial.tsx",
+   "src/hooks/comercial/useParametroOrcamento.ts",
+   "src/hooks/useQuotes.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts"
+  ],
   "src/components/quotes/QuoteCard.tsx": [
    "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
    "src/components/quotes/RegistrarAprovacaoDialog.tsx",
@@ -6155,10 +6199,12 @@
    "src/hooks/useQuotes.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts",
    "src/lib/utils.ts"
   ],
   "src/components/quotes/QuoteDetailDialog.tsx": [
    "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+   "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -6168,6 +6214,7 @@
    "src/integrations/supabase/client.ts",
    "src/lib/money.ts",
    "src/lib/quotePdfExporter.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts",
    "src/lib/utils.ts"
   ],
   "src/components/quotes/RegistrarAprovacaoDialog.tsx": [
@@ -8735,6 +8782,7 @@
    "src/hooks/use-toast.ts",
    "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/date.ts"
   ],
   "src/components/vendedores/PeriodFilter.tsx": [
@@ -8764,6 +8812,7 @@
    "src/hooks/use-toast.ts",
    "src/hooks/useUnsavedDialogGuard.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/date.ts"
   ],
   "src/components/vendedores/SummaryCards.tsx": [
@@ -9502,6 +9551,7 @@
    "src/hooks/bi/useBICloserTransformers.ts",
    "src/hooks/bi/useBIFilters.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/stageProbabilities.ts",
    "src/lib/supabase/fetchAllRows.ts"
   ],
@@ -9673,9 +9723,14 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/hooks/comercial/useComercialPoliticas.ts": [
+   "src/hooks/orders/useEnvioParcial.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/lib/supabase/parseRows.ts"
+  ],
+  "src/hooks/comercial/useParametroOrcamento.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts"
   ],
   "src/hooks/comercial/usePedirExcecaoComercial.ts": [
    "src/integrations/supabase/client.ts"
@@ -9872,7 +9927,8 @@
   ],
   "src/hooks/dashboard/useGoalsDashboard.ts": [
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts"
   ],
   "src/hooks/dashboard/useIntelligenceZones.ts": [
    "src/integrations/supabase/client.ts",
@@ -9882,6 +9938,7 @@
    "src/constants/index.ts",
    "src/hooks/sales/useCommissionRate.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/roiPremissas.ts"
   ],
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": [
@@ -10174,6 +10231,12 @@
    "src/integrations/supabase/client.ts",
    "src/lib/date.ts",
    "src/lib/supabase/fetchAllRows.ts"
+  ],
+  "src/hooks/orders/useAlteracaoPedido.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/orders/useEnvioParcial.ts": [
+   "src/integrations/supabase/client.ts"
   ],
   "src/hooks/orders/useOrder.ts": [
    "src/components/orders/orderHelpers.ts",
@@ -10576,7 +10639,8 @@
   "src/hooks/sales/useSalespeople.ts": [
    "src/components/vendedores/PeriodFilter.tsx",
    "src/constants/index.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts"
   ],
   "src/hooks/sales/useSalespeopleList.ts": [
    "src/integrations/supabase/client.ts"
@@ -11095,6 +11159,7 @@
    "src/hooks/comercial/useAlcadaDesconto.ts",
    "src/hooks/quoteErrorMessages.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts",
    "src/lib/supabase/optimisticLock.ts",
    "src/lib/supabase/parseRows.ts",
    "src/lib/supabase/typed-payloads.ts"
@@ -11552,7 +11617,8 @@
   ],
   "src/lib/errorTracking.ts": [
    "src/integrations/supabase/client.ts",
-   "src/integrations/supabase/types.ts"
+   "src/integrations/supabase/types.ts",
+   "src/lib/sentryPrivacidade.ts"
   ],
   "src/lib/excelExporter.ts": [
    "src/utils/csvExport.ts"
@@ -11590,6 +11656,10 @@
   ],
   "src/lib/quotePdfExporter.ts": [
    "src/hooks/useQuotes.ts",
+   "src/lib/money.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts"
+  ],
+  "src/lib/quotes/regrasDoOrcamento.ts": [
    "src/lib/money.ts"
   ],
   "src/lib/reports/salesReportPdf.ts": [
@@ -11719,6 +11789,8 @@
   ],
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": [
    "src/components/navigation/BackButton.tsx",
+   "src/components/orders/AlteracaoPedidoCard.tsx",
+   "src/components/orders/EnvioParcialCard.tsx",
    "src/components/orders/OrderItemsCard.tsx",
    "src/components/orders/OrderStatusTimeline.tsx",
    "src/components/orders/OrderSummaryCard.tsx",
@@ -11930,6 +12002,16 @@
    "src/hooks/crm/useClients.ts",
    "src/hooks/sales/useSalesData.ts"
   ],
+  "src/pages/AlteracoesDePedido.tsx": [
+   "src/components/orders/AlteracaoPedidoResumo.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/orders/useAlteracaoPedido.ts",
+   "src/hooks/useUserRoles.ts"
+  ],
   "src/pages/Analytics.tsx": [
    "src/components/analytics/ABCAnalysis.tsx",
    "src/components/analytics/AIPerformanceInsights.tsx",
@@ -12089,6 +12171,7 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/bi/useBICloser.ts",
    "src/hooks/bi/useBIFilters.ts",
+   "src/lib/comissao.ts",
    "src/lib/money.ts"
   ],
   "src/pages/BIGestor.tsx": [
@@ -12146,6 +12229,7 @@
    "src/components/vendedor/RunRateProjectionCard.tsx",
    "src/contexts/AuthContext.tsx",
    "src/hooks/bi/useBIVendedor.ts",
+   "src/lib/comissao.ts",
    "src/lib/money.ts",
    "src/lib/utils.ts"
   ],
@@ -12336,7 +12420,8 @@
    "src/components/ui/switch.tsx",
    "src/components/ui/table.tsx",
    "src/hooks/sales/useSalespeople.ts",
-   "src/hooks/useCommissionRules.ts"
+   "src/hooks/useCommissionRules.ts",
+   "src/lib/comissao.ts"
   ],
   "src/pages/ComparadorPrecos.tsx": [
    "src/components/comparador/PriceAlertsPanel.tsx",
@@ -12996,12 +13081,14 @@
    "src/components/ui/tabs.tsx",
    "src/components/ui/virtualized-list.tsx",
    "src/contexts/AuthContext.tsx",
+   "src/hooks/comercial/useParametroOrcamento.ts",
    "src/hooks/pricing/useRegrasDoOrcamento.ts",
    "src/hooks/useFormDraft.ts",
    "src/hooks/useQuotes.ts",
    "src/lib/draftMigration.ts",
    "src/lib/markupHelpers.ts",
    "src/lib/pricing/regrasDePreco.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts",
    "src/lib/utils.ts"
   ],
   "src/pages/OrderDetailPage.tsx": [
@@ -13596,6 +13683,7 @@
    "src/hooks/useCountUp.ts",
    "src/hooks/useUserRoles.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/money.ts",
    "src/lib/vendedorAcesso.ts",
    "src/lib/vendedorMetricas.ts"
@@ -13785,6 +13873,7 @@
    "src/hooks/use-toast.ts",
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/comissao.ts",
    "src/lib/money.ts",
    "src/lib/supabase/parseRows.ts",
    "src/types/index.ts",
@@ -13971,7 +14060,17 @@
    "src/components/ui/tabs.tsx",
    "src/hooks/comercial/useAlcadaDesconto.ts",
    "src/hooks/sales/useSalespeople.ts",
-   "src/hooks/useUserRoles.ts"
+   "src/hooks/useUserRoles.ts",
+   "src/lib/pricing/margemDoDesconto.ts"
+  ],
+  "src/pages/admin/EnviosParciais.tsx": [
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/orders/useEnvioParcial.ts"
   ],
   "src/pages/admin/RaceArenaAdmin.tsx": [
    "src/components/race/admin/EscuderiasAdmin.tsx",
@@ -13984,6 +14083,19 @@
    "src/components/ui/button.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/race/useRaceViewTelemetry.ts"
+  ],
+  "src/pages/admin/RegrasDoOrcamento.tsx": [
+   "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/comercial/useParametroOrcamento.ts",
+   "src/lib/money.ts",
+   "src/lib/quotes/regrasDoOrcamento.ts"
   ],
   "src/pages/admin/WebhookAlertHistoryPage.tsx": [
    "src/components/ui/badge.tsx",
@@ -14070,6 +14182,7 @@
    "src/pages/AdminTasksPage.tsx",
    "src/pages/AdminTelemetria.tsx",
    "src/pages/Agenda.tsx",
+   "src/pages/AlteracoesDePedido.tsx",
    "src/pages/Analytics.tsx",
    "src/pages/ApprovalWorkflowsPage.tsx",
    "src/pages/ArenaCompetitiva.tsx",
@@ -14230,7 +14343,9 @@
    "src/pages/admin/AdminV4CallbacksPage.tsx",
    "src/pages/admin/AdminWebVitalsPage.tsx",
    "src/pages/admin/AlcadaDesconto.tsx",
+   "src/pages/admin/EnviosParciais.tsx",
    "src/pages/admin/RaceArenaAdmin.tsx",
+   "src/pages/admin/RegrasDoOrcamento.tsx",
    "src/pages/admin/WebhookAlertHistoryPage.tsx",
    "src/pages/admin/WebhookAlertSettingsPage.tsx",
    "src/pages/admin/WebhookTimelinePage.tsx",
@@ -14281,6 +14396,7 @@
    "src/components/conversation-intelligence/conversationHelpers.ts",
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/comissao.ts",
    "src/lib/stageProbabilities.ts",
    "src/types/bi.ts",
    "src/utils/bi-helpers.ts"
@@ -14694,8 +14810,12 @@
   ],
   "supabase/functions/calculate-committee-coverage/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/cron-job-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/calculate-deal-health/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -14780,8 +14900,11 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/compute-forecast-accuracy/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-job-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
@@ -14919,10 +15042,18 @@
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts": [
+   "supabase/functions/calculate-committee-coverage/index.ts",
+   "supabase/functions/compute-forecast-accuracy/index.ts",
+   "supabase/functions/detect-stuck-deals/index.ts",
+   "supabase/functions/edge-retry-threshold-alert/index.ts",
+   "supabase/functions/notify-v4-quote-status/index.ts"
+  ],
   "supabase/functions/detect-stuck-deals/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
@@ -15035,10 +15166,12 @@
   ],
   "supabase/functions/edge-retry-threshold-alert/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/retry.ts"
   ],
@@ -15405,8 +15538,10 @@
    "supabase/functions/_shared/sale-statuses.ts"
   ],
   "supabase/functions/notify-v4-quote-status/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/notify-v4-quote-status/contrato-gifts.ts"
   ],
