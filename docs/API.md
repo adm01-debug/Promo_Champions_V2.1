@@ -962,7 +962,9 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `pedido_envio_parcial_decidir` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_fila` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_solicitar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
+| `pedido_item_definir_gravacao` | 20270358000000_quem_grava_cada_item.sql | — | 1 arquivo(s) |
 | `pedido_prazo_registrar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `pedido_quem_grava` | 20270358000000_quem_grava_cada_item.sql | authenticated, service_role | 1 arquivo(s) |
 | `pedido_setores_gravar` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
 | `pedido_setores_ler` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
 | `pick_step_variant` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | — |
@@ -973,7 +975,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270357100000_lembrete_da_aprovacao_por_email.sql | authenticated, service_role | — |
+| `private` | 20270358000000_quem_grava_cada_item.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1062,7 +1064,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `tg_orders_copia_vinculo_singu` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
 | `tg_orders_herda_marca_de_teste` | 20270350000000_administrador_corrige_marca_de_teste.sql | — | — |
 | `tg_provisao_comissao_na_formalizacao` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
-| `tg_publica_pedido_formalizado` | 20270343000000_pedido_completo_para_os_setores.sql | — | — |
+| `tg_publica_pedido_formalizado` | 20270358000000_quem_grava_cada_item.sql | — | — |
 | `tg_publica_status_do_pedido` | 20270230000000_produtor_status_do_pedido_no_barramento.sql | — | — |
 | `tg_quote_approval_evidence_before_insert` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_quote_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
@@ -1072,7 +1074,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `tg_sales_outbox_from_order` | 20261219100000_sales_outbox_payload_contrato_finance.sql | — | — |
 | `tg_sales_outbox_touch_updated_at` | 20261211120000_sales_outbox_para_finance.sql | — | — |
 | `tg_supply_enqueue_from_order_item` | 20261219720000_supply_outbox_ids_pedido_e_item.sql | — | — |
-| `tg_supply_outbox_personalizacao` | 20261230210000_item_do_pedido_completo.sql | — | — |
+| `tg_supply_outbox_personalizacao` | 20270358000000_quem_grava_cada_item.sql | — | — |
 | `tg_supply_outbox_produto_sku` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
 | `tg_supply_outbox_vinculo_singu` | 20270263000000_supply_outbox_leva_empresa_do_singu.sql | — | — |
 | `tg_webhook_outbox_from_approval` | 20261208530000_webhook_outbox_generico.sql | — | — |

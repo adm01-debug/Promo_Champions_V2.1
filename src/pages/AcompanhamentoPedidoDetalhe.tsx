@@ -148,7 +148,7 @@ export default function AcompanhamentoPedidoDetalhe() {
             </div>
 
             <div className="space-y-6">
-              <OrderItemsCard items={data.items} />
+              <OrderItemsCard items={data.items} pedidoId={order.id} />
               <OrderSummaryCard
                 subtotal={Number(order.subtotal)}
                 shipping={Number(order.shipping)}
