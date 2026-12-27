@@ -22,7 +22,7 @@ SET LOCAL lock_timeout = '10s';
 CREATE TABLE IF NOT EXISTS private.alteracao_pedido_aprovador_previsto (
   area           text NOT NULL CHECK (area IN ('comercial', 'compras', 'financeiro', 'arte_final')),
   email          text NOT NULL CHECK (email = lower(btrim(email)) AND email LIKE '%_@_%._%'),
-  registrado_por uuid,
+  registrado_por uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   registrado_em  timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (area, email)
 );
@@ -109,7 +109,8 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  r record;
+  r       record;
+  v_areas text[] := '{}';
 BEGIN
   IF NEW.email IS NULL OR NEW.email_confirmed_at IS NULL THEN
     RETURN NULL;
@@ -124,12 +125,14 @@ BEGIN
     INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes)
     VALUES (r.registrado_por, 'alteracao_pedido_aprovador', 'user', NEW.id::text,
             jsonb_build_object('area', r.area, 'ativo', true, 'previsto_desde', r.registrado_em));
-    -- As que ja estao abertas esperavam por esta area: quem chega fica sabendo.
-    PERFORM private.alteracao_pedido_avisar(ARRAY[NEW.id], a.order_id, 'Alteracao de pedido aguardando sua aprovacao', a.motivo)
-       FROM public.alteracao_pedido a
-      WHERE a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM NEW.id
-        AND NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id AND d.area = r.area);
+    v_areas := v_areas || r.area;
   END LOOP;
+  -- As que ja estao abertas esperavam por estas areas: quem chega fica sabendo, uma vez por alteracao.
+  PERFORM private.alteracao_pedido_avisar(ARRAY[NEW.id], a.order_id, 'Alteracao de pedido aguardando sua aprovacao', a.motivo)
+     FROM public.alteracao_pedido a
+    WHERE a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM NEW.id
+      AND EXISTS (SELECT 1 FROM unnest(v_areas) x
+                   WHERE NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id AND d.area = x));
   RETURN NULL;
 EXCEPTION WHEN OTHERS THEN
   -- Criar conta e entrar no sistema valem mais que este cadastro: o previsto continua na lista.

@@ -75,7 +75,7 @@ SELECT pg_temp.exige(private.alteracao_pedido_areas_de(pg_temp.u(5)) = '{}', 'co
 UPDATE auth.users SET email_confirmed_at = now() WHERE id = pg_temp.u(5);
 SELECT pg_temp.exige((SELECT array_agg(x ORDER BY x) = ARRAY['arte_final', 'financeiro'] FROM unnest(private.alteracao_pedido_areas_de(pg_temp.u(5))) x), 'confirmou: aprova nas areas previstas');
 SELECT pg_temp.exige(lower(pg_temp.lista()) LIKE '%arte_final vai.chegar@previsto.local true%financeiro vai.chegar@previsto.local true%' AND lower(pg_temp.lista()) NOT LIKE '%vai.chegar@previsto.local false%', 'sai dos previstos');
-SELECT pg_temp.exige((SELECT count(*) > 0 AND bool_and(metadata->>'order_id' = 'e6000000-0000-4000-8000-000000000001') FROM public.notifications WHERE user_id = pg_temp.u(5) AND type = 'alteracao_pedido'), 'avisada so da alteracao aberta');
+SELECT pg_temp.exige((SELECT count(*) = 1 AND bool_and(metadata->>'order_id' = 'e6000000-0000-4000-8000-000000000001') FROM public.notifications WHERE user_id = pg_temp.u(5) AND type = 'alteracao_pedido'), 'avisada uma vez, so da alteracao aberta');
 SELECT pg_temp.exige((SELECT count(*) = 2 FROM public.audit_logs WHERE entity_id = pg_temp.u(5)::text AND action = 'alteracao_pedido_aprovador' AND actor_id = pg_temp.u(1)), 'fica registrado quem indicou');
 
 -- 6. o administrador tira; entrar de novo no sistema nao devolve
@@ -83,7 +83,19 @@ SELECT public.alteracao_pedido_aprovador_definir('financeiro', 'vai.chegar@previ
 UPDATE auth.users SET email_confirmed_at = now(), last_sign_in_at = now() WHERE id = pg_temp.u(5);
 SELECT pg_temp.exige(private.alteracao_pedido_areas_de(pg_temp.u(5)) = ARRAY['arte_final'], 'tirado continua tirado');
 
--- 7. falha neste cadastro nao impede a conta de nascer, e a pessoa continua prevista
+-- 7. a conta de quem cadastrou foi excluida antes de a pessoa chegar: ela aprova do mesmo jeito
+INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (pg_temp.u(8), 'admin.antigo@previsto.local', now());
+DELETE FROM public.user_roles WHERE user_id = pg_temp.u(8);
+INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(8), 'admin');
+SELECT pg_temp.entra(8);
+SELECT public.alteracao_pedido_aprovador_definir('compras', 'depois.do.admin@previsto.local', true);
+SELECT pg_temp.entra(1);
+DELETE FROM public.user_roles WHERE user_id = pg_temp.u(8);
+DELETE FROM auth.users WHERE id = pg_temp.u(8);
+INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (pg_temp.u(9), 'depois.do.admin@previsto.local', now());
+SELECT pg_temp.exige(private.alteracao_pedido_areas_de(pg_temp.u(9)) = ARRAY['compras'] AND pg_temp.lista() LIKE '%compras depois.do.admin@previsto.local true%', 'chega e aprova sem quem a cadastrou');
+
+-- 8. falha neste cadastro nao impede a conta de nascer, e a pessoa continua prevista
 SELECT public.alteracao_pedido_aprovador_definir('compras', 'azar@previsto.local', true);
 ALTER TABLE public.alteracao_pedido_aprovador ADD CONSTRAINT quebra CHECK (user_id <> 'a6000000-0000-4000-8000-000000000007');
 INSERT INTO auth.users (id, email, email_confirmed_at) VALUES (pg_temp.u(7), 'azar@previsto.local', now());
