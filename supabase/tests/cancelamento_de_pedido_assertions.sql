@@ -136,14 +136,14 @@ SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(5), 
 SELECT pg_temp.pede(5);
 SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(5), true)$$, 'NAO_DECIDE_O_PROPRIO');
 SELECT pg_temp.entra(5);
-SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(5), true) = 'aprovado' AND pg_temp.sit(5) = 'aprovado|nao|devolver|arte'
-  AND (SELECT status = 'cancelled' FROM public.orders WHERE id = pg_temp.o(5)), 'gestao aprova antes da compra: ' || pg_temp.sit(5));
+SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(5), true) = 'aprovado' AND pg_temp.sit(5) = 'aprovado|nao|devolver|arte', 'gestao aprova antes da compra: ' || pg_temp.sit(5));
+SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.orders WHERE id = pg_temp.o(5)), 'pedido cancelado pela gestao');
 
 -- 7. a compra apareceu entre o pedido e a decisao: nada e cancelado, mesmo que quem decide tambem seja da direcao
 SELECT pg_temp.fato(6, 'compra.emitida', 'compra_emitida');
 SELECT public.pedido_direcao_definir('u5@cancela.local', true);
-SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(6), true) = 'passou_para_a_direcao' AND pg_temp.sit(6) = 'aguardando_decisao|sim|-|-'
-  AND (SELECT status = 'pending' FROM public.orders WHERE id = pg_temp.o(6)) AND pg_temp.avisados(6, '%direcao decide%') = '4,5', 'aviso de compra tardio muda a alcada');
+SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(6), true) = 'passou_para_a_direcao' AND pg_temp.sit(6) = 'aguardando_decisao|sim|-|-', 'aviso de compra tardio: ' || pg_temp.sit(6));
+SELECT pg_temp.exige((SELECT status = 'pending' FROM public.orders WHERE id = pg_temp.o(6)) AND pg_temp.avisados(6, '%direcao decide%') = '4,5', 'aviso de compra tardio muda a alcada');
 SELECT public.pedido_direcao_definir('u5@cancela.local', false);
 SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(6), true)$$, 'SO_A_DIRECAO');
 SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(6), false, 'nao')$$, 'SO_A_DIRECAO');
@@ -170,8 +170,8 @@ SELECT pg_temp.exige((SELECT count(*) = 2 AND count(DISTINCT ids->>'champions_it
 SELECT pg_temp.exige(pg_temp.avisados(3, 'Pedido cancelado') = '1', 'quem pediu fica sabendo');
 
 -- sem resposta de Compras, a direcao tambem decide: vira credito, e o aviso diz que a compra nao foi confirmada
-SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(2), true) = 'aprovado' AND pg_temp.sit(2) = 'aprovado|nao_confirmado|credito_cliente|arte'
-  AND (SELECT bool_and(dados->>'material_comprado' = 'nao_confirmado') FROM public.outbox WHERE tipo = 'pedido.cancelado' AND ids->>'champions_pedido_id' = pg_temp.o(2)::text), 'sem resposta de Compras: ' || pg_temp.sit(2));
+SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(2), true) = 'aprovado' AND pg_temp.sit(2) = 'aprovado|nao_confirmado|credito_cliente|arte', 'sem resposta de Compras: ' || pg_temp.sit(2));
+SELECT pg_temp.exige((SELECT bool_and(dados->>'material_comprado' = 'nao_confirmado') FROM public.outbox WHERE tipo = 'pedido.cancelado' AND ids->>'champions_pedido_id' = pg_temp.o(2)::text), 'o aviso diz que a compra nao foi confirmada');
 
 -- 9. despachado enquanto esperava: aprovar nao passa, recusar passa
 SELECT pg_temp.entra(NULL);
