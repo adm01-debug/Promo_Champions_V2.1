@@ -848,12 +848,12 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "email-engagement-scorer": {
     estado: "recusa_422",
-    evidencia: "index.ts:76",
+    evidencia: "index.ts:79",
     nota: "schema EntradaEmailEngagementScorer; sale_ids precisa ser lista de UUID antes do .in()",
   },
   "engagement-score-recompute": {
     estado: "recusa_422",
-    evidencia: "index.ts:66",
+    evidencia: "index.ts:69",
     nota: "schema EntradaEngagementScoreRecompute; ownerId conferido antes do bulk_recompute_engagement",
   },
   "export-winloss-pdf": {

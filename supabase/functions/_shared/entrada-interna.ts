@@ -124,6 +124,16 @@ const idsDeVenda = z
   .array(uuid, { invalid_type_error: "Precisa ser uma lista de UUIDs" })
   .max(500, "No máximo 500 ids por chamada");
 
+/**
+ * `scheduled_at` é o envelope que o próprio pg_cron põe em toda chamada
+ * (`public.post_internal_edge_job`: `jsonb_build_object('scheduled_at', now())`)
+ * e o handler ignora. Sem aceitá-lo, todo endpoint `.strict()` recusaria a
+ * rotina agendada com 422.
+ */
+const envelopeDoCron = {
+  scheduled_at: z.string().max(64, "No máximo 64 caracteres").optional(),
+};
+
 /** analyze-stage-conversion: days limitado pelo próprio handler (7..365). */
 export const EntradaAnalyzeStageConversion = z
   .object({
@@ -134,6 +144,8 @@ export const EntradaAnalyzeStageConversion = z
       .max(365, "Máximo de 365 dias")
       .optional(),
     owner_id: uuid.nullish(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -146,6 +158,8 @@ export const EntradaAnalyzeWinLoss = z
     insight_id: uuid.optional(),
     title: z.string().max(500, "No máximo 500 caracteres").optional(),
     description: z.string().max(8192, "No máximo 8192 caracteres").optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict()
   .refine((v) => v.mode !== "explain" || typeof v.insight_id === "string", {
@@ -157,6 +171,8 @@ export const EntradaAnalyzeWinLoss = z
 export const EntradaAutoEnrollCadence = z
   .object({
     sale_ids: idsDeVenda.optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -170,6 +186,8 @@ export const EntradaCreateStagnantTasks = z
       .min(1, "Mínimo de 1 dia")
       .max(365, "Máximo de 365 dias")
       .optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -193,6 +211,8 @@ export const EntradaDetectWinlossAtRisk = z
     force: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -203,6 +223,8 @@ export const EntradaEmailEngagementScorer = z
     recompute_all: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -210,6 +232,8 @@ export const EntradaEmailEngagementScorer = z
 export const EntradaEngagementScoreRecompute = z
   .object({
     ownerId: uuid.nullish(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -222,6 +246,8 @@ export const EntradaGenerateExecutiveBriefing = z
     force: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -237,6 +263,8 @@ export const EntradaPredictiveIntelligence = z
     include_ai: z
       .boolean({ invalid_type_error: "Precisa ser true ou false" })
       .optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -254,6 +282,8 @@ export const EntradaBehavioralAnalysis = z
     contactName: z.string().max(200, "No máximo 200 caracteres").optional(),
     channel: z.string().max(60, "No máximo 60 caracteres").optional(),
     dealId: uuid.optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -261,6 +291,8 @@ export const EntradaBehavioralAnalysis = z
 export const EntradaBroadcastSaleNotification = z
   .object({
     sale_id: uuid,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -268,6 +300,8 @@ export const EntradaBroadcastSaleNotification = z
 export const EntradaExtractCoachingActions = z
   .object({
     recording_id: uuid,
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
 
@@ -284,6 +318,7 @@ export const EntradaSendAlertNotifications = z
       .email("Precisa ser um e-mail válido")
       .max(320, "No máximo 320 caracteres")
       .optional(),
-    scheduled_at: z.string().max(64, "No máximo 64 caracteres").optional(),
+    // envelope do pg_cron; ver envelopeDoCron
+    scheduled_at: envelopeDoCron.scheduled_at,
   })
   .strict();
