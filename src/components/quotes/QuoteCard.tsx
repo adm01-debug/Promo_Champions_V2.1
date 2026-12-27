@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Send, Clock, Trash2, Link2, Eye } from 'lucide-react';
+import { Send, Clock, Trash2, Link2, Eye, MessageCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -67,7 +67,7 @@ export const QuoteCard = React.memo(function QuoteCard({
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-quote-to-client', {
-        body: { quote_id: quote.id, channels: ['email', 'whatsapp'] },
+        body: { quote_id: quote.id, channels: ['email'] },
       });
       if (error) throw error;
       const res = data as {
@@ -75,10 +75,9 @@ export const QuoteCard = React.memo(function QuoteCard({
         /** Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */
         motivo?: string;
         channels?: Record<string, { ok?: boolean; error?: string; skipped?: string }>;
-        // A function devolve esses dois desde o conserto do link morto: ela não
-        // aborta o envio quando a assinatura do PDF falha, porque a mensagem
-        // sem link ainda tem valor — mas então o vendedor PRECISA saber, senão
-        // o toast verde esconde que o cliente recebeu proposta sem PDF.
+        // A function não aborta o envio quando não consegue anexar o PDF, porque a
+        // mensagem ainda tem valor — mas então o vendedor PRECISA saber, senão o
+        // toast verde esconde que o cliente recebeu proposta sem PDF.
         pdf_attached?: boolean;
         pdf_error?: string | null;
       } | null;
@@ -176,16 +175,29 @@ export const QuoteCard = React.memo(function QuoteCard({
             Detalhes
           </Button>
           {quote.status === 'draft' && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1 text-xs"
-              disabled={sending}
-              onClick={handleSend}
-            >
-              <Send className="h-3 w-3" />
-              {sending ? 'Enviando…' : 'Enviar'}
-            </Button>
+            <>
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1 text-xs"
+                disabled={sending}
+                onClick={handleSend}
+              >
+                <Send className="h-3 w-3" />
+                {sending ? 'Enviando…' : 'Enviar por e-mail'}
+              </Button>
+              {/* Quem manda WhatsApp ao cliente é o Zapp. O texto fica à vista porque botão
+                  desligado não mostra dica em toque nem no teclado. */}
+              <div className="flex flex-col items-center">
+                <Button size="sm" variant="outline" className="gap-1 text-xs" disabled>
+                  <MessageCircle className="h-3 w-3" />
+                  Enviar por WhatsApp
+                </Button>
+                <span className="text-[10px] text-muted-foreground">
+                  Disponível quando o Zapp estiver ligado
+                </span>
+              </div>
+            </>
           )}
           {quote.status === 'sent' && (
             <>

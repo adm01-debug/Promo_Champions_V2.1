@@ -121,7 +121,7 @@ Total: 191 functions.
 | `receive-quote-sync` | assinatura do provedor · verify_jwt off | só POST | ts, quote_id, form-urlencoded/texto | JSON |
 | `receive-quote-webhook` | API key · verify_jwt off | só POST | action, quote, pdf_base64, timestamp, contrato:quoteSync | JSON {error, message, accepted_statuses, success} |
 | `recompute-stage-baselines` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON |
-| `send-quote-to-client` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | quote_id, channels, custom_message | JSON {error, success, channels, pdf_url, pdf_attached} |
+| `send-quote-to-client` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | quote_id, channels, custom_message | JSON {error, success, channels, pdf_attached, pdf_error} |
 | `winloss-webhook-dispatcher` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | __request_id, event, __target_subscription_id, __replay_of | JSON |
 | `winloss-webhook-drain` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
 | `winloss-webhook-health-monitor` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, checked, fired, suppressed, evaluations} |
