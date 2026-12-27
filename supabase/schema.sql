@@ -4296,7 +4296,8 @@ CREATE TABLE IF NOT EXISTS public.salespeople (
     "score_total" numeric default 0 not null,
     "squad_id" uuid,
     "notify_sales_in_app" boolean default true,
-    "notify_sales_email" boolean default false
+    "notify_sales_email" boolean default false,
+    "eh_teste" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.salesperson_badges (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -8720,7 +8721,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (642)
+-- 8. FUNCOES (645)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9411,6 +9412,12 @@ declare
   v_id    uuid;
   v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
 begin
+  -- Fato de pedido de teste nao sai (nulo: nada foi publicado).
+  if p_ids->>'champions_pedido_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+     and private.pedido_e_de_teste((p_ids->>'champions_pedido_id')::uuid) then
+    return null;
+  end if;
+
   v_ret := public.eventos_publicar(p_tipo, p_origem, p_dados, p_ids, p_chave_unica, p_versao);
 
   if v_ret = 'sem_destino_ativo' then
@@ -11221,6 +11228,32 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.orcamento_e_de_teste(p_client_id uuid, p_vendedor uuid, p_client_name text)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(p_client_name ILIKE 'E2E %', false)
+      OR EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_client_id AND c.eh_teste)
+      OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = p_vendedor AND s.eh_teste)
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_e_de_teste(p_order_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (
+    SELECT 1 FROM public.orders o
+      LEFT JOIN public.quotes q ON q.id = o.quote_id
+     WHERE o.id = p_order_id
+       AND (o.eh_teste OR COALESCE(q.eh_teste, false)
+            OR private.orcamento_e_de_teste(o.client_id, o.salesperson_id,
+                                            COALESCE(q.client_name, o.metadata->>'client_name'))))
+$function$;
+
 CREATE OR REPLACE FUNCTION private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -11501,6 +11534,9 @@ BEGIN
   SELECT o.status, o.order_number INTO v_status, v_numero FROM public.orders o WHERE o.id = p_order_id FOR UPDATE;
   IF v_status IS NULL OR v_status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
     RETURN jsonb_build_object('publicado', false, 'motivo', 'nao_formalizado');
+  END IF;
+  IF private.pedido_e_de_teste(p_order_id) THEN
+    RETURN jsonb_build_object('publicado', false, 'motivo', 'pedido_de_teste');
   END IF;
   -- Uma vez so por pedido, em qualquer versao.
   SELECT b.evento_id INTO v_id FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = v_chave;
@@ -12440,6 +12476,28 @@ BEGIN
   IF NEW.valor_referencia <= 0 THEN
     RAISE EXCEPTION '[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.'
       USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_fila_vendedor_e_teste()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_dp text;
+BEGIN
+  IF private.pedido_e_de_teste(NEW.order_id) THEN
+    RETURN NULL;
+  END IF;
+  SELECT v.dp_colaborador_id INTO v_dp
+    FROM public.orders o JOIN private.vendedor_dp v ON v.salesperson_id = o.salesperson_id
+   WHERE o.id = NEW.order_id;
+  IF v_dp IS NOT NULL THEN
+    NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || jsonb_build_object('dp_colaborador_id', v_dp);
   END IF;
   RETURN NEW;
 END;
@@ -31462,13 +31520,17 @@ CREATE OR REPLACE FUNCTION public.tg_orders_herda_marca_de_teste()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO ''
 AS $function$
+DECLARE
+  q public.quotes%ROWTYPE;
 BEGIN
-  IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN
-    SELECT c.eh_teste INTO NEW.eh_teste
-    FROM public.clients c WHERE c.id = NEW.client_id;
+  IF auth.uid() IS NOT NULL THEN
+    NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
+  SELECT * INTO q FROM public.quotes WHERE id = NEW.quote_id;
+  NEW.eh_teste := NEW.eh_teste OR COALESCE(q.eh_teste, false)
+    OR private.orcamento_e_de_teste(NEW.client_id, NEW.salesperson_id, COALESCE(q.client_name, NEW.metadata->>'client_name'));
   RETURN NEW;
 END;
 $function$;
@@ -31650,13 +31712,13 @@ CREATE OR REPLACE FUNCTION public.tg_quotes_herda_marca_de_teste()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public', 'pg_temp'
+ SET search_path TO ''
 AS $function$
 BEGIN
-  IF NEW.eh_teste = false AND NEW.client_id IS NOT NULL THEN
-    SELECT c.eh_teste INTO NEW.eh_teste
-    FROM public.clients c WHERE c.id = NEW.client_id;
+  IF auth.uid() IS NOT NULL THEN
+    NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
+  NEW.eh_teste := NEW.eh_teste OR private.orcamento_e_de_teste(NEW.client_id, NEW.created_by, NEW.client_name);
   RETURN NEW;
 END;
 $function$;
@@ -33783,7 +33845,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (382)
+-- 9. TRIGGERS (385)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -33954,6 +34016,7 @@ CREATE TRIGGER trg_compute_next_run BEFORE INSERT OR UPDATE OF frequency, hour_o
 CREATE TRIGGER trg_confere_minimo_na_confirmacao BEFORE INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_pedido_minimo();
 CREATE TRIGGER trg_convert_quote_to_order AFTER INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION convert_quote_to_order();
 CREATE TRIGGER trg_credit_enqueue_from_order AFTER INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_credit_enqueue_from_order();
+CREATE TRIGGER trg_credit_outbox_vendedor BEFORE INSERT ON public.credit_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste();
 CREATE TRIGGER trg_data_retention_policies_updated_at BEFORE UPDATE ON public.data_retention_policies FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_data_subject_requests_guard_payload BEFORE INSERT OR UPDATE OF payload ON public.data_subject_requests FOR EACH ROW EXECUTE FUNCTION data_subject_requests_guard_payload();
 CREATE TRIGGER trg_deal_health_scores_updated BEFORE UPDATE ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34004,7 +34067,7 @@ CREATE TRIGGER trg_orders_copia_dados_setores BEFORE INSERT OR UPDATE OF status,
 CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id, data_evento ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_data_evento();
 CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
 CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, subtotal, shipping, quote_id, prazo_prometido ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_guarda_formalizado();
-CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
+CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, quote_id, salesperson_id, eh_teste ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34019,7 +34082,7 @@ CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EAC
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
 CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_guard_client_approval();
-CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
+CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, eh_teste ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
 CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao();
@@ -34041,6 +34104,7 @@ CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EX
 CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista();
 CREATE TRIGGER trg_sales_outbox_from_order AFTER INSERT OR UPDATE OF status, credit_status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_from_order();
 CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_touch_updated_at();
+CREATE TRIGGER trg_sales_outbox_vendedor BEFORE INSERT ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste();
 CREATE TRIGGER trg_sales_stamp_closed_at BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_sales_stamp_closed_at();
 CREATE TRIGGER trg_sea_updated_at BEFORE UPDATE ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_seq_enrollments_updated_at BEFORE UPDATE ON public.sequence_enrollments FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34055,6 +34119,7 @@ CREATE TRIGGER trg_stage_probabilities_updated_at BEFORE UPDATE ON public.stage_
 CREATE TRIGGER trg_supply_enqueue_from_order_item AFTER INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_supply_enqueue_from_order_item();
 CREATE TRIGGER trg_supply_outbox_personalizacao BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_personalizacao();
 CREATE TRIGGER trg_supply_outbox_produto_sku BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_produto_sku();
+CREATE TRIGGER trg_supply_outbox_vendedor BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste();
 CREATE TRIGGER trg_supply_outbox_vinculo_singu BEFORE INSERT ON public.supply_outbox FOR EACH ROW EXECUTE FUNCTION tg_supply_outbox_vinculo_singu();
 CREATE TRIGGER trg_support_tickets_uat BEFORE UPDATE ON public.support_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_svb_updated_at BEFORE UPDATE ON public.stage_velocity_baselines FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -38084,7 +38149,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4716)
+-- 14. COMENTARIOS (4717)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -41610,6 +41675,7 @@ COMMENT ON COLUMN public.salespeople.auth_user_id IS 'Usuário do Supabase Auth 
 COMMENT ON COLUMN public.salespeople.avatar_url IS 'URL do avatar do vendedor, quando disponível.';
 COMMENT ON COLUMN public.salespeople.commission_rate IS 'Taxa de comissão configurada para o vendedor; a escala é definida pela aplicação.';
 COMMENT ON COLUMN public.salespeople.created_at IS 'Data e hora de criação do cadastro.';
+COMMENT ON COLUMN public.salespeople.eh_teste IS 'Conta de teste automatico ou de demonstracao: orcamento e pedido dela nascem com eh_teste e nao saem para outros sistemas.';
 COMMENT ON COLUMN public.salespeople.email IS 'Endereço de e-mail do vendedor, quando informado.';
 COMMENT ON COLUMN public.salespeople.id IS 'Identificador único do vendedor.';
 COMMENT ON COLUMN public.salespeople.is_active IS 'Indica se o vendedor está ativo.';
