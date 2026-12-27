@@ -3,22 +3,11 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const limite = vi.hoisted(() => ({ ligacoes: 0, idsPedidos: [] as string[] }));
-
-vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
-  useLimiteDeLigacoes: (ids: string[]) => {
-    limite.idsPedidos = ids;
-    return {
-      limite: 2,
-      ligacoesPorVenda: { 'sale-1': limite.ligacoes },
-      isError: false,
-    };
-  },
-}));
-
 const estado = vi.hoisted(() => ({
   rpc: vi.fn(),
   regras: [] as unknown[],
+  invoke: vi.fn(),
+  toast: vi.fn(),
 }));
 
 vi.mock('@/integrations/supabase/client', () => {
@@ -37,6 +26,7 @@ vi.mock('@/integrations/supabase/client', () => {
   return {
     supabase: {
       from: () => encadeado(),
+      functions: { invoke: estado.invoke },
       rpc: (...args: unknown[]) => {
         estado.rpc(...args);
         return Promise.resolve({ data: { acao: 'reagendada' }, error: null });
@@ -46,7 +36,7 @@ vi.mock('@/integrations/supabase/client', () => {
   };
 });
 
-vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: vi.fn() }) }));
+vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: estado.toast }) }));
 
 vi.mock('@/hooks/useCadences', () => ({
   useTodaysCadenceTasks: () => ({
@@ -140,12 +130,52 @@ describe('TodaysCadenceTasks — regra de desfecho "tentar novamente"', () => {
   });
 });
 
-describe('TodaysCadenceTasks — limite de ligações por dia', () => {
-  it('avisa na tarefa de ligação do lead que já atingiu o limite', () => {
-    limite.ligacoes = 2;
+describe('TodaysCadenceTasks — alerta push/e-mail da regra de desfecho', () => {
+  const regra = { outcome: 'nao_atendeu', to_stage: '', next_action: 'next_step' };
+
+  beforeEach(() => {
+    estado.toast.mockClear();
+    estado.invoke.mockReset();
+    estado.invoke.mockResolvedValue({
+      data: { ok: true, data: { enviado: false, motivo: 'fora_da_janela' } },
+      error: null,
+    });
+  });
+
+  async function concluirComNota() {
     renderizar();
-    expect(limite.idsPedidos).toEqual(['sale-1']);
-    expect(screen.getByRole('alert')).toHaveTextContent('2 hoje, máximo de 2');
-    expect(screen.getByRole('button', { name: /^Concluir$/ })).toBeEnabled();
+    await userEvent.click(screen.getByTitle('Concluir com nota'));
+    await userEvent.click(
+      await screen.findByRole('button', { name: /Concluir com Nota/i })
+    );
+  }
+
+  it('pede o envio só pela tarefa e avisa quando a janela barra', async () => {
+    estado.regras = [{ ...regra, push_template_id: 'tp' }];
+
+    await concluirComNota();
+
+    await waitFor(() =>
+      expect(estado.toast).toHaveBeenCalledWith({
+        title: 'Alerta não enviado',
+        description: 'Fora dos dias e horários da janela do template.',
+      })
+    );
+    expect(estado.invoke).toHaveBeenCalledWith('send-cadence-alert', {
+      body: { task_id: 'task-1' },
+    });
+  });
+
+  it('não chama o envio quando a regra não tem template', async () => {
+    estado.regras = [{ ...regra, push_template_id: null, email_template_id: null }];
+
+    await concluirComNota();
+
+    await waitFor(() =>
+      expect(estado.toast).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Regra de Desfecho Aplicada' })
+      )
+    );
+    expect(estado.invoke).not.toHaveBeenCalled();
   });
 });
