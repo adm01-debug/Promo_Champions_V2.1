@@ -14,6 +14,7 @@ import {
   useAlteracoesPedido,
   useAprovadoresDeAlteracao,
   useDefinirAprovador,
+  type AprovadorDeAlteracao,
   type AreaAprovadora,
 } from '@/hooks/orders/useAlteracaoPedido';
 
@@ -22,24 +23,32 @@ function AreaDeAprovacao({
   pessoas,
 }: {
   area: AreaAprovadora;
-  pessoas: { user_id: string; email: string; nome: string | null }[];
+  pessoas: AprovadorDeAlteracao[];
 }) {
   const [email, setEmail] = useState('');
   const definir = useDefinirAprovador();
+  const alguemAprova = pessoas.some(p => p.user_id);
 
   return (
     <div className="space-y-2 rounded-md border p-3 text-sm">
       <p className="font-medium">{ROTULO_AREA[area]}</p>
-      {pessoas.length === 0 && (
+      {!alguemAprova && (
         <p className="text-status-warning">
           {area === 'comercial'
             ? 'Ninguém cadastrado: decide quem tem o papel de Coordenador Comercial.'
-            : 'Ninguém cadastrado: as alterações param aqui.'}
+            : pessoas.length > 0
+              ? 'À espera da conta: até ela chegar, as alterações param aqui.'
+              : 'Ninguém cadastrado: as alterações param aqui.'}
         </p>
       )}
       {pessoas.map(p => (
-        <div key={p.user_id} className="flex items-center justify-between gap-2">
-          <span className="break-all">{p.nome ? `${p.nome} (${p.email})` : p.email}</span>
+        <div key={p.email} className="flex items-center justify-between gap-2">
+          <span className="break-all">
+            {p.nome ? `${p.nome} (${p.email})` : p.email}
+            {!p.user_id && (
+              <span className="text-muted-foreground"> · ainda sem conta</span>
+            )}
+          </span>
           <Button
             size="sm"
             variant="ghost"
@@ -105,6 +114,8 @@ function CadastroDeAprovadores() {
         )}
         <p className="text-xs text-muted-foreground">
           Cada aprovação é de uma pessoa diferente, e quem pede a alteração não aprova.
+          Pode cadastrar quem ainda não tem conta: a pessoa passa a aprovar sozinha quando
+          entrar com esse e-mail.
         </p>
       </CardContent>
     </Card>

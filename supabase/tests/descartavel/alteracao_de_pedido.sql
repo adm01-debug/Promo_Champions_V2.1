@@ -28,7 +28,7 @@ CREATE FUNCTION pg_temp.aberta() RETURNS uuid LANGUAGE sql AS $$
   SELECT id FROM public.alteracao_pedido WHERE status IN ('em_aprovacao', 'aguardando_cliente') $$;
 
 -- 1 vendedor · 2 comercial · 3 compras · 4 financeiro · 5 arte-final · 6 admin · 7 outro vendedor
-INSERT INTO auth.users (id, email) SELECT pg_temp.u(n), 'u' || n || '@teste.local' FROM generate_series(1, 7) n;
+INSERT INTO auth.users (id, email, email_confirmed_at) SELECT pg_temp.u(n), 'u' || n || '@teste.local', now() FROM generate_series(1, 7) n;
 INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(2), 'coordenador_comercial'), (pg_temp.u(6), 'admin');
 INSERT INTO public.salespeople (id, name, auth_user_id) VALUES
   ('b0000000-0000-4000-8000-000000000001', 'Vendedor 1', pg_temp.u(1)),
@@ -69,7 +69,7 @@ UPDATE public.orders SET shipping = 0, total = 950 WHERE order_number = 'PED-T1'
 SELECT pg_temp.logar(pg_temp.u(2));
 SELECT pg_temp.deve_falhar($$SELECT public.alteracao_pedido_aprovador_definir('compras', 'u3@teste.local', true)$$, 'not_authorized');
 SELECT pg_temp.logar(pg_temp.u(6));
-SELECT pg_temp.deve_falhar($$SELECT public.alteracao_pedido_aprovador_definir('compras', 'ninguem@teste.local', true)$$, 'USUARIO_NAO_ENCONTRADO');
+SELECT pg_temp.deve_falhar($$SELECT public.alteracao_pedido_aprovador_definir('compras', 'ninguem', true)$$, 'EMAIL_INVALIDO');
 SELECT public.alteracao_pedido_aprovador_definir('compras', 'U3@teste.local', true),
        public.alteracao_pedido_aprovador_definir('financeiro', 'u4@teste.local', true);
 

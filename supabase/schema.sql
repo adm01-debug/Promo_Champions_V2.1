@@ -163,8 +163,15 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (453)
+-- 4. TABELAS (454)
 -- ==========================================================
+CREATE TABLE IF NOT EXISTS private.alteracao_pedido_aprovador_previsto (
+    "area" text not null,
+    "email" text not null,
+    "registrado_por" uuid,
+    "registrado_em" timestamp with time zone default now() not null,
+    PRIMARY KEY ("area", "email")
+);
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
     "dp_colaborador_id" text not null,
@@ -5666,6 +5673,8 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
+ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_area_check CHECK ((area = ANY (ARRAY['comercial'::text, 'compras'::text, 'financeiro'::text, 'arte_final'::text])));
+ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_email_check CHECK (((email = lower(btrim(email))) AND (email ~~ '%_@_%._%'::text)));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_completo_check CHECK ((((percentual IS NULL) = (vigencia_inicio IS NULL)) AND ((percentual IS NOT NULL) OR (vigencia_fim IS NOT NULL))));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
 ALTER TABLE ONLY private.marca_de_teste_historico ADD CONSTRAINT marca_de_teste_historico_motivo_check CHECK (((length(motivo) >= 10) AND (length(motivo) <= 500)));
@@ -9073,7 +9082,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (665)
+-- 8. FUNCOES (666)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -12890,6 +12899,42 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_aprovador_previsto_chegou()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  r record;
+BEGIN
+  IF NEW.email IS NULL OR NEW.email_confirmed_at IS NULL THEN
+    RETURN NULL;
+  END IF;
+  FOR r IN
+    DELETE FROM private.alteracao_pedido_aprovador_previsto p WHERE p.email = lower(NEW.email::text) RETURNING p.*
+  LOOP
+    INSERT INTO public.alteracao_pedido_aprovador (area, user_id, ativo, alterado_por)
+    VALUES (r.area, NEW.id, true, r.registrado_por)
+    ON CONFLICT (area, user_id) DO UPDATE
+      SET ativo = true, alterado_por = EXCLUDED.alterado_por, alterado_em = now();
+    INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes)
+    VALUES (r.registrado_por, 'alteracao_pedido_aprovador', 'user', NEW.id::text,
+            jsonb_build_object('area', r.area, 'ativo', true, 'previsto_desde', r.registrado_em));
+    -- As que ja estao abertas esperavam por esta area: quem chega fica sabendo.
+    PERFORM private.alteracao_pedido_avisar(ARRAY[NEW.id], a.order_id, 'Alteracao de pedido aguardando sua aprovacao', a.motivo)
+       FROM public.alteracao_pedido a
+      WHERE a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM NEW.id
+        AND NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id AND d.area = r.area);
+  END LOOP;
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  -- Criar conta e entrar no sistema valem mais que este cadastro: o previsto continua na lista.
+  RAISE WARNING 'aprovador previsto nao foi ligado a conta %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NULL;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.tg_commissions_de_teste()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -14745,22 +14790,42 @@ CREATE OR REPLACE FUNCTION public.alteracao_pedido_aprovador_definir(p_area text
  SET search_path TO ''
 AS $function$
 DECLARE
-  v_user uuid;
+  v_email text := lower(btrim(COALESCE(p_email, '')));
+  v_user  uuid;
 BEGIN
   IF NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
-  SELECT u.id INTO v_user FROM auth.users u WHERE lower(u.email) = lower(btrim(p_email)) LIMIT 1;
-  IF v_user IS NULL THEN
-    RAISE EXCEPTION '[USUARIO_NAO_ENCONTRADO] Ninguem com este e-mail tem acesso ao Champions.' USING ERRCODE = 'P0002';
+  IF p_ativo IS NULL OR p_area IS NULL OR p_area NOT IN ('comercial', 'compras', 'financeiro', 'arte_final') THEN
+    RAISE EXCEPTION '[AREA_INVALIDA] Escolha a area de quem aprova.' USING ERRCODE = '22023';
   END IF;
-  INSERT INTO public.alteracao_pedido_aprovador (area, user_id, ativo, alterado_por)
-  VALUES (p_area, v_user, p_ativo, auth.uid())
-  ON CONFLICT (area, user_id) DO UPDATE
-    SET ativo = EXCLUDED.ativo, alterado_por = EXCLUDED.alterado_por, alterado_em = now();
+  IF v_email NOT LIKE '%_@_%._%' OR v_email ~ '\s' THEN
+    RAISE EXCEPTION '[EMAIL_INVALIDO] Confira o e-mail.' USING ERRCODE = '22023';
+  END IF;
+
+  -- Sem e-mail confirmado ninguem provou que a conta e daquela pessoa.
+  SELECT u.id INTO v_user FROM auth.users u
+   WHERE lower(u.email) = v_email AND (u.email_confirmed_at IS NOT NULL OR NOT p_ativo)
+   LIMIT 1;
+
+  IF v_user IS NOT NULL THEN
+    INSERT INTO public.alteracao_pedido_aprovador (area, user_id, ativo, alterado_por)
+    SELECT p_area, v_user, p_ativo, auth.uid()
+     WHERE p_ativo OR EXISTS (SELECT 1 FROM public.alteracao_pedido_aprovador a WHERE a.area = p_area AND a.user_id = v_user)
+    ON CONFLICT (area, user_id) DO UPDATE
+      SET ativo = EXCLUDED.ativo, alterado_por = EXCLUDED.alterado_por, alterado_em = now();
+  END IF;
+  IF p_ativo AND v_user IS NULL THEN
+    INSERT INTO private.alteracao_pedido_aprovador_previsto (area, email, registrado_por)
+    VALUES (p_area, v_email, auth.uid())
+    ON CONFLICT DO NOTHING;
+  ELSE
+    DELETE FROM private.alteracao_pedido_aprovador_previsto WHERE area = p_area AND email = v_email;
+  END IF;
+
   INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes)
-  VALUES (auth.uid(), 'alteracao_pedido_aprovador', 'user', v_user::text,
-          jsonb_build_object('area', p_area, 'ativo', p_ativo));
+  VALUES (auth.uid(), 'alteracao_pedido_aprovador', 'user', COALESCE(v_user::text, v_email),
+          jsonb_build_object('area', p_area, 'ativo', p_ativo, 'previsto', v_user IS NULL));
 END;
 $function$;
 
@@ -14780,7 +14845,10 @@ BEGIN
     JOIN auth.users u ON u.id = a.user_id
     LEFT JOIN public.salespeople s ON s.auth_user_id = a.user_id
    WHERE a.ativo
-   ORDER BY a.area, u.email;
+  UNION ALL
+  SELECT p.area, NULL::uuid, p.email, NULL::text
+    FROM private.alteracao_pedido_aprovador_previsto p
+   ORDER BY 1, 3;
 END;
 $function$;
 
@@ -35318,6 +35386,7 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
+ALTER TABLE IF EXISTS private.alteracao_pedido_aprovador_previsto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_correcao ENABLE ROW LEVEL SECURITY;
@@ -39263,9 +39332,10 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4750)
+-- 14. COMENTARIOS (4751)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
 COMMENT ON TABLE private.marca_de_teste_correcao IS 'Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia.';

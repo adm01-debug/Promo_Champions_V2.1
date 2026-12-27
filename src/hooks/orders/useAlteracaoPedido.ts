@@ -98,11 +98,19 @@ export function useAlteracoesPedido(orderId?: string) {
   });
 }
 
+/** `user_id` vazio: pessoa prevista, que ainda não tem conta. */
+export interface AprovadorDeAlteracao {
+  area: string;
+  user_id: string | null;
+  email: string;
+  nome: string | null;
+}
+
 export function useAprovadoresDeAlteracao(habilitado: boolean) {
   return useQuery({
     queryKey: [...CHAVE, 'aprovadores'],
     enabled: habilitado,
-    queryFn: async () => {
+    queryFn: async (): Promise<AprovadorDeAlteracao[]> => {
       const { data, error } = await supabase.rpc('alteracao_pedido_aprovadores');
       if (error) throw error;
       return data ?? [];

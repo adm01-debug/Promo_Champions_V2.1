@@ -560,8 +560,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `admin_settle_performance_bets` | 20261216051502_liquidacao_de_apostas_admin.sql | authenticated, service_role | 1 arquivo(s) |
 | `admin_top_queries` | 20260712220239_7d875e88-07c9-45c0-a739-7cc51a5dce4a.sql | authenticated | 2 arquivo(s) |
 | `aggregate_sales_stats` | 20260105000005_stored_procedures.sql | — | — |
-| `alteracao_pedido_aprovador_definir` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
-| `alteracao_pedido_aprovadores` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
+| `alteracao_pedido_aprovador_definir` | 20270351000000_aprovador_previsto_antes_da_conta.sql | authenticated | 1 arquivo(s) |
+| `alteracao_pedido_aprovadores` | 20270351000000_aprovador_previsto_antes_da_conta.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_cancelar` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_confirmar_cliente` | 20270333000000_alteracao_de_pedido_formalizado.sql | authenticated | 1 arquivo(s) |
 | `alteracao_pedido_decidir` | 20270336000000_prazo_das_aprovacoes_de_alteracao.sql | authenticated | 1 arquivo(s) |
@@ -961,7 +961,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270350000000_administrador_corrige_marca_de_teste.sql | authenticated, service_role | — |
+| `private` | 20270351000000_aprovador_previsto_antes_da_conta.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
