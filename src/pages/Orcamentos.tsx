@@ -876,7 +876,7 @@ export default function Orcamentos() {
                       onView={setSelectedQuote}
                       onUpdateStatus={updateStatus.mutate}
                       onDelete={deleteQuote.mutate}
-                      mudanca={mudancaEmAberto(mudancasPedidas, quote as Quote)}
+                      mudanca={mudancaEmAberto(mudancasPedidas, quote.id)}
                     />
                   </div>
                 )}

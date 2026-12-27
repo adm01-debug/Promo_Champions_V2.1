@@ -6,7 +6,7 @@ import { mudancaEmAberto, type MudancaPedida } from '@/hooks/quotes/useMudancasP
 import { RegistrarMudancaDialog } from './RegistrarMudancaDialog';
 
 const rpc = vi.hoisted(() => vi.fn());
-const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
 vi.mock('sonner', () => ({ toast }));
 
@@ -31,7 +31,10 @@ describe('cliente pediu mudança', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('só registra com texto e canal, e fecha depois de gravar', async () => {
-    rpc.mockResolvedValue({ data: 'm1', error: null });
+    rpc.mockResolvedValue({
+      data: { mudanca_id: 'm1', sem_vendedor: false },
+      error: null,
+    });
     await preenche();
     expect(rpc).toHaveBeenCalledWith('orcamento_registrar_mudanca', {
       p_quote_id: 'q1',
@@ -55,15 +58,24 @@ describe('cliente pediu mudança', () => {
     expect(screen.getByLabelText('O que o cliente pediu')).toHaveValue('quer azul');
   });
 
-  it('o pedido fica em aberto até o orçamento ser enviado de novo', () => {
-    const m = [
-      { id: '1', quote_id: 'q1', registrado_em: '2026-12-27T12:00:00Z' },
-    ] as unknown as MudancaPedida[];
-    expect(mudancaEmAberto(m, { id: 'q1', sent_at: '2026-12-26T12:00:00Z' })?.id).toBe(
-      '1'
+  it('sem vendedor, não promete tarefa', async () => {
+    rpc.mockResolvedValue({
+      data: { mudanca_id: 'm1', sem_vendedor: true },
+      error: null,
+    });
+    await preenche();
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(
+        'Pedido registrado, mas o orçamento está sem vendedor. A gestão foi avisada.'
+      )
     );
-    expect(mudancaEmAberto(m, { id: 'q1', sent_at: null })?.id).toBe('1');
-    expect(mudancaEmAberto(m, { id: 'q1', sent_at: '2026-12-28T12:00:00Z' })).toBeNull();
-    expect(mudancaEmAberto(m, { id: 'q2', sent_at: null })).toBeNull();
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it('o cartão mostra o pedido em aberto daquele orçamento', () => {
+    const m = [{ id: '1', quote_id: 'q1' }] as unknown as MudancaPedida[];
+    expect(mudancaEmAberto(m, 'q1')?.id).toBe('1');
+    expect(mudancaEmAberto(m, 'q2')).toBeNull();
+    expect(mudancaEmAberto(undefined, 'q1')).toBeNull();
   });
 });

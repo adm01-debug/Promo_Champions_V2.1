@@ -3094,7 +3094,8 @@ CREATE TABLE IF NOT EXISTS public.orcamento_mudanca (
     "canal" text not null,
     "registrado_por" uuid default auth.uid(),
     "registrado_em" timestamp with time zone default now() not null,
-    "task_id" uuid
+    "task_id" uuid,
+    "resolvida_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.order_items (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -8565,6 +8566,7 @@ CREATE INDEX idx_onboarding_account ON public.onboarding_journeys USING btree (a
 CREATE INDEX idx_onboarding_journeys_owner_salesperson_id ON public.onboarding_journeys USING btree (owner_salesperson_id);
 CREATE INDEX idx_onboarding_status ON public.onboarding_journeys USING btree (status);
 CREATE INDEX idx_onboarding_steps_journey ON public.onboarding_steps USING btree (journey_id, order_index);
+CREATE INDEX idx_orcamento_mudanca_aberta ON public.orcamento_mudanca USING btree (quote_id) WHERE (resolvida_em IS NULL);
 CREATE INDEX idx_orcamento_mudanca_quote ON public.orcamento_mudanca USING btree (quote_id, registrado_em DESC);
 CREATE INDEX idx_order_items_order ON public.order_items USING btree (order_id);
 CREATE INDEX idx_order_status_events_order ON public.order_status_events USING btree (order_id, created_at);
@@ -9057,7 +9059,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (658)
+-- 8. FUNCOES (660)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -13003,6 +13005,89 @@ BEGIN
 EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'gestao nao avisada do aviso %: % (%)', NEW.evento_id, SQLERRM, SQLSTATE;
   RETURN NULL;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_mudanca_resolvida_no_envio()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_reenviou boolean := NEW.status = 'sent'
+    AND (OLD.status IS DISTINCT FROM 'sent' OR NEW.sent_at IS DISTINCT FROM OLD.sent_at);
+  v_pausada  public.prospect_cadences%ROWTYPE;
+  v_cadencia uuid;
+BEGIN
+  -- Rascunho e so a proposta sendo refeita: o pedido continua em aberto.
+  IF NOT v_reenviou AND NEW.status IN ('sent', 'draft') THEN
+    RETURN NULL;
+  END IF;
+
+  UPDATE public.tasks t
+     SET status = 'completed', completed_at = now(), updated_at = now()
+    FROM public.orcamento_mudanca m
+   WHERE m.quote_id = NEW.id AND m.resolvida_em IS NULL
+     AND t.id = m.task_id AND t.status IN ('pending', 'in_progress') AND t.deleted_at IS NULL;
+  UPDATE public.orcamento_mudanca SET resolvida_em = now() WHERE quote_id = NEW.id AND resolvida_em IS NULL;
+
+  IF NOT v_reenviou THEN
+    RETURN NULL;
+  END IF;
+
+  -- So a cadencia parada por este motivo recomeca; pausada por outra razao fica como esta.
+  SELECT * INTO v_pausada FROM public.prospect_cadences
+   WHERE quote_id = NEW.id AND status = 'paused' AND paused_reason = 'response_detected:pediu_mudanca'
+   ORDER BY paused_at DESC NULLS LAST LIMIT 1;
+  IF NOT FOUND THEN
+    RETURN NULL;
+  END IF;
+
+  UPDATE public.cadence_tasks
+     SET status = 'skipped', notes = concat_ws(' ', notes, '[proposta refeita a pedido do cliente]'), updated_at = now()
+   WHERE status = 'pending'
+     AND prospect_cadence_id IN (SELECT id FROM public.prospect_cadences
+                                  WHERE quote_id = NEW.id AND status = 'paused' AND paused_reason = 'response_detected:pediu_mudanca');
+  UPDATE public.prospect_cadences
+     SET status = 'cancelled', updated_at = now()
+   WHERE quote_id = NEW.id AND status = 'paused' AND paused_reason = 'response_detected:pediu_mudanca';
+
+  -- A cadencia escolhida para o novo envio; sem escolha, a mesma de antes. Desativada, a rotina de
+  -- sempre poe a padrao.
+  SELECT c.id INTO v_cadencia FROM public.cadences c
+   WHERE c.is_active AND c.id IN (NEW.cadencia_id, v_pausada.cadence_id)
+   ORDER BY (c.id = NEW.cadencia_id) DESC NULLS LAST LIMIT 1;
+  IF v_cadencia IS NULL THEN
+    SELECT c.id INTO v_cadencia FROM public.cadences c
+     WHERE c.is_active AND c.cadence_type = 'quote_followup' ORDER BY c.created_at LIMIT 1;
+  END IF;
+  IF v_cadencia IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.prospect_cadences WHERE quote_id = NEW.id AND status IN ('active', 'paused')) THEN
+    PERFORM public.enroll_quote_in_cadence(NEW.id, v_cadencia);
+  END IF;
+  RETURN NULL;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_mudanca_segura_o_vencimento()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NOT NULL
+     OR NEW.status IS DISTINCT FROM 'expired' OR OLD.status IS NOT DISTINCT FROM 'expired'
+     OR NOT EXISTS (SELECT 1 FROM public.orcamento_mudanca m WHERE m.quote_id = OLD.id AND m.resolvida_em IS NULL) THEN
+    RETURN NEW;
+  END IF;
+  -- So a situacao mudaria (rotina diaria): nada a gravar, e nenhum outro gatilho dispara.
+  IF to_jsonb(NEW) - 'status' - 'version' - 'updated_at' = to_jsonb(OLD) - 'status' - 'version' - 'updated_at' THEN
+    RETURN NULL;
+  END IF;
+  NEW.status := OLD.status;
+  RETURN NEW;
 END;
 $function$;
 
@@ -28026,7 +28111,7 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text)
- RETURNS uuid
+ RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
@@ -28034,7 +28119,8 @@ AS $function$
 DECLARE
   v_uid   uuid := auth.uid();
   v_quote public.quotes%ROWTYPE;
-  v_texto text := btrim(COALESCE(p_texto, ''));
+  -- as pontas sem nenhum espaco em branco (Enter, tabulacao, espaco fixo); o meio fica como o cliente escreveu
+  v_texto text := regexp_replace(COALESCE(p_texto, ''), '^[\s\u00a0\u200b\ufeff]+|[\s\u00a0\u200b\ufeff]+$', '', 'g');
   v_id    uuid;
   v_task  uuid;
 BEGIN
@@ -28051,40 +28137,52 @@ BEGIN
   -- Trava o orcamento: dois cliques seguidos nao abrem duas tarefas.
   SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE;
   IF NOT FOUND
-     OR (NOT public.is_admin_or_manager(v_uid)
-         AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id()) THEN
-    -- a mesma resposta para "nao existe" e "nao e seu": nao revela orcamento alheio
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado ou de outro vendedor' USING ERRCODE = 'P0002';
+     OR NOT (public.is_admin_or_manager(v_uid)
+             OR (v_quote.created_by IS NOT NULL
+                 AND v_quote.created_by IS NOT DISTINCT FROM public.get_current_salesperson_id())) THEN
+    -- a mesma resposta para "nao existe" e "nao e seu": nao revela orcamento alheio. PT404 = HTTP 404.
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado ou de outro vendedor' USING ERRCODE = 'PT404';
   END IF;
   IF v_quote.status <> 'sent' THEN
     RAISE EXCEPTION '[NAO_ENVIADO] Só orçamento enviado, à espera do cliente, recebe pedido de mudança.' USING ERRCODE = '22023';
   END IF;
 
   SELECT m.id INTO v_id FROM public.orcamento_mudanca m
-   WHERE m.quote_id = p_quote_id AND m.texto = v_texto
-     AND m.registrado_em > COALESCE(v_quote.sent_at, '-infinity'::timestamptz)
+   WHERE m.quote_id = p_quote_id AND m.resolvida_em IS NULL
+     AND regexp_replace(m.texto, '\s+', ' ', 'g') = regexp_replace(v_texto, '\s+', ' ', 'g')
    LIMIT 1;
   IF v_id IS NOT NULL THEN
-    RETURN v_id;
+    RETURN jsonb_build_object('mudanca_id', v_id, 'repetido', true, 'sem_vendedor', v_quote.created_by IS NULL);
   END IF;
 
-  INSERT INTO public.tasks (title, description, salesperson_id, client_id, priority, task_type, due_date)
-  VALUES ('Cliente pediu mudança no orçamento ' || COALESCE(v_quote.quote_number, v_quote.title),
-          v_quote.client_name || ': ' || v_texto,
-          v_quote.created_by, v_quote.client_id, 'high', 'proposal',
-          (now() AT TIME ZONE 'America/Sao_Paulo')::date)
-  RETURNING id INTO v_task;
+  IF v_quote.created_by IS NOT NULL THEN
+    INSERT INTO public.tasks (title, description, salesperson_id, client_id, sale_id, priority, task_type, due_date)
+    VALUES ('Cliente pediu mudança no orçamento ' || COALESCE(v_quote.quote_number, v_quote.title),
+            v_quote.client_name || ': ' || v_texto,
+            v_quote.created_by, v_quote.client_id, v_quote.sale_id, 'high', 'proposal',
+            (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+    RETURNING id INTO v_task;
+  ELSE
+    INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+    SELECT DISTINCT r.user_id, 'orcamento_sem_vendedor', 'sales', 'high',
+           'Cliente pediu mudança em orçamento sem vendedor',
+           'O orçamento ' || COALESCE(v_quote.quote_number, v_quote.title) || ' (' || v_quote.client_name
+             || ') não tem vendedor, e ninguém recebeu a tarefa. Defina quem atende.',
+           '/orcamentos', jsonb_build_object('quote_id', v_quote.id)
+      FROM public.user_roles r
+     WHERE r.role::text IN ('admin', 'manager');
+  END IF;
 
   INSERT INTO public.orcamento_mudanca (quote_id, texto, canal, registrado_por, task_id)
   VALUES (p_quote_id, v_texto, p_canal, v_uid, v_task)
   RETURNING id INTO v_id;
 
-  -- O cliente respondeu: o follow-up automatico deste orcamento para.
+  -- O cliente respondeu: o follow-up automatico deste orcamento para, ate a proposta nova sair.
   UPDATE public.prospect_cadences
-     SET status = 'paused', paused_at = now(), paused_reason = 'response_detected:pediu_mudanca'
+     SET status = 'paused', paused_at = now(), paused_reason = 'response_detected:pediu_mudanca', updated_at = now()
    WHERE quote_id = p_quote_id AND status = 'active';
 
-  RETURN v_id;
+  RETURN jsonb_build_object('mudanca_id', v_id, 'repetido', false, 'sem_vendedor', v_quote.created_by IS NULL);
 END;
 $function$;
 
@@ -34599,7 +34697,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (390)
+-- 9. TRIGGERS (392)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -34706,6 +34804,7 @@ CREATE TRIGGER tr_template_versioning BEFORE UPDATE ON public.follow_up_settings
 CREATE TRIGGER tr_territory_conquest AFTER INSERT ON public.sales FOR EACH ROW WHEN ((new.deal_status = 'completed'::deal_status)) EXECUTE FUNCTION private.handle_territory_conquest();
 CREATE TRIGGER tr_update_product_stock AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION update_product_stock();
 CREATE TRIGGER tr_victory_sale AFTER UPDATE ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (old.deal_status IS DISTINCT FROM new.deal_status))) EXECUTE FUNCTION auto_victory_post();
+CREATE TRIGGER trg_a_mudanca_resolvida_no_envio AFTER UPDATE OF status, sent_at ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_mudanca_resolvida_no_envio();
 CREATE TRIGGER trg_ab_tests_updated_at BEFORE UPDATE ON public.ab_tests FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_account_contacts_updated_at BEFORE UPDATE ON public.account_contacts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_accounts_updated_at BEFORE UPDATE ON public.accounts FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -34838,6 +34937,7 @@ CREATE TRIGGER trg_publica_status_do_pedido AFTER INSERT OR UPDATE OF status ON 
 CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
+CREATE TRIGGER trg_quotes_a_mudanca_segura_o_vencimento BEFORE UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_mudanca_segura_o_vencimento();
 CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_guard_client_approval();
 CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, client_name, eh_teste ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
@@ -38932,7 +39032,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4743)
+-- 14. COMENTARIOS (4744)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -39182,7 +39282,7 @@ COMMENT ON TABLE public.objection_library IS 'Tabela public.objection_library. E
 COMMENT ON TABLE public.objections_library IS 'Biblioteca de objeções comerciais, respostas sugeridas e indicadores de uso.';
 COMMENT ON TABLE public.onboarding_journeys IS 'Jornadas de onboarding de contas, com progresso e responsável.';
 COMMENT ON TABLE public.onboarding_steps IS 'Tabela public.onboarding_steps. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), journey_id uuid NOT NULL, title text NOT NULL, description text NULLABLE, order_index integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''pending''::text, due_date date NULLABLE, completed_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: journey_id → public.onboarding_journeys(id).';
-COMMENT ON TABLE public.orcamento_mudanca IS 'Mudanca que o cliente pediu no orcamento enviado. Fica aberta ate o orcamento ser enviado de novo.';
+COMMENT ON TABLE public.orcamento_mudanca IS 'Mudanca que o cliente pediu no orcamento enviado. Fica aberta (resolvida_em vazia) ate a proposta ser enviada de novo, aprovada ou recusada.';
 COMMENT ON TABLE public.order_items IS 'Tabela public.order_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, product_name text NOT NULL, quantity integer NOT NULL DEFAULT 1, unit_price numeric(12,2) NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.order_status_events IS 'Tabela public.order_status_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, status text NOT NULL, description text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.orders IS 'Tabela public.orders. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NULLABLE, order_number text NOT NULL, status text NOT NULL DEFAULT ''pending''::text, subtotal numeric(12,2) NOT NULL DEFAULT 0, shipping numeric(12,2) NOT NULL DEFAULT 0, total numeric(12,2) NOT NULL DEFAULT 0, cancellation_reason text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), quote_id uuid NULLABLE, client_id uuid NULLABLE, salesperson_id uuid NULLABLE, notes text NULLABLE, metadata jsonb NULLABLE DEFAULT ''{}''::jsonb. Relacionamentos FK: client_id → public.clients(id); quote_id → public.quotes(id); salesperson_id → public.salespeople(id).';
@@ -41564,6 +41664,7 @@ COMMENT ON COLUMN public.onboarding_steps.order_index IS 'Coluna order_index da 
 COMMENT ON COLUMN public.onboarding_steps.status IS 'Coluna status da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''pending''::text.';
 COMMENT ON COLUMN public.onboarding_steps.title IS 'Coluna title da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL.';
 COMMENT ON COLUMN public.orcamento_mudanca.canal IS 'Por onde o cliente respondeu: whatsapp, email, telefone ou reuniao.';
+COMMENT ON COLUMN public.orcamento_mudanca.resolvida_em IS 'Quando o pedido se resolveu. Vazia = em aberto. So o banco grava.';
 COMMENT ON COLUMN public.orcamento_mudanca.task_id IS 'Tarefa aberta para o vendedor do orcamento.';
 COMMENT ON COLUMN public.orcamento_mudanca.texto IS 'O que o cliente pediu, nas palavras dele.';
 COMMENT ON COLUMN public.order_items.created_at IS 'Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
@@ -43660,7 +43761,7 @@ COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempot
 COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).';
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
 COMMENT ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) IS 'Chamada pela edge send-quote-to-client antes do e-mail: grava a validade padrao e diz se o pedido minimo barra o envio.';
-COMMENT ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) IS 'Registra a mudanca que o cliente pediu, abre tarefa para o vendedor e pausa a cadencia do orcamento.';
+COMMENT ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) IS 'Registra a mudanca que o cliente pediu, abre tarefa para o vendedor (sem vendedor, avisa a gestao) e pausa a cadencia do orcamento.';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';
