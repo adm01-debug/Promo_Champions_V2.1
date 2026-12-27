@@ -163,7 +163,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (450)
+-- 4. TABELAS (451)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
@@ -3087,6 +3087,15 @@ CREATE TABLE IF NOT EXISTS public.onboarding_steps (
     "completed_at" timestamp with time zone,
     "created_at" timestamp with time zone default now() not null
 );
+CREATE TABLE IF NOT EXISTS public.orcamento_mudanca (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "quote_id" uuid not null,
+    "texto" text not null,
+    "canal" text not null,
+    "registrado_por" uuid default auth.uid(),
+    "registrado_em" timestamp with time zone default now() not null,
+    "task_id" uuid
+);
 CREATE TABLE IF NOT EXISTS public.order_items (
     "id" uuid default gen_random_uuid() not null primary key,
     "order_id" uuid not null,
@@ -5916,6 +5925,8 @@ ALTER TABLE ONLY public.nps_surveys ADD CONSTRAINT nps_surveys_score_check CHECK
 ALTER TABLE ONLY public.nps_surveys ADD CONSTRAINT nps_surveys_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'sent'::text, 'responded'::text])));
 ALTER TABLE ONLY public.nps_surveys ADD CONSTRAINT nps_surveys_survey_type_check CHECK ((survey_type = ANY (ARRAY['nps'::text, 'csat'::text])));
 ALTER TABLE ONLY public.objection_library ADD CONSTRAINT objection_library_objection_type_pattern_text_key UNIQUE (objection_type, pattern_text);
+ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_canal_check CHECK ((canal = ANY (ARRAY['whatsapp'::text, 'email'::text, 'telefone'::text, 'reuniao'::text])));
+ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_texto_check CHECK (((length(btrim(texto)) >= 3) AND (length(btrim(texto)) <= 2000)));
 ALTER TABLE ONLY public.order_items ADD CONSTRAINT order_items_fornecimento_check CHECK ((fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_credit_status_check CHECK ((credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_entregas_check CHECK ((jsonb_typeof(entregas) = 'array'::text));
@@ -6414,6 +6425,9 @@ ALTER TABLE ONLY public.objections_library ADD CONSTRAINT objections_library_cre
 ALTER TABLE ONLY public.onboarding_journeys ADD CONSTRAINT onboarding_journeys_account_id_fkey FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.onboarding_journeys ADD CONSTRAINT onboarding_journeys_owner_salesperson_id_fkey FOREIGN KEY (owner_salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.onboarding_steps ADD CONSTRAINT onboarding_steps_journey_id_fkey FOREIGN KEY (journey_id) REFERENCES onboarding_journeys(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_quote_id_fkey FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_task_id_fkey FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.order_items ADD CONSTRAINT order_items_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.order_status_events ADD CONSTRAINT order_status_events_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
@@ -8551,6 +8565,7 @@ CREATE INDEX idx_onboarding_account ON public.onboarding_journeys USING btree (a
 CREATE INDEX idx_onboarding_journeys_owner_salesperson_id ON public.onboarding_journeys USING btree (owner_salesperson_id);
 CREATE INDEX idx_onboarding_status ON public.onboarding_journeys USING btree (status);
 CREATE INDEX idx_onboarding_steps_journey ON public.onboarding_steps USING btree (journey_id, order_index);
+CREATE INDEX idx_orcamento_mudanca_quote ON public.orcamento_mudanca USING btree (quote_id, registrado_em DESC);
 CREATE INDEX idx_order_items_order ON public.order_items USING btree (order_id);
 CREATE INDEX idx_order_status_events_order ON public.order_status_events USING btree (order_id, created_at);
 CREATE INDEX idx_orders_client_id ON public.orders USING btree (client_id);
@@ -9042,7 +9057,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (657)
+-- 8. FUNCOES (658)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -28010,6 +28025,69 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_quote public.quotes%ROWTYPE;
+  v_texto text := btrim(COALESCE(p_texto, ''));
+  v_id    uuid;
+  v_task  uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
+  END IF;
+  IF length(v_texto) NOT BETWEEN 3 AND 2000 THEN
+    RAISE EXCEPTION '[TEXTO_INVALIDO] Escreva o que o cliente pediu (até 2.000 letras).' USING ERRCODE = '22023';
+  END IF;
+  IF p_canal IS NULL OR p_canal NOT IN ('whatsapp', 'email', 'telefone', 'reuniao') THEN
+    RAISE EXCEPTION '[CANAL_INVALIDO] Diga por onde o cliente respondeu.' USING ERRCODE = '22023';
+  END IF;
+
+  -- Trava o orcamento: dois cliques seguidos nao abrem duas tarefas.
+  SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE;
+  IF NOT FOUND
+     OR (NOT public.is_admin_or_manager(v_uid)
+         AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id()) THEN
+    -- a mesma resposta para "nao existe" e "nao e seu": nao revela orcamento alheio
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado ou de outro vendedor' USING ERRCODE = 'P0002';
+  END IF;
+  IF v_quote.status <> 'sent' THEN
+    RAISE EXCEPTION '[NAO_ENVIADO] Só orçamento enviado, à espera do cliente, recebe pedido de mudança.' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT m.id INTO v_id FROM public.orcamento_mudanca m
+   WHERE m.quote_id = p_quote_id AND m.texto = v_texto
+     AND m.registrado_em > COALESCE(v_quote.sent_at, '-infinity'::timestamptz)
+   LIMIT 1;
+  IF v_id IS NOT NULL THEN
+    RETURN v_id;
+  END IF;
+
+  INSERT INTO public.tasks (title, description, salesperson_id, client_id, priority, task_type, due_date)
+  VALUES ('Cliente pediu mudança no orçamento ' || COALESCE(v_quote.quote_number, v_quote.title),
+          v_quote.client_name || ': ' || v_texto,
+          v_quote.created_by, v_quote.client_id, 'high', 'proposal',
+          (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+  RETURNING id INTO v_task;
+
+  INSERT INTO public.orcamento_mudanca (quote_id, texto, canal, registrado_por, task_id)
+  VALUES (p_quote_id, v_texto, p_canal, v_uid, v_task)
+  RETURNING id INTO v_id;
+
+  -- O cliente respondeu: o follow-up automatico deste orcamento para.
+  UPDATE public.prospect_cadences
+     SET status = 'paused', paused_at = now(), paused_reason = 'response_detected:pediu_mudanca'
+   WHERE quote_id = p_quote_id AND status = 'active';
+
+  RETURN v_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean)
  RETURNS boolean
  LANGUAGE sql
@@ -35163,6 +35241,7 @@ ALTER TABLE IF EXISTS public.objection_library ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.objections_library ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.onboarding_journeys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.onboarding_steps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.orcamento_mudanca ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.order_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.order_status_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.orders ENABLE ROW LEVEL SECURITY;
@@ -35369,7 +35448,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1094)
+-- 11. POLICIES (1095)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -36159,6 +36238,9 @@ CREATE POLICY "cs_os_modify" ON public.onboarding_steps AS PERMISSIVE FOR ALL TO
 CREATE POLICY "cs_os_select" ON public.onboarding_steps AS PERMISSIVE FOR SELECT TO public USING ((EXISTS ( SELECT 1
    FROM onboarding_journeys j
   WHERE ((j.id = onboarding_steps.journey_id) AND (is_admin_or_manager(auth.uid()) OR (j.owner_salesperson_id = get_current_salesperson_id()))))));
+CREATE POLICY "Quem ve o orcamento ve a mudanca pedida" ON public.orcamento_mudanca AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM quotes q
+  WHERE (q.id = orcamento_mudanca.quote_id))));
 CREATE POLICY "Admins and managers manage order_items" ON public.order_items AS PERMISSIVE FOR ALL TO "authenticated" USING (is_admin_or_manager(auth.uid())) WITH CHECK (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Users insert own order items" ON public.order_items AS PERMISSIVE FOR INSERT TO public WITH CHECK ((EXISTS ( SELECT 1
    FROM orders o
@@ -36863,7 +36945,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1947)
+-- 12. GRANTS (1951)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -37379,7 +37461,9 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.onboarding_journe
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_journeys TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.onboarding_steps TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.onboarding_steps TO service_role;
+GRANT SELECT ON TABLE public.orcamento_mudanca TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.order_items TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.orcamento_mudanca TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_items TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.order_status_events TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_status_events TO service_role;
@@ -38547,6 +38631,8 @@ GRANT EXECUTE ON FUNCTION public.notify_asset_influence_boost() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_sale_completion() TO service_role;
 GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_role;
 GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
@@ -38846,7 +38932,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4738)
+-- 14. COMENTARIOS (4743)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -39096,6 +39182,7 @@ COMMENT ON TABLE public.objection_library IS 'Tabela public.objection_library. E
 COMMENT ON TABLE public.objections_library IS 'Biblioteca de objeções comerciais, respostas sugeridas e indicadores de uso.';
 COMMENT ON TABLE public.onboarding_journeys IS 'Jornadas de onboarding de contas, com progresso e responsável.';
 COMMENT ON TABLE public.onboarding_steps IS 'Tabela public.onboarding_steps. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), journey_id uuid NOT NULL, title text NOT NULL, description text NULLABLE, order_index integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''pending''::text, due_date date NULLABLE, completed_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: journey_id → public.onboarding_journeys(id).';
+COMMENT ON TABLE public.orcamento_mudanca IS 'Mudanca que o cliente pediu no orcamento enviado. Fica aberta ate o orcamento ser enviado de novo.';
 COMMENT ON TABLE public.order_items IS 'Tabela public.order_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, product_name text NOT NULL, quantity integer NOT NULL DEFAULT 1, unit_price numeric(12,2) NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.order_status_events IS 'Tabela public.order_status_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, status text NOT NULL, description text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.orders IS 'Tabela public.orders. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NULLABLE, order_number text NOT NULL, status text NOT NULL DEFAULT ''pending''::text, subtotal numeric(12,2) NOT NULL DEFAULT 0, shipping numeric(12,2) NOT NULL DEFAULT 0, total numeric(12,2) NOT NULL DEFAULT 0, cancellation_reason text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), quote_id uuid NULLABLE, client_id uuid NULLABLE, salesperson_id uuid NULLABLE, notes text NULLABLE, metadata jsonb NULLABLE DEFAULT ''{}''::jsonb. Relacionamentos FK: client_id → public.clients(id); quote_id → public.quotes(id); salesperson_id → public.salespeople(id).';
@@ -41476,6 +41563,9 @@ COMMENT ON COLUMN public.onboarding_steps.journey_id IS 'Coluna journey_id da ta
 COMMENT ON COLUMN public.onboarding_steps.order_index IS 'Coluna order_index da tabela public.onboarding_steps. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 0.';
 COMMENT ON COLUMN public.onboarding_steps.status IS 'Coluna status da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL. Valor padrão: ''pending''::text.';
 COMMENT ON COLUMN public.onboarding_steps.title IS 'Coluna title da tabela public.onboarding_steps. Tipo PostgreSQL: text. Não aceita NULL.';
+COMMENT ON COLUMN public.orcamento_mudanca.canal IS 'Por onde o cliente respondeu: whatsapp, email, telefone ou reuniao.';
+COMMENT ON COLUMN public.orcamento_mudanca.task_id IS 'Tarefa aberta para o vendedor do orcamento.';
+COMMENT ON COLUMN public.orcamento_mudanca.texto IS 'O que o cliente pediu, nas palavras dele.';
 COMMENT ON COLUMN public.order_items.created_at IS 'Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public.order_items.eh_frete IS 'Linha de frete do orcamento do Gifts (gifts_tipo = frete): soma em valor_frete e nao vai como produto.';
 COMMENT ON COLUMN public.order_items.fornecimento IS 'liso: Compras compra ja. fabricado: espera a O.S. fechada. Vem do Gifts ou o vendedor informa.';
@@ -43570,6 +43660,7 @@ COMMENT ON FUNCTION public.match_weekly_players() IS 'Pareamento semanal idempot
 COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade de public.activities em public.account_activities, resolvendo a conta por sales.account_id. Produtor único da tabela, que antes só tinha leitores (calculate_account_score e customer-success-hub).';
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
 COMMENT ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) IS 'Chamada pela edge send-quote-to-client antes do e-mail: grava a validade padrao e diz se o pedido minimo barra o envio.';
+COMMENT ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) IS 'Registra a mudanca que o cliente pediu, abre tarefa para o vendedor e pausa a cadencia do orcamento.';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';

@@ -50,6 +50,7 @@ import { QuoteDetailDialog } from '@/components/quotes/QuoteDetailDialog';
 import { useFormDraft } from '@/hooks/useFormDraft';
 import { migrateLegacyDraft } from '@/lib/draftMigration';
 import { QuoteCard } from '@/components/quotes/QuoteCard';
+import { mudancaEmAberto, useMudancasPedidas } from '@/hooks/quotes/useMudancasPedidas';
 import { VirtualizedList } from '@/components/ui/virtualized-list';
 import { motion } from 'framer-motion';
 import { PageTransition } from '@/components/transitions/PageTransition';
@@ -92,6 +93,7 @@ export default function Orcamentos() {
   const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   const { salesperson, user } = useAuth();
 
+  const { data: mudancasPedidas } = useMudancasPedidas();
   const { data: quotes, isLoading, isError, refetch } = useQuotes(statusFilter);
   const { data: summary } = useQuoteSummary();
   const createQuote = useCreateQuote();
@@ -874,6 +876,7 @@ export default function Orcamentos() {
                       onView={setSelectedQuote}
                       onUpdateStatus={updateStatus.mutate}
                       onDelete={deleteQuote.mutate}
+                      mudanca={mudancaEmAberto(mudancasPedidas, quote as Quote)}
                     />
                   </div>
                 )}

@@ -33,6 +33,10 @@ export type Database = {
         }
         Returns: Json
       }
+      orcamento_registrar_mudanca: {
+        Args: { p_canal: string; p_quote_id: string; p_texto: string }
+        Returns: string
+      }
       ranking_com_demonstracao: {
         Args: never
         Returns: {
@@ -12971,6 +12975,52 @@ export type Database = {
             columns: ["journey_id"]
             isOneToOne: false
             referencedRelation: "onboarding_journeys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orcamento_mudanca: {
+        Row: {
+          canal: string
+          id: string
+          quote_id: string
+          registrado_em: string
+          registrado_por: string | null
+          task_id: string | null
+          texto: string
+        }
+        ComputedFields: never
+        Insert: {
+          canal: string
+          id?: string
+          quote_id: string
+          registrado_em?: string
+          registrado_por?: string | null
+          task_id?: string | null
+          texto: string
+        }
+        Update: {
+          canal?: string
+          id?: string
+          quote_id?: string
+          registrado_em?: string
+          registrado_por?: string | null
+          task_id?: string | null
+          texto?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamento_mudanca_quote_id_fkey"
+            columns: ["quote_id"]
+            isOneToOne: false
+            referencedRelation: "quotes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_mudanca_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
             referencedColumns: ["id"]
           },
         ]
