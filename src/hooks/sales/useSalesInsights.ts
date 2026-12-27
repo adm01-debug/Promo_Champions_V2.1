@@ -57,35 +57,39 @@ export function useSalesInsights() {
 
       // Etapa 165 (A-24): o banco devolve uma linha por (cliente, vendedor) ganho.
       // Antes descia a venda linha a linha — e o historico inteiro sem filtro.
-      const [currentRes, prevRes, allRes, clientsRes] = await Promise.all([
-        supabase.rpc(
-          'bi_vendas_ganhas_por_cliente' as never,
-          {
+      // O PostgREST corta a resposta em 1000 linhas; o historico por (cliente,
+      // vendedor) passa disso, entao pagina com ordem estavel.
+      const ganhasPorCliente = async (periodo: { p_desde?: string; p_ate?: string }) => {
+        const linhas: GanhasPorCliente[] = [];
+        for (let de = 0; ; de += 1000) {
+          const { data, error } = await supabase
+            .rpc('bi_vendas_ganhas_por_cliente', {
+              ...periodo,
+              p_statuses: [...WON_SALE_STATUSES],
+            })
+            .order('cliente')
+            .order('vendedor_id')
+            .range(de, de + 999);
+          if (error) throw error;
+          linhas.push(...(data ?? []));
+          if ((data?.length ?? 0) < 1000) return linhas;
+        }
+      };
+
+      const [currentRows, prevRows, allRows, untilPrevRows, clientsRes] =
+        await Promise.all([
+          ganhasPorCliente({
             p_desde: monthStart.toISOString(),
             p_ate: monthEnd.toISOString(),
-            p_statuses: [...WON_SALE_STATUSES],
-          } as never
-        ),
-        supabase.rpc(
-          'bi_vendas_ganhas_por_cliente' as never,
-          {
+          }),
+          ganhasPorCliente({
             p_desde: prevMonthStart.toISOString(),
             p_ate: prevMonthEnd.toISOString(),
-            p_statuses: [...WON_SALE_STATUSES],
-          } as never
-        ),
-        supabase.rpc(
-          'bi_vendas_ganhas_por_cliente' as never,
-          {
-            p_statuses: [...WON_SALE_STATUSES],
-          } as never
-        ),
-        supabase.from('clients').select('name, company'),
-      ]);
-
-      if (currentRes.error) throw currentRes.error;
-      if (prevRes.error) throw prevRes.error;
-      if (allRes.error) throw allRes.error;
+          }),
+          ganhasPorCliente({}),
+          ganhasPorCliente({ p_ate: prevMonthEnd.toISOString() }),
+          supabase.from('clients').select('name, company'),
+        ]);
 
       const clients = clientsRes.data || [];
 
@@ -107,9 +111,10 @@ export function useSalesInsights() {
         return Array.from(mapa.values());
       };
 
-      const current = somarPorCliente((currentRes.data ?? []) as GanhasPorCliente[]);
-      const previous = somarPorCliente((prevRes.data ?? []) as GanhasPorCliente[]);
-      const allTime = somarPorCliente((allRes.data ?? []) as GanhasPorCliente[]);
+      const current = somarPorCliente(currentRows);
+      const previous = somarPorCliente(prevRows);
+      const allTime = somarPorCliente(allRows);
+      const allTimeUntilPrevMonth = somarPorCliente(untilPrevRows);
 
       // --- Ticket Medio ---
       const calcAvgTicket = (rows: AgregadoCliente[]) => {
@@ -138,15 +143,17 @@ export function useSalesInsights() {
         .slice(0, 8);
 
       // --- Taxa de Recompra ---
+      // "vs mes anterior" compara a mesma medida (historico acumulado) hoje e no
+      // fechamento do mes passado.
+      const taxaDeRecompra = (rows: AgregadoCliente[]) =>
+        rows.length > 0
+          ? (rows.filter(r => r.compras >= 2).length / rows.length) * 100
+          : 0;
+
       const totalUniqueClients = allTime.length;
       const totalRepurchaseClients = allTime.filter(r => r.compras >= 2).length;
-      const repurchaseRateGlobal =
-        totalUniqueClients > 0 ? (totalRepurchaseClients / totalUniqueClients) * 100 : 0;
-
-      const prevTotalUnique = previous.length;
-      const prevRepurchase = previous.filter(r => r.compras >= 2).length;
-      const repurchaseRatePrevMonth =
-        prevTotalUnique > 0 ? (prevRepurchase / prevTotalUnique) * 100 : 0;
+      const repurchaseRateGlobal = taxaDeRecompra(allTime);
+      const repurchaseRatePrevMonth = taxaDeRecompra(allTimeUntilPrevMonth);
       const repurchaseRateChange =
         repurchaseRatePrevMonth > 0
           ? ((repurchaseRateGlobal - repurchaseRatePrevMonth) / repurchaseRatePrevMonth) *

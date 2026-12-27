@@ -7,11 +7,9 @@ import {
   verifyHmacSha256Signature,
 } from "../_shared/webhook-auth.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
-import {
-  collectErrors,
-  validateString,
-  validationErrorResponse,
-} from "../_shared/validation.ts";
+import { collectErrors, validateString } from "../_shared/validation.ts";
+import { type ErrorCode, errorEnvelope } from "../_shared/http-envelope.ts";
+import { recordInboundInteraction } from "../_shared/channel-interactions.ts";
 import {
   type NormalizedMessageStatus,
   previousStatusesFor,
@@ -290,11 +288,27 @@ Deno.serve(
     // Webhook server-to-server: chamador sem Origin recebe a 1ª origem da
     // allowlist; um Origin só é ecoado se estiver na allowlist (nunca "*").
     const cors = getCorsHeaders(req);
+    const fail = (
+      code: ErrorCode,
+      message: string,
+      status?: number,
+      details?: unknown,
+    ): Response => {
+      const res = errorEnvelope(code, message, {
+        requestId: ctx.requestId,
+        status,
+        details,
+      });
+      for (const [name, value] of Object.entries(cors)) {
+        res.headers.set(name, value);
+      }
+      return res;
+    };
     if (req.method === "OPTIONS") {
       return new Response(null, { headers: cors });
     }
     if (req.method !== "POST") {
-      return json({ ok: false, error: "method_not_allowed" }, 405, cors);
+      return fail("BAD_REQUEST", "method_not_allowed", 405);
     }
 
     const limited = enforceRateLimit(req, {
@@ -306,15 +320,15 @@ Deno.serve(
 
     const rawBody = await readUtf8BodyWithinLimit(req, MAX_BODY_BYTES);
     if (rawBody === null) {
-      return json({ ok: false, error: "payload_too_large" }, 413, cors);
+      return fail("BAD_REQUEST", "payload_too_large", 413);
     }
 
     const authentication = await authenticate(req, rawBody);
     if (!authentication.ok) {
-      return json(
-        { ok: false, error: authentication.code },
+      return fail(
+        authentication.status === 401 ? "UNAUTHORIZED" : "INTERNAL_ERROR",
+        authentication.code,
         authentication.status,
-        cors,
       );
     }
 
@@ -326,7 +340,7 @@ Deno.serve(
       }
       event = parsed as EvolutionEvent;
     } catch {
-      return json({ ok: false, error: "invalid_json" }, 400, cors);
+      return fail("BAD_REQUEST", "invalid_json");
     }
 
     const payloadErrors = collectErrors([
@@ -334,13 +348,13 @@ Deno.serve(
       validateString(event.instance, "instance", { maxLength: 200 }),
     ]);
     if (payloadErrors.length) {
-      return validationErrorResponse(payloadErrors, cors);
+      return fail("BAD_REQUEST", "Dados inválidos", 400, payloadErrors);
     }
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!supabaseUrl || !serviceRoleKey) {
-      return json({ ok: false, error: "server_misconfigured" }, 503, cors);
+      return fail("INTERNAL_ERROR", "server_misconfigured", 503);
     }
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
@@ -403,7 +417,7 @@ Deno.serve(
           }),
         ]);
         if (messageErrors.length) {
-          return validationErrorResponse(messageErrors, cors);
+          return fail("BAD_REQUEST", "Dados inválidos", 400, messageErrors);
         }
 
         const receivedAt = inbound.messageTimestamp
@@ -509,6 +523,23 @@ Deno.serve(
           }
         }
 
+        // Histórico do /multichannel. Roda também no duplicado (é idempotente);
+        // falha aqui não pode devolver 500 e travar a ingestão da resposta.
+        if (!isReaction) {
+          await recordInboundInteraction(supabase, {
+            from: inbound.fromPhone,
+            text: inbound.text,
+            pushName: inbound.pushName,
+            receivedAt,
+            providerMessageId: inbound.providerMessageId,
+            instanceOwnerIds,
+          }).catch((error) => {
+            ctx.log("error", "channel_interaction_record_failed", {
+              error: error?.message ?? String(error),
+            });
+          });
+        }
+
         if (isDuplicate) {
           return json({ ok: true, ignored: true, reason: "duplicate_ignored" }, 200, cors);
         }
@@ -529,7 +560,7 @@ Deno.serve(
       ctx.log("error", "whatsapp_inbound_processing_failed", {
         error: error instanceof Error ? error.message : String(error),
       });
-      return json({ ok: false, error: "processing_failed" }, 500, cors);
+      return fail("INTERNAL_ERROR", "processing_failed");
     }
   }),
 );

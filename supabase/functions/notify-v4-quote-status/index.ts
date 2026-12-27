@@ -3,6 +3,8 @@ import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { montarCallbackGifts } from "./contrato-gifts.ts";
+import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL");
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
@@ -53,25 +55,26 @@ async function postWithTimeout(url: string, payload: unknown, apiKey: string): P
   }
 }
 
-Deno.serve(withRequestId("notify-v4-quote-status", async (req, _ctx) => {
+Deno.serve(withRequestId("notify-v4-quote-status", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") {
-    return new Response(JSON.stringify({ error: "method_not_allowed" }), {
+    return errorEnvelope("BAD_REQUEST", "method_not_allowed", {
       status: 405,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      requestId: ctx.requestId,
     });
   }
 
   if (!supabaseUrl || !supabaseServiceKey) {
     log("error", "supabase_service_credentials_missing");
-    return new Response(JSON.stringify({ error: "service_not_configured" }), {
+    return errorEnvelope("INTERNAL_ERROR", "service_not_configured", {
       status: 503,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      requestId: ctx.requestId,
     });
   }
 
   const supabase = createClient(supabaseUrl, supabaseServiceKey);
+  // Cron/service_role, ou admin/manager pelo botão "Executar dispatcher".
   try {
     const authorized = await isAuthorizedCronRequest(req, async () => {
       const { data, error } = await supabase
@@ -83,18 +86,26 @@ Deno.serve(withRequestId("notify-v4-quote-status", async (req, _ctx) => {
       return (data as { value?: string | null } | null)?.value;
     });
     if (!authorized) {
-      return new Response(JSON.stringify({ error: "unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      const caller = await getUserClient(req);
+      const { data: allowed, error: roleError } = await caller.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller.userId } as never,
+      );
+      if (roleError) throw roleError;
+      if (!allowed) {
+        return errorEnvelope("FORBIDDEN", "forbidden", { requestId: ctx.requestId });
+      }
     }
   } catch (error) {
+    if (error instanceof UnauthorizedError) {
+      return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId: ctx.requestId });
+    }
     log("error", "cron_authorization_unavailable", {
       message: error instanceof Error ? error.message : String(error),
     });
-    return new Response(JSON.stringify({ error: "authorization_unavailable" }), {
+    return errorEnvelope("INTERNAL_ERROR", "authorization_unavailable", {
       status: 503,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+      requestId: ctx.requestId,
     });
   }
 
@@ -131,9 +142,8 @@ Deno.serve(withRequestId("notify-v4-quote-status", async (req, _ctx) => {
 
   if (error) {
     log("error", "v4_callback_fetch_failed", { message: error.message });
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    return errorEnvelope("INTERNAL_ERROR", "v4_callback_fetch_failed", {
+      requestId: ctx.requestId,
     });
   }
 

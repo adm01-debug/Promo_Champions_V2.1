@@ -1,3 +1,4 @@
+import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useQuery } from '@tanstack/react-query';
 import { WON_SALE_STATUSES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
@@ -61,7 +62,7 @@ export function useGoalsDashboard() {
         await Promise.all([
           supabase
             .from('salespeople')
-            .select('id, name, avatar_url, role, commission_rate')
+            .select('id, name, avatar_url, role')
             .eq('is_active', true),
           supabase
             .from('sales_goals')
@@ -122,8 +123,7 @@ export function useGoalsDashboard() {
         const onTrack = projection >= goalAmount;
 
         // Commission calculations
-        const commissionRate =
-          taxaPorVendedor.get(sp.id) ?? (Number(sp.commission_rate) || 10);
+        const commissionRate = taxaPorVendedor.get(sp.id) ?? COMISSAO_PADRAO_PCT;
         const currentCommission = currentSales * (commissionRate / 100);
         const projectedCommission = projection * (commissionRate / 100);
 

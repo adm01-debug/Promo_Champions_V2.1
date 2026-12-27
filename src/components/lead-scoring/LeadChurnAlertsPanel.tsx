@@ -16,6 +16,9 @@ interface LeadChurnAlertsPanelProps {
   onSelectLead: (leadId: string) => void;
   hasLeads: boolean;
   hotCount: number;
+  /** Leads com linha de risco calculada; 0 = ninguém foi avaliado. */
+  evaluatedCount: number;
+  totalCount: number;
 }
 
 export function LeadChurnAlertsPanel({
@@ -26,7 +29,16 @@ export function LeadChurnAlertsPanel({
   onSelectLead,
   hasLeads,
   hotCount,
+  evaluatedCount,
+  totalCount,
 }: LeadChurnAlertsPanelProps) {
+  const emptyMessage =
+    evaluatedCount === 0
+      ? 'Risco de churn não avaliado'
+      : evaluatedCount < totalCount
+        ? `Sem alertas nos ${evaluatedCount} de ${totalCount} leads avaliados`
+        : 'Base Segura: Sem Riscos';
+
   return (
     <div className="lg:col-span-4 space-y-6">
       <Card
@@ -172,11 +184,20 @@ export function LeadChurnAlertsPanel({
           ) : (
             <div className="text-center py-12">
               <div className="relative inline-block mb-4">
-                <ShieldAlert className="h-10 w-10 mx-auto text-emerald-500/20" />
-                <div className="absolute inset-0 bg-emerald-500/10 blur-xl rounded-full" />
+                <ShieldAlert
+                  className={cn(
+                    'h-10 w-10 mx-auto',
+                    evaluatedCount === 0
+                      ? 'text-muted-foreground/30'
+                      : 'text-emerald-500/20'
+                  )}
+                />
+                {evaluatedCount > 0 && (
+                  <div className="absolute inset-0 bg-emerald-500/10 blur-xl rounded-full" />
+                )}
               </div>
               <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
-                Base Segura: Sem Riscos
+                {emptyMessage}
               </p>
             </div>
           )}

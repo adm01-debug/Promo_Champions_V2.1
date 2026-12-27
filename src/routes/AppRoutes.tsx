@@ -192,6 +192,7 @@ import {
   AdminRankingApiPlaygroundPage,
   AdminComercial,
   AlcadaDesconto,
+  RegrasDoOrcamento,
   UsageAnalytics,
   Competencias,
   CustomerSuccessHubPage,
@@ -203,10 +204,12 @@ import {
   Index,
   RaceSpectator,
   OrderDetailPage,
+  EnviosParciais,
   SalesReportPage,
   AcompanhamentoPedidos,
   AcompanhamentoPedidoDetalhe,
   MomentosCriticos,
+  AlteracoesDePedido,
 } from './lazyPages';
 
 // Helper to wrap admin-only routes
@@ -1178,10 +1181,26 @@ export function AppRoutes() {
                           }
                         />
                         <Route
+                          path="/admin/envios-parciais"
+                          element={
+                            <ComercialApprover>
+                              <EnviosParciais />
+                            </ComercialApprover>
+                          }
+                        />
+                        <Route
                           path="/admin/alcada-desconto"
                           element={
                             <ComercialApprover>
                               <AlcadaDesconto />
+                            </ComercialApprover>
+                          }
+                        />
+                        <Route
+                          path="/admin/regras-do-orcamento"
+                          element={
+                            <ComercialApprover>
+                              <RegrasDoOrcamento />
                             </ComercialApprover>
                           }
                         />
@@ -1286,6 +1305,15 @@ export function AppRoutes() {
                           element={
                             <ProtectedRoute>
                               <AcompanhamentoPedidoDetalhe />
+                            </ProtectedRoute>
+                          }
+                        />
+
+                        <Route
+                          path="/alteracoes-de-pedido"
+                          element={
+                            <ProtectedRoute>
+                              <AlteracoesDePedido />
                             </ProtectedRoute>
                           }
                         />

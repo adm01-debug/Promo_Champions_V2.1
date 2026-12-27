@@ -9,9 +9,9 @@ import { ptBR } from 'date-fns/locale';
 interface PriceAlert {
   id: string;
   alert_type: string;
-  old_price: number;
+  old_price: number | null;
   new_price: number;
-  price_change_percent: number;
+  price_change_percent: number | null;
   is_read: boolean;
   created_at: string;
   products?: { name: string };
@@ -56,7 +56,9 @@ export const PriceAlertsPanel = React.memo(function PriceAlertsPanel({
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    {alert.alert_type === 'price_drop' ? (
+                    {alert.alert_type === 'competitor_threat' ? (
+                      <AlertTriangle className="h-4 w-4 text-destructive" />
+                    ) : alert.alert_type === 'price_drop' ? (
                       <TrendingDown className="h-4 w-4 text-status-success" />
                     ) : (
                       <TrendingUp className="h-4 w-4 text-destructive" />
@@ -64,7 +66,9 @@ export const PriceAlertsPanel = React.memo(function PriceAlertsPanel({
                     <span className="font-medium">{alert.products?.name}</span>
                     <span className="text-muted-foreground">•</span>
                     <span className="text-sm text-muted-foreground">
-                      {alert.suppliers?.name}
+                      {alert.alert_type === 'competitor_threat'
+                        ? 'Concorrente'
+                        : alert.suppliers?.name}
                     </span>
                   </div>
                   <Badge
@@ -72,11 +76,17 @@ export const PriceAlertsPanel = React.memo(function PriceAlertsPanel({
                       alert.alert_type === 'price_drop' ? 'default' : 'destructive'
                     }
                   >
-                    {alert.price_change_percent?.toFixed(1)}%
+                    {alert.alert_type === 'competitor_threat'
+                      ? 'Concorrência'
+                      : `${alert.price_change_percent?.toFixed(1)}%`}
                   </Badge>
                 </div>
                 <div className="text-sm text-muted-foreground mt-1">
-                  {alert.old_price && formatCurrency(alert.old_price)} →{' '}
+                  {alert.alert_type === 'competitor_threat' ? (
+                    <>Preço do concorrente: </>
+                  ) : (
+                    <>{alert.old_price && formatCurrency(alert.old_price)} → </>
+                  )}
                   {formatCurrency(alert.new_price)}
                   <span className="ml-2">•</span>
                   <span className="ml-2">

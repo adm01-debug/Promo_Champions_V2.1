@@ -24,10 +24,10 @@ export function useWinLossRealtime(opts?: { onNewPattern?: () => void }) {
         { event: 'INSERT', schema: 'public', table: 'win_loss_patterns' },
         payload => {
           qc.invalidateQueries({ queryKey: ['win-loss-patterns'] });
-          const p = payload.new as { name?: string } | null;
+          const p = payload.new as { label?: string } | null;
           const onNewPattern = onNewPatternRef.current;
           toast.success('Novo padrão detectado!', {
-            description: p?.name ?? 'Padrão Win/Loss identificado pela IA.',
+            description: p?.label ?? 'Padrão Win/Loss identificado pela IA.',
             action: onNewPattern
               ? { label: 'Ver', onClick: () => onNewPattern() }
               : undefined,

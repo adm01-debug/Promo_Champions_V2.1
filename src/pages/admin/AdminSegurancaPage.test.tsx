@@ -41,7 +41,7 @@ describe('AdminSegurancaPage', () => {
     const user = userEvent.setup();
     render(<AdminSegurancaPage />);
     const abas: Array<[string, string]> = [
-      ['Bloqueio por país', 'painel-pais'],
+      ['Cadastro de países', 'painel-pais'],
       ['Visitantes', 'painel-visitantes'],
       ['Eventos', 'painel-eventos'],
       ['Segundo fator', 'painel-mfa'],

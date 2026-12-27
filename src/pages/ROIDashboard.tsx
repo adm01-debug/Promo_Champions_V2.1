@@ -152,8 +152,8 @@ const ROIDashboard = () => {
                 data-testid="roi-aviso-comissao"
               >
                 {comissao.falhou
-                  ? 'Não foi possível ler a regra de comissão vigente: o custo usa a taxa do cadastro de cada vendedor.'
-                  : `Comissão pela regra vigente em ${comissao.total - comissao.semRegra} de ${comissao.total} vendedores; ${comissao.semRegra} sem regra ativa entraram com a taxa do cadastro.`}
+                  ? 'Não foi possível ler a regra de comissão vigente: o custo usa o padrão de 4%.'
+                  : `Comissão pela regra vigente em ${comissao.total - comissao.semRegra} de ${comissao.total} vendedores; ${comissao.semRegra} sem regra ativa entraram com o padrão de 4%.`}
               </p>
             ) : null}
           </div>

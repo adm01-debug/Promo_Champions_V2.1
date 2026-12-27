@@ -40,6 +40,11 @@ export interface AlcadaLinha {
   criado_em: string;
 }
 
+/** Linha em vigor ou agendada. `vigente` segue a regra do banco (CURRENT_DATE, UTC). */
+export interface AlcadaAtiva extends AlcadaLinha {
+  vigente: boolean;
+}
+
 export interface AlcadaHistoricoLinha {
   id: string;
   alcada_id: string;
@@ -99,16 +104,22 @@ export interface AvaliacaoDesconto {
 export function useAlcadasVigentes() {
   return useQuery({
     queryKey: ['alcada-desconto', 'vigentes'],
-    queryFn: async (): Promise<AlcadaLinha[]> => {
+    queryFn: async (): Promise<AlcadaAtiva[]> => {
+      // Mesma data que comercial_alcada_vigente compara no banco.
+      const hoje = new Date().toISOString().slice(0, 10);
       const { data, error } = await supabase
         .from('comercial_alcada_desconto')
         .select(
           'id, salesperson_id, percentual, vigencia_inicio, vigencia_fim, motivo, criado_por, criado_em'
         )
-        .is('vigencia_fim', null)
+        // Alcada temporaria (com data "Ate") continua em vigor ate vencer.
+        .or(`vigencia_fim.is.null,vigencia_fim.gte.${hoje}`)
         .order('vigencia_inicio', { ascending: false });
       if (error) throw error;
-      return (data ?? []) as AlcadaLinha[];
+      return ((data ?? []) as AlcadaLinha[]).map(linha => ({
+        ...linha,
+        vigente: linha.vigencia_inicio <= hoje,
+      }));
     },
   });
 }

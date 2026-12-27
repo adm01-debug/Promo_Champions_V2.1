@@ -23,7 +23,8 @@ interface Props {
   from: string;
   to: string;
   level: Level;
-  salespersonId: string;
+  /** Ids de `notifications.user_id` do vendedor filtrado; `null` = todos. */
+  sellerUserIds: string[] | null;
 }
 
 const LEVEL_COLORS: Record<Exclude<Level, 'all'>, string> = {
@@ -49,10 +50,10 @@ export const ChurnHistoryChart: React.FC<Props> = ({
   from,
   to,
   level,
-  salespersonId,
+  sellerUserIds,
 }) => {
   const { data, isLoading } = useQuery({
-    queryKey: ['churn-history-chart', { from, to, level, salespersonId }],
+    queryKey: ['churn-history-chart', { from, to, level, sellerUserIds }],
     queryFn: async (): Promise<Row[]> => {
       let q = supabase
         .from('notifications')
@@ -62,7 +63,8 @@ export const ChurnHistoryChart: React.FC<Props> = ({
         .lte('created_at', new Date(to + 'T23:59:59').toISOString())
         .limit(5000);
       if (level !== 'all') q = q.eq('metadata->>level', level);
-      if (salespersonId !== 'all') q = q.eq('user_id', salespersonId);
+      // chunked-in-safe: no máximo dois ids (vendedor e login)
+      if (sellerUserIds) q = q.in('user_id', sellerUserIds);
       const { data, error } = await q;
       if (error) throw error;
       return (data ?? []) as Row[];

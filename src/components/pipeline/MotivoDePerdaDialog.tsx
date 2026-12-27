@@ -36,8 +36,8 @@ interface Props {
 /**
  * Pergunta por que a venda foi perdida, logo depois de ela ir para "Perdido".
  *
- * O motivo é OBRIGATÓRIO (cartão RB-042, lista do dono: Valor, Prazo,
- * Atendimento, Desistiu da compra): o diálogo não tem "registrar depois" e não
+ * O motivo é OBRIGATÓRIO (cartão RB-042, lista de 7 motivos do
+ * dono): o diálogo não tem "registrar depois" e não
  * fecha por Esc, clique fora ou X. A única saída sem motivo é quando a gravação
  * falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que
  * não consegue salvar, e o erro fica na mensagem.

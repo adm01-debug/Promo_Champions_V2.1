@@ -8,6 +8,7 @@ import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { substituiSeTiverConteudo } from "./substituir.ts";
+import { criticosNovos, LIMIAR_CRITICO } from "./alertas.ts";
 
 import { aggregateDeDimensoes, rotuloUtil } from "./dimensoes.ts";
 import type { AnaliseComOrigem } from "./dimensoes.ts";
@@ -391,10 +392,27 @@ Deno.serve(
         },
       });
 
+      // Lido antes da troca: é o que diz se um padrão crítico é novidade.
+      const { data: anteriores, error: erroAnteriores } = await admin
+        .from("win_loss_patterns")
+        .select("pattern_type,label,confidence")
+        .gt("confidence", LIMIAR_CRITICO);
+
       const statusPatterns = await substituiSeTiverConteudo(
         patterns,
         ioDe("win_loss_patterns"),
       );
+
+      // Sem a lista anterior não dá para saber o que é novo: não alerta.
+      if (statusPatterns === "substituido" && !erroAnteriores) {
+        for (const padrao of criticosNovos(anteriores ?? [], patterns)) {
+          const { error } = await admin.functions.invoke("notify-critical-pattern", {
+            body: { name: padrao.label, confidence: padrao.confidence },
+          });
+          // Falha no e-mail não derruba a mineração já gravada.
+          if (error) ctx.log("warn", "alerta_padrao_critico_falhou", { error: error.message });
+        }
+      }
 
       const { insights, motivo } = await generateInsights(patterns, analyses.length);
       const statusInsights = await substituiSeTiverConteudo(

@@ -12,10 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Globe, Plus, Trash2, Search, Shield, AlertTriangle, MapPin } from 'lucide-react';
+import { Globe, Plus, Trash2, Search, AlertTriangle, MapPin } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   AlertDialog,
@@ -113,7 +112,6 @@ interface AllowedCountry {
 export function GeoBlockingManager() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('');
-  const [isWhitelistMode, setIsWhitelistMode] = useState(true);
   const queryClient = useQueryClient();
 
   const { data: allowedCountries, isLoading: isLoadingCountries } = useQuery({
@@ -153,13 +151,13 @@ export function GeoBlockingManager() {
         country_name: country.name,
         is_active: true,
         blocked_by: user?.id,
-        reason: 'Adicionado à whitelist',
+        reason: 'Adicionado ao cadastro',
       });
       if (error) throw error;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['geo-allowed-countries'] });
-      toast.success('País adicionado à whitelist!');
+      toast.success('País adicionado ao cadastro!');
       setSelectedCountry('');
     },
     onError: (error: Error) => {
@@ -178,7 +176,7 @@ export function GeoBlockingManager() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['geo-allowed-countries'] });
-      toast.success('País removido da whitelist!');
+      toast.success('País removido do cadastro!');
     },
     onError: (error: Error) => {
       toast.error('Erro ao remover país: ' + error.message);
@@ -233,50 +231,32 @@ export function GeoBlockingManager() {
         allowedAccessCount={allowedAccessCount}
       />
 
-      {/* Whitelist mode */}
+      {/* Só cadastro: o login não identifica o país do acesso. */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-linear-to-br from-primary/20 to-primary/10">
-                <Globe className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <CardTitle>Modo Whitelist Global</CardTitle>
-                <CardDescription>
-                  Apenas países na lista podem acessar o sistema
-                </CardDescription>
-              </div>
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-linear-to-br from-primary/20 to-primary/10">
+              <Globe className="h-5 w-5 text-primary" />
             </div>
-            <div className="flex items-center gap-3">
-              <Label htmlFor="whitelist-mode" className="text-sm text-muted-foreground">
-                Whitelist Ativa
-              </Label>
-              <Switch
-                id="whitelist-mode"
-                checked={isWhitelistMode}
-                onCheckedChange={setIsWhitelistMode}
-              />
+            <div>
+              <CardTitle>Cadastro de países</CardTitle>
+              <CardDescription>
+                Lista de referência, sem efeito sobre quem acessa o sistema
+              </CardDescription>
             </div>
           </div>
         </CardHeader>
         <CardContent>
-          {isWhitelistMode ? (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-success/10 border border-success/20">
-              <Shield className="h-5 w-5 text-success" />
-              <span className="text-sm text-success dark:text-success">
-                Modo Whitelist ativo: Somente países listados abaixo podem acessar o
-                sistema.
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 p-3 rounded-lg bg-rank-gold/10 border border-rank-gold/20">
-              <AlertTriangle className="h-5 w-5 text-rank-gold" />
-              <span className="text-sm text-rank-gold dark:text-rank-gold">
-                Modo Whitelist desativado: Todos os países podem acessar o sistema.
-              </span>
-            </div>
-          )}
+          <div
+            role="note"
+            className="flex items-center gap-2 p-3 rounded-lg bg-rank-gold/10 border border-rank-gold/20"
+          >
+            <AlertTriangle className="h-5 w-5 shrink-0 text-rank-gold" />
+            <span className="text-sm text-rank-gold dark:text-rank-gold">
+              Somente cadastro: o sistema não identifica o país no login. Ninguém é
+              bloqueado nem liberado por esta lista.
+            </span>
+          </div>
         </CardContent>
       </Card>
 
@@ -285,7 +265,7 @@ export function GeoBlockingManager() {
         <CardHeader>
           <CardTitle className="text-section-title flex items-center gap-2">
             <Plus className="h-5 w-5" />
-            Adicionar País à Whitelist
+            Adicionar país ao cadastro
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -324,7 +304,7 @@ export function GeoBlockingManager() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-section-title flex items-center gap-2">
               <MapPin className="h-5 w-5" />
-              Países na Whitelist ({filteredCountries.length})
+              Países cadastrados ({filteredCountries.length})
             </CardTitle>
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -341,8 +321,8 @@ export function GeoBlockingManager() {
           {filteredCountries.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
               <Globe className="h-12 w-12 mx-auto mb-3 opacity-50" />
-              <p>Nenhum país na whitelist</p>
-              <p className="text-sm">Adicione países para permitir acesso</p>
+              <p>Nenhum país cadastrado</p>
+              <p className="text-sm">Adicionar um país não muda o acesso de ninguém</p>
             </div>
           ) : (
             <ScrollArea className="h-[400px]">
@@ -399,9 +379,8 @@ export function GeoBlockingManager() {
                           <AlertDialogHeader>
                             <AlertDialogTitle>Remover país?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              Isso removerá <strong>{country.country_name}</strong> da
-                              whitelist. Usuários deste país não poderão mais acessar o
-                              sistema.
+                              Isso removerá <strong>{country.country_name}</strong> do
+                              cadastro. O acesso ao sistema não muda.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
