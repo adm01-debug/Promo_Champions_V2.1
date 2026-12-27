@@ -41,8 +41,8 @@ INSERT INTO public.cadences (id, name) VALUES (pg_temp.p(1), 'Cadencia'), (pg_te
 INSERT INTO public.prospect_cadences (id, cadence_id, quote_id, status, paused_reason) VALUES
   (pg_temp.p(3), pg_temp.p(1), pg_temp.q(1), 'active', NULL), (pg_temp.p(7), pg_temp.p(1), pg_temp.q(7), 'paused', 'response_detected:pediu_mudanca'), (pg_temp.p(8), pg_temp.p(1), pg_temp.q(8), 'active', NULL);
 INSERT INTO public.cadence_steps (id, cadence_id, day_number, action_type, title, step_order) VALUES (pg_temp.p(4), pg_temp.p(1), 1, 'email', 'Passo', 1);
-INSERT INTO public.cadence_tasks (prospect_cadence_id, step_id, due_date, action_type, title, status)
-SELECT c, pg_temp.p(4), CURRENT_DATE, 'email', 'Passo', st FROM (VALUES (pg_temp.p(3), 'pending'), (pg_temp.p(3), 'completed'), (pg_temp.p(7), 'pending'), (pg_temp.p(8), 'pending')) x(c, st);
+INSERT INTO public.cadence_tasks (prospect_cadence_id, cadence_step_id, scheduled_date, status)
+SELECT c, pg_temp.p(4), CURRENT_DATE + (row_number() OVER ())::int, st FROM (VALUES (pg_temp.p(3), 'pending'), (pg_temp.p(3), 'completed'), (pg_temp.p(7), 'pending'), (pg_temp.p(8), 'pending')) x(c, st);
 SELECT pg_temp.exige(pg_temp.ve(2) = 'expired|cancelled|Sem resposta' AND pg_temp.ve(3) = 'rejected|cancelled|Preço alto', 'cenario: ' || pg_temp.ve(2) || ' ' || pg_temp.ve(3));
 
 -- 1. o que nao e reabertura nao muda nada
