@@ -147,6 +147,7 @@ SELECT pg_temp.exige((SELECT status = 'pending' FROM public.orders WHERE id = pg
 SELECT public.pedido_direcao_definir('u5@cancela.local', false);
 SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(6), true)$$, 'SO_A_DIRECAO');
 SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(6), false, 'nao')$$, 'SO_A_DIRECAO');
+SELECT pg_temp.recusa($$SELECT public.pedido_cancelamento_decidir(pg_temp.c(2), true)$$, 'SO_A_DIRECAO');
 
 -- 8. depois da compra, a direcao aprova: o sinal vira credito e tudo o que dependia do pedido para
 SELECT pg_temp.entra(1);
