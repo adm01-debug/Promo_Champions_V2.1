@@ -15,9 +15,8 @@
 --
 -- Pedidos que ja existem nao mudam, e ninguem e avisado sobre eles.
 --
--- Rollback: DROP do gatilho trg_quem_grava_conferir em orders e de trg_order_items_quem_grava em order_items;
--- recriar tg_supply_outbox_personalizacao e private.pedido_formalizado_montar do schema.sql anterior; DROP das
--- funcoes criadas aqui. As colunas podem ficar.
+-- Rollback: DROP do gatilho trg_order_items_quem_grava em order_items; recriar tg_supply_outbox_personalizacao,
+-- tg_publica_pedido_formalizado e private.pedido_formalizado_montar do schema.sql anterior; DROP das funcoes criadas aqui. As colunas podem ficar.
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
@@ -96,39 +95,55 @@ CREATE TRIGGER trg_order_items_quem_grava
   BEFORE INSERT OR UPDATE OF gravacao_externa, gravacao_definida_por, gravacao_definida_em ON public.order_items
   FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_quem_grava();
 
-CREATE OR REPLACE FUNCTION private.tg_quem_grava_conferir()
-RETURNS trigger
+CREATE OR REPLACE FUNCTION private.quem_grava_conferir(p_order_id uuid)
+RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
 BEGIN
-  IF private.pedido_e_de_teste(NEW.id)
-     OR NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = NEW.id AND private.item_quem_grava(i) = 'nao_informado')
-     OR EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'quem_grava_a_conferir' AND n.metadata->>'order_id' = NEW.id::text) THEN
-    RETURN NULL;
+  IF private.pedido_e_de_teste(p_order_id)
+     OR NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = p_order_id AND private.item_quem_grava(i) = 'nao_informado')
+     OR EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'quem_grava_a_conferir' AND n.metadata->>'order_id' = p_order_id::text) THEN
+    RETURN;
   END IF;
   WITH compras AS (
     SELECT a.user_id FROM public.alteracao_pedido_aprovador a WHERE a.area = 'compras' AND a.ativo
   )
   INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
-  SELECT u.user_id, 'quem_grava_a_conferir', 'Confira quem grava os itens do pedido ' || NEW.order_number,
+  SELECT u.user_id, 'quem_grava_a_conferir', 'Confira quem grava os itens do pedido ' || o.order_number,
          'O orcamento nao diz se o fornecedor entrega gravado. O pedido segue; defina antes de comprar.',
-         'approval', 'high', '/acompanhamento-pedidos/' || NEW.id, 'Conferir', jsonb_build_object('order_id', NEW.id)
-    FROM (SELECT c.user_id FROM compras c
-          UNION SELECT r.user_id FROM public.user_roles r WHERE r.role::text = 'admin' AND NOT EXISTS (SELECT 1 FROM compras)) u;
-  RETURN NULL;
+         'approval', 'high', '/acompanhamento-pedidos/' || o.id, 'Conferir', jsonb_build_object('order_id', o.id)
+    FROM public.orders o, (SELECT c.user_id FROM compras c
+          UNION SELECT r.user_id FROM public.user_roles r WHERE r.role::text = 'admin' AND NOT EXISTS (SELECT 1 FROM compras)) u
+   WHERE o.id = p_order_id;
 EXCEPTION WHEN OTHERS THEN
   -- O aviso nunca impede o pedido.
-  RAISE WARNING 'aviso de quem grava falhou no pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
-  RETURN NULL;
+  RAISE WARNING 'aviso de quem grava falhou no pedido %: % (%)', p_order_id, SQLERRM, SQLSTATE;
 END;
 $$;
-DROP TRIGGER IF EXISTS trg_quem_grava_conferir ON public.orders;
-CREATE CONSTRAINT TRIGGER trg_quem_grava_conferir
-  AFTER INSERT OR UPDATE OF status ON public.orders
-  DEFERRABLE INITIALLY DEFERRED
-  FOR EACH ROW WHEN (NEW.status = 'confirmed') EXECUTE FUNCTION private.tg_quem_grava_conferir();
+
+-- Igual a que esta no ar, com a conferencia de quem grava quando o pedido e formalizado.
+CREATE OR REPLACE FUNCTION public.tg_publica_pedido_formalizado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  -- So a ENTRADA no estado formalizado; andar de confirmed para shipped nao repete.
+  IF TG_OP = 'UPDATE' AND OLD.status IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+    RETURN NULL;
+  END IF;
+  PERFORM private.quem_grava_conferir(NEW.id);
+  PERFORM private.pedido_formalizado_publicar(NEW.id);
+  RETURN NULL;
+EXCEPTION WHEN OTHERS THEN
+  -- O barramento nunca derruba a venda (mesma decisao de tg_sales_outbox_from_order).
+  RAISE WARNING 'barramento: pedido.formalizado falhou para o pedido %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NULL;
+END;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.item_ja_comprado(p_order_id uuid, p_item_id uuid)
 RETURNS boolean
@@ -237,7 +252,7 @@ BEGIN
     v_novo := v_novo || jsonb_build_object('gifts_item_id', v_item.gifts_item_id);
   END IF;
 
-  IF private.item_quem_grava(v_item) IN ('fornecedor', 'interna') THEN
+  IF private.item_quem_grava(v_item) IN ('fornecedor', 'interna', 'nenhuma') THEN
     v_novo := v_novo || jsonb_build_object('gravacao_externa', private.item_quem_grava(v_item) = 'fornecedor');
   ELSIF private.item_quem_grava(v_item) = 'misto' THEN
     v_novo := v_novo || jsonb_build_object('gravacoes', (
@@ -423,14 +438,15 @@ $function$;
 REVOKE ALL ON FUNCTION private.item_gravacoes(public.order_items) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.item_quem_grava(public.order_items) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_order_items_quem_grava() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.tg_quem_grava_conferir() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.tg_publica_pedido_formalizado() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.quem_grava_conferir(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.item_ja_comprado(uuid, uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pode_definir_quem_grava(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_formalizado_montar(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.tg_supply_outbox_personalizacao() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.pedido_quem_grava(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.pedido_item_definir_gravacao(uuid, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.item_gravacoes(public.order_items), private.item_quem_grava(public.order_items), private.item_ja_comprado(uuid, uuid),
+GRANT EXECUTE ON FUNCTION private.item_gravacoes(public.order_items), private.item_quem_grava(public.order_items), private.item_ja_comprado(uuid, uuid), private.quem_grava_conferir(uuid),
   private.pode_definir_quem_grava(uuid), private.pedido_formalizado_montar(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_quem_grava(uuid), public.pedido_item_definir_gravacao(uuid, boolean) TO authenticated, service_role;
 
