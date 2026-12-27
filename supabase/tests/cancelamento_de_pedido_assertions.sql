@@ -60,6 +60,9 @@ INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price
   (pg_temp.i(7), pg_temp.o(5), 'Caneca', 10, 100, false);
 ALTER TABLE public.quotes ENABLE TRIGGER USER; ALTER TABLE public.sales ENABLE TRIGGER USER; ALTER TABLE public.orders ENABLE TRIGGER USER; ALTER TABLE public.order_items ENABLE TRIGGER USER;
 INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, pedido_id) VALUES (pg_temp.o(3), 'b8100000-0000-4000-8000-000000000001', 1000, 5, 50, 'pending', pg_temp.o(3));
+ALTER TABLE public.commissions DISABLE TRIGGER USER;
+INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, pedido_id) VALUES (pg_temp.o(3), 'b8100000-0000-4000-8000-000000000006', 1000, 2, 20, 'paid', pg_temp.o(3));
+ALTER TABLE public.commissions ENABLE TRIGGER USER;
 CREATE FUNCTION pg_temp.fato(n int, p_tipo text, p_etapa text) RETURNS void LANGUAGE sql AS $$
   INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em) VALUES (md5(n || p_tipo)::uuid, p_tipo, 'teste', '{}', '{}', now());
   INSERT INTO public.pedido_fato (evento_id, order_id, tipo, etapa, titulo, ocorrido_em) VALUES (md5(n || p_tipo)::uuid, pg_temp.o(n), p_tipo, p_etapa, p_tipo, now()) $$;
@@ -153,7 +156,8 @@ SELECT pg_temp.exige((SELECT posso_decidir AND NOT posso_desistir FROM public.pe
 SELECT pg_temp.exige(public.pedido_cancelamento_decidir(pg_temp.c(3), true, 'autorizado') = 'aprovado' AND pg_temp.sit(3) = 'aprovado|sim|credito_cliente|compra', 'direcao aprova: ' || pg_temp.sit(3));
 SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.orders WHERE id = pg_temp.o(3)), 'pedido confirmado cancelado pela aprovacao');
 SELECT pg_temp.exige((SELECT status = 'cancelled' AND loss_reason = 'Desistiu da compra' FROM public.sales WHERE id = pg_temp.o(3)), 'a venda sai de ganha');
-SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.commissions WHERE sale_id = pg_temp.o(3)), 'comissao estornada');
+SELECT pg_temp.exige((SELECT string_agg(status, ',' ORDER BY status) = 'cancelled,paid' FROM public.commissions WHERE sale_id = pg_temp.o(3)), 'a comissao nao paga e estornada, mesmo com outra ja paga');
+SELECT pg_temp.exige((SELECT count(*) = 1 AND bool_and(user_id = pg_temp.u(5)) FROM public.notifications WHERE type = 'comissao_paga_com_pedido_cancelado' AND metadata->>'sale_id' = pg_temp.o(3)::text AND user_id::text LIKE 'a81%'), 'o administrador fica sabendo da comissao ja paga');
 SELECT pg_temp.exige((SELECT status = 'cancelada' FROM public.alteracao_pedido WHERE id = pg_temp.o(3)) AND (SELECT status = 'cancelado' FROM public.pedido_envio_parcial WHERE order_id = pg_temp.o(3)), 'alteracao e envio parcial encerrados');
 SELECT pg_temp.exige((SELECT array_agg(status ORDER BY order_item_id) = ARRAY['delivered', 'dead'] FROM public.supply_outbox WHERE order_id = pg_temp.o(3))
   AND (SELECT status = 'dead' FROM public.sales_outbox WHERE order_id = pg_temp.o(3)) AND (SELECT status = 'dead' FROM public.credit_outbox WHERE order_id = pg_temp.o(3)), 'o que nao saiu nao sai mais, e o que saiu fica');
