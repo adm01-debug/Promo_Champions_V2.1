@@ -172,7 +172,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 numeroDoPedido={order.order_number}
               />
               <AlteracaoPedidoCard pedido={order} itens={data.items} />
-              <CancelamentoPedidoCard pedidoId={order.id} situacao={order.status} />
+              <CancelamentoPedidoCard pedidoId={order.id} />
               {order.notes && (
                 <Card>
                   <CardHeader>

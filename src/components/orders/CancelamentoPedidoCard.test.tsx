@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CancelamentoPedido } from '@/hooks/orders/useCancelamentoPedido';
-import type { OrderStatus } from './orderHelpers';
 import { CancelamentoPedidoCard } from './CancelamentoPedidoCard';
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -20,23 +19,23 @@ const base: CancelamentoPedido = {
   solicitado_por: 'Vendedora',
   solicitado_em: '2026-12-27T18:00:00Z',
   material_comprado: 'nao',
-  material_observacao: null,
+  direto: false,
   status: 'aguardando_decisao',
   decidido_por: null,
   decidido_em: null,
   observacao: null,
   destino_do_sinal: null,
-  posso_responder_compra: false,
   posso_decidir: false,
   posso_desistir: false,
 };
 const respostas: Record<string, unknown> = {};
-const abre = (situacao: OrderStatus = 'confirmed') => {
+const abre = (caminho = 'gestao') => {
+  respostas.pedido_cancelamento_previa = { data: caminho, error: null };
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <CancelamentoPedidoCard pedidoId="o1" situacao={situacao} />
+      <CancelamentoPedidoCard pedidoId="o1" />
     </QueryClientProvider>
   );
   return userEvent.setup();
@@ -113,23 +112,34 @@ describe('cancelamento do pedido', () => {
     );
   });
 
-  it('Compras só vê a pergunta dela', async () => {
-    lista({
-      status: 'aguardando_compras',
-      material_comprado: 'nao_confirmado',
-      posso_responder_compra: true,
-    });
-    const pessoa = abre();
-    await pessoa.click(await screen.findByRole('button', { name: 'Ainda não comprado' }));
+  it('antes de pedir, a tela diz o que vai acontecer', async () => {
+    respostas.pedido_cancelamento_solicitar = { data: 'cancelado', error: null };
+    const pessoa = abre('direto');
+    await pessoa.click(await screen.findByRole('button', { name: 'Pedir cancelamento' }));
+    const janela = await screen.findByRole('dialog');
+    expect(within(janela).getByText(/cancelado na hora/)).toBeInTheDocument();
+    await pessoa.type(within(janela).getByLabelText('Por que cancelar'), 'mudou a data');
+    await pessoa.type(
+      within(janela).getByLabelText('O que o cliente escreveu'),
+      'pode cancelar'
+    );
+    await pessoa.click(within(janela).getByRole('button', { name: 'Cancelar o pedido' }));
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Pedido cancelado. Os outros setores foram avisados.'
+      )
+    );
+  });
+
+  it('sem resposta de Compras, diz que a direção decide', async () => {
+    lista({ material_comprado: 'nao_confirmado' });
+    abre('direcao');
+    expect(await screen.findByText(/Compras não confirmou/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Aprovar/ })).toBeNull();
-    expect(rpc).toHaveBeenCalledWith('pedido_cancelamento_responder_compra', {
-      p_id: 'c1',
-      p_comprado: false,
-    });
   });
 
   it('pedido despachado sem cancelamento não mostra o cartão', async () => {
-    abre('shipped');
+    abre('nao_cancela');
     await waitFor(() => expect(screen.queryByText('Cancelamento')).toBeNull());
   });
 

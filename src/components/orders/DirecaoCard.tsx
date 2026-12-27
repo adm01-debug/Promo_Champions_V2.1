@@ -19,8 +19,8 @@ export function DirecaoCard() {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          Decide o cancelamento de pedido com material já comprado. Uma pessoa basta, e
-          quem pediu não decide.
+          Decide o cancelamento de pedido com material já comprado, ou sem resposta de
+          Compras. Uma pessoa basta, e quem pediu não decide.
         </p>
         {direcao.isLoading && <Skeleton className="h-10 w-full" />}
         {direcao.isError && (

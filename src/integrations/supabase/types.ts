@@ -51,9 +51,9 @@ export type Database = {
           decidido_em: string
           decidido_por: string
           destino_do_sinal: string
+          direto: boolean
           id: string
           material_comprado: string
-          material_observacao: string
           mensagem_cliente: string
           motivo: string
           numero: string
@@ -61,15 +61,14 @@ export type Database = {
           order_id: string
           posso_decidir: boolean
           posso_desistir: boolean
-          posso_responder_compra: boolean
           solicitado_em: string
           solicitado_por: string
           status: string
         }[]
       }
-      pedido_cancelamento_responder_compra: {
-        Args: { p_comprado: boolean; p_id: string; p_observacao?: string }
-        Returns: undefined
+      pedido_cancelamento_previa: {
+        Args: { p_order_id: string }
+        Returns: string
       }
       pedido_cancelamento_solicitar: {
         Args: {

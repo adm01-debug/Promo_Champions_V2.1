@@ -6,13 +6,11 @@ import { Label } from '@/components/ui/label';
 import {
   useDecidirCancelamento,
   useDesistirCancelamento,
-  useResponderCompra,
   type CancelamentoPedido,
 } from '@/hooks/orders/useCancelamentoPedido';
 import { formatDateTime } from './orderHelpers';
 
 const SITUACAO: Record<CancelamentoPedido['status'], string> = {
-  aguardando_compras: 'Compras vai dizer se o material foi comprado',
   aguardando_decisao: 'Aguardando decisão',
   aprovado: 'Cancelado',
   recusado: 'Recusado: o pedido continua',
@@ -20,13 +18,13 @@ const SITUACAO: Record<CancelamentoPedido['status'], string> = {
 };
 
 function oSinal(c: CancelamentoPedido): string {
-  if (c.material_comprado === 'sim') {
-    return 'Material já comprado: a direção decide, e o sinal vira crédito do cliente.';
-  }
+  if (c.direto) return 'Ainda não estava confirmado nem pago: cancelado na hora.';
   if (c.material_comprado === 'nao') {
     return 'Material ainda não comprado: a gestão comercial decide, e o sinal volta inteiro.';
   }
-  return 'Se o material foi comprado, a direção decide e o sinal vira crédito. Se não, a gestão decide e o sinal volta inteiro.';
+  return c.material_comprado === 'sim'
+    ? 'Material já comprado: a direção decide, e o sinal vira crédito do cliente.'
+    : 'Compras não confirmou se o material foi comprado: a direção decide, e o sinal vira crédito do cliente.';
 }
 
 /** Um cancelamento, com só os botões que o banco diz que esta pessoa pode usar. */
@@ -36,11 +34,9 @@ export function CancelamentoResumo({
   cancelamento: CancelamentoPedido;
 }) {
   const [observacao, setObservacao] = useState('');
-  const responder = useResponderCompra();
   const decidir = useDecidirCancelamento();
   const desistir = useDesistirCancelamento();
-  const ocupado = responder.isPending || decidir.isPending || desistir.isPending;
-  const age = c.posso_responder_compra || c.posso_decidir;
+  const ocupado = decidir.isPending || desistir.isPending;
 
   return (
     <div className="space-y-3 text-sm">
@@ -58,9 +54,6 @@ export function CancelamentoResumo({
         {formatDateTime(c.solicitado_em)}
       </p>
       {c.status !== 'recusado' && c.status !== 'desistido' && <p>{oSinal(c)}</p>}
-      {c.material_observacao && (
-        <p className="text-muted-foreground">Compras: {c.material_observacao}</p>
-      )}
       {c.decidido_em && (
         <p className="text-muted-foreground">
           {c.decidido_por ?? 'Conta removida'}, {formatDateTime(c.decidido_em)}
@@ -68,10 +61,10 @@ export function CancelamentoResumo({
         </p>
       )}
 
-      {age && (
+      {c.posso_decidir && (
         <div className="space-y-1">
           <Label htmlFor={`cancelamento-obs-${c.id}`}>
-            {c.posso_decidir ? 'Observação (obrigatória para recusar)' : 'Observação'}
+            Observação (obrigatória para recusar)
           </Label>
           <Input
             id={`cancelamento-obs-${c.id}`}
@@ -82,25 +75,6 @@ export function CancelamentoResumo({
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        {c.posso_responder_compra && (
-          <>
-            <Button
-              size="sm"
-              disabled={ocupado}
-              onClick={() => responder.mutate({ id: c.id, comprado: true, observacao })}
-            >
-              Material já comprado
-            </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={ocupado}
-              onClick={() => responder.mutate({ id: c.id, comprado: false, observacao })}
-            >
-              Ainda não comprado
-            </Button>
-          </>
-        )}
         {c.posso_decidir && (
           <>
             <Button

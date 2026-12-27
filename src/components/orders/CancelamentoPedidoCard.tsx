@@ -17,34 +17,40 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import {
   cancelamentoAberto,
+  useCaminhoDoCancelamento,
   useCancelamentos,
   usePedirCancelamento,
+  type CaminhoDoCancelamento,
 } from '@/hooks/orders/useCancelamentoPedido';
-import type { OrderStatus } from './orderHelpers';
 import { CancelamentoResumo } from './CancelamentoResumo';
 
-const CANCELAVEIS: OrderStatus[] = ['pending', 'confirmed', 'preparing'];
+const O_QUE_ACONTECE: Record<CaminhoDoCancelamento, string> = {
+  direto:
+    'O pedido ainda não foi confirmado nem pago: ele é cancelado na hora, com o seu nome e o motivo.',
+  gestao:
+    'O pedido continua valendo até a gestão comercial decidir. Aprovado, o sinal volta inteiro ao cliente.',
+  direcao:
+    'O material já foi comprado, ou Compras não confirmou. O pedido continua valendo até a direção decidir. Aprovado, o sinal vira crédito do cliente.',
+  nao_cancela: '',
+};
 
 /** Pedido não se cancela mudando a situação: pede-se, e quem decide depende de o material ter sido comprado. */
-export function CancelamentoPedidoCard({
-  pedidoId,
-  situacao,
-}: {
-  pedidoId: string;
-  situacao: OrderStatus;
-}) {
+export function CancelamentoPedidoCard({ pedidoId }: { pedidoId: string }) {
   const [aberto, setAberto] = useState(false);
   const [motivo, setMotivo] = useState('');
   const [mensagem, setMensagem] = useState('');
   const lista = useCancelamentos(pedidoId);
+  const caminho = useCaminhoDoCancelamento(pedidoId);
   const pedir = usePedirCancelamento();
 
+  const carregando = lista.isLoading || caminho.isLoading;
+  const falhou = lista.isError || caminho.isError;
   const podePedir =
-    CANCELAVEIS.includes(situacao) &&
+    !!caminho.data &&
+    caminho.data !== 'nao_cancela' &&
     !!lista.data &&
     !lista.data.some(cancelamentoAberto);
-  if (!lista.isLoading && !lista.isError && !podePedir && !lista.data?.length)
-    return null;
+  if (!carregando && !falhou && !podePedir && !lista.data?.length) return null;
 
   return (
     <Card>
@@ -55,13 +61,20 @@ export function CancelamentoPedidoCard({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {lista.isLoading && <Skeleton className="h-10 w-full" />}
-        {lista.isError && (
+        {carregando && <Skeleton className="h-10 w-full" />}
+        {falhou && (
           <div role="alert" className="space-y-2 text-sm">
             <p className="text-destructive">
               Não foi possível carregar o cancelamento deste pedido.
             </p>
-            <Button size="sm" variant="outline" onClick={() => void lista.refetch()}>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                void lista.refetch();
+                void caminho.refetch();
+              }}
+            >
               Tentar de novo
             </Button>
           </div>
@@ -89,8 +102,7 @@ export function CancelamentoPedidoCard({
               <DialogHeader>
                 <DialogTitle>Pedir o cancelamento do pedido</DialogTitle>
                 <DialogDescription>
-                  O pedido continua valendo até a decisão. Se o material ainda não foi
-                  comprado, o sinal volta inteiro. Se já foi, vira crédito do cliente.
+                  {caminho.data && O_QUE_ACONTECE[caminho.data]}
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -132,7 +144,11 @@ export function CancelamentoPedidoCard({
                     )
                   }
                 >
-                  {pedir.isPending ? 'Enviando…' : 'Pedir cancelamento'}
+                  {pedir.isPending
+                    ? 'Enviando…'
+                    : caminho.data === 'direto'
+                      ? 'Cancelar o pedido'
+                      : 'Pedir cancelamento'}
                 </Button>
               </DialogFooter>
             </DialogContent>
