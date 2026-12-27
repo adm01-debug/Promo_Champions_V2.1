@@ -25,24 +25,23 @@ gatilhos de comissão e das telas. O padrão ainda não tem tela própria.
 O cálculo no Champions roda em gatilho do banco, que não chama API externa. O DP precisa
 **empurrar** o percentual já resolvido.
 
-1. **DP (dono do dado)** publica na malha um evento, proposta
-   `comissao.percentual.definido` v1, registrado no kit `Promo_Tarefas_Integra-o_Sistemas`:
-   - `ids`: `dp_colaborador_id`, `dp_empresa_id`;
-   - `dados`: `percentual`, `vigencia_inicio`, `vigencia_fim` (ou nulo), `origem`
-     (`pessoa` | `cargo` | `padrao_empresa` | `padrao_sistema`), `regra_id` (o mesmo na abertura e no
-     encerramento: é ele que liga os dois; cancelar = `vigencia_fim` antes do início);
+1. **DP (dono do dado)** publica `comissao.percentual.definido` v1, contrato do kit
+   `Promo_Tarefas_Integra-o_Sistemas` desde a 0.23:
+   - `ids`: `dp_colaborador_id`, `dp_empresa_id`, `dp_comissao_regra_id` (ausente quando vale o
+     padrão);
+   - `dados`: `percentual`, `vigencia_inicio`, `origem` (`pessoa` | `cargo` | `padrao_empresa` |
+     `padrao_sistema`), `definido_em` e, se houver, `vigencia_fim`;
    - quando: regra criada, encerrada ou cancelada, padrão alterado, troca de cargo,
      admissão; e uma carga inicial de todos os ativos.
-     Quem decide o formato é o DP; uma ação nova na `colaboradores-api` com busca
-     periódica também atende.
 2. **Operação**: Champions como destino desses eventos no DP e o mesmo segredo nos dois
    lados (`PROMO_EVENTOS_WEBHOOK_SECRETS` aqui).
 3. **Champions**: pronto na migration `20270338000000`. `colaborador.criado`/`atualizado`
    ligam o vendedor pelo `email_corporativo`; `comissao.percentual.definido` fica guardado
    por vigência em `private.comissao_percentual_dp` (só o evento grava, sem tela de edição)
    e `private.fn_commission_rule_for` lê o valor que cobre a data da venda. Só vale evento
-   com origem `dp`. Sem vínculo ou sem valor recebido: 4%. Falta só o tipo entrar no kit
-   (1) e o destino ser ligado (2).
+   com origem `dp`. Sem vínculo ou sem valor recebido: 4%. Desde a `20270341000000`, vale o
+   aviso de `definido_em` mais novo, e o encerramento que traz só `vigencia_fim` conta mesmo
+   que chegue antes da abertura. Falta o destino ser ligado (2).
 
 Comissão aprovada ou paga não muda de percentual (gatilho
 `trg_trava_percentual_comissao_fechada`).
