@@ -37,6 +37,15 @@ export type Database = {
         Args: { p_canal: string; p_quote_id: string; p_texto: string }
         Returns: Json
       }
+      orcamento_situacao_do_gifts: {
+        Args: {
+          p_external_quote_id: string
+          p_ocorrido_em: string
+          p_old_status: string
+          p_status: string
+        }
+        Returns: Json
+      }
       pedido_cancelamento_decidir: {
         Args: { p_aprovar: boolean; p_id: string; p_observacao?: string }
         Returns: string
@@ -16368,6 +16377,7 @@ export type Database = {
           external_quote_id: string | null
           external_reference: string | null
           external_seller_id: string | null
+          gifts_situacao_em: string | null
           id: string
           items: Json | null
           last_synced_at: string | null
@@ -16375,6 +16385,7 @@ export type Database = {
           pdf_url: string | null
           prioridade: string | null
           quote_number: string | null
+          reaberto_em: string | null
           rejected_at: string | null
           rejection_reason: string | null
           sale_id: string | null
@@ -16424,6 +16435,7 @@ export type Database = {
           external_quote_id?: string | null
           external_reference?: string | null
           external_seller_id?: string | null
+          gifts_situacao_em?: string | null
           id?: string
           items?: Json | null
           last_synced_at?: string | null
@@ -16431,6 +16443,7 @@ export type Database = {
           pdf_url?: string | null
           prioridade?: string | null
           quote_number?: string | null
+          reaberto_em?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           sale_id?: string | null
@@ -16479,6 +16492,7 @@ export type Database = {
           external_quote_id?: string | null
           external_reference?: string | null
           external_seller_id?: string | null
+          gifts_situacao_em?: string | null
           id?: string
           items?: Json | null
           last_synced_at?: string | null
@@ -16486,6 +16500,7 @@ export type Database = {
           pdf_url?: string | null
           prioridade?: string | null
           quote_number?: string | null
+          reaberto_em?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           sale_id?: string | null

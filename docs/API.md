@@ -945,6 +945,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `notify_salesperson_on_bonus_paid` | 20260723132212_21cd0f38-cda7-4ffd-9fff-31d375ce1722.sql | — | — |
 | `orcamento_preparar_envio` | 20270335000000_excecao_de_pedido_minimo.sql | service_role | — |
 | `orcamento_registrar_mudanca` | 20270349000000_cliente_pediu_mudanca_no_orcamento.sql | authenticated, service_role | 1 arquivo(s) |
+| `orcamento_situacao_do_gifts` | 20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil.sql | service_role | — |
 | `origem_de_embed_permitida` | 20270258000000_restricao_dominio_link_relatorio.sql | authenticated, service_role | — |
 | `override_quote_approval_free_email` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
 | `pedido_cancelamento_decidir` | 20270353000000_cancelamento_de_pedido_com_aprovacao.sql | authenticated | 1 arquivo(s) |
@@ -1043,7 +1044,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_performance_bets` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
 | `sync_quote_from_webhook` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
-| `sync_quote_to_sale_status` | 20270339000000_orcamento_vencido_sai_com_motivo.sql | service_role | — |
+| `sync_quote_to_sale_status` | 20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil.sql | service_role | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |
 | `sync_total_xp` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |

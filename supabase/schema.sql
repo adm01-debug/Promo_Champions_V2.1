@@ -3903,7 +3903,9 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "singu_contato_id" text,
     "data_evento" date,
     "eh_teste" boolean default false not null,
-    "dados_pedido" jsonb
+    "dados_pedido" jsonb,
+    "gifts_situacao_em" timestamp with time zone,
+    "reaberto_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -9134,7 +9136,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (685)
+-- 8. FUNCOES (686)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -28853,6 +28855,70 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.orcamento_situacao_do_gifts(p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  c_abertas constant text[] := ARRAY['lead', 'qualified', 'proposal', 'negotiation', 'prospecting', 'pending'];
+  v_novo   text := lower(btrim(COALESCE(p_status, '')));
+  v_antes  text := lower(btrim(COALESCE(p_old_status, '')));
+  q        public.quotes%ROWTYPE;
+  v_venda  text;
+  v_etapa  text;
+BEGIN
+  IF NOT ((v_novo = 'pending' AND v_antes IN ('sent', 'viewed', 'expired'))
+       OR (v_novo = 'draft' AND v_antes IN ('pending', 'rejected', 'expired'))) THEN
+    RETURN jsonb_build_object('resultado', 'sem_efeito');
+  END IF;
+  -- Hora muito adiantada travaria todo aviso seguinte como "antigo".
+  IF p_ocorrido_em IS NULL OR p_ocorrido_em > now() + interval '10 minutes' THEN
+    RAISE EXCEPTION 'ocorrido_em_invalido' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT * INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDATE;
+  IF q.id IS NULL THEN
+    RETURN jsonb_build_object('resultado', 'orcamento_nao_encontrado');
+  END IF;
+  IF p_ocorrido_em <= GREATEST(q.gifts_situacao_em, q.sent_at) THEN
+    RETURN jsonb_build_object('resultado', 'aviso_antigo', 'quote_id', q.id);
+  END IF;
+  IF q.status = 'draft' THEN
+    UPDATE public.quotes SET gifts_situacao_em = p_ocorrido_em WHERE id = q.id;
+    RETURN jsonb_build_object('resultado', 'ja_em_rascunho', 'quote_id', q.id);
+  ELSIF q.status NOT IN ('sent', 'expired', 'rejected') THEN
+    RETURN jsonb_build_object('resultado', 'nao_reabre', 'situacao', q.status, 'quote_id', q.id);
+  END IF;
+
+  SELECT s.status INTO v_venda FROM public.sales s WHERE s.id = q.sale_id FOR UPDATE;
+  UPDATE public.quotes
+     SET status = 'draft', rejection_reason = NULL, reaberto_em = now(), gifts_situacao_em = p_ocorrido_em
+   WHERE id = q.id;
+
+  -- O gatilho do orcamento nao tira cartao de Perdido. Volta so o que fechou porque este orcamento venceu ou
+  -- foi recusado, para a etapa aberta de onde saiu.
+  IF v_venda IN ('cancelled', 'lost') AND q.status IN ('expired', 'rejected') THEN
+    v_etapa := COALESCE((SELECT t.from_stage FROM public.deal_stage_transitions t
+                          WHERE t.sale_id = q.sale_id AND t.to_stage = v_venda AND t.from_stage = ANY (c_abertas)
+                          ORDER BY t.entered_at DESC LIMIT 1), 'proposal');
+    UPDATE public.sales SET status = v_etapa, loss_reason = NULL WHERE id = q.sale_id;
+  END IF;
+
+  UPDATE public.cadence_tasks SET status = 'skipped', notes = concat_ws(' ', notes, '[orcamento reaberto no Gifts]'), updated_at = now()
+   WHERE status = 'pending' AND prospect_cadence_id IN (SELECT id FROM public.prospect_cadences WHERE quote_id = q.id AND status = 'active');
+  UPDATE public.prospect_cadences SET status = 'cancelled', updated_at = now() WHERE quote_id = q.id AND status = 'active';
+
+  IF q.client_id IS NOT NULL THEN
+    INSERT INTO public.client_interactions (client_id, type, content, metadata)
+    VALUES (q.client_id, 'proposal', 'Orçamento ' || COALESCE(q.quote_number, q.title) || ' reaberto no Promo Gifts',
+            jsonb_build_object('quote_id', q.id, 'situacao_anterior', q.status, 'ocorrido_em', p_ocorrido_em));
+  END IF;
+  RETURN jsonb_build_object('resultado', 'reaberto', 'quote_id', q.id, 'situacao_anterior', q.status, 'etapa', v_etapa);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean)
  RETURNS boolean
  LANGUAGE sql
@@ -32828,6 +32894,8 @@ BEGIN
     RETURN NEW;
   END IF;
   v_pipeline_status := CASE
+    -- Reaberto no Gifts: o cartao fica na etapa em que estava, sem passar por Ativacao.
+    WHEN NEW.status = 'draft' AND TG_OP = 'UPDATE' AND NEW.reaberto_em IS DISTINCT FROM OLD.reaberto_em THEN v_current_sale_status
     WHEN NEW.status = 'draft'    THEN 'lead'
     WHEN NEW.status = 'sent'     THEN 'proposal'
     WHEN NEW.status = 'approved' THEN 'closed'
@@ -37951,7 +38019,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1974)
+-- 12. GRANTS (1975)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -39648,6 +39716,7 @@ GRANT EXECUTE ON FUNCTION public.notify_salesperson_on_bonus_paid() TO service_r
 GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_situacao_do_gifts(p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone) TO service_role;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
@@ -39961,7 +40030,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4769)
+-- 14. COMENTARIOS (4772)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
@@ -43140,6 +43209,7 @@ COMMENT ON COLUMN public.quotes.exchange_rate IS 'Taxa de câmbio associada ao o
 COMMENT ON COLUMN public.quotes.external_quote_id IS 'Identificador do orçamento no sistema externo, quando disponível.';
 COMMENT ON COLUMN public.quotes.external_reference IS 'Referência do orçamento em sistema externo, quando disponível.';
 COMMENT ON COLUMN public.quotes.external_seller_id IS 'Identificador do vendedor no sistema externo, quando disponível.';
+COMMENT ON COLUMN public.quotes.gifts_situacao_em IS 'Hora, no Gifts, do ultimo aviso de situacao aplicado. Aviso mais velho que ela nao muda nada.';
 COMMENT ON COLUMN public.quotes.id IS 'Identificador único do orçamento.';
 COMMENT ON COLUMN public.quotes.items IS 'Itens do orçamento em formato JSON; a estrutura é definida pela aplicação.';
 COMMENT ON COLUMN public.quotes.last_synced_at IS 'Data e hora da última sincronização com o sistema externo.';
@@ -43147,6 +43217,7 @@ COMMENT ON COLUMN public.quotes.notes IS 'Observações adicionais sobre o orça
 COMMENT ON COLUMN public.quotes.pdf_url IS 'URL do arquivo PDF do orçamento, quando disponível.';
 COMMENT ON COLUMN public.quotes.prioridade IS 'RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media.';
 COMMENT ON COLUMN public.quotes.quote_number IS 'Número ou código legível do orçamento, quando atribuído.';
+COMMENT ON COLUMN public.quotes.reaberto_em IS 'Quando o orcamento voltou a rascunho porque foi reaberto no Gifts.';
 COMMENT ON COLUMN public.quotes.rejected_at IS 'Data e hora em que o orçamento foi rejeitado.';
 COMMENT ON COLUMN public.quotes.rejection_reason IS 'Motivo informado para a rejeição do orçamento.';
 COMMENT ON COLUMN public.quotes.sale_id IS 'Negócio associado ao orçamento, quando houver.';
@@ -44709,6 +44780,7 @@ COMMENT ON FUNCTION public.mirror_activity_to_account() IS 'Espelha a atividade 
 COMMENT ON FUNCTION public.notify_sale_completion() IS 'Avisa a equipe quando uma venda fecha: notificação no sino para cada vendedor ativo, linha em sale_notifications_audit e anúncio no chat competitivo. Ligada por tr_notify_sale_completion em public.sales (religada em 20270214000000 — ficou sem trigger de 2026-05-12 a 2026-12-18).';
 COMMENT ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) IS 'Chamada pela edge send-quote-to-client antes do e-mail: grava a validade padrao e diz se o pedido minimo barra o envio.';
 COMMENT ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) IS 'Registra a mudanca que o cliente pediu, abre tarefa para o vendedor (sem vendedor, avisa a gestao) e pausa a cadencia do orcamento.';
+COMMENT ON FUNCTION public.orcamento_situacao_do_gifts(p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone) IS 'Aviso de situacao vindo do Gifts: reabre o orcamento enviado, vencido ou recusado e devolve o cartao ao funil. O resto nao muda nada.';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
 COMMENT ON FUNCTION public.pedido_cancelamento_decidir(p_id uuid, p_aprovar boolean, p_observacao text) IS 'Aprova ou recusa: gestao comercial antes da compra, direcao depois ou sem resposta de Compras. Aprovado, cancela o pedido e avisa os setores.';
