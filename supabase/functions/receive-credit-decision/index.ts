@@ -190,7 +190,12 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
     return errorEnvelope("INTERNAL_ERROR", "internal", { requestId: ctx.requestId });
   }
 
-  const result = (applied ?? {}) as { status?: string; credit_status?: string; itens_supply?: number };
+  const result = (applied ?? {}) as {
+    status?: string;
+    credit_status?: string;
+    itens_supply?: number;
+    modo_fiscal_a_conferir?: boolean;
+  };
   if (result.status === "pedido_nao_encontrado") {
     return errorEnvelope("NOT_FOUND", "pedido_nao_encontrado", {
       requestId: ctx.requestId,
@@ -211,6 +216,7 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
       pedido_id: decision.pedido_id,
       credit_status: result.credit_status ?? decision.decisao,
       itens_supply: result.itens_supply ?? 0,
+      modo_fiscal_a_conferir: result.modo_fiscal_a_conferir ?? false,
     },
     { requestId: ctx.requestId },
   );

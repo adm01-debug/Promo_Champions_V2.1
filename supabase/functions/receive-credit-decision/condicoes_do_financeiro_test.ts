@@ -75,6 +75,15 @@ teste("o formato antigo da decisão continua aceito", async () => {
   assertEquals(r.rpcs.find((x) => x.nome === "aplicar_decisao_credito")?.corpo.p_modo_fiscal, null);
 });
 
+teste("modo fiscal desconhecido não para a decisão, e o Financeiro fica sabendo", async () => {
+  const r = await manda("credito.decidido", {
+    pedido_id: PEDIDO, analise_id: "a1", decisao: "aprovado", sinal_percentual: 30, modo_fiscal: "modo_de_2027", motivo_recusa: "x",
+  }, () => json({ status: "aplicado", credit_status: "aprovado", modo_fiscal_a_conferir: true }));
+  const corpo = r.rpcs.find((x) => x.nome === "aplicar_decisao_credito")?.corpo;
+  assertEquals([r.status, corpo?.p_modo_fiscal, corpo?.p_motivo_recusa], [200, "modo_de_2027", null]);
+  assertEquals((r.corpo.data ?? r.corpo).modo_fiscal_a_conferir, true);
+});
+
 teste("a mudança do modo fiscal chega ao banco com versão e motivo, sem reservar a chave", async () => {
   const r = await manda("pedido.modo_fiscal_alterado", mudanca,
     () => json({ status: "aplicado", modo_fiscal: "venda_na_saida", modo_fiscal_versao: 2 }));
