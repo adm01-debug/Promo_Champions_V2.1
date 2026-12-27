@@ -10,6 +10,13 @@ const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.
 vi.mock('@/integrations/supabase/client', () => ({ supabase: { rpc } }));
 vi.mock('sonner', () => ({ toast }));
 
+// Radix Select depende de APIs de ponteiro que o jsdom nao implementa.
+if (!Element.prototype.hasPointerCapture) {
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.releasePointerCapture = () => {};
+  Element.prototype.scrollIntoView = () => {};
+}
+
 const preenche = async () => {
   const pessoa = userEvent.setup();
   render(
