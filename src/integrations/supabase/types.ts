@@ -16381,6 +16381,8 @@ export type Database = {
           id: string
           items: Json | null
           last_synced_at: string | null
+          lembrete_aprovacao_em: string | null
+          lembrete_aprovacao_task_id: string | null
           notes: string | null
           pdf_url: string | null
           prioridade: string | null
@@ -16439,6 +16441,8 @@ export type Database = {
           id?: string
           items?: Json | null
           last_synced_at?: string | null
+          lembrete_aprovacao_em?: string | null
+          lembrete_aprovacao_task_id?: string | null
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
@@ -16496,6 +16500,8 @@ export type Database = {
           id?: string
           items?: Json | null
           last_synced_at?: string | null
+          lembrete_aprovacao_em?: string | null
+          lembrete_aprovacao_task_id?: string | null
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
