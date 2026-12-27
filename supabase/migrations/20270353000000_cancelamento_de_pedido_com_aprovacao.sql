@@ -16,20 +16,18 @@
 --    aviso nao prova que nao houve compra. "Nao" so para pedido nunca confirmado que nao chegou a Compras.
 -- 3. public.pedido_cancelamento_decidir: confere de novo a compra na hora de decidir; se a resposta mudou
 --    para pior, a decisao passa para a direcao.
--- 4. Cancelado: a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja existe), alteracao
+-- 4. Cancelado: a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja existe, que
+--    precisa da 20270352100000 quando outra ja foi paga), alteracao
 --    e envio parcial abertos se encerram, o que ainda nao saiu para outro setor nao sai mais, e o barramento
 --    recebe um pedido.cancelado por item, todos com o mesmo champions_cancelamento_id.
 -- 5. Quem esta logado nao cancela mais pedido mudando a situacao direto: sempre ha motivo e registro.
 -- 6. private.pedido_direcao: os e-mails da direcao. Vale para quem tem conta com aquele e-mail confirmado;
 --    cadastra o administrador, antes ou depois de a conta existir.
--- 7. O aviso de comissao ja paga com pedido cancelado passa a sair para o administrador. Ele falhava e, junto,
---    impedia o estorno das outras comissoes do pedido.
 --
 -- Nenhum pedido que ja existe muda. Nada e apagado.
 --
 -- Rollback: DROP das funcoes public.pedido_cancelamento_* e public.pedido_direcao_*, e das private.* criadas
--- aqui; recriar private.tg_orders_guarda_formalizado do schema.sql anterior. As duas tabelas e o conserto do
--- item 7 podem ficar.
+-- aqui; recriar private.tg_orders_guarda_formalizado do schema.sql anterior. As duas tabelas podem ficar.
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
@@ -540,33 +538,6 @@ COMMENT ON FUNCTION public.pedido_cancelamento_desistir(uuid) IS 'Quem pediu, ou
 COMMENT ON FUNCTION public.pedido_cancelamento_listar(uuid) IS 'Cancelamentos de um pedido, ou os abertos que a pessoa pode ver, com o que ela pode fazer em cada um.';
 COMMENT ON FUNCTION public.pedido_direcao_definir(text, boolean) IS 'Administrador inclui ou tira alguem da direcao, pelo e-mail.';
 COMMENT ON FUNCTION public.pedido_direcao_listar() IS 'Quem e a direcao, e se ja tem conta. So administrador.';
-
--- Conserta uma falha que o cancelamento encontrou: este aviso usava uma categoria que a tabela nao aceita. O erro
--- desfazia o estorno das outras comissoes do mesmo pedido, e o administrador nunca era avisado.
--- Igual a de 20261230230000, com a categoria 'sales' e sem repetir o mesmo aviso na mesma transacao.
-CREATE OR REPLACE FUNCTION private.fn_notifica_admins(p_tipo text, p_titulo text, p_mensagem text, p_url text, p_metadata jsonb)
- RETURNS integer
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-DECLARE
-    v_n integer := 0;
-BEGIN
-    INSERT INTO public.notifications (
-        user_id, type, category, priority, title, message, icon, action_url, action_label, metadata
-    )
-    SELECT ur.user_id, p_tipo, 'sales', 'high', p_titulo, p_mensagem,
-           'AlertTriangle', p_url, 'Ver comissões', COALESCE(p_metadata, '{}'::jsonb)
-      FROM public.user_roles ur
-     WHERE ur.role = 'admin'
-       -- cancelar o pedido e a venda dele chama duas vezes, na mesma transacao
-       AND NOT EXISTS (SELECT 1 FROM public.notifications n
-                        WHERE n.user_id = ur.user_id AND n.type = p_tipo AND n.created_at >= now() AND n.metadata = COALESCE(p_metadata, '{}'::jsonb));
-    GET DIAGNOSTICS v_n = ROW_COUNT;
-    RETURN v_n;
-END;
-$function$;
 
 REVOKE ALL ON FUNCTION private.e_da_direcao(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.nome_da_conta(uuid) FROM PUBLIC, anon, authenticated;

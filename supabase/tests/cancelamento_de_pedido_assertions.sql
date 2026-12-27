@@ -48,18 +48,18 @@ INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) SELECT
 SELECT pg_temp.entra(NULL);
 ALTER TABLE public.quotes DISABLE TRIGGER USER; ALTER TABLE public.sales DISABLE TRIGGER USER; ALTER TABLE public.orders DISABLE TRIGGER USER; ALTER TABLE public.order_items DISABLE TRIGGER USER;
 INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id) VALUES
-  (pg_temp.o(3), 'Empresa', 'Caneca', 1000, 'won', 'b8100000-0000-4000-8000-000000000001');
-INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by, sale_id) VALUES (pg_temp.o(3), 'Empresa', 't', 1000, 'approved', 'b8100000-0000-4000-8000-000000000001', pg_temp.o(3));
+  (pg_temp.o(3), 'Empresa', 'Caneca', 1000, 'won', 'b8100000-0000-4000-8000-000000000001'), (pg_temp.o(1), 'Empresa', 'Caneca', 1000, 'won', 'b8100000-0000-4000-8000-000000000001');
+INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by, sale_id) SELECT pg_temp.o(n), 'Empresa', 't', 1000, 'approved', 'b8100000-0000-4000-8000-000000000001', pg_temp.o(n) FROM unnest(ARRAY[1, 3]) n;
 INSERT INTO public.orders (id, order_number, status, total, salesperson_id, quote_id, credit_status, etapa, singu_empresa_id)
 SELECT pg_temp.o(n), 'C-' || n, (ARRAY['pending', 'confirmed', 'preparing', 'shipped', 'pending', 'pending', 'preparing', 'pending', 'pending'])[n], 1000,
-       'b8100000-0000-4000-8000-000000000001', CASE WHEN n = 3 THEN pg_temp.o(3) END, 'nao_aplicavel',
+       'b8100000-0000-4000-8000-000000000001', CASE WHEN n IN (1, 3) THEN pg_temp.o(n) END, 'nao_aplicavel',
        CASE n WHEN 3 THEN 'compra_emitida' WHEN 7 THEN 'material_aprovado' END, CASE WHEN n = 3 THEN 'emp-1' END FROM generate_series(1, 9) n;
 INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price, eh_frete) VALUES
   (pg_temp.i(1), pg_temp.o(3), 'Caneca', 10, 50, false), (pg_temp.i(2), pg_temp.o(3), 'Caneta', 10, 50, false), (pg_temp.i(3), pg_temp.o(3), 'Frete', 1, 0, true),
   (pg_temp.i(4), pg_temp.o(1), 'Caneca', 10, 100, false), (pg_temp.i(5), pg_temp.o(8), 'Caneca', 10, 100, false), (pg_temp.i(6), pg_temp.o(2), 'Caneca', 10, 100, false),
   (pg_temp.i(7), pg_temp.o(5), 'Caneca', 10, 100, false);
 ALTER TABLE public.quotes ENABLE TRIGGER USER; ALTER TABLE public.sales ENABLE TRIGGER USER; ALTER TABLE public.orders ENABLE TRIGGER USER; ALTER TABLE public.order_items ENABLE TRIGGER USER;
-INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, pedido_id) VALUES (pg_temp.o(3), 'b8100000-0000-4000-8000-000000000001', 1000, 5, 50, 'pending', pg_temp.o(3));
+INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, pedido_id) VALUES (pg_temp.o(3), 'b8100000-0000-4000-8000-000000000001', 1000, 5, 50, 'pending', pg_temp.o(3)), (pg_temp.o(1), 'b8100000-0000-4000-8000-000000000001', 1000, 5, 50, 'pending', pg_temp.o(1));
 ALTER TABLE public.commissions DISABLE TRIGGER USER;
 INSERT INTO public.commissions (sale_id, salesperson_id, base_amount, percentage, commission_amount, status, pedido_id) VALUES (pg_temp.o(3), 'b8100000-0000-4000-8000-000000000006', 1000, 2, 20, 'paid', pg_temp.o(3));
 ALTER TABLE public.commissions ENABLE TRIGGER USER;
@@ -70,7 +70,7 @@ SELECT pg_temp.fato(3, 'compra.emitida', 'compra_emitida'), pg_temp.fato(7, 'tri
        pg_temp.fato(5, 'titulo.pago', NULL), pg_temp.fato(6, 'titulo.pago', NULL);
 INSERT INTO public.alteracao_pedido (id, order_id, itens, valor_anterior, valor_novo, motivo, solicitado_por) VALUES (pg_temp.o(3), pg_temp.o(3), '[]', 10, 10, 'cor', pg_temp.u(1));
 INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por) VALUES (pg_temp.o(3), '[{"item_id": "x", "quantidade": 1}]', 'pressa', pg_temp.u(1));
-INSERT INTO public.supply_outbox (order_id, order_item_id, payload, status) VALUES (pg_temp.o(3), pg_temp.i(1), '{}', 'delivered'), (pg_temp.o(3), pg_temp.i(2), '{}', 'pending'), (pg_temp.o(8), pg_temp.i(5), '{}', 'delivered');
+INSERT INTO public.supply_outbox (order_id, order_item_id, payload, status) VALUES (pg_temp.o(3), pg_temp.i(1), '{}', 'delivered'), (pg_temp.o(3), pg_temp.i(2), '{}', 'pending'), (pg_temp.o(8), pg_temp.i(5), '{}', 'delivered'), (pg_temp.o(1), pg_temp.i(4), '{}', 'pending');
 INSERT INTO public.sales_outbox (order_id, payload, status) VALUES (pg_temp.o(3), '{}', 'pending');
 INSERT INTO public.credit_outbox (order_id, payload, status) VALUES (pg_temp.o(3), '{}', 'pending');
 
@@ -99,6 +99,8 @@ SELECT pg_temp.exige((SELECT string_agg(public.pedido_cancelamento_previa(pg_tem
 SELECT pg_temp.exige(pg_temp.pede(1) = 'cancelado' AND pg_temp.sit(1) = 'aprovado|nao|devolver|arte', 'direto: ' || pg_temp.sit(1));
 SELECT pg_temp.exige((SELECT direto AND decidido_por = pg_temp.u(1) FROM private.pedido_cancelamento WHERE id = pg_temp.c(1))
   AND (SELECT status = 'cancelled' AND cancellation_reason = 'cliente mudou de ideia' FROM public.orders WHERE id = pg_temp.o(1)), 'pedido cancelado, com quem e por que');
+SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.sales WHERE id = pg_temp.o(1)) AND (SELECT status = 'cancelled' FROM public.commissions WHERE sale_id = pg_temp.o(1))
+  AND (SELECT status = 'dead' FROM public.supply_outbox WHERE order_id = pg_temp.o(1)), 'venda, comissao e compra param junto com o pedido pendente');
 SELECT pg_temp.exige((SELECT count(*) = 1 AND bool_and(dados->>'destino_do_sinal' = 'devolver' AND dados->>'material_comprado' = 'nao' AND NOT dados ? 'aprovado_por_dp_colaborador_id' AND NOT ids ? 'singu_empresa_id')
   FROM public.outbox WHERE tipo = 'pedido.cancelado' AND ids->>'champions_pedido_id' = pg_temp.o(1)::text), 'aviso do cancelamento direto');
 SELECT pg_temp.exige(pg_temp.avisados(1, '%') = '', 'quem cancelou nao recebe aviso do que fez');
