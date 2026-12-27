@@ -6574,13 +6574,13 @@
   },
   {
    "modulo": "components/orders",
-   "arquivos": 9,
-   "testes": 5,
-   "linhas": 1330,
+   "arquivos": 12,
+   "testes": 7,
+   "linhas": 1770,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
-   "componentes": 8,
+   "componentes": 11,
    "hooks_locais": [
     "useAlteracoesPedido",
     "useAprovadoresDeAlteracao",
@@ -6593,11 +6593,14 @@
     "useEnviosParciaisDoPedido",
     "useExcecoesDoPedido",
     "useFilaEnvioParcial",
+    "useGravarPedidoSetores",
     "useIdleTimeout",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useOrder",
     "useOverrideQuoteApprovalFreeEmail",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePedirExcecaoComercial",
     "usePermissions",
     "useQuoteApprovalEvidences",
@@ -6623,6 +6626,7 @@
     "order_status_events",
     "orders",
     "pedido_envio_parcial",
+    "pedido_fato",
     "quote_client_approval_evidence",
     "rate_limit_logs",
     "salespeople",
@@ -6644,6 +6648,8 @@
     "pedido_envio_parcial_decidir",
     "pedido_envio_parcial_fila",
     "pedido_envio_parcial_solicitar",
+    "pedido_setores_gravar",
+    "pedido_setores_ler",
     "record_failed_login_attempt",
     "record_successful_login_attempt",
     "register_quote_client_approval"
@@ -6682,7 +6688,8 @@
     "hooks/comercial",
     "hooks/orders",
     "lib",
-    "lib/orderTracking"
+    "lib/orderTracking",
+    "lib/validators"
    ],
    "pacotes_externos": [
     "framer-motion",
@@ -17580,9 +17587,9 @@
   },
   {
    "modulo": "hooks/orders",
-   "arquivos": 6,
+   "arquivos": 8,
    "testes": 1,
-   "linhas": 665,
+   "linhas": 851,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -17592,10 +17599,13 @@
     "useAprovadoresDeAlteracao",
     "useEnviosParciaisDoPedido",
     "useFilaEnvioParcial",
+    "useGravarPedidoSetores",
     "useOrder",
     "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePurchaseHistory"
    ],
    "hooks_definidos": [
@@ -17615,6 +17625,9 @@
     "useOrderNps",
     "useOrderTracking",
     "useOrderTrackingDetail",
+    "usePedidoFatos",
+    "useGravarPedidoSetores",
+    "usePedidoSetores",
     "usePurchaseHistory"
    ],
    "edges": [],
@@ -17624,6 +17637,7 @@
     "order_status_events",
     "orders",
     "pedido_envio_parcial",
+    "pedido_fato",
     "quotes"
    ],
    "rpcs": [
@@ -17637,7 +17651,9 @@
     "pedido_envio_parcial_cancelar",
     "pedido_envio_parcial_decidir",
     "pedido_envio_parcial_fila",
-    "pedido_envio_parcial_solicitar"
+    "pedido_envio_parcial_solicitar",
+    "pedido_setores_gravar",
+    "pedido_setores_ler"
    ],
    "buckets": [],
    "canais_realtime": [],
@@ -17656,6 +17672,7 @@
      "order_status_events",
      "orders",
      "pedido_envio_parcial",
+     "pedido_fato",
      "quotes"
     ],
     "rpcs": [
@@ -17669,7 +17686,9 @@
      "pedido_envio_parcial_cancelar",
      "pedido_envio_parcial_decidir",
      "pedido_envio_parcial_fila",
-     "pedido_envio_parcial_solicitar"
+     "pedido_envio_parcial_solicitar",
+     "pedido_setores_gravar",
+     "pedido_setores_ler"
     ]
    },
    "importado_por_outros_modulos": [
@@ -20054,7 +20073,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 29433,
+   "linhas": 29578,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -21206,6 +21225,7 @@
    },
    "importado_por_outros_modulos": [
     "components/clients",
+    "components/orders",
     "lib",
     "pages"
    ],
@@ -21301,7 +21321,7 @@
    "modulo": "pages",
    "arquivos": 171,
    "testes": 45,
-   "linhas": 43961,
+   "linhas": 43970,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
@@ -22064,6 +22084,7 @@
     "useGlobalSeasonality",
     "useGlobalSendTimeStats",
     "useGoalsDashboard",
+    "useGravarPedidoSetores",
     "useHistoricalBenchmark",
     "useHistoricoAlcada",
     "useHistoricoDaExcecao",
@@ -22198,6 +22219,8 @@
     "useParametroOrcamento",
     "usePauseCadence",
     "usePauseQuoteCadence",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePedirExcecaoComercial",
     "usePendingApprovals",
     "usePerformanceComparison",
@@ -22983,6 +23006,7 @@
     "password_history",
     "password_reset_requests",
     "pedido_envio_parcial",
+    "pedido_fato",
     "performance_bets",
     "performance_impact_factors",
     "permissions",
@@ -23269,6 +23293,8 @@
     "pedido_envio_parcial_decidir",
     "pedido_envio_parcial_fila",
     "pedido_envio_parcial_solicitar",
+    "pedido_setores_gravar",
+    "pedido_setores_ler",
     "prazo_politica_simular",
     "prazo_pontualidade_painel",
     "process_lead_intent_event",
@@ -24620,6 +24646,7 @@
     "useGlobalSeasonality",
     "useGlobalSendTimeStats",
     "useGoalsDashboard",
+    "useGravarPedidoSetores",
     "useHistoricalBenchmark",
     "useHistoricoAlcada",
     "useHistoricoDaExcecao",
@@ -24763,6 +24790,8 @@
     "useParametroOrcamento",
     "usePauseCadence",
     "usePauseQuoteCadence",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePedirExcecaoComercial",
     "usePendingApprovals",
     "usePerformanceComparison",
@@ -25626,6 +25655,7 @@
     "password_history",
     "password_reset_requests",
     "pedido_envio_parcial",
+    "pedido_fato",
     "performance_bets",
     "performance_impact_factors",
     "permissions",
@@ -25962,6 +25992,8 @@
     "pedido_envio_parcial_decidir",
     "pedido_envio_parcial_fila",
     "pedido_envio_parcial_solicitar",
+    "pedido_setores_gravar",
+    "pedido_setores_ler",
     "prazo_politica_simular",
     "prazo_pontualidade_painel",
     "process_lead_intent_event",

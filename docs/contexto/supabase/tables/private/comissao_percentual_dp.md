@@ -21,11 +21,11 @@
 | 1 | `evento_id` | `uuid` | não |  |  |  |
 | 2 | `dp_colaborador_id` | `text` | não |  |  |  |
 | 3 | `regra` | `text` | não |  |  |  |
-| 4 | `percentual` | `numeric(5,2)` | não |  |  |  |
-| 5 | `vigencia_inicio` | `date` | não |  |  |  |
+| 4 | `percentual` | `numeric(5,2)` | sim |  |  | Nulo (com vigencia_inicio nula) = aviso so de encerramento: vale para o que a regra ja tinha. |
+| 5 | `vigencia_inicio` | `date` | sim |  |  |  |
 | 6 | `vigencia_fim` | `date` | sim |  |  |  |
 | 7 | `origem` | `text` | sim |  |  |  |
-| 8 | `ocorrido_em` | `timestamp with time zone` | não |  |  |  |
+| 8 | `ocorrido_em` | `timestamp with time zone` | não |  |  | Ordem dos avisos: dados.definido_em do DP; sem ele, o ocorrido_em do envelope. |
 | 9 | `recebido_em` | `timestamp with time zone` | não | `now()` |  |  |
 
 
@@ -33,6 +33,7 @@
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| comissao_percentual_dp_completo_check | CHECK | `CHECK ((percentual IS NULL) = (vigencia_inicio IS NULL) AND (percentual IS NOT NULL OR vigencia_fim IS NOT NULL))` |  |  | sim |
 | comissao_percentual_dp_faixa_check | CHECK | `CHECK (percentual >= 0::numeric AND percentual <= 100::numeric)` |  |  | sim |
 | comissao_percentual_dp_pkey | PRIMARY KEY | `PRIMARY KEY (evento_id)` |  |  | sim |
 

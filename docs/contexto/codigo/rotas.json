@@ -525,6 +525,7 @@
     "useEnviosParciaisDoPedido",
     "useExcecoesDoPedido",
     "useFilaEnvioParcial",
+    "useGravarPedidoSetores",
     "useIdleTimeout",
     "useLocation",
     "useLogLoginAttempt",
@@ -537,6 +538,8 @@
     "useOrderTracking",
     "useOrderTrackingDetail",
     "useOverrideQuoteApprovalFreeEmail",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePedirExcecaoComercial",
     "usePermissions",
     "useQuery",
@@ -564,6 +567,7 @@
     "useEnviosParciaisDoPedido",
     "useExcecoesDoPedido",
     "useFilaEnvioParcial",
+    "useGravarPedidoSetores",
     "useIdleTimeout",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -572,6 +576,8 @@
     "useOrderTracking",
     "useOrderTrackingDetail",
     "useOverrideQuoteApprovalFreeEmail",
+    "usePedidoFatos",
+    "usePedidoSetores",
     "usePedirExcecaoComercial",
     "usePermissions",
     "useQuoteApprovalEvidences",
@@ -594,6 +600,7 @@
     "orders",
     "page_analytics",
     "pedido_envio_parcial",
+    "pedido_fato",
     "quote_client_approval_evidence",
     "quotes",
     "rate_limit_logs",
@@ -616,6 +623,8 @@
     "pedido_envio_parcial_decidir",
     "pedido_envio_parcial_fila",
     "pedido_envio_parcial_solicitar",
+    "pedido_setores_gravar",
+    "pedido_setores_ler",
     "record_failed_login_attempt",
     "record_successful_login_attempt",
     "register_quote_client_approval"
@@ -633,7 +642,7 @@
     "dialog",
     "manager"
    ],
-   "arquivos_puxados": 52
+   "arquivos_puxados": 58
   },
   {
    "protegida": true,

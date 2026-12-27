@@ -1009,3 +1009,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270337000000 | [20270337000000_comissao_unica_de_4_por_cento](migrations/20270337000000_20270337000000_comissao_unica_de_4_por_cento.sql) | 0 |
 | 20270338000000 | [20270338000000_comissao_com_percentual_do_dp](migrations/20270338000000_20270338000000_comissao_com_percentual_do_dp.sql) | 0 |
 | 20270339000000 | [20270339000000_orcamento_vencido_sai_com_motivo](migrations/20270339000000_20270339000000_orcamento_vencido_sai_com_motivo.sql) | 0 |
+| 20270341000000 | [20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca](migrations/20270341000000_20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql) | 0 |

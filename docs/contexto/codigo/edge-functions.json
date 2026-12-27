@@ -172,18 +172,28 @@
   "supabase/functions/_shared/promo-tarefas/assinatura.compativel.test.ts",
   "supabase/functions/_shared/promo-tarefas/assinatura.ts",
   "supabase/functions/_shared/promo-tarefas/banco.ts",
+  "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts",
   "supabase/functions/_shared/promo-tarefas/chaveNegocio.test.ts",
   "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts",
+  "supabase/functions/_shared/promo-tarefas/contrato.endpoints.test.ts",
   "supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts",
   "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
   "supabase/functions/_shared/promo-tarefas/contrato.ts",
   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+  "supabase/functions/_shared/promo-tarefas/despachante-cron.test.ts",
+  "supabase/functions/_shared/promo-tarefas/despachante-segredo-destino.test.ts",
   "supabase/functions/_shared/promo-tarefas/envelope.test.ts",
   "supabase/functions/_shared/promo-tarefas/envelope.ts",
   "supabase/functions/_shared/promo-tarefas/eventos.ts",
+  "supabase/functions/_shared/promo-tarefas/horasUteis.test.ts",
+  "supabase/functions/_shared/promo-tarefas/horasUteis.ts",
   "supabase/functions/_shared/promo-tarefas/http.ts",
   "supabase/functions/_shared/promo-tarefas/inbox.ts",
   "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts",
+  "supabase/functions/_shared/promo-tarefas/registrador.test.ts",
+  "supabase/functions/_shared/promo-tarefas/validacao.ts",
+  "supabase/functions/_shared/promo-tarefas/versionamento.test.ts",
+  "supabase/functions/_shared/promo-tarefas/versionamento.ts",
   "supabase/functions/_shared/push-preferences.ts",
   "supabase/functions/_shared/push-preferences_test.ts",
   "supabase/functions/_shared/quote-pdf-url.ts",
@@ -205,6 +215,8 @@
   "supabase/functions/_shared/sale_status_won_lint_test.ts",
   "supabase/functions/_shared/secret-refs.ts",
   "supabase/functions/_shared/security-headers.ts",
+  "supabase/functions/_shared/segredo-destino-eventos.ts",
+  "supabase/functions/_shared/segredo-destino-eventos_test.ts",
   "supabase/functions/_shared/semantic-content.ts",
   "supabase/functions/_shared/send-pacer.ts",
   "supabase/functions/_shared/send-pacer_test.ts",
@@ -2992,7 +3004,7 @@
    "nome": "eventos-despachante",
    "entrada": "supabase/functions/eventos-despachante/index.ts",
    "arquivos": 1,
-   "linhas": 97,
+   "linhas": 98,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -3012,7 +3024,8 @@
     "cron-request-auth.ts",
     "eventos.ts",
     "http-envelope.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "segredo-destino-eventos.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -3024,7 +3037,7 @@
    "nome": "eventos-inbox",
    "entrada": "supabase/functions/eventos-inbox/index.ts",
    "arquivos": 1,
-   "linhas": 35,
+   "linhas": 40,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [],
@@ -3033,6 +3046,7 @@
     "PROMO_EVENTOS_ASSINATURA",
     "PROMO_EVENTOS_CONTRATO",
     "PROMO_EVENTOS_ENVELOPE",
+    "PROMO_EVENTOS_ENVELOPE_SUNSET",
     "PROMO_EVENTOS_WEBHOOK_SECRETS"
    ],
    "buckets": [],
@@ -3043,7 +3057,8 @@
     "auth-client.ts",
     "envelope.ts",
     "eventos.ts",
-    "request-id.ts"
+    "request-id.ts",
+    "versionamento.ts"
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [],
@@ -5235,8 +5250,8 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 5,
-   "linhas": 705,
+   "arquivos": 6,
+   "linhas": 789,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5273,7 +5288,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 4
+   "testes": 5
   },
   {
    "nome": "recompute-stage-baselines",

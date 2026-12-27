@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 784,
+ "total": 796,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 644
+  "unit": 653
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 626
+   "arquivos": 635
   },
   {
    "padrao": "tests/",
@@ -1623,6 +1623,15 @@
    "casos": 8
   },
   {
+   "arquivo": "src/components/orders/DadosDosSetoresCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 115,
+   "testa": [
+    "src/components/orders/DadosDosSetoresCard.tsx"
+   ],
+   "casos": 4
+  },
+  {
    "arquivo": "src/components/orders/EnvioParcialCard.test.tsx",
    "tipo": "unit",
    "linhas": 118,
@@ -1631,6 +1640,15 @@
     "src/hooks/orders/useEnvioParcial.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/orders/EtapasDoPedidoCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 73,
+   "testa": [
+    "src/components/orders/EtapasDoPedidoCard.tsx"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/components/orders/OrderItemsCard.test.tsx",
@@ -4883,7 +4901,7 @@
   {
    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
    "tipo": "unit",
-   "linhas": 110,
+   "linhas": 116,
    "testa": [
     "src/pages/AcompanhamentoPedidoDetalhe.tsx"
    ],
@@ -5726,11 +5744,29 @@
    "casos": 20
   },
   {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/contrato.endpoints.test.ts",
+   "tipo": "unit",
+   "linhas": 744,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/api.ts",
+    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "supabase/functions/_shared/promo-tarefas/banco.ts",
+    "supabase/functions/_shared/promo-tarefas/contrato.ts",
+    "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+    "supabase/functions/_shared/promo-tarefas/envelope.ts",
+    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "supabase/functions/_shared/promo-tarefas/inbox.ts",
+    "supabase/functions/_shared/promo-tarefas/validacao.ts"
+   ],
+   "casos": 28
+  },
+  {
    "arquivo": "supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 122,
    "testa": [
     "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
     "supabase/functions/_shared/promo-tarefas/eventos.ts"
    ],
    "casos": 8
@@ -5738,11 +5774,29 @@
   {
    "arquivo": "supabase/functions/_shared/promo-tarefas/contrato.test.ts",
    "tipo": "unit",
-   "linhas": 728,
+   "linhas": 1200,
    "testa": [
     "supabase/functions/_shared/promo-tarefas/contrato.ts"
    ],
-   "casos": 55
+   "casos": 75
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/despachante-cron.test.ts",
+   "tipo": "unit",
+   "linhas": 55,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/eventos.ts"
+   ],
+   "casos": 4
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/despachante-segredo-destino.test.ts",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/eventos.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "supabase/functions/_shared/promo-tarefas/envelope.test.ts",
@@ -5756,6 +5810,15 @@
    "casos": 25
   },
   {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/horasUteis.test.ts",
+   "tipo": "unit",
+   "linhas": 173,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/horasUteis.ts"
+   ],
+   "casos": 30
+  },
+  {
    "arquivo": "supabase/functions/_shared/promo-tarefas/recebedor.dialeto.test.ts",
    "tipo": "unit",
    "linhas": 81,
@@ -5764,6 +5827,37 @@
     "supabase/functions/_shared/promo-tarefas/eventos.ts"
    ],
    "casos": 3
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/registrador.test.ts",
+   "tipo": "unit",
+   "linhas": 204,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/api.ts",
+    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "supabase/functions/_shared/promo-tarefas/banco.ts",
+    "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "supabase/functions/_shared/promo-tarefas/http.ts",
+    "supabase/functions/_shared/promo-tarefas/inbox.ts"
+   ],
+   "casos": 5
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/versionamento.test.ts",
+   "tipo": "unit",
+   "linhas": 363,
+   "testa": [
+    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
+    "supabase/functions/_shared/promo-tarefas/banco.ts",
+    "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+    "supabase/functions/_shared/promo-tarefas/envelope.ts",
+    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+    "supabase/functions/_shared/promo-tarefas/inbox.ts",
+    "supabase/functions/_shared/promo-tarefas/validacao.ts",
+    "supabase/functions/_shared/promo-tarefas/versionamento.ts"
+   ],
+   "casos": 13
   },
   {
    "arquivo": "supabase/functions/_shared/retry-policy.test.ts",
@@ -5900,6 +5994,16 @@
     "supabase/functions/receive-quote-webhook/vendedor-gifts.ts"
    ],
    "casos": 10
+  },
+  {
+   "arquivo": "supabase/functions/receive-quote-webhook/dados-pedido.test.ts",
+   "tipo": "unit",
+   "linhas": 65,
+   "testa": [
+    "supabase/functions/_shared/webhook-validator.ts",
+    "supabase/functions/receive-quote-webhook/dados-pedido.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "supabase/functions/receive-quote-webhook/mirror-inbound.test.ts",
@@ -6428,11 +6532,13 @@
   "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
   "supabase/tests/descartavel/envio_parcial.sql",
   "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
+  "supabase/tests/descartavel/orcamento_em_reais_e_convertido.sql",
   "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
   "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
   "supabase/tests/descartavel/sete_motivos_de_perda.sql",
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
   "supabase/tests/desfecho_da_venda_assertions.sql",
+  "supabase/tests/etapas_do_pedido_assertions.sql",
   "supabase/tests/follow_up_rotina_diaria_assertions.sql",
   "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
@@ -6469,6 +6575,7 @@
   "supabase/tests/sync_quote_status_oficial_assertions.sql",
   "supabase/tests/sync_weekly_xp_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
+  "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
   "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
   "supabase/tests/xp_do_admin_chega_ao_vendedor_assertions.sql"
  ],
@@ -6648,7 +6755,9 @@
   "src/components/multichannel/multichannelHelpers.ts": 1,
   "src/components/navigation/BackButton.tsx": 1,
   "src/components/orders/AlteracaoPedidoCard.tsx": 1,
+  "src/components/orders/DadosDosSetoresCard.tsx": 1,
   "src/components/orders/EnvioParcialCard.tsx": 1,
+  "src/components/orders/EtapasDoPedidoCard.tsx": 1,
   "src/components/orders/OrderItemsCard.tsx": 1,
   "src/components/orders/OrderTrackingBoard.tsx": 1,
   "src/components/orders/PedirExcecaoComercial.tsx": 1,
@@ -7093,15 +7202,22 @@
   "src/utils/reportDownload.ts": 1,
   "supabase/functions/_shared/auth-client.ts": 2,
   "supabase/functions/_shared/campaign-health.ts": 1,
-  "supabase/functions/_shared/promo-tarefas/assinatura.ts": 4,
+  "supabase/functions/_shared/promo-tarefas/api.ts": 2,
+  "supabase/functions/_shared/promo-tarefas/assinatura.ts": 7,
+  "supabase/functions/_shared/promo-tarefas/banco.ts": 3,
   "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts": 1,
-  "supabase/functions/_shared/promo-tarefas/contrato.ts": 1,
-  "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts": 1,
-  "supabase/functions/_shared/promo-tarefas/envelope.ts": 1,
-  "supabase/functions/_shared/promo-tarefas/eventos.ts": 3,
+  "supabase/functions/_shared/promo-tarefas/contrato.ts": 2,
+  "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts": 5,
+  "supabase/functions/_shared/promo-tarefas/envelope.ts": 3,
+  "supabase/functions/_shared/promo-tarefas/eventos.ts": 8,
+  "supabase/functions/_shared/promo-tarefas/horasUteis.ts": 1,
+  "supabase/functions/_shared/promo-tarefas/http.ts": 1,
+  "supabase/functions/_shared/promo-tarefas/inbox.ts": 3,
+  "supabase/functions/_shared/promo-tarefas/validacao.ts": 2,
+  "supabase/functions/_shared/promo-tarefas/versionamento.ts": 1,
   "supabase/functions/_shared/retry-policy.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
-  "supabase/functions/_shared/webhook-validator.ts": 2,
+  "supabase/functions/_shared/webhook-validator.ts": 3,
   "supabase/functions/_shared/winloss-contract.ts": 1,
   "supabase/functions/analyze-win-loss/index.ts": 1,
   "supabase/functions/check-v4-callback-alerts/alerts.ts": 1,
@@ -7113,6 +7229,7 @@
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
   "supabase/functions/receive-quote-sync/status-oficial.ts": 1,
+  "supabase/functions/receive-quote-webhook/dados-pedido.ts": 1,
   "supabase/functions/receive-quote-webhook/mirror-inbound.ts": 1,
   "supabase/functions/receive-quote-webhook/status-mapping.ts": 2,
   "supabase/functions/receive-quote-webhook/vendedor-gifts.ts": 1,
@@ -7428,6 +7545,8 @@
    "src/hooks/notifications/useAlerts.ts",
    "src/hooks/orders/useAlteracaoPedido.ts",
    "src/hooks/orders/useOrderNps.ts",
+   "src/hooks/orders/usePedidoFatos.ts",
+   "src/hooks/orders/usePedidoSetores.ts",
    "src/hooks/orders/usePurchaseHistory.ts",
    "src/hooks/pipeline-pulse/usePipelinePulse.ts",
    "src/hooks/pipeline-pulse/useQuickAction.ts",

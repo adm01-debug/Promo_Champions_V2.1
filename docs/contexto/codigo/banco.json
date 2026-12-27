@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 992,
+ "migrations": 998,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "81 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "82 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -211,6 +211,7 @@
   "engagement_score_leaderboard",
   "evento_fila_motivos",
   "evento_fila_saude",
+  "evento_inbox_sem_tratador",
   "evento_rota_entrada",
   "evento_rota_saude",
   "follow_up_audit_view",
@@ -433,6 +434,7 @@
   "eventos_reenfileirar",
   "eventos_reenviar_janela",
   "eventos_reprocessar_entrada",
+  "eventos_reprocessar_sem_tratador",
   "eventos_republicar_sem_destino",
   "eventos_reservar_lote",
   "eventos_rota_testar",
@@ -628,6 +630,8 @@
   "pedido_envio_parcial_fila",
   "pedido_envio_parcial_solicitar",
   "pedido_prazo_registrar",
+  "pedido_setores_gravar",
+  "pedido_setores_ler",
   "pick_step_variant",
   "pode_aprovar_comercial",
   "pode_gerir_cadencias",
@@ -1479,6 +1483,13 @@
    "funcao": "trg_recompute_engagement"
   },
   {
+   "nome": "trg_credit_outbox_vendedor",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "credit_outbox",
+   "funcao": "private"
+  },
+  {
    "nome": "update_cs_tickets_updated_at",
    "quando": "before",
    "evento": "update",
@@ -1652,6 +1663,13 @@
    "evento": "insert",
    "tabela": "evento_inbox",
    "funcao": "evento_inbox_ao_receber"
+  },
+  {
+   "nome": "trg_inbox_erro_de_pedido",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "evento_inbox_erros",
+   "funcao": "private"
   },
   {
    "nome": "trg_champions_falha_republicada_entrega",
@@ -1892,6 +1910,20 @@
    "funcao": "private"
   },
   {
+   "nome": "trg_order_items_linha_do_gifts",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "order_items",
+   "funcao": "private"
+  },
+  {
+   "nome": "trg_order_items_setores",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "order_items",
+   "funcao": "private"
+  },
+  {
    "nome": "trg_order_items_sku_gifts",
    "quando": "before",
    "evento": "insert",
@@ -1948,25 +1980,11 @@
    "funcao": "tg_order_marca_primeira_venda"
   },
   {
-   "nome": "trg_orders_herda_marca_de_teste",
-   "quando": "before",
-   "evento": "insert or update of client_id",
-   "tabela": "orders",
-   "funcao": "tg_orders_herda_marca_de_teste"
-  },
-  {
    "nome": "trg_provisao_comissao_na_formalizacao",
    "quando": "after",
    "evento": "insert or update of status",
    "tabela": "orders",
    "funcao": "tg_provisao_comissao_na_formalizacao"
-  },
-  {
-   "nome": "trg_publica_pedido_formalizado",
-   "quando": "after",
-   "evento": "insert or update of status",
-   "tabela": "orders",
-   "funcao": "tg_publica_pedido_formalizado"
   },
   {
    "nome": "trg_publica_status_do_pedido",
@@ -2198,13 +2216,6 @@
    "evento": "insert or update of status",
    "tabela": "quotes",
    "funcao": "tg_quotes_guard_client_approval"
-  },
-  {
-   "nome": "trg_quotes_herda_marca_de_teste",
-   "quando": "before",
-   "evento": "insert or update of client_id",
-   "tabela": "quotes",
-   "funcao": "tg_quotes_herda_marca_de_teste"
   },
   {
    "nome": "trg_quotes_propaga_data_evento",
@@ -2613,6 +2624,13 @@
    "funcao": "tg_sales_outbox_touch_updated_at"
   },
   {
+   "nome": "trg_sales_outbox_vendedor",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "sales_outbox",
+   "funcao": "private"
+  },
+  {
    "nome": "update_salespeople_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2807,6 +2825,13 @@
    "evento": "insert",
    "tabela": "supply_outbox",
    "funcao": "tg_supply_outbox_produto_sku"
+  },
+  {
+   "nome": "trg_supply_outbox_vendedor",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "supply_outbox",
+   "funcao": "private"
   },
   {
    "nome": "trg_supply_outbox_vinculo_singu",
@@ -3258,6 +3283,11 @@
    "nome": "notify-v4-quote-status-every-5min",
    "agenda": "1-59/5 * * * *",
    "migration": "20261125110000_espalha_schedules_cron_evita_startup_timeout.sql"
+  },
+  {
+   "nome": "pedido-formalizado-pendentes-30min",
+   "agenda": "*/30 * * * *",
+   "migration": "20270343000000_pedido_completo_para_os_setores.sql"
   },
   {
    "nome": "process-cadence-tasks-5min",
@@ -17691,7 +17721,9 @@
    "criada_em": "20261128130000_analise_credito_primeira_venda.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_credit_outbox_vendedor"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },
@@ -23736,6 +23768,13 @@
      "default": "'{}'::jsonb",
      "ref": null
     },
+    "motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "ocorrido_em": {
      "tipo": "timestamptz",
      "nn": false,
@@ -23782,6 +23821,11 @@
     }
    ],
    "indices": [
+    {
+     "nome": "evento_inbox_motivo_idx",
+     "colunas": "motivo, tipo, recebido_em",
+     "unico": false
+    },
     {
      "nome": "evento_inbox_tipo_idx",
      "colunas": "tipo, recebido_em",
@@ -23872,7 +23916,9 @@
    "criada_em": "20270299000000_barramento_kit_0207.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_inbox_erro_de_pedido"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -31084,8 +31130,36 @@
      "default": "now()",
      "ref": null
     },
+    "eh_frete": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "fornecimento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "gifts_item_id": {
      "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gifts_produto_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gifts_variante_id": {
+     "tipo": "text",
      "nn": false,
      "pk": false,
      "default": null,
@@ -31099,6 +31173,13 @@
      "ref": null
     },
     "local_aplicacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "ncm": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -31141,6 +31222,13 @@
      "ref": null
     },
     "sku": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tamanho": {
      "tipo": "text",
      "nn": false,
      "pk": false,
@@ -31207,6 +31295,8 @@
    ],
    "triggers": [
     "trg_order_items_guarda_formalizado",
+    "trg_order_items_linha_do_gifts",
+    "trg_order_items_setores",
     "trg_order_items_sku_gifts",
     "trg_supply_enqueue_from_order_item"
    ],
@@ -31299,6 +31389,34 @@
      "default": null,
      "ref": "clients"
     },
+    "cliente_cnpj": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cliente_inscricao_estadual": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "cliente_razao_social": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "condicao_pagamento": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamptz",
      "nn": true,
@@ -31353,6 +31471,27 @@
      "nn": true,
      "pk": false,
      "default": "false",
+     "ref": null
+    },
+    "entregas": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "etapa": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "etapa_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -31458,6 +31597,13 @@
      "nn": true,
      "pk": false,
      "default": "0",
+     "ref": null
+    },
+    "tipo_pedido": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "total": {
@@ -31574,9 +31720,7 @@
     "trg_log_order_creation",
     "trg_log_order_status_change",
     "trg_order_marca_primeira_venda",
-    "trg_orders_herda_marca_de_teste",
     "trg_provisao_comissao_na_formalizacao",
-    "trg_publica_pedido_formalizado",
     "trg_publica_status_do_pedido"
    ],
    "sem_rls": false,
@@ -32389,6 +32533,130 @@
     "solicitado_por->auth"
    ],
    "criada_em": "20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
+  "pedido_fato": {
+   "colunas": {
+    "criado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "detalhe": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "etapa": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "bigint",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ocorrido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "order_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "orders"
+    },
+    "order_item_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "order_items"
+    },
+    "quantidade": {
+     "tipo": "numeric",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "referencia": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "titulo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "pedido_fato_le_quem_le_o_pedido",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "pedido_fato_item_idx",
+     "colunas": "order_item_id",
+     "unico": false
+    },
+    {
+     "nome": "pedido_fato_order_idx",
+     "colunas": "order_id, ocorrido_em",
+     "unico": false
+    },
+    {
+     "nome": "pedido_fato_referencia_idx",
+     "colunas": "order_id, tipo, referencia",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "order_id->orders",
+    "order_item_id->order_items"
+   ],
+   "criada_em": "20270345000000_etapas_do_pedido_pelos_setores.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [],
@@ -34632,7 +34900,7 @@
     },
     "percentual": {
      "tipo": "numeric(5,2)",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -34660,7 +34928,7 @@
     },
     "vigencia_inicio": {
      "tipo": "date",
-     "nn": true,
+     "nn": false,
      "pk": false,
      "default": null,
      "ref": null
@@ -37340,6 +37608,13 @@
      "default": null,
      "ref": null
     },
+    "color_name": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "created_at": {
      "tipo": "timestamp with time zone",
      "nn": false,
@@ -37352,6 +37627,13 @@
      "nn": false,
      "pk": false,
      "default": "0",
+     "ref": null
+    },
+    "gifts_item_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "id": {
@@ -37815,6 +38097,13 @@
      "default": "'BRL'",
      "ref": null
     },
+    "dados_pedido": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "data_evento": {
      "tipo": "date",
      "nn": false,
@@ -38169,7 +38458,6 @@
     "trg_convert_quote_to_order",
     "trg_enqueue_v4_callback",
     "trg_quotes_guard_client_approval",
-    "trg_quotes_herda_marca_de_teste",
     "trg_quotes_propaga_data_evento",
     "trg_webhook_outbox_from_quote_approval",
     "update_quotes_updated_at"
@@ -42310,7 +42598,8 @@
     "sales-dispatch"
    ],
    "triggers": [
-    "trg_sales_outbox_updated_at"
+    "trg_sales_outbox_updated_at",
+    "trg_sales_outbox_vendedor"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -42532,6 +42821,13 @@
      "nn": true,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
      "ref": null
     },
     "email": {
@@ -48279,6 +48575,7 @@
    "triggers": [
     "trg_supply_outbox_personalizacao",
     "trg_supply_outbox_produto_sku",
+    "trg_supply_outbox_vendedor",
     "trg_supply_outbox_vinculo_singu"
    ],
    "sem_rls": false,
@@ -56055,6 +56352,11 @@
    "usada_em": 1
   },
   {
+   "nome": "eventos_segredo_destino",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "finalize_race_season",
    "definida": true,
    "usada_em": 1
@@ -56565,6 +56867,16 @@
    "usada_em": 1
   },
   {
+   "nome": "pedido_setores_gravar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_setores_ler",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "pick_step_variant",
    "definida": true,
    "usada_em": 1
@@ -56722,6 +57034,21 @@
   {
    "nome": "sync_quote_from_webhook",
    "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_api_atualizar",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_api_listar",
+   "definida": false,
+   "usada_em": 1
+  },
+  {
+   "nome": "tarefas_processar_evento",
+   "definida": false,
    "usada_em": 1
   },
   {

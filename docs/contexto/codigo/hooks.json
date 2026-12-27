@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 592,
+ "total": 594,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -6486,10 +6486,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 4,
    "usado_por_arquivos": [
     "src/components/orders/EnvioParcialCard.tsx",
     "src/hooks/comercial/useComercialPoliticas.ts",
+    "src/hooks/orders/usePedidoSetores.ts",
     "src/pages/admin/EnviosParciais.tsx"
    ],
    "coberto_por_testes": 1
@@ -6499,7 +6500,7 @@
    "hooks_exportados": [
     "useOrder"
    ],
-   "linhas": 100,
+   "linhas": 102,
    "dominio": "hooks/orders",
    "tabelas": [
     "order_items",
@@ -6512,10 +6513,11 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/orders/AlteracaoPedidoCard.tsx",
     "src/components/orders/EnvioParcialCard.tsx",
+    "src/components/orders/EtapasDoPedidoCard.tsx",
     "src/components/orders/OrderItemsCard.tsx",
     "src/components/orders/OrderStatusTimeline.tsx",
     "src/hooks/orders/usePurchaseHistory.ts",
@@ -6571,6 +6573,55 @@
     "src/pages/AcompanhamentoPedidos.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/orders/usePedidoFatos.ts",
+   "hooks_exportados": [
+    "usePedidoFatos"
+   ],
+   "linhas": 69,
+   "dominio": "hooks/orders",
+   "tabelas": [
+    "pedido_fato"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/orders/EtapasDoPedidoCard.tsx"
+   ],
+   "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/orders/usePedidoSetores.ts",
+   "hooks_exportados": [
+    "useGravarPedidoSetores",
+    "usePedidoSetores"
+   ],
+   "linhas": 115,
+   "dominio": "hooks/orders",
+   "tabelas": [],
+   "rpcs": [
+    "pedido_setores_gravar",
+    "pedido_setores_ler"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/orders/DadosDosSetoresCard.tsx",
+    "src/components/orders/DadosDosSetoresForm.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/orders/usePurchaseHistory.ts",

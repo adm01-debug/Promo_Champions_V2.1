@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e20d92aff7d91848eee668f078445fc1177f2d81` (2026-12-27T16:17:43Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `58d94211c1c8bff47829921c96df5c153337fdab` (2026-12-27T15:49:19-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3444), SQL (1069), Markdown (315), JavaScript (97), JSON (40), YAML (37), Shell (7), Python (6)
+- linguagens: TypeScript (3465), SQL (1083), Markdown (316), JavaScript (98), JSON (40), YAML (37), Shell (7), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 5070 |
-| arquivos_codigo | 3545 |
-| linhas_codigo | 580480 |
+| arquivos_total | 5107 |
+| arquivos_codigo | 3567 |
+| linhas_codigo | 585800 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 185 |
 | modulos | 207 |
-| componentes | 1443 |
-| hooks | 592 |
+| componentes | 1446 |
+| hooks | 594 |
 | edge_functions | 191 |
-| tabelas | 456 |
-| migrations | 992 |
-| cron_jobs | 77 |
-| testes | 784 |
+| tabelas | 457 |
+| migrations | 998 |
+| cron_jobs | 78 |
+| testes | 796 |
 | workflows | 35 |
-| scripts | 89 |
-| docs_md | 315 |
+| scripts | 90 |
+| docs_md | 316 |
 
 ## Onde ficam as coisas
 - telas: src/pages (184)
-- componentes: src/components (1241), src/pages (193), src/contexts (7)
-- hooks: src/hooks (571), src/components (13), src/contexts (6)
+- componentes: src/components (1244), src/pages (193), src/contexts (7)
+- hooks: src/hooks (573), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (100), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (626), tests/ (61), outro (24)
+- testes: co-localizado (*.test) (635), tests/ (61), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/inventario (5), scripts/ci (4)
@@ -104,7 +104,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/multichannel | 0 | 0 | 11 | 21 | 5 | 10 |
 | components/navigation | 0 | 0 | 9 | 467 | 40 | 199 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
-| components/orders | 0 | 0 | 9 | 25 | 2 | 13 |
+| components/orders | 0 | 0 | 12 | 28 | 2 | 14 |
 | components/pipeline | 0 | 0 | 33 | 84 | 6 | 39 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
@@ -148,7 +148,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | hooks/email | 0 | 0 | 12 | 15 | 3 | 3 |
 | hooks/engagement | 0 | 0 | 7 | 25 | 6 | 12 |
 | hooks/gamification | 0 | 0 | 24 | 48 | 2 | 30 |
-| hooks/orders | 0 | 0 | 6 | 9 | 0 | 6 |
+| hooks/orders | 0 | 0 | 8 | 12 | 0 | 7 |
 | hooks/pipeline | 0 | 0 | 5 | 5 | 0 | 5 |
 | hooks/race | 0 | 0 | 50 | 65 | 5 | 25 |
 | hooks/reporting | 0 | 0 | 12 | 28 | 3 | 10 |
@@ -165,7 +165,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | lib/security | 0 | 0 | 5 | 0 | 1 | 0 |
 | lib/supabase | 0 | 0 | 6 | 0 | 0 | 0 |
 | lib/winloss | 0 | 0 | 6 | 0 | 0 | 3 |
-| pages | 140 | 161 | 171 | 1045 | 122 | 363 |
+| pages | 140 | 161 | 171 | 1048 | 122 | 364 |
 | pages/admin | 23 | 25 | 25 | 200 | 12 | 99 |
 | services | 0 | 0 | 6 | 0 | 2 | 13 |
 
@@ -613,6 +613,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `helpdesk-sync-daily` 35 6 * * * (20261209000000_agenda_crons_perdidos_das_branches.sql)
 - `mine-win-loss-patterns-daily` 40 5 * * * (20261211140000_padroes_winloss_reais.sql)
 - `notify-v4-quote-status-every-5min` 1-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
+- `pedido-formalizado-pendentes-30min` */30 * * * * (20270343000000_pedido_completo_para_os_setores.sql)
 - `process-cadence-tasks-5min` 0-59/5 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
 - `process-call-recording-ingest-1min` * * * * * (20260831170000_secure_operational_edge_crons.sql)
 - `process-scheduled-sends-15min` 4-59/15 * * * * (20261125110000_espalha_schedules_cron_evita_startup_timeout.sql)
@@ -656,7 +657,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - env de integração (só nomes): CATALOG_SYNC_WEBHOOK_SECRET, CRM_CALLBACK_API_KEY, DEEPSEEK_API_KEY, DESIGN_SYNC_WEBHOOK_SECRET, ELEVENLABS_API_KEY, EVOLUTION_API_KEY, EVOLUTION_API_URL, EVOLUTION_INSTANCE, FINANCE_CREDITO_WEBHOOK_SECRET, FRESHDESK_API_KEY, INTERCOM_ACCESS_TOKEN, METRICS_INGEST_TOKEN, OPENROUTER_API_KEY, PROMOGIFTS_WEBHOOK_SECRET, PROMO_EVENTOS_WEBHOOK_SECRETS, PROMO_FINANCE_CREDITO_WEBHOOK_SECRET, PROMO_FINANCE_CREDITO_WEBHOOK_URL, PROMO_FINANCE_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_SECRET, PROMO_SUPPLY_WEBHOOK_URL, QUOTE_CONVERSION_WEBHOOK_URL, QUOTE_SYNC_API_KEY, QUOTE_SYNC_WEBHOOK_SECRET, RESEND_API_KEY, SINGU_API_KEY, SLACK_ALERT_WEBHOOK_URL, SLACK_DIGEST_WEBHOOK_URL, SLACK_WEBHOOK_URL, TEST_USER_ACCESS_TOKEN, TWILIO_ALLOWED_DIAL_PREFIXES, TWILIO_AUTH_TOKEN, TWILIO_CALL_STATUS_URL, TWILIO_TWIML_URL, UNSUBSCRIBE_SECRET, V4_CALLBACK_API_KEY, VITE_SENTRY_DSN, WHATSAPP_INBOUND_WEBHOOK_SECRET, ZAPP_PODE_FECHAR_SECRET, ZENDESK_API_TOKEN
 
 ## Permissões / papéis
-- papéis no código: alert (59), user (52), system (43), closer (28), admin (26), sdr (25), status (20), authenticated (14), hybrid (14), manager (11), region (10), list (7), button (6), img (6), assistant (5), main (5), salesperson (5), group (4), note (4), decision_maker (3), grid (3), influencer (3), tablist (3), alertdialog (2), blocker (2), champion (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), string (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), checkbox (1), columnheader (1), coordenador_comercial (1), dev (1), economic (1), economic_buyer (1), link (1), listbox (1), meter (1), navigation (1), progressbar (1), rei (1), rowheader (1), sales_rep (1), service_role (1), slider (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
+- papéis no código: alert (62), user (52), system (43), closer (28), admin (26), sdr (25), status (20), authenticated (14), hybrid (14), manager (11), region (10), list (7), button (6), img (6), assistant (5), main (5), salesperson (5), group (4), note (4), decision_maker (3), grid (3), influencer (3), tablist (3), alertdialog (2), blocker (2), champion (2), combobox (2), dialog (2), gridcell (2), listitem (2), presentation (2), radio (2), radiogroup (2), row (2), string (2), tab (2), tool (2), Roles (1), SDR (1), account_owner (1), agent (1), anon (1), checkbox (1), columnheader (1), coordenador_comercial (1), dev (1), economic (1), economic_buyer (1), link (1), listbox (1), meter (1), navigation (1), progressbar (1), rei (1), rowheader (1), sales_rep (1), service_role (1), slider (1), sup (1), table (1), technical (1), toolbar (1), tooltip (1), vendedor (1)
 - enums de papel: salesperson_role: sdr|closer|hybrid; app_role: admin|manager|salesperson|coordenador_comercial|coordenador_comercial|coordenador_comercial
 - guards: src/components/auth/ProtectedRoute.tsx, src/components/navigation/NavigationGuard.tsx · rotas protegidas: 48 · públicas: /*, /abm, /acesso-negado, /admin/alcada-desconto, /admin/envios-parciais, /admin/regras-comissao, /admin/regras-do-orcamento, /agenda, /agentes, /analytics, /analytics/abc, /analytics/closing-time, /analytics/deal-velocity, /analytics/emails, /analytics/evolution, /analytics/objections, /analytics/win-loss, /aprovacoes, /arena, /assinatura-digital, /assistente, /atividades, /automacao-inteligente, /automacoes, /benchmarking, /bi-closer, /bi-gestor, /bi-sdr, /bi-vendedor, /busca, /busca-inteligente, /cadencias, /cadencias-orcamentos, /calendario, /clientes, /coaching-inteligente, /comissoes, /comparador-precos, /competencias, /configuracoes, /contas/:id, /conversational-intelligence, /conversational-intelligence/gravacoes, /conversational-intelligence/insights, /customer-success, /customer-success-360, /deal-intelligence, /deals-esquecidos, /deduplicacao, /desafios, /desafios-diarios, /email-tracking, /embed/report/:token, /engagement/abm, /engagement/abm/:accountId, /engagement/bulk-composer, /engagement/dialer, /engagement/email-scoring, /engagement/send-time, /estoque, /evolucao-precos, /ferramentas/bi, /follow-up, /follow-up/audit, /fonte-leads, /forecast, /fornecedores, /funil, /gamificacao/badges, /gatilhos-inatividade, /health-score, /icp, /importar-exportar, /inteligencia, /inteligencia-compras, /inteligencia-preditiva, /kanban-clientes, /lead-routing, /lead-scoring, /mapa-clientes, /metas, /metas-atividades, /metricas-categoria, /meu-assistente, /minhas-premiacoes, /momentos-criticos, /multichannel, /notificacoes, /nps, /onboarding-tracking, /orcamentos, /perfil-gamer, /perguntar, /pipeline, /playbooks, /politica-frete, /politica-prazo, /portfolio, /previsao-demanda, /pricing-intelligence, /produtos, /race-arena, /race-arena/career, /race-arena/closer, /race-arena/garage, /race-arena/sdr, /race-arena/spectator/:seasonId, /ranking, /relatorio-atividades, /relatorios, /relatorios-agendados, /relatorios-custom, /relatorios-custom/:id, /relatorios-custom/link/:token, /relatorios-email, /relatorios-executivos, /relatorios/cohort, /relatorios/funil, /reset-password, /revenue-forecast, /revenue-forecast-v2, /revenue-intelligence, /revops, /roi, /sales-enablement, /sequences, /sla-tracking, /tarefas, /team-activity, /territorios, /territory-optimization, /times, /top-produtos, /vendedores, /victory-feed, /webhooks, /win-loss-intelligence, /workflow-builder, /workflows
 - feature flags: ENABLE_RLS, FEATURE_X, experimental_ui, nova-tela, novo-inbox, security.mfa_enforced
@@ -670,7 +671,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - tabelas_sem_rls: 5 — ex.: ab_tests, experiment_variants, experiments
 - tabelas_usadas_sem_definicao: 1 — ex.: table
 - tabelas_com_drift_migration_vs_types: 0
-- rpcs_sem_definicao: 0
+- rpcs_sem_definicao: 3 — ex.: tarefas_api_atualizar, tarefas_api_listar, tarefas_processar_evento
 - componentes_orfaos: 0
 - componentes_com_nome_duplicado: 22 — ex.: ActivityHeatmap, BIProductCard, BuyingCommitteeCard
 - scripts_orfaos: 0
@@ -679,16 +680,16 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36090 nós · 101434 arestas · 1693 comunidades · grafo do commit `e20d92af`
-- comunidades maiores: schema.sql (655), CardContent (506), lucide-react (505), Parcial (501) (495), Badge (486), Input (447), getCorsHeaders (407), PageTransition (406), Índice (394), public (379), Label (370), Avatar (336)
+- 36741 nós · 103296 arestas · 1744 comunidades · grafo do commit `58d94211`
+- comunidades maiores: Card (1043), Button (920), Badge (619), schema.sql (586), Parcial (501) (495), public (464), Skeleton (454), getCorsHeaders (396), @tanstack/react-query (378), TabsTrigger (338), Parcial (325) (323), public.sales (303)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (64)
-- inventario/estado/rotas.json (47)
+- supabase/schema.sql (65)
+- inventario/estado/rotas.json (48)
+- package.json (36)
 - package-lock.json (35)
-- package.json (35)
 - src/integrations/supabase/types.ts (25)
 - deno.lock (24)
 - scripts/db-audit/legacy-ledger-versions.txt (11)
@@ -792,6 +793,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `graphify:test`: `node --test scripts/graphify/*.test.mjs`
 - `check:migrations`: `node scripts/check-migrations.mjs`
 - `check:api-docs`: `node scripts/gen-api-catalog.mjs --check`
+- `check:promo-tarefas`: `node scripts/check-promo-tarefas.mjs`
 - `graphify:verify`: `node scripts/graphify/verify-output.mjs`
 - `graphify:impact`: `node scripts/graphify/impact-report.mjs`
 - `graphify:contracts`: `node scripts/graphify/static-contracts.mjs`
@@ -827,7 +829,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `RELEASE_NOTES.md` — Release v2.1.0 — Mega-Jornada 10/10 (78 linhas)
 - `SECURITY.md` — 🔒 Política de Segurança (194 linhas)
 - `TEST_QUALITY_REPORT.md` — 📊 Relatório Real de Qualidade e Testes (61 linhas)
-- `docs/API.md` — API — Promo Champions V2.1 (1127 linhas)
+- `docs/API.md` — API — Promo Champions V2.1 (1130 linhas)
 - `docs/ARCHITECTURE.md` — Arquitetura — Promo Champions V2.1 (143 linhas)
 - `docs/AUTH_CONFIG.md` — Checklist — Configuração server-side do Supabase Auth (56 linhas)
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
@@ -882,10 +884,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/style-guide.md` — 🎨 Style Guide — Promo Champions v2 (36 linhas)
 - `docs/triagem-branches-261222.md` — Triagem byte a byte das branches sem PR aberta (2026-12-22) (29 linhas)
 - `sql-coverage-matrix.md` — Matriz de cobertura — suites SQL × tabelas public (523 linhas)
-- subpastas de docs/: docs/auditoria (63), docs/decisions (27), docs/estado (25), docs/runbooks (21), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contexto (2), docs/contratos (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
+- subpastas de docs/: docs/auditoria (63), docs/decisions (27), docs/estado (25), docs/runbooks (21), docs/qa (15), docs/agentes (12), docs/reports (11), docs/execucao (9), docs/graphify (9), docs/pendencias (6), docs/auditoria-design (5), docs/contratos (3), docs/contexto (2), docs/benchmark (1), docs/handoff (1), docs/integracoes (1), docs/planos (1), docs/postmortems (1), docs/resgate-bd-docker (1), docs/testes (1)
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-27 `58d9421` [DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)
 - 2026-12-27 `e20d92a` ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)
 - 2026-12-27 `afc0f78` feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)
 - 2026-12-27 `f30cddf` fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)
@@ -900,7 +903,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `ecacf5c` fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)
 - 2026-12-26 `c3a1d54` test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)
 - 2026-12-26 `d6db250` feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)
-- 2026-12-26 `6fa4147` fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

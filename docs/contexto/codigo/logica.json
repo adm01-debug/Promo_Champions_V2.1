@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 648,
+   "usado_por": 650,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -584,7 +584,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 29403,
+   "linhas": 29548,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -593,7 +593,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -609,6 +609,7 @@
     "hooks/customer-success",
     "hooks/deal-workspace",
     "hooks/gamification",
+    "hooks/orders",
     "hooks/reporting",
     "hooks/sales",
     "hooks/security",
@@ -3355,8 +3356,9 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_modulos": [
+    "components/orders",
     "lib/validators",
     "pages"
    ],

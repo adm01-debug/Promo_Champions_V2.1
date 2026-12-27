@@ -6,12 +6,12 @@
    "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1241)",
+   "src/components (1244)",
    "src/pages (193)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (571)",
+   "src/hooks (573)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (626)",
+   "co-localizado (*.test) (635)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1443)"
+  ".tsx (1446)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)",
    "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)",
    "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)",
    "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)",
-   "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)",
-   "feat: main igual ao banco e regras do pedido ligadas de ponta a ponta (#1857)"
+   "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

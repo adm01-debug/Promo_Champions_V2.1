@@ -8,7 +8,8 @@ DECLARE
   e      public.evento_inbox%ROWTYPE;
   v_dp   text;
   v_regra text;
-  v_ant  private.comissao_percentual_dp%ROWTYPE;
+  v_completo boolean;
+  v_abertura boolean;
   v_mail text;
   v_ids  uuid[];
   v_n    integer;
@@ -24,24 +25,30 @@ BEGIN
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
-    v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra');
-    -- Encerramento pode vir so com a data do fim: o resto e o que ja valia nessa regra.
-    IF e.dados->>'vigencia_fim' IS NOT NULL THEN
-      SELECT * INTO v_ant FROM private.comissao_percentual_dp c
-       WHERE c.dp_colaborador_id = v_dp AND c.regra = v_regra
-         AND c.ocorrido_em <= COALESCE(e.ocorrido_em, now())
-       ORDER BY c.ocorrido_em DESC, c.recebido_em DESC LIMIT 1;
+    v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''),
+                        NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra');
+    v_completo := e.dados->>'percentual' IS NOT NULL AND e.dados->>'vigencia_inicio' IS NOT NULL;
+    IF NOT v_completo AND e.dados->>'vigencia_fim' IS NULL THEN
+      RAISE EXCEPTION 'percentual_incompleto: faltam percentual e vigencia_inicio, ou a data do fim';
+    END IF;
+    v_abertura := EXISTS (SELECT 1 FROM private.comissao_percentual_dp c
+                           WHERE c.dp_colaborador_id = v_dp AND c.regra = v_regra AND c.percentual IS NOT NULL);
+    -- Sem identificar a regra nao ha abertura futura a esperar: fica registrado como erro.
+    IF NOT v_completo AND NOT v_abertura AND v_regra = 'sem_regra' THEN
+      RAISE EXCEPTION 'encerramento_sem_regra: o aviso nao diz qual regra termina';
     END IF;
     INSERT INTO private.comissao_percentual_dp
       (evento_id, dp_colaborador_id, regra, percentual, vigencia_inicio, vigencia_fim, origem, ocorrido_em)
     VALUES (e.evento_id, v_dp, v_regra,
-            COALESCE((e.dados->>'percentual')::numeric, v_ant.percentual),
-            COALESCE((e.dados->>'vigencia_inicio')::date, v_ant.vigencia_inicio), (e.dados->>'vigencia_fim')::date,
-            e.dados->>'origem', COALESCE(e.ocorrido_em, now()))
+            CASE WHEN v_completo THEN (e.dados->>'percentual')::numeric END,
+            CASE WHEN v_completo THEN (e.dados->>'vigencia_inicio')::date END,
+            (e.dados->>'vigencia_fim')::date, e.dados->>'origem',
+            COALESCE((e.dados->>'definido_em')::timestamptz, e.ocorrido_em, now()))
     ON CONFLICT (evento_id) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo,
       'percentual', CASE WHEN v_n = 1 THEN 'gravado' ELSE 'ja_existia' END,
+      'aguarda_abertura', NOT v_completo AND NOT v_abertura,
       'vendedor_ligado', EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.dp_colaborador_id = v_dp));
   END IF;
 

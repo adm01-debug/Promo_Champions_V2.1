@@ -45,13 +45,13 @@
         "type": "text"
       },
       {
-        "comment": null,
+        "comment": "Nulo (com vigencia_inicio nula) = aviso so de encerramento: vale para o que a regra ja tinha.",
         "default": null,
         "generated": null,
         "identity": null,
         "is_enum": false,
         "name": "percentual",
-        "nullable": false,
+        "nullable": true,
         "position": 4,
         "schema": "private",
         "table": "comissao_percentual_dp",
@@ -64,7 +64,7 @@
         "identity": null,
         "is_enum": false,
         "name": "vigencia_inicio",
-        "nullable": false,
+        "nullable": true,
         "position": 5,
         "schema": "private",
         "table": "comissao_percentual_dp",
@@ -97,7 +97,7 @@
         "type": "text"
       },
       {
-        "comment": null,
+        "comment": "Ordem dos avisos: dados.definido_em do DP; sem ele, o ocorrido_em do envelope.",
         "default": null,
         "generated": null,
         "identity": null,
@@ -64944,6 +64944,25 @@
     "constraints": [
       {
         "columns": [
+          "percentual",
+          "vigencia_inicio",
+          "vigencia_fim"
+        ],
+        "deferrable": false,
+        "definition": "CHECK ((percentual IS NULL) = (vigencia_inicio IS NULL) AND (percentual IS NOT NULL OR vigencia_fim IS NOT NULL))",
+        "name": "comissao_percentual_dp_completo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "percentual"
         ],
         "deferrable": false,
@@ -91917,9 +91936,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -91954,9 +91977,21 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.tg_publica_pedido_formalizado",
@@ -91992,9 +92027,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -92326,9 +92365,13 @@
             {
               "file": "supabase/migrations/20270338000000_comissao_com_percentual_do_dp.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -92341,7 +92384,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "18948e199d30d57a",
+        "definition_sha": "23a42d5605ab644f",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -92658,7 +92701,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "3b4f0aa151dfefb5",
+        "definition_sha": "525bbaa014e627c9",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -93699,9 +93742,13 @@
             {
               "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.tg_orders_pedido_minimo",
@@ -94462,6 +94509,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.quotes.trg_quotes_moeda_da_integracao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "16c6c1aadf51b0f8",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_quotes_moeda_da_integracao",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql",
               "hits": 1
             }
@@ -94520,7 +94604,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "aa9d0f57bfcf07d5",
+        "definition_sha": "8dc119460fa7283b",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -95375,9 +95459,13 @@
             {
               "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.tg_excecao_pedido_minimo_confere",
@@ -96173,9 +96261,13 @@
             {
               "file": "supabase/migrations/20270263000000_supply_outbox_leva_empresa_do_singu.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -100194,9 +100286,13 @@
             {
               "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.tg_alteracao_pedido_prazo",
@@ -101918,9 +102014,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -101955,9 +102055,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 5
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.evento_inbox_ao_receber",
@@ -101994,9 +102098,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102029,9 +102137,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102064,9 +102176,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102103,9 +102219,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102146,9 +102266,17 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 10
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.champions_fato_publicar",
@@ -102188,9 +102316,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102223,9 +102355,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102258,9 +102394,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102293,9 +102433,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102328,9 +102472,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102367,9 +102515,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102402,9 +102554,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102435,11 +102591,19 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/_shared/segredo-destino-eventos.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
               "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -102472,9 +102636,13 @@
             {
               "file": "supabase/migrations/20270299000000_barramento_kit_0207.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.evento_inbox_processar"
@@ -104152,9 +104320,13 @@
             {
               "file": "supabase/migrations/20261230210000_item_do_pedido_completo.sql",
               "hits": 13
+            },
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.tg_order_items_personalizacao_gifts"
@@ -107324,7 +107496,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 178,
+          "code_total_files": 179,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -108805,9 +108977,13 @@
             {
               "file": "supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270344000000_conversao_confirma_pedido_do_gifts.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -110287,9 +110463,17 @@
             {
               "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 9,
           "cron": [],
           "db": [
             "private.tg_excecao_pedido_minimo_confere",
@@ -113162,9 +113346,13 @@
             {
               "file": "supabase/migrations/20261220002000_quote_sync_usa_maquina_de_estados.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270344000000_conversao_confirma_pedido_do_gifts.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.sync_quote_from_webhook"
@@ -113580,9 +113768,13 @@
             {
               "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -113654,9 +113846,13 @@
             {
               "file": "supabase/migrations/20270221000000_pedido_formalizado_no_barramento.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -113839,9 +114035,13 @@
             {
               "file": "supabase/migrations/20270267000000_marca_de_venda_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -116175,9 +116375,13 @@
             {
               "file": "supabase/migrations/20261219630000_status_oficial_orcamento_so_no_champions.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270344000000_conversao_confirma_pedido_do_gifts.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.sync_quote_from_webhook"
@@ -155633,6 +155837,11 @@
         "name": "20270339000000_orcamento_vencido_sai_com_motivo",
         "statements": null,
         "version": "20270339000000"
+      },
+      {
+        "name": "20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca",
+        "statements": null,
+        "version": "20270341000000"
       }
     ],
     "policies": [
@@ -178752,6 +178961,17 @@
         "function": "public.tg_quotes_herda_marca_de_teste",
         "level": "ROW",
         "name": "trg_quotes_herda_marca_de_teste",
+        "schema": "public",
+        "status": "enabled",
+        "table": "quotes",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_quotes_moeda_da_integracao",
+        "level": "ROW",
+        "name": "trg_quotes_moeda_da_integracao",
         "schema": "public",
         "status": "enabled",
         "table": "quotes",

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1443,
+ "total": 1446,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -11217,6 +11217,38 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/orders/DadosDosSetoresCard.tsx",
+   "exports": [
+    "DadosDosSetoresCard"
+   ],
+   "export_default": null,
+   "linhas": 117,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "usePedidoSetores"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/DadosDosSetoresForm.tsx",
+   "exports": [
+    "DadosDosSetoresForm"
+   ],
+   "export_default": null,
+   "linhas": 246,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useGravarPedidoSetores"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/orders/EnvioParcialCard.tsx",
    "exports": [
     "EnvioParcialCard"
@@ -11229,6 +11261,22 @@
     "useCancelarEnvioParcial",
     "useEnviosParciaisDoPedido",
     "useSolicitarEnvioParcial"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/EtapasDoPedidoCard.tsx",
+   "exports": [
+    "EtapasDoPedidoCard"
+   ],
+   "export_default": null,
+   "linhas": 77,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "usePedidoFatos"
    ],
    "tabelas": [],
    "edges": [],
@@ -17820,7 +17868,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 631,
+   "usado_por": 633,
    "orfao": false
   },
   {
@@ -17854,7 +17902,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 658,
+   "usado_por": 661,
    "orfao": false
   },
   {
@@ -17886,7 +17934,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 810,
+   "usado_por": 812,
    "orfao": false
   },
   {
@@ -17957,7 +18005,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 156,
+   "usado_por": 157,
    "orfao": false
   },
   {
@@ -18028,7 +18076,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 250,
+   "usado_por": 251,
    "orfao": false
   },
   {
@@ -18042,7 +18090,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 197,
+   "usado_por": 198,
    "orfao": false
   },
   {
@@ -18273,7 +18321,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 386,
+   "usado_por": 388,
    "orfao": false
   },
   {
@@ -20051,7 +20099,7 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 197,
+   "linhas": 206,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder",

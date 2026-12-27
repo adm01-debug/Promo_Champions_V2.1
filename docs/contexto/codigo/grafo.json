@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2832,
- "arestas": 11606,
+ "nos": 2845,
+ "arestas": 11646,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 810
+   "importado_por": 812
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 658
+   "importado_por": 661
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 651
+   "importado_por": 653
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 631
+   "importado_por": 633
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,11 +26,11 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 386
+   "importado_por": 388
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 250
+   "importado_por": 251
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -38,7 +38,7 @@
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 197
+   "importado_por": 198
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -54,7 +54,7 @@
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 156
+   "importado_por": 157
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
@@ -157,11 +157,11 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
-   "importado_por": 34
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 35
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
+   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
    "importado_por": 34
   }
  ],

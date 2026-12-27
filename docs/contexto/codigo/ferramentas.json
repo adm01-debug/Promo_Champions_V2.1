@@ -3,10 +3,10 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3444)",
-   "SQL (1069)",
-   "Markdown (315)",
-   "JavaScript (97)",
+   "TypeScript (3465)",
+   "SQL (1083)",
+   "Markdown (316)",
+   "JavaScript (98)",
    "JSON (40)",
    "YAML (37)",
    "Shell (7)",
@@ -66,6 +66,7 @@
    "check:data-layer": "node scripts/check-data-layer.mjs",
    "check:domain-boundaries": "node scripts/check-domain-boundaries.mjs",
    "check:migrations": "node scripts/check-migrations.mjs",
+   "check:promo-tarefas": "node scripts/check-promo-tarefas.mjs",
    "check:rotas": "node scripts/inventario/gerar-rotas.mjs --check",
    "check:service-role": "node scripts/check-service-role-usage.mjs",
    "check:service-role:update": "node scripts/check-service-role-usage.mjs --update",
@@ -1371,7 +1372,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 1127
+   "linhas": 1130
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -1690,11 +1691,11 @@
    "arquivos_md": 5
   },
   {
-   "pasta": "docs/contexto",
-   "arquivos_md": 2
+   "pasta": "docs/contratos",
+   "arquivos_md": 3
   },
   {
-   "pasta": "docs/contratos",
+   "pasta": "docs/contexto",
    "arquivos_md": 2
   },
   {
@@ -1792,6 +1793,7 @@
    "PROMO_EVENTOS_ASSINATURA",
    "PROMO_EVENTOS_CONTRATO",
    "PROMO_EVENTOS_ENVELOPE",
+   "PROMO_EVENTOS_ENVELOPE_SUNSET",
    "PROMO_EVENTOS_WEBHOOK_SECRETS",
    "PROMO_FINANCE_CREDITO_WEBHOOK_SECRET",
    "PROMO_FINANCE_CREDITO_WEBHOOK_URL",
@@ -2129,6 +2131,10 @@
     "arquivos": 1
    },
    {
+    "host": "destino.invalid",
+    "arquivos": 1
+   },
+   {
     "host": "docs.deno.com",
     "arquivos": 1
    },
@@ -2450,7 +2456,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 59
+    "ocorrencias": 62
    },
    {
     "papel": "user",

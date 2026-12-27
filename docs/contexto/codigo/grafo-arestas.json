@@ -5426,6 +5426,22 @@
    "src/hooks/orders/useAlteracaoPedido.ts",
    "src/lib/money.ts"
   ],
+  "src/components/orders/DadosDosSetoresCard.tsx": [
+   "src/components/orders/DadosDosSetoresForm.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/dialog.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/orders/usePedidoSetores.ts"
+  ],
+  "src/components/orders/DadosDosSetoresForm.tsx": [
+   "src/components/ui/button.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/hooks/orders/usePedidoSetores.ts",
+   "src/lib/validators/brDocuments.ts"
+  ],
   "src/components/orders/EnvioParcialCard.tsx": [
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -5438,6 +5454,15 @@
    "src/contexts/AuthContext.tsx",
    "src/hooks/orders/useEnvioParcial.ts",
    "src/hooks/orders/useOrder.ts"
+  ],
+  "src/components/orders/EtapasDoPedidoCard.tsx": [
+   "src/components/orders/orderHelpers.ts",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/orders/useOrder.ts",
+   "src/hooks/orders/usePedidoFatos.ts"
   ],
   "src/components/orders/OrderItemsCard.tsx": [
    "src/components/orders/orderHelpers.ts",
@@ -10251,6 +10276,14 @@
    "src/components/orders/orderHelpers.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/orders/usePedidoFatos.ts": [
+   "src/integrations/supabase/client.ts"
+  ],
+  "src/hooks/orders/usePedidoSetores.ts": [
+   "src/hooks/orders/useEnvioParcial.ts",
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts"
+  ],
   "src/hooks/orders/usePurchaseHistory.ts": [
    "src/hooks/orders/useOrder.ts",
    "src/integrations/supabase/client.ts"
@@ -11791,7 +11824,9 @@
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": [
    "src/components/navigation/BackButton.tsx",
    "src/components/orders/AlteracaoPedidoCard.tsx",
+   "src/components/orders/DadosDosSetoresCard.tsx",
    "src/components/orders/EnvioParcialCard.tsx",
+   "src/components/orders/EtapasDoPedidoCard.tsx",
    "src/components/orders/OrderItemsCard.tsx",
    "src/components/orders/OrderStatusTimeline.tsx",
    "src/components/orders/OrderSummaryCard.tsx",
@@ -14537,22 +14572,31 @@
   ],
   "supabase/functions/_shared/promo-tarefas/api.ts": [
    "supabase/functions/_shared/promo-tarefas/banco.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/validacao.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/bancoSupabase.ts": [
+   "supabase/functions/_shared/promo-tarefas/banco.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/chaveNegocio.ts": [
    "supabase/functions/_shared/promo-tarefas/contrato.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/contrato.ts": [
-   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts"
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+   "supabase/functions/_shared/promo-tarefas/validacao.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/envelope.ts": [
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/validacao.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/eventos.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/contrato.ts",
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
    "supabase/functions/_shared/promo-tarefas/envelope.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/validacao.ts",
+   "supabase/functions/_shared/promo-tarefas/versionamento.ts"
   ],
   "supabase/functions/_shared/promo-tarefas/http.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts"
@@ -14560,8 +14604,14 @@
   "supabase/functions/_shared/promo-tarefas/inbox.ts": [
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/banco.ts",
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+   "supabase/functions/_shared/promo-tarefas/envelope.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts",
-   "supabase/functions/_shared/promo-tarefas/http.ts"
+   "supabase/functions/_shared/promo-tarefas/http.ts",
+   "supabase/functions/_shared/promo-tarefas/versionamento.ts"
+  ],
+  "supabase/functions/_shared/promo-tarefas/versionamento.ts": [
+   "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts"
   ],
   "supabase/functions/_shared/push-preferences_test.ts": [
    "supabase/functions/_shared/push-preferences.ts"
@@ -14591,6 +14641,9 @@
   ],
   "supabase/functions/_shared/retry_test.ts": [
    "supabase/functions/_shared/retry.ts"
+  ],
+  "supabase/functions/_shared/segredo-destino-eventos_test.ts": [
+   "supabase/functions/_shared/segredo-destino-eventos.ts"
   ],
   "supabase/functions/_shared/send-pacer_test.ts": [
    "supabase/functions/_shared/send-pacer.ts"
@@ -15278,13 +15331,15 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts",
-   "supabase/functions/_shared/request-id.ts"
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/segredo-destino-eventos.ts"
   ],
   "supabase/functions/eventos-inbox/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/promo-tarefas/assinatura.ts",
    "supabase/functions/_shared/promo-tarefas/envelope.ts",
    "supabase/functions/_shared/promo-tarefas/eventos.ts",
+   "supabase/functions/_shared/promo-tarefas/versionamento.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/execute-workflow/contracts_test.ts": [
@@ -15807,6 +15862,7 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/webhook-inbound-log.ts",
    "supabase/functions/_shared/webhook-validator.ts",
+   "supabase/functions/receive-quote-webhook/dados-pedido.ts",
    "supabase/functions/receive-quote-webhook/mirror-inbound.ts",
    "supabase/functions/receive-quote-webhook/status-mapping.ts",
    "supabase/functions/receive-quote-webhook/vendedor-gifts.ts",

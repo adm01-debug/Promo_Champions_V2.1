@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e20d92aff7d91848eee668f078445fc1177f2d81",
+  "commit": "58d94211c1c8bff47829921c96df5c153337fdab",
   "branch": "main",
-  "data_commit": "2026-12-27T16:17:43Z",
+  "data_commit": "2026-12-27T15:49:19-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "58d9421",
+    "data": "2026-12-27",
+    "assunto": "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)"
+   },
    {
     "sha": "e20d92a",
     "data": "2026-12-27",
@@ -126,18 +131,13 @@
     "sha": "0fe3158",
     "data": "2026-12-25",
     "assunto": "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)"
-   },
-   {
-    "sha": "d879fbc",
-    "data": "2026-12-25",
-    "assunto": "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)"
    }
   ],
-  "arquivos_mudados_7d": 664,
+  "arquivos_mudados_7d": 716,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 139
+    "mudancas": 163
    },
    {
     "pasta": "src/components/admin",
@@ -173,7 +173,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "pasta": "src/hooks/race",
@@ -199,18 +199,18 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 47
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 35
+    "mudancas": 48
    },
    {
     "arquivo": "package.json",
+    "mudancas": 36
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 35
    },
    {
@@ -262,6 +262,10 @@
     "mudancas": 6
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 6
+   },
+   {
     "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
     "mudancas": 6
    },
@@ -282,20 +286,16 @@
     "mudancas": 6
    },
    {
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 6
+   },
+   {
     "arquivo": "supabase/functions/analyze-win-loss/index.ts",
     "mudancas": 6
    },
    {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 5
-   },
-   {
-    "arquivo": "scripts/check-migrations.mjs",
-    "mudancas": 5
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
@@ -314,24 +314,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5070,
-  "arquivos_codigo": 3545,
-  "linhas_codigo": 580480,
+  "arquivos_total": 5107,
+  "arquivos_codigo": 3567,
+  "linhas_codigo": 585800,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 207,
-  "componentes": 1443,
-  "hooks": 592,
+  "componentes": 1446,
+  "hooks": 594,
   "edge_functions": 191,
-  "tabelas": 456,
-  "migrations": 992,
-  "cron_jobs": 77,
-  "testes": 784,
+  "tabelas": 457,
+  "migrations": 998,
+  "cron_jobs": 78,
+  "testes": 796,
   "workflows": 35,
-  "scripts": 89,
-  "docs_md": 315
+  "scripts": 90,
+  "docs_md": 316
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -433,6 +433,10 @@
   "scripts/check-migrations.test.mjs": {
    "arquivos": 1,
    "linhas": 238
+  },
+  "scripts/check-promo-tarefas.mjs": {
+   "arquivos": 1,
+   "linhas": 177
   },
   "scripts/check-public-surface.mjs": {
    "arquivos": 1,
@@ -651,8 +655,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1593,
-   "linhas": 241027
+   "arquivos": 1598,
+   "linhas": 241655
   },
   "src/config": {
    "arquivos": 7,
@@ -667,12 +671,12 @@
    "linhas": 1125
   },
   "src/hooks": {
-   "arquivos": 781,
-   "linhas": 93698
+   "arquivos": 783,
+   "linhas": 93884
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29815
+   "linhas": 29960
   },
   "src/lib": {
    "arquivos": 178,
@@ -684,7 +688,7 @@
   },
   "src/pages": {
    "arquivos": 253,
-   "linhas": 58798
+   "linhas": 58813
   },
   "src/routes": {
    "arquivos": 5,
@@ -707,8 +711,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 469,
-   "linhas": 88566
+   "arquivos": 483,
+   "linhas": 92735
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -738,7 +742,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29403
+   "linhas": 29548
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -759,6 +763,10 @@
   {
    "arquivo": "src/routes/AppRoutes.tsx",
    "linhas": 1336
+  },
+  {
+   "arquivo": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",
+   "linhas": 1321
   },
   {
    "arquivo": "src/lib/winloss/atRiskFixtures.ts",
@@ -831,15 +839,11 @@
   {
    "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
    "linhas": 786
-  },
-  {
-   "arquivo": "src/components/win-loss/ScenarioForecastChart.tsx",
-   "linhas": 756
   }
  ],
  "qualidade": {
-  "any": 13,
-  "console_log": 219,
+  "any": 12,
+  "console_log": 220,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
@@ -979,7 +983,11 @@
    "table"
   ],
   "tabelas_com_drift_migration_vs_types": [],
-  "rpcs_sem_definicao": [],
+  "rpcs_sem_definicao": [
+   "tarefas_api_atualizar",
+   "tarefas_api_listar",
+   "tarefas_processar_evento"
+  ],
   "componentes_orfaos": [],
   "componentes_com_nome_duplicado": [
    "ActivityHeatmap",
