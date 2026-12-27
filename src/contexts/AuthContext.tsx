@@ -237,3 +237,12 @@ export function useAuth() {
   }
   return context;
 }
+
+/**
+ * Como `useAuth`, mas devolve `null` em vez de estourar quando não há
+ * AuthProvider acima. Para hooks que só precisam saber se há vendedor e
+ * conseguem trabalhar sem sessão (regras de contato, limite de ligações).
+ */
+export function useOptionalAuth(): AuthContextType | null {
+  return useContext(AuthContext) ?? null;
+}
