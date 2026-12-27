@@ -76,12 +76,13 @@ BEGIN
     -- RN-24 (20261221050000): tg_quotes_guard_client_approval exige a prova de
     -- aprovacao ANTES de qualquer transicao para won. Nascer em 'won' e sem
     -- approval_evidence_id aborta o lote inteiro (APPROVAL_EVIDENCE_REQUIRED),
-    -- entao o orcamento nasce 'draft' e so entao e levado a 'won'.
+    -- entao o orcamento nasce 'draft' e so entao e levado a 'won'. Os valores ficam
+    -- acima do pedido minimo (20270335000000), que barra a saida do rascunho.
     INSERT INTO public.quotes (client_name, title, total_value, subtotal, status, source, created_by)
-    VALUES ('stress-won-' || i, 'stress-won-' || i, 100, 100, 'draft', 'manual', v_sp)
+    VALUES ('stress-won-' || i, 'stress-won-' || i, 4000, 4000, 'draft', 'manual', v_sp)
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
-    VALUES (v_quote_id, 'item', 1, 100, 100);
+    VALUES (v_quote_id, 'item', 1, 4000, 4000);
     -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
     -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).
     INSERT INTO public.quote_client_approval_evidence
@@ -104,10 +105,10 @@ BEGIN
   -- insere como 'draft', semeia os itens e só então transiciona p/ 'approved'.
   FOR i IN 1..50 LOOP
     INSERT INTO public.quotes (client_name, title, total_value, subtotal, status, source, created_by)
-    VALUES ('stress-app-' || i, 'stress-app-' || i, 200, 200, 'draft', 'manual', v_sp)
+    VALUES ('stress-app-' || i, 'stress-app-' || i, 5000, 5000, 'draft', 'manual', v_sp)
     RETURNING id INTO v_quote_id;
     INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
-    VALUES (v_quote_id, 'item', 1, 200, 200);
+    VALUES (v_quote_id, 'item', 1, 5000, 5000);
     -- RN-24: mesma exigencia de prova para a transicao draft -> approved.
     -- manual_upload exige o par arquivo+hash (CHECK quote_approval_evidence_arquivo_check)
     -- e o arquivo mora na pasta do proprio orcamento (CHECK ..._path_check).

@@ -23,18 +23,33 @@ interface GamifiedProfileProps {
   salespersonId?: string;
 }
 
-const LEAGUE_STYLES: Record<string, { color: string; icon: string }> = {
-  bronze: { color: 'from-rank-bronze to-rank-bronze/80', icon: '🥉' },
-  silver: { color: 'from-rank-silver to-rank-silver/80', icon: '🥈' },
-  gold: { color: 'from-rank-gold to-coins', icon: '🥇' },
-  diamond: { color: 'from-info to-accent', icon: '💎' },
+/** Estilo por nível (leagues.tier); sem inscrição usa o neutro. */
+const LEAGUE_STYLES: Record<number, { color: string; icon: string }> = {
+  1: { color: 'from-rank-bronze to-rank-bronze/80', icon: '🥉' },
+  2: { color: 'from-rank-silver to-rank-silver/80', icon: '🥈' },
+  3: { color: 'from-rank-gold to-coins', icon: '🥇' },
+  4: { color: 'from-info to-accent', icon: '💎' },
+  5: { color: 'from-rank-gold to-destructive', icon: '👑' },
 };
+const SEM_LIGA = { color: 'from-primary to-primary/80', icon: '🛡️' };
 
 const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) => {
-  const { data: profile, isLoading } = useGamifiedProfile(salespersonId);
+  const { data: profile, isLoading, isError } = useGamifiedProfile(salespersonId);
 
   if (isLoading) {
     return <div className="h-64 rounded-xl bg-muted/30 animate-pulse" />;
+  }
+
+  if (isError) {
+    return (
+      <Card className="border-dashed">
+        <CardContent className="p-8 text-center">
+          <p role="alert" className="text-sm text-destructive">
+            Não foi possível carregar o perfil gamificado. Tente novamente.
+          </p>
+        </CardContent>
+      </Card>
+    );
   }
 
   if (!profile) {
@@ -59,7 +74,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
     progress: xpPct,
   } = calculateLevelFromXP(profile.totalXp);
   const levelTitle = getLevelInfo(level).title;
-  const leagueStyle = LEAGUE_STYLES[profile.league || 'bronze'] || LEAGUE_STYLES.bronze;
+  const leagueStyle = LEAGUE_STYLES[profile.leagueTier ?? 0] ?? SEM_LIGA;
 
   const stats = [
     {
@@ -132,9 +147,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
                     Nv.{level} · {levelTitle}
                   </Badge>
                   <Badge className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 text-xs">
-                    {leagueStyle.icon}{' '}
-                    {(profile.league || 'bronze').charAt(0).toUpperCase() +
-                      (profile.league || 'bronze').slice(1)}
+                    {leagueStyle.icon} {profile.league ?? 'Sem liga'}
                   </Badge>
                   <Badge className="bg-primary-foreground/20 text-primary-foreground border-primary-foreground/30 text-xs">
                     #{profile.rank}

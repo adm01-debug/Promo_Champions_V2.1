@@ -1,3 +1,4 @@
+import { AVISO_COMISSAO_DP } from '@/lib/comissao';
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Card } from '@/components/ui/card';
@@ -87,6 +88,9 @@ export default function CommissionRules() {
               </h1>
               <p className="text-sm text-muted-foreground">
                 Configure os percentuais de comissão por categoria, vendedor e valor
+              </p>
+              <p role="note" className="text-sm text-amber-600 dark:text-amber-500 mt-1">
+                {AVISO_COMISSAO_DP} As regras desta tela não entram mais no cálculo.
               </p>
             </div>
             <Button

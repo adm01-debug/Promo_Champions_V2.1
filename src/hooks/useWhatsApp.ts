@@ -39,13 +39,17 @@ export function useWhatsApp() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      await supabase.from('whatsapp_conversations').insert({
-        sale_id: saleId,
-        direction: 'outbound',
-        body,
-        status: 'sent',
-        sent_at: new Date().toISOString(),
-      });
+      // O insert não lança: o erro vem no retorno. A mensagem já saiu, então a
+      // falha aqui não pode virar "falha ao enviar" (provocaria reenvio).
+      const { error: historyError } = await supabase
+        .from('whatsapp_conversations')
+        .insert({
+          sale_id: saleId,
+          direction: 'outbound',
+          body,
+          status: 'sent',
+          sent_at: new Date().toISOString(),
+        });
 
       await supabase
         .from('sales')
@@ -61,7 +65,13 @@ export function useWhatsApp() {
         queryKey: whatsappConversationsKey(saleId),
       });
 
-      toast.success('Mensagem enviada via WhatsApp!');
+      if (historyError) {
+        toast.warning(
+          'Mensagem enviada via WhatsApp, mas não registrada no histórico da venda. Não reenvie.'
+        );
+      } else {
+        toast.success('Mensagem enviada via WhatsApp!');
+      }
       return true;
     } catch (err) {
       toast.error(

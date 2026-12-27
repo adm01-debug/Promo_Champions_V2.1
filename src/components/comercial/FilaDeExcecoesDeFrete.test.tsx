@@ -1,10 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router-dom';
+import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const estado = vi.hoisted(() => ({
   leitura: { data: [] as unknown, error: null as { message: string } | null },
+  colunas: '',
   filtros: [] as [string, unknown][],
   atualizacoes: [] as Record<string, unknown>[],
 }));
@@ -16,7 +19,10 @@ vi.mock('@/integrations/supabase/client', () => ({
       const q: Record<string, unknown> = {};
       const chain = () => q;
       Object.assign(q, {
-        select: chain,
+        select: (colunas: string) => {
+          estado.colunas = colunas;
+          return q;
+        },
         order: chain,
         limit: chain,
         eq: (coluna: string, valor: unknown) => {
@@ -34,14 +40,14 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { FilaDeExcecoesDeFrete } from './FilaDeExcecoesDeFrete';
+import { FilaDeExcecoes, FilaDeExcecoesDeFrete } from './FilaDeExcecoesDeFrete';
 
-const renderFila = () =>
+const renderFila = (fila = <FilaDeExcecoesDeFrete />) =>
   render(
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <FilaDeExcecoesDeFrete />
+      <MemoryRouter>{fila}</MemoryRouter>
     </QueryClientProvider>
   );
 
@@ -69,11 +75,30 @@ describe('FilaDeExcecoesDeFrete', () => {
     expect(await screen.findByText('Nenhuma exceção pedida.')).toBeInTheDocument();
   });
 
+  it('pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo', async () => {
+    estado.leitura = {
+      data: [
+        excecao({ tipo: 'pedido_minimo', referencia_id: 'q1', valor_referencia: 2000 }),
+      ],
+      error: null,
+    };
+    renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
+    expect(await screen.findByRole('link', { name: 'Abrir orçamento' })).toHaveAttribute(
+      'href',
+      '/orcamentos?orcamento=q1'
+    );
+    expect(screen.getByText(/2\.000,00/)).toBeInTheDocument();
+    expect(estado.filtros).toContainEqual(['tipo', 'pedido_minimo']);
+    expect(estado.colunas).toContain('valor_referencia');
+  });
+
   it('lê só as exceções de frete', async () => {
     estado.leitura = { data: [excecao()], error: null };
     renderFila();
     await screen.findByText('Cliente recorrente');
     expect(estado.filtros).toContainEqual(['tipo', 'frete']);
+    // A fila de frete não pode depender de coluna criada para o pedido mínimo.
+    expect(estado.colunas).not.toContain('valor_referencia');
   });
 
   it('aprova com a observação digitada', async () => {
@@ -111,6 +136,20 @@ describe('FilaDeExcecoesDeFrete', () => {
       decisao: 'recusada',
       observacao: null,
     });
+  });
+
+  it('recusa do banco aparece com o motivo, sem o código', async () => {
+    estado.leitura = { data: [excecao({ tipo: 'pedido_minimo' })], error: null };
+    renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
+    const aprovar = await screen.findByRole('button', { name: /^Aprovar exceção/ });
+    estado.leitura = {
+      data: null,
+      error: { message: '[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.' },
+    };
+    await userEvent.click(aprovar);
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith('Quem pediu a excecao nao pode decidir.')
+    );
   });
 
   it('exceção já decidida mostra a resposta e não oferece decidir de novo', async () => {

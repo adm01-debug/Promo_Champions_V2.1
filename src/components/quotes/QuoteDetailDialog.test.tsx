@@ -39,6 +39,9 @@ vi.mock('./AvaliacaoDaAlcadaDoDesconto', () => ({
   },
 }));
 
+// Tem teste próprio (ExcecaoDePedidoMinimo.test.tsx) e consulta o banco.
+vi.mock('./ExcecaoDePedidoMinimo', () => ({ ExcecaoDePedidoMinimo: () => null }));
+
 const baseQuote = {
   id: 'quote-1',
   sale_id: null,
