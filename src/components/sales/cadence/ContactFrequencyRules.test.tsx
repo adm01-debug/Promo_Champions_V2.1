@@ -62,6 +62,13 @@ describe('ContactFrequencyRules', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('não oferece a prioridade humana como chave que funciona', () => {
+    render(<ContactFrequencyRules />);
+    expect(
+      screen.getByRole('switch', { name: 'Priorizar Mensagens Humanas' })
+    ).toBeDisabled();
+  });
+
   it('marca os valores como padrão quando nada foi salvo', () => {
     render(<ContactFrequencyRules />);
     expect(screen.getByText('Padrão — ainda não salvo')).toBeInTheDocument();

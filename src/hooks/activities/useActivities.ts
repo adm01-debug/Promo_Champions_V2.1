@@ -449,6 +449,7 @@ export const useCreateActivity = () => {
       queryClient.invalidateQueries({ queryKey: ['activities'] });
       queryClient.invalidateQueries({ queryKey: ['activity-stats'] });
       queryClient.invalidateQueries({ queryKey: ['sdr-leaderboard'] });
+      queryClient.invalidateQueries({ queryKey: ['call-logs'] });
       if (data?.id) index('activity', data.id);
     },
   });

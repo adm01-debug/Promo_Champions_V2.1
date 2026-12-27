@@ -52,7 +52,7 @@ deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale
 
 ### Superfície sem JWT
 
-`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **190** funções no repositório.
+`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **191** funções no repositório.
 "Sem JWT no gateway" não significa "aberta": cada uma precisa de outro mecanismo no handler (segredo
 compartilhado, assinatura do provedor, service_role).
 
@@ -64,7 +64,7 @@ classificação de cada uma, está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`.
 
 ## Edge functions
 
-Total: 190 functions.
+Total: 191 functions.
 
 ### Alertas / Monitoramento (17)
 
@@ -84,7 +84,7 @@ Total: 190 functions.
 | `renewal-automation` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON {ok, risk_updated, renewals_inspected, tasks_created… |
 | `sdr-consecutive-alerts` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON {error, success, message} |
 | `secrets-health` | JWT do usuário (RLS) + papel admin · verify_jwt | GET ou POST | — | JSON |
-| `send-alert-notifications` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | recipientEmail | JSON {message, emailsSent, alertsSent} |
+| `send-alert-notifications` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {message, emailsSent, alertsSent} |
 | `wal-health-alert` | segredo interno (cron/service_role) · verify_jwt off | qualquer | slice | JSON {error, requestId, ok, degraded, reason} |
 | `webvitals-regression-alert` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | slice, trim, mode | JSON |
 
@@ -100,7 +100,7 @@ Total: 190 functions.
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
 | `analyze-pipeline-coverage` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | period_days, owner_id | JSON {error, snapshots_inserted, recommendations_inserted… |
-| `analyze-stage-conversion` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | days, owner_id | JSON {error, ok, metrics, insights, owner_id} |
+| `analyze-stage-conversion` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, ok, metrics, insights, owner_id} |
 | `analyze-win-loss` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | mode, title, description | JSON {explanation, error, ok} |
 | `calculate-committee-coverage` | JWT do usuário (RLS) · verify_jwt | só POST | sale_id | JSON {success} |
 | `calculate-deal-health` | JWT do usuário · verify_jwt off | qualquer | sale_id, batch | JSON {error, processed} |
@@ -109,7 +109,7 @@ Total: 190 functions.
 | `deal-risk-digest` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON {error, ok} |
 | `detect-at-risk-deals` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, context, activityCount} |
 | `detect-stuck-deals` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON |
-| `detect-winloss-at-risk` | JWT do usuário (RLS) · verify_jwt off | POST | threshold, limit | JSON {deals, total, meta, patterns_used, deals_evaluated} |
+| `detect-winloss-at-risk` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {deals, total, meta, patterns_used, deals_evaluated} |
 | `export-winloss-pdf` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, url, format, fileName, inlineBase64} |
 | `extract-committee-from-call` | JWT do usuário (RLS) · verify_jwt off | qualquer | owner_id | JSON {error, extracted, created, updated, confidence} |
 | `extract-deal-stakeholders` | JWT do usuário · verify_jwt | qualquer | recording_id, sale_id, manual_text | JSON {error, success} |
@@ -129,15 +129,16 @@ Total: 190 functions.
 | `winloss-webhook-replay-batch` | Bearer manual · verify_jwt | só POST | dead_letter_ids, delivery_ids, chunk_size, stop_on_error | JSON |
 | `winloss-webhook-timeline` | JWT do usuário · verify_jwt | GET | query: limit, requestId, subscriptionId, since | JSON |
 
-### Cadências / Workflows (11)
+### Cadências / Workflows (12)
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
-| `auto-enroll-cadence` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | sale_ids | JSON {error, processed, enrolled, active_rules, lookup_fa… |
+| `auto-enroll-cadence` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_ids | JSON {error, processed, enrolled, active_rules, lookup_fa… |
 | `execute-workflow` | JWT do usuário (RLS) · verify_jwt off | qualquer | workflow_id, trigger_payload, title, description, delay_hours, activity_type, notes, category, priority, type | JSON {error, skipped} |
 | `process-cadence-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {ok} |
 | `process-scheduled-sends` | nenhuma detectada no handler · verify_jwt | só POST | — | JSON |
 | `schedule-optimal-send` | JWT do usuário (RLS) · verify_jwt | qualquer | sale_id, channel, payload, force_now | JSON {error, id, scheduled_for} |
+| `send-cadence-alert` | JWT do usuário (RLS) · verify_jwt | só POST | — | JSON |
 | `send-time-optimizer` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | sale_ids, recompute_all | JSON {error} |
 | `sequence-ab-promote` | JWT do usuário · verify_jwt | qualquer | — | JSON {error, ok} |
 | `sequence-enroll` | JWT do usuário · verify_jwt | qualquer | sequence_id, contacts | JSON {error, ok, enrolled, skipped_duplicates} |
@@ -177,7 +178,7 @@ Total: 190 functions.
 | `email-bulk-retry` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON |
 | `email-bulk-send` | JWT do usuário · verify_jwt off | qualquer | — | JSON {error, needsEmailSetup} |
 | `email-composer-bulk` | JWT do usuário · verify_jwt off | qualquer | sale_ids, tone, language, prompt | JSON {error, job_id} |
-| `email-engagement-scorer` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | sale_ids, recompute_all | JSON {error, ok} |
+| `email-engagement-scorer` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_ids, recompute_all | JSON {error, ok} |
 | `email-unsubscribe` | nenhuma detectada no handler · verify_jwt off | GET ou POST | query: e, t, r | HTML |
 | `inbound-email-webhook` | assinatura do provedor · verify_jwt off | só POST | ts, data, url, contrato:inboundEmail, form-urlencoded/texto | JSON |
 | `send-churn-alert-email` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | clientName, level, daysSince, salespersonName, test | JSON {ok, error} |
@@ -188,10 +189,10 @@ Total: 190 functions.
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
 | `account-engagement-aggregator` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | account_ids, recompute_all | JSON {error, ok} |
-| `broadcast-sale-notification` | segredo interno (cron/service_role) + JWT do usuário (RLS) · verify_jwt off | qualquer | sale_id | JSON {error, success} |
+| `broadcast-sale-notification` | segredo interno (cron/service_role) + JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, success} |
 | `challenge-expiration-alerts` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON |
 | `collect-race-powerup` | JWT do usuário (RLS) · verify_jwt off | qualquer | powerup_id | JSON {error, ok, powerup_type, badge_unlocked} |
-| `engagement-score-recompute` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | — | JSON {error, ok} |
+| `engagement-score-recompute` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, ok} |
 | `notify-ranking-position` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, sent} |
 | `process-race-event` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_id | JSON {error, ok, events_emitted} |
 | `race-commentary` | JWT do usuário (RLS) · verify_jwt off | qualquer | leaderboard, roleType, seasonName, recentEvents, secondsToEnd, context | JSON {error, commentary, skipped, reason} |
@@ -204,7 +205,7 @@ Total: 190 functions.
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
 | `ai-agent-orchestrator` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | agent_type, target_entity_type, target_entity_id, goal, auto_execute, run_id | JSON {error, run_id} |
-| `ai-copilot` | papel admin/gestor + JWT do usuário · verify_jwt | qualquer | context, salespersonId, action, contrato:aiCopilot | JSON {error, contract_version, suggestion, disabled, fall… |
+| `ai-copilot` | papel admin/gestor + JWT do usuário · verify_jwt | qualquer | context, salespersonId, action, contrato:aiCopilot | JSON {error, suggestion, disabled, fallback} |
 | `automation-suggestions` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, roi_metrics, total_runs_30d, success_rate_pc… |
 | `coaching-intelligence` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error} |
 | `compute-forecast-accuracy` | JWT do usuário · verify_jwt | qualquer | — | JSON |
@@ -215,7 +216,7 @@ Total: 190 functions.
 | `nlq-query` | JWT do usuário (RLS) · verify_jwt | só POST | question, conversation | JSON {error, answer, data, tool_calls, period, start} |
 | `personal-assistant-stream` | JWT do usuário (RLS) · verify_jwt | qualquer | mode, salespersonId, message, conversationHistory, pipeThrough | SSE/stream {error} |
 | `predict-quota-attainment` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | quota, p50, salespersonName, prob, risk, forecastId, period, salesperson_id | JSON {error, predictions_count} |
-| `predictive-intelligence` | JWT do usuário (RLS) · verify_jwt off | qualquer | horizon_days, include_ai | JSON |
+| `predictive-intelligence` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON |
 | `predictive-scoring-explain` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_id, sale_ids | JSON {error} |
 | `pricing-intelligence` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | query: days, threshold | JSON {error, threshold, kpis, total_revenue, deals_count,… |
 | `purchase-intelligence-forecast` | JWT do usuário (RLS) · verify_jwt | qualquer | — | JSON {error, ai_prediction, ai_error} |
@@ -252,7 +253,7 @@ Total: 190 functions.
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
 | `auto-reassign-inactive` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | — | JSON |
-| `behavioral-analysis` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, skipped} |
+| `behavioral-analysis` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error} |
 | `check-lead-sla` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | criticalHours, notifyEmail | JSON |
 | `dialer-queue-builder` | JWT do usuário (RLS) · verify_jwt off | qualquer | queue_id, max_items | JSON {error, ok} |
 | `enrich-lead` | JWT do usuário (RLS) · verify_jwt off | só POST | — | JSON |
@@ -280,7 +281,7 @@ Total: 190 functions.
 | `analyze-sentiment-timeline` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error} |
 | `analyze-skill-gaps` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, assessments, tracks, salespeople} |
 | `calibrate-win-probability` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | lookback_days, min_sample | JSON {ok, calibrations_written, deal_scores_written, clos… |
-| `create-stagnant-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | POST | — | JSON {message, tasksCreated} |
+| `create-stagnant-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {message, tasksCreated} |
 | `detect-competitor-mentions` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, mentions_count, competitors} |
 | `detect-critical-moments` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, recording_id} |
 | `eventos-despachante` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
@@ -304,7 +305,7 @@ Total: 190 functions.
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
 | `csp-report` | nenhuma detectada no handler · verify_jwt off | só POST | — | JSON |
-| `generate-executive-briefing` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | headline, narrative, key_wins, key_risks, recommended_actions | JSON {error} |
+| `generate-executive-briefing` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | auto, headline, narrative, key_wins, key_risks, recommended_actions | JSON {error} |
 | `report-builder-execute` | JWT do usuário · verify_jwt | qualquer | report_id, override_config, page, page_size | JSON {error, ok, rows, total, is_cross, viz_type} |
 | `report-embed-public` | token de embed · verify_jwt off | qualquer | query: token | JSON {ok, name, viz_type, generated_at} |
 | `revops-hub` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | query: horizon | JSON {error, horizon_days, kpis, total_pipeline, weighted… |

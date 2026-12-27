@@ -1,6 +1,10 @@
 import { Resend } from 'npm:resend@2';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaBroadcastSaleNotification,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { getUserClient, getServiceClient, UnauthorizedError } from '../_shared/auth-client.ts';
 import { isAuthorizedCronRequest } from '../_shared/cron-request-auth.ts';
 import { WON_SALE_STATUSES } from '../_shared/sale-statuses.ts';
@@ -67,12 +71,15 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
   try {
     const supabase = getServiceClient("broadcast-sale-notification reads sale/salespeople, writes audit log");
 
-    const body = await req.json() as { sale_id?: string };
-    const { sale_id } = body;
-
-    if (!sale_id || typeof sale_id !== 'string') {
-      throw new Error('Missing required field: sale_id');
-    }
+    // Antes: sale_id ausente virava throw e o catch geral devolvia 500, como
+    // se o servidor tivesse quebrado. Agora é 422 apontando o campo.
+    const entrada = await lerEntradaInterna(
+      req,
+      EntradaBroadcastSaleNotification,
+      { requestId: ctx.requestId, corsHeaders }
+    );
+    if (!entrada.ok) return entrada.resposta;
+    const { sale_id } = entrada.dados;
 
     // Read sale data from DB — never trust caller-supplied salesperson_name,
     // client_name, or amount (content injection / social engineering prevention).
@@ -121,6 +128,7 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
     const { data: salesStats, error: statsError } = await supabase
       .from('sales')
       .select('salesperson_id, amount')
+      .eq('eh_teste', false)
       .in('status', [...WON_SALE_STATUSES])
       .gte('created_at', startOfMonth.toISOString())
       .limit(50000);
@@ -150,6 +158,7 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
     const { data: recipients, error: recipientsError } = await supabase
       .from('salespeople')
       .select('id, auth_user_id, name, email, notify_sales_in_app, notify_sales_email')
+      .eq('eh_teste', false)
       .eq('is_active', true)
       .neq('id', salesperson_id)
       .limit(500);
