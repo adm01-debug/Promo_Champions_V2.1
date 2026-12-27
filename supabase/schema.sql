@@ -6199,6 +6199,7 @@ ALTER TABLE ONLY public.winloss_webhook_subscriptions ADD CONSTRAINT winloss_web
 -- ==========================================================
 -- 6. FOREIGN KEYS
 -- ==========================================================
+ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.progressive_goal_sales ADD CONSTRAINT progressive_goal_sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY private.vendedor_dp ADD CONSTRAINT vendedor_dp_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
@@ -12910,7 +12911,8 @@ CREATE OR REPLACE FUNCTION private.tg_aprovador_previsto_chegou()
  SET search_path TO ''
 AS $function$
 DECLARE
-  r record;
+  r       record;
+  v_areas text[] := '{}';
 BEGIN
   IF NEW.email IS NULL OR NEW.email_confirmed_at IS NULL THEN
     RETURN NULL;
@@ -12925,12 +12927,14 @@ BEGIN
     INSERT INTO public.audit_logs (actor_id, action, entity_type, entity_id, changes)
     VALUES (r.registrado_por, 'alteracao_pedido_aprovador', 'user', NEW.id::text,
             jsonb_build_object('area', r.area, 'ativo', true, 'previsto_desde', r.registrado_em));
-    -- As que ja estao abertas esperavam por esta area: quem chega fica sabendo.
-    PERFORM private.alteracao_pedido_avisar(ARRAY[NEW.id], a.order_id, 'Alteracao de pedido aguardando sua aprovacao', a.motivo)
-       FROM public.alteracao_pedido a
-      WHERE a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM NEW.id
-        AND NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id AND d.area = r.area);
+    v_areas := v_areas || r.area;
   END LOOP;
+  -- As que ja estao abertas esperavam por estas areas: quem chega fica sabendo, uma vez por alteracao.
+  PERFORM private.alteracao_pedido_avisar(ARRAY[NEW.id], a.order_id, 'Alteracao de pedido aguardando sua aprovacao', a.motivo)
+     FROM public.alteracao_pedido a
+    WHERE a.status = 'em_aprovacao' AND a.solicitado_por IS DISTINCT FROM NEW.id
+      AND EXISTS (SELECT 1 FROM unnest(v_areas) x
+                   WHERE NOT EXISTS (SELECT 1 FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id AND d.area = x));
   RETURN NULL;
 EXCEPTION WHEN OTHERS THEN
   -- Criar conta e entrar no sistema valem mais que este cadastro: o previsto continua na lista.
