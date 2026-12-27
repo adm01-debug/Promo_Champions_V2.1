@@ -75,6 +75,49 @@ const actionColors: Record<ActionType, string> = {
   other: 'bg-muted/50 text-muted-foreground',
 };
 
+interface RetornoDoAlerta {
+  enviado: boolean;
+  motivo?: string;
+  canais?: { push?: string; email?: string };
+}
+
+const MOTIVOS_SEM_ALERTA: Record<string, string> = {
+  sem_desfecho: 'O resultado da ligação não foi gravado na tarefa.',
+  fora_da_janela: 'Fora dos dias e horários da janela do template.',
+  sem_destinatario: 'Não há vendedor ativo responsável por esta cadência.',
+};
+
+const FALHAS_DE_CANAL: Record<string, string> = {
+  sem_inscricao: 'vendedor sem push ativado',
+  suprimido: 'preferências do vendedor',
+  fora_da_janela: 'fora da janela',
+  sem_email: 'vendedor sem e-mail',
+  falhou: 'falha no envio',
+};
+
+/** Texto do aviso na tela; `null` quando não há nada que o usuário precise saber. */
+function avisoDoAlerta(retorno: RetornoDoAlerta | null | undefined) {
+  if (!retorno) {
+    return { title: 'Alerta não enviado', description: 'Falha ao chamar o envio.' };
+  }
+  if (!retorno.enviado) {
+    const motivo = MOTIVOS_SEM_ALERTA[retorno.motivo ?? ''];
+    return motivo ? { title: 'Alerta não enviado', description: motivo } : null;
+  }
+  const falhas = Object.entries(retorno.canais ?? {})
+    .filter(([, status]) => status !== 'enviado')
+    .map(
+      ([canal, status]) =>
+        `${canal === 'email' ? 'e-mail' : 'push'} (${FALHAS_DE_CANAL[status] ?? status})`
+    );
+  return {
+    title: 'Alerta enviado ao vendedor',
+    description: falhas.length
+      ? `Ficou no app. Não saiu: ${falhas.join(', ')}.`
+      : 'Notificação entregue.',
+  };
+}
+
 export function TodaysCadenceTasks() {
   const { data: tasks, isLoading } = useTodaysCadenceTasks();
   const completeTask = useCompleteCadenceTask();
@@ -92,6 +135,17 @@ export function TodaysCadenceTasks() {
     setNoteAction(action);
     setNoteText('');
     setCallResult('nao_atendeu');
+  };
+
+  // Push/e-mail do template ligado à regra. Destinatário, texto e janela são
+  // resolvidos no servidor a partir da tarefa; falha aqui não desfaz a regra.
+  const enviarAlerta = async (taskId: string) => {
+    const { data, error } = await supabase.functions.invoke('send-cadence-alert', {
+      body: { task_id: taskId },
+    });
+    const aviso = avisoDoAlerta(error ? null : data?.data);
+    if (aviso) toast(aviso);
+    if (error) log.error('cadence_alert_failed', { error: error.message });
   };
 
   const applyOutcomeRules = async (
@@ -153,6 +207,10 @@ export function TodaysCadenceTasks() {
           title: 'Regra de Desfecho Aplicada',
           description: `Desfecho "${outcome}" processado com sucesso.`,
         });
+
+        if (rule?.push_template_id || rule?.email_template_id) {
+          void enviarAlerta(taskId);
+        }
       }
     } catch (err) {
       log.error('outcome_rules_failed', {
