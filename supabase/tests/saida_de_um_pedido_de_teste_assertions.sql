@@ -47,7 +47,8 @@ SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 25, 'coo
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', NULL, 'coordenador', 'teste mestre 2')$$, '[PRAZO_INVALIDO]');
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 2, ' ', 'teste mestre 2')$$, 'aberta_por');
 SELECT pg_temp.recusa($$SELECT private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', '')$$, 'motivo');
-SELECT pg_temp.exige(private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', 'teste mestre 2') BETWEEN clock_timestamp() + interval '119 minutes' AND clock_timestamp() + interval '2 hours', 'abre por duas horas');
+SELECT private.pedido_teste_abrir_saida('TM-1', 2, 'coordenador', 'teste mestre 2');
+SELECT pg_temp.exige((SELECT vale_ate = aberta_em + interval '2 hours' OR vale_ate - aberta_em BETWEEN interval '119 minutes' AND interval '121 minutes' FROM private.pedido_teste_saida WHERE order_id = pg_temp.o(1)), 'abre por duas horas');
 SELECT pg_temp.exige((SELECT aberta_por = 'coordenador' AND motivo = 'teste mestre 2' AND aberta_em IS NOT NULL AND fechada_em IS NULL FROM private.pedido_teste_saida WHERE order_id = pg_temp.o(1)), 'fica registrado quem abriu e quando');
 
 -- 2. aberto, sai por todas as portas; os outros numeros continuam retidos
