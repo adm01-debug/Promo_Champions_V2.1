@@ -21,6 +21,17 @@ describe('condições definidas pelo Financeiro', () => {
     expect(screen.getByText(/cliente pediu nota única/)).toBeInTheDocument();
   });
 
+  it('modo fiscal desconhecido aparece como a conferir', () => {
+    mostra({
+      credit_status: 'aprovado',
+      sinal_percentual: 30,
+      modo_fiscal_a_conferir: 'x9',
+    });
+    expect(
+      screen.getByText(/a conferir com o Financeiro: veio como "x9"/)
+    ).toBeInTheDocument();
+  });
+
   it('pedido reprovado mostra o motivo', () => {
     mostra({ credit_status: 'reprovado', credit_refusal_reason: 'margem' });
     expect(screen.getByText('Crédito reprovado')).toBeInTheDocument();
