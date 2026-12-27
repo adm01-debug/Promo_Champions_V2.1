@@ -20,11 +20,6 @@ vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
 const estado = vi.hoisted(() => ({
   rpc: vi.fn(),
   regras: [] as unknown[],
-}));
-
-const estado = vi.hoisted(() => ({
-  rpc: vi.fn(),
-  regras: [] as unknown[],
   invoke: vi.fn(),
   toast: vi.fn(),
 }));
