@@ -16,8 +16,8 @@
 --
 -- Rollback: SELECT cron.unschedule('pedido-formalizado-pendentes-30min'); recriar
 -- public.tg_publica_pedido_formalizado e o gatilho trg_publica_pedido_formalizado como em 20270299000000
--- (AFTER INSERT OR UPDATE OF status); DROP dos gatilhos trg_orders_copia_dados_setores e
--- trg_order_items_setores. As colunas podem ficar.
+-- (AFTER INSERT OR UPDATE OF status); DROP dos gatilhos trg_orders_copia_dados_setores,
+-- trg_order_items_linha_do_gifts e trg_order_items_setores. As colunas podem ficar.
 
 BEGIN;
 
@@ -126,6 +126,14 @@ COMMENT ON COLUMN public.order_items.fornecimento IS
 COMMENT ON COLUMN public.order_items.eh_frete IS
   'Linha de frete do orcamento do Gifts (gifts_tipo = frete): soma em valor_frete e nao vai como produto.';
 
+-- A linha do Gifts acompanha o item desde o orcamento: e ela que separa duas cores do mesmo produto
+-- com a mesma quantidade e o mesmo preco.
+ALTER TABLE public.quote_items
+  ADD COLUMN IF NOT EXISTS gifts_item_id uuid,
+  ADD COLUMN IF NOT EXISTS color_name text;
+COMMENT ON COLUMN public.quote_items.gifts_item_id IS 'Linha do orcamento no Gifts (quotes.items[].gifts_item_id).';
+COMMENT ON COLUMN public.quote_items.color_name IS 'Cor vendida, como veio do Gifts.';
+
 -- O orcamento passa os dados ao pedido; o que o pedido ja tem nao muda.
 CREATE OR REPLACE FUNCTION private.tg_orders_copia_dados_setores()
 RETURNS trigger
@@ -162,6 +170,50 @@ DROP TRIGGER IF EXISTS trg_orders_copia_dados_setores ON public.orders;
 CREATE TRIGGER trg_orders_copia_dados_setores
   BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders
   FOR EACH ROW EXECUTE FUNCTION private.tg_orders_copia_dados_setores();
+
+-- Item sem a linha do Gifts (orcamento anterior a esta coluna, ou gravado por API). Havendo tantas
+-- linhas iguais no orcamento quantas no Gifts (mesmo nome, quantidade e preco), cada item fica com
+-- uma: sao iguais em tudo que o pedido cobra, e so a cor ou a variante muda. Faltando alguma, nao
+-- escolhe. O nome vem antes de trg_order_items_personalizacao_gifts, que usa a linha.
+CREATE OR REPLACE FUNCTION private.tg_order_items_linha_do_gifts()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  v_cand jsonb;
+BEGIN
+  IF NEW.gifts_item_id IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NULL);
+  IF COALESCE(jsonb_array_length(v_cand), 0) < 2
+     OR jsonb_array_length(v_cand) <> (
+       SELECT count(*) FROM public.quote_items i JOIN public.orders o ON o.quote_id = i.quote_id
+        WHERE o.id = NEW.order_id AND i.product_name = NEW.product_name
+          AND i.quantity = NEW.quantity AND abs(i.unit_price - NEW.unit_price) < 0.005) THEN
+    RETURN NEW;
+  END IF;
+  SELECT (c->>'gifts_item_id')::uuid INTO NEW.gifts_item_id
+    FROM jsonb_array_elements(v_cand) c
+   WHERE c->>'gifts_item_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+     AND NOT EXISTS (SELECT 1 FROM public.order_items i
+                      WHERE i.order_id = NEW.order_id AND i.gifts_item_id = (c->>'gifts_item_id')::uuid)
+   ORDER BY (NULLIF(btrim(NEW.color_name), '') IS NOT DISTINCT FROM NULLIF(btrim(c->>'color_name'), '')) DESC,
+            c->>'gifts_item_id'
+   LIMIT 1;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'linha do Gifts nao encontrada para o item %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_order_items_linha_do_gifts ON public.order_items;
+CREATE TRIGGER trg_order_items_linha_do_gifts
+  BEFORE INSERT ON public.order_items
+  FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_linha_do_gifts();
 
 -- Roda depois de trg_order_items_personalizacao_gifts, que ja achou o gifts_item_id.
 CREATE OR REPLACE FUNCTION private.tg_order_items_setores()
@@ -228,6 +280,7 @@ DECLARE
   v_n       integer;
   v_sem_produto integer;
   v_sem_fornec  integer;
+  v_linha_torta integer;
   v_produtos numeric;
   v_frete   numeric;
   v_falta   text[] := '{}';
@@ -253,7 +306,10 @@ BEGIN
          WHEN o.prioridade_producao = 'urgente' THEN 'urgente' ELSE 'padrao' END);
 
   SELECT count(*), count(*) FILTER (WHERE i.gifts_produto_id IS NULL), count(*) FILTER (WHERE i.fornecimento IS NULL),
-         COALESCE(sum(i.quantity * i.unit_price), 0),
+         -- total da linha que nao sai de quantidade x preco, fora o arredondamento do preco em centavos
+         count(*) FILTER (WHERE abs(COALESCE(i.total_price, i.quantity * i.unit_price) - i.quantity * i.unit_price)
+                                > i.quantity * 0.005 + 0.01),
+         COALESCE(sum(COALESCE(i.total_price, i.quantity * i.unit_price)), 0),
          jsonb_agg(jsonb_build_object(
            'champions_item_id', i.id::text,
            'gifts_produto_id', i.gifts_produto_id,
@@ -286,7 +342,7 @@ BEGIN
                     'local', COALESCE(NULLIF(btrim(i.local_aplicacao), ''), 'a definir na arte'),
                     'quantidade', i.quantidade_personalizada)) END)
          ) ORDER BY i.created_at, i.id)
-    INTO v_n, v_sem_produto, v_sem_fornec, v_produtos, v_itens
+    INTO v_n, v_sem_produto, v_sem_fornec, v_linha_torta, v_produtos, v_itens
     FROM public.order_items i
    WHERE i.order_id = o.id AND NOT i.eh_frete;
   SELECT COALESCE(o.shipping, 0) + COALESCE(sum(COALESCE(i.total_price, i.quantity * i.unit_price)), 0)
@@ -313,6 +369,10 @@ BEGIN
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
+  -- O Financeiro cobra o total e Compras compra os itens: os dois tem de contar a mesma historia.
+  IF v_n > 0 AND (v_linha_torta > 0 OR abs(v_produtos + v_frete - o.total) > 0.05) THEN
+    v_falta := v_falta || 'total_nao_confere'::text;
+  END IF;
   IF v_entregas IS NULL OR EXISTS (
        SELECT 1 FROM jsonb_array_elements(v_entregas) e
         WHERE NOT (e ?& ARRAY['logradouro', 'numero', 'bairro', 'cidade', 'uf', 'cep'])
@@ -347,7 +407,6 @@ BEGIN
       'valor_total', o.total,
       'valor_produtos', v_produtos,
       'valor_frete', v_frete,
-      'valor_desconto', CASE WHEN v_produtos + v_frete - o.total > 0.005 THEN v_produtos + v_frete - o.total END,
       'gifts_orcamento_id', NULLIF(q.external_quote_id, ''),
       'cliente', jsonb_build_object(
         'razao_social', v_empresa, 'cnpj', v_cnpj,
@@ -421,6 +480,7 @@ BEGIN
       'faltas', (SELECT jsonb_agg(DISTINCT CASE x
                    WHEN 'empresa' THEN 'contato' WHEN 'razao_social' THEN 'cnpj' WHEN 'data_evento' THEN 'prazo'
                    WHEN 'itens' THEN 'item_sem_produto' WHEN 'fornecimento' THEN 'item_sem_produto'
+                   WHEN 'total_nao_confere' THEN 'item_sem_produto'
                    WHEN 'divisao_por_endereco' THEN 'endereco_entrega' ELSE x END) FROM unnest(v_falta) x)),
     (SELECT jsonb_object_agg(k, v) FROM jsonb_each(p->'ids') AS j(k, v)
       WHERE k IN ('champions_pedido_id', 'singu_empresa_id', 'dp_colaborador_id', 'gifts_orcamento_id')),
@@ -606,6 +666,7 @@ REVOKE ALL ON FUNCTION private.cnpj_limpo(text) FROM PUBLIC, anon, authenticated
 REVOKE ALL ON FUNCTION private.entregas_limpas(jsonb) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_orders_copia_dados_setores() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_order_items_setores() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.tg_order_items_linha_do_gifts() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_formalizado_montar(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_formalizado_publicar(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_formalizado_tentar_pendentes(integer) FROM PUBLIC, anon, authenticated;

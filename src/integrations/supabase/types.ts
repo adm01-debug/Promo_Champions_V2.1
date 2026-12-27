@@ -15943,8 +15943,10 @@ export type Database = {
       quote_items: {
         Row: {
           billing_period: string | null
+          color_name: string | null
           created_at: string | null
           discount_amount: number | null
+          gifts_item_id: string | null
           id: string
           is_recurring: boolean | null
           product_id: string | null
@@ -15958,8 +15960,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           billing_period?: string | null
+          color_name?: string | null
           created_at?: string | null
           discount_amount?: number | null
+          gifts_item_id?: string | null
           id?: string
           is_recurring?: boolean | null
           product_id?: string | null
@@ -15972,8 +15976,10 @@ export type Database = {
         }
         Update: {
           billing_period?: string | null
+          color_name?: string | null
           created_at?: string | null
           discount_amount?: number | null
+          gifts_item_id?: string | null
           id?: string
           is_recurring?: boolean | null
           product_id?: string | null
