@@ -43572,7 +43572,7 @@ COMMENT ON COLUMN public.sales_goals.goal_amount IS 'Valor monetário da meta me
 COMMENT ON COLUMN public.sales_goals.id IS 'Identificador único da meta.';
 COMMENT ON COLUMN public.sales_goals.month IS 'Data que identifica o mês de competência da meta.';
 COMMENT ON COLUMN public.sales_goals.salesperson_id IS 'Vendedor ao qual a meta pertence.';
-COMMENT ON COLUMN public.sales_outbox.status IS 'pending | processing | delivered | dead | historico (venda anterior a 13/12/2026, guardada sem enviar ao Finance; ver 20261219640000).';
+COMMENT ON COLUMN public.sales_outbox.status IS 'pending | processing | delivered | dead | quarentena (espera decisao) | historico (venda antiga ou de teste, guardada sem enviar ao Financeiro).';
 COMMENT ON COLUMN public.sales_streaks.current_streak IS 'Quantidade de períodos consecutivos na sequência atual.';
 COMMENT ON COLUMN public.sales_streaks.id IS 'Identificador único do resumo de sequência.';
 COMMENT ON COLUMN public.sales_streaks.last_sale_date IS 'Data da venda mais recente usada no cálculo da sequência.';
