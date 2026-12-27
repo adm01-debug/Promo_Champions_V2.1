@@ -13,17 +13,19 @@ export interface CancelamentoPedido {
   solicitado_por: string | null;
   solicitado_em: string;
   material_comprado: 'sim' | 'nao' | 'nao_confirmado';
-  material_observacao: string | null;
-  status:
-    'aguardando_compras' | 'aguardando_decisao' | 'aprovado' | 'recusado' | 'desistido';
+  /** Cancelado na hora por quem pediu: ainda não estava confirmado nem pago. */
+  direto: boolean;
+  status: 'aguardando_decisao' | 'aprovado' | 'recusado' | 'desistido';
   decidido_por: string | null;
   decidido_em: string | null;
   observacao: string | null;
   destino_do_sinal: 'devolver' | 'credito_cliente' | null;
-  posso_responder_compra: boolean;
   posso_decidir: boolean;
   posso_desistir: boolean;
 }
+
+/** O que acontece se a pessoa pedir o cancelamento agora. Quem responde é o banco. */
+export type CaminhoDoCancelamento = 'direto' | 'gestao' | 'direcao' | 'nao_cancela';
 
 export interface PessoaDaDirecao {
   email: string;
@@ -34,7 +36,7 @@ export interface PessoaDaDirecao {
 const CHAVE = ['cancelamento-pedido'] as const;
 
 export const cancelamentoAberto = (c: CancelamentoPedido) =>
-  c.status === 'aguardando_compras' || c.status === 'aguardando_decisao';
+  c.status === 'aguardando_decisao';
 
 /** Os cancelamentos de um pedido, ou os abertos que a pessoa pode ver. */
 export function useCancelamentos(orderId?: string) {
@@ -47,6 +49,19 @@ export function useCancelamentos(orderId?: string) {
       );
       if (error) throw error;
       return data as object[] as CancelamentoPedido[];
+    },
+  });
+}
+
+export function useCaminhoDoCancelamento(orderId: string) {
+  return useQuery({
+    queryKey: [...CHAVE, 'caminho', orderId],
+    queryFn: async (): Promise<CaminhoDoCancelamento> => {
+      const { data, error } = await supabase.rpc('pedido_cancelamento_previa', {
+        p_order_id: orderId,
+      });
+      if (error) throw error;
+      return data as CaminhoDoCancelamento;
     },
   });
 }
@@ -95,18 +110,10 @@ export const usePedirCancelamento = () =>
         p_motivo: v.motivo,
         p_mensagem_cliente: v.mensagem,
       }),
-    () => 'Pedido de cancelamento enviado. O pedido continua valendo até a decisão.'
-  );
-
-export const useResponderCompra = () =>
-  useAcao(
-    (v: { id: string; comprado: boolean; observacao: string }) =>
-      supabase.rpc('pedido_cancelamento_responder_compra', {
-        p_id: v.id,
-        p_comprado: v.comprado,
-        ...(v.observacao.trim() ? { p_observacao: v.observacao } : {}),
-      }),
-    () => 'Resposta registrada'
+    resposta =>
+      resposta === 'cancelado'
+        ? 'Pedido cancelado. Os outros setores foram avisados.'
+        : 'Cancelamento enviado para decisão. O pedido continua valendo até lá.'
   );
 
 export const useDecidirCancelamento = () =>
@@ -119,7 +126,7 @@ export const useDecidirCancelamento = () =>
       }),
     resposta =>
       resposta === 'passou_para_a_direcao'
-        ? 'O material foi comprado nesse meio-tempo. Nada foi cancelado: agora quem decide é a direção.'
+        ? 'A resposta de Compras mudou nesse meio-tempo. Nada foi cancelado: agora quem decide é a direção.'
         : resposta === 'aprovado'
           ? 'Pedido cancelado. Os outros setores foram avisados.'
           : 'Cancelamento recusado. O pedido continua.'
