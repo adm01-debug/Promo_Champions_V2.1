@@ -61,6 +61,12 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
             {pedido.modo_fiscal_motivo}
           </p>
         )}
+        {pedido.modo_fiscal_a_conferir && (
+          <p className="text-status-warning">
+            Modo fiscal a conferir com o Financeiro: veio como "
+            {pedido.modo_fiscal_a_conferir}".
+          </p>
+        )}
         {credito === 'aprovado' && !pedido.modo_fiscal && sinal.length === 0 && (
           <p className="text-muted-foreground">
             O Financeiro aprovou sem informar sinal nem modo fiscal.

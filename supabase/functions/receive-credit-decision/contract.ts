@@ -31,9 +31,10 @@ export const CreditDecisionPayloadSchema = z.object({
   // Definidos pelo Financeiro no pedido. Opcionais: o formato antigo não os traz.
   sinal_percentual: z.number().min(0).max(100).optional().nullable(),
   sinal_valor: z.number().nonnegative().optional().nullable(),
-  modo_fiscal: ModoFiscal.optional().nullable(),
+  // Texto livre: valor que o Champions não conhece não para o crédito, fica "a conferir" no pedido.
+  modo_fiscal: z.string().trim().max(200).optional().nullable(),
   modo_fiscal_versao: z.number().int().positive().optional().nullable(),
-  motivo_recusa: z.enum(["credito", "margem", "outro"]).optional().nullable(),
+  motivo_recusa: z.enum(["credito", "margem", "outro"]).optional().nullable().catch(null),
 });
 
 export const FiscalModePayloadSchema = z.object({

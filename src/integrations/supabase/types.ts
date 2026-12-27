@@ -13230,6 +13230,7 @@ export type Database = {
           inicio_contagem: string | null
           metadata: Json | null
           modo_fiscal: string | null
+          modo_fiscal_a_conferir: string | null
           modo_fiscal_em: string | null
           modo_fiscal_motivo: string | null
           modo_fiscal_versao: number | null
@@ -13276,6 +13277,7 @@ export type Database = {
           inicio_contagem?: string | null
           metadata?: Json | null
           modo_fiscal?: string | null
+          modo_fiscal_a_conferir?: string | null
           modo_fiscal_em?: string | null
           modo_fiscal_motivo?: string | null
           modo_fiscal_versao?: number | null
@@ -13321,6 +13323,7 @@ export type Database = {
           inicio_contagem?: string | null
           metadata?: Json | null
           modo_fiscal?: string | null
+          modo_fiscal_a_conferir?: string | null
           modo_fiscal_em?: string | null
           modo_fiscal_motivo?: string | null
           modo_fiscal_versao?: number | null

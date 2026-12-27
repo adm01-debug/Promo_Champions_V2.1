@@ -29,6 +29,8 @@ export interface OrderRow {
   modo_fiscal_versao?: number | null;
   modo_fiscal_em?: string | null;
   modo_fiscal_motivo?: string | null;
+  /** Valor que o Champions não conhece, como veio do Financeiro. */
+  modo_fiscal_a_conferir?: string | null;
   // Etapa nos outros setores, calculada no banco pelos avisos recebidos.
   etapa?: string | null;
   created_at: string;
