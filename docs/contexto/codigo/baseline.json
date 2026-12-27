@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "58d94211c1c8bff47829921c96df5c153337fdab",
+  "commit": "b4a719e3df5458dee48fb565e497c0e515b193bf",
   "branch": "main",
-  "data_commit": "2026-12-27T15:49:19-03:00",
+  "data_commit": "2026-12-27T22:29:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b4a719e",
+    "data": "2026-12-27",
+    "assunto": "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)"
+   },
    {
     "sha": "58d9421",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "12f3395",
     "data": "2026-12-25",
     "assunto": "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)"
-   },
-   {
-    "sha": "0fe3158",
-    "data": "2026-12-25",
-    "assunto": "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)"
    }
   ],
-  "arquivos_mudados_7d": 716,
+  "arquivos_mudados_7d": 718,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 36
+    "mudancas": 35
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 35
+    "mudancas": 34
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 24
+    "mudancas": 23
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",

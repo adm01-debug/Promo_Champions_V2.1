@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `58d94211c1c8bff47829921c96df5c153337fdab` (2026-12-27T15:49:19-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b4a719e3df5458dee48fb565e497c0e515b193bf` (2026-12-27T22:29:12Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -680,18 +680,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36741 nós · 103296 arestas · 1744 comunidades · grafo do commit `58d94211`
-- comunidades maiores: Card (1043), Button (920), Badge (619), schema.sql (586), Parcial (501) (495), public (464), Skeleton (454), getCorsHeaders (396), @tanstack/react-query (378), TabsTrigger (338), Parcial (325) (323), public.sales (303)
+- 36744 nós · 103299 arestas · 1689 comunidades · grafo do commit `b4a719e3`
+- comunidades maiores: Card (688), schema.sql (653), cn (545), Parcial (501) (495), public (485), Button (421), getCorsHeaders (410), Label (356), vitest (346), public.quotes (344), Parcial (325) (323), useUserRoles (298)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/schema.sql (65)
 - inventario/estado/rotas.json (48)
-- package.json (36)
-- package-lock.json (35)
+- package.json (35)
+- package-lock.json (34)
 - src/integrations/supabase/types.ts (25)
-- deno.lock (24)
+- deno.lock (23)
 - scripts/db-audit/legacy-ledger-versions.txt (11)
 - .github/workflows/pr-checks.yml (10)
 - docs/estado/policies-snapshot.json (9)
@@ -888,6 +888,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-27 `b4a719e` ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)
 - 2026-12-27 `58d9421` [DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)
 - 2026-12-27 `e20d92a` ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)
 - 2026-12-27 `afc0f78` feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)
@@ -902,7 +903,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-26 `1622539` fix(ui): deixa claro que a lista de países é só cadastro (#1838)
 - 2026-12-26 `ecacf5c` fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)
 - 2026-12-26 `c3a1d54` test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)
-- 2026-12-26 `d6db250` feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

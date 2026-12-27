@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "58d94211c1c8bff47829921c96df5c153337fdab",
+  "sha": "b4a719e3df5458dee48fb565e497c0e515b193bf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-27 22:40 UTC",
+  "generated_at": "2026-12-27 22:45 UTC",
   "files_total": 5112,
   "code_files": 4650,
   "code_lines": 672578
@@ -409113,10 +409113,21 @@
   }
  },
  "git": {
-  "sha": "58d94211c1c8bff47829921c96df5c153337fdab",
+  "sha": "b4a719e3df5458dee48fb565e497c0e515b193bf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b4a719e",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)",
+    "files": [
+     ".github/workflows/apply-migration.yml",
+     ".github/workflows/auto-apply-migrations.yml",
+     ".github/workflows/deploy.yml"
+    ]
+   },
    {
     "sha": "58d9421",
     "date": "2026-12-27",
@@ -409702,25 +409713,12 @@
      "docs/estado/BITRIX-SUBSTITUICAO-VEREDITO.md",
      "docs/estado/ETAPAS-A-VERIFICADAS-24-12-2026.md"
     ]
-   },
-   {
-    "sha": "2830912",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)",
-    "files": [
-     "docs/contratos/indicadores-360-champions.md",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270295000000_porta_360_no_contrato.sql",
-     "supabase/schema.sql",
-     "supabase/tests/porta_indicadores_360_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    6
    ],
    [
     "inventario/estado/rotas.json",
@@ -409728,11 +409726,15 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    5
+    4
    ],
    [
     "scripts/run-sql-tests.sh",
     3
+   ],
+   [
+    ".github/workflows/apply-migration.yml",
+    2
    ],
    [
     "docs/API.md",
@@ -409783,19 +409785,15 @@
     2
    ],
    [
+    ".github/workflows/auto-apply-migrations.yml",
+    1
+   ],
+   [
+    ".github/workflows/deploy.yml",
+    1
+   ],
+   [
     ".promo-tarefas.lock",
-    1
-   ],
-   [
-    "docs/contratos/pedido-completo.md",
-    1
-   ],
-   [
-    "package.json",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
     1
    ]
   ]

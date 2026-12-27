@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)",
    "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)",
    "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)",
    "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)",
-   "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)",
-   "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)"
+   "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
