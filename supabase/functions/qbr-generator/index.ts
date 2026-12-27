@@ -64,6 +64,7 @@ Deno.serve(withRequestId("qbr-generator", async (req, _ctx) => {
     let salesQ = supabase
       .from("sales")
       .select("amount,status,forecast_category,category,source,created_at,salesperson_id")
+      .eq("eh_teste", false)
       .gte("created_at", periodStart)
       .lte("created_at", periodEnd + "T23:59:59");
     if (salespersonId) salesQ = salesQ.eq("salesperson_id", salespersonId);

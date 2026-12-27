@@ -59,6 +59,7 @@ Deno.serve(withRequestId("compute-forecast-accuracy", async (req, ctx) => {
       const { data: salesData } = await supabase
         .from("sales")
         .select("amount, salesperson_id, created_at")
+        .eq("eh_teste", false)
         .in("status", [...WON_SALE_STATUSES])
         .gte("created_at", minPeriod)
         .lte("created_at", maxPeriod + "T23:59:59")

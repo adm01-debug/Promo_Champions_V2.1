@@ -107,6 +107,7 @@ Deno.serve(withRequestId("analyze-pipeline-coverage", async (req, _ctx) => {
     let dealsQuery = supabase
       .from("sales")
       .select("id, amount, status, salesperson_id")
+      .eq("eh_teste", false)
       .in("status", [...OPEN_SALE_STATUSES]);
     if (ownerFilter) dealsQuery = dealsQuery.eq("salesperson_id", ownerFilter);
 
@@ -118,7 +119,8 @@ Deno.serve(withRequestId("analyze-pipeline-coverage", async (req, _ctx) => {
     // Fallback = média das metas configuradas do time. Sem constante inventada.
     let goalsQuery = supabase
       .from("sales_goals")
-      .select("salesperson_id, goal_amount, month")
+      .select("salesperson_id, goal_amount, month, salespeople!inner(eh_teste)")
+      .eq("salespeople.eh_teste", false)
       .lte("month", toBusinessMonthStart())
       .order("month", { ascending: false })
       .limit(5000);

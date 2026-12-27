@@ -99,7 +99,7 @@ Deno.serve(withRequestId("send-time-optimizer", async (req, _ctx) => {
     if (sale_ids?.length) {
       targets = sale_ids;
     } else if (recompute_all) {
-      const { data } = await admin.from("sales").select("id").limit(500);
+      const { data } = await admin.from("sales").select("id").eq("eh_teste", false).limit(500);
       targets = (data ?? []).map((r: { id: string }) => r.id);
     } else {
       return new Response(JSON.stringify({ error: "sale_ids or recompute_all required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
