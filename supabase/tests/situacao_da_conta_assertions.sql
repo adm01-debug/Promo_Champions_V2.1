@@ -18,8 +18,8 @@ BEGIN PERFORM public.conta_conferir(); RETURN 'passa';
 EXCEPTION WHEN SQLSTATE 'PT403' THEN RETURN split_part(SQLERRM, ' ', 1); END $$;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO anon, authenticated;
 
--- 1 vendedor ativo; 2 desativado; 3 administrador com cadastro de vendedor desativado; 4 sem cadastro de vendedor; 5 desativado e sem papel
-INSERT INTO auth.users (id, email) SELECT pg_temp.u(n), 'conta' || n || '@teste.local' FROM generate_series(1, 5) n;
+-- 1 vendedor ativo; 2 desativado; 3 administrador com cadastro de vendedor desativado; 4 sem cadastro de vendedor; 5 desativado e sem papel; 6 nem vendedor, nem papel
+INSERT INTO auth.users (id, email) SELECT pg_temp.u(n), 'conta' || n || '@teste.local' FROM generate_series(1, 6) n;
 DELETE FROM public.user_roles WHERE user_id IN (SELECT pg_temp.u(n) FROM generate_series(1, 5) n);
 INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(1), 'salesperson'), (pg_temp.u(2), 'salesperson'), (pg_temp.u(3), 'salesperson'), (pg_temp.u(3), 'admin'), (pg_temp.u(4), 'manager');
 DELETE FROM public.salespeople WHERE auth_user_id IN (SELECT pg_temp.u(n) FROM generate_series(1, 5) n);
@@ -37,10 +37,11 @@ SELECT pg_temp.entra(2); INSERT INTO resultado SELECT 2, pg_temp.acesso(), count
 SELECT pg_temp.entra(3); INSERT INTO resultado SELECT 3, pg_temp.acesso(), 0;
 SELECT pg_temp.entra(4); INSERT INTO resultado SELECT 4, pg_temp.acesso(), 0;
 SELECT pg_temp.entra(5); INSERT INTO resultado SELECT 5, pg_temp.acesso(), 0;
+SELECT pg_temp.entra(6); INSERT INTO resultado SELECT 6, pg_temp.acesso(), 0;
 SET LOCAL ROLE anon;
 SELECT pg_temp.entra(NULL); INSERT INTO resultado SELECT 0, pg_temp.acesso(), 0;
 RESET ROLE;
-SELECT pg_temp.exige((SELECT string_agg(n || '=' || acesso, ' ' ORDER BY n) FROM resultado) = '0=passa 1=passa 2=[CONTA_DESATIVADA] 3=passa 4=passa 5=[CONTA_DESATIVADA]', (SELECT string_agg(n || '=' || acesso, ' ' ORDER BY n) FROM resultado));
+SELECT pg_temp.exige((SELECT string_agg(n || '=' || acesso, ' ' ORDER BY n) FROM resultado) = '0=passa 1=passa 2=[CONTA_DESATIVADA] 3=passa 4=passa 5=[CONTA_DESATIVADA] 6=passa', (SELECT string_agg(n || '=' || acesso, ' ' ORDER BY n) FROM resultado));
 SELECT pg_temp.exige((SELECT string_agg(arquivos::text, ',' ORDER BY n) FROM resultado WHERE n IN (1, 2)) = '1,0', 'arquivo proprio so com a conta ativa');
 
 -- arquivo novo tambem nao entra; reativada, a conta volta na hora

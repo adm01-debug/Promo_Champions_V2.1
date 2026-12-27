@@ -4,10 +4,10 @@
   "resumo": {
     "urls": 198,
     "paginas_distintas": 186,
-    "itens_de_menu": 235,
+    "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1101,
+    "hooks_distintos": 1103,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -278,6 +278,10 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useCaminhoDoCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useCancelamentos",
@@ -306,6 +310,10 @@
         {
           "nome": "useDecidirCancelamento",
           "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         },
         {
           "nome": "useDesistirCancelamento",
@@ -364,16 +372,16 @@
           "arquivo": "src/hooks/usePermissions.ts"
         },
         {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
           "nome": "useQuoteApprovalEvidences",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
           "nome": "useRegisterQuoteClientApproval",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
-        },
-        {
-          "nome": "useResponderCompra",
-          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useSolicitarAlteracao",
@@ -412,7 +420,7 @@
         "pedido_cancelamento_decidir",
         "pedido_cancelamento_desistir",
         "pedido_cancelamento_listar",
-        "pedido_cancelamento_responder_compra",
+        "pedido_cancelamento_previa",
         "pedido_cancelamento_solicitar",
         "pedido_direcao_definir",
         "pedido_direcao_listar",
@@ -420,6 +428,8 @@
         "pedido_envio_parcial_decidir",
         "pedido_envio_parcial_fila",
         "pedido_envio_parcial_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava",
         "pedido_setores_gravar",
         "pedido_setores_ler",
         "record_failed_login_attempt",
@@ -3314,10 +3324,6 @@
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
-          "nome": "useResponderCompra",
-          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
-        },
-        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -3350,7 +3356,7 @@
         "pedido_cancelamento_decidir",
         "pedido_cancelamento_desistir",
         "pedido_cancelamento_listar",
-        "pedido_cancelamento_responder_compra",
+        "pedido_cancelamento_previa",
         "pedido_cancelamento_solicitar",
         "pedido_direcao_definir",
         "pedido_direcao_listar",
@@ -11724,20 +11730,38 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
         },
         {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
           "nome": "useOrder",
           "arquivo": "src/hooks/orders/useOrder.ts"
+        },
+        {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         }
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava"
+      ],
       "tabelas": [
         "order_items",
         "order_status_events",
@@ -12543,6 +12567,11 @@
         {
           "rotulo": "Pipeline",
           "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Pipeline",
+          "perfil": "gestao",
           "grupo": null
         },
         {
@@ -18584,6 +18613,12 @@
         "/race-arena/tv"
       ]
     },
+    "useCaminhoDoCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useCampaignDeliveryStats": {
       "arquivo": "src/hooks/email/useCampaignDeliveryStats.ts",
       "urls": [
@@ -20011,6 +20046,13 @@
       "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
       "urls": [
         "/alteracoes-de-pedido"
+      ]
+    },
+    "useDefinirQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
       ]
     },
     "useDeleteAccount": {
@@ -22274,6 +22316,13 @@
         "/customer-success-360"
       ]
     },
+    "useQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
+      ]
+    },
     "useQuestionAnalysis": {
       "arquivo": "src/hooks/conversational/useQuestionAnalysis.ts",
       "urls": [
@@ -22985,13 +23034,6 @@
       "arquivo": "src/hooks/useNPSSurveys.ts",
       "urls": [
         "/nps"
-      ]
-    },
-    "useResponderCompra": {
-      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
-      "urls": [
-        "/acompanhamento-pedidos/:id",
-        "/alteracoes-de-pedido"
       ]
     },
     "useRestaurarRegistro": {
