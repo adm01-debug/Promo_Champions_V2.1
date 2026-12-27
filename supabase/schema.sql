@@ -168,8 +168,8 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
     "dp_colaborador_id" text not null,
     "regra" text not null,
-    "percentual" numeric(5,2) not null,
-    "vigencia_inicio" date not null,
+    "percentual" numeric(5,2),
+    "vigencia_inicio" date,
     "vigencia_fim" date,
     "origem" text,
     "ocorrido_em" timestamp with time zone not null,
@@ -5590,6 +5590,7 @@ CREATE TABLE IF NOT EXISTS public.xp_history (
 -- ==========================================================
 -- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)
 -- ==========================================================
+ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_completo_check CHECK ((((percentual IS NULL) = (vigencia_inicio IS NULL)) AND ((percentual IS NOT NULL) OR (vigencia_fim IS NOT NULL))));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
@@ -8658,7 +8659,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (626)
+-- 8. FUNCOES (627)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9678,7 +9679,8 @@ DECLARE
   e      public.evento_inbox%ROWTYPE;
   v_dp   text;
   v_regra text;
-  v_ant  private.comissao_percentual_dp%ROWTYPE;
+  v_completo boolean;
+  v_abertura boolean;
   v_mail text;
   v_ids  uuid[];
   v_n    integer;
@@ -9694,24 +9696,30 @@ BEGIN
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
-    v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra');
-    -- Encerramento pode vir so com a data do fim: o resto e o que ja valia nessa regra.
-    IF e.dados->>'vigencia_fim' IS NOT NULL THEN
-      SELECT * INTO v_ant FROM private.comissao_percentual_dp c
-       WHERE c.dp_colaborador_id = v_dp AND c.regra = v_regra
-         AND c.ocorrido_em <= COALESCE(e.ocorrido_em, now())
-       ORDER BY c.ocorrido_em DESC, c.recebido_em DESC LIMIT 1;
+    v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''),
+                        NULLIF(btrim(e.dados->>'origem'), ''), 'sem_regra');
+    v_completo := e.dados->>'percentual' IS NOT NULL AND e.dados->>'vigencia_inicio' IS NOT NULL;
+    IF NOT v_completo AND e.dados->>'vigencia_fim' IS NULL THEN
+      RAISE EXCEPTION 'percentual_incompleto: faltam percentual e vigencia_inicio, ou a data do fim';
+    END IF;
+    v_abertura := EXISTS (SELECT 1 FROM private.comissao_percentual_dp c
+                           WHERE c.dp_colaborador_id = v_dp AND c.regra = v_regra AND c.percentual IS NOT NULL);
+    -- Sem identificar a regra nao ha abertura futura a esperar: fica registrado como erro.
+    IF NOT v_completo AND NOT v_abertura AND v_regra = 'sem_regra' THEN
+      RAISE EXCEPTION 'encerramento_sem_regra: o aviso nao diz qual regra termina';
     END IF;
     INSERT INTO private.comissao_percentual_dp
       (evento_id, dp_colaborador_id, regra, percentual, vigencia_inicio, vigencia_fim, origem, ocorrido_em)
     VALUES (e.evento_id, v_dp, v_regra,
-            COALESCE((e.dados->>'percentual')::numeric, v_ant.percentual),
-            COALESCE((e.dados->>'vigencia_inicio')::date, v_ant.vigencia_inicio), (e.dados->>'vigencia_fim')::date,
-            e.dados->>'origem', COALESCE(e.ocorrido_em, now()))
+            CASE WHEN v_completo THEN (e.dados->>'percentual')::numeric END,
+            CASE WHEN v_completo THEN (e.dados->>'vigencia_inicio')::date END,
+            (e.dados->>'vigencia_fim')::date, e.dados->>'origem',
+            COALESCE((e.dados->>'definido_em')::timestamptz, e.ocorrido_em, now()))
     ON CONFLICT (evento_id) DO NOTHING;
     GET DIAGNOSTICS v_n = ROW_COUNT;
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo,
       'percentual', CASE WHEN v_n = 1 THEN 'gravado' ELSE 'ja_existia' END,
+      'aguarda_abertura', NOT v_completo AND NOT v_abertura,
       'vendedor_ligado', EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.dp_colaborador_id = v_dp));
   END IF;
 
@@ -9951,16 +9959,28 @@ CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid,
 AS $function$
   -- p_month e a data da venda (nula na tela: hoje). DEFINER: as tabelas do DP nao tem
   -- acesso para usuario logado, e a mesma conta roda na tela do vendedor.
+  WITH avisos AS (
+    SELECT c.*, COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date) AS dia
+      FROM private.vendedor_dp v
+      JOIN private.comissao_percentual_dp c ON c.dp_colaborador_id = v.dp_colaborador_id
+     WHERE v.salesperson_id = p_salesperson_id
+  ), valor AS (
+    -- De cada regra, o ultimo percentual que ja comecou na data da venda.
+    SELECT DISTINCT ON (a.regra) a.*
+      FROM avisos a
+     WHERE a.vigencia_inicio <= a.dia
+     ORDER BY a.regra, a.ocorrido_em DESC, a.recebido_em DESC
+  )
   SELECT NULL::uuid, COALESCE(
     (SELECT u.percentual
-       FROM (SELECT DISTINCT ON (c.regra) c.*
-               FROM private.vendedor_dp v
-               JOIN private.comissao_percentual_dp c ON c.dp_colaborador_id = v.dp_colaborador_id
-              WHERE v.salesperson_id = p_salesperson_id
-                AND c.vigencia_inicio <= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
-              ORDER BY c.regra, c.ocorrido_em DESC, c.recebido_em DESC) u
-      WHERE u.vigencia_fim IS NULL
-         OR u.vigencia_fim >= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+       FROM valor u
+       LEFT JOIN LATERAL (
+         -- Encerramento avulso posterior a ele; o mais novo manda.
+         SELECT f.vigencia_fim FROM avisos f
+          WHERE f.regra = u.regra AND f.percentual IS NULL AND f.ocorrido_em >= u.ocorrido_em
+          ORDER BY f.ocorrido_em DESC, f.recebido_em DESC
+          LIMIT 1) f ON true
+      WHERE COALESCE(f.vigencia_fim, u.vigencia_fim, u.dia) >= u.dia
       ORDER BY u.ocorrido_em DESC, u.recebido_em DESC
       LIMIT 1),
     -- Sem a chave (ou com valor que nao e percentual), 4%.
@@ -11911,6 +11931,30 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_quotes_moeda_da_integracao()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NULL AND COALESCE(auth.role(), '') NOT IN ('anon', 'authenticated') THEN
+    RETURN NEW;
+  END IF;
+  IF TG_OP = 'UPDATE'
+     AND (NEW.currency, NEW.exchange_rate) IS NOT DISTINCT FROM (OLD.currency, OLD.exchange_rate) THEN
+    RETURN NEW;
+  END IF;
+  NEW.currency := COALESCE(NEW.currency, 'BRL');
+  NEW.exchange_rate := COALESCE(NEW.exchange_rate, 1);
+  IF NEW.currency <> 'BRL' OR NEW.exchange_rate <> 1 THEN
+    RAISE EXCEPTION '[MOEDA_DA_INTEGRACAO] O orcamento e feito em reais. Outra moeda so chega pela integracao.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.tg_quotes_motivo_de_perda_da_lista()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -11951,15 +11995,24 @@ AS $function$
 DECLARE
   v_param record;
   v_valor numeric := private.valor_em_reais(NEW.total_value, NEW.currency, NEW.exchange_rate);
+  v_antes numeric;
 BEGIN
-  IF auth.uid() IS NULL OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won') THEN
+  IF auth.uid() IS NULL OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won', 'converted') THEN
     RETURN NEW;
   END IF;
   -- Toda passagem de situacao e toda mudanca de valor; editar outro campo nao confere.
-  IF TG_OP = 'UPDATE'
-     AND NEW.status IS NOT DISTINCT FROM OLD.status
-     AND v_valor = private.valor_em_reais(OLD.total_value, OLD.currency, OLD.exchange_rate) THEN
-    RETURN NEW;
+  IF TG_OP = 'UPDATE' THEN
+    v_antes := private.valor_em_reais(OLD.total_value, OLD.currency, OLD.exchange_rate);
+    IF NEW.status IS NOT DISTINCT FROM OLD.status AND v_valor = v_antes THEN
+      RETURN NEW;
+    END IF;
+    -- Aprovado que vira pedido: quem confere e o pedido (tg_orders_pedido_minimo), e o que ja
+    -- estava confirmado nao muda. Depois de convertido, subir o valor nao pede nada.
+    IF NEW.status = 'converted'
+       AND OLD.status IN ('approved', 'accepted', 'won', 'converted')
+       AND v_valor >= v_antes THEN
+      RETURN NEW;
+    END IF;
   END IF;
   SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente();
   IF v_param.pedido_minimo_modo = 'bloquear'
@@ -32940,7 +32993,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (379)
+-- 9. TRIGGERS (380)
 -- ==========================================================
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
 CREATE TRIGGER audit_business_changes AFTER DELETE OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_log_row_change();
@@ -33177,6 +33230,7 @@ CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF statu
 CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
+CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao();
 CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF status, rejection_reason ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista();
 CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value, currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo();
 CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento();
@@ -37223,7 +37277,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4696)
+-- 14. COMENTARIOS (4698)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -37675,6 +37729,8 @@ COMMENT ON TABLE public.workflow_rules IS 'Regras de automação associadas a ga
 COMMENT ON TABLE public.workflows IS 'Definições de workflows com gatilhos, nós e conexões de execução.';
 COMMENT ON TABLE public.xp_adjustments IS 'Tabela public.xp_adjustments. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NOT NULL, amount integer NOT NULL, reason text NOT NULL, source text NOT NULL DEFAULT ''manual''::text, related_assignment_id uuid NULLABLE, adjusted_by uuid NOT NULL, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: related_assignment_id → public.task_assignments(id).';
 COMMENT ON TABLE public.xp_history IS 'Lançamentos históricos de pontos de experiência concedidos a vendedores.';
+COMMENT ON COLUMN private.comissao_percentual_dp.ocorrido_em IS 'Ordem dos avisos: dados.definido_em do DP; sem ele, o ocorrido_em do envelope.';
+COMMENT ON COLUMN private.comissao_percentual_dp.percentual IS 'Nulo (com vigencia_inicio nula) = aviso so de encerramento: vale para o que a regra ja tinha.';
 COMMENT ON COLUMN public._internal_secrets.key IS 'Coluna key da tabela public._internal_secrets. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
 COMMENT ON COLUMN public._internal_secrets.updated_at IS 'Coluna updated_at da tabela public._internal_secrets. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public._internal_secrets.value IS 'Coluna value da tabela public._internal_secrets. Tipo PostgreSQL: text. Não aceita NULL.';
