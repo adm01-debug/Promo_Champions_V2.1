@@ -82,6 +82,7 @@
   "supabase/functions/send-password-reset/authz_test.ts": 1,
   "supabase/functions/send-password-reset/index.ts": 1,
   "supabase/functions/send-push-notification/index.ts": 1,
+  "supabase/functions/send-quote-to-client/anexo_test.ts": 1,
   "supabase/functions/sequence-enroll/index.ts": 1,
   "supabase/functions/sequence-record-reply/index.ts": 1,
   "supabase/functions/sequence-runner/index.ts": 1,
