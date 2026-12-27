@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
-import { useAuth } from '@/contexts/AuthContext';
+import { useOptionalAuth } from '@/contexts/AuthContext';
 import type { ContactFrequencyConfig } from '@/types/sales';
 
 /**
@@ -99,7 +99,10 @@ async function fetchRawRules(salespersonId: string): Promise<Json | null> {
 }
 
 export function useContactFrequencyRules() {
-  const { salesperson } = useAuth();
+  // Só lê as regras o que está sob o AuthProvider; fora dele (login em
+  // andamento, preview, teste de tela que não passa pelo provedor) não há
+  // vendedor e valem as regras padrão.
+  const { salesperson } = useOptionalAuth() ?? { salesperson: null };
   const salespersonId = salesperson?.id;
   const queryClient = useQueryClient();
 
