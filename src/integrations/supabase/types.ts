@@ -37,6 +37,60 @@ export type Database = {
         Args: { p_canal: string; p_quote_id: string; p_texto: string }
         Returns: Json
       }
+      pedido_cancelamento_decidir: {
+        Args: { p_aprovar: boolean; p_id: string; p_observacao?: string }
+        Returns: string
+      }
+      pedido_cancelamento_desistir: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      pedido_cancelamento_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          decidido_em: string
+          decidido_por: string
+          destino_do_sinal: string
+          id: string
+          material_comprado: string
+          material_observacao: string
+          mensagem_cliente: string
+          motivo: string
+          numero: string
+          observacao: string
+          order_id: string
+          posso_decidir: boolean
+          posso_desistir: boolean
+          posso_responder_compra: boolean
+          solicitado_em: string
+          solicitado_por: string
+          status: string
+        }[]
+      }
+      pedido_cancelamento_responder_compra: {
+        Args: { p_comprado: boolean; p_id: string; p_observacao?: string }
+        Returns: undefined
+      }
+      pedido_cancelamento_solicitar: {
+        Args: {
+          p_mensagem_cliente: string
+          p_motivo: string
+          p_order_id: string
+        }
+        Returns: string
+      }
+      pedido_direcao_definir: {
+        Args: { p_ativo: boolean; p_email: string }
+        Returns: undefined
+      }
+      pedido_direcao_listar: {
+        Args: never
+        Returns: {
+          email: string
+          nome: string
+          tem_conta: boolean
+        }[]
+      }
       ranking_com_demonstracao: {
         Args: never
         Returns: {
