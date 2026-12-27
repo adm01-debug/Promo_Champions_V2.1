@@ -9428,6 +9428,7 @@ export type Database = {
           dados: NonNullable<Json>
           evento_id: string
           ids: NonNullable<Json>
+          motivo: string | null
           ocorrido_em: string | null
           origem: string | null
           processado_em: string | null
@@ -9439,6 +9440,7 @@ export type Database = {
           dados?: NonNullable<Json>
           evento_id: string
           ids?: NonNullable<Json>
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -9449,6 +9451,7 @@ export type Database = {
           dados?: NonNullable<Json>
           evento_id?: string
           ids?: NonNullable<Json>
+          motivo?: string | null
           ocorrido_em?: string | null
           origem?: string | null
           processado_em?: string | null
@@ -12939,15 +12942,21 @@ export type Database = {
         Row: {
           color_name: string | null
           created_at: string
+          eh_frete: boolean
+          fornecimento: string | null
           gifts_item_id: string | null
+          gifts_produto_id: string | null
+          gifts_variante_id: string | null
           id: string
           local_aplicacao: string | null
+          ncm: string | null
           order_id: string
           personalizacao: Json | null
           product_name: string
           quantidade_personalizada: number | null
           quantity: number
           sku: string | null
+          tamanho: string | null
           tecnica: string | null
           total_price: number | null
           unit_price: number
@@ -12956,15 +12965,21 @@ export type Database = {
         Insert: {
           color_name?: string | null
           created_at?: string
+          eh_frete?: boolean
+          fornecimento?: string | null
           gifts_item_id?: string | null
+          gifts_produto_id?: string | null
+          gifts_variante_id?: string | null
           id?: string
           local_aplicacao?: string | null
+          ncm?: string | null
           order_id: string
           personalizacao?: Json | null
           product_name: string
           quantidade_personalizada?: number | null
           quantity?: number
           sku?: string | null
+          tamanho?: string | null
           tecnica?: string | null
           total_price?: number | null
           unit_price?: number
@@ -12972,15 +12987,21 @@ export type Database = {
         Update: {
           color_name?: string | null
           created_at?: string
+          eh_frete?: boolean
+          fornecimento?: string | null
           gifts_item_id?: string | null
+          gifts_produto_id?: string | null
+          gifts_variante_id?: string | null
           id?: string
           local_aplicacao?: string | null
+          ncm?: string | null
           order_id?: string
           personalizacao?: Json | null
           product_name?: string
           quantidade_personalizada?: number | null
           quantity?: number
           sku?: string | null
+          tamanho?: string | null
           tecnica?: string | null
           total_price?: number | null
           unit_price?: number
@@ -13046,6 +13067,10 @@ export type Database = {
         Row: {
           cancellation_reason: string | null
           client_id: string | null
+          cliente_cnpj: string | null
+          cliente_inscricao_estadual: string | null
+          cliente_razao_social: string | null
+          condicao_pagamento: string | null
           created_at: string
           credit_decided_at: string | null
           credit_limit_approved: number | null
@@ -13054,6 +13079,7 @@ export type Database = {
           credit_status: string
           data_evento: string | null
           eh_teste: boolean
+          entregas: Json | null
           id: string
           inicio_contagem: string | null
           metadata: Json | null
@@ -13069,6 +13095,7 @@ export type Database = {
           singu_empresa_id: string | null
           status: string
           subtotal: number
+          tipo_pedido: string | null
           total: number
           updated_at: string
           user_id: string | null
@@ -13077,6 +13104,10 @@ export type Database = {
         Insert: {
           cancellation_reason?: string | null
           client_id?: string | null
+          cliente_cnpj?: string | null
+          cliente_inscricao_estadual?: string | null
+          cliente_razao_social?: string | null
+          condicao_pagamento?: string | null
           created_at?: string
           credit_decided_at?: string | null
           credit_limit_approved?: number | null
@@ -13085,6 +13116,7 @@ export type Database = {
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
+          entregas?: Json | null
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -13100,6 +13132,7 @@ export type Database = {
           singu_empresa_id?: string | null
           status?: string
           subtotal?: number
+          tipo_pedido?: string | null
           total?: number
           updated_at?: string
           user_id?: string | null
@@ -13107,6 +13140,10 @@ export type Database = {
         Update: {
           cancellation_reason?: string | null
           client_id?: string | null
+          cliente_cnpj?: string | null
+          cliente_inscricao_estadual?: string | null
+          cliente_razao_social?: string | null
+          condicao_pagamento?: string | null
           created_at?: string
           credit_decided_at?: string | null
           credit_limit_approved?: number | null
@@ -13115,6 +13152,7 @@ export type Database = {
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
+          entregas?: Json | null
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -13130,6 +13168,7 @@ export type Database = {
           singu_empresa_id?: string | null
           status?: string
           subtotal?: number
+          tipo_pedido?: string | null
           total?: number
           updated_at?: string
           user_id?: string | null
@@ -16069,6 +16108,7 @@ export type Database = {
           created_at: string
           created_by: string | null
           currency: string | null
+          dados_pedido: Json | null
           data_evento: string | null
           delete_reason: string | null
           deleted_at: string | null
@@ -16124,6 +16164,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          dados_pedido?: Json | null
           data_evento?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
@@ -16178,6 +16219,7 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           currency?: string | null
+          dados_pedido?: Json | null
           data_evento?: string | null
           delete_reason?: string | null
           deleted_at?: string | null
@@ -24970,6 +25012,17 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      evento_inbox_sem_tratador: {
+        Row: {
+          mais_antigo: string | null
+          mais_recente: string | null
+          origem: string | null
+          quantidade: number | null
+          tipo: string
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       evento_rota_entrada: {
         Row: {
           origem: string | null
@@ -27559,6 +27612,10 @@ export type Database = {
         Args: { p_evento_id: string }
         Returns: boolean
       }
+      eventos_reprocessar_sem_tratador: {
+        Args: { p_desde?: string; p_limite?: number; p_tipo?: string }
+        Returns: number
+      }
       eventos_republicar_sem_destino: {
         Args: { p_limite?: number; p_tipo?: string }
         Returns: number
@@ -28605,6 +28662,11 @@ export type Database = {
         Args: { _avaliacao_id: string; _order_id: string }
         Returns: Json
       }
+      pedido_setores_gravar: {
+        Args: { p_dados: Json; p_order_id: string }
+        Returns: Json
+      }
+      pedido_setores_ler: { Args: { p_order_id: string }; Returns: Json }
       pick_step_variant: {
         Args: { _step_id: string }
         Returns: {

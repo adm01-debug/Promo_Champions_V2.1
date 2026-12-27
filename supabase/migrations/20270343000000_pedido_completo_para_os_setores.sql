@@ -402,7 +402,11 @@ BEGIN
             'dados_incompletos: ' || array_to_string(v_falta, ', '), 2,
             jsonb_build_object('champions_pedido_id', p_order_id::text));
   END IF;
-  -- Um aviso por conjunto de faltas, nas palavras do contrato.
+  -- Um aviso por conjunto de faltas, nas palavras do contrato. A rotina passa aqui a cada 30 minutos.
+  v_chave := 'pedido:' || p_order_id::text || ':dados_incompletos:' || md5(array_to_string(v_falta, ','));
+  IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.dados_incompletos' AND b.chave_unica = v_chave) THEN
+    RETURN jsonb_build_object('publicado', false, 'faltas', to_jsonb(v_falta));
+  END IF;
   PERFORM private.champions_fato_publicar(
     'pedido.dados_incompletos', 'promo_champions',
     jsonb_build_object(
@@ -414,7 +418,7 @@ BEGIN
                    WHEN 'divisao_por_endereco' THEN 'endereco_entrega' ELSE x END) FROM unnest(v_falta) x)),
     (SELECT jsonb_object_agg(k, v) FROM jsonb_each(p->'ids') AS j(k, v)
       WHERE k IN ('champions_pedido_id', 'singu_empresa_id', 'dp_colaborador_id', 'gifts_orcamento_id')),
-    'pedido:' || p_order_id::text || ':dados_incompletos:' || md5(array_to_string(v_falta, ',')), 1);
+    v_chave, 1);
   RETURN jsonb_build_object('publicado', false, 'faltas', to_jsonb(v_falta));
 END;
 $$;

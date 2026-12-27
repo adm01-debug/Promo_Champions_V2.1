@@ -204,6 +204,8 @@ export const WebhookContracts = {
       singu_empresa_id: z.string().min(1).optional().nullable(),
       singu_contato_id: z.string().min(1).optional().nullable(),
       client_name: z.string().min(1, { message: "quote.client_name é obrigatório" }),
+      client_company: z.string().optional().nullable(),
+      client_cnpj: z.string().optional().nullable(),
       client_email: z.string().email({ message: "quote.client_email inválido" }).optional().nullable(),
       client_phone: z.string().optional().nullable(),
       seller_id: z.string().optional().nullable(),
@@ -213,6 +215,23 @@ export const WebhookContracts = {
       seller_email: z.string().optional().nullable(),
       notes: z.string().optional().nullable(),
       valid_until: z.string().optional().nullable(),
+      // Dados para os outros setores (contrato pedido.formalizado v2). Opcional: o que não
+      // vier, o vendedor completa no pedido. Endereço incompleto entra e aparece como falta.
+      pedido: z.object({
+        tipo: z.enum(["padrao", "evento", "urgente", "amostra", "reposicao"], {
+          errorMap: () => ({
+            message: "quote.pedido.tipo deve ser padrao, evento, urgente, amostra ou reposicao",
+          }),
+        }).optional().nullable(),
+        data_evento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
+          message: "quote.pedido.data_evento deve ser AAAA-MM-DD",
+        }).optional().nullable(),
+        entregas: z.array(z.record(z.unknown())).max(20, {
+          message: "quote.pedido.entregas aceita até 20 endereços",
+        }).optional().nullable(),
+        cliente: z.record(z.unknown()).optional().nullable(),
+        pagamento: z.record(z.unknown()).optional().nullable(),
+      }).optional().nullable(),
       items: z.array(
         z.object({
           product_id: z.string().optional(),
