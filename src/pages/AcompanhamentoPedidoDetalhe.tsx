@@ -13,6 +13,7 @@ import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
 import { EnvioParcialCard } from '@/components/orders/EnvioParcialCard';
+import { EtapasDoPedidoCard } from '@/components/orders/EtapasDoPedidoCard';
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
 import { useOrder } from '@/hooks/orders/useOrder';
 import { useOrderNps } from '@/hooks/orders/useOrderNps';
@@ -129,6 +130,12 @@ export default function AcompanhamentoPedidoDetalhe() {
                   />
                 </CardContent>
               </Card>
+
+              <EtapasDoPedidoCard
+                pedidoId={order.id}
+                etapa={order.etapa}
+                itens={data.items}
+              />
 
               <OrderTrackingBoard
                 status={order.status}

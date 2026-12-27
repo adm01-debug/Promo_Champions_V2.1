@@ -21,6 +21,8 @@ export interface OrderRow {
   credit_max_installments?: number | null;
   credit_notes?: string | null;
   credit_decided_at?: string | null;
+  // Etapa nos outros setores, calculada no banco pelos avisos recebidos.
+  etapa?: string | null;
   created_at: string;
   updated_at: string;
 }

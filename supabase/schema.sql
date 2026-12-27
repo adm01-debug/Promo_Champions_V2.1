@@ -159,10 +159,11 @@ CREATE SEQUENCE IF NOT EXISTS public.comercial_parametro_orcamento_id_seq AS big
 CREATE SEQUENCE IF NOT EXISTS public.evento_publicacao_falha_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.migration_log_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.orders_conversion_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
+CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (447)
+-- 4. TABELAS (448)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
@@ -3130,7 +3131,9 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "cliente_razao_social" text,
     "cliente_cnpj" text,
     "cliente_inscricao_estadual" text,
-    "condicao_pagamento" text
+    "condicao_pagamento" text,
+    "etapa" text,
+    "etapa_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -3219,6 +3222,19 @@ CREATE TABLE IF NOT EXISTS public.pedido_envio_parcial (
     "decidido_por" uuid,
     "decidido_em" timestamp with time zone,
     "observacao" text
+);
+CREATE TABLE IF NOT EXISTS public.pedido_fato (
+    "id" bigint generated always as identity not null primary key,
+    "evento_id" uuid not null,
+    "order_id" uuid not null,
+    "order_item_id" uuid,
+    "tipo" text not null,
+    "etapa" text,
+    "titulo" text not null,
+    "detalhe" text,
+    "quantidade" numeric,
+    "ocorrido_em" timestamp with time zone not null,
+    "criado_em" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS public.performance_bets (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5892,6 +5908,8 @@ ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_status_ch
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'completed'::text, 'expired'::text])));
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_itens_check CHECK (((jsonb_typeof(itens) = 'array'::text) AND (jsonb_array_length(itens) > 0)));
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'autorizado'::text, 'recusado'::text, 'cancelado'::text])));
+ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_etapa_check CHECK ((etapa = ANY (ARRAY['arte_fechada'::text, 'compra_emitida'::text, 'material_aprovado'::text, 'gravado'::text, 'manuseado'::text, 'pronto_para_faturar'::text, 'faturado'::text, 'despachado'::text, 'entregue'::text])));
+ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_uma_vez UNIQUE NULLS NOT DISTINCT (evento_id, order_id, order_item_id);
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_bet_type_check CHECK ((bet_type = ANY (ARRAY['deals'::text, 'revenue'::text, 'calls'::text, 'meetings'::text, 'activities'::text])));
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_status_check CHECK ((status = ANY (ARRAY['active'::text, 'won'::text, 'lost'::text, 'cancelled'::text])));
 ALTER TABLE ONLY public.permissions ADD CONSTRAINT permissions_name_key UNIQUE (name);
@@ -6387,6 +6405,8 @@ ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_re
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_order_item_id_fkey FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.performance_bets ADD CONSTRAINT performance_bets_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.personal_assistant_nudges ADD CONSTRAINT personal_assistant_nudges_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.pipeline_coverage_recommendations ADD CONSTRAINT pipeline_coverage_recommendations_snapshot_id_fkey FOREIGN KEY (snapshot_id) REFERENCES pipeline_coverage_snapshots(id) ON DELETE CASCADE;
@@ -7748,7 +7768,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (946)
+-- 7.2 INDEXES (948)
 -- ==========================================================
 CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
 CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
@@ -8647,6 +8667,8 @@ CREATE INDEX outbox_entregas_evento_idx ON public.outbox_entregas USING btree (e
 CREATE INDEX outbox_entregas_vez_idx ON public.outbox_entregas USING btree (proxima_tentativa_em) WHERE (status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text]));
 CREATE INDEX outbox_tipo_idx ON public.outbox USING btree (tipo, ocorrido_em);
 CREATE INDEX pedido_envio_parcial_order_idx ON public.pedido_envio_parcial USING btree (order_id, solicitado_em DESC);
+CREATE INDEX pedido_fato_item_idx ON public.pedido_fato USING btree (order_item_id) WHERE (order_item_id IS NOT NULL);
+CREATE INDEX pedido_fato_order_idx ON public.pedido_fato USING btree (order_id, ocorrido_em);
 CREATE INDEX race_events_season_salesperson_idx ON public.race_events USING btree (season_id, salesperson_id, created_at DESC);
 CREATE INDEX vendedor_dp_colaborador_idx ON private.vendedor_dp USING btree (dp_colaborador_id);
 CREATE INDEX webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
@@ -8698,7 +8720,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (638)
+-- 8. FUNCOES (642)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11269,6 +11291,42 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_etapa_calcular(p_order_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  WITH por_item AS (
+    SELECT i.id, f.etapa, sum(COALESCE(f.quantidade, i.quantity)) AS qtd, i.quantity
+      FROM public.order_items i
+      JOIN public.pedido_fato f ON f.order_id = i.order_id AND f.etapa IS NOT NULL
+       AND (f.order_item_id = i.id OR f.order_item_id IS NULL)
+     WHERE i.order_id = p_order_id AND NOT i.eh_frete
+     GROUP BY i.id, f.etapa, i.quantity
+  ), do_item AS (
+    SELECT i.id, max(private.pedido_etapa_ordem(p.etapa)) AS ordem
+      FROM public.order_items i
+      LEFT JOIN por_item p ON p.id = i.id
+       AND p.qtd >= p.quantity * CASE WHEN p.etapa IN ('despachado', 'entregue') THEN 1 ELSE 0.9 END
+     WHERE i.order_id = p_order_id AND NOT i.eh_frete
+     GROUP BY i.id
+  )
+  SELECT (ARRAY['arte_fechada', 'compra_emitida', 'material_aprovado', 'gravado', 'manuseado',
+                'pronto_para_faturar', 'faturado', 'despachado', 'entregue'])[min(COALESCE(ordem, 0))]
+    FROM do_item
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_etapa_ordem(p_etapa text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT array_position(ARRAY['arte_fechada', 'compra_emitida', 'material_aprovado', 'gravado', 'manuseado',
+                              'pronto_para_faturar', 'faturado', 'despachado', 'entregue'], p_etapa)
+$function$;
+
 CREATE OR REPLACE FUNCTION private.pedido_formalizado_montar(p_order_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -11556,6 +11614,25 @@ AS $function$
        AND COALESCE(p_valor, 0) >= e.valor_referencia)
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_retorno_origem(p_tipo text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT CASE
+    WHEN p_tipo = 'compra.emitida' THEN '^(promo_)?supply'
+    WHEN p_tipo IN ('triagem.ok', 'pedido.completo', 'devolucao.recebida') THEN '^estoki'
+    WHEN p_tipo IN ('os.fechada', 'layout.entregue') THEN '^(promo_)?design'
+    WHEN p_tipo IN ('gravacao.concluida', 'manuseio.concluido') THEN '^fast'
+    WHEN p_tipo = 'primeira_peca.registrada' THEN '^(fast|(promo_)?supply)'
+    WHEN p_tipo = 'primeira_peca.decidida' THEN '^(fast|(promo_)?(supply|design|champions))'
+    WHEN p_tipo IN ('nf.autorizada', 'titulo.pago', 'pagamento.efetuado', 'credito.decidido') THEN '^(promo_)?finance'
+    WHEN p_tipo IN ('despacho.data_confirmada', 'frete_final.apurado', 'pedido.despachado', 'pedido.entregue') THEN '^loggi'
+    WHEN p_tipo = 'corrida.status' THEN '^lalamove'
+  END
+$function$;
+
 CREATE OR REPLACE FUNCTION private.pedido_setores_pode(p_order_id uuid)
  RETURNS boolean
  LANGUAGE sql
@@ -11569,6 +11646,189 @@ AS $function$
             OR o.user_id = auth.uid()
             OR EXISTS (SELECT 1 FROM public.salespeople s
                         WHERE s.id = o.salesperson_id AND s.auth_user_id = auth.uid() AND s.is_active)))
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_tratar_retorno(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e        public.evento_inbox%ROWTYPE;
+  d        jsonb;
+  c_uuid   constant text := '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+  v_etapa  text;
+  v_titulo text;
+  v_detalhe text;
+  v_avisa  boolean := false;  -- o vendedor precisa saber ou agir
+  v_quando timestamptz;
+  v_linhas jsonb := '[]'::jsonb;  -- [{pedido, item, quantidade}]
+  l        record;
+  o        public.orders%ROWTYPE;
+  v_nova   text;
+  v_n      integer;
+  v_gravou integer := 0;
+  v_pedidos text[] := '{}';
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF e.origem IS NULL OR e.origem !~* private.pedido_retorno_origem(e.tipo) THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  d := COALESCE(e.dados, '{}'::jsonb);
+  v_quando := COALESCE(e.ocorrido_em, now());
+
+  CASE e.tipo
+    WHEN 'compra.emitida' THEN
+      v_etapa := 'compra_emitida'; v_titulo := 'Compra emitida';
+      v_detalhe := 'Ordem ' || (d->>'numero') || COALESCE(', chega em ' || to_char((d->>'previsao_chegada')::timestamptz AT TIME ZONE 'America/Sao_Paulo', 'DD/MM/YYYY'), '');
+    WHEN 'triagem.ok' THEN
+      v_etapa := 'material_aprovado'; v_titulo := 'Material conferido e aprovado';
+    WHEN 'os.fechada' THEN
+      v_etapa := 'arte_fechada'; v_titulo := 'Arte fechada';
+    WHEN 'layout.entregue' THEN
+      v_titulo := CASE WHEN d->>'situacao' = 'revisado' THEN 'Layout pronto para enviar ao cliente' ELSE 'Layout em revisao na criacao' END;
+      v_avisa := d->>'situacao' = 'revisado';
+    WHEN 'primeira_peca.registrada' THEN
+      v_titulo := 'Primeira peca pronta para aprovar'; v_avisa := true;
+    WHEN 'primeira_peca.decidida' THEN
+      v_titulo := 'Primeira peca ' || CASE WHEN d->>'decisao' = 'aprovada' THEN 'aprovada' ELSE 'reprovada' END
+                  || CASE d->>'aprovador' WHEN 'vendedor' THEN ' pelo vendedor' WHEN 'design' THEN ' pela criacao'
+                                          WHEN 'cliente' THEN ' pelo cliente' ELSE '' END;
+      v_detalhe := NULLIF(btrim(d->>'motivo'), ''); v_avisa := d->>'decisao' = 'reprovada';
+    WHEN 'gravacao.concluida' THEN
+      v_etapa := 'gravado'; v_titulo := 'Gravacao concluida';
+    WHEN 'manuseio.concluido' THEN
+      v_etapa := 'manuseado'; v_titulo := 'Manuseio concluido';
+    WHEN 'pedido.completo' THEN
+      v_etapa := 'pronto_para_faturar';
+      v_titulo := CASE WHEN (d->>'entrega_total')::boolean THEN 'Pedido completo, pronto para faturar' ELSE 'Remessa pronta para faturar' END;
+    WHEN 'nf.autorizada' THEN
+      v_etapa := 'faturado'; v_titulo := 'Nota fiscal ' || (d->>'numero') || ' autorizada';
+    WHEN 'titulo.pago' THEN
+      v_titulo := CASE d->>'natureza' WHEN 'sinal' THEN 'Sinal pago' WHEN 'saldo' THEN 'Saldo pago' ELSE 'Pagamento recebido' END;
+      v_detalhe := CASE WHEN (d->>'quitado')::boolean THEN 'Quitado' END;
+    WHEN 'pagamento.efetuado' THEN
+      v_titulo := 'Compra paga ao fornecedor';
+    WHEN 'credito.decidido' THEN
+      v_titulo := 'Credito ' || (d->>'decisao'); v_avisa := true;
+    WHEN 'despacho.data_confirmada' THEN
+      v_titulo := 'Despacho confirmado ate ' || to_char((d->>'despacho_limite')::date, 'DD/MM/YYYY');
+      v_detalhe := CASE WHEN (d->>'ajustada')::boolean THEN 'A Logistica mudou a data sugerida' END;
+      v_avisa := COALESCE((d->>'ajustada')::boolean, false);
+    WHEN 'frete_final.apurado' THEN
+      v_titulo := 'Frete final apurado pela Logistica';
+    WHEN 'pedido.despachado' THEN
+      v_etapa := 'despachado'; v_avisa := true;
+      v_titulo := CASE WHEN (d->>'entrega_total')::boolean THEN 'Pedido despachado' ELSE 'Parte do pedido despachada' END;
+      v_detalhe := NULLIF(concat_ws(', ', NULLIF(btrim(d->>'transportadora'), ''), 'rastreio ' || NULLIF(btrim(d->>'rastreio'), '')), '');
+    WHEN 'pedido.entregue' THEN
+      v_etapa := 'entregue'; v_avisa := true;
+      v_titulo := CASE WHEN (d->>'entrega_total')::boolean THEN 'Pedido entregue' ELSE 'Parte do pedido entregue' END;
+    WHEN 'devolucao.recebida' THEN
+      v_titulo := 'Devolucao recebida no estoque'; v_avisa := true;
+      v_detalhe := CASE WHEN NOT (d->>'completa')::boolean THEN 'Ainda falta voltar parte' END;
+    WHEN 'corrida.status' THEN
+      v_titulo := CASE d->>'status' WHEN 'PICKED_UP' THEN 'Entregador coletou o pedido' WHEN 'COMPLETED' THEN 'Entrega local concluida'
+                                    WHEN 'CANCELED' THEN 'Corrida cancelada' WHEN 'CANCELLED' THEN 'Corrida cancelada'
+                                    WHEN 'REJECTED' THEN 'Corrida recusada' WHEN 'EXPIRED' THEN 'Corrida expirou' END;
+      IF v_titulo IS NULL THEN
+        RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'situacao_intermediaria');
+      END IF;
+  END CASE;
+
+  -- A quem o aviso se refere: por item quando ele cita itens e nao vale para o pedido inteiro.
+  IF e.tipo = 'compra.emitida' AND jsonb_typeof(d->'itens') = 'array' THEN
+    -- na v2 uma compra junta itens de varios pedidos; na v1 o pedido vem em ids
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('pedido', COALESCE(i->>'champions_pedido_id', e.ids->>'champions_pedido_id'),
+                                                 'item', i->>'champions_item_id', 'quantidade', i->'quantidade')), '[]')
+      INTO v_linhas FROM jsonb_array_elements(d->'itens') i;
+  ELSIF e.tipo IN ('pedido.completo', 'pedido.despachado', 'pedido.entregue')
+        AND NOT COALESCE((d->>'entrega_total')::boolean, false) THEN
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('pedido', e.ids->>'champions_pedido_id',
+                                                 'item', i->>'champions_item_id', 'quantidade', i->'quantidade')), '[]')
+      INTO v_linhas FROM jsonb_array_elements(CASE WHEN jsonb_typeof(d->'itens') = 'array' THEN d->'itens' ELSE '[]' END) i;
+    IF v_linhas = '[]'::jsonb THEN
+      -- parcial sem dizer o que: fica na linha do tempo e nao muda a etapa
+      v_etapa := NULL;
+      v_linhas := jsonb_build_array(jsonb_build_object('pedido', e.ids->>'champions_pedido_id'));
+    END IF;
+  ELSIF NULLIF(e.ids->>'champions_pedido_id', '') IS NOT NULL THEN
+    v_linhas := jsonb_build_array(jsonb_build_object('pedido', e.ids->>'champions_pedido_id',
+      'item', NULLIF(e.ids->>'champions_item_id', ''),
+      'quantidade', COALESCE(d->'quantidade_aprovada', d->'quantidade')));
+  END IF;
+  IF v_linhas = '[]'::jsonb THEN
+    -- layout de orcamento, corrida ou titulo sem pedido: nao ha pedido a mudar
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'sem_pedido');
+  END IF;
+
+  FOR l IN SELECT DISTINCT x->>'pedido' AS pedido FROM jsonb_array_elements(v_linhas) x ORDER BY 1 LOOP
+    IF l.pedido IS NULL OR l.pedido !~ c_uuid THEN
+      RAISE EXCEPTION 'pedido_invalido: %', COALESCE(l.pedido, 'vazio');
+    END IF;
+    SELECT * INTO o FROM public.orders WHERE id = l.pedido::uuid FOR UPDATE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'pedido_inexistente: %', l.pedido;
+    END IF;
+    IF EXISTS (SELECT 1 FROM jsonb_array_elements(v_linhas) x
+                WHERE x->>'pedido' = l.pedido AND x->>'item' IS NOT NULL
+                  AND NOT EXISTS (SELECT 1 FROM public.order_items i WHERE i.order_id = o.id AND i.id::text = lower(x->>'item'))) THEN
+      RAISE EXCEPTION 'item_fora_do_pedido: %', l.pedido;
+    END IF;
+
+    INSERT INTO public.pedido_fato (evento_id, order_id, order_item_id, tipo, etapa, titulo, detalhe, quantidade, ocorrido_em)
+    SELECT e.evento_id, o.id, (x->>'item')::uuid, e.tipo, v_etapa, v_titulo, left(v_detalhe, 300),
+           sum((x->>'quantidade')::numeric), v_quando
+      FROM jsonb_array_elements(v_linhas) x
+     WHERE x->>'pedido' = l.pedido
+     GROUP BY x->>'item'
+    ON CONFLICT ON CONSTRAINT pedido_fato_uma_vez DO NOTHING;
+    GET DIAGNOSTICS v_n = ROW_COUNT;
+    v_pedidos := v_pedidos || l.pedido;
+    CONTINUE WHEN v_n = 0;
+    v_gravou := v_gravou + v_n;
+
+    IF e.tipo = 'credito.decidido' THEN
+      PERFORM public.aplicar_decisao_credito(o.id, d->>'decisao', (d->>'limite_aprovado')::numeric,
+                                             (d->>'parcelas_max')::integer, d->>'motivo_codigo');
+    END IF;
+
+    v_nova := private.pedido_etapa_calcular(o.id);
+    UPDATE public.orders SET etapa = v_nova, etapa_em = v_quando
+     WHERE id = o.id AND etapa IS DISTINCT FROM v_nova
+       AND COALESCE(private.pedido_etapa_ordem(v_nova), 0) > COALESCE(private.pedido_etapa_ordem(etapa), 0);
+    -- Avisos de producao so existem depois de o pedido seguir: pendente e cancelado nao andam.
+    IF o.status = 'confirmed' AND v_etapa IS NOT NULL THEN
+      UPDATE public.orders SET status = 'preparing' WHERE id = o.id;
+      o.status := 'preparing';
+    END IF;
+    IF o.status = 'preparing' AND v_nova IN ('despachado', 'entregue') THEN
+      UPDATE public.orders SET status = 'shipped' WHERE id = o.id;
+      o.status := 'shipped';
+    END IF;
+    IF o.status = 'shipped' AND v_nova = 'entregue' THEN
+      UPDATE public.orders SET status = 'delivered' WHERE id = o.id;
+    END IF;
+
+    IF o.status = 'cancelled' THEN
+      INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+      SELECT DISTINCT r.user_id, 'pedido_etapa', 'Pedido cancelado continua andando em outro setor',
+             'Pedido ' || o.order_number || ': ' || v_titulo, 'sales', 'high',
+             '/acompanhamento-pedidos/' || o.id, 'Ver pedido', jsonb_build_object('order_id', o.id, 'evento_id', e.evento_id)
+        FROM public.user_roles r WHERE r.role::text IN ('admin', 'manager', 'coordenador_comercial');
+    ELSIF v_avisa THEN
+      INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+      SELECT s.auth_user_id, 'pedido_etapa', v_titulo,
+             'Pedido ' || o.order_number || COALESCE(': ' || left(v_detalhe, 200), ''), 'sales', 'medium',
+             '/acompanhamento-pedidos/' || o.id, 'Ver pedido', jsonb_build_object('order_id', o.id, 'evento_id', e.evento_id)
+        FROM public.salespeople s WHERE s.id = o.salesperson_id AND s.auth_user_id IS NOT NULL AND s.is_active;
+    END IF;
+  END LOOP;
+
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'pedidos', to_jsonb(v_pedidos),
+                            'fatos', v_gravou, 'etapa', v_etapa);
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
@@ -21302,7 +21562,13 @@ begin
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
-  raise exception 'tipo_nao_tratado: %', e.tipo;
+  if private.pedido_retorno_origem(e.tipo) is not null then
+    return private.pedido_tratar_retorno(p_evento_id);
+  end if;
+
+  -- Ninguem trata este tipo aqui: fica em evento_inbox_sem_tratador e volta por
+  -- eventos_reprocessar_sem_tratador quando houver quem trate.
+  return jsonb_build_object('sem_tratador', true);
 end;
 $function$;
 
@@ -34153,6 +34419,7 @@ ALTER TABLE IF EXISTS public.page_analytics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_reset_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.pedido_envio_parcial ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.pedido_fato ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.performance_bets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.performance_impact_factors ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.permissions ENABLE ROW LEVEL SECURITY;
@@ -34348,7 +34615,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1085)
+-- 11. POLICIES (1086)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -35173,6 +35440,9 @@ CREATE POLICY "Users can view their own reset requests" ON public.password_reset
 CREATE POLICY "pedido_envio_parcial_select" ON public.pedido_envio_parcial AS PERMISSIVE FOR SELECT TO "authenticated" USING (((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1
    FROM orders o
   WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id()))))));
+CREATE POLICY "pedido_fato_le_quem_le_o_pedido" ON public.pedido_fato AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM orders o
+  WHERE (o.id = pedido_fato.order_id))));
 CREATE POLICY "Users can insert own bets" ON public.performance_bets AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK ((salesperson_id = get_current_salesperson_id()));
 CREATE POLICY "Users can read own or all bets" ON public.performance_bets AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = ( SELECT salespeople.id
    FROM salespeople
@@ -35831,7 +36101,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1936)
+-- 12. GRANTS (1941)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -36367,6 +36637,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.password_reset_re
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.password_reset_requests TO service_role;
 GRANT SELECT ON TABLE public.pedido_envio_parcial TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pedido_envio_parcial TO service_role;
+GRANT SELECT ON TABLE public.pedido_fato TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.pedido_fato TO service_role;
+GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.pedido_fato_id_seq TO anon;
+GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.pedido_fato_id_seq TO authenticated;
+GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.pedido_fato_id_seq TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_bets TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.performance_bets TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.performance_impact_factors TO authenticated;
@@ -37803,7 +38078,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4713)
+-- 14. COMENTARIOS (4716)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -38053,6 +38328,7 @@ COMMENT ON TABLE public.page_analytics IS 'Uso do sistema por vendedor. Cada pes
 COMMENT ON TABLE public.password_history IS 'Histórico de hashes de senha associado a usuários, para controles de segurança.';
 COMMENT ON TABLE public.password_reset_requests IS 'Solicitações de redefinição de senha e seu fluxo de revisão.';
 COMMENT ON TABLE public.pedido_envio_parcial IS 'Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026).';
+COMMENT ON TABLE public.pedido_fato IS 'O que os outros setores avisaram sobre o pedido, um registro por aviso e item. So cresce: nao tem updated_at.';
 COMMENT ON TABLE public.performance_bets IS 'Tabela public.performance_bets. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, bet_type text NOT NULL, target_value numeric NOT NULL, xp_wagered integer NOT NULL DEFAULT 100, xp_multiplier numeric NOT NULL DEFAULT 2.0, current_value numeric NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''active''::text, description text NULLABLE, starts_at timestamp with time zone NOT NULL DEFAULT now(), ends_at timestamp with time zone NOT NULL, resolved_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id).';
 COMMENT ON TABLE public.performance_impact_factors IS 'Tabela public.performance_impact_factors. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, factor_name text NULLABLE, impact_score numeric(5,2) NULLABLE, description text NULLABLE, recorded_at timestamp with time zone NULLABLE DEFAULT now().';
 COMMENT ON TABLE public.permissions IS 'Catálogo de permissões identificadas por recurso e ação.';
@@ -40451,6 +40727,8 @@ COMMENT ON COLUMN public.orders.created_at IS 'Coluna created_at da tabela publi
 COMMENT ON COLUMN public.orders.data_evento IS 'Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto.';
 COMMENT ON COLUMN public.orders.eh_teste IS 'Pedido de teste/demonstracao. Fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.orders.entregas IS 'Enderecos de entrega, no formato de dados.entregas do contrato pedido.formalizado v2.';
+COMMENT ON COLUMN public.orders.etapa IS 'Etapa em que todos os itens ja chegaram, calculada dos avisos em pedido_fato. Nula: nenhum aviso ainda.';
+COMMENT ON COLUMN public.orders.etapa_em IS 'Quando a etapa mudou pela ultima vez.';
 COMMENT ON COLUMN public.orders.id IS 'Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
 COMMENT ON COLUMN public.orders.metadata IS 'Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: ''{}''::jsonb.';
 COMMENT ON COLUMN public.orders.notes IS 'Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.';

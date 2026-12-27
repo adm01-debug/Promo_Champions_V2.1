@@ -51,6 +51,9 @@ vi.mock('@/components/orders/OrderTrackingBoard', () => ({
 vi.mock('@/components/orders/OrderItemsCard', () => ({ OrderItemsCard: () => null }));
 vi.mock('@/components/orders/OrderSummaryCard', () => ({ OrderSummaryCard: () => null }));
 vi.mock('@/components/orders/EnvioParcialCard', () => ({ EnvioParcialCard: () => null }));
+vi.mock('@/components/orders/EtapasDoPedidoCard', () => ({
+  EtapasDoPedidoCard: () => null,
+}));
 vi.mock('@/components/orders/DadosDosSetoresCard', () => ({
   DadosDosSetoresCard: () => null,
 }));

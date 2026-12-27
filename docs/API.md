@@ -747,7 +747,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `eventos_reservar_lote` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_rota_testar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_segredo_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
-| `eventos_tratador_do_sistema` | 20270338000000_comissao_com_percentual_do_dp.sql | service_role | — |
+| `eventos_tratador_do_sistema` | 20270345000000_etapas_do_pedido_pelos_setores.sql | service_role | — |
 | `expire_pending_approval_requests` | 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | — | — |
 | `extensions` | 20251228000003_move_extensions_to_schema.sql | — | — |
 | `finalize_race_season` | 20260418162310_4e1bd709-f02a-48bd-a65e-c9a4f0036498.sql | authenticated | 1 arquivo(s) |
@@ -956,7 +956,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated, service_role | — |
+| `private` | 20270345000000_etapas_do_pedido_pelos_setores.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
