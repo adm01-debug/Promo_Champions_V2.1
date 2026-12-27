@@ -52,7 +52,7 @@ deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale
 
 ### Superfície sem JWT
 
-`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **190** funções no repositório.
+`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **191** funções no repositório.
 "Sem JWT no gateway" não significa "aberta": cada uma precisa de outro mecanismo no handler (segredo
 compartilhado, assinatura do provedor, service_role).
 
@@ -64,7 +64,7 @@ classificação de cada uma, está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`.
 
 ## Edge functions
 
-Total: 190 functions.
+Total: 191 functions.
 
 ### Alertas / Monitoramento (17)
 
@@ -129,7 +129,7 @@ Total: 190 functions.
 | `winloss-webhook-replay-batch` | Bearer manual · verify_jwt | só POST | dead_letter_ids, delivery_ids, chunk_size, stop_on_error | JSON |
 | `winloss-webhook-timeline` | JWT do usuário · verify_jwt | GET | query: limit, requestId, subscriptionId, since | JSON |
 
-### Cadências / Workflows (11)
+### Cadências / Workflows (12)
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
@@ -138,6 +138,7 @@ Total: 190 functions.
 | `process-cadence-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {ok} |
 | `process-scheduled-sends` | nenhuma detectada no handler · verify_jwt | só POST | — | JSON |
 | `schedule-optimal-send` | JWT do usuário (RLS) · verify_jwt | qualquer | sale_id, channel, payload, force_now | JSON {error, id, scheduled_for} |
+| `send-cadence-alert` | JWT do usuário (RLS) · verify_jwt | só POST | — | JSON |
 | `send-time-optimizer` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | sale_ids, recompute_all | JSON {error} |
 | `sequence-ab-promote` | JWT do usuário · verify_jwt | qualquer | — | JSON {error, ok} |
 | `sequence-enroll` | JWT do usuário · verify_jwt | qualquer | sequence_id, contacts | JSON {error, ok, enrolled, skipped_duplicates} |
@@ -195,7 +196,7 @@ Total: 190 functions.
 | `notify-ranking-position` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, sent} |
 | `process-race-event` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_id | JSON {error, ok, events_emitted} |
 | `race-commentary` | JWT do usuário (RLS) · verify_jwt off | qualquer | leaderboard, roleType, seasonName, recentEvents, secondsToEnd, context | JSON {error, commentary, skipped, reason} |
-| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {error, data, name, token_id} |
+| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {data, name, token_id} |
 | `rotate-daily-challenges` | JWT do usuário (RLS) + papel admin · verify_jwt | qualquer | — | JSON {error, message, challenges} |
 | `start-race-season` | JWT do usuário (RLS) + papel admin · verify_jwt off | qualquer | name, start_date, end_date, goal_amount, track_type, role_type, scoring_rules | JSON {error, ok, cars_created, powerups_spawned, rules_cr… |
 
@@ -251,7 +252,7 @@ Total: 190 functions.
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
-| `auto-reassign-inactive` | segredo interno (cron/service_role) · verify_jwt | só POST | — | JSON |
+| `auto-reassign-inactive` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | — | JSON |
 | `behavioral-analysis` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, skipped} |
 | `check-lead-sla` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | criticalHours, notifyEmail | JSON |
 | `dialer-queue-builder` | JWT do usuário (RLS) · verify_jwt off | qualquer | queue_id, max_items | JSON {error, ok} |

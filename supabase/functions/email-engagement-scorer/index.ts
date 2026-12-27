@@ -52,10 +52,13 @@ Deno.serve(withRequestId("email-engagement-scorer", async (req, _ctx) => {
         throw error;
       }
     }
-    const { data: isPrivileged, error: roleError } = await caller!.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller!.userId } as never,
-    );
+    // A rotina agendada ja se autenticou pelo segredo e nao tem usuario.
+    const { data: isPrivileged, error: roleError } = cronCall
+      ? { data: true, error: null }
+      : await caller!.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller!.userId } as never,
+      );
     if (roleError) throw roleError;
     if (!isPrivileged) {
       return new Response(JSON.stringify({ error: "forbidden" }), {
@@ -171,8 +174,8 @@ Deno.serve(withRequestId("email-engagement-scorer", async (req, _ctx) => {
       const { error } = await admin
         .from("email_engagement_scores")
         .upsert(upsertRows, { onConflict: "sale_id" });
-      if (error) console.error("email-engagement-scorer upsert error:", error);
-      else updated = upsertRows.length;
+      if (error) throw new Error(`email_engagement_scores: ${error.message}`);
+      updated = upsertRows.length;
     }
 
     return new Response(

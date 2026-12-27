@@ -157,7 +157,15 @@ jobs:
 
       - name: Aplicar pendentes em ordem de versão
         run: |
-          set -uo pipefail
+          set -euo pipefail
+          # Sem isto, um comando que falha fora do laço encerra o passo calado, e parece que a
+          # migration é que falhou.
+          parou() {
+            local motivo="passo interrompido na linha $2 (saída $1); arquivo da vez: ${base:-nenhum}; aplicadas até aqui: ${ok:-0}. Comando: ${3%%$'\n'*}"
+            echo "::error::$motivo"
+            echo "- $motivo" >> "$GITHUB_STEP_SUMMARY"
+          }
+          trap 'parou "$?" "$LINENO" "$BASH_COMMAND"' ERR
           if [ -z "${SUPABASE_DB_URL:-}" ]; then
             echo "::error::SUPABASE_DB_URL não configurado — sem ele nenhuma migration pode ser aplicada."
             exit 1
@@ -168,8 +176,10 @@ jobs:
           # observacao minima antes de DROP irreversivel) nao entra automatica.
           blocked=""
           if [ -f scripts/db-audit/migrations-bloqueadas.txt ]; then
-            blocked=" $(grep -vE '^[[:space:]]*(#|$)' scripts/db-audit/migrations-bloqueadas.txt \
-              | awk '{print $1}' | tr '\n' ' ') "
+            # awk, e não grep: lista só com comentários é o normal, e o grep sai com 1 quando
+            # nenhuma linha sobra, o que derrubava o passo antes da primeira migration.
+            blocked=" $(awk '!/^[[:space:]]*(#|$)/ {print $1}' scripts/db-audit/migrations-bloqueadas.txt \
+              | tr '\n' ' ') "
           fi
           ok=0; skip=0; bloq=0; failed=""
           for f in supabase/migrations/*.sql; do
