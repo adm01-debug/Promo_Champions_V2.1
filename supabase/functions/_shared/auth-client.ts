@@ -59,6 +59,11 @@ export async function getUserClient(req: Request): Promise<AuthenticatedContext>
     throw new UnauthorizedError("invalid_or_expired_token");
   }
 
+  // Conta desativada não passa, nem na função que segue com service_role. Só a recusa explícita barra: sem
+  // resposta do banco a função segue como antes.
+  const { error: conta } = await client.rpc("conta_conferir" as never);
+  if (conta?.code === "PT403") throw new UnauthorizedError("account_disabled");
+
   return {
     client,
     userId: user.id,
