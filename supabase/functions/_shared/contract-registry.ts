@@ -888,8 +888,8 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "mfa-sms-code": {
     estado: "recusa_400",
-    evidencia: "index.ts:52",
-    nota: "acao e codigo são validados em index.ts:52-61 e nunca usados depois: validação sem efeito",
+    evidencia: "index.ts:67",
+    nota: "acao e codigo são validados em index.ts:67-70 e nunca usados depois: validação sem efeito",
   },
   "next-best-action": {
     estado: "recusa_400",
@@ -933,8 +933,8 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "ranking-api": {
     estado: "recusa_400",
-    evidencia: "index.ts:136",
-    nota: "três rotas com corpo recusam por campo em index.ts:136-147, 263-274 e 337-339; JSON malformado vira 500 em index.ts:444",
+    evidencia: "index.ts:158",
+    nota: "três rotas com corpo recusam por campo em index.ts:158, 329 e 403 (falha -> errorEnvelope 400); JSON malformado vira 500 em index.ts:444",
   },
   "revenue-forecast-ai": {
     estado: "recusa_400",
