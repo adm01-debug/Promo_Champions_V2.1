@@ -24,6 +24,9 @@ DELETE FROM public.user_roles WHERE user_id IN (SELECT pg_temp.u(n) FROM generat
 INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(1), 'salesperson'), (pg_temp.u(2), 'salesperson'), (pg_temp.u(3), 'salesperson'), (pg_temp.u(3), 'admin'), (pg_temp.u(4), 'manager');
 DELETE FROM public.salespeople WHERE auth_user_id IN (SELECT pg_temp.u(n) FROM generate_series(1, 5) n);
 INSERT INTO public.salespeople (name, email, auth_user_id, is_active) SELECT 'Conta ' || n, 'conta' || n || '@teste.local', pg_temp.u(n), n = 1 FROM unnest(ARRAY[1, 2, 3, 5]) n;
+-- como em producao, onde o banco de ensaio pode nao ter o servico de arquivos
+GRANT SELECT, INSERT ON storage.objects TO authenticated;
+ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
 INSERT INTO storage.objects (bucket_id, name) VALUES ('avatars', pg_temp.u(1) || '/a.png'), ('avatars', pg_temp.u(2) || '/a.png');
 
 CREATE TEMP TABLE resultado (n int, acesso text, arquivos int);
