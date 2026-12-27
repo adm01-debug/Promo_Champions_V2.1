@@ -13,10 +13,18 @@ type ConversationRow = {
   sent_at: string | null;
 };
 
-const estado: { linhas: ConversationRow[]; erro: { message: string } | null } = {
+const estado: {
+  linhas: ConversationRow[];
+  erro: { message: string } | null;
+  erroGravacao: { message: string } | null;
+} = {
   linhas: [],
   erro: null,
+  erroGravacao: null,
 };
+
+const toast = vi.hoisted(() => ({ success: vi.fn(), warning: vi.fn(), error: vi.fn() }));
+vi.mock('sonner', () => ({ toast }));
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder = (table: string) => {
@@ -28,6 +36,9 @@ vi.mock('@/integrations/supabase/client', () => {
         Promise.resolve({ data: { phone: '5511999990000' }, error: null }),
       insert: (payload: Record<string, unknown>) => {
         if (table === 'whatsapp_conversations') {
+          if (estado.erroGravacao) {
+            return Promise.resolve({ data: null, error: estado.erroGravacao });
+          }
           estado.linhas = [
             ...estado.linhas,
             { id: `linha-${estado.linhas.length + 1}`, ...payload } as ConversationRow,
@@ -84,6 +95,8 @@ function renderDialog() {
 beforeEach(() => {
   estado.linhas = [];
   estado.erro = null;
+  estado.erroGravacao = null;
+  vi.clearAllMocks();
 });
 
 afterEach(() => {
@@ -154,5 +167,23 @@ describe('WhatsAppDialog — histórico da conversa', () => {
         screen.getAllByText('Proposta enviada, aguardo retorno.').length
       ).toBeGreaterThan(0)
     );
+  });
+
+  it('avisa que enviou sem registrar quando o banco recusa o histórico', async () => {
+    estado.erroGravacao = { message: 'row-level security' };
+    const onOpenChange = vi.fn();
+    render(<WhatsAppDialog open onOpenChange={onOpenChange} sale={venda} />, { wrapper });
+
+    fireEvent.click(screen.getByRole('button', { name: /disparar agora/i }));
+
+    await waitFor(() =>
+      expect(toast.warning).toHaveBeenCalledWith(
+        expect.stringMatching(/não registrada no histórico da venda\. Não reenvie/)
+      )
+    );
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toast.error).not.toHaveBeenCalled();
+    // Fecha o diálogo para não provocar reenvio.
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

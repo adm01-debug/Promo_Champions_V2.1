@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
 import { parseRow, parseRows, toJson } from '@/lib/supabase/parseRows';
 import { toast } from 'sonner';
+import { mensagemDaRecusa } from '@/hooks/orders/useEnvioParcial';
 
 export type PoliticaTipo = 'frete' | 'prazo';
 
@@ -283,8 +284,10 @@ export function useSalvarPeriodoPico() {
 
 export interface ExcecaoComercial {
   id: string;
-  tipo: 'frete' | 'prazo' | 'desconto';
+  tipo: 'frete' | 'prazo' | 'desconto' | 'pedido_minimo';
   referencia_id: string | null;
+  /** Só em `pedido_minimo`: valor do orçamento quando a exceção foi pedida. */
+  valor_referencia?: number | null;
   motivo: string;
   decisao: 'pendente' | 'aprovada' | 'recusada' | null;
   decidido_em: string | null;
@@ -292,20 +295,26 @@ export interface ExcecaoComercial {
   created_at: string;
 }
 
-export function useExcecoes(tipo: 'frete' | 'prazo') {
+const COLUNAS_DA_EXCECAO =
+  'id, tipo, referencia_id, motivo, decisao, decidido_em, observacao, created_at';
+
+export function useExcecoes(tipo: 'frete' | 'prazo' | 'pedido_minimo') {
   return useQuery({
     queryKey: ['comercial-excecoes', tipo],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('comercial_excecao')
+        // `valor_referencia` só existe em pedido mínimo: as outras filas não dependem dela.
         .select(
-          'id, tipo, referencia_id, motivo, decisao, decidido_em, observacao, created_at'
+          tipo === 'pedido_minimo'
+            ? `${COLUNAS_DA_EXCECAO}, valor_referencia`
+            : COLUNAS_DA_EXCECAO
         )
         .eq('tipo', tipo)
         .order('created_at', { ascending: false })
         .limit(50);
       if (error) throw error;
-      return (data ?? []) as ExcecaoComercial[];
+      return parseRows<ExcecaoComercial>(data ?? []);
     },
   });
 }
@@ -336,6 +345,8 @@ export function useDecidirExcecao() {
       qc.invalidateQueries({ queryKey: ['comercial-excecoes'] });
       qc.invalidateQueries({ queryKey: ['prazo-pontualidade'] });
     },
+    onError: e =>
+      toast.error(mensagemDaRecusa(e, 'Não foi possível registrar a decisão.')),
   });
 }
 

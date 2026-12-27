@@ -37,7 +37,7 @@ export default function GamifiedProfilePage() {
   // usuario logado ja vem resolvido por auth_user_id no AuthContext.
   const { salesperson, isLoading: carregandoVendedor } = useAuth();
   const salespersonId = salesperson?.id;
-  const { data: profile, isLoading } = useGamifiedProfile(salespersonId);
+  const { data: profile, isLoading, isError } = useGamifiedProfile(salespersonId);
 
   if (carregandoVendedor || isLoading)
     return (
@@ -80,6 +80,13 @@ export default function GamifiedProfilePage() {
           </div>
         </PageTransition>
       </>
+    );
+
+  if (isError)
+    return (
+      <p role="alert" className="p-8 text-sm text-destructive">
+        Não foi possível carregar o perfil gamer. Recarregue a página.
+      </p>
     );
 
   return (
@@ -271,7 +278,7 @@ function ProfileHero({
           </div>
           <p className="text-muted-foreground font-medium flex items-center justify-center md:justify-start gap-2">
             <Crown className="h-4 w-4 text-rank-gold" />
-            {profile?.role || 'Vendedor Elite'} • {profile?.league || 'Liga Bronze'}
+            {profile?.role || 'Vendedor Elite'} • {profile?.league || 'Sem liga'}
           </p>
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-2">
             <div className="flex items-center gap-2">

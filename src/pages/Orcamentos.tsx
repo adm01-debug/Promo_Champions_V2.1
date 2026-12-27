@@ -32,6 +32,8 @@ import {
   type Quote,
 } from '@/hooks/useQuotes';
 import { useAuth } from '@/contexts/AuthContext';
+import { useParametroOrcamento } from '@/hooks/comercial/useParametroOrcamento';
+import { avisoDePedidoMinimo, validadeMaxima } from '@/lib/quotes/regrasDoOrcamento';
 import {
   FileText,
   Plus,
@@ -96,6 +98,7 @@ export default function Orcamentos() {
   const updateStatus = useUpdateQuoteStatus();
   const deleteQuote = useDeleteQuote();
   const { data: deals } = useDealsForQuotes();
+  const { data: parametro } = useParametroOrcamento();
 
   // Link externo (ex.: notificação "pode fechar" da edge receive-pode-fechar)
   // chega em /orcamentos?orcamento=<id> e precisa abrir o detalhe direto
@@ -177,6 +180,8 @@ export default function Orcamentos() {
       faixa: classifyMarkup(markupPct),
     };
   }, [items, avaliacao.total]);
+
+  const avisoMinimo = avisoDePedidoMinimo(avaliacao.total, form.currency, parametro);
 
   const [newItem, setNewItem] = useState<{
     product_name: string;
@@ -477,10 +482,22 @@ export default function Orcamentos() {
                         <Input
                           type="date"
                           value={form.valid_until}
+                          min={validadeMaxima(0)}
+                          max={
+                            parametro
+                              ? validadeMaxima(parametro.validade_dias)
+                              : undefined
+                          }
                           onChange={e =>
                             setForm(f => ({ ...f, valid_until: e.target.value }))
                           }
                         />
+                        {parametro && (
+                          <p className="text-xs text-muted-foreground">
+                            Em branco, vale {parametro.validade_dias} dias corridos a
+                            partir do envio. Você pode reduzir, não aumentar.
+                          </p>
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label>Data do evento do cliente</Label>
@@ -698,6 +715,11 @@ export default function Orcamentos() {
                               )}`}
                         </Badge>
                       </div>
+                      {avisoMinimo && (
+                        <p role="status" className="text-xs text-status-warning">
+                          {avisoMinimo}
+                        </p>
+                      )}
                       <div className="flex justify-between items-end pt-2">
                         <div className="space-y-0.5">
                           <p className="text-[10px] font-black uppercase text-muted-foreground">
