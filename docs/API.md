@@ -195,7 +195,7 @@ Total: 190 functions.
 | `notify-ranking-position` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, sent} |
 | `process-race-event` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_id | JSON {error, ok, events_emitted} |
 | `race-commentary` | JWT do usuário (RLS) · verify_jwt off | qualquer | leaderboard, roleType, seasonName, recentEvents, secondsToEnd, context | JSON {error, commentary, skipped, reason} |
-| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {error, data, name, token_id} |
+| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {data, name, token_id} |
 | `rotate-daily-challenges` | JWT do usuário (RLS) + papel admin · verify_jwt | qualquer | — | JSON {error, message, challenges} |
 | `start-race-season` | JWT do usuário (RLS) + papel admin · verify_jwt off | qualquer | name, start_date, end_date, goal_amount, track_type, role_type, scoring_rules | JSON {error, ok, cars_created, powerups_spawned, rules_cr… |
 
@@ -251,7 +251,7 @@ Total: 190 functions.
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
-| `auto-reassign-inactive` | segredo interno (cron/service_role) · verify_jwt | só POST | — | JSON |
+| `auto-reassign-inactive` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | — | JSON |
 | `behavioral-analysis` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, skipped} |
 | `check-lead-sla` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | criticalHours, notifyEmail | JSON |
 | `dialer-queue-builder` | JWT do usuário (RLS) · verify_jwt off | qualquer | queue_id, max_items | JSON {error, ok} |

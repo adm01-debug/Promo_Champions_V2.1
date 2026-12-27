@@ -47,7 +47,8 @@ export const RANKING_API_ROUTES: readonly RankingApiRoute[] = [
     path: 'users',
     method: 'GET',
     title: 'Listar usuários ativos',
-    description: 'Todos os vendedores com is_active = true (máximo 500).',
+    description:
+      'Vendedores com is_active = true (máximo 500). Token de time só lista o próprio time.',
     requiresTeam: false,
   },
   {
@@ -63,7 +64,8 @@ export const RANKING_API_ROUTES: readonly RankingApiRoute[] = [
     path: 'user/create',
     method: 'POST',
     title: 'Criar usuário',
-    description: 'Cria um vendedor ativo. Email duplicado devolve 409.',
+    description:
+      'Cria um vendedor ativo. Email duplicado devolve 409. Com token de time, o vendedor entra no time do token (sdr só se o time não tiver um).',
     requiresTeam: false,
     bodyFields: [
       {
