@@ -42,6 +42,11 @@ vi.mock('@/hooks/useQuotes', () => ({
   ],
 }));
 
+vi.mock('@/hooks/quotes/useMudancasPedidas', () => ({
+  useMudancasPedidas: () => ({ data: [] }),
+  mudancaEmAberto: () => null,
+}));
+
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({ salesperson: { id: 'sp-1' }, user: { id: 'u-1' } }),
 }));
