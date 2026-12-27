@@ -209,9 +209,7 @@ CREATE TABLE IF NOT EXISTS private.pedido_cancelamento (
     "solicitado_por" uuid,
     "solicitado_em" timestamp with time zone default now() not null,
     "material_comprado" text not null,
-    "material_dito_por" uuid,
-    "material_dito_em" timestamp with time zone,
-    "material_observacao" text,
+    "direto" boolean default false not null,
     "status" text not null,
     "decidido_por" uuid,
     "decidido_em" timestamp with time zone,
@@ -3211,7 +3209,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "modo_fiscal_versao" integer,
     "modo_fiscal_em" timestamp with time zone,
     "modo_fiscal_motivo" text,
-    "credit_refusal_reason" text
+    "credit_refusal_reason" text,
+    "modo_fiscal_a_conferir" text
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -5709,12 +5708,15 @@ ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentu
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
 ALTER TABLE ONLY private.marca_de_teste_historico ADD CONSTRAINT marca_de_teste_historico_motivo_check CHECK (((length(motivo) >= 10) AND (length(motivo) <= 500)));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_destino_do_sinal_check CHECK ((destino_do_sinal = ANY (ARRAY['devolver'::text, 'credito_cliente'::text])));
-ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_destino_segue_a_compra CHECK (((status <> 'aprovado'::text) OR ((material_comprado = 'sim'::text) AND (NOT (destino_do_sinal IS DISTINCT FROM 'credito_cliente'::text))) OR ((material_comprado = 'nao'::text) AND (NOT (destino_do_sinal IS DISTINCT FROM 'devolver'::text)))));
+ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_destino_segue_a_compra CHECK (((status <> 'aprovado'::text) OR COALESCE((destino_do_sinal =
+CASE
+    WHEN ((material_comprado = 'nao'::text) OR (direto AND (material_comprado <> 'sim'::text))) THEN 'devolver'::text
+    ELSE 'credito_cliente'::text
+END), false)));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_material_comprado_check CHECK ((material_comprado = ANY (ARRAY['sim'::text, 'nao'::text, 'nao_confirmado'::text])));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_mensagem_cliente_check CHECK (((length(mensagem_cliente) >= 3) AND (length(mensagem_cliente) <= 2000)));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_motivo_check CHECK (((length(motivo) >= 5) AND (length(motivo) <= 1000)));
-ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_sem_resposta_espera CHECK (((status = ANY (ARRAY['recusado'::text, 'desistido'::text])) OR ((status = 'aguardando_compras'::text) = (material_comprado = 'nao_confirmado'::text))));
-ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_status_check CHECK ((status = ANY (ARRAY['aguardando_compras'::text, 'aguardando_decisao'::text, 'aprovado'::text, 'recusado'::text, 'desistido'::text])));
+ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_status_check CHECK ((status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text, 'recusado'::text, 'desistido'::text])));
 ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_email_check CHECK (((email = lower(btrim(email))) AND (email ~~ '%_@_%._%'::text)));
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
@@ -6244,7 +6246,6 @@ ALTER TABLE ONLY public.winloss_webhook_subscriptions ADD CONSTRAINT winloss_web
 -- ==========================================================
 ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
-ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_material_dito_por_fkey FOREIGN KEY (material_dito_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -9098,7 +9099,7 @@ CREATE UNIQUE INDEX idx_deal_stakeholders_unique_name ON public.deal_stakeholder
 CREATE UNIQUE INDEX idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
 CREATE UNIQUE INDEX mv_competitive_ranking_id_idx ON public.mv_competitive_ranking USING btree (id);
 CREATE UNIQUE INDEX outbox_tipo_chave_idx ON public.outbox USING btree (tipo, chave_unica) WHERE (chave_unica IS NOT NULL);
-CREATE UNIQUE INDEX pedido_cancelamento_um_por_vez ON private.pedido_cancelamento USING btree (order_id) WHERE (status = ANY (ARRAY['aguardando_compras'::text, 'aguardando_decisao'::text, 'aprovado'::text]));
+CREATE UNIQUE INDEX pedido_cancelamento_um_por_vez ON private.pedido_cancelamento USING btree (order_id) WHERE (status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text]));
 CREATE UNIQUE INDEX pedido_envio_parcial_um_pendente ON public.pedido_envio_parcial USING btree (order_id) WHERE (status = 'pendente'::text);
 CREATE UNIQUE INDEX prize_wheel_spins_salesperson_request_id_key ON public.prize_wheel_spins USING btree (salesperson_id, request_id) WHERE (request_id IS NOT NULL);
 CREATE UNIQUE INDEX race_events_sale_dedup_idx ON public.race_events USING btree (season_id, salesperson_id, event_type, ((metadata ->> 'sale_id'::text)), COALESCE((metadata ->> 'dedup_key'::text), ''::text)) WHERE ((metadata ->> 'sale_id'::text) IS NOT NULL);
@@ -9133,7 +9134,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (682)
+-- 8. FUNCOES (685)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11541,6 +11542,25 @@ AS $function$
                      WHEN 'venda_na_saida' THEN 'nota de venda na saida' END
 $function$;
 
+CREATE OR REPLACE FUNCTION private.modo_fiscal_pedir_conferencia(p_order_id uuid, p_valor text)
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  WITH financeiro AS (
+    SELECT a.user_id FROM public.alteracao_pedido_aprovador a WHERE a.area = 'financeiro' AND a.ativo
+  )
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, metadata)
+  SELECT u.user_id, 'modo_fiscal_a_conferir', 'Confira o modo fiscal do pedido ' || o.order_number,
+         'O credito foi aprovado, mas o modo fiscal veio como "' || p_valor || '", que o Champions nao conhece. Defina de novo no Financeiro.',
+         'sales', 'high', '/acompanhamento-pedidos/' || o.id, jsonb_build_object('order_id', o.id, 'recebido', p_valor)
+    FROM public.orders o,
+         LATERAL (SELECT f.user_id FROM financeiro f
+                  UNION SELECT r.user_id FROM public.user_roles r WHERE r.role::text = 'admin' AND NOT EXISTS (SELECT 1 FROM financeiro)) u
+   WHERE o.id = p_order_id
+$function$;
+
 CREATE OR REPLACE FUNCTION private.nome_da_conta(p_user uuid)
  RETURNS text
  LANGUAGE sql
@@ -11715,6 +11735,22 @@ AS $function$
    WHERE o.id = p_order_id AND u IS NOT NULL
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_cancelamento_caminho(p_order_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT CASE
+    WHEN o.status NOT IN ('pending', 'confirmed', 'preparing') THEN 'nao_cancela'
+    WHEN o.status = 'pending' AND m.comprado <> 'sim'
+     AND NOT EXISTS (SELECT 1 FROM public.pedido_fato f WHERE f.order_id = o.id AND f.tipo = 'titulo.pago') THEN 'direto'
+    WHEN m.comprado = 'nao' THEN 'gestao'
+    ELSE 'direcao' END
+    FROM public.orders o, LATERAL (SELECT private.pedido_material_comprado(o.id) AS comprado) m
+   WHERE o.id = p_order_id
+$function$;
+
 CREATE OR REPLACE FUNCTION private.pedido_cancelamento_chamar(p_id uuid)
  RETURNS void
  LANGUAGE plpgsql
@@ -11728,12 +11764,9 @@ DECLARE
   v_falta  text;
 BEGIN
   SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id;
-  IF c.status = 'aguardando_compras' THEN
-    v_titulo := 'Cancelamento: o material deste pedido ja foi comprado?';
-    v_falta := 'cadastre quem responde por Compras';
-    SELECT array_agg(a.user_id) INTO v_quem FROM public.alteracao_pedido_aprovador a WHERE a.area = 'compras' AND a.ativo;
-  ELSIF c.material_comprado = 'sim' THEN
-    v_titulo := 'Cancelamento com material comprado: a direcao decide';
+  IF c.material_comprado <> 'nao' THEN
+    v_titulo := CASE c.material_comprado WHEN 'sim' THEN 'Cancelamento com material comprado: a direcao decide'
+                                         ELSE 'Cancelamento sem resposta de Compras: a direcao decide' END;
     v_falta := 'cadastre alguem da direcao que nao seja quem pediu';
     SELECT array_agg(u.id) INTO v_quem
       FROM private.pedido_direcao d JOIN auth.users u ON lower(u.email) = d.email AND u.email_confirmed_at IS NOT NULL
@@ -11751,6 +11784,71 @@ BEGIN
     v_falta := c.motivo;
   END IF;
   PERFORM private.pedido_cancelamento_avisar(v_quem, c.order_id, v_titulo, v_falta);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_cancelamento_efetivar(p_id uuid, p_por uuid, p_observacao text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  c      private.pedido_cancelamento%ROWTYPE;
+  o      public.orders%ROWTYPE;
+  v_dest text;
+  v_fase text;
+  v_dp   text;
+  i      record;
+BEGIN
+  SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id;
+  SELECT * INTO o FROM public.orders WHERE id = c.order_id;
+  v_dest := CASE WHEN c.material_comprado = 'nao' OR (c.direto AND c.material_comprado <> 'sim') THEN 'devolver' ELSE 'credito_cliente' END;
+  v_fase := CASE WHEN o.etapa IS NULL THEN 'arte'
+                 WHEN o.etapa IN ('arte_fechada', 'compra_emitida') THEN 'compra'
+                 WHEN o.etapa = 'material_aprovado' THEN 'gravacao'
+                 ELSE 'expedicao' END;
+  UPDATE private.pedido_cancelamento
+     SET status = 'aprovado', decidido_por = p_por, decidido_em = now(), observacao = p_observacao, destino_do_sinal = v_dest, fase = v_fase
+   WHERE id = p_id;
+
+  -- A mesma permissao da alteracao aprovada: private.tg_orders_guarda_formalizado a reconhece.
+  PERFORM set_config('champions.alteracao_pedido', o.id::text, true);
+  UPDATE public.orders SET status = 'cancelled', cancellation_reason = c.motivo WHERE id = o.id;
+  PERFORM set_config('champions.alteracao_pedido', '', true);
+  UPDATE public.sales s SET status = 'cancelled', loss_reason = COALESCE(NULLIF(btrim(s.loss_reason), ''), 'Desistiu da compra')
+    FROM public.quotes q
+   WHERE q.id = o.quote_id AND s.id = q.sale_id AND s.status IN ('won', 'completed', 'closed');
+  UPDATE public.alteracao_pedido SET status = 'cancelada', encerrada_por = p_por, encerrada_em = now()
+   WHERE order_id = o.id AND status IN ('em_aprovacao', 'aguardando_cliente');
+  UPDATE public.pedido_envio_parcial SET status = 'cancelado' WHERE order_id = o.id AND status = 'pendente';
+  -- O que ainda nao saiu para Compras, Financeiro e venda nao sai mais.
+  UPDATE public.supply_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+  UPDATE public.credit_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+  UPDATE public.sales_outbox  SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
+
+  -- Quem aprovou vai com o id do DP, nunca com e-mail. Sem o id, o Financeiro trata como pendencia.
+  v_dp := COALESCE((SELECT v.dp_colaborador_id FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id
+                     WHERE s.auth_user_id = p_por LIMIT 1),
+                   (SELECT NULLIF(btrim(u.raw_app_meta_data->>'dp_colaborador_id'), '') FROM auth.users u WHERE u.id = p_por));
+  FOR i IN SELECT oi.id FROM public.order_items oi WHERE oi.order_id = o.id AND NOT oi.eh_frete ORDER BY oi.created_at, oi.id LOOP
+    PERFORM private.champions_fato_publicar(
+      'pedido.cancelado', 'promo_champions',
+      -- custo_incorrido vai nulo, nao ausente: o Champions nao sabe, e cada setor informa o seu.
+      jsonb_build_object('fase_em_que_cancelou', v_fase, 'motivo', c.motivo, 'custo_incorrido', NULL, 'destino_do_sinal', v_dest,
+                         'material_comprado', c.material_comprado, 'pedido_numero', o.order_number,
+                         'aprovado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+        || CASE WHEN v_dp IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('aprovado_por_dp_colaborador_id', v_dp) END,
+      jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', o.id::text, 'champions_item_id', i.id::text,
+                                           'champions_cancelamento_id', p_id::text, 'singu_empresa_id', NULLIF(btrim(o.singu_empresa_id), ''))),
+      'cancelamento:' || p_id || ':' || i.id, 1);
+  END LOOP;
+
+  -- Quem fez nao precisa de aviso; quem pediu e o vendedor do pedido, sim.
+  PERFORM private.pedido_cancelamento_avisar(
+    ARRAY(SELECT x FROM unnest(ARRAY[c.solicitado_por, (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = o.salesperson_id)]) x WHERE x IS DISTINCT FROM p_por),
+    o.id, 'Pedido cancelado', CASE WHEN c.direto THEN 'ainda nao estava confirmado'
+                                   WHEN v_dest = 'devolver' THEN 'o sinal volta inteiro ao cliente' ELSE 'o sinal vira credito do cliente' END);
 END;
 $function$;
 
@@ -13488,14 +13586,15 @@ CREATE OR REPLACE FUNCTION private.tg_orders_guarda_formalizado()
  SET search_path TO ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NULL
-     OR OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered')
-     OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
+  IF auth.uid() IS NULL OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
     RETURN NEW;
   END IF;
-  IF NEW.status = 'cancelled' THEN
-    RAISE EXCEPTION '[CANCELA_COM_APROVACAO] Pedido confirmado só é cancelado pelo pedido de cancelamento, com aprovação.'
+  IF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled' THEN
+    RAISE EXCEPTION '[CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro.'
       USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
+    RETURN NEW;
   END IF;
   IF NEW.status = 'pending'
      OR NEW.total IS DISTINCT FROM OLD.total
@@ -13574,11 +13673,12 @@ BEGIN
     -- Pedido nasce antes da analise: nada disto vem de quem o cria.
     NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
     NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
+    NEW.modo_fiscal_a_conferir := NULL;
   ELSIF auth.uid() IS NOT NULL THEN
     NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
-    NEW.credit_refusal_reason := OLD.credit_refusal_reason;
+    NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
   END IF;
   RETURN NEW;
 END;
@@ -16229,6 +16329,9 @@ DECLARE
   v_email text;
   v_cliente text;
   v_itens integer := 0;
+  -- Valor que o Champions nao conhece fica guardado como veio, para o Financeiro conferir. O credito segue.
+  v_modo text := CASE WHEN private.modo_fiscal_nome(p_modo_fiscal) IS NOT NULL THEN p_modo_fiscal END;
+  v_conferir text := CASE WHEN private.modo_fiscal_nome(p_modo_fiscal) IS NULL THEN left(NULLIF(btrim(p_modo_fiscal), ''), 100) END;
 BEGIN
   IF p_decisao NOT IN ('aprovado', 'reprovado') THEN
     RAISE EXCEPTION 'decisao_invalida';
@@ -16245,12 +16348,15 @@ BEGIN
       UPDATE public.orders
          SET sinal_percentual = COALESCE(sinal_percentual, p_sinal_percentual),
              sinal_valor = COALESCE(sinal_valor, p_sinal_valor),
-             modo_fiscal = COALESCE(modo_fiscal, p_modo_fiscal),
-             modo_fiscal_versao = COALESCE(modo_fiscal_versao, CASE WHEN p_modo_fiscal IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END),
-             modo_fiscal_em = COALESCE(modo_fiscal_em, CASE WHEN p_modo_fiscal IS NOT NULL THEN now() END)
+             modo_fiscal = COALESCE(modo_fiscal, v_modo),
+             modo_fiscal_versao = COALESCE(modo_fiscal_versao, CASE WHEN v_modo IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END),
+             modo_fiscal_em = COALESCE(modo_fiscal_em, CASE WHEN v_modo IS NOT NULL THEN now() END),
+             modo_fiscal_a_conferir = CASE WHEN v_modo IS NULL THEN modo_fiscal_a_conferir END
        WHERE id = p_order_id
          AND ((sinal_percentual IS NULL AND p_sinal_percentual IS NOT NULL) OR (sinal_valor IS NULL AND p_sinal_valor IS NOT NULL)
-              OR (modo_fiscal IS NULL AND p_modo_fiscal IS NOT NULL));
+              OR (modo_fiscal IS NULL AND v_modo IS NOT NULL));
+    ELSIF v_order.credit_status = 'reprovado' AND p_decisao = 'reprovado' AND p_motivo_recusa IS NOT NULL THEN
+      UPDATE public.orders SET credit_refusal_reason = p_motivo_recusa WHERE id = p_order_id AND credit_refusal_reason IS NULL;
     END IF;
     RETURN jsonb_build_object('status', 'ja_decidido', 'credit_status', v_order.credit_status);
   END IF;
@@ -16263,9 +16369,10 @@ BEGIN
          credit_decided_at = now(),
          sinal_percentual = CASE WHEN p_decisao = 'aprovado' THEN p_sinal_percentual END,
          sinal_valor = CASE WHEN p_decisao = 'aprovado' THEN p_sinal_valor END,
-         modo_fiscal = CASE WHEN p_decisao = 'aprovado' THEN p_modo_fiscal END,
-         modo_fiscal_versao = CASE WHEN p_decisao = 'aprovado' AND p_modo_fiscal IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END,
-         modo_fiscal_em = CASE WHEN p_decisao = 'aprovado' AND p_modo_fiscal IS NOT NULL THEN now() END,
+         modo_fiscal = CASE WHEN p_decisao = 'aprovado' THEN v_modo END,
+         modo_fiscal_versao = CASE WHEN p_decisao = 'aprovado' AND v_modo IS NOT NULL THEN COALESCE(p_modo_fiscal_versao, 1) END,
+         modo_fiscal_em = CASE WHEN p_decisao = 'aprovado' AND v_modo IS NOT NULL THEN now() END,
+         modo_fiscal_a_conferir = CASE WHEN p_decisao = 'aprovado' THEN v_conferir END,
          credit_refusal_reason = CASE WHEN p_decisao = 'reprovado' THEN p_motivo_recusa END,
          updated_at = now()
    WHERE id = p_order_id;
@@ -16280,10 +16387,14 @@ BEGIN
         || COALESCE(' - limite R$ ' || to_char(p_limite, 'FM999G999G990D00'), '')
         || COALESCE(' - ate ' || p_parcelas || 'x', '')
         || COALESCE(' - sinal de ' || trim_scale(p_sinal_percentual) || '%', '')
-        || COALESCE(' - ' || private.modo_fiscal_nome(p_modo_fiscal), '')
+        || COALESCE(' - ' || private.modo_fiscal_nome(v_modo), '')
       ELSE 'Credito reprovado pelo Financeiro' || COALESCE(': ' || left(p_parecer, 300), '')
     END
   );
+
+  IF p_decisao = 'aprovado' AND v_conferir IS NOT NULL THEN
+    PERFORM private.modo_fiscal_pedir_conferencia(p_order_id, v_conferir);
+  END IF;
 
   IF p_decisao = 'aprovado' THEN
     SELECT s.email INTO v_email FROM public.salespeople s WHERE s.id = v_order.salesperson_id;
@@ -16313,7 +16424,8 @@ BEGIN
     GET DIAGNOSTICS v_itens = ROW_COUNT;
   END IF;
 
-  RETURN jsonb_build_object('status', 'aplicado', 'credit_status', p_decisao, 'itens_supply', v_itens);
+  RETURN jsonb_build_object('status', 'aplicado', 'credit_status', p_decisao, 'itens_supply', v_itens,
+                            'modo_fiscal_a_conferir', p_decisao = 'aprovado' AND v_conferir IS NOT NULL);
 END;
 $function$;
 
@@ -16349,7 +16461,8 @@ BEGIN
   END IF;
 
   UPDATE public.orders
-     SET modo_fiscal = p_modo_fiscal, modo_fiscal_versao = p_versao, modo_fiscal_em = now(), modo_fiscal_motivo = v_motivo
+     SET modo_fiscal = p_modo_fiscal, modo_fiscal_versao = p_versao, modo_fiscal_em = now(), modo_fiscal_motivo = v_motivo,
+         modo_fiscal_a_conferir = NULL
    WHERE id = p_order_id;
   INSERT INTO public.order_status_events (order_id, status, description)
   VALUES (p_order_id, 'modo_fiscal_alterado', 'Modo fiscal mudou para ' || private.modo_fiscal_nome(p_modo_fiscal) || ': ' || v_motivo);
@@ -28827,10 +28940,7 @@ DECLARE
   v_obs     text := left(NULLIF(btrim(COALESCE(p_observacao, '')), ''), 1000);
   v_direcao boolean;
   v_gestao  boolean;
-  v_dest    text;
-  v_fase    text;
-  v_dp      text;
-  i         record;
+  v_compra  text;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada.' USING ERRCODE = '42501';
@@ -28847,26 +28957,28 @@ BEGIN
   IF p_aprovar IS NULL THEN
     RAISE EXCEPTION '[DECISAO_INVALIDA] Aprove ou recuse.' USING ERRCODE = '22023';
   END IF;
-  IF c.status = 'aguardando_compras' THEN
-    RAISE EXCEPTION '[FALTA_COMPRAS] Compras ainda não disse se o material foi comprado.' USING ERRCODE = '22023';
-  ELSIF c.status <> 'aguardando_decisao' THEN
+  IF c.status <> 'aguardando_decisao' THEN
     RAISE EXCEPTION '[JA_DECIDIDO] Este cancelamento já foi encerrado.' USING ERRCODE = '22023';
   END IF;
   IF c.solicitado_por = v_uid THEN
     RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu o cancelamento não decide.' USING ERRCODE = '42501';
   END IF;
 
-  -- O aviso de compra pode chegar depois do pedido, ou depois da resposta de Compras: a alcada muda.
-  IF p_aprovar AND c.material_comprado = 'nao' AND private.pedido_material_comprado(o.id) = 'sim' THEN
-    UPDATE private.pedido_cancelamento
-       SET material_comprado = 'sim', material_dito_por = NULL, material_dito_em = now(),
-           material_observacao = 'O aviso de compra chegou depois do pedido de cancelamento.'
-     WHERE id = p_id;
-    PERFORM private.pedido_cancelamento_chamar(p_id);
-    RETURN 'passou_para_a_direcao';
+  -- A resposta de Compras pode mudar entre o pedido e a decisao. So muda para pior: compra nao se desfaz aqui.
+  IF p_aprovar THEN
+    v_compra := private.pedido_material_comprado(o.id);
+    IF v_compra <> c.material_comprado AND c.material_comprado <> 'sim' AND v_compra <> 'nao' THEN
+      UPDATE private.pedido_cancelamento SET material_comprado = v_compra WHERE id = p_id;
+      -- O destino do sinal mudou: quem ia aprovar leu outra coisa na tela, mesmo que tambem seja da direcao.
+      IF c.material_comprado = 'nao' THEN
+        PERFORM private.pedido_cancelamento_chamar(p_id);
+        RETURN 'passou_para_a_direcao';
+      END IF;
+      c.material_comprado := v_compra;
+    END IF;
   END IF;
-  IF c.material_comprado = 'sim' AND NOT v_direcao THEN
-    RAISE EXCEPTION '[SO_A_DIRECAO] O material já foi comprado: só a direção decide.' USING ERRCODE = '42501';
+  IF c.material_comprado <> 'nao' AND NOT v_direcao THEN
+    RAISE EXCEPTION '[SO_A_DIRECAO] O material já foi comprado, ou Compras não confirmou: só a direção decide.' USING ERRCODE = '42501';
   ELSIF c.material_comprado = 'nao' AND NOT v_gestao THEN
     RAISE EXCEPTION '[SO_A_GESTAO] Antes da compra, quem decide é a gestão comercial.' USING ERRCODE = '42501';
   END IF;
@@ -28883,50 +28995,7 @@ BEGIN
   IF o.status NOT IN ('pending', 'confirmed', 'preparing') THEN
     RAISE EXCEPTION '[JA_DESPACHADO] O pedido foi despachado ou encerrado enquanto esperava a decisão. Recuse este cancelamento.' USING ERRCODE = '22023';
   END IF;
-  v_dest := CASE c.material_comprado WHEN 'sim' THEN 'credito_cliente' ELSE 'devolver' END;
-  v_fase := CASE WHEN o.etapa IS NULL THEN 'arte'
-                 WHEN o.etapa IN ('arte_fechada', 'compra_emitida') THEN 'compra'
-                 WHEN o.etapa = 'material_aprovado' THEN 'gravacao'
-                 ELSE 'expedicao' END;
-  UPDATE private.pedido_cancelamento
-     SET status = 'aprovado', decidido_por = v_uid, decidido_em = now(), observacao = v_obs, destino_do_sinal = v_dest, fase = v_fase
-   WHERE id = p_id;
-
-  -- A mesma permissao da alteracao aprovada: private.tg_orders_guarda_formalizado a reconhece.
-  PERFORM set_config('champions.alteracao_pedido', o.id::text, true);
-  UPDATE public.orders SET status = 'cancelled', cancellation_reason = c.motivo WHERE id = o.id;
-  PERFORM set_config('champions.alteracao_pedido', '', true);
-  UPDATE public.sales s SET status = 'cancelled', loss_reason = COALESCE(NULLIF(btrim(s.loss_reason), ''), 'Desistiu da compra')
-    FROM public.quotes q
-   WHERE q.id = o.quote_id AND s.id = q.sale_id AND s.status IN ('won', 'completed', 'closed');
-  UPDATE public.alteracao_pedido SET status = 'cancelada', encerrada_por = v_uid, encerrada_em = now()
-   WHERE order_id = o.id AND status IN ('em_aprovacao', 'aguardando_cliente');
-  UPDATE public.pedido_envio_parcial SET status = 'cancelado' WHERE order_id = o.id AND status = 'pendente';
-  -- O que ainda nao saiu para Compras, Financeiro e venda nao sai mais.
-  UPDATE public.supply_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-  UPDATE public.credit_outbox SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-  UPDATE public.sales_outbox  SET status = 'dead', last_error = 'pedido cancelado antes do envio', updated_at = now() WHERE order_id = o.id AND status = 'pending';
-
-  -- Quem aprovou vai com o id do DP, nunca com e-mail. Sem o id, o Financeiro trata como pendencia.
-  v_dp := COALESCE((SELECT v.dp_colaborador_id FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id
-                     WHERE s.auth_user_id = v_uid LIMIT 1),
-                   (SELECT NULLIF(btrim(u.raw_app_meta_data->>'dp_colaborador_id'), '') FROM auth.users u WHERE u.id = v_uid));
-  FOR i IN SELECT oi.id FROM public.order_items oi WHERE oi.order_id = o.id AND NOT oi.eh_frete ORDER BY oi.created_at, oi.id LOOP
-    PERFORM private.champions_fato_publicar(
-      'pedido.cancelado', 'promo_champions',
-      -- custo_incorrido vai nulo, nao ausente: o Champions nao sabe, e cada setor informa o seu.
-      jsonb_build_object('fase_em_que_cancelou', v_fase, 'motivo', c.motivo, 'custo_incorrido', NULL, 'destino_do_sinal', v_dest,
-                         'material_comprado', c.material_comprado, 'pedido_numero', o.order_number,
-                         'aprovado_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))
-        || CASE WHEN v_dp IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('aprovado_por_dp_colaborador_id', v_dp) END,
-      jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', o.id::text, 'champions_item_id', i.id::text,
-                                           'champions_cancelamento_id', p_id::text, 'singu_empresa_id', NULLIF(btrim(o.singu_empresa_id), ''))),
-      'cancelamento:' || p_id || ':' || i.id, 1);
-  END LOOP;
-
-  PERFORM private.pedido_cancelamento_avisar(
-    ARRAY[c.solicitado_por, (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = o.salesperson_id)], o.id,
-    'Cancelamento aprovado', CASE v_dest WHEN 'devolver' THEN 'o sinal volta inteiro ao cliente' ELSE 'o sinal vira credito do cliente' END);
+  PERFORM private.pedido_cancelamento_efetivar(p_id, v_uid, v_obs);
   RETURN 'aprovado';
 END;
 $function$;
@@ -28940,7 +29009,7 @@ AS $function$
 BEGIN
   UPDATE private.pedido_cancelamento
      SET status = 'desistido', decidido_por = auth.uid(), decidido_em = now()
-   WHERE id = p_id AND status IN ('aguardando_compras', 'aguardando_decisao') AND auth.uid() IS NOT NULL
+   WHERE id = p_id AND status = 'aguardando_decisao' AND auth.uid() IS NOT NULL
      AND (solicitado_por = auth.uid() OR public.pode_aprovar_comercial());
   IF NOT FOUND THEN
     RAISE EXCEPTION '[NAO_DESISTE] Só quem pediu ou a gestão desiste, e só antes da decisão.' USING ERRCODE = '22023';
@@ -28949,7 +29018,7 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.pedido_cancelamento_listar(p_order_id uuid DEFAULT NULL::uuid)
- RETURNS TABLE(id uuid, order_id uuid, numero text, motivo text, mensagem_cliente text, solicitado_por text, solicitado_em timestamp with time zone, material_comprado text, material_observacao text, status text, decidido_por text, decidido_em timestamp with time zone, observacao text, destino_do_sinal text, posso_responder_compra boolean, posso_decidir boolean, posso_desistir boolean)
+ RETURNS TABLE(id uuid, order_id uuid, numero text, motivo text, mensagem_cliente text, solicitado_por text, solicitado_em timestamp with time zone, material_comprado text, direto boolean, status text, decidido_por text, decidido_em timestamp with time zone, observacao text, destino_do_sinal text, posso_decidir boolean, posso_desistir boolean)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
@@ -28958,62 +29027,45 @@ DECLARE
   v_uid     uuid := auth.uid();
   v_gestao  boolean;
   v_direcao boolean;
-  v_compras boolean;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada.' USING ERRCODE = '42501';
   END IF;
   v_gestao := public.pode_aprovar_comercial();
   v_direcao := private.e_da_direcao(v_uid);
-  v_compras := 'compras' = ANY (private.alteracao_pedido_areas_de(v_uid));
   RETURN QUERY
   SELECT c.id, c.order_id, o.order_number, c.motivo, c.mensagem_cliente, private.nome_da_conta(c.solicitado_por), c.solicitado_em,
-         c.material_comprado, c.material_observacao, c.status, private.nome_da_conta(c.decidido_por), c.decidido_em, c.observacao,
+         c.material_comprado, c.direto, c.status, private.nome_da_conta(c.decidido_por), c.decidido_em, c.observacao,
          c.destino_do_sinal,
-         v_compras AND c.status = 'aguardando_compras',
          c.status = 'aguardando_decisao' AND c.solicitado_por IS DISTINCT FROM v_uid
-           AND CASE c.material_comprado WHEN 'sim' THEN v_direcao ELSE v_gestao END,
-         c.status IN ('aguardando_compras', 'aguardando_decisao') AND (COALESCE(c.solicitado_por = v_uid, false) OR v_gestao)
+           AND CASE c.material_comprado WHEN 'nao' THEN v_gestao ELSE v_direcao END,
+         c.status = 'aguardando_decisao' AND (COALESCE(c.solicitado_por = v_uid, false) OR v_gestao)
     FROM private.pedido_cancelamento c
     JOIN public.orders o ON o.id = c.order_id
-   WHERE (v_gestao OR v_direcao OR v_compras OR private.pedido_cancelamento_ve(o.salesperson_id))
+   WHERE (v_gestao OR v_direcao OR private.pedido_cancelamento_ve(o.salesperson_id))
      AND (c.order_id = p_order_id
-          OR (p_order_id IS NULL AND NOT o.eh_teste AND c.status IN ('aguardando_compras', 'aguardando_decisao')))
+          OR (p_order_id IS NULL AND NOT o.eh_teste AND c.status = 'aguardando_decisao'))
    ORDER BY c.solicitado_em DESC
    LIMIT 200;
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.pedido_cancelamento_responder_compra(p_id uuid, p_comprado boolean, p_observacao text DEFAULT NULL::text)
- RETURNS void
+CREATE OR REPLACE FUNCTION public.pedido_cancelamento_previa(p_order_id uuid)
+ RETURNS text
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-DECLARE
-  v_uid uuid := auth.uid();
-  c     private.pedido_cancelamento%ROWTYPE;
 BEGIN
-  IF v_uid IS NULL OR NOT ('compras' = ANY (private.alteracao_pedido_areas_de(v_uid))) THEN
-    RAISE EXCEPTION '[SO_COMPRAS] Só quem responde por Compras diz se o material foi comprado.' USING ERRCODE = '42501';
+  IF auth.uid() IS NULL OR NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = p_order_id AND private.pedido_cancelamento_ve(o.salesperson_id)) THEN
+    RETURN 'nao_cancela';
   END IF;
-  IF p_comprado IS NULL THEN
-    RAISE EXCEPTION '[RESPOSTA_INVALIDA] Diga se o material foi comprado.' USING ERRCODE = '22023';
-  END IF;
-  SELECT * INTO c FROM private.pedido_cancelamento WHERE id = p_id FOR UPDATE;
-  IF c.id IS NULL OR c.status <> 'aguardando_compras' THEN
-    RAISE EXCEPTION '[JA_RESPONDIDO] Este cancelamento não está esperando resposta de Compras.' USING ERRCODE = '22023';
-  END IF;
-  UPDATE private.pedido_cancelamento
-     SET material_comprado = CASE WHEN p_comprado THEN 'sim' ELSE 'nao' END, status = 'aguardando_decisao',
-         material_dito_por = v_uid, material_dito_em = now(), material_observacao = left(NULLIF(btrim(p_observacao), ''), 1000)
-   WHERE id = p_id;
-  PERFORM private.pedido_cancelamento_chamar(p_id);
+  RETURN private.pedido_cancelamento_caminho(p_order_id);
 END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text)
- RETURNS uuid
+ RETURNS text
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO ''
@@ -29023,7 +29075,7 @@ DECLARE
   o          public.orders%ROWTYPE;
   v_motivo   text := btrim(COALESCE(p_motivo, ''), E' \t\r\n\u00a0');
   v_mensagem text := btrim(COALESCE(p_mensagem_cliente, ''), E' \t\r\n\u00a0');
-  v_material text;
+  v_caminho  text;
   v_id       uuid;
 BEGIN
   IF v_uid IS NULL THEN
@@ -29042,21 +29094,25 @@ BEGIN
   END IF;
   IF o.status = 'cancelled' THEN
     RAISE EXCEPTION '[JA_CANCELADO] Este pedido já está cancelado.' USING ERRCODE = '22023';
-  ELSIF o.status NOT IN ('pending', 'confirmed', 'preparing') THEN
+  END IF;
+  v_caminho := private.pedido_cancelamento_caminho(o.id);
+  IF v_caminho = 'nao_cancela' THEN
     RAISE EXCEPTION '[JA_DESPACHADO] Pedido despachado ou entregue não se cancela por aqui.' USING ERRCODE = '22023';
   END IF;
 
-  v_material := private.pedido_material_comprado(o.id);
   BEGIN
-    INSERT INTO private.pedido_cancelamento (order_id, motivo, mensagem_cliente, solicitado_por, material_comprado, status)
-    VALUES (o.id, v_motivo, v_mensagem, v_uid, v_material,
-            CASE WHEN v_material = 'nao_confirmado' THEN 'aguardando_compras' ELSE 'aguardando_decisao' END)
+    INSERT INTO private.pedido_cancelamento (order_id, motivo, mensagem_cliente, solicitado_por, material_comprado, direto, status)
+    VALUES (o.id, v_motivo, v_mensagem, v_uid, private.pedido_material_comprado(o.id), v_caminho = 'direto', 'aguardando_decisao')
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_ABERTO] Já há um cancelamento em andamento neste pedido.' USING ERRCODE = '22023';
   END;
+  IF v_caminho = 'direto' THEN
+    PERFORM private.pedido_cancelamento_efetivar(v_id, v_uid, NULL);
+    RETURN 'cancelado';
+  END IF;
   PERFORM private.pedido_cancelamento_chamar(v_id);
-  RETURN v_id;
+  RETURN v_caminho;
 END;
 $function$;
 
@@ -35768,7 +35824,7 @@ CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id,
 CREATE TRIGGER trg_orders_copia_vinculo_singu BEFORE INSERT OR UPDATE OF status, quote_id ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_vinculo_singu();
 CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, subtotal, shipping, quote_id, prazo_prometido ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_guarda_formalizado();
 CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, quote_id, salesperson_id, eh_teste ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
-CREATE TRIGGER trg_orders_so_o_financeiro_define BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, credit_refusal_reason ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
+CREATE TRIGGER trg_orders_so_o_financeiro_define BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, modo_fiscal_a_conferir, credit_refusal_reason ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -37895,7 +37951,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1973)
+-- 12. GRANTS (1974)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -38941,6 +38997,7 @@ GRANT EXECUTE ON FUNCTION private.log_order_status_change() TO service_role;
 GRANT EXECUTE ON FUNCTION private.match_weekly_players() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.match_weekly_players() TO service_role;
 GRANT EXECUTE ON FUNCTION private.modo_fiscal_nome(p_modo text) TO service_role;
+GRANT EXECUTE ON FUNCTION private.modo_fiscal_pedir_conferencia(p_order_id uuid, p_valor text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.notify_critical_moment_created() TO service_role;
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO authenticated;
@@ -39601,8 +39658,8 @@ GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_desistir(p_id uuid) TO auth
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_desistir(p_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_listar(p_order_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_listar(p_order_id uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_responder_compra(p_id uuid, p_comprado boolean, p_observacao text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_responder_compra(p_id uuid, p_comprado boolean, p_observacao text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_previa(p_order_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_previa(p_order_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_direcao_definir(p_email text, p_ativo boolean) TO authenticated;
@@ -39904,7 +39961,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4767)
+-- 14. COMENTARIOS (4769)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
@@ -40374,6 +40431,7 @@ COMMENT ON TABLE public.xp_history IS 'Lançamentos históricos de pontos de exp
 COMMENT ON COLUMN private.comissao_percentual_dp.ocorrido_em IS 'Ordem dos avisos: dados.definido_em do DP; sem ele, o ocorrido_em do envelope.';
 COMMENT ON COLUMN private.comissao_percentual_dp.percentual IS 'Nulo (com vigencia_inicio nula) = aviso so de encerramento: vale para o que a regra ja tinha.';
 COMMENT ON COLUMN private.marca_de_teste_historico.de_teste IS 'Como o cliente ficou: falso = a marca foi tirada.';
+COMMENT ON COLUMN private.pedido_cancelamento.direto IS 'Cancelado na hora por quem pediu: pedido ainda nao confirmado e sem pagamento.';
 COMMENT ON COLUMN public._internal_secrets.key IS 'Coluna key da tabela public._internal_secrets. Tipo PostgreSQL: text. Participa da chave primária. Não aceita NULL.';
 COMMENT ON COLUMN public._internal_secrets.updated_at IS 'Coluna updated_at da tabela public._internal_secrets. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
 COMMENT ON COLUMN public._internal_secrets.value IS 'Coluna value da tabela public._internal_secrets. Tipo PostgreSQL: text. Não aceita NULL.';
@@ -42583,6 +42641,7 @@ COMMENT ON COLUMN public.orders.etapa_em IS 'Quando a etapa mudou pela ultima ve
 COMMENT ON COLUMN public.orders.id IS 'Coluna id da tabela public.orders. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
 COMMENT ON COLUMN public.orders.metadata IS 'Coluna metadata da tabela public.orders. Tipo PostgreSQL: jsonb. Aceita NULL. Valor padrão: ''{}''::jsonb.';
 COMMENT ON COLUMN public.orders.modo_fiscal IS 'Como a nota sai: remessa_e_venda_apos_entrega ou venda_na_saida. Definido pelo Financeiro.';
+COMMENT ON COLUMN public.orders.modo_fiscal_a_conferir IS 'Modo fiscal que o Financeiro mandou e o Champions nao conhece, como veio. Vazio quando modo_fiscal vale.';
 COMMENT ON COLUMN public.orders.modo_fiscal_motivo IS 'Por que o modo fiscal mudou, nas palavras do Financeiro. Vazio enquanto vale o da aprovacao.';
 COMMENT ON COLUMN public.orders.modo_fiscal_versao IS 'Versao do modo fiscal no Financeiro: 1 na aprovacao, mais 1 a cada mudanca. So sobe.';
 COMMENT ON COLUMN public.orders.notes IS 'Coluna notes da tabela public.orders. Tipo PostgreSQL: text. Aceita NULL.';
@@ -44652,11 +44711,11 @@ COMMENT ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) IS 'Chamada
 COMMENT ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) IS 'Registra a mudanca que o cliente pediu, abre tarefa para o vendedor (sem vendedor, avisa a gestao) e pausa a cadencia do orcamento.';
 COMMENT ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) IS 'Origem permitida para embedded_report_tokens.allowed_domains. Lista vazia ou fora de iframe não restringe; dentro de iframe exige host igual ao permitido ou subdomínio dele. Espelha origemPermitida (src/components/reporting/reportSchedulePure.ts).';
 COMMENT ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) IS 'RN-24: coordenador (manager/admin) libera prova de e-mail gratuito, com justificativa registrada.';
-COMMENT ON FUNCTION public.pedido_cancelamento_decidir(p_id uuid, p_aprovar boolean, p_observacao text) IS 'Aprova ou recusa: gestao comercial antes da compra, direcao depois. Aprovado, cancela o pedido e avisa os setores.';
+COMMENT ON FUNCTION public.pedido_cancelamento_decidir(p_id uuid, p_aprovar boolean, p_observacao text) IS 'Aprova ou recusa: gestao comercial antes da compra, direcao depois ou sem resposta de Compras. Aprovado, cancela o pedido e avisa os setores.';
 COMMENT ON FUNCTION public.pedido_cancelamento_desistir(p_id uuid) IS 'Quem pediu, ou a gestao, desiste antes da decisao.';
 COMMENT ON FUNCTION public.pedido_cancelamento_listar(p_order_id uuid) IS 'Cancelamentos de um pedido, ou os abertos que a pessoa pode ver, com o que ela pode fazer em cada um.';
-COMMENT ON FUNCTION public.pedido_cancelamento_responder_compra(p_id uuid, p_comprado boolean, p_observacao text) IS 'Compras diz se o material do pedido ja foi comprado.';
-COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text) IS 'Pede o cancelamento do pedido, com motivo e o que o cliente escreveu. Vendedor do pedido ou gestao.';
+COMMENT ON FUNCTION public.pedido_cancelamento_previa(p_order_id uuid) IS 'O caminho do cancelamento deste pedido agora: direto, gestao, direcao ou nao_cancela.';
+COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_motivo text, p_mensagem_cliente text) IS 'Pede o cancelamento, com motivo e o que o cliente escreveu. Nao confirmado e sem pagamento, cancela na hora.';
 COMMENT ON FUNCTION public.pedido_direcao_definir(p_email text, p_ativo boolean) IS 'Administrador inclui ou tira alguem da direcao, pelo e-mail.';
 COMMENT ON FUNCTION public.pedido_direcao_listar() IS 'Quem e a direcao, e se ja tem conta. So administrador.';
 COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';

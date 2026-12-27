@@ -280,6 +280,10 @@
           "arquivo": "src/hooks/useBackNavigation.ts"
         },
         {
+          "nome": "useCaminhoDoCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
           "nome": "useCancelamentos",
           "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
@@ -372,10 +376,6 @@
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
-          "nome": "useResponderCompra",
-          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
-        },
-        {
           "nome": "useSolicitarAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
         },
@@ -412,7 +412,7 @@
         "pedido_cancelamento_decidir",
         "pedido_cancelamento_desistir",
         "pedido_cancelamento_listar",
-        "pedido_cancelamento_responder_compra",
+        "pedido_cancelamento_previa",
         "pedido_cancelamento_solicitar",
         "pedido_direcao_definir",
         "pedido_direcao_listar",
@@ -3314,10 +3314,6 @@
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
-          "nome": "useResponderCompra",
-          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
-        },
-        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -3350,7 +3346,7 @@
         "pedido_cancelamento_decidir",
         "pedido_cancelamento_desistir",
         "pedido_cancelamento_listar",
-        "pedido_cancelamento_responder_compra",
+        "pedido_cancelamento_previa",
         "pedido_cancelamento_solicitar",
         "pedido_direcao_definir",
         "pedido_direcao_listar",
@@ -18584,6 +18580,12 @@
         "/race-arena/tv"
       ]
     },
+    "useCaminhoDoCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useCampaignDeliveryStats": {
       "arquivo": "src/hooks/email/useCampaignDeliveryStats.ts",
       "urls": [
@@ -22985,13 +22987,6 @@
       "arquivo": "src/hooks/useNPSSurveys.ts",
       "urls": [
         "/nps"
-      ]
-    },
-    "useResponderCompra": {
-      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
-      "urls": [
-        "/acompanhamento-pedidos/:id",
-        "/alteracoes-de-pedido"
       ]
     },
     "useRestaurarRegistro": {
