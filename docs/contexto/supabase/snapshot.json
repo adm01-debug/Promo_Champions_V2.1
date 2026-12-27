@@ -90750,8 +90750,17 @@
       {
         "args": "p_user uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.alteracao_pedido_decidir",
@@ -90783,8 +90792,17 @@
       {
         "args": "p_users uuid[], p_order_id uuid, p_titulo text, p_texto text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.alteracao_pedido_confirmar_cliente",
@@ -91377,8 +91395,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 9
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "private.conceder_badges_ranking_mensal",
@@ -91416,8 +91439,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -91815,8 +91843,13 @@
       {
         "args": "p_salesperson_id uuid, p_condicao text, p_valor bigint",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 11
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "private.conceder_badges_ranking_mensal",
@@ -91854,8 +91887,13 @@
       {
         "args": "p_mes date",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "316:conceder-badges-ranking-mensal"
           ],
@@ -91886,8 +91924,17 @@
       {
         "args": "p_motivo text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.tg_quotes_motivo_de_perda_da_lista",
@@ -91993,8 +92040,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -92338,8 +92390,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270317000000_follow_up_alertas_e_reativacao_classe_a.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -92370,8 +92427,13 @@
       {
         "args": "p_agora timestamp with time zone",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270317000000_follow_up_alertas_e_reativacao_classe_a.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [
             "315:follow-up-rotina-diaria"
           ],
@@ -92774,8 +92836,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270312000000_xp_do_admin_chega_ao_vendedor.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93042,8 +93109,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93075,8 +93147,13 @@
       {
         "args": "p_order_id uuid, p_itens jsonb",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "public.pedido_envio_parcial_decidir",
@@ -93108,8 +93185,13 @@
       {
         "args": "p_salesperson_id uuid, p_delta numeric",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [
             "private.progressive_goal_from_sale"
@@ -93140,8 +93222,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93602,8 +93689,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93634,8 +93726,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93666,8 +93763,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93698,8 +93800,17 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93730,8 +93841,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93762,8 +93878,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93868,8 +93989,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93900,8 +94026,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93932,8 +94063,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93964,8 +94100,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -93996,8 +94137,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -94028,8 +94174,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -94060,8 +94211,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/migrations/20270319000000_concede_badges_colecionaveis.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [
@@ -94565,9 +94721,13 @@
             {
               "file": "supabase/migrations/20270244000000_liga_semanal_ganha_alimentador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94921,8 +95081,17 @@
       {
         "args": "p_area text, p_email text, p_ativo boolean",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94951,8 +95120,17 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -94981,8 +95159,17 @@
       {
         "args": "p_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95011,8 +95198,17 @@
       {
         "args": "p_id uuid, p_prova_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95041,8 +95237,17 @@
       {
         "args": "p_id uuid, p_area text, p_aprovar boolean, p_observacao text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95071,8 +95276,17 @@
       {
         "args": "p_order_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95101,8 +95315,17 @@
       {
         "args": "p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useAlteracaoPedido.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -95611,9 +95834,13 @@
             {
               "file": "supabase/migrations/20270122000000_trilha_de_auditoria_cobre_criacao_de_venda.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270313000000_gravacoes_que_sempre_falham.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [
@@ -96657,9 +96884,13 @@
             {
               "file": "src/hooks/useCloserMetrics.ts",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20261220002500_metricas_de_time_e_recompra_no_banco.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -96735,9 +96966,13 @@
             {
               "file": "src/hooks/useCloserMetrics.ts",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20261220002500_metricas_de_time_e_recompra_no_banco.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -99091,9 +99326,13 @@
             {
               "file": "supabase/migrations/20261230170000_alcada_desconto_parametrizada.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.comercial_desconto_solicitar"
@@ -99162,8 +99401,17 @@
       {
         "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/comercial/useParametroOrcamento.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -99192,8 +99440,25 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/comercial/useParametroOrcamento.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.tg_quotes_pedido_minimo",
@@ -100562,9 +100827,13 @@
             {
               "file": "supabase/migrations/20261230140000_prazo_dias_uteis_e_pontualidade.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.dias_uteis_entre",
@@ -100823,9 +101092,13 @@
             {
               "file": "supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270314000000_vendedor_ve_o_que_e_dele.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.auto_enroll_quote_cadence",
@@ -102650,9 +102923,13 @@
             {
               "file": "src/services/biService.ts",
               "hits": 1
+            },
+            {
+              "file": "supabase/functions/sales-assistant-chat/index.ts",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -104181,6 +104458,10 @@
               "hits": 1
             },
             {
+              "file": "src/hooks/useRankNotifications.ts",
+              "hits": 1
+            },
+            {
               "file": "src/lib/generateMonthlyReport.ts",
               "hits": 1
             },
@@ -104189,7 +104470,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -104721,7 +105002,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 109,
+          "code_total_files": 115,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -105934,9 +106215,13 @@
             {
               "file": "supabase/migrations/20261220001900_dedup_triggers_updated_at_e_indices.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [],
           "triggers": [
@@ -106295,7 +106580,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 177,
+          "code_total_files": 178,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -106422,9 +106707,13 @@
             {
               "file": "supabase/migrations/20261219680000_revoga_xp_de_liga_e_combo_do_usuario.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270310000000_combo_e_liga_sem_escrita_direta_do_vendedor.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -106892,6 +107181,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/_shared/auth-client.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/account-engagement-aggregator/index.ts",
               "hits": 1
             },
@@ -107006,13 +107299,9 @@
             {
               "file": "supabase/functions/export-winloss-pdf/index.ts",
               "hits": 1
-            },
-            {
-              "file": "supabase/functions/external-db-bridge/index.ts",
-              "hits": 1
             }
           ],
-          "code_total_files": 241,
+          "code_total_files": 244,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -107102,6 +107391,10 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/functions/_shared/auth-client.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/account-engagement-aggregator/index.ts",
               "hits": 1
             },
@@ -107216,13 +107509,9 @@
             {
               "file": "supabase/functions/export-winloss-pdf/index.ts",
               "hits": 1
-            },
-            {
-              "file": "supabase/functions/external-db-bridge/index.ts",
-              "hits": 1
             }
           ],
-          "code_total_files": 241,
+          "code_total_files": 244,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -107768,9 +108057,13 @@
             {
               "file": "supabase/migrations/20270110000000_devolve_loss_reason_na_rejeicao.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -108890,8 +109183,17 @@
       {
         "args": "p_quote_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/send-quote-to-client/index.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -108996,8 +109298,17 @@
       {
         "args": "p_id uuid",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useEnvioParcial.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109026,8 +109337,17 @@
       {
         "args": "p_id uuid, p_autorizar boolean, p_observacao text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useEnvioParcial.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109056,8 +109376,17 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useEnvioParcial.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109086,8 +109415,13 @@
       {
         "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "src/hooks/orders/useEnvioParcial.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -109189,9 +109523,29 @@
             {
               "file": "supabase/migrations/20270229000000_comercial_alcada_encerrar.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
+              "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
+              "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "public.alteracao_pedido_cancelar",
