@@ -15,9 +15,11 @@ cli="npx --yes supabase@${SUPABASE_CLI:-3.8.0}"
 
 cd "$pasta"
 $cli init --force >/dev/null
-sed -i -E 's/^major_version = .*/major_version = 17/' supabase/config.toml
-$cli start -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta,supavisor
-eval "$($cli status -o env | grep -E '^(API_URL|DB_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
+grep -q '"major_version": 17' supabase/config.jsonc || { echo '::error::o Supabase local não está no Postgres 17, como a base oficial'; exit 1; }
+$cli start --agent no -x studio,imgproxy,logflare,vector,edge-runtime,mailpit,postgres-meta,supavisor >/dev/null
+$cli status --agent no -o json 2>/dev/null >"$pasta/situacao.json"
+ler() { jq -er ".$1" "$pasta/situacao.json"; }
+API_URL=$(ler API_URL) DB_URL=$(ler DB_URL) ANON_KEY=$(ler ANON_KEY) SERVICE_ROLE_KEY=$(ler SERVICE_ROLE_KEY)
 echo "::add-mask::$SERVICE_ROLE_KEY"
 admin=${DB_URL/postgres:postgres@/supabase_admin:postgres@}
 
