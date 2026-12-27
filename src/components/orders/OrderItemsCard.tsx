@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatBRL } from './orderHelpers';
+import { QuemGrava } from './QuemGrava';
 import type { OrderItemRow } from '@/hooks/orders/useOrder';
 
 // O item do pedido traz a personalização copiada do orçamento (Gifts). Quando o
@@ -14,7 +15,14 @@ function personalizacaoDoItem(item: OrderItemRow): string | null {
   return partes.length > 0 ? partes.join(' · ') : null;
 }
 
-export function OrderItemsCard({ items }: { items: OrderItemRow[] }) {
+/** Com `pedidoId`, cada item também diz quem grava. */
+export function OrderItemsCard({
+  items,
+  pedidoId,
+}: {
+  items: OrderItemRow[];
+  pedidoId?: string;
+}) {
   return (
     <Card>
       <CardHeader>
@@ -39,6 +47,7 @@ export function OrderItemsCard({ items }: { items: OrderItemRow[] }) {
                   {personalizacaoDoItem(item)}
                 </p>
               )}
+              {pedidoId && <QuemGrava pedidoId={pedidoId} itemId={item.id} />}
             </div>
             <p className="font-display font-semibold tabular-nums">
               {formatBRL(item.quantity * item.unit_price)}

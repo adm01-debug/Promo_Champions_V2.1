@@ -13099,6 +13099,9 @@ export type Database = {
           gifts_item_id: string | null
           gifts_produto_id: string | null
           gifts_variante_id: string | null
+          gravacao_definida_em: string | null
+          gravacao_definida_por: string | null
+          gravacao_externa: boolean | null
           id: string
           local_aplicacao: string | null
           ncm: string | null
@@ -13122,6 +13125,9 @@ export type Database = {
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          gravacao_definida_em?: string | null
+          gravacao_definida_por?: string | null
+          gravacao_externa?: boolean | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
@@ -13144,6 +13150,9 @@ export type Database = {
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          gravacao_definida_em?: string | null
+          gravacao_definida_por?: string | null
+          gravacao_externa?: boolean | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
@@ -28984,9 +28993,21 @@ export type Database = {
         Args: { p_itens: Json; p_motivo: string; p_order_id: string }
         Returns: string
       }
+      pedido_item_definir_gravacao: {
+        Args: { p_externa: boolean; p_item_id: string }
+        Returns: string
+      }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
         Returns: Json
+      }
+      pedido_quem_grava: {
+        Args: { p_order_id: string }
+        Returns: {
+          item_id: string
+          pode_definir: boolean
+          quem: string
+        }[]
       }
       pedido_setores_gravar: {
         Args: { p_dados: Json; p_order_id: string }
