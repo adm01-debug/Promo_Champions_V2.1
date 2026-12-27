@@ -31,6 +31,8 @@ SELECT q.id, 'FILA-' || right(q.id::text, 1), 'pending', 10, q.id, q.created_by,
   FROM public.quotes q WHERE q.id IN (SELECT pg_temp.p(n) FROM generate_series(1, 5) n);
 SELECT pg_temp.exige((SELECT array_agg(eh_teste ORDER BY id) = ARRAY[false, false, true, true, true] FROM public.orders WHERE id IN (SELECT pg_temp.p(n) FROM generate_series(1, 5) n)), 'pedido herda a marca');
 
+SELECT pg_temp.exige(NOT private.orcamento_e_de_teste(NULL, pg_temp.v(1), 'E2E Comercio Ltda'), 'nome do cliente nao marca pedido de vendedor de verdade');
+
 -- credito: cada pedido com o proprio vendedor, e so os de verdade
 UPDATE public.orders SET credit_status = 'aguardando_credito' WHERE id IN (SELECT pg_temp.p(n) FROM generate_series(1, 5) n);
 SELECT pg_temp.exige((SELECT array_agg(x.payload->>'vendedor_email' || '|' || COALESCE(x.payload->>'dp_colaborador_id', 'sem dp') ORDER BY x.order_id)
@@ -52,6 +54,16 @@ ALTER TABLE public.orders DISABLE TRIGGER trg_orders_herda_marca_de_teste;
 INSERT INTO public.orders (id, order_number, status, total, salesperson_id) VALUES (pg_temp.p(6), 'FILA-6', 'pending', 10, pg_temp.v(3));
 ALTER TABLE public.orders ENABLE TRIGGER trg_orders_herda_marca_de_teste;
 SELECT pg_temp.exige((SELECT NOT eh_teste FROM public.orders WHERE id = pg_temp.p(6)) AND private.pedido_e_de_teste(pg_temp.p(6)), 'pedido antigo e reconhecido pelo vendedor');
+
+-- a marca que veio do vendedor acompanha a troca de vendedor; a posta de outro jeito fica
+UPDATE public.quotes SET created_by = pg_temp.v(2) WHERE id = pg_temp.p(3);
+UPDATE public.orders SET salesperson_id = pg_temp.v(2) WHERE id = pg_temp.p(3);
+SELECT pg_temp.exige((SELECT NOT q.eh_teste AND NOT o.eh_teste FROM public.quotes q JOIN public.orders o ON o.quote_id = q.id WHERE q.id = pg_temp.p(3)), 'passou para vendedor de verdade: deixa de ser teste');
+UPDATE public.orders SET salesperson_id = pg_temp.v(3) WHERE id = pg_temp.p(3);
+SELECT pg_temp.exige((SELECT eh_teste FROM public.orders WHERE id = pg_temp.p(3)), 'voltou para a conta de teste: volta a marca');
+UPDATE public.orders SET eh_teste = true WHERE id = pg_temp.p(2);
+UPDATE public.orders SET salesperson_id = pg_temp.v(1) WHERE id = pg_temp.p(2);
+SELECT pg_temp.exige((SELECT eh_teste FROM public.orders WHERE id = pg_temp.p(2)), 'marca posta pelo sistema fica na troca de vendedor');
 
 -- quem esta logado nao escolhe a marca
 SELECT set_config('request.jwt.claims', '{"sub":"a3000000-0000-4000-8000-000000000001","role":"authenticated"}', true),
