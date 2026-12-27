@@ -945,6 +945,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `notify_critical_winloss_pattern` | 20260420210849_5e5fd280-33bb-4015-9d44-9aea02b83b83.sql | — | — |
 | `notify_sale_completion` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | — |
 | `notify_salesperson_on_bonus_paid` | 20260723132212_21cd0f38-cda7-4ffd-9fff-31d375ce1722.sql | — | — |
+| `orcamento_confirmar_itens` | 20270361000000_item_sem_valor_nao_vira_pedido.sql | — | — |
 | `orcamento_preparar_envio` | 20270335000000_excecao_de_pedido_minimo.sql | service_role | — |
 | `orcamento_registrar_mudanca` | 20270349000000_cliente_pediu_mudanca_no_orcamento.sql | authenticated, service_role | 1 arquivo(s) |
 | `orcamento_situacao_do_gifts` | 20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil.sql | service_role | — |
@@ -974,7 +975,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270360000000_acesso_segue_o_departamento_pessoal.sql | authenticated, service_role | — |
+| `private` | 20270361000000_item_sem_valor_nao_vira_pedido.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1009,7 +1010,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `refresh_product_usage_summary` | 20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql | service_role | — |
 | `refresh_session` | 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql | — | 1 arquivo(s) |
 | `regenerate_backup_codes` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
-| `register_quote_client_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
+| `register_quote_client_approval` | 20270361000000_item_sem_valor_nao_vira_pedido.sql | authenticated, service_role | 1 arquivo(s) |
 | `register_race_daily_checkin` | 20261216051503_checkin_diario_da_arena_com_recompensa.sql | authenticated | 1 arquivo(s) |
 | `register_voice_recording_consent` | 20261202073000_consentimento_de_gravacao_pelo_dialer.sql | authenticated, service_role | 1 arquivo(s) |
 | `registrar_historico_excecao` | 20261230150000_politica_frete_prazo_correcoes_revisao.sql | — | — |

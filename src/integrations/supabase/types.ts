@@ -13093,6 +13093,7 @@ export type Database = {
       order_items: {
         Row: {
           color_name: string | null
+          cortesia: boolean
           created_at: string
           eh_frete: boolean
           fornecimento: string | null
@@ -13119,6 +13120,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
@@ -13144,6 +13146,7 @@ export type Database = {
         }
         Update: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
@@ -16362,6 +16365,7 @@ export type Database = {
           approval_evidence_id: string | null
           approved_at: string | null
           approved_by: string | null
+          aprovacao_em_espera: Json | null
           billing_status: string | null
           cadencia_id: string | null
           client_email: string | null
@@ -16422,6 +16426,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -16481,6 +16486,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -28954,6 +28960,10 @@ export type Database = {
       normalize_bulk_failure_reason: {
         Args: { _error: string }
         Returns: string
+      }
+      orcamento_confirmar_itens: {
+        Args: { p_external_quote_id: string; p_itens: Json }
+        Returns: Json
       }
       orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
       origem_de_embed_permitida: {
