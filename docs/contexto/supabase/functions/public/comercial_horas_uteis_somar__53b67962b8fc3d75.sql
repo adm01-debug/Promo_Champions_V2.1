@@ -8,7 +8,6 @@ DECLARE
   v_restante numeric := GREATEST(COALESCE(p_horas, 0), 0);
   v_atual timestamptz := COALESCE(p_base, now());
   v_local timestamp;
-  v_dow integer;
   v_abre time := time '08:00';
   v_fecha time := time '18:00';
   v_disponivel numeric;
@@ -20,14 +19,8 @@ BEGIN
   v_local := v_atual AT TIME ZONE 'America/Sao_Paulo';
 
   LOOP
-    v_dow := EXTRACT(ISODOW FROM v_local)::integer;
-
-    IF v_dow >= 6 THEN
-      v_local := (v_local::date + (8 - v_dow)) + v_abre;
-      CONTINUE;
-    END IF;
-
-    IF v_local::time >= v_fecha THEN
+    -- Fim de semana, feriado nacional ou depois do expediente: abre no dia seguinte.
+    IF NOT public.eh_dia_util(v_local::date) OR v_local::time >= v_fecha THEN
       v_local := (v_local::date + 1) + v_abre;
       CONTINUE;
     END IF;

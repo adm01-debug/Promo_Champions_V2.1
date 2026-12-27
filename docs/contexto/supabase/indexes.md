@@ -4,8 +4,12 @@ Uso e tamanho em `stats.md`.
 
 | tabela | índice | método | colunas | único | válido | predicado |
 |---|---|---|---|---|---|---|
+| private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
+| private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
+| private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
+| private.vendedor_dp | vendedor_dp_pkey | btree | salesperson_id | sim | sim |  |
 | public._internal_secrets | _internal_secrets_pkey | btree | key | sim | sim |  |
 | public.ab_tests | ab_tests_pkey | btree | id | sim | sim |  |
 | public.ab_tests | idx_ab_tests_cadence_ab_test | btree | cadence_ab_test_id | não | sim | `(cadence_ab_test_id IS NOT NULL)` |
@@ -320,6 +324,7 @@ Uso e tamanho em `stats.md`.
 | public.comercial_alcada_desconto | comercial_alcada_desconto_vendedor_idx | btree | salesperson_id, vigencia_inicio | não | sim |  |
 | public.comercial_alcada_desconto_historico | comercial_alcada_desconto_hist_alcada_idx | btree | alcada_id, registrado_em | não | sim |  |
 | public.comercial_alcada_desconto_historico | comercial_alcada_desconto_historico_pkey | btree | id | sim | sim |  |
+| public.comercial_excecao | comercial_excecao_minimo_uma_pendente | btree | referencia_id | sim | sim | `((tipo = 'pedido_minimo'::text) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))` |
 | public.comercial_excecao | comercial_excecao_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | comercial_excecao_historico_pkey | btree | id | sim | sim |  |
 | public.comercial_excecao_historico | idx_comercial_excecao_historico | btree | excecao_id, em | não | sim |  |

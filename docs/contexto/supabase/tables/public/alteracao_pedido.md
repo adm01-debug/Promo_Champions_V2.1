@@ -34,6 +34,8 @@
 | 14 | `prova_cliente_id` | `uuid` | sim |  |  |  |
 | 15 | `encerrada_por` | `uuid` | sim |  |  |  |
 | 16 | `encerrada_em` | `timestamp with time zone` | sim |  |  |  |
+| 17 | `prazo_em` | `timestamp with time zone` | sim |  |  | Ate quando as quatro areas decidem: pedido + horas uteis do parametro em vigor naquele momento. |
+| 18 | `cobrada_em` | `timestamp with time zone` | sim |  |  | Quando a cobranca de atraso foi enviada (uma por alteracao). |
 
 
 ## Constraints
@@ -74,7 +76,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_alteracao_pedido_prazo | BEFORE | INSERT | ROW | enabled | private.tg_alteracao_pedido_prazo |
 
 
 ## Grants

@@ -1,39 +1,26 @@
 CREATE OR REPLACE FUNCTION private.fn_commission_rule_for(p_salesperson_id uuid, p_category text DEFAULT NULL::text, p_amount numeric DEFAULT 0, p_month date DEFAULT NULL::date)
  RETURNS TABLE(rule_id uuid, percentage numeric)
  LANGUAGE sql
- STABLE
- SET search_path TO 'public'
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
 AS $function$
-  WITH cfg AS (
-    -- Etapa 120: taxa fixada pelo gestor para este vendedor neste mes. `p_month`
-    -- NULL (a UI nao manda data) significa mes corrente. Vale como override.
-    SELECT c.rate
-    FROM public.salesperson_commission_configs c
-    WHERE c.salesperson_id = p_salesperson_id
-      AND c.month = date_trunc('month', COALESCE(p_month, now()))::date
-    LIMIT 1
-  ), regra AS (
-    -- Mesma ordem de 20261013130000: regra do vendedor > match de categoria >
-    -- faixa de valor > prioridade > global. Uma copia a menos no codigo.
-    SELECT r.id, r.percentage
-    FROM public.commission_rules r
-    WHERE r.is_active = true
-      AND (r.salesperson_id = p_salesperson_id OR r.salesperson_id IS NULL)
-      AND (r.category IS NULL OR r.category = p_category)
-      -- Sem COALESCE no valor de proposito: e a mesma expressao do trigger
-      -- original (`NEW.amount >= COALESCE(min_amount, 0)`), entao amount NULL
-      -- continua nao casando faixa nenhuma.
-      AND p_amount >= COALESCE(r.min_amount, 0)
-      AND (r.max_amount IS NULL OR p_amount <= r.max_amount)
-    ORDER BY
-      -- NULLS LAST e obrigatorio: `salesperson_id = p_salesperson_id` devolve NULL
-      -- para regra global, e o DESC do formato antigo punha NULL primeiro.
-      (r.salesperson_id = p_salesperson_id) DESC NULLS LAST,
-      (r.category IS NOT NULL) DESC,
-      r.priority DESC
-    LIMIT 1
-  )
-  SELECT NULL::uuid, cfg.rate FROM cfg
-  UNION ALL
-  SELECT regra.id, regra.percentage FROM regra WHERE NOT EXISTS (SELECT 1 FROM cfg);
+  -- p_month e a data da venda (nula na tela: hoje). DEFINER: as tabelas do DP nao tem
+  -- acesso para usuario logado, e a mesma conta roda na tela do vendedor.
+  SELECT NULL::uuid, COALESCE(
+    (SELECT u.percentual
+       FROM (SELECT DISTINCT ON (c.regra) c.*
+               FROM private.vendedor_dp v
+               JOIN private.comissao_percentual_dp c ON c.dp_colaborador_id = v.dp_colaborador_id
+              WHERE v.salesperson_id = p_salesperson_id
+                AND c.vigencia_inicio <= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+              ORDER BY c.regra, c.ocorrido_em DESC, c.recebido_em DESC) u
+      WHERE u.vigencia_fim IS NULL
+         OR u.vigencia_fim >= COALESCE(p_month, (now() AT TIME ZONE 'America/Sao_Paulo')::date)
+      ORDER BY u.ocorrido_em DESC, u.recebido_em DESC
+      LIMIT 1),
+    -- Sem a chave (ou com valor que nao e percentual), 4%.
+    (SELECT (c.value #>> '{}')::numeric FROM public.app_config c
+      WHERE c.key = 'comissao.percentual_padrao'
+        AND (c.value #>> '{}') ~ '^[0-9]{1,2}([.][0-9]{1,2})?$'),
+    4.00);
 $function$

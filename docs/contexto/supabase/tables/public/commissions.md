@@ -104,6 +104,7 @@
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
+| trg_trava_percentual_comissao_fechada | BEFORE | UPDATE | ROW | enabled | private.fn_trava_percentual_comissao_fechada |
 | update_commissions_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |
 
 

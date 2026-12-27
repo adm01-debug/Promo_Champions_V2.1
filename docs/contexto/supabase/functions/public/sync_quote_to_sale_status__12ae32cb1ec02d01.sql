@@ -26,8 +26,8 @@ BEGIN
     WHEN NEW.status = 'expired'  THEN 'cancelled'
     ELSE v_current_sale_status  -- status de cotacao desconhecido: nao mexe na venda
   END;
-  -- So grava quando a rejeicao e de orcamento (status = 'rejected'); 'expired'
-  -- nao exige motivo, e um loss_reason ja gravado pelo MotivoDePerdaDialog nao
+  -- So grava quando o orcamento se perde: 'rejected' traz o motivo escolhido e
+  -- 'expired' vem com 'Sem resposta' (20270339000000). Um loss_reason ja gravado pelo MotivoDePerdaDialog nao
   -- e sobrescrito (quem chegou primeiro manda).
   IF v_pipeline_status IS DISTINCT FROM v_current_sale_status
      AND NOT public.is_valid_status_transition('sales', v_current_sale_status, v_pipeline_status) THEN
@@ -37,7 +37,7 @@ BEGIN
     SET
       amount     = NEW.total_value,
       loss_reason = CASE
-        WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+        WHEN NEW.status IN ('rejected', 'expired') AND loss_reason IS NULL
           THEN NEW.rejection_reason
         ELSE loss_reason
       END,
@@ -50,7 +50,7 @@ BEGIN
     status     = v_pipeline_status,
     amount     = NEW.total_value,
     loss_reason = CASE
-      WHEN NEW.status = 'rejected' AND loss_reason IS NULL
+      WHEN NEW.status IN ('rejected', 'expired') AND loss_reason IS NULL
         THEN NEW.rejection_reason
       ELSE loss_reason
     END,

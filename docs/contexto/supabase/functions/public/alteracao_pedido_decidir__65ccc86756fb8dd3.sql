@@ -26,6 +26,11 @@ BEGIN
   IF v_a.solicitado_por = v_uid THEN
     RAISE EXCEPTION '[NAO_DECIDE_A_PROPRIA] Quem pediu a alteracao nao pode aprovar.' USING ERRCODE = '42501';
   END IF;
+  IF p_aprovar AND now() > v_a.prazo_em
+     AND (SELECT v.alteracao_aprovacao_modo FROM public.comercial_parametro_orcamento_vigente() v) = 'bloquear' THEN
+    RAISE EXCEPTION '[PRAZO_VENCIDO] O prazo desta aprovacao passou. Recuse, ou peca que a alteracao seja refeita.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   IF NOT p_aprovar AND v_obs IS NULL THEN
     RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que recusou.' USING ERRCODE = 'check_violation';
   END IF;

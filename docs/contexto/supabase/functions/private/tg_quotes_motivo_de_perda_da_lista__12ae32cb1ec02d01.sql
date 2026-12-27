@@ -10,6 +10,13 @@ DECLARE
   v_mudou boolean := TG_OP = 'INSERT'
     OR NEW.rejection_reason IS DISTINCT FROM OLD.rejection_reason;
 BEGIN
+  -- Passou da validade sem resposta: e perda, e o motivo e este (vale tambem para a
+  -- rotina diaria e para o Gifts, que nao tem usuario logado).
+  IF NEW.status = 'expired'
+     AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'expired')
+     AND NULLIF(btrim(NEW.rejection_reason), '') IS NULL THEN
+    NEW.rejection_reason := 'Sem resposta';
+  END IF;
   IF auth.uid() IS NULL THEN
     RETURN NEW;
   END IF;

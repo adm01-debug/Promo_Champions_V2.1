@@ -23,7 +23,7 @@
 | 2 | `name` | `text` | não |  |  | Nome do vendedor. |
 | 3 | `email` | `text` | sim |  |  | Endereço de e-mail do vendedor, quando informado. |
 | 4 | `avatar_url` | `text` | sim |  |  | URL do avatar do vendedor, quando disponível. |
-| 5 | `commission_rate` | `numeric(5,2)` | não | `10.00` |  | Taxa de comissão configurada para o vendedor; a escala é definida pela aplicação. |
+| 5 | `commission_rate` | `numeric(5,2)` | não | `4.00` |  | Taxa de comissão configurada para o vendedor; a escala é definida pela aplicação. |
 | 6 | `is_active` | `boolean` | não | `true` |  | Indica se o vendedor está ativo. |
 | 7 | `created_at` | `timestamp with time zone` | não | `now()` |  | Data e hora de criação do cadastro. |
 | 8 | `updated_at` | `timestamp with time zone` | não | `now()` |  | Data e hora da última atualização do cadastro. |
@@ -50,6 +50,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | private.progressive_goal_sales | progressive_goal_sales_salesperson_id_fkey | salesperson_id | CASCADE |
+| private.vendedor_dp | vendedor_dp_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.account_activities | account_activities_salesperson_id_fkey | salesperson_id | SET NULL |
 | public.accounts | accounts_owner_id_fkey | owner_id | SET NULL |
 | public.achievements | achievements_salesperson_id_fkey | salesperson_id | RESTRICT |

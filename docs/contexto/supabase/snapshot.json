@@ -11,6 +11,123 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dp_colaborador_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "regra",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "percentual",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_inicio",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vigencia_fim",
+        "nullable": true,
+        "position": 6,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "date"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": true,
+        "position": 7,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ocorrido_em",
+        "nullable": false,
+        "position": 8,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "recebido_em",
+        "nullable": false,
+        "position": 9,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "sale_id",
         "nullable": false,
         "position": 1,
@@ -68,6 +185,71 @@
         "position": 5,
         "schema": "private",
         "table": "progressive_goal_sales",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "vendedor_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dp_colaborador_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "vendedor_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "vendedor_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ocorrido_em",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "vendedor_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vinculado_em",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "vendedor_dp",
         "type": "timestamp with time zone"
       },
       {
@@ -3134,6 +3316,32 @@
         "name": "encerrada_em",
         "nullable": true,
         "position": 16,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Ate quando as quatro areas decidem: pedido + horas uteis do parametro em vigor naquele momento.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "prazo_em",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "alteracao_pedido",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Quando a cobranca de atraso foi enviada (uma por alteracao).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cobrada_em",
+        "nullable": true,
+        "position": 18,
         "schema": "public",
         "table": "alteracao_pedido",
         "type": "timestamp with time zone"
@@ -14150,6 +14358,19 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": "So no tipo pedido_minimo: valor do orcamento, em reais, quando a excecao foi pedida. A aprovacao vale desse valor para cima.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "valor_referencia",
+        "nullable": true,
+        "position": 11,
+        "schema": "public",
+        "table": "comercial_excecao",
+        "type": "numeric(15,2)"
+      },
+      {
         "comment": null,
         "default": "gen_random_uuid()",
         "generated": null,
@@ -14330,6 +14551,32 @@
         "schema": "public",
         "table": "comercial_parametro_orcamento",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Horas uteis (seg a sex, 8h as 18h, sem feriado) para cada area decidir a alteracao de pedido formalizado.",
+        "default": "4",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alteracao_aprovacao_horas",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "integer"
+      },
+      {
+        "comment": "avisar = fora do prazo so cobra; bloquear = fora do prazo a area nao aprova mais.",
+        "default": "'avisar'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alteracao_aprovacao_modo",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "text"
       },
       {
         "comment": null,
@@ -46950,7 +47197,7 @@
       },
       {
         "comment": "Taxa de comissão configurada para o vendedor; a escala é definida pela aplicação.",
-        "default": "10.00",
+        "default": "4.00",
         "generated": null,
         "identity": null,
         "is_enum": false,
@@ -64697,6 +64944,40 @@
     "constraints": [
       {
         "columns": [
+          "percentual"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (percentual >= 0::numeric AND percentual <= 100::numeric)",
+        "name": "comissao_percentual_dp_faixa_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id)",
+        "name": "comissao_percentual_dp_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "comissao_percentual_dp",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "sale_id"
         ],
         "deferrable": false,
@@ -64728,6 +65009,42 @@
         "ref_table": "salespeople",
         "schema": "private",
         "table": "progressive_goal_sales",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (salesperson_id)",
+        "name": "vendedor_dp_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "vendedor_dp",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE",
+        "name": "vendedor_dp_salesperson_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "private",
+        "table": "vendedor_dp",
         "type": "FOREIGN KEY",
         "validated": true
       },
@@ -70398,7 +70715,7 @@
           "tipo"
         ],
         "deferrable": false,
-        "definition": "CHECK (tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text]))",
+        "definition": "CHECK (tipo = ANY (ARRAY['frete'::text, 'prazo'::text, 'desconto'::text, 'pedido_minimo'::text]))",
         "name": "comercial_excecao_tipo_check",
         "on_delete": null,
         "on_update": null,
@@ -70480,6 +70797,40 @@
         "schema": "public",
         "table": "comercial_excecao_historico",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alteracao_aprovacao_horas"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (alteracao_aprovacao_horas >= 1 AND alteracao_aprovacao_horas <= 40)",
+        "name": "comercial_parametro_orcamento_aprovacao_horas_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "alteracao_aprovacao_modo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (alteracao_aprovacao_modo = ANY (ARRAY['avisar'::text, 'bloquear'::text]))",
+        "name": "comercial_parametro_orcamento_aprovacao_modo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "comercial_parametro_orcamento",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -90328,7 +90679,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.trigger_internal_edge_job('generate-executive-briefing');",
           "database": "postgres",
           "jobid": 256,
@@ -90508,7 +90859,7 @@
           "username": "postgres"
         },
         {
-          "active": true,
+          "active": false,
           "command": "SELECT public.trigger_internal_edge_job('winloss-webhook-dispatcher');",
           "database": "postgres",
           "jobid": 289,
@@ -90631,6 +90982,15 @@
           "jobid": 316,
           "jobname": "conceder-badges-ranking-mensal",
           "schedule": "17 4 1 * *",
+          "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT private.alteracao_pedido_cobrar_atraso();",
+          "database": "postgres",
+          "jobid": 317,
+          "jobname": "alteracao-pedido-cobrar-30min",
+          "schedule": "*/30 11-21 * * 1-5",
           "username": "postgres"
         }
       ]
@@ -90805,6 +91165,7 @@
           "code_total_files": 2,
           "cron": [],
           "db": [
+            "private.alteracao_pedido_cobrar_atraso",
             "public.alteracao_pedido_confirmar_cliente",
             "public.alteracao_pedido_decidir",
             "public.alteracao_pedido_solicitar"
@@ -90827,6 +91188,43 @@
         "name": "alteracao_pedido_avisar",
         "owner": "postgres",
         "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_agora timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "317:alteracao-pedido-cobrar-30min"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b2dc0c3b4e26ff1a",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "alteracao_pedido_cobrar_atraso",
+        "owner": "postgres",
+        "returns": "integer",
         "schema": "private",
         "security_definer": true,
         "strict": false,
@@ -91922,6 +92320,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270338000000_comissao_com_percentual_do_dp.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.eventos_tratador_do_sistema"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "18948e199d30d57a",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "dp_tratar_evento",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_motivo text",
         "callers": {
           "code": [
@@ -92220,10 +92655,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "9d66f555729f70c8",
+        "definition_sha": "3b4f0aa151dfefb5",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -92234,7 +92669,7 @@
         "owner": "postgres",
         "returns": "TABLE(rule_id uuid, percentage numeric)",
         "schema": "private",
-        "security_definer": false,
+        "security_definer": true,
         "strict": false,
         "volatility": "stable"
       },
@@ -92384,6 +92819,43 @@
         "returns": "uuid",
         "schema": "private",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270337000000_comissao_unica_de_4_por_cento.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.commissions.trg_trava_percentual_comissao_fechada"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "4f40f9b8920d8a48",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "fn_trava_percentual_comissao_fechada",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -93183,6 +93655,83 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_excecao_pedido_minimo_avisa",
+            "private.tg_orders_pedido_minimo"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "422edf1f644b7445",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_minimo_avisar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_quote_id uuid, p_valor numeric",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_orders_pedido_minimo",
+            "private.tg_quotes_pedido_minimo",
+            "public.orcamento_preparar_envio"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8a041253dfc5f596",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_minimo_liberado",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_salesperson_id uuid, p_delta numeric",
         "callers": {
           "code": [
@@ -93691,6 +94240,117 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270336000000_prazo_das_aprovacoes_de_alteracao.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.alteracao_pedido.trg_alteracao_pedido_prazo"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "42c6f38d9a508186",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_alteracao_pedido_prazo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.comercial_excecao.trg_comercial_excecao_minimo_avisa"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "f55b647a93453b76",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_excecao_pedido_minimo_avisa",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.comercial_excecao.trg_comercial_excecao_minimo_confere"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "51b16bc339bb5bdf",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_excecao_pedido_minimo_confere",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
               "hits": 1
             }
@@ -93765,6 +94425,43 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_confere_minimo_na_confirmacao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "37eea752dda27bf4",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_pedido_minimo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql",
               "hits": 1
             }
@@ -93782,7 +94479,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "43f116c397074d2d",
+        "definition_sha": "947ae371ba6a830b",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -93823,7 +94520,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "489c4d30b95d70eb",
+        "definition_sha": "aa9d0f57bfcf07d5",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -94672,6 +95369,46 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_valor numeric, p_moeda text, p_taxa numeric",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_excecao_pedido_minimo_confere",
+            "private.tg_orders_pedido_minimo",
+            "private.tg_quotes_pedido_minimo",
+            "public.orcamento_preparar_envio"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "d16c3d97b165ae1c",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "valor_em_reais",
+        "owner": "postgres",
+        "returns": "numeric",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -95258,7 +95995,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "b85d101ac5ec82cd",
+        "definition_sha": "010eb34eaecbe056",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -95297,7 +96034,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "2fe0ccdfe5b94a5c",
+        "definition_sha": "0c71bdc4300b005a",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -95306,7 +96043,7 @@
         "leakproof": false,
         "name": "alteracao_pedido_listar",
         "owner": "postgres",
-        "returns": "TABLE(id uuid, order_id uuid, quote_id uuid, numero text, cliente text, vendedor text, itens jsonb, prazo_anterior date, prazo_novo date, outras_mudancas text, valor_anterior numeric, valor_novo numeric, motivo text, status text, solicitado_em timestamp with time zone, aprovada_em timestamp with time zone, encerrada_em timestamp with time zone, pedi_eu boolean, posso_confirmar boolean, posso_cancelar boolean, areas_para_decidir text[], decisoes jsonb)",
+        "returns": "TABLE(id uuid, order_id uuid, quote_id uuid, numero text, cliente text, vendedor text, itens jsonb, prazo_anterior date, prazo_novo date, outras_mudancas text, valor_anterior numeric, valor_novo numeric, motivo text, status text, solicitado_em timestamp with time zone, aprovada_em timestamp with time zone, encerrada_em timestamp with time zone, pedi_eu boolean, posso_confirmar boolean, posso_cancelar boolean, areas_para_decidir text[], decisoes jsonb, prazo_em timestamp with time zone, atrasada boolean)",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -99335,6 +100072,7 @@
           "code_total_files": 2,
           "cron": [],
           "db": [
+            "private.tg_alteracao_pedido_prazo",
             "public.comercial_desconto_solicitar"
           ],
           "triggers": [],
@@ -99345,7 +100083,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "ba9acc3fb6053b90",
+        "definition_sha": "92c93b81636a6f37",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99399,7 +100137,7 @@
         "volatility": "stable"
       },
       {
-        "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text",
+        "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text, p_alteracao_aprovacao_horas integer, p_alteracao_aprovacao_modo text",
         "callers": {
           "code": [
             {
@@ -99422,7 +100160,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "5facdbe1213928cc",
+        "definition_sha": "f223dd42f04bcacd",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99461,19 +100199,23 @@
           "code_total_files": 4,
           "cron": [],
           "db": [
+            "private.tg_alteracao_pedido_prazo",
+            "private.tg_orders_pedido_minimo",
             "private.tg_quotes_pedido_minimo",
             "private.tg_quotes_validade_da_proposta",
+            "public.alteracao_pedido_decidir",
+            "public.comercial_parametro_orcamento_definir",
             "public.orcamento_preparar_envio"
           ],
           "triggers": [],
           "views": []
         },
-        "comment": "Validade da proposta (dias corridos) e pedido minimo que valem agora.",
+        "comment": "Validade da proposta (dias corridos), pedido minimo e prazo das aprovacoes de alteracao que valem agora.",
         "config": [
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "bc1a5939744b78a5",
+        "definition_sha": "8cf161d9b2b800db",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99482,7 +100224,7 @@
         "leakproof": false,
         "name": "comercial_parametro_orcamento_vigente",
         "owner": "postgres",
-        "returns": "TABLE(validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text)",
+        "returns": "TABLE(validade_dias integer, pedido_minimo numeric, pedido_minimo_modo text, alteracao_aprovacao_horas integer, alteracao_aprovacao_modo text)",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -100836,6 +101578,7 @@
           "code_total_files": 2,
           "cron": [],
           "db": [
+            "public.comercial_horas_uteis_somar",
             "public.dias_uteis_entre",
             "public.dias_uteis_somar",
             "public.dias_uteis_subtrair"
@@ -101744,7 +102487,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "578261979d58643a",
+        "definition_sha": "3ee2cbf94736c88f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -105006,6 +105749,7 @@
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
+            "private.tg_excecao_pedido_minimo_confere",
             "public.add_league_weekly_xp",
             "public.add_salesperson_xp",
             "public.alteracao_pedido_confirmar_cliente",
@@ -107225,6 +107969,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/functions/auto-reassign-inactive/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/automation-suggestions/index.ts",
               "hits": 1
             },
@@ -107295,13 +108043,9 @@
             {
               "file": "supabase/functions/expansion-detector/index.ts",
               "hits": 1
-            },
-            {
-              "file": "supabase/functions/export-winloss-pdf/index.ts",
-              "hits": 1
             }
           ],
-          "code_total_files": 244,
+          "code_total_files": 245,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -107435,6 +108179,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/functions/auto-reassign-inactive/index.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/functions/automation-suggestions/index.ts",
               "hits": 1
             },
@@ -107505,13 +108253,9 @@
             {
               "file": "supabase/functions/expansion-detector/index.ts",
               "hits": 1
-            },
-            {
-              "file": "supabase/functions/export-winloss-pdf/index.ts",
-              "hits": 1
             }
           ],
-          "code_total_files": 244,
+          "code_total_files": 245,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -109204,7 +109948,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "310ac00038563fb7",
+        "definition_sha": "16f9dc1d12af169a",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -109548,6 +110292,7 @@
           "code_total_files": 7,
           "cron": [],
           "db": [
+            "private.tg_excecao_pedido_minimo_confere",
             "public.alteracao_pedido_cancelar",
             "public.alteracao_pedido_confirmar_cliente",
             "public.alteracao_pedido_listar",
@@ -112434,7 +113179,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "df54b29f9b6c6444",
+        "definition_sha": "f4609e70a1cd9846",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -122168,6 +122913,36 @@
     "indexes": [
       {
         "columns": [
+          "dp_colaborador_id",
+          "regra",
+          "ocorrido_em"
+        ],
+        "definition": "CREATE INDEX comissao_percentual_dp_colaborador_idx ON private.comissao_percentual_dp USING btree (dp_colaborador_id, regra, ocorrido_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comissao_percentual_dp_colaborador_idx",
+        "predicate": null,
+        "schema": "private",
+        "table": "comissao_percentual_dp"
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX comissao_percentual_dp_pkey ON private.comissao_percentual_dp USING btree (evento_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comissao_percentual_dp_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "comissao_percentual_dp"
+      },
+      {
+        "columns": [
           "salesperson_id"
         ],
         "definition": "CREATE INDEX idx_progressive_goal_sales_salesperson_id ON private.progressive_goal_sales USING btree (salesperson_id)",
@@ -122193,6 +122968,34 @@
         "predicate": null,
         "schema": "private",
         "table": "progressive_goal_sales"
+      },
+      {
+        "columns": [
+          "dp_colaborador_id"
+        ],
+        "definition": "CREATE INDEX vendedor_dp_colaborador_idx ON private.vendedor_dp USING btree (dp_colaborador_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "vendedor_dp_colaborador_idx",
+        "predicate": null,
+        "schema": "private",
+        "table": "vendedor_dp"
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX vendedor_dp_pkey ON private.vendedor_dp USING btree (salesperson_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "vendedor_dp_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "vendedor_dp"
       },
       {
         "columns": [
@@ -126646,6 +127449,20 @@
         "predicate": null,
         "schema": "public",
         "table": "comercial_alcada_desconto_historico"
+      },
+      {
+        "columns": [
+          "referencia_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX comercial_excecao_minimo_uma_pendente ON public.comercial_excecao USING btree (referencia_id) WHERE ((tipo = 'pedido_minimo'::text) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "comercial_excecao_minimo_uma_pendente",
+        "predicate": "((tipo = 'pedido_minimo'::text) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))",
+        "schema": "public",
+        "table": "comercial_excecao"
       },
       {
         "columns": [
@@ -154786,6 +155603,36 @@
         "name": "alteracao_de_pedido_formalizado",
         "statements": null,
         "version": "20270333000000"
+      },
+      {
+        "name": "20270334000000_pausa_rotinas_que_so_recusam",
+        "statements": null,
+        "version": "20270334000000"
+      },
+      {
+        "name": "20270335000000_excecao_de_pedido_minimo",
+        "statements": null,
+        "version": "20270335000000"
+      },
+      {
+        "name": "20270336000000_prazo_das_aprovacoes_de_alteracao",
+        "statements": null,
+        "version": "20270336000000"
+      },
+      {
+        "name": "20270337000000_comissao_unica_de_4_por_cento",
+        "statements": null,
+        "version": "20270337000000"
+      },
+      {
+        "name": "20270338000000_comissao_com_percentual_do_dp",
+        "statements": null,
+        "version": "20270338000000"
+      },
+      {
+        "name": "20270339000000_orcamento_vencido_sai_com_motivo",
+        "statements": null,
+        "version": "20270339000000"
       }
     ],
     "policies": [
@@ -168641,11 +169488,41 @@
     ],
     "tables": [
       {
+        "comment": "Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "comissao_percentual_dp",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
         "kind": "table",
         "name": "progressive_goal_sales",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
+        "comment": "Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "vendedor_dp",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -175582,6 +176459,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_alteracao_pedido_prazo BEFORE INSERT ON alteracao_pedido FOR EACH ROW EXECUTE FUNCTION private.tg_alteracao_pedido_prazo()",
+        "events": "INSERT",
+        "function": "private.tg_alteracao_pedido_prazo",
+        "level": "ROW",
+        "name": "trg_alteracao_pedido_prazo",
+        "schema": "public",
+        "status": "enabled",
+        "table": "alteracao_pedido",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_audit_api_tokens AFTER INSERT OR DELETE OR UPDATE OF token, company_name, team_id, created_by, is_active, expires_at ON api_tokens FOR EACH ROW EXECUTE FUNCTION audit_log_row_change()",
         "events": "INSERT OR DELETE OR UPDATE",
         "function": "public.audit_log_row_change",
@@ -176264,6 +177152,28 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_comercial_excecao_minimo_avisa AFTER INSERT OR UPDATE OF decisao ON comercial_excecao FOR EACH ROW WHEN (new.tipo = 'pedido_minimo'::text) EXECUTE FUNCTION private.tg_excecao_pedido_minimo_avisa()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_excecao_pedido_minimo_avisa",
+        "level": "ROW",
+        "name": "trg_comercial_excecao_minimo_avisa",
+        "schema": "public",
+        "status": "enabled",
+        "table": "comercial_excecao",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_comercial_excecao_minimo_confere BEFORE INSERT OR UPDATE ON comercial_excecao FOR EACH ROW EXECUTE FUNCTION private.tg_excecao_pedido_minimo_confere()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_excecao_pedido_minimo_confere",
+        "level": "ROW",
+        "name": "trg_comercial_excecao_minimo_confere",
+        "schema": "public",
+        "status": "enabled",
+        "table": "comercial_excecao",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_comercial_excecao_historico_append_only BEFORE DELETE OR UPDATE ON comercial_excecao_historico FOR EACH ROW EXECUTE FUNCTION recusar_edicao_historico_excecao()",
         "events": "DELETE OR UPDATE",
         "function": "public.recusar_edicao_historico_excecao",
@@ -176401,6 +177311,17 @@
         "function": "public.enforce_status_transition",
         "level": "ROW",
         "name": "trg_enforce_status_transition",
+        "schema": "public",
+        "status": "enabled",
+        "table": "commissions",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_trava_percentual_comissao_fechada BEFORE UPDATE ON commissions FOR EACH ROW WHEN ((old.status = ANY (ARRAY['approved'::text, 'paid'::text])) AND new.percentage IS DISTINCT FROM old.percentage) EXECUTE FUNCTION private.fn_trava_percentual_comissao_fechada()",
+        "events": "UPDATE",
+        "function": "private.fn_trava_percentual_comissao_fechada",
+        "level": "ROW",
+        "name": "trg_trava_percentual_comissao_fechada",
         "schema": "public",
         "status": "enabled",
         "table": "commissions",
@@ -177276,6 +178197,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_confere_minimo_na_confirmacao BEFORE INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_pedido_minimo()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_orders_pedido_minimo",
+        "level": "ROW",
+        "name": "trg_confere_minimo_na_confirmacao",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_credit_enqueue_from_order AFTER INSERT ON orders FOR EACH ROW EXECUTE FUNCTION tg_credit_enqueue_from_order()",
         "events": "INSERT",
         "function": "public.tg_credit_enqueue_from_order",
@@ -177837,7 +178769,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo()",
+        "definition": "CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value, currency, exchange_rate ON quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo()",
         "events": "INSERT OR UPDATE",
         "function": "private.tg_quotes_pedido_minimo",
         "level": "ROW",

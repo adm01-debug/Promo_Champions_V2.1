@@ -1003,3 +1003,9 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270331000000 | [validade_e_pedido_minimo_do_orcamento](migrations/20270331000000_validade_e_pedido_minimo_do_orcamento.sql) | 0 |
 | 20270332000000 | [envio_parcial_autorizado_pelo_coordenador](migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql) | 0 |
 | 20270333000000 | [alteracao_de_pedido_formalizado](migrations/20270333000000_alteracao_de_pedido_formalizado.sql) | 0 |
+| 20270334000000 | [20270334000000_pausa_rotinas_que_so_recusam](migrations/20270334000000_20270334000000_pausa_rotinas_que_so_recusam.sql) | 0 |
+| 20270335000000 | [20270335000000_excecao_de_pedido_minimo](migrations/20270335000000_20270335000000_excecao_de_pedido_minimo.sql) | 0 |
+| 20270336000000 | [20270336000000_prazo_das_aprovacoes_de_alteracao](migrations/20270336000000_20270336000000_prazo_das_aprovacoes_de_alteracao.sql) | 0 |
+| 20270337000000 | [20270337000000_comissao_unica_de_4_por_cento](migrations/20270337000000_20270337000000_comissao_unica_de_4_por_cento.sql) | 0 |
+| 20270338000000 | [20270338000000_comissao_com_percentual_do_dp](migrations/20270338000000_20270338000000_comissao_com_percentual_do_dp.sql) | 0 |
+| 20270339000000 | [20270339000000_orcamento_vencido_sai_com_motivo](migrations/20270339000000_20270339000000_orcamento_vencido_sai_com_motivo.sql) | 0 |

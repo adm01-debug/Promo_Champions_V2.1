@@ -81,6 +81,10 @@ begin
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
   end if;
 
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'comissao.percentual.definido') then
+    return private.dp_tratar_evento(p_evento_id);
+  end if;
+
   raise exception 'tipo_nao_tratado: %', e.tipo;
 end;
 $function$

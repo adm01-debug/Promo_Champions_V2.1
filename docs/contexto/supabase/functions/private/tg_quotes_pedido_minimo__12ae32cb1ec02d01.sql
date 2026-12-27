@@ -6,23 +6,22 @@ CREATE OR REPLACE FUNCTION private.tg_quotes_pedido_minimo()
 AS $function$
 DECLARE
   v_param record;
+  v_valor numeric := private.valor_em_reais(NEW.total_value, NEW.currency, NEW.exchange_rate);
 BEGIN
-  IF auth.uid() IS NULL
-     OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won')
-     OR COALESCE(NEW.currency, 'BRL') <> 'BRL' THEN
+  IF auth.uid() IS NULL OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won') THEN
     RETURN NEW;
   END IF;
-  -- Confere na saida do rascunho e quando o valor muda; o que ja foi enviado antes
-  -- do parametro segue ate o fim.
+  -- Toda passagem de situacao e toda mudanca de valor; editar outro campo nao confere.
   IF TG_OP = 'UPDATE'
-     AND OLD.status <> 'draft'
-     AND NEW.total_value IS NOT DISTINCT FROM OLD.total_value THEN
+     AND NEW.status IS NOT DISTINCT FROM OLD.status
+     AND v_valor = private.valor_em_reais(OLD.total_value, OLD.currency, OLD.exchange_rate) THEN
     RETURN NEW;
   END IF;
   SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente();
   IF v_param.pedido_minimo_modo = 'bloquear'
-     AND COALESCE(NEW.total_value, 0) < v_param.pedido_minimo THEN
-    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %.',
+     AND v_valor < v_param.pedido_minimo
+     AND NOT private.pedido_minimo_liberado(NEW.id, v_valor) THEN
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.',
       replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
       USING ERRCODE = 'check_violation';
   END IF;

@@ -145,6 +145,7 @@
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
+| trg_confere_minimo_na_confirmacao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_pedido_minimo |
 | trg_credit_enqueue_from_order | AFTER | INSERT | ROW | enabled | public.tg_credit_enqueue_from_order |
 | trg_estorno_comissao_no_cancelamento | AFTER | UPDATE | ROW | enabled | public.tg_estorno_comissao_no_cancelamento |
 | trg_log_order_creation | AFTER | INSERT | ROW | enabled | private.log_order_creation |

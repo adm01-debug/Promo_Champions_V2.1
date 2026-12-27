@@ -25,12 +25,16 @@
 | 5 | `motivo` | `text` | sim |  |  |  |
 | 6 | `criado_por` | `uuid` | sim |  |  |  |
 | 7 | `criado_em` | `timestamp with time zone` | não | `now()` |  |  |
+| 8 | `alteracao_aprovacao_horas` | `integer` | não | `4` |  | Horas uteis (seg a sex, 8h as 18h, sem feriado) para cada area decidir a alteracao de pedido formalizado. |
+| 9 | `alteracao_aprovacao_modo` | `text` | não | `'avisar'::text` |  | avisar = fora do prazo so cobra; bloquear = fora do prazo a area nao aprova mais. |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| comercial_parametro_orcamento_aprovacao_horas_check | CHECK | `CHECK (alteracao_aprovacao_horas >= 1 AND alteracao_aprovacao_horas <= 40)` |  |  | sim |
+| comercial_parametro_orcamento_aprovacao_modo_check | CHECK | `CHECK (alteracao_aprovacao_modo = ANY (ARRAY['avisar'::text, 'bloquear'::text]))` |  |  | sim |
 | comercial_parametro_orcamento_criado_por_fkey | FOREIGN KEY | `FOREIGN KEY (criado_por) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | comercial_parametro_orcamento_minimo_check | CHECK | `CHECK (pedido_minimo >= 0::numeric)` |  |  | sim |
 | comercial_parametro_orcamento_modo_check | CHECK | `CHECK (pedido_minimo_modo = ANY (ARRAY['avisar'::text, 'bloquear'::text]))` |  |  | sim |
