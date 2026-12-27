@@ -41,6 +41,7 @@
   "supabase/functions/email-bulk-send/index.ts": 1,
   "supabase/functions/email-composer-bulk/index.ts": 1,
   "supabase/functions/email-unsubscribe/index.ts": 1,
+  "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts": 1,
   "supabase/functions/external-db-bridge/index.ts": 1,
   "supabase/functions/extract-deal-stakeholders/index.ts": 1,
   "supabase/functions/forecast-narrative/index.ts": 1,

@@ -28,6 +28,10 @@ const DIR = new URL("../", import.meta.url).pathname;
 const ACEITA_E_IGNORA: Record<string, string> = {
   "analyze-win-loss.insight_id":
     "src/hooks/win-loss/useInsightExplanation.ts manda junto de mode/title/description",
+  "email-engagement-scorer.scheduled_at":
+    "envelopeDoCron: pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada",
+  "engagement-score-recompute.scheduled_at":
+    "envelopeDoCron: pg_cron (public.post_internal_edge_job) põe scheduled_at em toda chamada",
   "detect-winloss-at-risk.force":
     "src/hooks/win-loss/useAtRiskFromPatterns.ts manda no botão atualizar",
   "send-alert-notifications.scheduled_at":
