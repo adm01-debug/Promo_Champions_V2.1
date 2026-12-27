@@ -13080,6 +13080,8 @@ export type Database = {
           data_evento: string | null
           eh_teste: boolean
           entregas: Json | null
+          etapa: string | null
+          etapa_em: string | null
           id: string
           inicio_contagem: string | null
           metadata: Json | null
@@ -13117,6 +13119,8 @@ export type Database = {
           data_evento?: string | null
           eh_teste?: boolean
           entregas?: Json | null
+          etapa?: string | null
+          etapa_em?: string | null
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -13153,6 +13157,8 @@ export type Database = {
           data_evento?: string | null
           eh_teste?: boolean
           entregas?: Json | null
+          etapa?: string | null
+          etapa_em?: string | null
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
@@ -13626,6 +13632,71 @@ export type Database = {
             columns: ["order_id"]
             isOneToOne: false
             referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedido_fato: {
+        Row: {
+          criado_em: string
+          detalhe: string | null
+          etapa: string | null
+          evento_id: string
+          id: number
+          ocorrido_em: string
+          order_id: string
+          order_item_id: string | null
+          quantidade: number | null
+          tipo: string
+          titulo: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          detalhe?: string | null
+          etapa?: string | null
+          evento_id: string
+          id?: never
+          ocorrido_em: string
+          order_id: string
+          order_item_id?: string | null
+          quantidade?: number | null
+          tipo: string
+          titulo: string
+        }
+        Update: {
+          criado_em?: string
+          detalhe?: string | null
+          etapa?: string | null
+          evento_id?: string
+          id?: never
+          ocorrido_em?: string
+          order_id?: string
+          order_item_id?: string | null
+          quantidade?: number | null
+          tipo?: string
+          titulo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_fato_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_fato_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_fato_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
             referencedColumns: ["id"]
           },
         ]
