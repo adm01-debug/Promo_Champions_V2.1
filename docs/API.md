@@ -704,6 +704,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `compute_pipeline_inspection` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | 1 arquivo(s) |
 | `compute_salesperson_retention_cohort` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `compute_scheduled_report_next_run` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
+| `conta_ativa` | 20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql | authenticated, service_role | — |
+| `conta_conferir` | 20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql | anon, authenticated, service_role | — |
 | `convert_quote_to_order` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `count_failed_login_attempts` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
@@ -970,7 +972,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270354000000_modo_fiscal_desconhecido_a_conferir.sql | authenticated, service_role | — |
+| `private` | 20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
