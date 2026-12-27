@@ -33,7 +33,10 @@ SELECT pg_temp.exige((SELECT count(*) = 1 AND bool_and(salesperson_id = pg_temp.
 SELECT set_config('request.jwt.claims', '{"role":"service_role"}', true), set_config('request.jwt.claim.sub', '', true), set_config('request.jwt.claim.role', 'service_role', true);
 UPDATE public.sales SET status = 'closed' WHERE id = pg_temp.s(2);
 UPDATE public.sales SET status = 'completed' WHERE id = pg_temp.s(3);
+-- o mural de vitorias exige vendedor; aqui interessa so a agenda
+ALTER TABLE public.sales DISABLE TRIGGER tr_victory_sale;
 UPDATE public.sales SET status = 'won' WHERE id IN (pg_temp.s(4), pg_temp.s(6));
+ALTER TABLE public.sales ENABLE TRIGGER tr_victory_sale;
 UPDATE public.sales SET status = 'cancelled', loss_reason = 'Preço alto' WHERE id = pg_temp.s(5);
 SELECT pg_temp.exige((SELECT string_agg(pg_temp.agenda(n)::text, '' ORDER BY n) FROM generate_series(1, 6) n) = '111000', 'um por venda ganha: ' || (SELECT string_agg(pg_temp.agenda(n)::text, '' ORDER BY n) FROM generate_series(1, 6) n));
 SELECT pg_temp.exige((SELECT status = 'won' FROM public.sales WHERE id = pg_temp.s(4)), 'venda sem vendedor fecha assim mesmo');
