@@ -93,12 +93,16 @@ Deno.test("chamadores internos usam owner canônico e claim condicional", async 
     sequence.includes('dueQuery.eq("sequences.owner_id", callerUserId)'),
     "runner chamado pelo usuário deve limitar execuções ao próprio owner",
   );
+  // O orçamento saiu do multicanal em ff3bc0c4f: a proposta (com o PDF anexado) vai por
+  // send-transactional-email e o WhatsApp passa a ser do Zapp. O que segue valendo para o
+  // multicanal é o que estes testes cobrem nos outros três chamadores; o orçamento é
+  // travado pelo anexo_test.ts, ao lado dele.
   assert(
-    quote.includes("ownerId: auth.userId"),
-    "orçamento deve enviar pelo canal do usuário autorizado",
+    !quote.includes("send-multichannel-message"),
+    "orçamento não volta a enviar pelo multicanal: a proposta leva o PDF anexado",
   );
   assert(
-    quote.includes("body: msg"),
-    "orçamento deve usar o campo body do contrato multicanal",
+    quote.includes('invoke("send-transactional-email"'),
+    "orçamento envia a proposta por e-mail transacional",
   );
 });
