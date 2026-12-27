@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ComponentProps } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -38,19 +39,18 @@ const mostra = (status: string) =>
   );
 
 describe('envio do orçamento pelo cartão', () => {
-  it('reenvia só por e-mail; o WhatsApp aparece desligado, com o motivo à vista', async () => {
+  it('reenvia só por e-mail; o WhatsApp aparece desligado, com o motivo', async () => {
+    const pessoa = userEvent.setup();
     mostra('sent');
-    expect(screen.getByRole('button', { name: 'Reenviar por WhatsApp' })).toBeDisabled();
+    await pessoa.click(screen.getByRole('button', { name: 'Reenviar' }));
     expect(
-      screen.getByText('Disponível quando o Zapp estiver ligado')
-    ).toBeInTheDocument();
+      await screen.findByRole('menuitem', { name: /WhatsApp: disponível quando o Zapp/ })
+    ).toHaveAttribute('aria-disabled', 'true');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Reenviar por e-mail' }));
-    await waitFor(() =>
-      expect(invoke).toHaveBeenCalledWith('send-quote-to-client', {
-        body: { quote_id: 'q1', channels: ['email'] },
-      })
-    );
+    await pessoa.click(screen.getByRole('menuitem', { name: /Por e-mail/ }));
+    expect(invoke).toHaveBeenCalledWith('send-quote-to-client', {
+      body: { quote_id: 'q1', channels: ['email'] },
+    });
   });
 
   it('rascunho não tem envio: o primeiro envio nasce no Gifts', () => {

@@ -13,7 +13,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Send, Clock, Trash2, Link2, Eye, MessageCircle } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Send, Clock, Trash2, Link2, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -178,27 +184,28 @@ export const QuoteCard = React.memo(function QuoteCard({
             <>
               {/* O envio nasce no Gifts, com canal e cadência escolhidos lá; o Champions só
                   registra e, aqui, reenvia o que já foi registrado (decisão do dono, 14/12). */}
-              <Button
-                size="sm"
-                variant="outline"
-                className="gap-1 text-xs"
-                disabled={sending}
-                onClick={handleSend}
-              >
-                <Send className="h-3 w-3" />
-                {sending ? 'Reenviando…' : 'Reenviar por e-mail'}
-              </Button>
-              {/* Quem manda WhatsApp ao cliente é o Zapp. O texto fica à vista porque botão
-                  desligado não mostra dica em toque nem no teclado. */}
-              <div className="flex flex-col items-center">
-                <Button size="sm" variant="outline" className="gap-1 text-xs" disabled>
-                  <MessageCircle className="h-3 w-3" />
-                  Reenviar por WhatsApp
-                </Button>
-                <span className="text-[10px] text-muted-foreground">
-                  Disponível quando o Zapp estiver ligado
-                </span>
-              </div>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 text-xs"
+                    disabled={sending}
+                  >
+                    <Send className="h-3 w-3" />
+                    {sending ? 'Reenviando…' : 'Reenviar'}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => void handleSend()}>
+                    Por e-mail, com o PDF anexado
+                  </DropdownMenuItem>
+                  {/* Quem manda WhatsApp ao cliente é o Zapp, nunca o Champions direto. */}
+                  <DropdownMenuItem disabled>
+                    Por WhatsApp: disponível quando o Zapp estiver ligado
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <EnrollQuoteCadenceDialog
                 quoteId={quote.id}
                 clientName={quote.client_name}
