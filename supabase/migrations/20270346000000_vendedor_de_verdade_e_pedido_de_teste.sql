@@ -7,9 +7,10 @@
 -- entravam nas filas como se fossem venda, todos com o e-mail da conta de teste.
 --
 -- 1. salespeople.eh_teste marca as contas de teste e de demonstracao. O orcamento e o pedido herdam a
---    marca do cliente, do vendedor, do orcamento de origem ou do prefixo "E2E " dos testes. Quem esta
---    logado nao escolhe a marca.
--- 2. As tres filas (credito, venda e compra) e o barramento nao recebem pedido de teste.
+--    marca do cliente, do vendedor, do orcamento de origem ou, sem vendedor, do prefixo "E2E " dos
+--    testes. Quem esta logado nao escolhe a marca.
+-- 2. As tres filas (credito, venda e compra) e o barramento nao recebem pedido de teste. O que fica
+--    retido e nao e de conta de teste vira notificacao para administrador e gerente.
 -- 3. As tres filas levam dp_colaborador_id quando o vendedor ja esta ligado ao DP. O e-mail continua
 --    indo: e o do vendedor do pedido.
 --
@@ -38,7 +39,8 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT COALESCE(p_client_name ILIKE 'E2E %', false)
+  -- O prefixo so vale sem vendedor: quem vende nao tira o proprio pedido das filas pelo nome do cliente.
+  SELECT (p_vendedor IS NULL AND COALESCE(p_client_name ILIKE 'E2E %', false))
       OR EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_client_id AND c.eh_teste)
       OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = p_vendedor AND s.eh_teste)
 $$;
@@ -70,13 +72,19 @@ BEGIN
   IF auth.uid() IS NOT NULL THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
+  -- Marca que veio da regra acompanha o cadastro: passou para vendedor e cliente de verdade, sai.
+  -- Marca posta de outro jeito fica.
+  IF TG_OP = 'UPDATE' AND OLD.eh_teste
+     AND private.orcamento_e_de_teste(OLD.client_id, OLD.created_by, OLD.client_name) THEN
+    NEW.eh_teste := false;
+  END IF;
   NEW.eh_teste := NEW.eh_teste OR private.orcamento_e_de_teste(NEW.client_id, NEW.created_by, NEW.client_name);
   RETURN NEW;
 END;
 $$;
 DROP TRIGGER IF EXISTS trg_quotes_herda_marca_de_teste ON public.quotes;
 CREATE TRIGGER trg_quotes_herda_marca_de_teste
-  BEFORE INSERT OR UPDATE OF client_id, created_by, eh_teste ON public.quotes
+  BEFORE INSERT OR UPDATE OF client_id, created_by, client_name, eh_teste ON public.quotes
   FOR EACH ROW EXECUTE FUNCTION public.tg_quotes_herda_marca_de_teste();
 
 CREATE OR REPLACE FUNCTION public.tg_orders_herda_marca_de_teste()
@@ -91,6 +99,13 @@ BEGIN
   IF auth.uid() IS NOT NULL THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
+  IF TG_OP = 'UPDATE' AND OLD.eh_teste THEN
+    SELECT * INTO q FROM public.quotes WHERE id = OLD.quote_id;
+    IF COALESCE(q.eh_teste, false)
+       OR private.orcamento_e_de_teste(OLD.client_id, OLD.salesperson_id, COALESCE(q.client_name, OLD.metadata->>'client_name')) THEN
+      NEW.eh_teste := false;
+    END IF;
+  END IF;
   SELECT * INTO q FROM public.quotes WHERE id = NEW.quote_id;
   NEW.eh_teste := NEW.eh_teste OR COALESCE(q.eh_teste, false)
     OR private.orcamento_e_de_teste(NEW.client_id, NEW.salesperson_id, COALESCE(q.client_name, NEW.metadata->>'client_name'));
@@ -103,6 +118,28 @@ CREATE TRIGGER trg_orders_herda_marca_de_teste
   FOR EACH ROW EXECUTE FUNCTION public.tg_orders_herda_marca_de_teste();
 
 -- ------------------------------------------------------------------ 2 e 3. as filas
+-- Pedido retido nao some calado: a gestao fica sabendo, uma vez por pedido. O da propria conta de teste
+-- nao avisa ninguem.
+CREATE OR REPLACE FUNCTION private.pedido_de_teste_avisar_gestao(p_order_id uuid)
+RETURNS void
+LANGUAGE sql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, metadata)
+  SELECT DISTINCT r.user_id, 'pedido_de_teste', 'Pedido marcado como teste não foi enviado',
+         'O pedido ' || o.order_number || ' não foi para o Financeiro, Compras nem os demais setores porque o cliente ou o orçamento está marcado como teste. '
+           || 'Se for venda de verdade, corrija o cliente e refaça o pedido.',
+         'system', 'high', '/acompanhamento-pedidos/' || o.id, jsonb_build_object('order_id', o.id)
+    FROM public.orders o
+    CROSS JOIN public.user_roles r
+   WHERE o.id = p_order_id
+     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = o.salesperson_id AND s.eh_teste)
+     AND r.role::text IN ('admin', 'manager')
+     AND NOT EXISTS (SELECT 1 FROM public.notifications n
+                      WHERE n.user_id = r.user_id AND n.type = 'pedido_de_teste' AND n.metadata->>'order_id' = o.id::text)
+$$;
+
 CREATE OR REPLACE FUNCTION private.tg_fila_vendedor_e_teste()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -113,6 +150,7 @@ DECLARE
   v_dp text;
 BEGIN
   IF private.pedido_e_de_teste(NEW.order_id) THEN
+    PERFORM private.pedido_de_teste_avisar_gestao(NEW.order_id);
     RETURN NULL;
   END IF;
   SELECT v.dp_colaborador_id INTO v_dp
@@ -248,6 +286,7 @@ $function$;
 REVOKE ALL ON FUNCTION private.orcamento_e_de_teste(uuid, uuid, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_e_de_teste(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.tg_fila_vendedor_e_teste() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.pedido_de_teste_avisar_gestao(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.champions_fato_publicar(text, text, jsonb, jsonb, text, integer) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.pedido_formalizado_publicar(uuid) FROM PUBLIC, anon, authenticated;
 

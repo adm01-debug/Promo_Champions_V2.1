@@ -8726,7 +8726,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (648)
+-- 8. FUNCOES (649)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11239,9 +11239,30 @@ CREATE OR REPLACE FUNCTION private.orcamento_e_de_teste(p_client_id uuid, p_vend
  STABLE SECURITY DEFINER
  SET search_path TO ''
 AS $function$
-  SELECT COALESCE(p_client_name ILIKE 'E2E %', false)
+  -- O prefixo so vale sem vendedor: quem vende nao tira o proprio pedido das filas pelo nome do cliente.
+  SELECT (p_vendedor IS NULL AND COALESCE(p_client_name ILIKE 'E2E %', false))
       OR EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_client_id AND c.eh_teste)
       OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = p_vendedor AND s.eh_teste)
+$function$;
+
+CREATE OR REPLACE FUNCTION private.pedido_de_teste_avisar_gestao(p_order_id uuid)
+ RETURNS void
+ LANGUAGE sql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, metadata)
+  SELECT DISTINCT r.user_id, 'pedido_de_teste', 'Pedido marcado como teste não foi enviado',
+         'O pedido ' || o.order_number || ' não foi para o Financeiro, Compras nem os demais setores porque o cliente ou o orçamento está marcado como teste. '
+           || 'Se for venda de verdade, corrija o cliente e refaça o pedido.',
+         'system', 'high', '/acompanhamento-pedidos/' || o.id, jsonb_build_object('order_id', o.id)
+    FROM public.orders o
+    CROSS JOIN public.user_roles r
+   WHERE o.id = p_order_id
+     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = o.salesperson_id AND s.eh_teste)
+     AND r.role::text IN ('admin', 'manager')
+     AND NOT EXISTS (SELECT 1 FROM public.notifications n
+                      WHERE n.user_id = r.user_id AND n.type = 'pedido_de_teste' AND n.metadata->>'order_id' = o.id::text)
 $function$;
 
 CREATE OR REPLACE FUNCTION private.pedido_e_de_teste(p_order_id uuid)
@@ -12578,6 +12599,7 @@ DECLARE
   v_dp text;
 BEGIN
   IF private.pedido_e_de_teste(NEW.order_id) THEN
+    PERFORM private.pedido_de_teste_avisar_gestao(NEW.order_id);
     RETURN NULL;
   END IF;
   SELECT v.dp_colaborador_id INTO v_dp
@@ -31674,6 +31696,13 @@ BEGIN
   IF auth.uid() IS NOT NULL THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
+  IF TG_OP = 'UPDATE' AND OLD.eh_teste THEN
+    SELECT * INTO q FROM public.quotes WHERE id = OLD.quote_id;
+    IF COALESCE(q.eh_teste, false)
+       OR private.orcamento_e_de_teste(OLD.client_id, OLD.salesperson_id, COALESCE(q.client_name, OLD.metadata->>'client_name')) THEN
+      NEW.eh_teste := false;
+    END IF;
+  END IF;
   SELECT * INTO q FROM public.quotes WHERE id = NEW.quote_id;
   NEW.eh_teste := NEW.eh_teste OR COALESCE(q.eh_teste, false)
     OR private.orcamento_e_de_teste(NEW.client_id, NEW.salesperson_id, COALESCE(q.client_name, NEW.metadata->>'client_name'));
@@ -31863,6 +31892,12 @@ AS $function$
 BEGIN
   IF auth.uid() IS NOT NULL THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
+  END IF;
+  -- Marca que veio da regra acompanha o cadastro: passou para vendedor e cliente de verdade, sai.
+  -- Marca posta de outro jeito fica.
+  IF TG_OP = 'UPDATE' AND OLD.eh_teste
+     AND private.orcamento_e_de_teste(OLD.client_id, OLD.created_by, OLD.client_name) THEN
+    NEW.eh_teste := false;
   END IF;
   NEW.eh_teste := NEW.eh_teste OR private.orcamento_e_de_teste(NEW.client_id, NEW.created_by, NEW.client_name);
   RETURN NEW;
@@ -34230,7 +34265,7 @@ CREATE TRIGGER trg_qbr_schedule_uat BEFORE UPDATE ON public.qbr_schedule FOR EAC
 CREATE TRIGGER trg_quote_approval_evidence_before_insert BEFORE INSERT ON public.quote_client_approval_evidence FOR EACH ROW EXECUTE FUNCTION tg_quote_approval_evidence_before_insert();
 CREATE TRIGGER trg_quote_items_sku_gifts BEFORE INSERT ON public.quote_items FOR EACH ROW EXECUTE FUNCTION tg_quote_items_sku_gifts();
 CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_guard_client_approval();
-CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, eh_teste ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
+CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, client_name, eh_teste ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
 CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao();
@@ -38295,7 +38330,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4720)
+-- 14. COMENTARIOS (4723)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
