@@ -20,10 +20,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cadencia_e_de_teste: {
-        Args: { p_quote_id: string; p_sale_id: string }
-        Returns: boolean
-      }
       graphql: {
         Args: {
           extensions?: Json
@@ -32,28 +28,6 @@ export type Database = {
           variables?: Json
         }
         Returns: Json
-      }
-      orcamento_registrar_mudanca: {
-        Args: { p_canal: string; p_quote_id: string; p_texto: string }
-        Returns: Json
-      }
-      ranking_com_demonstracao: {
-        Args: never
-        Returns: {
-          avatar_url: string
-          deals_count: number
-          id: string
-          leads_count: number
-          name: string
-          rank: number
-          role: Database["public"]["Enums"]["salesperson_role"]
-          total_sales: number
-        }[]
-      }
-      ve_demonstracao: { Args: never; Returns: boolean }
-      vendedor_e_de_teste: {
-        Args: { p_vendedor: string }
-        Returns: boolean
       }
     }
     Enums: {
@@ -29391,6 +29365,32 @@ export type Database = {
         }[]
       }
     }
+      cadencia_e_de_teste: {
+        Args: { p_quote_id: string; p_sale_id: string }
+        Returns: boolean
+      }
+      orcamento_registrar_mudanca: {
+        Args: { p_canal: string; p_quote_id: string; p_texto: string }
+        Returns: Json
+      }
+      ranking_com_demonstracao: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          deals_count: number
+          id: string
+          leads_count: number
+          name: string
+          rank: number
+          role: Database["public"]["Enums"]["salesperson_role"]
+          total_sales: number
+        }[]
+      }
+      ve_demonstracao: { Args: never; Returns: boolean }
+      vendedor_e_de_teste: {
+        Args: { p_vendedor: string }
+        Returns: boolean
+      }
     Enums: {
       activity_outcome:
         | "connected"
