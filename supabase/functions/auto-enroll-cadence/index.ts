@@ -84,6 +84,7 @@ Deno.serve(withRequestId('auto-enroll-cadence', async (req, ctx) => {
       const { data: recentSales } = await supabase
         .from("sales")
         .select("id")
+        .eq("eh_teste", false)
         // Faltavam "won" e "closed": negocio ganho pelo sync Bitrix24
         // continuava elegivel a cadencia de prospeccao.
         .in("status", [...OPEN_SALE_STATUSES_QUERY])

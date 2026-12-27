@@ -73,7 +73,7 @@ Deno.serve(withRequestId("customer-success-360", async (req, _ctx) => {
       supabase.from("expansion_opportunities").select("id, account_id, type, estimated_value, status, confidence_score, owner_salesperson_id, created_at").order("estimated_value", { ascending: false }).limit(200),
       supabase.from("csat_ces_surveys").select("id, account_id, survey_type, score, comment, sent_at, responded_at").order("sent_at", { ascending: false }).limit(500),
       supabase.from("qbr_schedule").select("id, account_id, frequency, next_qbr_at, last_qbr_at, owner_salesperson_id, is_active").eq("is_active", true).order("next_qbr_at", { ascending: true }).limit(200),
-      supabase.from("orders").select("id, user_id, client_id, quote_id, order_number, status, total, created_at, cancellation_reason").order("created_at", { ascending: false }).limit(500),
+      supabase.from("orders").select("id, user_id, client_id, quote_id, order_number, status, total, created_at, cancellation_reason").eq("eh_teste", false).order("created_at", { ascending: false }).limit(500),
     ]);
 
     const accounts = accountsRes.data ?? [];

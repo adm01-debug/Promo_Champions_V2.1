@@ -143,6 +143,7 @@ Deno.serve(withRequestId('generate-urgent-client-tasks', async (req) => {
     const { data: sellers, error: spErr } = await supabase
       .from('salespeople')
       .select('id')
+      .eq('eh_teste', false)
       .eq('is_active', true);
     if (spErr) throw spErr;
 
@@ -155,6 +156,7 @@ Deno.serve(withRequestId('generate-urgent-client-tasks', async (req) => {
       const { data: sales, error: salesErr } = await supabase
         .from('sales')
         .select('client_id, client_name, amount, created_at, status')
+        .eq('eh_teste', false)
         .or(`salesperson_id.eq.${salespersonId},sdr_id.eq.${salespersonId},closer_id.eq.${salespersonId}`)
         .in('status', WON_STATUSES)
         .order('created_at', { ascending: true });

@@ -127,6 +127,7 @@ Deno.serve(
         supabase
           .from('sales')
           .select('id,amount,category,product_name,salesperson_id,status,created_at,lost_to_competitor_id')
+          .eq('eh_teste', false)
           .gte('created_at', startDate)
           .limit(5000),
         supabase.from('salespeople_public').select('id,name').limit(500),

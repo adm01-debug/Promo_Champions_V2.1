@@ -200,6 +200,7 @@ Deno.serve(withRequestId('detect-client-churn-alerts', async (req, ctx) => {
     const { data: sales, error } = await supabase
       .from('sales')
       .select('salesperson_id, client_id, client_name, created_at, status')
+      .eq('eh_teste', false)
       .gte('created_at', cutoff.toISOString())
       .not('salesperson_id', 'is', null)
       .not('client_name', 'is', null);
