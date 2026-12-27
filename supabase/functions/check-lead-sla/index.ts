@@ -101,6 +101,7 @@ Deno.serve(
       salespeople:salespeople!sales_salesperson_id_fkey ( id, name, email )
     `
       )
+      .eq('eh_teste', false)
       .not('status', 'in', '(completed,won,closed,lost,cancelled)')
       .limit(10000);
 

@@ -305,6 +305,7 @@ async function batchPredict(limit: number, req: Request): Promise<Response> {
   const { data: salesData } = await admin
     .from('sales')
     .select('id, status, stage, amount, salesperson_id, created_at, updated_at')
+    .eq('eh_teste', false)
     // Faltavam 'won'/'closed'/'cancelled': deal ja decidido entrava no lote.
     .in('status', [...OPEN_SALE_STATUSES_QUERY])
     .order('updated_at', { ascending: false })

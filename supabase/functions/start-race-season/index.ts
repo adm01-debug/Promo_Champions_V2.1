@@ -115,6 +115,7 @@ Deno.serve(withRequestId("start-race-season", async (req, _ctx) => {
     const { data: salespeople } = await admin
       .from('salespeople')
       .select('id, role')
+      .eq('eh_teste', false)
       .eq('is_active', true)
       .in('role', [role_type, 'hybrid'])
       .limit(500);

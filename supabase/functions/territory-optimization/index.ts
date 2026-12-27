@@ -133,6 +133,7 @@ Deno.serve(
           supabase
             .from('sales')
             .select('id,amount,status,salesperson_id,category,created_at')
+            .eq('eh_teste', false)
             .gte('created_at', startDate)
             .limit(5000),
         ]);

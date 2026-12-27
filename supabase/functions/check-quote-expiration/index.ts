@@ -49,6 +49,7 @@ Deno.serve(withRequestId('check-quote-expiration', async (req, ctx) => {
   const { data: expiringQuotes, error: fetchError } = await supabase
     .from('quotes')
     .select('*, salespeople:created_by(id, name, auth_user_id)')
+    .eq('eh_teste', false)
     .eq('status', 'sent')
     .lte('valid_until', toBusinessDate(threeDaysFromNow))
     .gte('valid_until', toBusinessDate(now))

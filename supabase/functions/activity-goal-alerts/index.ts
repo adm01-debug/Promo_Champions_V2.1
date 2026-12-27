@@ -87,6 +87,7 @@ Deno.serve(
       const { data: salespeople, error: spError } = await supabase
         .from('salespeople')
         .select('id, name, email')
+        .eq('eh_teste', false)
         .eq('is_active', true)
         .limit(500);
 

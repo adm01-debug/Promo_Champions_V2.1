@@ -58,6 +58,7 @@ Deno.serve(withRequestId("dialer-queue-builder", async (req, _ctx) => {
     const { data: sales, error: sErr } = await supabase
       .from("sales")
       .select("id, salesperson_id, client_name, status, updated_at")
+      .eq("eh_teste", false)
       .eq("salesperson_id", ownerScope)
       .neq("status", "Vendido")
       .neq("status", "Perdido")
