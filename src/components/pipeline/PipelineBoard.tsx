@@ -23,6 +23,7 @@ import { BulkSelectionBar, SelectionToggleButton } from './BulkSelectionControls
 import { useBulkSelection } from '@/hooks/useBulkTransitionSales';
 import { useMotivoDePerda } from '@/hooks/useMotivoDePerda';
 import { MotivoDePerdaUnico } from './MotivoDePerdaUnico';
+import { VendedorDaVendaDialog } from './VendedorDaVendaDialog';
 import { BoardShortcut } from './BoardShortcut';
 import { RefreshCw, Zap, TrendingUp, Sparkles, Filter, Database } from 'lucide-react';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -128,19 +129,20 @@ export const PipelineBoard = () => {
     moveDealMulti,
   });
 
-  const { activeDeal, sensors, onDragStart, onDragEnd } = useBoardInteractions({
-    pipelineId: selectedPipelineId,
-    moverDeal,
-    encontrarDeal,
-    stages: currentStages,
-    dealsByStage: currentDealsByStage,
-    abrirMotivo: deal =>
-      setPerdaPendente({
-        id: deal.id,
-        nome: deal.client_name || deal.product_name || '',
-        notes: null,
-      }),
-  });
+  const { activeDeal, sensors, onDragStart, onDragEnd, vendedorDaVenda } =
+    useBoardInteractions({
+      pipelineId: selectedPipelineId,
+      moverDeal,
+      encontrarDeal,
+      stages: currentStages,
+      dealsByStage: currentDealsByStage,
+      abrirMotivo: deal =>
+        setPerdaPendente({
+          id: deal.id,
+          nome: deal.client_name || deal.product_name || '',
+          notes: null,
+        }),
+    });
 
   const handleRefetch = () => (isDefaultPipeline ? legacyRefetch : multiRefetch)();
 
@@ -405,6 +407,7 @@ export const PipelineBoard = () => {
           perda={perdaPendente}
           onFechar={() => setPerdaPendente(null)}
         />
+        <VendedorDaVendaDialog {...vendedorDaVenda} />
       </div>
     </TooltipProvider>
   );

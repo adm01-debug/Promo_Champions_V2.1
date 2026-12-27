@@ -30,6 +30,7 @@ export const useBoardInteractions = ({
   abrirMotivo,
 }: BoardInteractions) => {
   const [activeDeal, setActiveDeal] = useState<Deal | null>(null);
+  const [semVendedor, setSemVendedor] = useState<Deal | null>(null);
   const sensors = useBoardSensors();
   const { onDragStart, onDragEnd } = useBoardDrag({
     stages,
@@ -39,6 +40,16 @@ export const useBoardInteractions = ({
     moverDeal,
     celebrar: celebrarGanho,
     abrirMotivo,
+    pedirVendedor: setSemVendedor,
   });
-  return { activeDeal, sensors, onDragStart, onDragEnd, pipelineId };
+  /** Props do diálogo que pergunta quem vendeu antes de ganhar a venda. */
+  const vendedorDaVenda = {
+    negocio: semVendedor,
+    onFechar: () => setSemVendedor(null),
+    onDefinido: (dealId: string, versao: number) => {
+      celebrarGanho();
+      moverDeal(dealId, 'won', versao);
+    },
+  };
+  return { activeDeal, sensors, onDragStart, onDragEnd, pipelineId, vendedorDaVenda };
 };
