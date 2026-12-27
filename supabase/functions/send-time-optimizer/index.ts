@@ -76,10 +76,13 @@ Deno.serve(withRequestId("send-time-optimizer", async (req, _ctx) => {
         throw error;
       }
     }
-    const { data: isPrivileged, error: roleError } = await caller!.client.rpc(
-      "is_admin_or_manager" as never,
-      { _user_id: caller!.userId } as never,
-    );
+    // A rotina agendada ja se autenticou pelo segredo e nao tem usuario.
+    const { data: isPrivileged, error: roleError } = cronCall
+      ? { data: true, error: null }
+      : await caller!.client.rpc(
+        "is_admin_or_manager" as never,
+        { _user_id: caller!.userId } as never,
+      );
     if (roleError) throw roleError;
     if (!isPrivileged) {
       return new Response(JSON.stringify({ error: "forbidden" }), {
@@ -94,10 +97,23 @@ Deno.serve(withRequestId("send-time-optimizer", async (req, _ctx) => {
     );
     const body = await req.json().catch(() => ({}));
     const { sale_ids, recompute_all } = body as { sale_ids?: string[]; recompute_all?: boolean };
+    const since = new Date(Date.now() - 90 * 86400000).toISOString();
 
     let targets: string[] = [];
     if (sale_ids?.length) {
       targets = sale_ids;
+    } else if (cronCall) {
+      // O agendador manda so { scheduled_at }: recalcula quem abriu e-mail no periodo.
+      const { data, error } = await admin
+        .from("email_tracking_events")
+        .select("sale_id")
+        .in("event_type", ["open", "opened"])
+        .gte("tracked_at", since)
+        .not("sale_id", "is", null)
+        .order("tracked_at", { ascending: false })
+        .limit(5000);
+      if (error) throw new Error(`email_tracking_events: ${error.message}`);
+      targets = Array.from(new Set((data ?? []).map((r: { sale_id: string }) => r.sale_id))).slice(0, 500);
     } else if (recompute_all) {
       const { data } = await admin.from("sales").select("id").limit(500);
       targets = (data ?? []).map((r: { id: string }) => r.id);
@@ -109,7 +125,6 @@ Deno.serve(withRequestId("send-time-optimizer", async (req, _ctx) => {
     const fallback = Array.isArray(globalStats) && globalStats[0] ? globalStats[0] : { best_hour: 10, best_dow: 2, sample_size: 0 };
 
     let fallbacks = 0;
-    const since = new Date(Date.now() - 90 * 86400000).toISOString();
     const nowIso = new Date().toISOString();
 
     // Batch-fetch ALL open events for ALL targets in one round-trip (was N queries)
@@ -172,8 +187,8 @@ Deno.serve(withRequestId("send-time-optimizer", async (req, _ctx) => {
       const { error } = await admin
         .from("send_time_profiles")
         .upsert(upsertRows, { onConflict: "sale_id" });
-      if (error) console.error("send-time-optimizer upsert error:", error);
-      else updated = upsertRows.length;
+      if (error) throw new Error(`send_time_profiles: ${error.message}`);
+      updated = upsertRows.length;
     }
 
     return new Response(JSON.stringify({ updated, fallbacks, total: targets.length }), {
