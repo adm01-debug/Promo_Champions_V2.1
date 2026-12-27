@@ -58,9 +58,10 @@ DO $$ BEGIN
 EXCEPTION WHEN invalid_parameter_value THEN NULL; END $$;
 SELECT pg_temp.exige(pg_temp.avisa(1, 'pending', 'sent', 60 * 24 * 4) = 'aviso_antigo' AND pg_temp.ve(1) = 'sent|negotiation|-', 'aviso de antes do ultimo envio nao vale');
 
+CREATE TEMP TABLE antes AS SELECT count(*) AS n FROM public.deal_stage_transitions WHERE sale_id = pg_temp.s(1);
 -- 2. enviado e reaberto: rascunho, cartao na mesma etapa sem passar por outra, lembretes encerrados, e o cliente tem o registro
 SELECT pg_temp.exige(pg_temp.avisa(1, 'pending', 'viewed', 10) = 'reaberto' AND pg_temp.ve(1) = 'draft|negotiation|-', 'reaberto: ' || pg_temp.ve(1));
-SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.deal_stage_transitions WHERE sale_id = pg_temp.s(1) AND 'lead' IN (from_stage, to_stage)), 'nao passou por Ativacao');
+SELECT pg_temp.exige((SELECT count(*) FROM public.deal_stage_transitions WHERE sale_id = pg_temp.s(1)) = (SELECT n FROM antes), 'nao passou por outra etapa');
 SELECT pg_temp.exige((SELECT reaberto_em IS NOT NULL AND gifts_situacao_em = now() - interval '10 minutes' AND valid_until = CURRENT_DATE + 5 FROM public.quotes WHERE id = pg_temp.q(1)), 'data da reabertura; validade como estava');
 SELECT pg_temp.exige((SELECT status = 'cancelled' FROM public.prospect_cadences WHERE id = pg_temp.p(3))
   AND (SELECT string_agg(status, ',' ORDER BY status) = 'completed,skipped' FROM public.cadence_tasks WHERE prospect_cadence_id = pg_temp.p(3)), 'lembretes da proposta velha encerrados; o feito continua feito');
