@@ -223,9 +223,8 @@ export const WebhookContracts = {
             message: "quote.pedido.tipo deve ser padrao, evento, urgente, amostra ou reposicao",
           }),
         }).optional().nullable(),
-        data_evento: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
-          message: "quote.pedido.data_evento deve ser AAAA-MM-DD",
-        }).optional().nullable(),
+        // Data ruim não derruba o orçamento nem o resto do bloco: vira aviso (dados-pedido.ts).
+        data_evento: z.string().optional().nullable(),
         entregas: z.array(z.record(z.unknown())).max(20, {
           message: "quote.pedido.entregas aceita até 20 endereços",
         }).optional().nullable(),

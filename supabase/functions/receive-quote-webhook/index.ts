@@ -12,7 +12,7 @@ import {
 } from "./status-mapping.ts";
 import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
 import { vinculoSinguDoOrcamento } from "./vinculo-singu.ts";
-import { dadosDoPedido } from "./dados-pedido.ts";
+import { dadosDoPedido, dataDoEvento } from "./dados-pedido.ts";
 import { espelharInbound } from "./mirror-inbound.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -323,14 +323,16 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
 
       // ── Dados do pedido para os outros setores ────────────────
       // Mesma regra do vínculo: só o que veio, e a falha não derruba o sync.
+      // Uma gravação por dado: a data não leva o bloco junto se falhar.
+      const avisos: string[] = [];
+      const dataEvento = dataDoEvento(quote.pedido?.data_evento);
+      if (dataEvento === undefined) avisos.push("quote.pedido.data_evento ignorada: use uma data real, AAAA-MM-DD");
       const pedido = dadosDoPedido(quote);
-      const dataEvento = typeof quote.pedido?.data_evento === "string" ? quote.pedido.data_evento : null;
-      if (pedido || dataEvento) {
-        const { error: pedErr } = await supabase
-          .from("quotes")
-          .update({ ...(pedido ? { dados_pedido: pedido } : {}), ...(dataEvento ? { data_evento: dataEvento } : {}) })
-          .eq("id", quoteId);
+      for (const dados of [pedido && { dados_pedido: pedido }, dataEvento && { data_evento: dataEvento }]) {
+        if (!dados) continue;
+        const { error: pedErr } = await supabase.from("quotes").update(dados).eq("id", quoteId);
         if (pedErr) {
+          avisos.push(`quote.pedido: ${Object.keys(dados).join(", ")} não foi gravado`);
           console.warn(`[receive-quote-webhook] dados do pedido não gravados (quote ${quoteId}): ${pedErr.message}`);
         }
       }
@@ -414,6 +416,7 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
       return new Response(
         JSON.stringify({
           success: true,
+          ...(avisos.length > 0 ? { avisos } : {}),
           quote_id: quoteId,
           sale_id: saleId,
           client_id: clientId,

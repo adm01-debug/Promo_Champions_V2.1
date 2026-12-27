@@ -27,6 +27,15 @@ function soPreenchidos(campos: Record<string, unknown>): Record<string, string> 
   return cheios.length > 0 ? Object.fromEntries(cheios) : undefined;
 }
 
+/** `AAAA-MM-DD` que existe no calendário; `null` para vazio, `undefined` para data que não vale. */
+export function dataDoEvento(valor: unknown): string | null | undefined {
+  const t = texto(valor);
+  if (t === null) return null;
+  const d = new Date(`${t}T00:00:00Z`);
+  const vale = /^\d{4}-\d{2}-\d{2}$/.test(t) && !Number.isNaN(d.getTime()) && d.toISOString().startsWith(t);
+  return vale ? t : undefined;
+}
+
 export function dadosDoPedido(quote: {
   pedido?: Record<string, unknown> | null;
   client_company?: unknown;

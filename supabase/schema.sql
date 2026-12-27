@@ -3727,7 +3727,9 @@ CREATE TABLE IF NOT EXISTS public.quote_items (
     "is_recurring" boolean default false,
     "billing_period" text,
     "created_at" timestamp with time zone default now(),
-    "sku" text
+    "sku" text,
+    "gifts_item_id" uuid,
+    "color_name" text
 );
 CREATE TABLE IF NOT EXISTS public.quote_sync_inbound_log (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -8698,7 +8700,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (638)
+-- 8. FUNCOES (639)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -11290,6 +11292,7 @@ DECLARE
   v_n       integer;
   v_sem_produto integer;
   v_sem_fornec  integer;
+  v_linha_torta integer;
   v_produtos numeric;
   v_frete   numeric;
   v_falta   text[] := '{}';
@@ -11315,7 +11318,10 @@ BEGIN
          WHEN o.prioridade_producao = 'urgente' THEN 'urgente' ELSE 'padrao' END);
 
   SELECT count(*), count(*) FILTER (WHERE i.gifts_produto_id IS NULL), count(*) FILTER (WHERE i.fornecimento IS NULL),
-         COALESCE(sum(i.quantity * i.unit_price), 0),
+         -- total da linha que nao sai de quantidade x preco, fora o arredondamento do preco em centavos
+         count(*) FILTER (WHERE abs(COALESCE(i.total_price, i.quantity * i.unit_price) - i.quantity * i.unit_price)
+                                > i.quantity * 0.005 + 0.01),
+         COALESCE(sum(COALESCE(i.total_price, i.quantity * i.unit_price)), 0),
          jsonb_agg(jsonb_build_object(
            'champions_item_id', i.id::text,
            'gifts_produto_id', i.gifts_produto_id,
@@ -11348,7 +11354,7 @@ BEGIN
                     'local', COALESCE(NULLIF(btrim(i.local_aplicacao), ''), 'a definir na arte'),
                     'quantidade', i.quantidade_personalizada)) END)
          ) ORDER BY i.created_at, i.id)
-    INTO v_n, v_sem_produto, v_sem_fornec, v_produtos, v_itens
+    INTO v_n, v_sem_produto, v_sem_fornec, v_linha_torta, v_produtos, v_itens
     FROM public.order_items i
    WHERE i.order_id = o.id AND NOT i.eh_frete;
   SELECT COALESCE(o.shipping, 0) + COALESCE(sum(COALESCE(i.total_price, i.quantity * i.unit_price)), 0)
@@ -11375,6 +11381,10 @@ BEGIN
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
+  -- O Financeiro cobra o total e Compras compra os itens: os dois tem de contar a mesma historia.
+  IF v_n > 0 AND (v_linha_torta > 0 OR abs(v_produtos + v_frete - o.total) > 0.05) THEN
+    v_falta := v_falta || 'total_nao_confere'::text;
+  END IF;
   IF v_entregas IS NULL OR EXISTS (
        SELECT 1 FROM jsonb_array_elements(v_entregas) e
         WHERE NOT (e ?& ARRAY['logradouro', 'numero', 'bairro', 'cidade', 'uf', 'cep'])
@@ -11409,7 +11419,6 @@ BEGIN
       'valor_total', o.total,
       'valor_produtos', v_produtos,
       'valor_frete', v_frete,
-      'valor_desconto', CASE WHEN v_produtos + v_frete - o.total > 0.005 THEN v_produtos + v_frete - o.total END,
       'gifts_orcamento_id', NULLIF(q.external_quote_id, ''),
       'cliente', jsonb_build_object(
         'razao_social', v_empresa, 'cnpj', v_cnpj,
@@ -11483,6 +11492,7 @@ BEGIN
       'faltas', (SELECT jsonb_agg(DISTINCT CASE x
                    WHEN 'empresa' THEN 'contato' WHEN 'razao_social' THEN 'cnpj' WHEN 'data_evento' THEN 'prazo'
                    WHEN 'itens' THEN 'item_sem_produto' WHEN 'fornecimento' THEN 'item_sem_produto'
+                   WHEN 'total_nao_confere' THEN 'item_sem_produto'
                    WHEN 'divisao_por_endereco' THEN 'endereco_entrega' ELSE x END) FROM unnest(v_falta) x)),
     (SELECT jsonb_object_agg(k, v) FROM jsonb_each(p->'ids') AS j(k, v)
       WHERE k IN ('champions_pedido_id', 'singu_empresa_id', 'dp_colaborador_id', 'gifts_orcamento_id')),
@@ -12215,6 +12225,41 @@ BEGIN
       USING ERRCODE = 'check_violation';
   END IF;
   RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_order_items_linha_do_gifts()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_cand jsonb;
+BEGIN
+  IF NEW.gifts_item_id IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NULL);
+  IF COALESCE(jsonb_array_length(v_cand), 0) < 2
+     OR jsonb_array_length(v_cand) <> (
+       SELECT count(*) FROM public.quote_items i JOIN public.orders o ON o.quote_id = i.quote_id
+        WHERE o.id = NEW.order_id AND i.product_name = NEW.product_name
+          AND i.quantity = NEW.quantity AND abs(i.unit_price - NEW.unit_price) < 0.005) THEN
+    RETURN NEW;
+  END IF;
+  SELECT (c->>'gifts_item_id')::uuid INTO NEW.gifts_item_id
+    FROM jsonb_array_elements(v_cand) c
+   WHERE c->>'gifts_item_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+     AND NOT EXISTS (SELECT 1 FROM public.order_items i
+                      WHERE i.order_id = NEW.order_id AND i.gifts_item_id = (c->>'gifts_item_id')::uuid)
+   ORDER BY (NULLIF(btrim(NEW.color_name), '') IS NOT DISTINCT FROM NULLIF(btrim(c->>'color_name'), '')) DESC,
+            c->>'gifts_item_id'
+   LIMIT 1;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN
+  RAISE WARNING 'linha do Gifts nao encontrada para o item %: % (%)', NEW.id, SQLERRM, SQLSTATE;
+  RETURN NEW;
 END;
 $function$;
 
@@ -19444,12 +19489,15 @@ BEGIN
 
   -- Copy items from the normalized quote_items table (not the JSONB blob).
   -- Uses only columns that exist on public.order_items.
-  INSERT INTO public.order_items (order_id, product_name, quantity, unit_price)
+  INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku)
   SELECT
     v_order_id,
     qi.product_name,
     qi.quantity,
-    qi.unit_price
+    qi.unit_price,
+    qi.gifts_item_id,
+    qi.color_name,
+    qi.sku
   FROM public.quote_items qi
   WHERE qi.quote_id = NEW.id;
 
@@ -22612,8 +22660,8 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.order_items WHERE order_id = v_order_id) THEN
-    INSERT INTO public.order_items (order_id, product_name, quantity, unit_price)
-    SELECT v_order_id, product_name, quantity, unit_price
+    INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku)
+    SELECT v_order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku
       FROM public.quote_items WHERE quote_id = _quote_id;
   END IF;
 
@@ -30691,7 +30739,7 @@ BEGIN
 
     INSERT INTO public.quote_items (
       quote_id, product_id, product_name, quantity, unit_price,
-      discount_amount, total_price
+      discount_amount, total_price, gifts_item_id, color_name, sku
     )
     SELECT
       v_quote_id,
@@ -30703,7 +30751,11 @@ BEGIN
       COALESCE(
         (it.item->>'subtotal')::numeric,
         (it.item->>'quantity')::numeric * (it.item->>'unit_price')::numeric
-      )
+      ),
+      CASE WHEN it.item->>'gifts_item_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+           THEN (it.item->>'gifts_item_id')::uuid END,
+      NULLIF(btrim(it.item->>'color_name'), ''),
+      left(NULLIF(btrim(it.item->>'product_sku'), ''), 120)
     FROM jsonb_array_elements(p_items) AS it(item)
     LEFT JOIN public.products AS prod
       ON prod.id::text = it.item->>'product_id';
@@ -33517,7 +33569,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (382)
+-- 9. TRIGGERS (383)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -33730,6 +33782,7 @@ CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_m
 CREATE TRIGGER trg_notify_critical_winloss AFTER INSERT ON public.win_loss_patterns FOR EACH ROW EXECUTE FUNCTION private.notify_critical_winloss_pattern();
 CREATE TRIGGER trg_onb_journeys_uat BEFORE UPDATE ON public.onboarding_journeys FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_order_items_guarda_formalizado BEFORE INSERT OR DELETE OR UPDATE ON public.order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_guarda_formalizado();
+CREATE TRIGGER trg_order_items_linha_do_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_linha_do_gifts();
 CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts();
 CREATE TRIGGER trg_order_items_setores BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_setores();
 CREATE TRIGGER trg_order_items_sku_gifts BEFORE INSERT ON public.order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_sku_gifts();
@@ -37809,7 +37862,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4713)
+-- 14. COMENTARIOS (4715)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
@@ -40890,8 +40943,10 @@ COMMENT ON COLUMN public.quote_conversion_audit.reused_order IS 'Coluna reused_o
 COMMENT ON COLUMN public.quote_conversion_audit.sale_id IS 'Coluna sale_id da tabela public.quote_conversion_audit. Tipo PostgreSQL: uuid. Aceita NULL.';
 COMMENT ON COLUMN public.quote_conversion_audit.success IS 'Coluna success da tabela public.quote_conversion_audit. Tipo PostgreSQL: boolean. Não aceita NULL.';
 COMMENT ON COLUMN public.quote_items.billing_period IS 'Período de cobrança do item recorrente, quando informado.';
+COMMENT ON COLUMN public.quote_items.color_name IS 'Cor vendida, como veio do Gifts.';
 COMMENT ON COLUMN public.quote_items.created_at IS 'Data e hora de criação do item.';
 COMMENT ON COLUMN public.quote_items.discount_amount IS 'Valor de desconto aplicado ao item, em BRL.';
+COMMENT ON COLUMN public.quote_items.gifts_item_id IS 'Linha do orcamento no Gifts (quotes.items[].gifts_item_id).';
 COMMENT ON COLUMN public.quote_items.id IS 'Identificador único do item do orçamento.';
 COMMENT ON COLUMN public.quote_items.is_recurring IS 'Indica se o item representa uma cobrança recorrente.';
 COMMENT ON COLUMN public.quote_items.product_id IS 'Produto do catálogo associado ao item, quando identificado.';

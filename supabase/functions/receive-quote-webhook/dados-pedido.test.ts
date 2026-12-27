@@ -1,6 +1,6 @@
 import { assertEquals } from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { validateWebhookPayload, WebhookContracts } from "../_shared/webhook-validator.ts";
-import { dadosDoPedido } from "./dados-pedido.ts";
+import { dadosDoPedido, dataDoEvento } from "./dados-pedido.ts";
 
 const ENTREGA = {
   logradouro: "Rua Exemplo", numero: "100", bairro: "Centro", cidade: "São Paulo", uf: "SP", cep: "01000-000",
@@ -46,10 +46,19 @@ Deno.test("dados do pedido: nada veio, nada muda", () => {
   assertEquals(dadosDoPedido({ pedido: { entregas: [], cliente: {} } }), null);
 });
 
-Deno.test("dados do pedido: tipo fora da lista e data torta são recusados com o campo", () => {
-  for (const [pedido, campo] of [[{ tipo: "vip" }, "tipo"], [{ data_evento: "10/02/2027" }, "data_evento"]] as const) {
-    const r = validateWebhookPayload(WebhookContracts.quoteSync, corpo({ pedido }));
-    assertEquals(r.success, false);
-    assertEquals(r.details?.some((d) => d.field === `quote.pedido.${campo}`), true, JSON.stringify(r.details));
+Deno.test("dados do pedido: tipo fora da lista é recusado com o campo", () => {
+  const r = validateWebhookPayload(WebhookContracts.quoteSync, corpo({ pedido: { tipo: "vip" } }));
+  assertEquals(r.success, false);
+  assertEquals(r.details?.some((d) => d.field === "quote.pedido.tipo"), true, JSON.stringify(r.details));
+});
+
+Deno.test("dados do pedido: data que não existe não derruba o orçamento nem o bloco", () => {
+  for (const data_evento of ["2027-13-45", "2027-02-30", "10/02/2027", "amanhã"]) {
+    const r = validateWebhookPayload(WebhookContracts.quoteSync, corpo({ pedido: { data_evento, entregas: [ENTREGA] } }));
+    assertEquals(r.success, true, JSON.stringify(r.details));
+    assertEquals(dataDoEvento(data_evento), undefined, data_evento);
+    assertEquals(dadosDoPedido(r.data!.quote as Parameters<typeof dadosDoPedido>[0]), { entregas: [ENTREGA] });
   }
+  assertEquals(dataDoEvento("2028-02-29"), "2028-02-29");
+  assertEquals([dataDoEvento(null), dataDoEvento(" ")], [null, null]);
 });
