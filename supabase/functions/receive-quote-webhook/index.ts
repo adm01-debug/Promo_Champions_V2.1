@@ -12,6 +12,7 @@ import {
 } from "./status-mapping.ts";
 import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
 import { vinculoSinguDoOrcamento } from "./vinculo-singu.ts";
+import { dadosDoPedido } from "./dados-pedido.ts";
 import { espelharInbound } from "./mirror-inbound.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -39,6 +40,9 @@ interface IncomingQuote {
   singu_empresa_id?: string | null;
   singu_contato_id?: string | null;
   client_name: string;
+  client_company?: string | null;
+  client_cnpj?: string | null;
+  pedido?: Record<string, unknown> | null;
   client_email?: string | null;
   client_phone?: string | null;
   seller_id?: string | null;
@@ -314,6 +318,20 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
           console.warn(
             `[receive-quote-webhook] vínculo Singu não gravado (quote ${quoteId}): ${vincErr.message}`,
           );
+        }
+      }
+
+      // ── Dados do pedido para os outros setores ────────────────
+      // Mesma regra do vínculo: só o que veio, e a falha não derruba o sync.
+      const pedido = dadosDoPedido(quote);
+      const dataEvento = typeof quote.pedido?.data_evento === "string" ? quote.pedido.data_evento : null;
+      if (pedido || dataEvento) {
+        const { error: pedErr } = await supabase
+          .from("quotes")
+          .update({ ...(pedido ? { dados_pedido: pedido } : {}), ...(dataEvento ? { data_evento: dataEvento } : {}) })
+          .eq("id", quoteId);
+        if (pedErr) {
+          console.warn(`[receive-quote-webhook] dados do pedido não gravados (quote ${quoteId}): ${pedErr.message}`);
         }
       }
 

@@ -730,22 +730,23 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `enrich_lead_data` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `enroll_quote_in_cadence` | 20270314000000_vendedor_ve_o_que_e_dele.sql | authenticated, service_role | 1 arquivo(s) |
 | `ensure_single_default_filter` | 20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql | — | — |
-| `evento_inbox_ao_receber` | 20270299000000_barramento_kit_0207.sql | — | — |
+| `evento_inbox_ao_receber` | 20270342000000_barramento_kit_0231.sql | — | — |
 | `evento_inbox_ligacao_hello` | 20270216000000_ligacao_hello_no_historico_do_cliente.sql | — | — |
-| `evento_inbox_processar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_cron_valido` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_destino_ativar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_destino_salvar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_finalizar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_publicar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_receber` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reenfileirar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reenviar_janela` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reprocessar_entrada` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_republicar_sem_destino` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reservar_lote` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_rota_testar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_segredo_destino` | 20270299000000_barramento_kit_0207.sql | service_role | — |
+| `evento_inbox_processar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_cron_valido` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_destino_ativar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_destino_salvar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_finalizar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_publicar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_receber` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reenfileirar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reenviar_janela` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reprocessar_entrada` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reprocessar_sem_tratador` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_republicar_sem_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reservar_lote` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_rota_testar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_segredo_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_tratador_do_sistema` | 20270338000000_comissao_com_percentual_do_dp.sql | service_role | — |
 | `expire_pending_approval_requests` | 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | — | — |
 | `extensions` | 20251228000003_move_extensions_to_schema.sql | — | — |
@@ -781,7 +782,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_cleanup_webhook_dedupe` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
 | `fn_commission_rate_for` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
 | `fn_commission_rates_for_salespeople` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
-| `fn_convert_quote_to_sale` | 20261214100000_venda_de_orcamento_nasce_com_territorio.sql | authenticated, service_role | 1 arquivo(s) |
+| `fn_convert_quote_to_sale` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_cron_expected_interval` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_cron_stalled_threshold` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_csp_report_ingest` | 20261220001800_relatorios_de_csp.sql | service_role | — |
@@ -945,6 +946,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `pedido_envio_parcial_fila` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_solicitar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_prazo_registrar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `pedido_setores_gravar` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
+| `pedido_setores_ler` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
 | `pick_step_variant` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | — |
 | `pode_aprovar_comercial` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
 | `pode_gerir_cadencias` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | — |
@@ -953,7 +956,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql | authenticated, service_role | — |
+| `private` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1041,7 +1044,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `tg_orders_copia_vinculo_singu` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
 | `tg_orders_herda_marca_de_teste` | 20270267000000_marca_de_venda_de_teste.sql | — | — |
 | `tg_provisao_comissao_na_formalizacao` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
-| `tg_publica_pedido_formalizado` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
+| `tg_publica_pedido_formalizado` | 20270343000000_pedido_completo_para_os_setores.sql | — | — |
 | `tg_publica_status_do_pedido` | 20270230000000_produtor_status_do_pedido_no_barramento.sql | — | — |
 | `tg_quote_approval_evidence_before_insert` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_quote_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
