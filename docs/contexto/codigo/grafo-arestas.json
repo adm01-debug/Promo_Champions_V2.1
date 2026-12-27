@@ -15251,6 +15251,12 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts": [
+   "supabase/functions/email-engagement-scorer/index.ts",
+   "supabase/functions/engagement-score-recompute/index.ts",
+   "supabase/functions/expansion-detector/index.ts",
+   "supabase/functions/send-time-optimizer/index.ts"
+  ],
   "supabase/functions/enrich-lead/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
@@ -16036,6 +16042,22 @@
   ],
   "supabase/functions/send-alert-notifications/janela-de-envio.ts": [
    "supabase/functions/_shared/business-date.ts"
+  ],
+  "supabase/functions/send-cadence-alert/alerta.ts": [
+   "supabase/functions/_shared/html-escape.ts",
+   "supabase/functions/_shared/notification-categories.ts"
+  ],
+  "supabase/functions/send-cadence-alert/alerta_test.ts": [
+   "supabase/functions/send-cadence-alert/alerta.ts"
+  ],
+  "supabase/functions/send-cadence-alert/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
+   "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/_shared/transactional-email-sender.ts",
+   "supabase/functions/send-cadence-alert/alerta.ts"
   ],
   "supabase/functions/send-churn-alert-email/index.ts": [
    "supabase/functions/_shared/auth-client.ts",

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)",
+   "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)",
+   "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)",
    "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)",
-   "feat: main igual ao banco e regras do pedido ligadas de ponta a ponta (#1857)",
-   "chore: atualiza o grafo do Graphify [auto] (#1840)",
-   "chore(db): regenera schema.sql e snapshot apos as 4 migrations (20270330-20270333) (#1854)",
-   "docs: relatório da auditoria front-end de 2026-12-25 (#1827)"
+   "feat: main igual ao banco e regras do pedido ligadas de ponta a ponta (#1857)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

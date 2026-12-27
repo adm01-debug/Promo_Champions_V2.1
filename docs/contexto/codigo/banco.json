@@ -8563,7 +8563,9 @@
    "fks": [],
    "criada_em": "20260508142744_126d6a8c-4101-45a1-ba8b-832fbd98857c.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "send-cadence-alert"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -8947,7 +8949,9 @@
    ],
    "criada_em": "20260508142744_126d6a8c-4101-45a1-ba8b-832fbd98857c.sql",
    "usada_no_front": 2,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "send-cadence-alert"
+   ],
    "triggers": [],
    "sem_rls": false,
    "nao_usada": false
@@ -9323,7 +9327,8 @@
    "usada_em_edges": [
     "_shared",
     "auto-enroll-cadence",
-    "process-cadence-tasks"
+    "process-cadence-tasks",
+    "send-cadence-alert"
    ],
    "triggers": [
     "trg_award_xp_on_quote_cadence_task_complete",
@@ -30464,7 +30469,8 @@
     "error-log-alerter",
     "qbr-scheduler",
     "receive-pode-fechar",
-    "renewal-automation"
+    "renewal-automation",
+    "send-cadence-alert"
    ],
    "triggers": [],
    "sem_rls": false,
@@ -35842,7 +35848,8 @@
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
    "usada_no_front": 9,
    "usada_em_edges": [
-    "auto-enroll-cadence"
+    "auto-enroll-cadence",
+    "send-cadence-alert"
    ],
    "triggers": [
     "trg_generate_cadence_tasks",
@@ -41786,6 +41793,7 @@
     "sales-assistant-chat",
     "schedule-optimal-send",
     "send-alert-notifications",
+    "send-cadence-alert",
     "send-time-optimizer",
     "sequence-runner",
     "snapshot-forecast",
@@ -42693,6 +42701,7 @@
     "scheduled-reports-runner",
     "sdr-consecutive-alerts",
     "send-alert-notifications",
+    "send-cadence-alert",
     "send-quote-to-client",
     "send-transactional-email",
     "sequence-runner",

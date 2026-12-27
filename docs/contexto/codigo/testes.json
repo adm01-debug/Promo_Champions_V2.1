@@ -891,11 +891,11 @@
   {
    "arquivo": "src/components/cadences/TodaysCadenceTasks.test.tsx",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 182,
    "testa": [
     "src/components/cadences/TodaysCadenceTasks.tsx"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/components/clients/Client360HealthNbaSection.test.tsx",
@@ -7815,6 +7815,7 @@
    "semantic-search",
    "semantic-search-universal",
    "send-alert-notifications",
+   "send-cadence-alert",
    "send-churn-alert-email",
    "send-multichannel-message",
    "send-password-reset",

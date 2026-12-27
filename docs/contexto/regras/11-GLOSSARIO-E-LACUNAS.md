@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17a95e9a5d` · branch `main` · 2026-12-27 15:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e20d92aff7` · branch `main` · 2026-12-27 17:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `quote_client_approval_evidence` | RN-24: prova (e-mail do cliente) que sustenta a aprovação de um orçamento. Imutável para usuário; override de e-mail gratuito só pela RPC override_quote_approval_free_email. | 28 colunas | migration |
 | `quote_conversion_audit` | Tabela public.quote_conversion_audit. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), quote_id uuid NOT NULL, sale_id uuid NULLABLE, order_id uuid NULLABLE, order_number text NULLABLE, previous_status text NULLABLE, new_status text NULLABLE, reused_order boolean NOT NULL DEFAULT false, idempotent boolean NOT NULL DEFAULT false, success boolean NOT NULL, error_code text NULLABLE, error_message text NULLABLE, latency_ms integer NULLABLE, request_id text NULLABLE, actor_user_id uuid NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). | 16 colunas | migration |
 | `quote_items` | Itens de produto e valores que compõem um orçamento. | 12 colunas | migration |
-| … +497 linhas — lista completa em `context.json` | | | |
+| … +498 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -351,7 +351,6 @@
 | status | valor `no-data` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostCar.tsx`<br>`compara:src/components/race/GhostStatusBadge.tsx`<br>`escreve:src/hooks/race/useGhostCar.ts` |
 | status | valor `behind` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/GhostStatusBadge.tsx` |
 | status | valor `verified` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/auth/useMfaEnforcement.ts`<br>`compara:src/hooks/useMFA.ts` |
-| status | valor `enviado` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts`<br>`compara:supabase/functions/mfa-sms-code/index.ts`<br>`escreve:supabase/functions/mfa-sms-code/index.ts` |
 | status | valor `sem_canal_sms` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
 | status | valor `aguarde` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |

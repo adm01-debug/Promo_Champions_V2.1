@@ -2,7 +2,7 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "pasta": "supabase/functions",
- "total": 190,
+ "total": 191,
  "verify_jwt_false": [
   "access-denied-alerts",
   "account-engagement-aggregator",
@@ -2811,7 +2811,7 @@
    "nome": "email-engagement-scorer",
    "entrada": "supabase/functions/email-engagement-scorer/index.ts",
    "arquivos": 1,
-   "linhas": 191,
+   "linhas": 194,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2883,10 +2883,11 @@
   {
    "nome": "engagement-score-recompute",
    "entrada": "supabase/functions/engagement-score-recompute/index.ts",
-   "arquivos": 1,
-   "linhas": 94,
+   "arquivos": 2,
+   "linhas": 278,
    "verify_jwt": false,
    "metodos": [
+    "GET",
     "OPTIONS",
     "POST"
    ],
@@ -2900,7 +2901,9 @@
    "env": [],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
@@ -3091,7 +3094,7 @@
    "nome": "expansion-detector",
    "entrada": "supabase/functions/expansion-detector/index.ts",
    "arquivos": 1,
-   "linhas": 236,
+   "linhas": 239,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -6239,6 +6242,52 @@
    "testes": 0
   },
   {
+   "nome": "send-cadence-alert",
+   "entrada": "supabase/functions/send-cadence-alert/index.ts",
+   "arquivos": 3,
+   "linhas": 723,
+   "verify_jwt": true,
+   "metodos": [
+    "OPTIONS",
+    "POST"
+   ],
+   "tabelas": [
+    "cadence_alert_templates",
+    "cadence_outcome_rules",
+    "cadence_tasks",
+    "notifications",
+    "prospect_cadences",
+    "sales",
+    "salespeople"
+   ],
+   "rpcs": [],
+   "env": [
+    "SUPABASE_URL"
+   ],
+   "buckets": [],
+   "chama_edges": [
+    "send-push-notification"
+   ],
+   "hosts_externos": [],
+   "usa_shared": [
+    "auth-client.ts",
+    "cors.ts",
+    "fetch-with-timeout.ts",
+    "html-escape.ts",
+    "http-envelope.ts",
+    "notification-categories.ts",
+    "request-id.ts",
+    "transactional-email-sender.ts"
+   ],
+   "chamada_pelo_front": [
+    "src/components/cadences/TodaysCadenceTasks.tsx"
+   ],
+   "chamada_por_edges": [],
+   "chamada_por_sql_ou_cron": false,
+   "orfa": false,
+   "testes": 0
+  },
+  {
    "nome": "send-churn-alert-email",
    "entrada": "supabase/functions/send-churn-alert-email/index.ts",
    "arquivos": 1,
@@ -6409,7 +6458,8 @@
    ],
    "chamada_pelo_front": [],
    "chamada_por_edges": [
-    "new-device-alert"
+    "new-device-alert",
+    "send-cadence-alert"
    ],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
@@ -6461,7 +6511,7 @@
    "nome": "send-time-optimizer",
    "entrada": "supabase/functions/send-time-optimizer/index.ts",
    "arquivos": 1,
-   "linhas": 189,
+   "linhas": 204,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

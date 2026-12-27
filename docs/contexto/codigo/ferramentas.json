@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3440)",
+   "TypeScript (3444)",
    "SQL (1069)",
    "Markdown (315)",
    "JavaScript (97)",
@@ -1961,6 +1961,10 @@
     "arquivos": 4
    },
    {
+    "host": "supabase.teste",
+    "arquivos": 4
+   },
+   {
     "host": "a.test",
     "arquivos": 3
    },
@@ -1978,10 +1982,6 @@
    },
    {
     "host": "outro.com",
-    "arquivos": 3
-   },
-   {
-    "host": "supabase.teste",
     "arquivos": 3
    },
    {
@@ -2477,12 +2477,12 @@
     "ocorrencias": 20
    },
    {
-    "papel": "hybrid",
+    "papel": "authenticated",
     "ocorrencias": 14
    },
    {
-    "papel": "authenticated",
-    "ocorrencias": 13
+    "papel": "hybrid",
+    "ocorrencias": 14
    },
    {
     "papel": "manager",

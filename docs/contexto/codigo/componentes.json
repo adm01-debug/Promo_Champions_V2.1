@@ -4046,7 +4046,7 @@
     "TodaysCadenceTasks"
    ],
    "export_default": null,
-   "linhas": 536,
+   "linhas": 594,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCompleteCadenceTask",
@@ -4062,7 +4062,9 @@
     "lead_detailed_logs",
     "prospect_cadences"
    ],
-   "edges": [],
+   "edges": [
+    "send-cadence-alert"
+   ],
    "usado_por": 1,
    "orfao": false
   },
@@ -15313,7 +15315,7 @@
     "CadenceAlertConfig"
    ],
    "export_default": null,
-   "linhas": 373,
+   "linhas": 375,
    "dominio": "components/sales",
    "hooks_locais": [],
    "tabelas": [

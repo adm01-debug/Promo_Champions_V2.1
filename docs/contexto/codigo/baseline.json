@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "17a95e9a5d65ebfa149b71545dc7b0f7b23dbe29",
+  "commit": "e20d92aff7d91848eee668f078445fc1177f2d81",
   "branch": "main",
-  "data_commit": "2026-12-27T10:25:31-03:00",
+  "data_commit": "2026-12-27T16:17:43Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e20d92a",
+    "data": "2026-12-27",
+    "assunto": "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)"
+   },
+   {
+    "sha": "afc0f78",
+    "data": "2026-12-27",
+    "assunto": "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)"
+   },
+   {
+    "sha": "f30cddf",
+    "data": "2026-12-27",
+    "assunto": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
+   },
    {
     "sha": "17a95e9",
     "data": "2026-12-27",
@@ -116,24 +131,9 @@
     "sha": "d879fbc",
     "data": "2026-12-25",
     "assunto": "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)"
-   },
-   {
-    "sha": "597f47a",
-    "data": "2026-12-25",
-    "assunto": "fix(db): renumera a constraint de quarentena para 20270297 (#1781)"
-   },
-   {
-    "sha": "d5199ad",
-    "data": "2026-12-25",
-    "assunto": "feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)"
-   },
-   {
-    "sha": "d95c9b1",
-    "data": "2026-12-25",
-    "assunto": "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)"
    }
   ],
-  "arquivos_mudados_7d": 655,
+  "arquivos_mudados_7d": 664,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -203,14 +203,14 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 46
-   },
-   {
-    "arquivo": "package.json",
-    "mudancas": 36
+    "mudancas": 47
    },
    {
     "arquivo": "package-lock.json",
+    "mudancas": 35
+   },
+   {
+    "arquivo": "package.json",
     "mudancas": 35
    },
    {
@@ -246,11 +246,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
-    "mudancas": 7
+    "arquivo": "supabase/config.toml",
+    "mudancas": 8
    },
    {
-    "arquivo": "supabase/config.toml",
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
@@ -259,14 +259,6 @@
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/qa/05-PROGRESSO.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
    {
@@ -294,6 +286,14 @@
     "mudancas": 6
    },
    {
+    "arquivo": "docs/qa/05-PROGRESSO.md",
+    "mudancas": 5
+   },
+   {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 5
+   },
+   {
     "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 5
    }
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5066,
-  "arquivos_codigo": 3541,
-  "linhas_codigo": 579439,
+  "arquivos_total": 5070,
+  "arquivos_codigo": 3545,
+  "linhas_codigo": 580480,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -324,7 +324,7 @@
   "modulos": 207,
   "componentes": 1443,
   "hooks": 592,
-  "edge_functions": 190,
+  "edge_functions": 191,
   "tabelas": 456,
   "migrations": 992,
   "cron_jobs": 77,
@@ -652,7 +652,7 @@
   },
   "src/components": {
    "arquivos": 1593,
-   "linhas": 240914
+   "linhas": 241027
   },
   "src/config": {
    "arquivos": 7,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 465,
-   "linhas": 87638
+   "arquivos": 469,
+   "linhas": 88566
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -838,7 +838,7 @@
   }
  ],
  "qualidade": {
-  "any": 11,
+  "any": 13,
   "console_log": 219,
   "ts_ignore": 0,
   "eslint_disable": 9,

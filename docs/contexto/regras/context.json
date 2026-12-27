@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "17a95e9a5d65ebfa149b71545dc7b0f7b23dbe29",
+  "sha": "e20d92aff7d91848eee668f078445fc1177f2d81",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-27 15:49 UTC",
-  "files_total": 5071,
-  "code_files": 4610,
-  "code_lines": 655963
+  "generated_at": "2026-12-27 17:33 UTC",
+  "files_total": 5075,
+  "code_files": 4614,
+  "code_lines": 657004
  },
  "version": "1.3.2",
- "facts_hash": "046d9750a8f21ebd",
+ "facts_hash": "5e71dcdc6f8777fc",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1812,
-   ".ts": 1627,
+   ".ts": 1631,
    ".sql": 1069,
    ".mjs": 91,
    ".js": 6,
@@ -118196,7 +118196,8 @@
     "invokes_transitive": [
      "auto-enroll-cadence",
      "ip-gate",
-     "registrar-dispositivo-login"
+     "registrar-dispositivo-login",
+     "send-cadence-alert"
     ],
     "rpc_transitive": [
      "arquivar_cadencia",
@@ -121807,7 +121808,9 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [],
+    "errors": [
+     "email_engagement_scores: ${error.message}"
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -121985,7 +121988,9 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [],
+    "errors": [
+     "expansion_opportunities: ${error.message}"
+    ],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": false
@@ -124070,6 +124075,36 @@
     "idempotency": false
    },
    {
+    "name": "send-cadence-alert",
+    "file": "supabase/functions/send-cadence-alert/index.ts",
+    "methods": [
+     "OPTIONS"
+    ],
+    "auth": "service_role (ignora RLS) + valida JWT do usuário",
+    "tables": [
+     "cadence_alert_templates",
+     "cadence_outcome_rules",
+     "cadence_tasks",
+     "notifications",
+     "prospect_cadences",
+     "sales",
+     "salespeople"
+    ],
+    "env": [
+     "SUPABASE_URL"
+    ],
+    "external": [],
+    "invokes": [],
+    "doc": "Alerta push/e-mail da regra de desfecho de cadência, para o vendedor responsável. Autorização: JWT do chamador; a tarefa precisa estar visível para ele pela RLS (vendedor da inscrição, admin ou gestor). O corpo só aceita `task_id`.",
+    "errors": [
+     ",\n              operation: ",
+     ", async (req, ctx) => {\n  const extraHeaders = getCorsHeaders(req);\n  if (req.method === "
+    ],
+    "side_effects": [],
+    "webhook_events": [],
+    "idempotency": false
+   },
+   {
     "name": "send-churn-alert-email",
     "file": "supabase/functions/send-churn-alert-email/index.ts",
     "methods": [
@@ -124233,7 +124268,9 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     "sale_ids or recompute_all required"
+     "email_tracking_events: ${error.message}",
+     "sale_ids or recompute_all required",
+     "send_time_profiles: ${error.message}"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -132095,7 +132132,7 @@
   {
    "module": "src/components",
    "files": 1593,
-   "lines": 240913,
+   "lines": 241026,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -133625,8 +133662,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 465,
-   "lines": 87638,
+   "files": 469,
+   "lines": 88566,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -133644,7 +133681,9 @@
     "auto_task_queue_settings",
     "automation_runs",
     "automation_workflows",
+    "cadence_alert_templates",
     "cadence_enrollment_rules",
+    "cadence_outcome_rules",
     "cadence_steps",
     "cadence_tasks",
     "call_coaching_scorecards",
@@ -134813,7 +134852,8 @@
    "cadence_alert_templates": {
     "select": [
      "src/components/sales/cadence/CadenceAlertConfig.tsx",
-     "src/components/sales/cadence/CadenceOutcomeConfig.tsx"
+     "src/components/sales/cadence/CadenceOutcomeConfig.tsx",
+     "supabase/functions/send-cadence-alert/alerta.ts"
     ],
     "update": [
      "src/components/sales/cadence/CadenceAlertConfig.tsx"
@@ -134857,7 +134897,8 @@
    "cadence_outcome_rules": {
     "select": [
      "src/components/cadences/TodaysCadenceTasks.tsx",
-     "src/components/sales/cadence/CadenceOutcomeConfig.tsx"
+     "src/components/sales/cadence/CadenceOutcomeConfig.tsx",
+     "supabase/functions/send-cadence-alert/alerta.ts"
     ],
     "insert": [
      "src/components/sales/cadence/CadenceOutcomeConfig.tsx"
@@ -134893,7 +134934,8 @@
      "src/hooks/cadences/useCadenceTaskMutations.ts",
      "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
-     "supabase/functions/process-cadence-tasks/index.ts"
+     "supabase/functions/process-cadence-tasks/index.ts",
+     "supabase/functions/send-cadence-alert/alerta.ts"
     ],
     "ref": [
      "src/hooks/cadences/useCadenceQueries.ts",
@@ -136845,7 +136887,8 @@
      "supabase/functions/error-log-alerter/index.ts",
      "supabase/functions/qbr-scheduler/index.ts",
      "supabase/functions/receive-pode-fechar/index.ts",
-     "supabase/functions/renewal-automation/index.ts"
+     "supabase/functions/renewal-automation/index.ts",
+     "supabase/functions/send-cadence-alert/alerta.ts"
     ],
     "update": [
      "src/hooks/useNotifications.ts"
@@ -137277,6 +137320,7 @@
      "src/hooks/cadences/useQuoteCadenceConversion.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
      "supabase/functions/auto-enroll-cadence/index.ts",
+     "supabase/functions/send-cadence-alert/alerta.ts",
      "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ],
     "ref": [
@@ -138016,6 +138060,7 @@
      "supabase/functions/sales-assistant-chat/index.ts",
      "supabase/functions/schedule-optimal-send/index.ts",
      "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/send-cadence-alert/alerta.ts",
      "supabase/functions/send-time-optimizer/index.ts",
      "supabase/functions/sequence-runner/index.ts",
      "supabase/functions/snapshot-forecast/index.ts",
@@ -138279,6 +138324,7 @@
      "supabase/functions/scheduled-reports-runner/index.ts",
      "supabase/functions/sdr-consecutive-alerts/index.ts",
      "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/send-cadence-alert/alerta.ts",
      "supabase/functions/send-quote-to-client/index.ts",
      "supabase/functions/send-transactional-email/index.ts",
      "supabase/functions/sequence-runner/index.ts",
@@ -139767,8 +139813,14 @@
     "recorded_at"
    ],
    "cadence_alert_templates": [
+    "content",
+    "days_of_week",
+    "end_time",
     "id",
     "name",
+    "start_time",
+    "subject",
+    "timezone",
     "type"
    ],
    "cadence_enrollment_rules": [
@@ -139779,8 +139831,11 @@
     "id"
    ],
    "cadence_outcome_rules": [
+    "email_template_id",
     "id",
-    "outcome"
+    "outcome",
+    "push_template_id",
+    "to_stage"
    ],
    "cadence_steps": [
     "cadence_id",
@@ -139789,6 +139844,7 @@
    ],
    "cadence_tasks": [
     "cadence_step_id",
+    "call_result",
     "completed_at",
     "id",
     "notes",
@@ -141119,11 +141175,13 @@
     "cadence_id",
     "completed_at",
     "current_step",
+    "funnel_stage",
     "id",
     "next_action_date",
     "prioridade",
     "quote_id",
     "sale_id",
+    "salesperson_id",
     "started_at",
     "status"
    ],
@@ -142985,6 +143043,7 @@
     "supabase/functions/semantic-reindex-batch/index.ts",
     "supabase/functions/semantic-search-universal/index.ts",
     "supabase/functions/semantic-search/index.ts",
+    "supabase/functions/send-cadence-alert/index.ts",
     "supabase/functions/send-churn-alert-email/index.ts",
     "supabase/functions/send-multichannel-message/index.ts",
     "supabase/functions/send-password-reset/index.ts",
@@ -144508,6 +144567,9 @@
    ],
    "send-alert-notifications": [
     "src/components/notifications/NotificationPreferenceCard.tsx"
+   ],
+   "send-cadence-alert": [
+    "src/components/cadences/TodaysCadenceTasks.tsx"
    ],
    "send-churn-alert-email": [
     "src/pages/AdminAlertasChurn.tsx"
@@ -147810,6 +147872,11 @@
     "values": "reindex | unchanged | realign"
    },
    {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "name": "StatusCanal",
+    "values": "enviado | sem_inscricao | suprimido | fora_da_janela | sem_email | falhou"
+   },
+   {
     "file": "supabase/functions/winloss-webhook-dispatcher/retry.ts",
     "name": "LogLevel",
     "values": "info | warn | error"
@@ -148473,6 +148540,10 @@
    {
     "file": "src/components/cadences/EnrollmentRulesDialog.tsx",
     "msg": "Erro ao executar auto-enrollment"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.tsx",
+    "msg": ", {\n      body: { task_id: taskId },\n    });\n    const aviso = avisoDoAlerta(error ? null : data?.data);\n    if (aviso) toast(aviso);\n    if (error) log.error("
    },
    {
     "file": "src/components/clients/Client360HealthNbaSection.tsx",
@@ -151975,6 +152046,22 @@
     "msg": "RATE_LIMIT"
    },
    {
+    "file": "supabase/functions/email-engagement-scorer/index.ts",
+    "msg": "email_engagement_scores: ${error.message}"
+   },
+   {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "msg": "${mensagem}: esperado ${e}, veio ${a}"
+   },
+   {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "msg": "a function não registrou handler em Deno.serve"
+   },
+   {
+    "file": "supabase/functions/expansion-detector/index.ts",
+    "msg": "expansion_opportunities: ${error.message}"
+   },
+   {
     "file": "supabase/functions/extract-coaching-actions/index.ts",
     "msg": "AI gateway: ${aiResp.status} ${t}"
    },
@@ -152371,6 +152458,26 @@
     "msg": "recipientEmail is required for manual trigger"
    },
    {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "msg": ",\n    category: "
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "msg": "${msg} esperado ${b}, obtido ${a}"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "msg": "],\n  ]);\n});\n\nDeno.test("
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/index.ts",
+    "msg": ",\n              operation: "
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/index.ts",
+    "msg": ", async (req, ctx) => {\n  const extraHeaders = getCorsHeaders(req);\n  if (req.method === "
+   },
+   {
     "file": "supabase/functions/send-churn-alert-email/index.ts",
     "msg": "Configuração de churn não encontrada."
    },
@@ -152404,7 +152511,15 @@
    },
    {
     "file": "supabase/functions/send-time-optimizer/index.ts",
+    "msg": "email_tracking_events: ${error.message}"
+   },
+   {
+    "file": "supabase/functions/send-time-optimizer/index.ts",
     "msg": "sale_ids or recompute_all required"
+   },
+   {
+    "file": "supabase/functions/send-time-optimizer/index.ts",
+    "msg": "send_time_profiles: ${error.message}"
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
@@ -153385,6 +153500,14 @@
    {
     "file": "src/components/cadences/CadenceStepRow.tsx",
     "text": "Ancora do prazo: do envio do orcamento ou do vencimento da proposta"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.tsx",
+    "text": "Push/e-mail do template ligado à regra. Destinatário, texto e janela são"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.tsx",
+    "text": "resolvidos no servidor a partir da tarefa; falha aqui não desfaz a regra."
    },
    {
     "file": "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
@@ -156629,6 +156752,34 @@
    {
     "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
     "text": "* \"Tempo real\" não tem horário: só um intervalo mínimo entre dois e-mails. */"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "text": "Regra do alerta de cadência: quem recebe, quando pode sair e o que vai escrito."
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "text": "* Envia o alerta da regra de desfecho da tarefa. O chamador só informa a tarefa:"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "text": "desfecho, regra, texto e destinatário saem do banco."
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "text": "Mesma escolha da RPC cadencia_reagendar_tentativa: a regra mais antiga do desfecho."
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "text": "O assunto pode ser só uma variável sem valor; título vazio não passa na validação."
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "text": "`notifications.user_id` é uuid; a validação do insert recusa outro formato."
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/index.ts",
+    "text": "Alerta push/e-mail da regra de desfecho de cadência, para o vendedor responsável."
    },
    {
     "file": "supabase/functions/send-multichannel-message/index.ts",
@@ -180688,6 +180839,21 @@
     "value": "500"
    },
    {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "name": "ANON",
+    "value": "\"chave-anon-de-teste\""
+   },
+   {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "name": "SEGREDO",
+    "value": "\"segredo-cron-de-teste\""
+   },
+   {
     "file": "supabase/functions/error-log-alerter/index.ts",
     "name": "RUNBOOK",
     "value": "\"docs/runbooks/error-logs.md\""
@@ -181051,6 +181217,11 @@
     "file": "supabase/functions/send-alert-notifications/janela-de-envio.ts",
     "name": "ULTIMO_MINUTO_ALCANCAVEL",
     "value": "23"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "name": "TASK",
+    "value": "\"11111111-1111-1111-1111-111111111111\""
    },
    {
     "file": "supabase/functions/send-multichannel-message/index.ts",
@@ -182174,6 +182345,12 @@
     "field": "old_stage",
     "value": "current",
     "kind": "escreve"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.tsx",
+    "field": "status",
+    "value": "enviado",
+    "kind": "compara"
    },
    {
     "file": "src/components/cadences/quote/QuoteCadenceCard.tsx",
@@ -192004,6 +192181,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/error-log-alerter/index.ts",
     "field": "type",
     "value": "system",
@@ -194858,6 +195041,54 @@
     "field": "status",
     "value": "sent",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "field": "type",
+    "value": "cadence_alert",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "field": "type",
+    "value": "email",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "to_stage",
+    "value": "high_interest",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "type",
+    "value": "push",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "type",
+    "value": "email",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "funnel_stage",
+    "value": "new",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "type",
+    "value": "push",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/send-cadence-alert/alerta_test.ts",
+    "field": "to_stage",
+    "value": "new",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/send-multichannel-message/index.ts",
@@ -203584,6 +203815,18 @@
    {
     "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
     "name": "não chama a retentativa quando a regra do desfecho é outra"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "TodaysCadenceTasks — alerta push/e-mail da regra de desfecho"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "pede o envio só pela tarefa e avisa quando a janela barra"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "não chama o envio quando a regra não tem template"
    },
    {
     "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
@@ -221823,6 +222066,10 @@
    },
    {
     "file": "src/components/cadences/EnrollmentRulesDialog.tsx",
+    "call": "invoke("
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.tsx",
     "call": "invoke("
    },
    {
@@ -251569,6 +251816,10 @@
     "limit": "50000"
    },
    {
+    "file": "supabase/functions/send-cadence-alert/alerta.ts",
+    "limit": "1"
+   },
+   {
     "file": "supabase/functions/send-multichannel-message/index.ts",
     "limit": "1"
    },
@@ -251579,6 +251830,10 @@
    {
     "file": "supabase/functions/send-time-optimizer/index.ts",
     "limit": "500"
+   },
+   {
+    "file": "supabase/functions/send-time-optimizer/index.ts",
+    "limit": "5000"
    },
    {
     "file": "supabase/functions/sequence-enroll/index.ts",
@@ -253467,17 +253722,20 @@
       "compara:src/components/sales/cadence/CadenceAlertConfig.tsx",
       "compara:src/components/sales/cadence/CadenceOutcomeConfig.tsx",
       "compara:src/components/tasks/NextBestAction.tsx",
+      "compara:supabase/functions/send-cadence-alert/alerta.ts",
       "escreve:src/components/dashboard/IntegrationStatusPanel.tsx",
       "escreve:src/components/pipeline/QuickActionsMenu.tsx",
       "escreve:src/components/sdr/SDRCommandBar.tsx",
-      "escreve:src/types/index.ts"
+      "escreve:src/types/index.ts",
+      "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
      ],
      "push": [
       "compara:src/components/dashboard/IntegrationStatusPanel.tsx",
       "compara:src/components/sales/cadence/CadenceAlertConfig.tsx",
       "compara:src/components/sales/cadence/CadenceOutcomeConfig.tsx",
       "escreve:src/components/dashboard/IntegrationStatusPanel.tsx",
-      "escreve:src/components/sales/cadence/CadenceAlertConfig.tsx"
+      "escreve:src/components/sales/cadence/CadenceAlertConfig.tsx",
+      "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
      ],
      "risk": [
       "compara:src/components/deal-workspace/SinaisDeRiscoCard.tsx",
@@ -254113,6 +254371,9 @@
      "admin_summary": [
       "escreve:supabase/functions/sdr-consecutive-alerts/index.ts"
      ],
+     "cadence_alert": [
+      "escreve:supabase/functions/send-cadence-alert/alerta.ts"
+     ],
      "template": [
       "escreve:supabase/functions/send-multichannel-message/index.ts"
      ],
@@ -254661,6 +254922,12 @@
       "filtra:supabase/functions/create-stagnant-tasks/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts"
      ],
+     "enviado": [
+      "compara:src/components/cadences/TodaysCadenceTasks.tsx",
+      "compara:src/hooks/useMFA.ts",
+      "compara:supabase/functions/mfa-sms-code/index.ts",
+      "escreve:supabase/functions/mfa-sms-code/index.ts"
+     ],
      "skipped": [
       "compara:src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
       "compara:src/pages/WorkflowsPage.tsx",
@@ -255032,11 +255299,6 @@
      "verified": [
       "compara:src/hooks/auth/useMfaEnforcement.ts",
       "compara:src/hooks/useMFA.ts"
-     ],
-     "enviado": [
-      "compara:src/hooks/useMFA.ts",
-      "compara:supabase/functions/mfa-sms-code/index.ts",
-      "escreve:supabase/functions/mfa-sms-code/index.ts"
      ],
      "sem_canal_sms": [
       "compara:src/hooks/useMFA.ts"
@@ -255712,7 +255974,8 @@
       "compara:supabase/functions/_shared/auth-client.ts",
       "escreve:supabase/functions/_shared/request-id-fuzz_test.ts",
       "escreve:supabase/functions/auto-reassign-inactive/acesso_test.ts",
-      "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts"
+      "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
+      "escreve:supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts"
      ],
      "anon": [
       "escreve:supabase/functions/_shared/request-id-fuzz_test.ts"
@@ -255964,10 +256227,12 @@
     },
     "to_stage": {
      "high_interest": [
-      "escreve:src/components/sales/cadence/CadenceFunnelConfig.tsx"
+      "escreve:src/components/sales/cadence/CadenceFunnelConfig.tsx",
+      "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
      ],
      "new": [
-      "escreve:src/components/sales/cadence/CadenceOutcomeConfig.tsx"
+      "escreve:src/components/sales/cadence/CadenceOutcomeConfig.tsx",
+      "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
      ]
     },
     "new_status": {
@@ -255995,7 +256260,8 @@
     },
     "funnel_stage": {
      "new": [
-      "escreve:src/hooks/cadences/useCadenceQueries.ts"
+      "escreve:src/hooks/cadences/useCadenceQueries.ts",
+      "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
      ]
     },
     "resolution_status": {
@@ -262408,6 +262674,7 @@
    "supabase/functions/email-bulk-send/index.ts",
    "supabase/functions/email-composer-bulk/index.ts",
    "supabase/functions/email-unsubscribe/index.ts",
+   "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
    "supabase/functions/error-log-alerter/index.ts",
    "supabase/functions/external-db-bridge/index.ts",
    "supabase/functions/extract-committee-from-call/index.ts",
@@ -262461,6 +262728,8 @@
    "supabase/functions/semantic-reindex-batch/index.ts",
    "supabase/functions/semantic-search/index.ts",
    "supabase/functions/send-alert-notifications/index.ts",
+   "supabase/functions/send-cadence-alert/alerta.ts",
+   "supabase/functions/send-cadence-alert/index.ts",
    "supabase/functions/send-churn-alert-email/index.ts",
    "supabase/functions/send-multichannel-message/authz_test.ts",
    "supabase/functions/send-multichannel-message/index.ts",
@@ -294972,15 +295241,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `enviado` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/hooks/useMFA.ts",
-     "compara:supabase/functions/mfa-sms-code/index.ts",
-     "escreve:supabase/functions/mfa-sms-code/index.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `sem_canal_sms` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/hooks/useMFA.ts"
@@ -304760,20 +305020,26 @@
   },
   "src/components/cadences/TodaysCadenceTasks.test.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.test.tsx",
-   "lines": 129,
+   "lines": 182,
    "is_test": true,
+   "errors": [
+    ", {\n      body: { task_id: "
+   ],
    "rule_comments": [
     "Regra configurada na tela: \"Tentar em 4h (Max 3)\"."
    ],
    "tests": [
     "TodaysCadenceTasks — regra de desfecho ",
     "executa a retentativa no banco em vez de só registrar log",
-    "não chama a retentativa quando a regra do desfecho é outra"
+    "não chama a retentativa quando a regra do desfecho é outra",
+    "TodaysCadenceTasks — alerta push/e-mail da regra de desfecho",
+    "pede o envio só pela tarefa e avisa quando a janela barra",
+    "não chama o envio quando a regra não tem template"
    ]
   },
   "src/components/cadences/TodaysCadenceTasks.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.tsx",
-   "lines": 536,
+   "lines": 594,
    "exports": [
     "function TodaysCadenceTasks"
    ],
@@ -304813,6 +305079,12 @@
    "rpc": [
     "cadencia_reagendar_tentativa"
    ],
+   "invokes": [
+    "send-cadence-alert"
+   ],
+   "errors": [
+    ", {\n      body: { task_id: taskId },\n    });\n    const aviso = avisoDoAlerta(error ? null : data?.data);\n    if (aviso) toast(aviso);\n    if (error) log.error("
+   ],
    "status_values": [
     {
      "field": "status",
@@ -304823,7 +305095,16 @@
      "field": "old_stage",
      "value": "current",
      "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "enviado",
+     "kind": "compara"
     }
+   ],
+   "rule_comments": [
+    "Push/e-mail do template ligado à regra. Destinatário, texto e janela são",
+    "resolvidos no servidor a partir da tarefa; falha aqui não desfaz a regra."
    ],
    "calc_fns": [
     {
@@ -304831,6 +305112,9 @@
      "params": "outcome: string, saleId: string, prospectCadenceId: string, taskId: string",
      "body": "try { const { data: rules } = await supabase .from('cadence_outcome_rules') .select('*') .eq('outcome', outcome); if (rules && rules.length > 0) { const rule = rules[0]; // 1. Atualizar etapa do funil if (rule.to_stage) { await updateStage.mutateAsync({ saleId, stage: rule.to_stage }); } // 2. Ações de Cadência (Próximos Passos) if (rule.next_action === 'pause') { await supabase .from('prospect_cadences') .update({ status: 'paused' }) .eq('id', prospectCadenceId); } else if (rule.next_action === …"
     }
+   ],
+   "side_effects": [
+    "invoke("
    ]
   },
   "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx": {
@@ -318828,7 +319112,7 @@
   },
   "src/components/sales/cadence/CadenceAlertConfig.tsx": {
    "path": "src/components/sales/cadence/CadenceAlertConfig.tsx",
-   "lines": 373,
+   "lines": 375,
    "exports": [
     "function CadenceAlertConfig"
    ],
@@ -372195,7 +372479,7 @@
   },
   "supabase/functions/email-engagement-scorer/index.ts": {
    "path": "supabase/functions/email-engagement-scorer/index.ts",
-   "lines": 191,
+   "lines": 194,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -372228,6 +372512,9 @@
    "rpc": [
     "is_admin_or_manager"
    ],
+   "errors": [
+    "email_engagement_scores: ${error.message}"
+   ],
    "percents": [
     "const rawScore = openRate * 0.25 + clickRate * 0.30 + replyRate * 0.35 + recencyBonus * 0.10;"
    ],
@@ -372259,7 +372546,7 @@
   },
   "supabase/functions/engagement-score-recompute/index.ts": {
    "path": "supabase/functions/engagement-score-recompute/index.ts",
-   "lines": 94,
+   "lines": 97,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -372276,6 +372563,37 @@
     "bulk_recompute_engagement",
     "is_admin_or_manager"
    ]
+  },
+  "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts": {
+   "path": "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+   "lines": 181,
+   "errors": [
+    "${mensagem}: esperado ${e}, veio ${a}",
+    "a function não registrou handler em Deno.serve"
+   ],
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    },
+    {
+     "name": "ANON",
+     "value": "\"chave-anon-de-teste\""
+    },
+    {
+     "name": "SEGREDO",
+     "value": "\"segredo-cron-de-teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Rotinas diárias de engajamento chamadas pelo pg_cron. O agendador manda Bearer anon + X-Cron-Secret e corpo { scheduled_at } (public.post_internal_edge_job): não há usuário para conferir papel. Sobe o handler real de cada function com um Supabase falso no lugar do fetch.",
+   "uses_service_role": true
   },
   "supabase/functions/enrich-lead/contract_test.ts": {
    "path": "supabase/functions/enrich-lead/contract_test.ts",
@@ -372663,7 +372981,7 @@
   },
   "supabase/functions/expansion-detector/index.ts": {
    "path": "supabase/functions/expansion-detector/index.ts",
-   "lines": 236,
+   "lines": 239,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -372723,6 +373041,9 @@
    },
    "rpc": [
     "is_admin_or_manager"
+   ],
+   "errors": [
+    "expansion_opportunities: ${error.message}"
    ],
    "status_values": [
     {
@@ -381022,6 +381343,190 @@
     "export const INTERVALO_MINIMO_TEMPO_REAL_MS = 4 * 60 * 60 * 1000;"
    ]
   },
+  "supabase/functions/send-cadence-alert/alerta.ts": {
+   "path": "supabase/functions/send-cadence-alert/alerta.ts",
+   "lines": 305,
+   "exports": [
+    "interface Janela",
+    "type StatusCanal",
+    "interface ResultadoAlerta",
+    "interface Dependencias",
+    "function dentroDaJanela",
+    "function idDoAlerta",
+    "function enviarAlerta"
+   ],
+   "tables": [
+    {
+     "table": "cadence_tasks",
+     "op": "select"
+    },
+    {
+     "table": "cadence_outcome_rules",
+     "op": "select"
+    },
+    {
+     "table": "cadence_alert_templates",
+     "op": "select"
+    },
+    {
+     "table": "prospect_cadences",
+     "op": "select"
+    },
+    {
+     "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "salespeople",
+     "op": "select"
+    },
+    {
+     "table": "notifications",
+     "op": "insert"
+    }
+   ],
+   "table_cols": {
+    "cadence_tasks": [
+     "call_result",
+     "id",
+     "prospect_cadence_id"
+    ],
+    "cadence_outcome_rules": [
+     "email_template_id",
+     "outcome",
+     "push_template_id",
+     "to_stage"
+    ],
+    "cadence_alert_templates": [
+     "content",
+     "days_of_week",
+     "end_time",
+     "id",
+     "name",
+     "start_time",
+     "subject",
+     "timezone",
+     "type"
+    ],
+    "prospect_cadences": [
+     "funnel_stage",
+     "id",
+     "sale_id",
+     "salesperson_id"
+    ],
+    "sales": [
+     "client_name",
+     "id",
+     "product_name",
+     "salesperson_id"
+    ],
+    "salespeople": [
+     "auth_user_id",
+     "email",
+     "id",
+     "is_active"
+    ]
+   },
+   "errors": [
+    ",\n    category: "
+   ],
+   "enums": [
+    {
+     "name": "StatusCanal",
+     "values": "enviado | sem_inscricao | suprimido | fora_da_janela | sem_email | falhou"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "type",
+     "value": "cadence_alert",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "email",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "Regra do alerta de cadência: quem recebe, quando pode sair e o que vai escrito.",
+    "* Envia o alerta da regra de desfecho da tarefa. O chamador só informa a tarefa:",
+    "desfecho, regra, texto e destinatário saem do banco.",
+    "Mesma escolha da RPC cadencia_reagendar_tentativa: a regra mais antiga do desfecho.",
+    "O assunto pode ser só uma variável sem valor; título vazio não passa na validação."
+   ],
+   "doc": "Regra do alerta de cadência: quem recebe, quando pode sair e o que vai escrito. Sem I/O próprio (clientes e envios chegam por parâmetro) para rodar no `deno test`.",
+   "pagination": [
+    "1"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/functions/send-cadence-alert/alerta_test.ts": {
+   "path": "supabase/functions/send-cadence-alert/alerta_test.ts",
+   "lines": 288,
+   "errors": [
+    "${msg} esperado ${b}, obtido ${a}",
+    "],\n  ]);\n});\n\nDeno.test("
+   ],
+   "params": [
+    {
+     "name": "TASK",
+     "value": "\"11111111-1111-1111-1111-111111111111\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "to_stage",
+     "value": "high_interest",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "push",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "email",
+     "kind": "escreve"
+    },
+    {
+     "field": "funnel_stage",
+     "value": "new",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "push",
+     "kind": "escreve"
+    },
+    {
+     "field": "to_stage",
+     "value": "new",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "`notifications.user_id` é uuid; a validação do insert recusa outro formato."
+   ],
+   "doc": "Sem import de std: roda offline com `deno test --no-lock`."
+  },
+  "supabase/functions/send-cadence-alert/index.ts": {
+   "path": "supabase/functions/send-cadence-alert/index.ts",
+   "lines": 130,
+   "env": [
+    "SUPABASE_URL"
+   ],
+   "errors": [
+    ",\n              operation: ",
+    ", async (req, ctx) => {\n  const extraHeaders = getCorsHeaders(req);\n  if (req.method === "
+   ],
+   "rule_comments": [
+    "Alerta push/e-mail da regra de desfecho de cadência, para o vendedor responsável."
+   ],
+   "doc": "Alerta push/e-mail da regra de desfecho de cadência, para o vendedor responsável. Autorização: JWT do chamador; a tarefa precisa estar visível para ele pela RLS (vendedor da inscrição, admin ou gestor). O corpo só aceita `task_id`.",
+   "uses_service_role": true
+  },
   "supabase/functions/send-churn-alert-email/index.ts": {
    "path": "supabase/functions/send-churn-alert-email/index.ts",
    "lines": 171,
@@ -381406,10 +381911,14 @@
   },
   "supabase/functions/send-time-optimizer/index.ts": {
    "path": "supabase/functions/send-time-optimizer/index.ts",
-   "lines": 189,
+   "lines": 204,
    "tables": [
     {
      "table": "_internal_secrets",
+     "op": "select"
+    },
+    {
+     "table": "email_tracking_events",
      "op": "select"
     },
     {
@@ -381430,13 +381939,13 @@
      "key",
      "value"
     ],
-    "sales": [
-     "id"
-    ],
     "email_tracking_events": [
      "event_type",
      "sale_id",
      "tracked_at"
+    ],
+    "sales": [
+     "id"
     ]
    },
    "rpc": [
@@ -381444,7 +381953,9 @@
     "is_admin_or_manager"
    ],
    "errors": [
-    "sale_ids or recompute_all required"
+    "email_tracking_events: ${error.message}",
+    "sale_ids or recompute_all required",
+    "send_time_profiles: ${error.message}"
    ],
    "status_values": [
     {
@@ -381459,7 +381970,8 @@
     }
    ],
    "pagination": [
-    "500"
+    "500",
+    "5000"
    ]
   },
   "supabase/functions/send-transactional-email/callers_test.ts": {
@@ -392685,10 +393197,49 @@
   }
  },
  "git": {
-  "sha": "17a95e9a5d65ebfa149b71545dc7b0f7b23dbe29",
+  "sha": "e20d92aff7d91848eee668f078445fc1177f2d81",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e20d92a",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)",
+    "files": [
+     ".github/workflows/apply-migration.yml"
+    ]
+   },
+   {
+    "sha": "afc0f78",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/cadences/TodaysCadenceTasks.test.tsx",
+     "src/components/cadences/TodaysCadenceTasks.tsx",
+     "src/components/sales/cadence/CadenceAlertConfig.tsx",
+     "supabase/config.toml",
+     "supabase/functions/send-cadence-alert/alerta.ts",
+     "supabase/functions/send-cadence-alert/alerta_test.ts",
+     "supabase/functions/send-cadence-alert/index.ts"
+    ]
+   },
+   {
+    "sha": "f30cddf",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)",
+    "files": [
+     "scripts/service-role-baseline.json",
+     "supabase/functions/email-engagement-scorer/index.ts",
+     "supabase/functions/engagement-score-recompute/index.ts",
+     "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+     "supabase/functions/expansion-detector/index.ts",
+     "supabase/functions/send-time-optimizer/index.ts"
+    ]
+   },
    {
     "sha": "17a95e9",
     "date": "2026-12-27",
@@ -393189,36 +393740,6 @@
      "supabase/migrations/20270296000000_comentarios_sem_bitrix.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "08a300c",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(edge): external-db-bridge expoe icp_match_override na allowlist (#1809)",
-    "files": [
-     "supabase/functions/external-db-bridge/index.ts"
-    ]
-   },
-   {
-    "sha": "e92de54",
-    "date": "2026-12-25",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.21.0 (#1778)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
-   },
-   {
-    "sha": "559f418",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "chore(db): pausa rotinas de expurgo (#1806)",
-    "files": [
-     "supabase/migrations/20270294000000_pausa_rotinas_de_expurgo.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -393227,16 +393748,20 @@
     7
    ],
    [
+    "inventario/estado/rotas.json",
+    4
+   ],
+   [
     "src/integrations/supabase/types.ts",
     4
    ],
    [
-    "inventario/estado/rotas.json",
+    "scripts/run-sql-tests.sh",
     3
    ],
    [
-    "scripts/run-sql-tests.sh",
-    3
+    "scripts/service-role-baseline.json",
+    2
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
@@ -393259,47 +393784,43 @@
     2
    ],
    [
-    "src/components/admin/BackendAutomationMonitor.test.tsx",
+    ".github/workflows/apply-migration.yml",
     1
    ],
    [
-    "src/components/admin/BackendAutomationMonitor.tsx",
+    "src/components/cadences/TodaysCadenceTasks.test.tsx",
     1
    ],
    [
-    "src/hooks/admin/rankingApiCatalog.ts",
+    "src/components/cadences/TodaysCadenceTasks.tsx",
     1
    ],
    [
-    "supabase/functions/auto-reassign-inactive/acesso_test.ts",
+    "src/components/sales/cadence/CadenceAlertConfig.tsx",
     1
    ],
    [
-    "supabase/functions/auto-reassign-inactive/contract_test.ts",
+    "supabase/config.toml",
     1
    ],
    [
-    "supabase/functions/auto-reassign-inactive/index.ts",
+    "supabase/functions/send-cadence-alert/alerta.ts",
     1
    ],
    [
-    "supabase/functions/ranking-api/escopo_time_test.ts",
+    "supabase/functions/send-cadence-alert/alerta_test.ts",
     1
    ],
    [
-    "supabase/functions/ranking-api/index.ts",
+    "supabase/functions/send-cadence-alert/index.ts",
     1
    ],
    [
-    ".env.example",
+    "supabase/functions/email-engagement-scorer/index.ts",
     1
    ],
    [
-    "docs/API.md",
-    1
-   ],
-   [
-    "docs/agentes/vercel-deploy.md",
+    "supabase/functions/engagement-score-recompute/index.ts",
     1
    ]
   ]

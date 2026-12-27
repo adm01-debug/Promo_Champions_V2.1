@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17a95e9a5d` · branch `main` · 2026-12-27 15:49 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e20d92aff7` · branch `main` · 2026-12-27 17:33 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1428,6 +1428,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `boolean` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
 | `type` | `boost` | compara | `src/hooks/race/useRaceSounds.ts` |
 | `type` | `bounce` | compara | `supabase/functions/_shared/unsubscribe.ts` |
+| `type` | `cadence_alert` | escreve | `supabase/functions/send-cadence-alert/alerta.ts` |
 | `type` | `calendar_preview` | escreve | `src/hooks/dashboard/useDashboardLayout.ts` |
 | `type` | `call` | compara, escreve | `src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>`src/components/tasks/NextBestAction.tsx`<br>`src/types/index.ts` |
 | `type` | `call_now` | compara | `src/components/tasks/NextBestAction.tsx` |
@@ -1462,7 +1463,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `disabled` | escreve | `supabase/functions/_shared/ai-gateway.ts`<br>`supabase/functions/_shared/ai-gateway_test.ts` |
 | `type` | `discount` | compara | `src/components/tasks/NextBestAction.tsx` |
 | `type` | `drs` | compara | `src/components/race/raceTrackHelpers.ts` |
-| `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>… +2 |
+| `type` | `email` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/pipeline/QuickActionsMenu.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`src/components/sdr/SDRCommandBar.tsx`<br>… +4 |
 | `type` | `email_message` | compara | `supabase/functions/_shared/semantic-content.ts` |
 | `type` | `enps` | compara, escreve | `src/components/engagement/PulseSurveyWidget.tsx` |
 | `type` | `enum` | escreve | `src/hooks/reporting/reportBuilderHelpers.ts` |
@@ -1529,7 +1530,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `type` | `products` | compara, escreve | `src/components/analytics/ABCAnalysis.tsx` |
 | `type` | `proposal` | compara, escreve | `src/components/tasks/NextBestAction.tsx`<br>`supabase/functions/_shared/semantic-content.ts`<br>`supabase/functions/send-quote-to-client/index.ts` |
 | `type` | `prospects` | compara | `src/components/bi/BIClientList.tsx` |
-| `type` | `push` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx` |
+| `type` | `push` | compara, escreve | `src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/components/sales/cadence/CadenceAlertConfig.tsx`<br>`src/components/sales/cadence/CadenceOutcomeConfig.tsx`<br>`supabase/functions/send-cadence-alert/alerta_test.ts` |
 | `type` | `qbr_scheduled` | escreve | `supabase/functions/qbr-scheduler/index.ts` |
 | `type` | `quarter` | compara | `src/components/revenue-intelligence/forecastHelpers.ts` |
 | `type` | `quote_expiring` | escreve, filtra | `supabase/functions/check-quote-expiration/index.ts` |
@@ -1671,7 +1672,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/ExcecaoDePedidoMinimo.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>… +5 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/_shared/webhook-inbound-log.ts`<br>`supabase/functions/_shared/webhook-inbound-log_test.ts`<br>`supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>… +1 |
 | `status` | `em_aprovacao` | compara | `src/components/orders/AlteracaoPedidoCard.tsx`<br>`src/components/orders/AlteracaoPedidoResumo.tsx` |
-| `status` | `enviado` | compara, escreve | `src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
+| `status` | `enviado` | compara, escreve | `src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +5 |
 | `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
@@ -1707,8 +1708,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `lead` | compara, escreve | `src/components/pipeline/DealSummaryCard.tsx`<br>`src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/TopSDRsRanking.tsx`<br>`src/lib/winloss/atRiskFixtures.ts`<br>`supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts`<br>… +2 |
 | `status` | `loading` | escreve | `src/components/dashboard/DevKpiDebugPanel.tsx` |
 | `status` | `lookup_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `lost` | compara, filtra | `src/pages/ClientHealthScore.tsx`<br>`src/services/salesService.ts`<br>`supabase/functions/pipeline-pulse-aggregator/contract_test.ts`<br>`supabase/functions/predict-deal-velocity/index.ts`<br>`supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql` |
-| … +214 linhas — lista completa em `context.json` | | | |
+| … +215 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2014,7 +2014,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | IntegrationKind | database \| n8n \| mcp \| webhook \| other | `supabase/functions/_shared/integration-probes.ts` |
 | MOTIVOS_DE_PERDA | "Valor", "Prazo", "Atendimento", "Desistiu da compra", "Perdeu para concorrente", "Sem resposta", "Sem estoque/produto", | `supabase/functions/_shared/motivos-de-perda.ts` |
 | NOTIFICATION_CATEGORIES | "general", "sales", "goals", "gamification", "security", "system", "team", "ai", "approval", | `supabase/functions/_shared/notification-categories.ts` |
-| … +45 linhas — lista completa em `context.json` | | |
+| … +46 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -3922,7 +3922,7 @@ _nenhum item encontrado_
 | `BASE_BACKOFF_MS` | `60` | `supabase/functions/dispatch-webhook-retry/backoff.ts` |
 | `MAX_BACKOFF_MS` | `30` | `supabase/functions/dispatch-webhook-retry/backoff.ts` |
 | `BATCH_SIZE` | `20` | `supabase/functions/dispatch-webhook-retry/index.ts` |
-| … +127 linhas — lista completa em `context.json` | | |
+| … +131 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4534,7 +4534,7 @@ _nenhum item encontrado_
 | 10000 | `supabase/functions/generate-revenue-forecast/index.ts` |
 | 5000 | `supabase/functions/generate-revenue-forecast/index.ts` |
 | 1 | `supabase/functions/helpdesk-sync/index.ts` |
-| … +97 linhas — lista completa em `context.json` | |
+| … +99 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -4702,6 +4702,7 @@ _nenhum item encontrado_
 | Corrija os erros nas novas etapas | `src/components/cadences/EditCadenceDialog.tsx` |
 | Cadência e nome são obrigatórios | `src/components/cadences/EnrollmentRulesDialog.tsx` |
 | Erro ao executar auto-enrollment | `src/components/cadences/EnrollmentRulesDialog.tsx` |
+| , {       body: { task_id: taskId },     });     const aviso = avisoDoAlerta(error ? null : data?.data);     if (aviso) toast(aviso);     if (error) log.error( | `src/components/cadences/TodaysCadenceTasks.tsx` |
 | Não foi possível identificar o vendedor responsável. | `src/components/clients/Client360HealthNbaSection.tsx` |
 |  className= | `src/components/clients/ClientLeadScoreCard.tsx` |
 | Erro ao aceitar lead | `src/components/closer/CloserHandoffs.tsx` |
@@ -4839,8 +4840,7 @@ _nenhum item encontrado_
 | Informe um limite de rejeição entre 1 e 100. | `src/components/sdr/SDRAlertHistory.tsx` |
 | Valor inválido | `src/components/sdr/SDRAlertHistory.tsx` |
 | Erro ao testar alertas | `src/components/sdr/TestSDRAlertButton.tsx` |
-| Arquivo inválido | `src/components/search/VisualSearchButton.tsx` |
-| … +943 linhas — lista completa em `context.json` | |
+| … +955 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4955,7 +4955,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (5044 testes em 679 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5047 testes em 679 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5238,6 +5238,7 @@ _nenhum item encontrado_
 | `src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx` | 6 | CohortAnalysis · ignora venda apagada ao medir retenção · falha de leitura avisa em vez de  · ChurnPredictionPanelConectado … |
 | `src/components/cadences/CadenceVersionHistoryDialog.test.tsx` | 6 | resumirVersao · conta as etapas e a janela de envio do retrato gravado · aguenta retrato incompleto sem quebrar · horaParaInput … |
 | `src/components/cadences/MergeTagPicker.test.tsx` | 6 | MergeTagPicker — aviso de variável desconhecida · avisa, sem abrir o popover, quando o template tem tag fora do catálogo · conta no plural e lista as tags erradas na dica · não avisa quando todas as variáveis existem … |
+| `src/components/cadences/TodaysCadenceTasks.test.tsx` | 6 | TodaysCadenceTasks — regra de desfecho  · executa a retentativa no banco em vez de só registrar log · não chama a retentativa quando a regra do desfecho é outra · TodaysCadenceTasks — alerta push/e-mail da regra de desfecho … |
 | `src/components/clients/Client360View.filtro30dias.test.tsx` | 6 | Client360View — filtro rápido  · recorta o histórico na janela de 30 dias ao clicar no chip · outro chip rápido não herda a janela de 30 dias · filterOrders — recorte por data … |
 | `src/components/clients/clientInteractionsEscritor.guard.test.ts` | 6 | send-quote-to-client: registro da proposta na timeline do cliente · grava apenas colunas que existem em client_interactions · preenche  · não volta a usar os nomes errados que quebraram o registro … |
 | `src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx` | 6 | CoachingTeamBenchmarksCard · mostra média, top 25% e amostra vindos de coaching_skill_benchmarks · falha de leitura avisa em vez de dizer que a régua não foi calculada · sem linha nenhuma mostra o estado vazio de verdade … |
@@ -5258,7 +5259,6 @@ _nenhum item encontrado_
 | `src/components/territories/TerritoriesBoard.test.tsx` | 6 | TerritoriesBoard · mostra erro de carga em vez de  · mostra  · não afirma  … |
 | `src/components/vendedores/GoalEditDialog.test.tsx` | 6 | GoalEditDialog — comissão · não deixa digitar comissão aqui: ela vem do Departamento Pessoal · GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado … |
 | `src/components/winloss/CalibracaoPorEtapaPanel.test.tsx` | 6 | CalibracaoPorEtapaPanel · mostra faixas, desvio por negócio, flag e confiança · mostra estado vazio com a instrução certa para cada papel · vendedor comum não vê o botão de recalcular … |
-| `src/contexts/AuthContext.dispositivo.test.tsx` | 6 | AuthContext — aviso de login em aparelho novo · login de aparelho desconhecido registra o acesso uma vez só · SIGNED_IN repetido do mesmo usuário não registra de novo (nem manda 2º e-mail) · renovação de token e sessão inicial não contam como acesso novo … |
 | … +379 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
@@ -5300,6 +5300,7 @@ _nenhum item encontrado_
 | `invoke(` | `src/components/analytics/CoachingComparison.tsx` |
 | `.add('printing-briefings'` | `src/components/assistant/BriefingHistoryTimeline.tsx` |
 | `invoke(` | `src/components/cadences/EnrollmentRulesDialog.tsx` |
+| `invoke(` | `src/components/cadences/TodaysCadenceTasks.tsx` |
 | `invoke(` | `src/components/customer-success/HelpdeskConnectorPanel.tsx` |
 | `invoke(` | `src/components/customer-success/SurveyTriggerDialog.tsx` |
 | `invoke(` | `src/components/dashboard/PredictiveRevenueForecast.tsx` |
@@ -5603,6 +5604,8 @@ _nenhum item encontrado_
 | Ranking completo para exportação (sem limite) | `src/components/bi/ChurnOverdueRankingCard.tsx` |
 | Validation before save | `src/components/cadences/CadenceStepRow.tsx` |
 | Ancora do prazo: do envio do orcamento ou do vencimento da proposta | `src/components/cadences/CadenceStepRow.tsx` |
+| Push/e-mail do template ligado à regra. Destinatário, texto e janela são | `src/components/cadences/TodaysCadenceTasks.tsx` |
+| resolvidos no servidor a partir da tarefa; falha aqui não desfaz a regra. | `src/components/cadences/TodaysCadenceTasks.tsx` |
 | Filtra apenas cadências de quote_followup ativas | `src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx` |
 | Extracted to keep the main component below the 400-LoC limit. | `src/components/clients/Client360ViewHelpers.ts` |
 | O bloco de totais mostrava "Subtotal Bruto", "Desconto de | `src/components/clients/OrderDetailsDialog.tsx` |
@@ -5863,6 +5866,4 @@ _nenhum item encontrado_
 | revenue-forecast-ai é somente leitura e não "atualiza" nada. | `src/hooks/pipeline-pulse/useQuickAction.ts` |
 | mensagem, para a validação não depender de toast dentro do hook. | `src/hooks/pricing/useCompetitorsPricing.ts` |
 | * Converte a linha do banco na regra do módulo puro; ignora tipo desconhecido e linha inválida. */ | `src/hooks/pricing/useRegrasDePreco.ts` |
-| * Regra de sequência (streak) do check-in diário da Race Arena. | `src/hooks/race/checkinStreak.ts` |
-| abaixo. Este módulo espelha a regra para a tela mostrar a sequência atual, | `src/hooks/race/checkinStreak.ts` |
-| … +661 linhas — lista completa em `context.json` | |
+| … +670 linhas — lista completa em `context.json` | |
