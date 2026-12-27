@@ -11,7 +11,7 @@ import {
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
-import { useToast } from '@/hooks/use-toast';
+import { toast as avisar, useToast } from '@/hooks/use-toast';
 import { useCheckIPStatus } from '@/hooks/useSecurityMonitoring';
 import { MENSAGEM_IP_BLOQUEADO } from '@/lib/security/ipGate';
 import { knownDeviceService } from '@/services/knownDeviceService';
@@ -75,6 +75,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         fetchedRef.current = authUserId;
       }
     } catch (error) {
+      // Conta desativada: o banco recusa toda chamada. Sai sem recarregar, para o aviso ficar na tela.
+      if ((error as { code?: string } | null)?.code === 'PT403') {
+        setSalesperson(null);
+        fetchedRef.current = null;
+        avisar({
+          title: 'Conta desativada',
+          description: 'Fale com o administrador para voltar a ter acesso.',
+          variant: 'destructive',
+        });
+        await supabase.auth.signOut();
+        return;
+      }
       console.error('Error fetching salesperson profile:', error);
       // Reset ref so we can try again on next mount/refresh
       fetchedRef.current = null;

@@ -27676,6 +27676,8 @@ export type Database = {
           retention_pct: number
         }[]
       }
+      conta_ativa: { Args: never; Returns: boolean }
+      conta_conferir: { Args: never; Returns: undefined }
       count_failed_login_attempts: {
         Args: { check_email: string; check_ip: string; window_minutes?: number }
         Returns: number
