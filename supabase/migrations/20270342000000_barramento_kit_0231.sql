@@ -1,5 +1,5 @@
 -- types-drift: pre-migration
--- Barramento do Champions: o banco sobe do kit de eventos 0.20.7 para o 0.23.0.
+-- Barramento do Champions: o banco sobe do kit de eventos 0.20.7 para o 0.23.1.
 --
 -- O que muda: aviso recebido que ninguem trata passa a ter motivo ('sem_tratador') e
 -- aparece em evento_inbox_sem_tratador, em vez de ficar parado em silencio; e
@@ -29,12 +29,12 @@ begin
   if to_regclass('public.evento_destinos') is null or to_regclass('public.outbox') is null
      or to_regclass('public.outbox_entregas') is null or to_regclass('public.evento_publicacao_falha') is null
      or to_regclass('public.evento_inbox') is null then
-    raise notice 'barramento_kit_0230: banco sem o barramento antigo; nada a travar nem a comparar';
+    raise notice 'barramento_kit_0231: banco sem o barramento antigo; nada a travar nem a comparar';
     return;
   end if;
   lock table public.evento_destinos, public.outbox, public.outbox_entregas,
              public.evento_publicacao_falha, public.evento_inbox in access exclusive mode;
-  perform set_config('barramento_kit_0230.antes', (
+  perform set_config('barramento_kit_0231.antes', (
     select jsonb_build_object(
              'evento_destinos', (select count(*) from public.evento_destinos),
              'destinos_ativos', (select count(*) from public.evento_destinos where ativo),
@@ -48,8 +48,8 @@ end
 $antes$;
 
 -- =============================================================================
--- 1. MODELO DO KIT 0.23.0 - copia literal de supabase/promo-tarefas/promo_eventos_modelo.sql,
---    nao editar (commit ca589910cd36d47470776fc4ad8b338bc695a5f5).
+-- 1. MODELO DO KIT 0.23.1 - copia literal de supabase/promo-tarefas/promo_eventos_modelo.sql,
+--    nao editar (commit 7951b61649b46261289529b315ee6c6b0f80ae2c).
 -- =============================================================================
 -- =============================================================================
 -- promo-tarefas — kit de EVENTOS, migration-MODELO (RB-004 · Parte 7 §3)
@@ -1177,7 +1177,7 @@ grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 do $confere$
 declare
   v       text;
-  v_antes jsonb := nullif(current_setting('barramento_kit_0230.antes', true), '')::jsonb;
+  v_antes jsonb := nullif(current_setting('barramento_kit_0231.antes', true), '')::jsonb;
   v_agora jsonb;
 begin
   foreach v in array array[
@@ -1203,11 +1203,11 @@ begin
     'public.eventos_reprocessar_sem_tratador(text,timestamptz,integer)'
   ] loop
     if has_function_privilege('authenticated', v, 'execute') or has_function_privilege('anon', v, 'execute') then
-      raise exception 'barramento_kit_0230: % ficou executavel por usuario logado ou anonimo', v;
+      raise exception 'barramento_kit_0231: % ficou executavel por usuario logado ou anonimo', v;
     end if;
   end loop;
   if pg_get_function_result('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)'::regprocedure) <> 'text' then
-    raise exception 'barramento_kit_0230: eventos_publicar nao devolve text';
+    raise exception 'barramento_kit_0231: eventos_publicar nao devolve text';
   end if;
   select string_agg(n.nspname || '.' || p.proname, ', ') into v
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -1215,7 +1215,7 @@ begin
      and p.prosrc like '%public.eventos_publicar(%'
      and p.proname not in ('eventos_republicar_sem_destino', 'champions_fato_publicar');
   if v is not null then
-    raise exception 'barramento_kit_0230: ainda chamam public.eventos_publicar direto: %', v;
+    raise exception 'barramento_kit_0231: ainda chamam public.eventos_publicar direto: %', v;
   end if;
   if v_antes is not null then
     v_agora := jsonb_build_object(
@@ -1227,7 +1227,7 @@ begin
       'evento_inbox', (select count(*) from public.evento_inbox),
       'evento_inbox_processados', (select count(*) from public.evento_inbox where processado_em is not null));
     if v_agora is distinct from v_antes then
-      raise exception 'barramento_kit_0230: contagem mudou: antes %, agora %', v_antes, v_agora;
+      raise exception 'barramento_kit_0231: contagem mudou: antes %, agora %', v_antes, v_agora;
     end if;
   end if;
 end
