@@ -488,6 +488,10 @@ begin
     return private.acesso_tratar_evento(p_evento_id);
   end if;
 
+  if e.tipo = 'cliente.respondeu' then
+    return private.cliente_respondeu_tratar(p_evento_id);
+  end if;
+
   if private.pedido_retorno_origem(e.tipo) is not null then
     return private.pedido_tratar_retorno(p_evento_id);
   end if;
@@ -508,7 +512,7 @@ REVOKE ALL ON FUNCTION public.colaborador_dp_listar() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_sem_par() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_confirmar(text, uuid, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_desfazer(text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, text, text, boolean), private.colaborador_dp_receber(uuid), private.dp_tratar_evento(uuid),
+GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, text, text, boolean), private.colaborador_dp_receber(uuid),
   private.acesso_aplicar(timestamptz), public.eventos_tratador_do_sistema(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_listar(), public.colaborador_dp_sem_par(), public.colaborador_dp_confirmar(text, uuid, uuid), public.colaborador_dp_desfazer(text, text) TO authenticated, service_role;
 
