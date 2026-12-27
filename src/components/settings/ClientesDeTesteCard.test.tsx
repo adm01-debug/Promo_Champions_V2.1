@@ -49,11 +49,14 @@ const abre = () => {
   );
   return userEvent.setup();
 };
-const corrige = async (pessoa: ReturnType<typeof userEvent.setup>) => {
+const abreJanela = async (pessoa: ReturnType<typeof userEvent.setup>) => {
   await pessoa.click(
     await screen.findByRole('button', { name: 'Tirar a marca de teste de Empresa 1' })
   );
-  const janela = await screen.findByRole('dialog');
+  return screen.findByRole('dialog');
+};
+const corrige = async (pessoa: ReturnType<typeof userEvent.setup>) => {
+  const janela = await abreJanela(pessoa);
   const confirmar = within(janela).getByRole('button', { name: 'Tirar a marca' });
   await pessoa.type(within(janela).getByLabelText('Motivo'), 'curto    ');
   expect(confirmar).toBeDisabled();
@@ -82,12 +85,19 @@ describe('clientes marcados como teste', () => {
     expect(rpc).not.toHaveBeenCalled();
   });
 
-  it('mostra o efeito, exige motivo, grava e fecha', async () => {
-    const pessoa = abre();
-    const janela = await corrige(pessoa);
+  it('mostra antes o que vai mudar', async () => {
+    const janela = await abreJanela(abre());
     expect(
       within(janela).getByText(/1 comissão bloqueada volta para a fila de aprovação/)
     ).toBeInTheDocument();
+    expect(rpc).not.toHaveBeenCalledWith(
+      'admin_marca_de_teste_definir',
+      expect.anything()
+    );
+  });
+
+  it('exige motivo, grava e fecha', async () => {
+    await corrige(abre());
     expect(rpc).toHaveBeenCalledWith('admin_marca_de_teste_definir', {
       p_client_id: 'c1',
       p_de_teste: false,
