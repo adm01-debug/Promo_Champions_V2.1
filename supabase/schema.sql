@@ -9136,7 +9136,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (686)
+-- 8. FUNCOES (689)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -10177,6 +10177,17 @@ BEGIN
   SELECT count(*) INTO v_total FROM novos;
   RETURN v_total;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.conta_desativada(p_uid uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid)
+     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE)
+     AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson')
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -21027,6 +21038,28 @@ BEGIN
   NEW.next_run_at := candidate AT TIME ZONE 'America/Sao_Paulo';
   NEW.updated_at := now();
   RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.conta_ativa()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT NOT private.conta_desativada(auth.uid())
+$function$;
+
+CREATE OR REPLACE FUNCTION public.conta_conferir()
+ RETURNS void
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF auth.uid() IS NOT NULL AND private.conta_desativada(auth.uid()) THEN
+    RAISE EXCEPTION '[CONTA_DESATIVADA] Esta conta esta desativada. Fale com o administrador.' USING ERRCODE = 'PT403';
+  END IF;
 END;
 $function$;
 
@@ -36525,7 +36558,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1095)
+-- 11. POLICIES (1096)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -37999,6 +38032,7 @@ CREATE POLICY "Users can read own xp_history" ON public.xp_history AS PERMISSIVE
 CREATE POLICY "Authenticated users can use realtime" ON realtime.messages AS PERMISSIVE FOR ALL TO "authenticated" USING (true) WITH CHECK (true);
 CREATE POLICY "Scoped realtime subscriptions" ON realtime.messages AS PERMISSIVE FOR ALL TO "authenticated" USING (((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text)))) WITH CHECK (((topic ~~ 'realtime:public:%'::text) OR (topic = ('user:'::text || (auth.uid())::text)) OR (topic = ('presence:'::text || (auth.uid())::text))));
 CREATE POLICY "Authenticated users can upload their own avatar" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'avatars'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
+CREATE POLICY "Conta desativada fica sem arquivos" ON storage.objects AS RESTRICTIVE FOR ALL TO "authenticated" USING (( SELECT conta_ativa() AS conta_ativa)) WITH CHECK (( SELECT conta_ativa() AS conta_ativa));
 CREATE POLICY "Quote approval evidence: owner or management read" ON storage.objects AS PERMISSIVE FOR SELECT TO "authenticated" USING (((bucket_id = 'quote-approval-evidence'::text) AND (EXISTS ( SELECT 1
    FROM quotes q
   WHERE (((q.id)::text = (storage.foldername(objects.name))[1]) AND (is_admin_or_manager(auth.uid()) OR ((q.created_by IS NOT NULL) AND (q.created_by = get_current_salesperson_id()))))))));
@@ -38022,7 +38056,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1975)
+-- 12. GRANTS (1981)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -39036,6 +39070,7 @@ GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _per
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO service_role;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_customer_health_v2(_account_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION private.conta_desativada(p_uid uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.enrich_lead_data(lead_id uuid, new_data jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION private.ensure_single_default_filter() TO authenticated;
@@ -39347,6 +39382,11 @@ GRANT EXECUTE ON FUNCTION public.compute_pipeline_inspection() TO service_role;
 GRANT EXECUTE ON FUNCTION public.compute_salesperson_retention_cohort(_months_back integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.compute_salesperson_retention_cohort(_months_back integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.compute_scheduled_report_next_run() TO service_role;
+GRANT EXECUTE ON FUNCTION public.conta_ativa() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.conta_ativa() TO service_role;
+GRANT EXECUTE ON FUNCTION public.conta_conferir() TO anon;
+GRANT EXECUTE ON FUNCTION public.conta_conferir() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.conta_conferir() TO service_role;
 GRANT EXECUTE ON FUNCTION public.convert_quote_to_order() TO service_role;
 GRANT EXECUTE ON FUNCTION public.count_failed_login_attempts(check_email text, check_ip text, window_minutes integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.count_failed_login_attempts(check_email text, check_ip text, window_minutes integer) TO service_role;
@@ -40033,7 +40073,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4772)
+-- 14. COMENTARIOS (4774)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
@@ -44743,6 +44783,8 @@ COMMENT ON FUNCTION public.comercial_parametro_orcamento_definir(p_validade_dias
 COMMENT ON FUNCTION public.comercial_parametro_orcamento_vigente() IS 'Validade da proposta (dias corridos), pedido minimo e prazo das aprovacoes de alteracao que valem agora.';
 COMMENT ON FUNCTION public.compute_cohort_retention(_cohort_id uuid, _periods integer) IS 'Wrapper público de private.compute_cohort_retention (retenção por cohort de aquisição; o acesso à análise é checado na função private).';
 COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrapper público de private.compute_customer_health_v2: valida acesso à conta (admin/manager ou dono) e devolve o health score v2 com os fatores.';
+COMMENT ON FUNCTION public.conta_ativa() IS 'A conta de quem chama esta ativa. Usada nas regras de arquivo.';
+COMMENT ON FUNCTION public.conta_conferir() IS 'Roda antes de cada chamada da API. Conta desativada recebe 403.';
 COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
 COMMENT ON FUNCTION public.create_winloss_webhook_subscription(p_url text, p_events text[]) IS 'Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).';
 COMMENT ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) IS 'Etapa 047: aplica a mudanca da solicitacao e marca a decisao na mesma transacao; falha aplicando = nada marcado.';
