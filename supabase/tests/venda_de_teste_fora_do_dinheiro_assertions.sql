@@ -48,6 +48,23 @@ SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.commissions WHERE salesper
 UPDATE public.sales SET salesperson_id = pg_temp.v(1) WHERE id = pg_temp.s(2);
 SELECT pg_temp.exige((SELECT NOT eh_teste FROM public.sales WHERE id = pg_temp.s(2)) AND (SELECT count(*) = 1 AND NOT bool_or(eh_teste) FROM public.commissions WHERE sale_id = pg_temp.s(2) AND salesperson_id = pg_temp.v(1)), 'virou de verdade: recebe a comissao');
 SELECT pg_temp.exige((SELECT count(*) = 1 FROM private.progressive_goal_sales WHERE sale_id = pg_temp.s(2) AND amount = 5000), 'virou de verdade: entra na meta');
+
+-- com fechador e SDR: a mesma venda paga as mesmas pessoas, nasca de verdade (6) ou deixe de ser teste (7)
+INSERT INTO public.salespeople (id, name, email, is_active, eh_teste) VALUES
+  (pg_temp.v(3), 'Fechador', 'fecha.dinheiro@teste.local', true, false), (pg_temp.v(4), 'SDR', 'sdr.dinheiro@teste.local', true, false);
+INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, closer_id, sdr_id, is_first_sale) VALUES
+  (pg_temp.s(6), 'Empresa F', 'Caneca', 7000, 'completed', pg_temp.v(1), pg_temp.v(3), pg_temp.v(4), true);
+INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, closer_id, sdr_id, is_first_sale, client_id) VALUES
+  (pg_temp.s(7), 'Empresa F', 'Caneca', 7000, 'completed', pg_temp.v(1), pg_temp.v(3), pg_temp.v(4), true, 'c4000000-0000-4000-8000-000000000003');
+INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by, client_id, sale_id) VALUES
+  (pg_temp.s(7), 'Empresa F', 't', 7000, 'draft', pg_temp.v(1), 'c4000000-0000-4000-8000-000000000003', pg_temp.s(7));
+SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.commissions WHERE sale_id = pg_temp.s(7)), 'enquanto e teste, ninguem recebe');
+-- a venda e corrigida antes do orcamento dela
+UPDATE public.sales SET client_id = NULL WHERE id = pg_temp.s(7);
+SELECT pg_temp.exige((SELECT count(*) = 2 FROM public.commissions WHERE sale_id = pg_temp.s(6) AND salesperson_id IN (pg_temp.v(3), pg_temp.v(4)))
+  AND (SELECT jsonb_agg(jsonb_build_array(c.salesperson_id, c.percentage, c.commission_amount, c.status, c.is_first_sale) ORDER BY c.salesperson_id) FROM public.commissions c WHERE c.sale_id = pg_temp.s(6))
+    = (SELECT jsonb_agg(jsonb_build_array(c.salesperson_id, c.percentage, c.commission_amount, c.status, c.is_first_sale) ORDER BY c.salesperson_id) FROM public.commissions c WHERE c.sale_id = pg_temp.s(7) AND NOT c.eh_teste), 'deixou de ser teste: fechador e SDR recebem como na venda normal');
+
 UPDATE public.sales SET client_id = 'c4000000-0000-4000-8000-000000000003' WHERE id = pg_temp.s(2);
 SELECT pg_temp.exige((SELECT bool_and(eh_teste) FROM public.commissions WHERE sale_id = pg_temp.s(2)), 'comissao acompanha a marca da venda');
 SELECT pg_temp.exige((SELECT amount = 0 FROM private.progressive_goal_sales WHERE sale_id = pg_temp.s(2)), 'virou teste: sai da meta');
@@ -66,14 +83,22 @@ SELECT pg_temp.exige((SELECT private.fn_comissao_motivo_de_nao_firmar(id) = 'com
 UPDATE public.commissions SET status = 'approved' WHERE sale_id = pg_temp.s(1);
 SELECT pg_temp.exige((SELECT status = 'approved' FROM public.commissions WHERE sale_id = pg_temp.s(1)), 'comissao de verdade segue aprovando');
 
--- bonus: conta de teste nao ganha; vendedora so conta o que e de verdade (5.000 de 15.000)
+-- venda antiga com comissao da conta de teste: a do vendedor de verdade nasce, a antiga fica marcada
+ALTER TABLE public.commissions DISABLE TRIGGER trg_commissions_de_teste;
+INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id) VALUES (pg_temp.s(8), 'Empresa H', 'Caneca', 100, 'completed', pg_temp.v(2));
+UPDATE public.commissions SET eh_teste = true WHERE sale_id = pg_temp.s(8);
+ALTER TABLE public.commissions ENABLE TRIGGER trg_commissions_de_teste;
+UPDATE public.sales SET salesperson_id = pg_temp.v(3) WHERE id = pg_temp.s(8);
+SELECT pg_temp.exige((SELECT array_agg(right(salesperson_id::text, 1) || eh_teste ORDER BY salesperson_id) = ARRAY['2true', '3false'] FROM public.commissions WHERE sale_id = pg_temp.s(8)), 'comissao da conta de teste nao impede a de verdade');
+
+-- bonus: conta de teste nao ganha; vendedora so conta o que e de verdade (19.000 de 29.000)
 INSERT INTO public.commission_bonuses (id, name, bonus_type, bonus_amount, bonus_kind, is_active, trigger_condition) VALUES
-  ('f4000000-0000-4000-8000-000000000001', 'Marco alto', 'milestone', 100, 'fixed', true, '{"milestone_amount": 9000}'),
+  ('f4000000-0000-4000-8000-000000000001', 'Marco alto', 'milestone', 100, 'fixed', true, '{"milestone_amount": 25000}'),
   ('f4000000-0000-4000-8000-000000000002', 'Percentual', 'milestone', 10, 'percentage', true, '{"milestone_amount": 1000}');
 SELECT pg_temp.entra(1);
 SELECT pg_temp.exige(public.award_bonus_if_eligible('f4000000-0000-4000-8000-000000000001', 0, 'fixed') IS NULL, 'venda de teste nao completa o marco');
 SELECT pg_temp.exige(public.award_bonus_if_eligible('f4000000-0000-4000-8000-000000000002', 0, 'percentage') IS NOT NULL, 'venda de verdade completa o marco');
-SELECT pg_temp.exige((SELECT base_amount = 5000 AND computed_amount = 500 FROM public.commission_bonus_awards WHERE bonus_id = 'f4000000-0000-4000-8000-000000000002'), 'bonus percentual so sobre venda de verdade');
+SELECT pg_temp.exige((SELECT base_amount = 19000 AND computed_amount = 1900 FROM public.commission_bonus_awards WHERE bonus_id = 'f4000000-0000-4000-8000-000000000002'), 'bonus percentual so sobre venda de verdade');
 SELECT pg_temp.entra(2);
 SELECT pg_temp.exige(public.award_bonus_if_eligible('f4000000-0000-4000-8000-000000000002', 0, 'percentage') IS NULL, 'conta de teste nao ganha bonus');
 

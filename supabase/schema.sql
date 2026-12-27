@@ -10760,6 +10760,9 @@ BEGIN
         (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
         OR
         (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
+        OR
+        -- Venda ja ganha que deixa de ser teste: a comissao nasce agora.
+        (TG_OP = 'UPDATE' AND OLD.eh_teste AND NOT NEW.eh_teste AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
     ) THEN
         v_target_closer_id := COALESCE(NEW.closer_id, NEW.salesperson_id);
 
@@ -13742,7 +13745,6 @@ CREATE OR REPLACE FUNCTION private.venda_e_de_teste(p_sale_id uuid)
  SET search_path TO ''
 AS $function$
   SELECT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = p_sale_id AND s.eh_teste)
-      OR EXISTS (SELECT 1 FROM public.quotes q WHERE q.sale_id = p_sale_id AND q.eh_teste)
 $function$;
 
 CREATE OR REPLACE FUNCTION public._revoga_anon_em_ddl()
@@ -34123,7 +34125,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (391)
+-- 9. TRIGGERS (390)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -34382,7 +34384,6 @@ CREATE TRIGGER trg_recording_generate_coaching AFTER INSERT OR UPDATE OF transcr
 CREATE TRIGGER trg_refresh_ranking_apos_venda AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH STATEMENT EXECUTE FUNCTION private.refresh_ranking_after_sales_change();
 CREATE TRIGGER trg_registra_desfecho_da_venda AFTER INSERT OR UPDATE OF status, loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.registra_desfecho_da_venda();
 CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER trg_sales_comissao_ao_virar_real AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((old.eh_teste AND (NOT new.eh_teste))) EXECUTE FUNCTION private.auto_create_commission();
 CREATE TRIGGER trg_sales_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, salesperson_id, closer_id, client_name, eh_teste ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_herda_marca_de_teste();
 CREATE TRIGGER trg_sales_marca_a_comissao AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((old.eh_teste IS DISTINCT FROM new.eh_teste)) EXECUTE FUNCTION private.tg_sales_marca_a_comissao();
 CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista();
