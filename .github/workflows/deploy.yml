@@ -46,8 +46,10 @@ permissions:
   contents: read
 
 concurrency:
+  # Cada pedido pode ter uma `ref` diferente: um novo nao pode derrubar o que ja esta em espera.
   group: deploy-production
   cancel-in-progress: false
+  queue: max
 
 # `version: latest` fazia o deploy das edge functions e o `db push` rodarem com um CLI
 # que muda sozinho: uma release do Supabase podia quebrar o deploy em produção sem
