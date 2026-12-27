@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#1840)",
    "chore(db): regenera schema.sql e snapshot apos as 4 migrations (20270330-20270333) (#1854)",
    "docs: relatório da auditoria front-end de 2026-12-25 (#1827)",
    "fix(hooks): alerta de padrão crítico de ganho/perda passa a ser enviado (#1826)",
-   "fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)",
-   "fix(ui): deixa claro que a lista de países é só cadastro (#1838)"
+   "fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

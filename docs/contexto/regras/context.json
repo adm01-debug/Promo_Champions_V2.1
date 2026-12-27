@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "e555c37d75ded35c91fac579f9113437e884724a",
+  "sha": "ce03f4777ab377e9adb74f5db138dcd9e9eec73e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-26 22:38 UTC",
+  "generated_at": "2026-12-27 07:12 UTC",
   "files_total": 5002,
   "code_files": 4543,
   "code_lines": 644745
@@ -387274,10 +387274,20 @@
   }
  },
  "git": {
-  "sha": "e555c37d75ded35c91fac579f9113437e884724a",
+  "sha": "ce03f4777ab377e9adb74f5db138dcd9e9eec73e",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ce03f47",
+    "date": "2026-12-27",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#1840)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "e555c37",
     "date": "2026-12-26",
@@ -387631,17 +387641,6 @@
      "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
      "supabase/tests/process_weekly_league_reset_guard_assertions.sql"
     ]
-   },
-   {
-    "sha": "fe7be4b",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(db): sales_outbox aceita quarentena e historico tambem no repo (#1791)",
-    "files": [
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "supabase/migrations/20270264000000_sales_outbox_constraint_quarentena_e_historico.sql",
-     "supabase/tests/sales_outbox_constraint_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -387670,8 +387669,12 @@
     2
    ],
    [
-    "scripts/db-audit/legacy-ledger-versions.txt",
-    2
+    "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    "graphify-out/manifest.json",
+    1
    ],
    [
     "docs/auditoria/2026-12-25-auditoria-front-end.md",
@@ -387719,10 +387722,6 @@
    ],
    [
     "src/components/security/BlockedRegionsPanel.test.tsx",
-    1
-   ],
-   [
-    "src/components/security/BlockedRegionsPanel.tsx",
     1
    ]
   ]
