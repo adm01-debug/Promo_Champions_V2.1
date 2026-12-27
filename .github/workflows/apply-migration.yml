@@ -37,8 +37,11 @@ permissions:
   contents: read
 
 concurrency:
+  # Sem `queue: max` o GitHub guarda UM pedido em espera por grupo, e o seguinte cancela o anterior: em
+  # 27/12/2026 a 20270339000000 saiu da fila assim. Com ele, ate 100 esperam a vez, na ordem.
   group: apply-migration-prod
   cancel-in-progress: false
+  queue: max
 
 jobs:
   apply:
