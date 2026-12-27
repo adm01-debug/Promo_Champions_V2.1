@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2826,
- "arestas": 11586,
+ "nos": 2828,
+ "arestas": 11592,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -58,7 +58,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 142
+   "importado_por": 143
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -137,16 +137,16 @@
    "importado_por": 44
   },
   {
-   "arquivo": "supabase/functions/_shared/business-date.ts",
-   "importado_por": 41
-  },
-  {
    "arquivo": "supabase/functions/_shared/http-envelope.ts",
-   "importado_por": 41
+   "importado_por": 43
   },
   {
    "arquivo": "src/components/ui/alert-dialog.tsx",
-   "importado_por": 40
+   "importado_por": 41
+  },
+  {
+   "arquivo": "supabase/functions/_shared/business-date.ts",
+   "importado_por": 41
   },
   {
    "arquivo": "supabase/functions/_shared/validation.ts",
@@ -190,6 +190,7 @@
   "public/sw.js",
   "supabase/functions/access-denied-alerts/config_guard_test.ts",
   "supabase/functions/aggregate-coaching-scorecard/pontuacao_test.ts",
+  "supabase/functions/auto-reassign-inactive/acesso_test.ts",
   "supabase/functions/auto-reassign-inactive/contract_test.ts",
   "supabase/functions/campaign-health-alert/authz_test.ts",
   "supabase/functions/check-lead-sla/embed_fk_test.ts",
@@ -236,6 +237,7 @@
   "supabase/functions/process-scheduled-sends/authz_test.ts",
   "supabase/functions/publish-client-to-singu/index_test.ts",
   "supabase/functions/race-commentary/index_test.ts",
+  "supabase/functions/ranking-api/escopo_time_test.ts",
   "supabase/functions/ranking-api/time_test.ts",
   "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
   "supabase/functions/receive-design-sync/contract_test.ts",

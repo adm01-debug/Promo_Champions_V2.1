@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `abd922b147` · branch `main` · 2026-12-27 12:52 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `17a95e9a5d` · branch `main` · 2026-12-27 15:49 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3623,6 +3623,7 @@ _nenhum item encontrado_
 | Constante | Valor | Arquivo |
 |---|---|---|
 | `HEATMAP_DAYS` | `35` | `src/components/activities/ActivityHeatmap.tsx` |
+| `REASSIGN_FUNCTION` | `'auto-reassign-inactive'` | `src/components/admin/BackendAutomationMonitor.tsx` |
 | `JANELA_HORAS` | `24` | `src/components/admin/BloqueiosWebhookOrcamentos.tsx` |
 | `ACAO_DO_WEBHOOK_DE_ORCAMENTOS` | `'receive-quote-sync'` | `src/components/admin/bloqueiosWebhook.ts` |
 | `ROLLBACK_ALERT_THRESHOLD` | `50` | `src/components/admin/connections/DbRollbackRatePanel.tsx` |
@@ -3921,8 +3922,7 @@ _nenhum item encontrado_
 | `BASE_BACKOFF_MS` | `60` | `supabase/functions/dispatch-webhook-retry/backoff.ts` |
 | `MAX_BACKOFF_MS` | `30` | `supabase/functions/dispatch-webhook-retry/backoff.ts` |
 | `BATCH_SIZE` | `20` | `supabase/functions/dispatch-webhook-retry/index.ts` |
-| `HTTP_TIMEOUT_MS` | `10` | `supabase/functions/dispatch-webhook-retry/index.ts` |
-| … +126 linhas — lista completa em `context.json` | | |
+| … +127 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4840,7 +4840,7 @@ _nenhum item encontrado_
 | Valor inválido | `src/components/sdr/SDRAlertHistory.tsx` |
 | Erro ao testar alertas | `src/components/sdr/TestSDRAlertButton.tsx` |
 | Arquivo inválido | `src/components/search/VisualSearchButton.tsx` |
-| … +950 linhas — lista completa em `context.json` | |
+| … +943 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -4926,6 +4926,7 @@ _nenhum item encontrado_
 | `blocker` | `supabase/functions/calculate-committee-coverage/index.ts` |
 | `string` | `supabase/functions/nlq-query/index.ts` |
 | `null` | `supabase/functions/ranking-api/index.ts` |
+| `sdr` | `supabase/functions/ranking-api/index.ts` |
 | `assistant` | `supabase/functions/sales-assistant-chat/index.ts` |
 | `closer` | `supabase/functions/sales-assistant-chat/index.ts` |
 | `sdr` | `supabase/functions/sales-assistant-chat/index.ts` |
@@ -4954,7 +4955,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20261214100000_venda_de_orcamento_nasce_com_territorio.sql` |
 | `admin` | `supabase/migrations/20261219360000_gera_segredo_webhook_winloss_no_servidor.sql` |
 
-## K. Testes como especificação (5036 testes em 678 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5044 testes em 679 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5144,6 +5145,7 @@ _nenhum item encontrado_
 | `tests/e2e/auth-navigation.spec.ts` | 9 | Authentication and Navigation Flows · should redirect unauthenticated users from /dashboard to /auth · should allow a user to login and see the dashboard · should navigate between pages after login … |
 | `scripts/check-edge-public-surface.test.mjs` | 8 | le so as secoes com verify_jwt = false · verify_jwt = false comentado nao conta como aberto · aberta sem credencial propria e violacao · aberta com credencial propria passa … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
+| `src/components/admin/BackendAutomationMonitor.test.tsx` | 8 | BackendAutomationMonitor — reatribuição automática · só conta antes de confirmar e mostra quantos clientes mudam · cancelar não reatribui ninguém · desligada nas configurações: avisa e não deixa confirmar … |
 | `src/components/admin/JsonbPiiScanPanel.test.tsx` | 8 | JsonbPiiScanPanel · só libera a varredura depois de um identificador · a prévia mostra por tabela e deixa claro que nada foi alterado · não oferece aplicar sem prévia, e só aplica após confirmar … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
@@ -5257,8 +5259,7 @@ _nenhum item encontrado_
 | `src/components/vendedores/GoalEditDialog.test.tsx` | 6 | GoalEditDialog — comissão · não deixa digitar comissão aqui: ela vem do Departamento Pessoal · GoalEditDialog — guarda de descarte · Esc fecha direto quando nada foi alterado … |
 | `src/components/winloss/CalibracaoPorEtapaPanel.test.tsx` | 6 | CalibracaoPorEtapaPanel · mostra faixas, desvio por negócio, flag e confiança · mostra estado vazio com a instrução certa para cada papel · vendedor comum não vê o botão de recalcular … |
 | `src/contexts/AuthContext.dispositivo.test.tsx` | 6 | AuthContext — aviso de login em aparelho novo · login de aparelho desconhecido registra o acesso uma vez só · SIGNED_IN repetido do mesmo usuário não registra de novo (nem manda 2º e-mail) · renovação de token e sessão inicial não contam como acesso novo … |
-| `src/hooks/useIdleTimeout.test.ts` | 6 | useIdleTimeout · não dispara timeout enquanto houver atividade · emite aviso no último minuto e encerra após o limite · mostra o aviso quando falta menos que warningMs … |
-| … +378 linhas — lista completa em `context.json` | | |
+| … +379 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

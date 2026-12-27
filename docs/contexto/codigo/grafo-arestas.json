@@ -369,6 +369,7 @@
    "src/lib/money.ts"
   ],
   "src/components/admin/BackendAutomationMonitor.tsx": [
+   "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14779,9 +14780,14 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
+  "supabase/functions/auto-reassign-inactive/acesso_test.ts": [
+   "supabase/functions/auto-reassign-inactive/index.ts"
+  ],
   "supabase/functions/auto-reassign-inactive/index.ts": [
+   "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
@@ -15716,9 +15722,13 @@
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/ranking-api/escopo_time_test.ts": [
+   "supabase/functions/ranking-api/index.ts"
+  ],
   "supabase/functions/ranking-api/index.ts": [
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/ranking-api/time.ts"

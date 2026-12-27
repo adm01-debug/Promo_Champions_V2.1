@@ -655,7 +655,7 @@
     "BackendAutomationMonitor"
    ],
    "export_default": null,
-   "linhas": 181,
+   "linhas": 267,
    "dominio": "components/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -17755,7 +17755,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 40,
+   "usado_por": 41,
    "orfao": false
   },
   {

@@ -1031,8 +1031,8 @@
   {
    "nome": "auto-reassign-inactive",
    "entrada": "supabase/functions/auto-reassign-inactive/index.ts",
-   "arquivos": 2,
-   "linhas": 415,
+   "arquivos": 3,
+   "linhas": 565,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1045,6 +1045,7 @@
     "salespeople"
    ],
    "rpcs": [
+    "is_admin_or_manager",
     "reassign_inactive_client_portfolio"
    ],
    "env": [
@@ -1053,10 +1054,15 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.teste",
+    "supabase.teste"
+   ],
    "usa_shared": [
+    "auth-client.ts",
     "cors.ts",
     "cron-job-auth.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "sale-statuses.ts"
    ],
@@ -4981,10 +4987,11 @@
   {
    "nome": "ranking-api",
    "entrada": "supabase/functions/ranking-api/index.ts",
-   "arquivos": 3,
-   "linhas": 616,
+   "arquivos": 4,
+   "linhas": 816,
    "verify_jwt": false,
    "metodos": [
+    "DELETE",
     "GET",
     "OPTIONS",
     "POST",
@@ -5007,10 +5014,14 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "edge.teste",
+    "supabase.teste"
+   ],
    "usa_shared": [
     "chunked-in.ts",
     "cors.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts"
    ],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "abd922b1473160ad6977b8b366c49ead7bdd3bf2",
+  "commit": "17a95e9a5d65ebfa149b71545dc7b0f7b23dbe29",
   "branch": "main",
-  "data_commit": "2026-12-27T09:40:34-03:00",
+  "data_commit": "2026-12-27T10:25:31-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "17a95e9",
+    "data": "2026-12-27",
+    "assunto": "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)"
+   },
    {
     "sha": "abd922b",
     "data": "2026-12-27",
@@ -126,14 +131,9 @@
     "sha": "d95c9b1",
     "data": "2026-12-25",
     "assunto": "docs(estado): veredito da substituicao do Bitrix e as 119 etapas verificadas no banco (#1789)"
-   },
-   {
-    "sha": "2830912",
-    "data": "2026-12-25",
-    "assunto": "fix(integracao): porta do Promo 360 passa a ser aceita pelo painel (#1808)"
    }
   ],
-  "arquivos_mudados_7d": 649,
+  "arquivos_mudados_7d": 655,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 133
+    "mudancas": 135
    },
    {
     "pasta": "src/components/race",
@@ -160,12 +160,12 @@
     "mudancas": 70
    },
    {
-    "pasta": "src/components/competitive",
+    "pasta": "src/components/win-loss",
     "mudancas": 68
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "pasta": "src/components/competitive",
+    "mudancas": 67
    },
    {
     "pasta": "src/components/dashboard",
@@ -314,9 +314,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5063,
-  "arquivos_codigo": 3538,
-  "linhas_codigo": 578867,
+  "arquivos_total": 5066,
+  "arquivos_codigo": 3541,
+  "linhas_codigo": 579439,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -328,7 +328,7 @@
   "tabelas": 456,
   "migrations": 992,
   "cron_jobs": 77,
-  "testes": 783,
+  "testes": 784,
   "workflows": 35,
   "scripts": 89,
   "docs_md": 315
@@ -651,8 +651,8 @@
    "linhas": 173
   },
   "src/components": {
-   "arquivos": 1592,
-   "linhas": 240694
+   "arquivos": 1593,
+   "linhas": 240914
   },
   "src/config": {
    "arquivos": 7,
@@ -668,7 +668,7 @@
   },
   "src/hooks": {
    "arquivos": 781,
-   "linhas": 93696
+   "linhas": 93698
   },
   "src/integrations": {
    "arquivos": 5,
@@ -707,8 +707,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 463,
-   "linhas": 87288
+   "arquivos": 465,
+   "linhas": 87638
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -843,7 +843,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 95
+  "arquivos_acima_500_linhas": 96
  },
  "todos": [
   {

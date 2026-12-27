@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 783,
+ "total": 784,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 643
+  "unit": 644
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 625
+   "arquivos": 626
   },
   {
    "padrao": "tests/",
@@ -399,6 +399,15 @@
     "src/components/admin/AdminQuickLinks.tsx"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/components/admin/BackendAutomationMonitor.test.tsx",
+   "tipo": "unit",
+   "linhas": 134,
+   "testa": [
+    "src/components/admin/BackendAutomationMonitor.tsx"
+   ],
+   "casos": 7
   },
   {
    "arquivo": "src/components/admin/bloqueiosWebhook.test.ts",
@@ -6498,6 +6507,7 @@
   "src/components/activities/SDRAlertSettings.tsx": 1,
   "src/components/activities/duelo.ts": 1,
   "src/components/admin/AdminQuickLinks.tsx": 1,
+  "src/components/admin/BackendAutomationMonitor.tsx": 1,
   "src/components/admin/BloqueiosWebhookOrcamentos.tsx": 1,
   "src/components/admin/DeletedRecordsPanel.tsx": 1,
   "src/components/admin/InviteUserDialog.tsx": 1,

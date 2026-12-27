@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3437)",
+   "TypeScript (3440)",
    "SQL (1069)",
    "Markdown (315)",
    "JavaScript (97)",
@@ -1973,7 +1973,15 @@
     "arquivos": 3
    },
    {
+    "host": "edge.teste",
+    "arquivos": 3
+   },
+   {
     "host": "outro.com",
+    "arquivos": 3
+   },
+   {
+    "host": "supabase.teste",
     "arquivos": 3
    },
    {
@@ -2137,10 +2145,6 @@
     "arquivos": 1
    },
    {
-    "host": "edge.teste",
-    "arquivos": 1
-   },
-   {
     "host": "example.invalid",
     "arquivos": 1
    },
@@ -2266,10 +2270,6 @@
    },
    {
     "host": "sub.test",
-    "arquivos": 1
-   },
-   {
-    "host": "supabase.teste",
     "arquivos": 1
    },
    {
@@ -2462,7 +2462,7 @@
    },
    {
     "papel": "closer",
-    "ocorrencias": 27
+    "ocorrencias": 28
    },
    {
     "papel": "admin",
@@ -2470,7 +2470,7 @@
    },
    {
     "papel": "sdr",
-    "ocorrencias": 24
+    "ocorrencias": 25
    },
    {
     "papel": "status",
@@ -2482,7 +2482,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 12
+    "ocorrencias": 13
    },
    {
     "papel": "manager",
