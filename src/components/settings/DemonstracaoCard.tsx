@@ -31,14 +31,14 @@ export function DemonstracaoCard() {
           <Switch
             id="mostrar-demonstracao"
             checked={ligada}
-            disabled={definir.isPending}
-            onCheckedChange={ligar => definir.mutate(ligar)}
+            onCheckedChange={ligar => void definir(ligar)}
           />
           <Label htmlFor="mostrar-demonstracao">Mostrar demonstração</Label>
         </div>
         <p className="text-sm text-muted-foreground">
-          Vale só para você, até desligar. Metas, comissões, prêmios e avisos ao
-          Financeiro e a Compras nunca usam esses dados.
+          Vale só para você, nesta aba, até desligar ou sair. É só para olhar: com ela
+          ligada as telas não gravam. Metas, comissões, prêmios e avisos a outros setores
+          nunca usam esses dados.
         </p>
       </CardContent>
     </Card>

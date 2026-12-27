@@ -20,8 +20,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      demonstracao_definir: {
-        Args: { p_ligada: boolean }
+      cadencia_e_de_teste: {
+        Args: { p_quote_id: string; p_sale_id: string }
         Returns: boolean
       }
       graphql: {
