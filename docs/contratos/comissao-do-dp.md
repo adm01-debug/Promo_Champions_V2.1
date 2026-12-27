@@ -18,7 +18,7 @@ não aplicada) só é executável dentro do banco do DP.
 
 Por isso o Champions aplica o padrão: `private.fn_commission_rule_for` devolve
 `app_config['comissao.percentual_padrao']` (4%) para qualquer vendedor. É a fonte única dos
-gatilhos de comissão e das telas.
+gatilhos de comissão e das telas. O padrão ainda não tem tela própria.
 
 ## O que falta (nada disso existe ainda)
 
@@ -29,7 +29,8 @@ O cálculo no Champions roda em gatilho do banco, que não chama API externa. O 
    `comissao.percentual.definido` v1, registrado no kit `Promo_Tarefas_Integra-o_Sistemas`:
    - `ids`: `dp_colaborador_id`, `dp_empresa_id`;
    - `dados`: `percentual`, `vigencia_inicio`, `vigencia_fim` (ou nulo), `origem`
-     (`pessoa` | `cargo` | `padrao_empresa` | `padrao_sistema`), `regra_id`;
+     (`pessoa` | `cargo` | `padrao_empresa` | `padrao_sistema`), `regra_id` (o mesmo na abertura e no
+     encerramento: é ele que liga os dois; cancelar = `vigencia_fim` antes do início);
    - quando: regra criada, encerrada ou cancelada, padrão alterado, troca de cargo,
      admissão; e uma carga inicial de todos os ativos.
      Quem decide o formato é o DP; uma ação nova na `colaboradores-api` com busca

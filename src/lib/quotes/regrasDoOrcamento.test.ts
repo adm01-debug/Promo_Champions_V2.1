@@ -13,6 +13,7 @@ const P: ParametroOrcamento = {
   pedido_minimo: 3500,
   pedido_minimo_modo: 'avisar',
   alteracao_aprovacao_horas: 4,
+  alteracao_aprovacao_modo: 'avisar',
 };
 
 describe('regras do orçamento', () => {
@@ -28,13 +29,15 @@ describe('regras do orçamento', () => {
     expect(avisoDePedidoMinimo(3499.99, 'BRL', P)).toMatch(/3\.500,00/);
     expect(avisoDePedidoMinimo(3500, 'BRL', P)).toBeNull();
     expect(avisoDePedidoMinimo(10, 'USD', P)).toBeNull();
+    expect(avisoDePedidoMinimo(1000, 'USD', P, 5.5)).toBeNull();
+    expect(avisoDePedidoMinimo(1000, 'USD', P, 3)).toMatch(/3\.500,00/);
     expect(avisoDePedidoMinimo(10, 'BRL', null)).toBeNull();
   });
 
   it('no modo bloquear diz que o envio não sai', () => {
     expect(
       avisoDePedidoMinimo(10, 'BRL', { ...P, pedido_minimo_modo: 'bloquear' })
-    ).toMatch(/não para enviar/);
+    ).toMatch(/só seguem com exceção/);
   });
 
   it('lê só as recusas do banco que têm texto para o usuário', () => {

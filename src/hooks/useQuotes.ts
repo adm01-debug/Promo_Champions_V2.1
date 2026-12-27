@@ -23,6 +23,7 @@ export interface Quote {
   description: string | null;
   total_value: number;
   currency?: string | null;
+  exchange_rate?: number | null;
   status: string;
   external_reference: string | null;
   valid_until: string | null;
@@ -510,7 +511,7 @@ export function useConvertQuoteToSale() {
     },
     onError: (err: Error) => {
       const code = parseConvertQuoteError(err.message);
-      toast.error(CONVERT_QUOTE_ERROR_MESSAGES[code]);
+      toast.error(recusaDoOrcamento(err) ?? CONVERT_QUOTE_ERROR_MESSAGES[code]);
     },
   });
 }

@@ -10,6 +10,7 @@ vi.mock('@/hooks/comercial/useParametroOrcamento', () => ({
       pedido_minimo: 3500,
       pedido_minimo_modo: regra.modo,
       alteracao_aprovacao_horas: 4,
+      alteracao_aprovacao_modo: 'avisar',
     },
   }),
 }));
@@ -51,11 +52,20 @@ describe('ExcecaoDePedidoMinimo', () => {
     expect(screen.queryByText(/^pedir:/)).not.toBeInTheDocument();
   });
 
-  it('some no valor mínimo, em outra moeda e depois do envio', () => {
+  it('continua disponível até virar pedido: enviado, vencido e aprovado', () => {
+    for (const status of ['sent', 'expired', 'approved']) {
+      const { unmount } = render(<ExcecaoDePedidoMinimo quote={orcamento({ status })} />);
+      expect(screen.getByText(/^pedir:/)).toBeInTheDocument();
+      unmount();
+    }
+  });
+
+  it('some no valor mínimo, na moeda que alcança o mínimo e quando já virou pedido', () => {
     for (const quote of [
       orcamento({ total_value: 3500 }),
-      orcamento({ currency: 'USD' }),
-      orcamento({ status: 'sent' }),
+      orcamento({ currency: 'USD', exchange_rate: 5.5 }),
+      orcamento({ status: 'converted' }),
+      orcamento({ status: 'approved', sale_id: 's1' }),
     ]) {
       const { container, unmount } = render(<ExcecaoDePedidoMinimo quote={quote} />);
       expect(container).toBeEmptyDOMElement();

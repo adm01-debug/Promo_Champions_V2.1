@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 195,
-    "paginas_distintas": 185,
-    "itens_de_menu": 231,
+    "urls": 198,
+    "paginas_distintas": 186,
+    "itens_de_menu": 235,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1071,
+    "hooks_distintos": 1087,
     "problemas": 0
   },
   "urls": [
@@ -265,15 +265,51 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 20,
+      "arquivos_lidos": 37,
       "hooks": [
+        {
+          "nome": "useAlteracoesPedido",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
         },
         {
+          "nome": "useCancelarAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useCancelarEnvioParcial",
+          "arquivo": "src/hooks/orders/useEnvioParcial.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
+          "nome": "useConfirmarClienteNaAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDecidirAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useEnviosParciaisDoPedido",
+          "arquivo": "src/hooks/orders/useEnvioParcial.ts"
+        },
+        {
           "nome": "useExcecoesDoPedido",
           "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
           "nome": "useOrder",
@@ -288,21 +324,84 @@
           "arquivo": "src/hooks/orders/useOrderTracking.ts"
         },
         {
+          "nome": "useOverrideQuoteApprovalFreeEmail",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
           "nome": "usePedirExcecaoComercial",
           "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "useQuoteApprovalEvidences",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useRegisterQuoteClientApproval",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useSolicitarAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useSolicitarEnvioParcial",
+          "arquivo": "src/hooks/orders/useEnvioParcial.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUploadQuoteApprovalEvidence",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         }
       ],
       "buckets": [],
-      "edges": [],
-      "rpcs": [],
+      "edges": [
+        "ip-gate",
+        "registrar-dispositivo-login"
+      ],
+      "rpcs": [
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
+        "get_user_permissions",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "override_quote_approval_free_email",
+        "pedido_envio_parcial_cancelar",
+        "pedido_envio_parcial_decidir",
+        "pedido_envio_parcial_fila",
+        "pedido_envio_parcial_solicitar",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
+        "register_quote_client_approval"
+      ],
       "tabelas": [
+        "blocked_ips",
         "comercial_excecao",
+        "ip_whitelist",
+        "known_devices",
+        "login_attempts",
         "nps_surveys",
         "order_items",
         "order_status_events",
         "orders",
         "page_analytics",
-        "quotes"
+        "pedido_envio_parcial",
+        "quote_client_approval_evidence",
+        "quotes",
+        "rate_limit_logs",
+        "salespeople",
+        "user_roles"
       ],
       "imports_quebrados": []
     },
@@ -321,7 +420,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 56,
+      "arquivos_lidos": 57,
       "hooks": [
         {
           "nome": "useAdminStats",
@@ -787,7 +886,7 @@
           "rotulo": "Gestão Comercial"
         }
       ],
-      "arquivos_lidos": 7,
+      "arquivos_lidos": 8,
       "hooks": [],
       "buckets": [],
       "edges": [],
@@ -1118,6 +1217,29 @@
         "salespeople",
         "user_roles"
       ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/envios-parciais",
+      "componente": "ComercialApprover",
+      "arquivo": "src/routes/AppRoutes.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Envios parciais",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 0,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
       "imports_quebrados": []
     },
     {
@@ -1838,7 +1960,7 @@
           "rotulo": "Regras de Comissão"
         }
       ],
-      "arquivos_lidos": 7,
+      "arquivos_lidos": 8,
       "hooks": [
         {
           "nome": "useCommissionRules",
@@ -1924,6 +2046,29 @@
         "pricing_rules",
         "products"
       ],
+      "imports_quebrados": []
+    },
+    {
+      "caminho": "/admin/regras-do-orcamento",
+      "componente": "ComercialApprover",
+      "arquivo": "src/routes/AppRoutes.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Regras do orçamento",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 0,
+      "hooks": [],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [],
+      "tabelas": [],
       "imports_quebrados": []
     },
     {
@@ -3033,6 +3178,126 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/alteracoes-de-pedido",
+      "componente": "AlteracoesDePedido",
+      "arquivo": "src/pages/AlteracoesDePedido.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Alterações de pedido",
+          "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Alterações de pedido",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 17,
+      "hooks": [
+        {
+          "nome": "useAlteracoesPedido",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useAprovadoresDeAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useAuth",
+          "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCancelarAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useCheckIPStatus",
+          "arquivo": "src/hooks/useSecurityMonitoring.ts"
+        },
+        {
+          "nome": "useConfirmarClienteNaAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDecidirAlteracao",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDefinirAprovador",
+          "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useIdleTimeout",
+          "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useOverrideQuoteApprovalFreeEmail",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "usePermissions",
+          "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "useQuoteApprovalEvidences",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useRegisterQuoteClientApproval",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useToast",
+          "arquivo": "src/hooks/use-toast.ts"
+        },
+        {
+          "nome": "useUploadQuoteApprovalEvidence",
+          "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [
+        "ip-gate",
+        "registrar-dispositivo-login"
+      ],
+      "rpcs": [
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
+        "get_user_permissions",
+        "is_ip_blocked",
+        "is_ip_whitelisted",
+        "override_quote_approval_free_email",
+        "record_failed_login_attempt",
+        "record_successful_login_attempt",
+        "register_quote_client_approval"
+      ],
+      "tabelas": [
+        "blocked_ips",
+        "ip_whitelist",
+        "known_devices",
+        "login_attempts",
+        "quote_client_approval_evidence",
+        "rate_limit_logs",
+        "salespeople",
+        "user_roles"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/analytics",
       "componente": "Analytics",
       "arquivo": "src/pages/Analytics.tsx",
@@ -3051,7 +3316,7 @@
           "rotulo": "Analytics Vendas"
         }
       ],
-      "arquivos_lidos": 79,
+      "arquivos_lidos": 80,
       "hooks": [
         {
           "nome": "useABCAnalysis",
@@ -3270,6 +3535,7 @@
       "tabelas": [
         "deal_stage_history",
         "sales",
+        "salespeople",
         "salespeople_public"
       ],
       "imports_quebrados": []
@@ -3603,7 +3869,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 87,
+      "arquivos_lidos": 88,
       "hooks": [
         {
           "nome": "useAuth",
@@ -3837,7 +4103,6 @@
         "sales_streaks",
         "salespeople",
         "salesperson_badges",
-        "salesperson_leagues",
         "salesperson_xp",
         "tournament_matches",
         "tournament_participants",
@@ -3935,7 +4200,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4033,7 +4298,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 47,
       "hooks": [
         {
           "nome": "useActivities",
@@ -4060,10 +4325,6 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
-          "nome": "useContactFrequencyRules",
-          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
-        },
-        {
           "nome": "useCreateActivity",
           "arquivo": "src/hooks/activities/useActivities.ts"
         },
@@ -4078,10 +4339,6 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
-        },
-        {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "usePagination",
@@ -4137,19 +4394,14 @@
         "activity_audit_logs",
         "activity_goals",
         "blocked_ips",
-        "cadence_tasks",
-        "call_logs",
         "clients",
         "ip_whitelist",
         "known_devices",
         "login_attempts",
         "rate_limit_logs",
-        "sales",
         "sales_goals",
         "salespeople",
-        "salesperson_preferences",
-        "sdr_alert_configs",
-        "twilio_call_sessions"
+        "sdr_alert_configs"
       ],
       "imports_quebrados": []
     },
@@ -4483,7 +4735,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4568,7 +4820,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useBIGestor",
@@ -4740,7 +4992,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 26,
+      "arquivos_lidos": 27,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4889,7 +5141,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 73,
+      "arquivos_lidos": 72,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -5020,10 +5272,6 @@
           "arquivo": "src/hooks/cadences/useLeadLogs.ts"
         },
         {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
-        },
-        {
           "nome": "useMessageTemplates",
           "arquivo": "src/hooks/useMultichannel.ts"
         },
@@ -5093,7 +5341,8 @@
         "auto-enroll-cadence",
         "ip-gate",
         "process-cadence-tasks",
-        "registrar-dispositivo-login"
+        "registrar-dispositivo-login",
+        "send-cadence-alert"
       ],
       "rpcs": [
         "arquivar_cadencia",
@@ -5112,7 +5361,6 @@
         "record_successful_login_attempt"
       ],
       "tabelas": [
-        "activities",
         "blocked_ips",
         "cadence_ab_assignments",
         "cadence_ab_tests",
@@ -5125,7 +5373,6 @@
         "cadence_tasks",
         "cadence_versions",
         "cadences",
-        "call_logs",
         "channel_interactions",
         "error_logs",
         "intent_audit_logs",
@@ -5140,7 +5387,6 @@
         "salespeople",
         "salesperson_preferences",
         "tabela",
-        "twilio_call_sessions",
         "user_roles"
       ],
       "imports_quebrados": []
@@ -5567,7 +5813,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 32,
+      "arquivos_lidos": 33,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -5651,7 +5897,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAnalyzeSkillGaps",
@@ -5801,7 +6047,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 18,
       "hooks": [
         {
           "nome": "useAuth",
@@ -6163,10 +6409,6 @@
           "arquivo": "src/hooks/useSystemSoundSettings.ts"
         },
         {
-          "nome": "useTerritoryOptions",
-          "arquivo": "src/hooks/sales/useTerritoryOptions.ts"
-        },
-        {
           "nome": "useToast",
           "arquivo": "src/hooks/use-toast.ts"
         },
@@ -6261,7 +6503,6 @@
         "tasks",
         "team_custom_fields",
         "teams",
-        "territories",
         "user_2fa",
         "user_2fa_backup_codes",
         "user_mfa_settings",
@@ -6312,7 +6553,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 82,
+      "arquivos_lidos": 83,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -6674,7 +6915,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 82,
+      "arquivos_lidos": 83,
       "hooks": [
         {
           "nome": "useAggregateCoachingScorecard",
@@ -7051,7 +7292,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 48,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAccountTiers",
@@ -7080,6 +7321,14 @@
         {
           "nome": "useDeletePlaybook",
           "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+        },
+        {
+          "nome": "useDeleteQbr",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useDeleteRenewal",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
         },
         {
           "nome": "useEstadoPedidosCs360",
@@ -7122,8 +7371,24 @@
           "arquivo": "src/components/customer-success/cs360HubUtils.ts"
         },
         {
+          "nome": "useQbrSchedules",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useRenewals",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
           "nome": "useSavePlaybook",
           "arquivo": "src/hooks/customer-success/useExpansionPlaybooks.ts"
+        },
+        {
+          "nome": "useSaveQbr",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
+        },
+        {
+          "nome": "useSaveRenewal",
+          "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts"
         },
         {
           "nome": "useSessionManagement",
@@ -7174,7 +7439,9 @@
         "known_devices",
         "login_attempts",
         "product_usage_events",
+        "qbr_schedule",
         "rate_limit_logs",
+        "renewals",
         "salespeople",
         "user_roles"
       ],
@@ -7189,7 +7456,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 229,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -7646,7 +7913,6 @@
         "salespeople",
         "salespeople_public",
         "salesperson_badges",
-        "salesperson_leagues",
         "salesperson_xp",
         "sdr_alert_history",
         "sdr_performance_settings",
@@ -7691,7 +7957,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 42,
+      "arquivos_lidos": 44,
       "hooks": [
         {
           "nome": "useAuth",
@@ -7816,7 +8082,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 227,
+      "arquivos_lidos": 229,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -8273,7 +8539,6 @@
         "salespeople",
         "salespeople_public",
         "salesperson_badges",
-        "salesperson_leagues",
         "salesperson_xp",
         "sdr_alert_history",
         "sdr_performance_settings",
@@ -9424,7 +9689,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 28,
+      "arquivos_lidos": 23,
       "hooks": [
         {
           "nome": "useAuth",
@@ -9441,10 +9706,6 @@
         {
           "nome": "useCheckIPStatus",
           "arquivo": "src/hooks/useSecurityMonitoring.ts"
-        },
-        {
-          "nome": "useContactFrequencyRules",
-          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useCreateQueue",
@@ -9465,10 +9726,6 @@
         {
           "nome": "useInitiateCall",
           "arquivo": "src/hooks/dialer/useClickToCall.ts"
-        },
-        {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useLogCall",
@@ -9539,9 +9796,7 @@
       ],
       "tabelas": [
         "account_contacts",
-        "activities",
         "blocked_ips",
-        "cadence_tasks",
         "call_logs",
         "channel_credentials",
         "dialer_queue_items",
@@ -9552,7 +9807,6 @@
         "rate_limit_logs",
         "sales",
         "salespeople",
-        "salesperson_preferences",
         "twilio_call_sessions",
         "user_roles"
       ],
@@ -10737,7 +10991,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 36,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11046,7 +11300,7 @@
           "rotulo": "Metas Atuais"
         }
       ],
-      "arquivos_lidos": 25,
+      "arquivos_lidos": 26,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -11116,7 +11370,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 55,
+      "arquivos_lidos": 53,
       "hooks": [
         {
           "nome": "useAchievements",
@@ -11159,10 +11413,6 @@
           "arquivo": "src/hooks/crm/useClients.ts"
         },
         {
-          "nome": "useContactFrequencyRules",
-          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
-        },
-        {
           "nome": "useCreateActivity",
           "arquivo": "src/hooks/activities/useActivities.ts"
         },
@@ -11173,10 +11423,6 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
-        },
-        {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useSalespeople",
@@ -11221,8 +11467,6 @@
         "activity_goals",
         "app_config",
         "blocked_ips",
-        "cadence_tasks",
-        "call_logs",
         "clients",
         "ip_whitelist",
         "known_devices",
@@ -11231,9 +11475,7 @@
         "sales",
         "sales_goals",
         "salespeople",
-        "salesperson_preferences",
         "salesperson_xp",
-        "twilio_call_sessions",
         "xp_history"
       ],
       "imports_quebrados": []
@@ -11647,7 +11889,7 @@
           "rotulo": "Notificações"
         }
       ],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -11892,7 +12134,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 46,
+      "arquivos_lidos": 51,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11935,6 +12177,10 @@
           "arquivo": "src/hooks/cadences/useQuoteCadences.ts"
         },
         {
+          "nome": "useExcecoesDoPedido",
+          "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
+        },
+        {
           "nome": "useFormDraft",
           "arquivo": "src/hooks/useFormDraft.ts"
         },
@@ -11945,6 +12191,14 @@
         {
           "nome": "useOverrideQuoteApprovalFreeEmail",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useParametroOrcamento",
+          "arquivo": "src/hooks/comercial/useParametroOrcamento.ts"
+        },
+        {
+          "nome": "usePedirExcecaoComercial",
+          "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
         },
         {
           "nome": "usePermissions",
@@ -12006,6 +12260,8 @@
         "comercial_desconto_decidir",
         "comercial_desconto_fila",
         "comercial_desconto_solicitar",
+        "comercial_parametro_orcamento_definir",
+        "comercial_parametro_orcamento_vigente",
         "devolver_cadencia_ao_uso",
         "enroll_quote_in_cadence",
         "fn_convert_quote_to_sale",
@@ -12027,6 +12283,8 @@
         "cadence_tasks",
         "cadences",
         "comercial_alcada_desconto",
+        "comercial_excecao",
+        "comercial_parametro_orcamento",
         "ip_whitelist",
         "known_devices",
         "login_attempts",
@@ -12133,13 +12391,13 @@
         "known_devices",
         "kudos",
         "league_history",
+        "league_members",
         "login_attempts",
         "rate_limit_logs",
         "sales",
         "sales_streaks",
         "salespeople",
         "salesperson_badges",
-        "salesperson_leagues",
         "salesperson_xp",
         "weekly_matchups",
         "xp_history"
@@ -12534,7 +12792,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 26,
+      "arquivos_lidos": 27,
       "hooks": [
         {
           "nome": "useAssignClient",
@@ -12835,7 +13093,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 39,
+      "arquivos_lidos": 40,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14995,7 +15253,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 9,
+      "arquivos_lidos": 10,
       "hooks": [
         {
           "nome": "useCommissionRates",
@@ -15183,7 +15441,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 92,
+      "arquivos_lidos": 91,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -15212,10 +15470,6 @@
         {
           "nome": "useClients",
           "arquivo": "src/hooks/crm/useClients.ts"
-        },
-        {
-          "nome": "useContactFrequencyRules",
-          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useConversationAnalyses",
@@ -15260,10 +15514,6 @@
         {
           "nome": "useLeadTemperatureDistribution",
           "arquivo": "src/hooks/useSDRMetrics.ts"
-        },
-        {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useNextItem",
@@ -15367,7 +15617,6 @@
         "app_config",
         "audit_logs",
         "blocked_ips",
-        "cadence_tasks",
         "call_logs",
         "channel_credentials",
         "clients",
@@ -15385,7 +15634,6 @@
         "sales",
         "sales_goals",
         "salespeople",
-        "salesperson_preferences",
         "salesperson_xp",
         "sdr_alert_history",
         "sdr_performance_settings",
@@ -15783,7 +16031,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 50,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16017,7 +16265,7 @@
           "rotulo": "Atribuições SDR"
         }
       ],
-      "arquivos_lidos": 15,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useAvailableClosers",
@@ -16138,7 +16386,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 80,
+      "arquivos_lidos": 76,
       "hooks": [
         {
           "nome": "useAudio",
@@ -16167,10 +16415,6 @@
         {
           "nome": "useClients",
           "arquivo": "src/hooks/crm/useClients.ts"
-        },
-        {
-          "nome": "useContactFrequencyRules",
-          "arquivo": "src/hooks/sales/useContactFrequencyRules.ts"
         },
         {
           "nome": "useCreateActivity",
@@ -16203,10 +16447,6 @@
         {
           "nome": "useIndexEntity",
           "arquivo": "src/hooks/semantic/useIndexEntity.ts"
-        },
-        {
-          "nome": "useLimiteDeLigacoes",
-          "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts"
         },
         {
           "nome": "useProductRecommendations",
@@ -16315,7 +16555,6 @@
         "cadence_steps",
         "cadence_tasks",
         "cadences",
-        "call_logs",
         "circuit_breaker_events",
         "clients",
         "ip_whitelist",
@@ -16328,10 +16567,8 @@
         "sales_goals",
         "sales_with_markup",
         "salespeople",
-        "salesperson_preferences",
         "saved_filters",
         "territories",
-        "twilio_call_sessions",
         "user_app_settings",
         "user_roles",
         "whatsapp_conversations"
@@ -16364,7 +16601,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 62,
+      "arquivos_lidos": 64,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16509,7 +16746,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 59,
+      "arquivos_lidos": 60,
       "hooks": [
         {
           "nome": "useAudio",
@@ -17536,6 +17773,13 @@
         "/admin/saude-operacional"
       ]
     },
+    "useAlteracoesPedido": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useAlternarAgendamento": {
       "arquivo": "src/hooks/reporting/useReportSchedules.ts",
       "urls": [
@@ -17641,6 +17885,12 @@
       "arquivo": "src/hooks/agents/useApproveAgentRun.ts",
       "urls": [
         "/agentes"
+      ]
+    },
+    "useAprovadoresDeAlteracao": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
       ]
     },
     "useArchiveAsset": {
@@ -17758,6 +18008,7 @@
       "urls": [
         "/abm",
         "/acesso-negado",
+        "/acompanhamento-pedidos/:id",
         "/admin",
         "/admin/analise-credito",
         "/admin/comissoes",
@@ -17771,6 +18022,7 @@
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
+        "/alteracoes-de-pedido",
         "/analytics",
         "/analytics/win-loss",
         "/aprovacoes",
@@ -18283,6 +18535,19 @@
         "/engagement/send-time"
       ]
     },
+    "useCancelarAlteracao": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
+    "useCancelarEnvioParcial": {
+      "arquivo": "src/hooks/orders/useEnvioParcial.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useCapturarSnapshotDaArena": {
       "arquivo": "src/hooks/race/useSnapshotsDaArena.ts",
       "urls": [
@@ -18358,6 +18623,7 @@
       "urls": [
         "/abm",
         "/acesso-negado",
+        "/acompanhamento-pedidos/:id",
         "/admin",
         "/admin/analise-credito",
         "/admin/comissoes",
@@ -18371,6 +18637,7 @@
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
+        "/alteracoes-de-pedido",
         "/analytics",
         "/analytics/win-loss",
         "/aprovacoes",
@@ -18855,6 +19122,13 @@
         "/revenue-intelligence"
       ]
     },
+    "useConfirmarClienteNaAlteracao": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useConsultaEmail": {
       "arquivo": "src/hooks/security/useAdminSeguranca.ts",
       "urls": [
@@ -18870,13 +19144,8 @@
     "useContactFrequencyRules": {
       "arquivo": "src/hooks/sales/useContactFrequencyRules.ts",
       "urls": [
-        "/atividades",
         "/cadencias",
-        "/cadencias-orcamentos",
-        "/engagement/dialer",
-        "/metas-atividades",
-        "/sdr",
-        "/vendas"
+        "/cadencias-orcamentos"
       ]
     },
     "useContactSendProfile": {
@@ -19590,6 +19859,13 @@
         "/aprovacoes"
       ]
     },
+    "useDecidirAlteracao": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useDecidirTeste": {
       "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
       "urls": [
@@ -19612,6 +19888,12 @@
       "arquivo": "src/hooks/crm/useDeduplicationScan.ts",
       "urls": [
         "/deduplicacao"
+      ]
+    },
+    "useDefinirAprovador": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
       ]
     },
     "useDeleteAccount": {
@@ -19763,6 +20045,12 @@
         "/produtos"
       ]
     },
+    "useDeleteQbr": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useDeleteQueue": {
       "arquivo": "src/hooks/dialer/usePowerDialer.ts",
       "urls": [
@@ -19785,6 +20073,12 @@
       "arquivo": "src/hooks/conversational/useCallRecordings.ts",
       "urls": [
         "/conversational-intelligence/gravacoes"
+      ]
+    },
+    "useDeleteRenewal": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
       ]
     },
     "useDeleteReportEmbedToken": {
@@ -20102,6 +20396,12 @@
         "/cadencias"
       ]
     },
+    "useEnviosParciaisDoPedido": {
+      "arquivo": "src/hooks/orders/useEnvioParcial.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useEstadoPedidosCs360": {
       "arquivo": "src/hooks/customer-success/useEstadoPedidosCs360.ts",
       "urls": [
@@ -20133,7 +20433,8 @@
     "useExcecoesDoPedido": {
       "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts",
       "urls": [
-        "/acompanhamento-pedidos/:id"
+        "/acompanhamento-pedidos/:id",
+        "/orcamentos"
       ]
     },
     "useExcluirExperimento": {
@@ -20543,6 +20844,7 @@
       "urls": [
         "/abm",
         "/acesso-negado",
+        "/acompanhamento-pedidos/:id",
         "/admin",
         "/admin/analise-credito",
         "/admin/comissoes",
@@ -20556,6 +20858,7 @@
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
+        "/alteracoes-de-pedido",
         "/analytics",
         "/analytics/win-loss",
         "/aprovacoes",
@@ -20923,17 +21226,6 @@
       "arquivo": "src/hooks/gamification/useLevelUpCelebration.ts",
       "urls": [
         "/vendedores"
-      ]
-    },
-    "useLimiteDeLigacoes": {
-      "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts",
-      "urls": [
-        "/atividades",
-        "/cadencias",
-        "/engagement/dialer",
-        "/metas-atividades",
-        "/sdr",
-        "/vendas"
       ]
     },
     "useLimpezaLogs": {
@@ -21449,6 +21741,8 @@
     "useOverrideQuoteApprovalFreeEmail": {
       "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
       "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido",
         "/orcamentos"
       ]
     },
@@ -21467,6 +21761,12 @@
         "/produtos"
       ]
     },
+    "useParametroOrcamento": {
+      "arquivo": "src/hooks/comercial/useParametroOrcamento.ts",
+      "urls": [
+        "/orcamentos"
+      ]
+    },
     "usePauseCadence": {
       "arquivo": "src/hooks/useCadences.ts",
       "urls": [
@@ -21482,7 +21782,8 @@
     "usePedirExcecaoComercial": {
       "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts",
       "urls": [
-        "/acompanhamento-pedidos/:id"
+        "/acompanhamento-pedidos/:id",
+        "/orcamentos"
       ]
     },
     "usePendingApprovals": {
@@ -21507,6 +21808,8 @@
     "usePermissions": {
       "arquivo": "src/hooks/usePermissions.ts",
       "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido",
         "/orcamentos",
         "/revenue-intelligence",
         "/webhooks"
@@ -21792,6 +22095,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useQbrSchedules": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useQuestionAnalysis": {
       "arquivo": "src/hooks/conversational/useQuestionAnalysis.ts",
       "urls": [
@@ -21852,6 +22161,8 @@
     "useQuoteApprovalEvidences": {
       "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
       "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido",
         "/orcamentos"
       ]
     },
@@ -22303,6 +22614,8 @@
     "useRegisterQuoteClientApproval": {
       "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
       "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido",
         "/orcamentos"
       ]
     },
@@ -22408,6 +22721,12 @@
       "arquivo": "src/hooks/coaching/useCoachingConfig.ts",
       "urls": [
         "/admin/coaching-config"
+      ]
+    },
+    "useRenewals": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
       ]
     },
     "useReorderPlaybookItems": {
@@ -22990,6 +23309,18 @@
         "/customer-success-360"
       ]
     },
+    "useSaveQbr": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
+    "useSaveRenewal": {
+      "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
+      "urls": [
+        "/customer-success-360"
+      ]
+    },
     "useSaveWinLossView": {
       "arquivo": "src/hooks/win-loss/useWinLossSavedViews.ts",
       "urls": [
@@ -23318,10 +23649,22 @@
         "/sdr"
       ]
     },
+    "useSolicitarAlteracao": {
+      "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useSolicitarDesconto": {
       "arquivo": "src/hooks/comercial/useAlcadaDesconto.ts",
       "urls": [
         "/orcamentos"
+      ]
+    },
+    "useSolicitarEnvioParcial": {
+      "arquivo": "src/hooks/orders/useEnvioParcial.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useSoundSettings": {
@@ -23609,7 +23952,6 @@
     "useTerritoryOptions": {
       "arquivo": "src/hooks/sales/useTerritoryOptions.ts",
       "urls": [
-        "/configuracoes",
         "/vendas"
       ]
     },
@@ -23637,6 +23979,7 @@
       "urls": [
         "/abm",
         "/acesso-negado",
+        "/acompanhamento-pedidos/:id",
         "/admin",
         "/admin/analise-credito",
         "/admin/comissoes",
@@ -23651,6 +23994,7 @@
         "/admin/v4-callbacks",
         "/admin/webhooks-alert-settings",
         "/admin/webhooks-dead-letters",
+        "/alteracoes-de-pedido",
         "/analytics",
         "/analytics/win-loss",
         "/aprovacoes",
@@ -24251,6 +24595,8 @@
     "useUploadQuoteApprovalEvidence": {
       "arquivo": "src/hooks/useQuoteApprovalEvidence.ts",
       "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido",
         "/orcamentos"
       ]
     },
@@ -24338,6 +24684,7 @@
         "/admin/tarefas",
         "/admin/v4-callbacks",
         "/admin/webhooks-dead-letters",
+        "/alteracoes-de-pedido",
         "/analytics/win-loss",
         "/aprovacoes",
         "/arena",
