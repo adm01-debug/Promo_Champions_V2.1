@@ -7,6 +7,8 @@ vi.mock('@/integrations/supabase/client', async () => {
   const { fakeSupabase } = await import('@/test/g3SupabaseFake');
   return { supabase: fakeSupabase };
 });
+const demo = vi.hoisted(() => ({ ligada: false }));
+vi.mock('@/hooks/admin/useDemonstracao', () => ({ useDemonstracao: () => demo }));
 // O gráfico em si (recharts) não mede nada em jsdom: o que importa aqui é o dado e os estados.
 vi.mock('recharts', () => {
   const Nulo = ({ children }: { children?: unknown }) => <div>{children as never}</div>;
@@ -26,7 +28,10 @@ vi.mock('recharts', () => {
 import { SalesMonthlySeriesChart } from './SalesMonthlySeriesChart';
 
 describe('SalesMonthlySeriesChart', () => {
-  beforeEach(() => limparFake());
+  beforeEach(() => {
+    limparFake();
+    demo.ligada = false;
+  });
 
   it('resume receita, ganhos, perdidos e taxa de ganho da série', async () => {
     responder('from:monthly_sales_summary', {
@@ -41,6 +46,31 @@ describe('SalesMonthlySeriesChart', () => {
       await screen.findByText(/4 ganhos · 2 perdidos · 66.7% de ganho/)
     ).toBeInTheDocument();
     expect(screen.getByText(/R\$\s?3\.000/)).toBeInTheDocument();
+  });
+
+  it('a demonstração só entra na soma com a chave ligada', async () => {
+    const mes = {
+      month: '2026-11',
+      revenue: 2000,
+      deals: 4,
+      won_deals: 3,
+      lost_deals: 1,
+      demo_revenue: 5000,
+      demo_deals: 2,
+      demo_won_deals: 1,
+      demo_lost_deals: 1,
+    };
+    responder('from:monthly_sales_summary', { data: [mes] });
+    const { unmount } = renderComQuery(<SalesMonthlySeriesChart />);
+    expect(await screen.findByText(/3 ganhos · 1 perdidos/)).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s?2\.000/)).toBeInTheDocument();
+    unmount();
+
+    demo.ligada = true;
+    responder('from:monthly_sales_summary', { data: [mes] });
+    renderComQuery(<SalesMonthlySeriesChart />);
+    expect(await screen.findByText(/4 ganhos · 2 perdidos/)).toBeInTheDocument();
+    expect(screen.getByText(/R\$\s?7\.000/)).toBeInTheDocument();
   });
 
   it('mostra o estado vazio', async () => {

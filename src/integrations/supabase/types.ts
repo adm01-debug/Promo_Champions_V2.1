@@ -20,6 +20,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      demonstracao_definir: {
+        Args: { p_ligada: boolean }
+        Returns: boolean
+      }
       graphql: {
         Args: {
           extensions?: Json
@@ -28,6 +32,24 @@ export type Database = {
           variables?: Json
         }
         Returns: Json
+      }
+      ranking_com_demonstracao: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          deals_count: number
+          id: string
+          leads_count: number
+          name: string
+          rank: number
+          role: Database["public"]["Enums"]["salesperson_role"]
+          total_sales: number
+        }[]
+      }
+      ve_demonstracao: { Args: never; Returns: boolean }
+      vendedor_e_de_teste: {
+        Args: { p_vendedor: string }
+        Returns: boolean
       }
     }
     Enums: {
@@ -12333,6 +12355,10 @@ export type Database = {
       monthly_sales_summary: {
         Row: {
           deals: number | null
+          demo_deals: number
+          demo_lost_deals: number
+          demo_revenue: number
+          demo_won_deals: number
           lost_deals: number
           month: string
           revenue: number | null
@@ -12342,6 +12368,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           deals?: number | null
+          demo_deals?: number
+          demo_lost_deals?: number
+          demo_revenue?: number
+          demo_won_deals?: number
           lost_deals?: number
           month: string
           revenue?: number | null
@@ -12350,6 +12380,10 @@ export type Database = {
         }
         Update: {
           deals?: number | null
+          demo_deals?: number
+          demo_lost_deals?: number
+          demo_revenue?: number
+          demo_won_deals?: number
           lost_deals?: number
           month?: string
           revenue?: number | null
