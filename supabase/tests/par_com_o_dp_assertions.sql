@@ -98,6 +98,17 @@ SELECT pg_temp.recusa($$SELECT public.colaborador_dp_desfazer('dp-ana', ' ')$$, 
 SELECT pg_temp.recusa($$SELECT public.colaborador_dp_desfazer('dp-fora', 'nao tem par')$$, 'SEM_PAR');
 SELECT public.colaborador_dp_desfazer('dp-ana', 'era outra Ana');
 SELECT pg_temp.exige(pg_temp.lista('dp-ana') = 'aguardando_par|email|2|-' AND (SELECT count(*) = 0 FROM private.vendedor_dp WHERE salesperson_id = pg_temp.u(2)) AND pg_temp.conta(2) = 'entra|ativo|0', 'desfeito: ' || pg_temp.lista('dp-ana'));
+-- homonimo confirmado por engano: desfazer devolve o acesso, e o par certo e bloqueado
+SELECT public.colaborador_dp_desfazer('dp-bruno', 'era o homonimo');
+SELECT pg_temp.exige(pg_temp.conta(3) = 'entra|ativo|0', 'desfazer devolve o acesso que o par tirou: ' || pg_temp.conta(3));
+SELECT pg_temp.exige(public.colaborador_dp_confirmar('dp-bruno', pg_temp.u(5)) = 'bloqueado', 'o par certo perde o acesso');
+SELECT pg_temp.exige(pg_temp.conta(5) = 'bloqueada|inativo|0' AND pg_temp.conta(3) = 'entra|ativo|0', 'so o certo fica bloqueado: ' || pg_temp.conta(5));
+-- segundo cadastro de vendedor da mesma pessoa ja desligada: sai junto
+SELECT pg_temp.entra(NULL);
+INSERT INTO public.salespeople (id, name, email, is_active) VALUES (pg_temp.u(6), 'Caio 2', 'par6@teste.local', true);
+SELECT pg_temp.entra(1);
+SELECT public.colaborador_dp_confirmar('dp-bruno', pg_temp.u(6));
+SELECT pg_temp.exige((SELECT NOT is_active FROM public.salespeople WHERE id = pg_temp.u(6)), 'segundo cadastro sai junto');
 SELECT pg_temp.exige((SELECT string_agg(acao || COALESCE(':' || motivo, ''), ' ' ORDER BY id) FROM private.colaborador_dp_trilha WHERE dp_colaborador_id = 'dp-ana' AND feito_por = pg_temp.u(1)) = 'confirmado desfeito:era outra Ana', 'trilha');
 SELECT pg_temp.exige((SELECT NOT bool_or(has_table_privilege('authenticated', t, 'SELECT')) FROM unnest(ARRAY['private.colaborador_dp', 'private.colaborador_dp_trilha']) t), 'tabelas fechadas');
 SELECT 'par_com_o_dp: OK' AS result;

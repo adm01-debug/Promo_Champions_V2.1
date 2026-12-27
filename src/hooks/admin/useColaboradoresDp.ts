@@ -91,7 +91,7 @@ export function useColaboradoresDp() {
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Par desfeito. O acesso da pessoa não mudou.');
+      toast.success('Par desfeito.');
     },
     ...comum,
   });

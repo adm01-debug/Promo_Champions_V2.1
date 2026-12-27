@@ -114,6 +114,20 @@ describe('pessoas do Departamento Pessoal', () => {
     });
   });
 
+  it('desfazer o par de quem foi desligado avisa que o acesso volta', async () => {
+    const pessoa = abre({
+      ativo: false,
+      situacao: 'confirmado',
+      login_nome: 'Ana',
+      sugestao_forca: null,
+    });
+    await pessoa.click(await screen.findByRole('button', { name: 'Desfazer o par' }));
+    expect(
+      screen.getByText(/O acesso que este par retirou volta para Ana/)
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Logins sem par: 1/)).toBeInTheDocument();
+  });
+
   it('lista vazia e falha têm aviso próprio', async () => {
     abre();
     expect(await screen.findByText(/ainda não mandou ninguém/)).toBeInTheDocument();

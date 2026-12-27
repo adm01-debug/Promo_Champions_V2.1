@@ -34,6 +34,9 @@ const SITUACAO: Record<ColaboradorDp['situacao'], string> = {
 const chaveDoLogin = (l: Pick<LoginSemPar, 'vendedor_id' | 'login_id'>) =>
   `${l.vendedor_id ?? ''}|${l.login_id ?? ''}`;
 
+const nomeDoLogin = (l: LoginSemPar) =>
+  [l.nome, l.email !== l.nome && l.email].filter(Boolean).join(' · ');
+
 function Pessoa({
   pessoa: p,
   logins,
@@ -81,28 +84,35 @@ function Pessoa({
               Desfazer o par
             </Button>
           ) : (
-            <div className="flex flex-wrap items-end gap-2">
-              <div className="space-y-1">
-                <Label htmlFor={`motivo-${p.dp_colaborador_id}`}>
-                  Por que o par está errado
-                </Label>
-                <Input
-                  id={`motivo-${p.dp_colaborador_id}`}
-                  value={motivo}
-                  onChange={e => setMotivo(e.target.value)}
-                />
+            <div className="space-y-2">
+              {!p.ativo && (
+                <p className="text-muted-foreground">
+                  O acesso que este par retirou volta para {p.login_nome ?? 'o login'}.
+                </p>
+              )}
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="space-y-1">
+                  <Label htmlFor={`motivo-${p.dp_colaborador_id}`}>
+                    Por que o par está errado
+                  </Label>
+                  <Input
+                    id={`motivo-${p.dp_colaborador_id}`}
+                    value={motivo}
+                    onChange={e => setMotivo(e.target.value)}
+                  />
+                </div>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  disabled={ocupado || motivo.trim().length < 5}
+                  onClick={() => aoDesfazer(motivo.trim())}
+                >
+                  Desfazer
+                </Button>
+                <Button size="sm" variant="ghost" onClick={() => setMotivo(null)}>
+                  Cancelar
+                </Button>
               </div>
-              <Button
-                size="sm"
-                variant="destructive"
-                disabled={ocupado || motivo.trim().length < 5}
-                onClick={() => aoDesfazer(motivo.trim())}
-              >
-                Desfazer
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => setMotivo(null)}>
-                Cancelar
-              </Button>
             </div>
           )}
         </div>
@@ -123,7 +133,7 @@ function Pessoa({
               <SelectContent>
                 {logins.map(l => (
                   <SelectItem key={chaveDoLogin(l)} value={chaveDoLogin(l)}>
-                    {[l.nome, l.email !== l.nome && l.email].filter(Boolean).join(' · ')}
+                    {nomeDoLogin(l)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -201,6 +211,18 @@ export function ColaboradoresDpCard() {
               />
             ))}
           </ul>
+        )}
+        {semPar.data && semPar.data.length > 0 && (
+          <details className="mt-4 text-sm">
+            <summary className="cursor-pointer font-medium">
+              Logins sem par: {semPar.data.length}. Continuam entrando.
+            </summary>
+            <ul className="mt-2 space-y-1 text-muted-foreground">
+              {semPar.data.map(l => (
+                <li key={chaveDoLogin(l)}>{nomeDoLogin(l)}</li>
+              ))}
+            </ul>
+          </details>
         )}
       </CardContent>
     </Card>

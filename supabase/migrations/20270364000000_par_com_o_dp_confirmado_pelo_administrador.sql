@@ -7,7 +7,7 @@
 -- 1. colaborador.criado, colaborador.atualizado e colaborador.desligado ficam em private.colaborador_dp. O aviso
 --    mais velho nao desfaz o mais novo. Sem par confirmado, nada muda aqui: nem acesso, nem comissao.
 -- 2. O sistema sugere: e-mail igual e sugestao forte, nome igual e fraca. O administrador confirma cada par, sempre.
---    Um login para uma pessoa. Desfazer pede motivo, e tudo fica na trilha.
+--    Um login para uma pessoa. Desfazer pede motivo, devolve o acesso que o par errado tirou, e tudo fica na trilha.
 -- 3. Desligado, ou ativo = false: bloqueia o login e encerra as sessoes, pelo mesmo caminho e com as mesmas travas de
 --    20270360000000 (o unico administrador nunca e bloqueado). ativo = true de novo devolve o acesso.
 -- 4. Desligado sem par nao passa em silencio: o administrador e avisado, com a sugestao, e a pessoa fica no alto da
@@ -75,28 +75,27 @@ AS $$
 $$;
 
 -- Bloqueia ou devolve o acesso de quem tem par, pelo caminho que ja existe.
-CREATE OR REPLACE FUNCTION private.colaborador_dp_acesso(p_dp text, p_evento_id uuid, p_quando timestamptz)
+CREATE OR REPLACE FUNCTION private.colaborador_dp_acesso(p_dp text, p_acao text, p_motivo text, p_sempre boolean DEFAULT false)
 RETURNS text
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  c        private.colaborador_dp%ROWTYPE;
   v_ultima text;
+  v_id     uuid := gen_random_uuid();
 BEGIN
-  SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp;
-  SELECT a.acao INTO v_ultima FROM private.acesso_dp a WHERE a.dp_colaborador_id = p_dp AND a.resultado IS DISTINCT FROM 'sem_conta' AND a.resultado IS DISTINCT FROM 'superado'
+  SELECT a.acao INTO v_ultima FROM private.acesso_dp a
+   WHERE a.dp_colaborador_id = p_dp AND a.vale_de <= now() AND a.resultado IS DISTINCT FROM 'sem_conta' AND a.resultado IS DISTINCT FROM 'superado'
    ORDER BY a.vale_de DESC, a.ocorrido_em DESC LIMIT 1;
   -- Ativo e nunca bloqueado, ou ja bloqueado: nada a fazer.
-  IF (c.ativo AND v_ultima IS DISTINCT FROM 'revogar') OR (NOT c.ativo AND v_ultima IS NOT DISTINCT FROM 'revogar') THEN
+  IF NOT p_sempre AND COALESCE(v_ultima, 'provisionar') = p_acao THEN
     RETURN 'sem_mudanca';
   END IF;
-  INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em)
-  VALUES (p_evento_id, p_dp, CASE WHEN c.ativo THEN 'provisionar' ELSE 'revogar' END, LEAST(p_quando, now()), CASE WHEN c.ativo THEN 'ativo no DP' ELSE 'desligado no DP' END, p_quando)
-  ON CONFLICT (evento_id) DO NOTHING;
+  -- Vale de agora: a ordem dos avisos do DP ja foi conferida ao receber.
+  INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em) VALUES (v_id, p_dp, p_acao, now(), p_motivo, clock_timestamp());
   PERFORM private.acesso_aplicar();
-  RETURN COALESCE((SELECT a.resultado FROM private.acesso_dp a WHERE a.evento_id = p_evento_id), 'espera');
+  RETURN (SELECT a.resultado FROM private.acesso_dp a WHERE a.evento_id = v_id);
 END;
 $$;
 
@@ -132,7 +131,7 @@ BEGIN
   END IF;
 
   IF c.confirmado_em IS NOT NULL THEN
-    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'acesso', private.colaborador_dp_acesso(v_dp, e.evento_id, v_quando));
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'acesso', private.colaborador_dp_acesso(v_dp, CASE WHEN v_ativo THEN 'provisionar' ELSE 'revogar' END, CASE WHEN v_ativo THEN 'ativo no DP' ELSE 'desligado no DP' END));
   END IF;
   IF NOT v_ativo THEN
     SELECT * INTO s FROM private.colaborador_dp_sugestao(v_dp);
@@ -234,7 +233,7 @@ BEGIN
   INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, auth_user_id, salesperson_id, feito_por) VALUES (p_dp_colaborador_id, 'confirmado', v_login, p_vendedor_id, auth.uid());
   -- Quem ja chegou desligado perde o acesso assim que o par e confirmado.
   IF NOT c.ativo THEN
-    RETURN private.colaborador_dp_acesso(p_dp_colaborador_id, c.evento_id, c.atualizado_em);
+    RETURN private.colaborador_dp_acesso(p_dp_colaborador_id, 'revogar', 'desligado no DP, par confirmado depois', true);
   END IF;
   RETURN 'confirmado';
 END;
@@ -260,12 +259,14 @@ BEGIN
   END IF;
   INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, auth_user_id, salesperson_id, motivo, feito_por)
   SELECT c.dp_colaborador_id, 'desfeito', c.auth_user_id, v.salesperson_id, btrim(p_motivo), auth.uid() FROM (SELECT 1) um LEFT JOIN private.vendedor_dp v ON v.dp_colaborador_id = c.dp_colaborador_id;
+  -- Par errado bloqueou o login de outra pessoa: o acesso que este par tirou volta antes de soltar.
+  PERFORM private.colaborador_dp_acesso(c.dp_colaborador_id, 'provisionar', 'par desfeito');
   DELETE FROM private.vendedor_dp WHERE dp_colaborador_id = c.dp_colaborador_id;
   UPDATE private.colaborador_dp SET auth_user_id = NULL, confirmado_por = NULL, confirmado_em = NULL WHERE dp_colaborador_id = c.dp_colaborador_id;
 END;
 $$;
 COMMENT ON FUNCTION public.colaborador_dp_confirmar(text, uuid, uuid) IS 'Administrador confirma qual login e qual vendedor sao daquela pessoa do Departamento Pessoal.';
-COMMENT ON FUNCTION public.colaborador_dp_desfazer(text, text) IS 'Administrador desfaz um par errado, com motivo. Nao mexe no acesso.';
+COMMENT ON FUNCTION public.colaborador_dp_desfazer(text, text) IS 'Administrador desfaz um par errado, com motivo. O acesso que este par tirou volta.';
 
 -- Igual a que esta no ar, sem ligar pelo e-mail: a pessoa espera o par.
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -498,7 +499,7 @@ end;
 $function$;
 
 REVOKE ALL ON FUNCTION private.colaborador_dp_sugestao(text) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.colaborador_dp_acesso(text, uuid, timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.colaborador_dp_acesso(text, text, text, boolean) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.colaborador_dp_receber(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.dp_tratar_evento(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.acesso_aplicar(timestamptz) FROM PUBLIC, anon, authenticated;
@@ -507,7 +508,7 @@ REVOKE ALL ON FUNCTION public.colaborador_dp_listar() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_sem_par() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_confirmar(text, uuid, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_desfazer(text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, uuid, timestamptz), private.colaborador_dp_receber(uuid), private.dp_tratar_evento(uuid),
+GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, text, text, boolean), private.colaborador_dp_receber(uuid), private.dp_tratar_evento(uuid),
   private.acesso_aplicar(timestamptz), public.eventos_tratador_do_sistema(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_listar(), public.colaborador_dp_sem_par(), public.colaborador_dp_confirmar(text, uuid, uuid), public.colaborador_dp_desfazer(text, text) TO authenticated, service_role;
 
