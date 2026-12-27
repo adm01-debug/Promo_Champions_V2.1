@@ -20,10 +20,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      cadencia_e_de_teste: {
-        Args: { p_quote_id: string; p_sale_id: string }
-        Returns: boolean
-      }
       graphql: {
         Args: {
           extensions?: Json
@@ -32,28 +28,6 @@ export type Database = {
           variables?: Json
         }
         Returns: Json
-      }
-      orcamento_registrar_mudanca: {
-        Args: { p_canal: string; p_quote_id: string; p_texto: string }
-        Returns: Json
-      }
-      ranking_com_demonstracao: {
-        Args: never
-        Returns: {
-          avatar_url: string
-          deals_count: number
-          id: string
-          leads_count: number
-          name: string
-          rank: number
-          role: Database["public"]["Enums"]["salesperson_role"]
-          total_sales: number
-        }[]
-      }
-      ve_demonstracao: { Args: never; Returns: boolean }
-      vendedor_e_de_teste: {
-        Args: { p_vendedor: string }
-        Returns: boolean
       }
     }
     Enums: {
@@ -27130,6 +27104,10 @@ export type Database = {
         Args: { p_deal_ids: string[]; p_new_stage: string }
         Returns: number
       }
+      cadencia_e_de_teste: {
+        Args: { p_quote_id: string; p_sale_id: string }
+        Returns: boolean
+      }
       cadencia_motivo_de_parada: {
         Args: { _prospect_cadence_id: string }
         Returns: string
@@ -28837,6 +28815,10 @@ export type Database = {
         Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
         Returns: boolean
       }
+      orcamento_registrar_mudanca: {
+        Args: { p_canal: string; p_quote_id: string; p_texto: string }
+        Returns: Json
+      }
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
         Returns: Json
@@ -28935,6 +28917,19 @@ export type Database = {
         Returns: {
           deleted_rows: number
           table_name: string
+        }[]
+      }
+      ranking_com_demonstracao: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          deals_count: number
+          id: string
+          leads_count: number
+          name: string
+          rank: number
+          role: Database["public"]["Enums"]["salesperson_role"]
+          total_sales: number
         }[]
       }
       reassign_inactive_client_portfolio: {
@@ -29367,6 +29362,11 @@ export type Database = {
           reason: string
           valid: boolean
         }[]
+      }
+      ve_demonstracao: { Args: never; Returns: boolean }
+      vendedor_e_de_teste: {
+        Args: { p_vendedor: string }
+        Returns: boolean
       }
       verify_and_enable_sms: { Args: { p_code: string }; Returns: boolean }
       verify_and_enable_totp: { Args: { p_token: string }; Returns: Json }
