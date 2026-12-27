@@ -42,10 +42,13 @@ Deno.serve(
           throw error;
         }
       }
-      const { data: isPrivileged, error: roleError } = await caller!.client.rpc(
-        "is_admin_or_manager" as never,
-        { _user_id: caller!.userId } as never,
-      );
+      // A rotina agendada ja se autenticou pelo segredo e nao tem usuario.
+      const { data: isPrivileged, error: roleError } = cronCall
+        ? { data: true, error: null }
+        : await caller!.client.rpc(
+          "is_admin_or_manager" as never,
+          { _user_id: caller!.userId } as never,
+        );
       if (roleError) throw roleError;
       if (!isPrivileged) {
         return new Response(JSON.stringify({ error: "forbidden" }), {
