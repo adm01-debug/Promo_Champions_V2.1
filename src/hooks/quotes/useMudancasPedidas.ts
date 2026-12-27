@@ -17,20 +17,17 @@ export const CANAIS_DA_RESPOSTA = [
 
 const CHAVE = ['orcamento-mudancas'] as const;
 
-/** O pedido vale até o orçamento ser enviado de novo. */
 export function mudancaEmAberto(
   mudancas: readonly MudancaPedida[] | undefined,
-  quote: { id: string; sent_at?: string | null }
+  quoteId: string
 ): MudancaPedida | null {
-  const enviado = quote.sent_at ? Date.parse(quote.sent_at) : -Infinity;
-  return (
-    mudancas?.find(
-      m => m.quote_id === quote.id && Date.parse(m.registrado_em) > enviado
-    ) ?? null
-  );
+  return mudancas?.find(m => m.quote_id === quoteId) ?? null;
 }
 
-/** Os pedidos mais recentes de uma vez só: a lista de orçamentos não consulta cartão a cartão. */
+/**
+ * Os pedidos em aberto, de uma vez só: a lista de orçamentos não consulta cartão a cartão. Quem os
+ * resolve é o banco, quando a proposta é enviada de novo, aprovada ou recusada.
+ */
 export function useMudancasPedidas() {
   return useQuery({
     queryKey: CHAVE,
@@ -38,6 +35,7 @@ export function useMudancasPedidas() {
       const { data, error } = await supabase
         .from('orcamento_mudanca')
         .select('id, quote_id, texto, canal, registrado_em')
+        .is('resolvida_em', null)
         .order('registrado_em', { ascending: false })
         .limit(500);
       if (error) throw error;
@@ -58,15 +56,22 @@ export function useRegistrarMudanca() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (p: { quoteId: string; texto: string; canal: string }) => {
-      const { error } = await supabase.rpc('orcamento_registrar_mudanca', {
+      const { data, error } = await supabase.rpc('orcamento_registrar_mudanca', {
         p_quote_id: p.quoteId,
         p_texto: p.texto,
         p_canal: p.canal,
       });
       if (error) throw error;
+      return data as { sem_vendedor?: boolean } | null;
     },
-    onSuccess: () => {
-      toast.success('Pedido registrado. A tarefa foi aberta para o vendedor.');
+    onSuccess: resposta => {
+      if (resposta?.sem_vendedor) {
+        toast.warning(
+          'Pedido registrado, mas o orçamento está sem vendedor. A gestão foi avisada.'
+        );
+      } else {
+        toast.success('Pedido registrado. A tarefa foi aberta para o vendedor.');
+      }
       void queryClient.invalidateQueries({ queryKey: CHAVE });
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },

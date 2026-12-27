@@ -35,7 +35,7 @@ export type Database = {
       }
       orcamento_registrar_mudanca: {
         Args: { p_canal: string; p_quote_id: string; p_texto: string }
-        Returns: string
+        Returns: Json
       }
       ranking_com_demonstracao: {
         Args: never
@@ -12986,6 +12986,7 @@ export type Database = {
           quote_id: string
           registrado_em: string
           registrado_por: string | null
+          resolvida_em: string | null
           task_id: string | null
           texto: string
         }
@@ -12996,6 +12997,7 @@ export type Database = {
           quote_id: string
           registrado_em?: string
           registrado_por?: string | null
+          resolvida_em?: string | null
           task_id?: string | null
           texto: string
         }
@@ -13005,6 +13007,7 @@ export type Database = {
           quote_id?: string
           registrado_em?: string
           registrado_por?: string | null
+          resolvida_em?: string | null
           task_id?: string | null
           texto?: string
         }
