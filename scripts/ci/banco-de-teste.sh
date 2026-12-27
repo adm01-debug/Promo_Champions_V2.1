@@ -35,6 +35,16 @@ for vez in 1 2; do
   psql "$DB_URL" -q -f "$raiz/supabase/schema.sql" >"$pasta/carga-$vez.log" 2>&1 || true
 done
 psql "$admin" -qc 'update cron.job set active = false'
+
+# As pastas de arquivos não vêm no schema.sql: as mesmas da base oficial, vazias.
+psql "$admin" -v ON_ERROR_STOP=1 -q <<'SQL'
+insert into storage.buckets (id, name, public)
+select b, b, b = 'avatars' from unnest(array['avatars', 'call-recordings', 'quote-approval-evidence', 'quote-pdfs',
+  'report-exports', 'report-snapshots', 'winloss-reports']) b
+on conflict (id) do nothing;
+SQL
+regras=$(psql "$DB_URL" -Atc "select count(*) from pg_policies where schemaname = 'storage' and policyname like 'Quote approval evidence%'")
+[ "$regras" -ge 2 ] || { echo '::error::as regras de acesso dos arquivos não carregaram'; exit 1; }
 falta=$(psql "$DB_URL" -Atc "select string_agg(o, ', ') from unnest(array[
   'public.quotes', 'public.orders', 'public.sales', 'public.commissions', 'public.salespeople', 'public.user_roles']) o
   where to_regclass(o) is null")
