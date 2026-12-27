@@ -941,6 +941,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `notify_sale_completion` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | — | — |
 | `notify_salesperson_on_bonus_paid` | 20260723132212_21cd0f38-cda7-4ffd-9fff-31d375ce1722.sql | — | — |
 | `orcamento_preparar_envio` | 20270335000000_excecao_de_pedido_minimo.sql | service_role | — |
+| `orcamento_registrar_mudanca` | 20270349000000_cliente_pediu_mudanca_no_orcamento.sql | authenticated, service_role | 1 arquivo(s) |
 | `origem_de_embed_permitida` | 20270258000000_restricao_dominio_link_relatorio.sql | authenticated, service_role | — |
 | `override_quote_approval_free_email` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | authenticated, service_role | 1 arquivo(s) |
 | `pedido_envio_parcial_cancelar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |

@@ -33,6 +33,8 @@ import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
 import { EnrollQuoteCadenceDialog } from '@/components/cadences/quote/EnrollQuoteCadenceDialog';
 import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
 import { RegistrarAprovacaoDialog } from './RegistrarAprovacaoDialog';
+import { RegistrarMudancaDialog } from './RegistrarMudancaDialog';
+import type { MudancaPedida } from '@/hooks/quotes/useMudancasPedidas';
 
 import { formatBRL } from '@/lib/money';
 interface QuoteCardProps {
@@ -45,6 +47,8 @@ interface QuoteCardProps {
     rejection_reason?: string;
   }) => void;
   onDelete: (id: string) => void;
+  /** Mudança que o cliente pediu e ainda não voltou para ele. */
+  mudanca?: MudancaPedida | null;
 }
 
 const getStatusConfig = (status: string) =>
@@ -64,6 +68,7 @@ export const QuoteCard = React.memo(function QuoteCard({
   onView,
   onUpdateStatus,
   onDelete,
+  mudanca,
 }: QuoteCardProps) {
   const queryClient = useQueryClient();
   const [sending, setSending] = useState(false);
@@ -158,10 +163,20 @@ export const QuoteCard = React.memo(function QuoteCard({
               </span>
             )}
           </div>
-          {quote.description && (
-            <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-              {quote.description}
+          {mudanca ? (
+            <p
+              className="text-xs font-medium text-status-warning mt-1 line-clamp-1"
+              title={mudanca.texto}
+            >
+              Cliente pediu mudança em {format(new Date(mudanca.registrado_em), 'dd/MM')}:{' '}
+              {mudanca.texto}
             </p>
+          ) : (
+            quote.description && (
+              <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                {quote.description}
+              </p>
+            )
           )}
           <p className="text-xs text-muted-foreground/60 mt-1">
             Criado em{' '}
@@ -215,6 +230,7 @@ export const QuoteCard = React.memo(function QuoteCard({
                   recusado pela guarda do banco sem prova; o fluxo passa pelo
                   diálogo, que chama register_quote_client_approval. */}
               <RegistrarAprovacaoDialog quoteId={quote.id} titulo={quote.title} />
+              <RegistrarMudancaDialog quoteId={quote.id} titulo={quote.title} />
               <RejeitarOrcamentoDialog
                 titulo={quote.title}
                 onRejeitar={motivo =>
