@@ -18887,6 +18887,7 @@ export type Database = {
           avatar_url: string | null
           commission_rate: number
           created_at: string
+          eh_teste: boolean
           email: string | null
           id: string
           is_active: boolean
@@ -18904,6 +18905,7 @@ export type Database = {
           avatar_url?: string | null
           commission_rate?: number
           created_at?: string
+          eh_teste?: boolean
           email?: string | null
           id?: string
           is_active?: boolean
@@ -18920,6 +18922,7 @@ export type Database = {
           avatar_url?: string | null
           commission_rate?: number
           created_at?: string
+          eh_teste?: boolean
           email?: string | null
           id?: string
           is_active?: boolean

@@ -63,6 +63,12 @@ A linha de frete do Gifts (`gifts_tipo: "frete"`) vira `valor_frete`; não vai c
 - `gifts_item_id` por linha é obrigatório na prática: é ele que separa duas cores do mesmo produto.
 - Nunca nome, e-mail ou telefone de contato: a pessoa vai só pelo `singu_contato_id`.
 
+## Vendedor e pedido de teste
+
+As filas de crédito, venda e compra levam `vendedor_email` (o do vendedor do pedido) e, quando ele já
+está ligado ao DP, `dp_colaborador_id`. Pedido de teste (`eh_teste`: cliente ou conta de vendedor de
+teste, ou orçamento com o prefixo `E2E ` dos testes automáticos) não entra em fila nem no barramento.
+
 ## Destinos
 
 Nenhum destino é ligado pela migration. Estoki e Loggi esperam a regra do dono. Ao ligar um destino,
