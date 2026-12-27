@@ -20,34 +20,41 @@ type Props = ComponentProps<typeof QuoteCard>;
 const quote = {
   id: 'q1',
   title: 'Canecas',
-  status: 'draft',
   client_name: 'Empresa',
   total_value: 4000,
   created_at: '2026-12-27T12:00:00Z',
 } as unknown as Props['quote'];
 
+const mostra = (status: string) =>
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <QuoteCard
+        quote={{ ...quote, status }}
+        onView={vi.fn()}
+        onUpdateStatus={vi.fn()}
+        onDelete={vi.fn()}
+      />
+    </QueryClientProvider>
+  );
+
 describe('envio do orçamento pelo cartão', () => {
-  it('manda só por e-mail; o WhatsApp aparece desligado, com o motivo à vista', async () => {
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <QuoteCard
-          quote={quote}
-          onView={vi.fn()}
-          onUpdateStatus={vi.fn()}
-          onDelete={vi.fn()}
-        />
-      </QueryClientProvider>
-    );
-    expect(screen.getByRole('button', { name: 'Enviar por WhatsApp' })).toBeDisabled();
+  it('reenvia só por e-mail; o WhatsApp aparece desligado, com o motivo à vista', async () => {
+    mostra('sent');
+    expect(screen.getByRole('button', { name: 'Reenviar por WhatsApp' })).toBeDisabled();
     expect(
       screen.getByText('Disponível quando o Zapp estiver ligado')
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Enviar por e-mail' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reenviar por e-mail' }));
     await waitFor(() =>
       expect(invoke).toHaveBeenCalledWith('send-quote-to-client', {
         body: { quote_id: 'q1', channels: ['email'] },
       })
     );
+  });
+
+  it('rascunho não tem envio: o primeiro envio nasce no Gifts', () => {
+    mostra('draft');
+    expect(screen.queryByRole('button', { name: /enviar/i })).toBeNull();
   });
 });
