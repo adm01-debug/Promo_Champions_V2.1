@@ -16,7 +16,8 @@
 --    aviso nao prova que nao houve compra. "Nao" so para pedido nunca confirmado que nao chegou a Compras.
 -- 3. public.pedido_cancelamento_decidir: confere de novo a compra na hora de decidir; se a resposta mudou
 --    para pior, a decisao passa para a direcao.
--- 4. Cancelado: a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja existe), alteracao
+-- 4. Cancelado: a venda ligada sai de ganha, a comissao nao paga e estornada (regra que ja existe, que
+--    precisa da 20270352100000 quando outra ja foi paga), alteracao
 --    e envio parcial abertos se encerram, o que ainda nao saiu para outro setor nao sai mais, e o barramento
 --    recebe um pedido.cancelado por item, todos com o mesmo champions_cancelamento_id.
 -- 5. Quem esta logado nao cancela mais pedido mudando a situacao direto: sempre ha motivo e registro.
