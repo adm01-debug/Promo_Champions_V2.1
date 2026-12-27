@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
+import { fraseDoErro } from '@/lib/fraseDoErro';
 
 export type MudancaPedida = Pick<
   Tables<'orcamento_mudanca'>,
@@ -44,14 +45,6 @@ export function useMudancasPedidas() {
   });
 }
 
-/** As recusas do banco chegam como "[CODIGO] frase para a pessoa". */
-const fraseDoErro = (erro: unknown) => {
-  const texto = (erro as { message?: string } | null)?.message ?? '';
-  return /^\[[A-Z_]+\] /.test(texto)
-    ? texto.replace(/^\[[A-Z_]+\] /, '')
-    : 'Não foi possível registrar. Tente de novo.';
-};
-
 export function useRegistrarMudanca() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -75,6 +68,7 @@ export function useRegistrarMudanca() {
       void queryClient.invalidateQueries({ queryKey: CHAVE });
       void queryClient.invalidateQueries({ queryKey: ['tasks'] });
     },
-    onError: erro => toast.error(fraseDoErro(erro)),
+    onError: erro =>
+      toast.error(fraseDoErro(erro, 'Não foi possível registrar. Tente de novo.')),
   });
 }
