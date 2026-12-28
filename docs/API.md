@@ -119,7 +119,7 @@ Total: 190 functions.
 | `pipeline-pulse-aggregator` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {error} |
 | `predict-deal-velocity` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | batch, limit, sale_id | JSON {count, error} |
 | `receive-quote-sync` | assinatura do provedor · verify_jwt off | só POST | ts, quote_id, form-urlencoded/texto | JSON |
-| `receive-quote-webhook` | API key · verify_jwt off | só POST | action, quote, pdf_base64, timestamp, contrato:quoteSync | JSON {error, message, accepted_statuses, success, quote_i… |
+| `receive-quote-webhook` | API key · verify_jwt off | só POST | action, quote, pdf_base64, timestamp, contrato:quoteSync | JSON {error, message, accepted_statuses, success} |
 | `recompute-stage-baselines` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON |
 | `send-quote-to-client` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | quote_id, channels, custom_message | JSON {error, success, channels, pdf_url, pdf_attached} |
 | `winloss-webhook-dispatcher` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | __request_id, event, __target_subscription_id, __replay_of | JSON |
@@ -195,7 +195,7 @@ Total: 190 functions.
 | `notify-ranking-position` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | — | JSON {error, sent} |
 | `process-race-event` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | sale_id | JSON {error, ok, events_emitted} |
 | `race-commentary` | JWT do usuário (RLS) · verify_jwt off | qualquer | leaderboard, roleType, seasonName, recentEvents, secondsToEnd, context | JSON {error, commentary, skipped, reason} |
-| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {error, data, name, token_id} |
+| `ranking-api` | Bearer manual · verify_jwt off | GET, POST, PUT | email, type, value, set_value, set_points, role | JSON {data, name, token_id} |
 | `rotate-daily-challenges` | JWT do usuário (RLS) + papel admin · verify_jwt | qualquer | — | JSON {error, message, challenges} |
 | `start-race-season` | JWT do usuário (RLS) + papel admin · verify_jwt off | qualquer | name, start_date, end_date, goal_amount, track_type, role_type, scoring_rules | JSON {error, ok, cars_created, powerups_spawned, rules_cr… |
 
@@ -251,7 +251,7 @@ Total: 190 functions.
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
-| `auto-reassign-inactive` | segredo interno (cron/service_role) · verify_jwt | só POST | — | JSON |
+| `auto-reassign-inactive` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | só POST | — | JSON |
 | `behavioral-analysis` | JWT do usuário (RLS) · verify_jwt off | qualquer | — | JSON {error, skipped} |
 | `check-lead-sla` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | criticalHours, notifyEmail | JSON |
 | `dialer-queue-builder` | JWT do usuário (RLS) · verify_jwt off | qualquer | queue_id, max_items | JSON {error, ok} |
@@ -699,7 +699,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `compute_pipeline_inspection` | 20261112190200_funcoes_activities_ignoram_soft_delete.sql | — | 1 arquivo(s) |
 | `compute_salesperson_retention_cohort` | 20261027120000_sales_status_canonizacao_rpcs.sql | authenticated, service_role | 1 arquivo(s) |
 | `compute_scheduled_report_next_run` | 20261027210000_r3_db_kpis_fixes.sql | — | — |
-| `convert_quote_to_order` | 20260718000005_fix_trg_convert_quote_to_order_guard.sql | service_role | — |
+| `convert_quote_to_order` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `count_failed_login_attempts` | 20251231120039_b2152855-d5fa-4fa1-8557-b2884e44108d.sql | — | 1 arquivo(s) |
 | `count_reset_requests_24h` | 20251231131342_a0f87441-d86b-49d8-a197-f97973da46fc.sql | — | 1 arquivo(s) |
 | `create_activities_from_action_items` | 20261202180000_action_items_viram_tarefas.sql | authenticated | 1 arquivo(s) |
@@ -730,23 +730,24 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `enrich_lead_data` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `enroll_quote_in_cadence` | 20270314000000_vendedor_ve_o_que_e_dele.sql | authenticated, service_role | 1 arquivo(s) |
 | `ensure_single_default_filter` | 20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql | — | — |
-| `evento_inbox_ao_receber` | 20270299000000_barramento_kit_0207.sql | — | — |
+| `evento_inbox_ao_receber` | 20270342000000_barramento_kit_0231.sql | — | — |
 | `evento_inbox_ligacao_hello` | 20270216000000_ligacao_hello_no_historico_do_cliente.sql | — | — |
-| `evento_inbox_processar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_cron_valido` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_destino_ativar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_destino_salvar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_finalizar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_publicar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_receber` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reenfileirar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reenviar_janela` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reprocessar_entrada` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_republicar_sem_destino` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_reservar_lote` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_rota_testar` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_segredo_destino` | 20270299000000_barramento_kit_0207.sql | service_role | — |
-| `eventos_tratador_do_sistema` | 20270338000000_comissao_com_percentual_do_dp.sql | service_role | — |
+| `evento_inbox_processar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_cron_valido` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_destino_ativar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_destino_salvar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_finalizar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_publicar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_receber` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reenfileirar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reenviar_janela` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reprocessar_entrada` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reprocessar_sem_tratador` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_republicar_sem_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_reservar_lote` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_rota_testar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_segredo_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_tratador_do_sistema` | 20270345000000_etapas_do_pedido_pelos_setores.sql | service_role | — |
 | `expire_pending_approval_requests` | 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | — | — |
 | `extensions` | 20251228000003_move_extensions_to_schema.sql | — | — |
 | `finalize_race_season` | 20260418162310_4e1bd709-f02a-48bd-a65e-c9a4f0036498.sql | authenticated | 1 arquivo(s) |
@@ -781,7 +782,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `fn_cleanup_webhook_dedupe` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
 | `fn_commission_rate_for` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
 | `fn_commission_rates_for_salespeople` | 20261220002600_taxa_mensal_por_vendedor_e_fonte_unica_de_regra.sql | authenticated, service_role | 3 arquivo(s) |
-| `fn_convert_quote_to_sale` | 20261214100000_venda_de_orcamento_nasce_com_territorio.sql | authenticated, service_role | 1 arquivo(s) |
+| `fn_convert_quote_to_sale` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | authenticated, service_role | 1 arquivo(s) |
 | `fn_cron_expected_interval` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_cron_stalled_threshold` | 20260715184427_8e4ec70a-caf2-4a8d-9042-e26e29fa3a54.sql | anon, authenticated, service_role | — |
 | `fn_csp_report_ingest` | 20261220001800_relatorios_de_csp.sql | service_role | — |
@@ -945,6 +946,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `pedido_envio_parcial_fila` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_envio_parcial_solicitar` | 20270332000000_envio_parcial_autorizado_pelo_coordenador.sql | authenticated | 1 arquivo(s) |
 | `pedido_prazo_registrar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
+| `pedido_setores_gravar` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
+| `pedido_setores_ler` | 20270343000000_pedido_completo_para_os_setores.sql | authenticated | 1 arquivo(s) |
 | `pick_step_variant` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | — |
 | `pode_aprovar_comercial` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | — |
 | `pode_gerir_cadencias` | 20261230120200_cadencias_correcoes_revisao.sql | authenticated, service_role | — |
@@ -953,7 +956,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270339000000_orcamento_vencido_sai_com_motivo.sql | authenticated, service_role | — |
+| `private` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1025,7 +1028,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `sync_combo_on_activity` | 20261117001000_combo_gamificacao_trigger.sql | — | — |
 | `sync_performance_bets` | 20261112140200_activities_soft_delete_apostas_placar.sql | — | — |
 | `sync_product_stock_from_log` | 20261215143417_g4_preco_estoque_experimentos_cadencia.sql | — | — |
-| `sync_quote_from_webhook` | 20261219630000_status_oficial_orcamento_so_no_champions.sql | service_role | — |
+| `sync_quote_from_webhook` | 20270344000000_conversao_confirma_pedido_do_gifts.sql | service_role | — |
 | `sync_quote_to_sale_status` | 20270339000000_orcamento_vencido_sai_com_motivo.sql | service_role | — |
 | `sync_sales_statuses` | 20260513192524_0d483376-feda-4a3b-8407-4904a6a0b6d1.sql | — | — |
 | `sync_territory_ownership` | 20261208541000_territorio_fonte_unica.sql | — | — |
@@ -1039,14 +1042,14 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `tg_order_marca_primeira_venda` | 20261128130000_analise_credito_primeira_venda.sql | — | — |
 | `tg_orders_copia_data_evento` | 20270269000000_data_do_evento_do_cliente.sql | — | — |
 | `tg_orders_copia_vinculo_singu` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
-| `tg_orders_herda_marca_de_teste` | 20270267000000_marca_de_venda_de_teste.sql | — | — |
+| `tg_orders_herda_marca_de_teste` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | — | — |
 | `tg_provisao_comissao_na_formalizacao` | 20261230230000_comissao_provisoria_firme_em_15_dias.sql | — | — |
-| `tg_publica_pedido_formalizado` | 20270221000000_pedido_formalizado_no_barramento.sql | — | — |
+| `tg_publica_pedido_formalizado` | 20270343000000_pedido_completo_para_os_setores.sql | — | — |
 | `tg_publica_status_do_pedido` | 20270230000000_produtor_status_do_pedido_no_barramento.sql | — | — |
 | `tg_quote_approval_evidence_before_insert` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
 | `tg_quote_items_sku_gifts` | 20261219730000_sku_gifts_no_item_do_pedido.sql | — | — |
 | `tg_quotes_guard_client_approval` | 20261221050000_aprovacao_orcamento_por_email_rn24.sql | — | — |
-| `tg_quotes_herda_marca_de_teste` | 20270267000000_marca_de_venda_de_teste.sql | — | — |
+| `tg_quotes_herda_marca_de_teste` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | — | — |
 | `tg_quotes_propaga_data_evento` | 20270269000000_data_do_evento_do_cliente.sql | — | — |
 | `tg_sales_outbox_from_order` | 20261219100000_sales_outbox_payload_contrato_finance.sql | — | — |
 | `tg_sales_outbox_touch_updated_at` | 20261211120000_sales_outbox_para_finance.sql | — | — |
