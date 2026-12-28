@@ -110,8 +110,9 @@ async function chamar(funcao: Funcao, headers: Record<string, string>, dados: Re
 const gravou = (tabela: string) =>
   chamadas.filter((c) => c.metodo === "POST" && c.caminho === `/rest/v1/${tabela}`)
     .flatMap((c) => [JSON.parse(c.corpo)].flat() as Linha[]);
-const escritas = () =>
-  chamadas.filter((c) => c.metodo !== "GET" && !c.caminho.endsWith("/is_admin_or_manager")).length;
+// Papel e situação da conta são consultas, mesmo indo por POST.
+const CONSULTAS = ["/rest/v1/rpc/is_admin_or_manager", "/rest/v1/rpc/conta_conferir"];
+const escritas = () => chamadas.filter((c) => c.metodo !== "GET" && !CONSULTAS.includes(c.caminho)).length;
 
 // supabase-js abre o timer de refresh fora do navegador.
 const opcoes = { sanitizeOps: false, sanitizeResources: false };
