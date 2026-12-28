@@ -27408,6 +27408,47 @@ export type Database = {
           status: string
         }[]
       }
+      colaborador_dp_confirmar: {
+        Args: {
+          p_dp_colaborador_id: string
+          p_login_id?: string
+          p_vendedor_id?: string
+        }
+        Returns: string
+      }
+      colaborador_dp_desfazer: {
+        Args: { p_dp_colaborador_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      colaborador_dp_listar: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          cargo: string
+          confirmado_em: string
+          dp_colaborador_id: string
+          email_corporativo: string
+          login_id: string
+          login_nome: string
+          nome: string
+          situacao: string
+          sugestao_forca: string
+          sugestao_login_id: string
+          sugestao_nome: string
+          sugestao_vendedor_id: string
+          vendedor_id: string
+        }[]
+      }
+      colaborador_dp_sem_par: {
+        Args: never
+        Returns: {
+          email: string
+          login_id: string
+          nome: string
+          vendedor_ativo: boolean
+          vendedor_id: string
+        }[]
+      }
       comercial_alcada_definir: {
         Args: {
           p_motivo?: string
