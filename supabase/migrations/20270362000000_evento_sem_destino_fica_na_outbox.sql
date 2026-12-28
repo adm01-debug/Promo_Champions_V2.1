@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- RESGATE: evento publicado sem destino ativo deixa de ser descartado.
 --
 -- ORIGEM: esta correção nasceu no worktree
