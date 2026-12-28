@@ -92,6 +92,7 @@ const generateAlerts = async (
       .from('sales')
       .select('updated_at, client_name, product_name, amount')
       .in('status', [...OPEN_SALE_STATUSES])
+      .eq('eh_teste', false)
       .limit(500);
 
     pendingDeals?.forEach(
@@ -123,6 +124,7 @@ const generateAlerts = async (
       .from('sales')
       .select('client_name, created_at')
       .in('status', [...WON_SALE_STATUSES])
+      .eq('eh_teste', false)
       .order('created_at', { ascending: false })
       .limit(2000);
 
@@ -152,6 +154,7 @@ const generateAlerts = async (
       .from('salespeople')
       .select('id, name')
       .eq('is_active', true)
+      .eq('eh_teste', false)
       .limit(500);
 
     const currentMonth = toBusinessMonthStart();
@@ -176,6 +179,7 @@ const generateAlerts = async (
               .select('salesperson_id, amount')
               .in('salesperson_id', chunk)
               .in('status', [...WON_SALE_STATUSES])
+              .eq('eh_teste', false)
               .gte('created_at', currentMonth)
               .limit(50000),
           { parallel: true, label: 'send-alert-notifications.month-sales' }
