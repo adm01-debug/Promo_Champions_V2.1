@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a1e4faa0196f57d37521e353623809e1930d764f",
+  "commit": "24a91e476371d278d80fd7b3ac3074e6271436cf",
   "branch": "main",
-  "data_commit": "2026-12-28T06:51:01Z",
+  "data_commit": "2026-12-28T07:52:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "24a91e4",
+    "data": "2026-12-28",
+    "assunto": "chore: inventario do estado real [auto] (#1911)"
+   },
    {
     "sha": "a1e4faa",
     "data": "2026-12-28",
@@ -126,14 +131,9 @@
     "sha": "ae81e47",
     "data": "2026-12-26",
     "assunto": "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)"
-   },
-   {
-    "sha": "8ec6a07",
-    "data": "2026-12-26",
-    "assunto": "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)"
    }
   ],
-  "arquivos_mudados_7d": 718,
+  "arquivos_mudados_7d": 720,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -304,12 +304,12 @@
     "commits": 248
    },
    {
-    "autor": "dependabot[bot]",
-    "commits": 26
+    "autor": "github-actions[bot]",
+    "commits": 27
    },
    {
-    "autor": "github-actions[bot]",
-    "commits": 26
+    "autor": "dependabot[bot]",
+    "commits": 25
    }
   ]
  },

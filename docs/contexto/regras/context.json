@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a1e4faa0196f57d37521e353623809e1930d764f",
+  "sha": "24a91e476371d278d80fd7b3ac3074e6271436cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-28 07:16 UTC",
+  "generated_at": "2026-12-28 11:12 UTC",
   "files_total": 5112,
   "code_files": 4650,
   "code_lines": 672585
@@ -409113,10 +409113,20 @@
   }
  },
  "git": {
-  "sha": "a1e4faa0196f57d37521e353623809e1930d764f",
+  "sha": "24a91e476371d278d80fd7b3ac3074e6271436cf",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "24a91e4",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: inventario do estado real [auto] (#1911)",
+    "files": [
+     "inventario/estado/banco.json",
+     "inventario/estado/edges.json"
+    ]
+   },
    {
     "sha": "a1e4faa",
     "date": "2026-12-28",
@@ -409700,16 +409710,6 @@
     "files": [
      "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
     ]
-   },
-   {
-    "sha": "0fe3158",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "chore(ui): tira os ultimos textos de Bitrix da interface e do teste (#1815)",
-    "files": [
-     "src/components/admin/connections/WebhooksTab.test.tsx",
-     "src/components/settings/ApiIntegrationSettings.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -409782,15 +409782,15 @@
     2
    ],
    [
+    "inventario/estado/banco.json",
+    1
+   ],
+   [
+    "inventario/estado/edges.json",
+    1
+   ],
+   [
     ".github/workflows/pr-checks.yml",
-    1
-   ],
-   [
-    ".github/workflows/release-please.yml",
-    1
-   ],
-   [
-    "docs/RUNBOOK.md",
     1
    ]
   ]
