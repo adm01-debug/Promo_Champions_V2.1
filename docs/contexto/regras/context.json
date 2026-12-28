@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "9c7e97cfa07562572e915d77663b316230aaf623",
+  "sha": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-27 22:49 UTC",
+  "generated_at": "2026-12-28 06:29 UTC",
   "files_total": 5112,
   "code_files": 4650,
   "code_lines": 672585
@@ -409113,10 +409113,28 @@
   }
  },
  "git": {
-  "sha": "9c7e97cfa07562572e915d77663b316230aaf623",
+  "sha": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "75fdd42",
+    "date": "2026-12-28",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump treosh/lighthouse-ci-action from 13.8.0 to 13.9.0 (#1899)",
+    "files": [
+     ".github/workflows/pr-checks.yml"
+    ]
+   },
+   {
+    "sha": "8a59fe5",
+    "date": "2026-12-28",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps): bump googleapis/release-please-action from 5.0.3 to 5.0.4 (#1897)",
+    "files": [
+     ".github/workflows/release-please.yml"
+    ]
+   },
    {
     "sha": "9c7e97c",
     "date": "2026-12-27",
@@ -409691,43 +409709,20 @@
     "files": [
      "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql"
     ]
-   },
-   {
-    "sha": "597f47a",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(db): renumera a constraint de quarentena para 20270297 (#1781)",
-    "files": [
-     "supabase/migrations/20270297000000_sales_outbox_constraint_quarentena_e_historico.sql"
-    ]
-   },
-   {
-    "sha": "d5199ad",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "feat(db): barramento de eventos adota o kit promo-tarefas 0.20.7 (#1811)",
-    "files": [
-     "scripts/db/migration-ddl.test.mjs",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270299000000_barramento_kit_0207.sql",
-     "supabase/schema.sql",
-     "supabase/tests/ligacao_hello_historico_assertions.sql",
-     "supabase/tests/pedido_formalizado_barramento_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
-   [
-    "supabase/schema.sql",
-    6
-   ],
    [
     "inventario/estado/rotas.json",
     5
    ],
    [
+    "supabase/schema.sql",
+    5
+   ],
+   [
     "src/integrations/supabase/types.ts",
-    4
+    3
    ],
    [
     "scripts/run-sql-tests.sh",
@@ -409762,10 +409757,6 @@
     2
    ],
    [
-    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
-    2
-   ],
-   [
     "scripts/service-role-baseline.json",
     2
    ],
@@ -409782,6 +409773,14 @@
     2
    ],
    [
+    ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
+    ".github/workflows/release-please.yml",
+    1
+   ],
+   [
     "docs/RUNBOOK.md",
     1
    ],
@@ -409791,10 +409790,6 @@
    ],
    [
     "supabase/functions/_shared/cors_test.ts",
-    1
-   ],
-   [
-    ".github/workflows/auto-apply-migrations.yml",
     1
    ]
   ]

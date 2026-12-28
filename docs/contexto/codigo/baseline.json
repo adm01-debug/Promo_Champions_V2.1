@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c7e97cfa07562572e915d77663b316230aaf623",
+  "commit": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
   "branch": "main",
-  "data_commit": "2026-12-27T22:48:44Z",
+  "data_commit": "2026-12-28T06:20:30Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "75fdd42",
+    "data": "2026-12-28",
+    "assunto": "chore(deps): bump treosh/lighthouse-ci-action from 13.8.0 to 13.9.0 (#1899)"
+   },
+   {
+    "sha": "8a59fe5",
+    "data": "2026-12-28",
+    "assunto": "chore(deps): bump googleapis/release-please-action from 5.0.3 to 5.0.4 (#1897)"
+   },
    {
     "sha": "9c7e97c",
     "data": "2026-12-27",
@@ -121,19 +131,9 @@
     "sha": "78a0dd0",
     "data": "2026-12-26",
     "assunto": "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)"
-   },
-   {
-    "sha": "e0de903",
-    "data": "2026-12-26",
-    "assunto": "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)"
-   },
-   {
-    "sha": "69f6d15",
-    "data": "2026-12-25",
-    "assunto": "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)"
    }
   ],
-  "arquivos_mudados_7d": 720,
+  "arquivos_mudados_7d": 718,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 34
+    "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 33
+    "mudancas": 31
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,15 +219,15 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 22
+    "mudancas": 20
+   },
+   {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 11
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
     "mudancas": 11
-   },
-   {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 10
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
