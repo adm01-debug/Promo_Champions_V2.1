@@ -55,6 +55,23 @@ if [ -n "$falta" ] || [ "$fn" = 0 ]; then
   exit 1
 fi
 
+# O schema.sql traz as regras de acesso aos arquivos, mas não os baldes: eles nascem nas migrations
+# e o gerador do schema.sql não os copia (storage é da plataforma). Sem o balde o próprio Storage
+# recusa a subida com 400, e a prova de aprovação da RN-24 nunca chega a existir na tela.
+psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+insert into storage.buckets (id, name, public) values
+  ('quote-approval-evidence', 'quote-approval-evidence', false),
+  ('avatars', 'avatars', true),
+  ('call-recordings', 'call-recordings', false),
+  ('quote-pdfs', 'quote-pdfs', false),
+  ('report-exports', 'report-exports', false),
+  ('report-snapshots', 'report-snapshots', false),
+  ('winloss-reports', 'winloss-reports', false)
+on conflict (id) do nothing;
+SQL
+baldes=$(psql "$DB_URL" -Atc "select count(*) from storage.buckets where id = 'quote-approval-evidence'")
+[ "$baldes" = 1 ] || { echo '::error::o balde quote-approval-evidence não foi criado'; exit 1; }
+
 email=conta-de-teste@teste.local
 senha=$(openssl rand -hex 16)
 echo "::add-mask::$senha"
