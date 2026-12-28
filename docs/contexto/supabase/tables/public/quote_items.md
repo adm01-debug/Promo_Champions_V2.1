@@ -30,6 +30,8 @@
 | 10 | `billing_period` | `text` | sim |  |  | Período de cobrança do item recorrente, quando informado. |
 | 11 | `created_at` | `timestamp with time zone` | sim | `now()` |  | Data e hora de criação do item. |
 | 12 | `sku` | `text` | sim |  |  | SKU do Promo Gifts V4 (produto ou variante), vindo de quotes.items[].product_sku ou de products.sku. Null = nao se sabe. |
+| 13 | `gifts_item_id` | `uuid` | sim |  |  | Linha do orcamento no Gifts (quotes.items[].gifts_item_id). |
+| 14 | `color_name` | `text` | sim |  |  | Cor vendida, como veio do Gifts. |
 
 
 ## Constraints

@@ -71,6 +71,7 @@
 | 50 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu escolhido no orçamento, enviado pelo Promo Gifts no webhook. |
 | 51 | `data_evento` | `date` | sim |  |  | Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo. |
 | 52 | `eh_teste` | `boolean` | não | `false` |  | Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio. |
+| 53 | `dados_pedido` | `jsonb` | sim |  |  | Bloco do Gifts para o pedido: tipo, entregas, cliente (faturamento) e pagamento. Copiado para orders quando o pedido nasce. |
 
 
 ## Constraints

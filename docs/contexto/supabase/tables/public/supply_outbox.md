@@ -71,6 +71,7 @@
 |---|---|---|---|---|---|
 | trg_supply_outbox_personalizacao | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_personalizacao |
 | trg_supply_outbox_produto_sku | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_produto_sku |
+| trg_supply_outbox_vendedor | BEFORE | INSERT | ROW | enabled | private.tg_fila_vendedor_e_teste |
 | trg_supply_outbox_vinculo_singu | BEFORE | INSERT | ROW | enabled | public.tg_supply_outbox_vinculo_singu |
 
 

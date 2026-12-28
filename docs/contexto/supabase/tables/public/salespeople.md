@@ -33,6 +33,7 @@
 | 12 | `squad_id` | `uuid` | sim |  |  | Equipe à qual o vendedor está associado, quando houver. |
 | 13 | `notify_sales_in_app` | `boolean` | sim | `true` |  | Indica se o vendedor recebe notificações de vendas no aplicativo. |
 | 14 | `notify_sales_email` | `boolean` | sim | `false` |  | Indica se o vendedor recebe notificações de vendas por e-mail. |
+| 15 | `eh_teste` | `boolean` | não | `false` |  | Conta de teste automatico ou de demonstracao: orcamento e pedido dela nascem com eh_teste e nao saem para outros sistemas. |
 
 
 ## Constraints

@@ -24958,6 +24958,19 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "evento_inbox",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "evento_id",
         "nullable": false,
         "position": 1,
@@ -25041,6 +25054,71 @@
         "position": 7,
         "schema": "public",
         "table": "evento_inbox_erros",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo",
+        "nullable": true,
+        "position": 1,
+        "schema": "public",
+        "table": "evento_inbox_sem_tratador",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": true,
+        "position": 2,
+        "schema": "public",
+        "table": "evento_inbox_sem_tratador",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quantidade",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "evento_inbox_sem_tratador",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "mais_antigo",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "evento_inbox_sem_tratador",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "mais_recente",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "evento_inbox_sem_tratador",
         "type": "timestamp with time zone"
       },
       {
@@ -33611,6 +33689,84 @@
         "type": "numeric"
       },
       {
+        "comment": "Produto no Gifts, dono do cadastro. Copiado do item do orcamento.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_produto_id",
+        "nullable": true,
+        "position": 15,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Variante do produto no Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_variante_id",
+        "nullable": true,
+        "position": 16,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Tamanho vendido, como veio do Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tamanho",
+        "nullable": true,
+        "position": 17,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "NCM do produto, como veio do Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ncm",
+        "nullable": true,
+        "position": 18,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "liso: Compras compra ja. fabricado: espera a O.S. fechada. Vem do Gifts ou o vendedor informa.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "fornecimento",
+        "nullable": true,
+        "position": 19,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
+        "comment": "Linha de frete do orcamento do Gifts (gifts_tipo = frete): soma em valor_frete e nao vai como produto.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "eh_frete",
+        "nullable": false,
+        "position": 20,
+        "schema": "public",
+        "table": "order_items",
+        "type": "boolean"
+      },
+      {
         "comment": "Coluna id da tabela public.order_status_events. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -34038,6 +34194,110 @@
         "schema": "public",
         "table": "orders",
         "type": "boolean"
+      },
+      {
+        "comment": "Tipo do pedido no contrato pedido.formalizado v2. Nulo: evento se ha data de evento, urgente se a producao e urgente, senao padrao.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo_pedido",
+        "nullable": true,
+        "position": 29,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Enderecos de entrega, no formato de dados.entregas do contrato pedido.formalizado v2.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "entregas",
+        "nullable": true,
+        "position": 30,
+        "schema": "public",
+        "table": "orders",
+        "type": "jsonb"
+      },
+      {
+        "comment": "Razao social de faturamento informada no pedido; nula: a do cadastro do cliente.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cliente_razao_social",
+        "nullable": true,
+        "position": 31,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "CNPJ de faturamento informado no pedido; nulo: o do cadastro do cliente.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cliente_cnpj",
+        "nullable": true,
+        "position": 32,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Inscricao estadual de faturamento, ou ISENTO.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "cliente_inscricao_estadual",
+        "nullable": true,
+        "position": 33,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Condicao de pagamento como esta no aceite.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "condicao_pagamento",
+        "nullable": true,
+        "position": 34,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Etapa em que todos os itens ja chegaram, calculada dos avisos em pedido_fato. Nula: nenhum aviso ainda.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "etapa",
+        "nullable": true,
+        "position": 35,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Quando a etapa mudou pela ultima vez.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "etapa_em",
+        "nullable": true,
+        "position": 36,
+        "schema": "public",
+        "table": "orders",
+        "type": "timestamp with time zone"
       },
       {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -34987,6 +35247,162 @@
         "schema": "public",
         "table": "pedido_envio_parcial",
         "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": "a",
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "bigint"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_item_id",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "etapa",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "titulo",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "detalhe",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quantidade",
+        "nullable": true,
+        "position": 9,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "numeric"
+      },
+      {
+        "comment": "De que o aviso fala (remessa, ordem, documento). Dois avisos com a mesma referencia sao o mesmo fato: conta o ultimo.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "referencia",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ocorrido_em",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "criado_em",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "timestamp with time zone"
       },
       {
         "comment": "Coluna id da tabela public.performance_bets. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -40488,6 +40904,32 @@
         "type": "text"
       },
       {
+        "comment": "Linha do orcamento no Gifts (quotes.items[].gifts_item_id).",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_item_id",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "quote_items",
+        "type": "uuid"
+      },
+      {
+        "comment": "Cor vendida, como veio do Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "color_name",
+        "nullable": true,
+        "position": 14,
+        "schema": "public",
+        "table": "quote_items",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.quote_sync_inbound_log. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -41435,6 +41877,19 @@
         "schema": "public",
         "table": "quotes",
         "type": "boolean"
+      },
+      {
+        "comment": "Bloco do Gifts para o pedido: tipo, entregas, cliente (faturamento) e pagamento. Copiado para orders quando o pedido nasce.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dados_pedido",
+        "nullable": true,
+        "position": 53,
+        "schema": "public",
+        "table": "quotes",
+        "type": "jsonb"
       },
       {
         "comment": "Coluna id da tabela public.quotes_inbound. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -47321,6 +47776,19 @@
         "name": "notify_sales_email",
         "nullable": true,
         "position": 14,
+        "schema": "public",
+        "table": "salespeople",
+        "type": "boolean"
+      },
+      {
+        "comment": "Conta de teste automatico ou de demonstracao: orcamento e pedido dela nascem com eh_teste e nao saem para outros sistemas.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "eh_teste",
+        "nullable": false,
+        "position": 15,
         "schema": "public",
         "table": "salespeople",
         "type": "boolean"
@@ -78496,6 +78964,23 @@
       },
       {
         "columns": [
+          "fornecimento"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text]))",
+        "name": "order_items_fornecimento_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "order_items",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "order_id"
         ],
         "deferrable": false,
@@ -78592,6 +79077,23 @@
         "deferrable": false,
         "definition": "CHECK (credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text]))",
         "name": "orders_credit_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "entregas"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (jsonb_typeof(entregas) = 'array'::text)",
+        "name": "orders_entregas_check",
         "on_delete": null,
         "on_update": null,
         "ref_columns": [],
@@ -78712,6 +79214,23 @@
       },
       {
         "columns": [
+          "tipo_pedido"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (tipo_pedido = ANY (ARRAY['padrao'::text, 'evento'::text, 'urgente'::text, 'amostra'::text, 'reposicao'::text]))",
+        "name": "orders_tipo_pedido_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "total"
         ],
         "deferrable": false,
@@ -78725,6 +79244,21 @@
         "schema": "public",
         "table": "orders",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [],
+        "deferrable": true,
+        "definition": "TRIGGER DEFERRABLE INITIALLY DEFERRED",
+        "name": "trg_publica_pedido_formalizado",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "t",
         "validated": true
       },
       {
@@ -79188,6 +79722,114 @@
         "schema": "public",
         "table": "pedido_envio_parcial",
         "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "etapa"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (etapa = ANY (ARRAY['arte_fechada'::text, 'compra_emitida'::text, 'material_aprovado'::text, 'gravado'::text, 'manuseado'::text, 'pronto_para_faturar'::text, 'faturado'::text, 'despachado'::text, 'entregue'::text]))",
+        "name": "pedido_fato_etapa_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE",
+        "name": "pedido_fato_order_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_item_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE CASCADE",
+        "name": "pedido_fato_order_item_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "order_items",
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "pedido_fato_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quantidade"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (quantidade >= 0::numeric)",
+        "name": "pedido_fato_quantidade_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id",
+          "order_id",
+          "order_item_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE NULLS NOT DISTINCT (evento_id, order_id, order_item_id)",
+        "name": "pedido_fato_uma_vez",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "pedido_fato",
+        "type": "UNIQUE",
         "validated": true
       },
       {
@@ -91011,6 +91653,15 @@
           "jobname": "alteracao-pedido-cobrar-30min",
           "schedule": "*/30 11-21 * * 1-5",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT private.pedido_formalizado_tentar_pendentes();",
+          "database": "postgres",
+          "jobid": 318,
+          "jobname": "pedido-formalizado-pendentes-30min",
+          "schedule": "*/30 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -91994,7 +92645,7 @@
           "code_total_files": 4,
           "cron": [],
           "db": [
-            "public.tg_publica_pedido_formalizado",
+            "private.pedido_formalizado_publicar",
             "public.tg_publica_status_do_pedido"
           ],
           "triggers": [],
@@ -92005,7 +92656,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "f492c42dd325fe89",
+        "definition_sha": "82e079cc78e922c8",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -92194,6 +92845,46 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.entregas_limpas",
+            "private.pedido_formalizado_montar",
+            "private.tg_orders_copia_dados_setores",
+            "public.pedido_setores_gravar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "e84c6b87810959b1",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "cnpj_limpo",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
       },
       {
         "args": "_cohort_id uuid, _periods integer",
@@ -92514,6 +93205,45 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_formalizado_montar",
+            "private.tg_orders_copia_dados_setores",
+            "public.pedido_setores_gravar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "63e45fa088db03fe",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "entregas_limpas",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
       },
       {
         "args": "",
@@ -93660,6 +94390,121 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_client_id uuid, p_vendedor uuid, p_client_name text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_e_de_teste",
+            "public.tg_orders_herda_marca_de_teste",
+            "public.tg_quotes_herda_marca_de_teste"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "1469ca4ee6cf83ab",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "orcamento_e_de_teste",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_fila_vendedor_e_teste"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "941219ae1b32d5e6",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_de_teste_avisar_gestao",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.champions_fato_publicar",
+            "private.pedido_formalizado_publicar",
+            "private.tg_fila_vendedor_e_teste"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "252c460fa984f8c1",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_e_de_teste",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_order_id uuid, p_itens jsonb",
         "callers": {
           "code": [
@@ -93692,6 +94537,199 @@
         "name": "pedido_envio_parcial_conferir",
         "owner": "postgres",
         "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_tratar_retorno"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "597baea551b755be",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_etapa_calcular",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_etapa text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_etapa_calcular",
+            "private.pedido_tratar_retorno"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2ce713013354a8b8",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_etapa_ordem",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "private.pedido_formalizado_publicar",
+            "public.pedido_setores_ler"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "a00ac8344dde5f3f",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_formalizado_montar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_formalizado_tentar_pendentes",
+            "public.pedido_setores_gravar",
+            "public.tg_publica_pedido_formalizado"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "677e808024e0d47c",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_formalizado_publicar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_limite integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [
+            "318:pedido-formalizado-pendentes-30min"
+          ],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "5d0d15c87d4bb684",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_formalizado_tentar_pendentes",
+        "owner": "postgres",
+        "returns": "integer",
         "schema": "private",
         "security_definer": true,
         "strict": false,
@@ -93777,6 +94815,158 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_evento_id uuid, p_tipo text, p_erro text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_tratar_retorno",
+            "private.tg_inbox_erro_de_pedido"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6b2b5b50268facea",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_retorno_avisar_gestao",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_tipo text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_tratar_retorno",
+            "private.tg_inbox_erro_de_pedido",
+            "public.eventos_tratador_do_sistema"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "22b233c3d5d16cfc",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_retorno_origem",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_setores_gravar",
+            "public.pedido_setores_ler"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "e483d8c44fbfeb60",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_setores_pode",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.eventos_tratador_do_sistema"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "02124b23a4bfa9dc",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_tratar_retorno",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_salesperson_id uuid, p_delta numeric",
@@ -94398,6 +95588,82 @@
         "callers": {
           "code": [
             {
+              "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.credit_outbox.trg_credit_outbox_vendedor",
+            "public.sales_outbox.trg_sales_outbox_vendedor",
+            "public.supply_outbox.trg_supply_outbox_vendedor"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "cb1454eb169f88b9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_fila_vendedor_e_teste",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.evento_inbox_erros.trg_inbox_erro_de_pedido"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8e79180d6ae530c3",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_inbox_erro_de_pedido",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
               "file": "supabase/migrations/20270333000000_alteracao_de_pedido_formalizado.sql",
               "hits": 1
             }
@@ -94423,6 +95689,117 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_order_items_guarda_formalizado",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.order_items.trg_order_items_linha_do_gifts"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "7cab4c16f0c2c265",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_order_items_linha_do_gifts",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.order_items.trg_order_items_setores"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "5588ab632301de54",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_order_items_setores",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_orders_copia_dados_setores"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "fb3a2de75cf36ce4",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_copia_dados_setores",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -96269,7 +97646,9 @@
           ],
           "code_total_files": 3,
           "cron": [],
-          "db": [],
+          "db": [
+            "private.pedido_tratar_retorno"
+          ],
           "triggers": [],
           "views": []
         },
@@ -100834,7 +102213,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "86547a381120a5a5",
+        "definition_sha": "6624b99895f21cdc",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -102066,7 +103445,8 @@
           "db": [
             "public.evento_inbox_ao_receber",
             "public.eventos_receber",
-            "public.eventos_reprocessar_entrada"
+            "public.eventos_reprocessar_entrada",
+            "public.eventos_reprocessar_sem_tratador"
           ],
           "triggers": [],
           "views": []
@@ -102076,7 +103456,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "2b020871d879914e",
+        "definition_sha": "5d47d7b583369e87",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -102466,6 +103846,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_tipo text, p_desde timestamp with time zone, p_limite integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "312f76a5a126cb83",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "eventos_reprocessar_sem_tratador",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_tipo text, p_limite integer",
         "callers": {
           "code": [
@@ -102655,7 +104070,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "3ee2cbf94736c88f",
+        "definition_sha": "81b16288e1f23d4d",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -103929,7 +105344,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "eb1853e2992bbb93",
+        "definition_sha": "eaeb25c2f01fc25e",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -104329,6 +105744,8 @@
           "code_total_files": 2,
           "cron": [],
           "db": [
+            "private.tg_order_items_linha_do_gifts",
+            "private.tg_order_items_setores",
             "public.tg_order_items_personalizacao_gifts"
           ],
           "triggers": [],
@@ -108987,6 +110404,7 @@
           "cron": [],
           "db": [
             "public.enforce_status_transition",
+            "public.fn_convert_quote_to_sale",
             "public.sync_quote_to_sale_status",
             "public.transition_commission_status",
             "public.transition_sale_status"
@@ -110398,6 +111816,82 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_order_id uuid, p_dados jsonb",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/usePedidoSetores.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Vendedor do pedido ou gestao completa os dados; completo e formalizado, o pedido sai para os setores.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "db55ddc908ee6337",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_setores_gravar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/usePedidoSetores.ts",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.pedido_setores_gravar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Dados do pedido para Compras, Financeiro, Arte e Logistica, com a lista do que falta. Vendedor do pedido e gestao.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2ebbba197409347a",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_setores_ler",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_step_id uuid",
         "callers": {
           "code": [
@@ -110476,6 +111970,7 @@
           "code_total_files": 9,
           "cron": [],
           "db": [
+            "private.pedido_setores_pode",
             "private.tg_excecao_pedido_minimo_confere",
             "public.alteracao_pedido_cancelar",
             "public.alteracao_pedido_confirmar_cliente",
@@ -113304,7 +114799,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "26959a79f83f4a6b",
+        "definition_sha": "091b290e780eba62",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -113784,10 +115279,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, pg_temp"
+          "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "1a107a7827dfef8f",
+        "definition_sha": "d96ae3783b8445ef",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -113865,7 +115360,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "a5b4cc942cf2a3ff",
+        "definition_sha": "9807848e25c2e104",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -114051,10 +115546,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public, pg_temp"
+          "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "8cd5a3f259ea578c",
+        "definition_sha": "9bbd0e912f68f92b",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": true,
@@ -117243,6 +118738,12 @@
           "sequence": "orders_conversion_seq"
         },
         {
+          "grantee": "service_role",
+          "privileges": "USAGE, SELECT, UPDATE",
+          "schema": "public",
+          "sequence": "pedido_fato_id_seq"
+        },
+        {
           "grantee": "anon",
           "privileges": "USAGE, SELECT, UPDATE",
           "schema": "public",
@@ -119414,6 +120915,12 @@
           "grantee": "service_role",
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
+          "table": "evento_inbox_sem_tratador"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
           "table": "evento_publicacao_falha"
         },
         {
@@ -120375,6 +121882,18 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "pedido_envio_parcial"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "pedido_fato"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "pedido_fato"
         },
         {
           "grantee": "authenticated",
@@ -131272,6 +132791,22 @@
       },
       {
         "columns": [
+          "motivo",
+          "tipo",
+          "recebido_em"
+        ],
+        "definition": "CREATE INDEX evento_inbox_motivo_idx ON public.evento_inbox USING btree (motivo, tipo, recebido_em) WHERE (motivo IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "evento_inbox_motivo_idx",
+        "predicate": "(motivo IS NOT NULL)",
+        "schema": "public",
+        "table": "evento_inbox"
+      },
+      {
+        "columns": [
           "evento_id"
         ],
         "definition": "CREATE UNIQUE INDEX evento_inbox_pkey ON public.evento_inbox USING btree (evento_id)",
@@ -134750,6 +136285,81 @@
         "predicate": "(status = 'pendente'::text)",
         "schema": "public",
         "table": "pedido_envio_parcial"
+      },
+      {
+        "columns": [
+          "order_item_id"
+        ],
+        "definition": "CREATE INDEX pedido_fato_item_idx ON public.pedido_fato USING btree (order_item_id) WHERE (order_item_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_fato_item_idx",
+        "predicate": "(order_item_id IS NOT NULL)",
+        "schema": "public",
+        "table": "pedido_fato"
+      },
+      {
+        "columns": [
+          "order_id",
+          "ocorrido_em"
+        ],
+        "definition": "CREATE INDEX pedido_fato_order_idx ON public.pedido_fato USING btree (order_id, ocorrido_em)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_fato_order_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "pedido_fato"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_fato_pkey ON public.pedido_fato USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_fato_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "pedido_fato"
+      },
+      {
+        "columns": [
+          "order_id",
+          "tipo",
+          "referencia"
+        ],
+        "definition": "CREATE INDEX pedido_fato_referencia_idx ON public.pedido_fato USING btree (order_id, tipo, referencia) WHERE (referencia IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_fato_referencia_idx",
+        "predicate": "(referencia IS NOT NULL)",
+        "schema": "public",
+        "table": "pedido_fato"
+      },
+      {
+        "columns": [
+          "evento_id",
+          "order_id",
+          "order_item_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_fato_uma_vez ON public.pedido_fato USING btree (evento_id, order_id, order_item_id) NULLS NOT DISTINCT",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_fato_uma_vez",
+        "predicate": null,
+        "schema": "public",
+        "table": "pedido_fato"
       },
       {
         "columns": [
@@ -155842,6 +157452,31 @@
         "name": "20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca",
         "statements": null,
         "version": "20270341000000"
+      },
+      {
+        "name": "20270342000000_barramento_kit_0231",
+        "statements": null,
+        "version": "20270342000000"
+      },
+      {
+        "name": "20270343000000_pedido_completo_para_os_setores",
+        "statements": null,
+        "version": "20270343000000"
+      },
+      {
+        "name": "20270344000000_conversao_confirma_pedido_do_gifts",
+        "statements": null,
+        "version": "20270344000000"
+      },
+      {
+        "name": "20270345000000_etapas_do_pedido_pelos_setores",
+        "statements": null,
+        "version": "20270345000000"
+      },
+      {
+        "name": "20270346000000_vendedor_de_verdade_e_pedido_de_teste",
+        "statements": null,
+        "version": "20270346000000"
       }
     ],
     "policies": [
@@ -162713,6 +164348,18 @@
         "with_check": null
       },
       {
+        "cmd": "SELECT",
+        "name": "pedido_fato_le_quem_le_o_pedido",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "pedido_fato",
+        "using": "(pode_aprovar_comercial() OR (EXISTS ( SELECT 1\n   FROM orders o\n  WHERE (o.id = pedido_fato.order_id))))",
+        "with_check": null
+      },
+      {
         "cmd": "INSERT",
         "name": "Users can insert own bets",
         "permissive": "PERMISSIVE",
@@ -169579,6 +171226,15 @@
         "cycle": false,
         "data_type": "bigint",
         "increment": 1,
+        "name": "pedido_fato_id_seq",
+        "owned_by": "public.pedido_fato.id",
+        "schema": "public",
+        "start_value": 1
+      },
+      {
+        "cycle": false,
+        "data_type": "bigint",
+        "increment": 1,
         "name": "plan_rollback_ddl_id_seq",
         "owned_by": "public.plan_rollback_ddl.id",
         "schema": "public",
@@ -173497,6 +175153,21 @@
         "is_partition": false,
         "kind": "table",
         "name": "pedido_envio_parcial",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "O que os outros setores avisaram sobre o pedido, um registro por aviso e item. So cresce: nao tem updated_at.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "pedido_fato",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -177625,6 +179296,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_credit_outbox_vendedor BEFORE INSERT ON credit_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste()",
+        "events": "INSERT",
+        "function": "private.tg_fila_vendedor_e_teste",
+        "level": "ROW",
+        "name": "trg_credit_outbox_vendedor",
+        "schema": "public",
+        "status": "enabled",
+        "table": "credit_outbox",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER update_cs_tickets_updated_at BEFORE UPDATE ON cs_tickets FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
         "events": "UPDATE",
         "function": "public.update_updated_at_column",
@@ -177908,6 +179590,17 @@
         "schema": "public",
         "status": "enabled",
         "table": "evento_inbox",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_inbox_erro_de_pedido AFTER INSERT ON evento_inbox_erros FOR EACH ROW EXECUTE FUNCTION private.tg_inbox_erro_de_pedido()",
+        "events": "INSERT",
+        "function": "private.tg_inbox_erro_de_pedido",
+        "level": "ROW",
+        "name": "trg_inbox_erro_de_pedido",
+        "schema": "public",
+        "status": "enabled",
+        "table": "evento_inbox_erros",
         "timing": "AFTER"
       },
       {
@@ -178351,11 +180044,33 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_order_items_linha_do_gifts BEFORE INSERT ON order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_linha_do_gifts()",
+        "events": "INSERT",
+        "function": "private.tg_order_items_linha_do_gifts",
+        "level": "ROW",
+        "name": "trg_order_items_linha_do_gifts",
+        "schema": "public",
+        "status": "enabled",
+        "table": "order_items",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_order_items_personalizacao_gifts BEFORE INSERT OR UPDATE OF product_name, quantity, unit_price, gifts_item_id ON order_items FOR EACH ROW EXECUTE FUNCTION tg_order_items_personalizacao_gifts()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_order_items_personalizacao_gifts",
         "level": "ROW",
         "name": "trg_order_items_personalizacao_gifts",
+        "schema": "public",
+        "status": "enabled",
+        "table": "order_items",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_order_items_setores BEFORE INSERT ON order_items FOR EACH ROW EXECUTE FUNCTION private.tg_order_items_setores()",
+        "events": "INSERT",
+        "function": "private.tg_order_items_setores",
+        "level": "ROW",
+        "name": "trg_order_items_setores",
         "schema": "public",
         "status": "enabled",
         "table": "order_items",
@@ -178472,6 +180187,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_orders_copia_dados_setores BEFORE INSERT OR UPDATE OF status, quote_id ON orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_copia_dados_setores()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_orders_copia_dados_setores",
+        "level": "ROW",
+        "name": "trg_orders_copia_dados_setores",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_orders_copia_data_evento BEFORE INSERT OR UPDATE OF quote_id, data_evento ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_copia_data_evento()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_orders_copia_data_evento",
@@ -178505,7 +180231,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste()",
+        "definition": "CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, quote_id, salesperson_id, eh_teste ON orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_orders_herda_marca_de_teste",
         "level": "ROW",
@@ -178527,7 +180253,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION tg_publica_pedido_formalizado()",
+        "definition": "CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text])) EXECUTE FUNCTION tg_publica_pedido_formalizado()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_publica_pedido_formalizado",
         "level": "ROW",
@@ -178956,7 +180682,7 @@
         "timing": "BEFORE"
       },
       {
-        "definition": "CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id ON quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste()",
+        "definition": "CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, client_name, eh_teste ON quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_quotes_herda_marca_de_teste",
         "level": "ROW",
@@ -179770,6 +181496,17 @@
         "timing": "BEFORE"
       },
       {
+        "definition": "CREATE TRIGGER trg_sales_outbox_vendedor BEFORE INSERT ON sales_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste()",
+        "events": "INSERT",
+        "function": "private.tg_fila_vendedor_e_teste",
+        "level": "ROW",
+        "name": "trg_sales_outbox_vendedor",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales_outbox",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON sales_streaks FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
         "events": "UPDATE",
         "function": "public.handle_updated_at",
@@ -180149,6 +181886,17 @@
         "function": "public.tg_supply_outbox_produto_sku",
         "level": "ROW",
         "name": "trg_supply_outbox_produto_sku",
+        "schema": "public",
+        "status": "enabled",
+        "table": "supply_outbox",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_supply_outbox_vendedor BEFORE INSERT ON supply_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste()",
+        "events": "INSERT",
+        "function": "private.tg_fila_vendedor_e_teste",
+        "level": "ROW",
+        "name": "trg_supply_outbox_vendedor",
         "schema": "public",
         "status": "enabled",
         "table": "supply_outbox",
@@ -181227,8 +182975,9 @@
       },
       {
         "comment": null,
-        "definition": " SELECT 'sem_destino'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(f.criado_em) AS mais_antiga\n   FROM evento_publicacao_falha f\n  WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL\n  GROUP BY 'sem_destino'::text\nUNION ALL\n SELECT 'entrega_morta'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'morto'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'entrega_com_erro'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'erro'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'inbox_com_erro'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(x.primeiro_em) AS mais_antiga\n   FROM evento_inbox_erros x\n  WHERE x.resolvido_em IS NULL;",
+        "definition": " SELECT 'sem_destino'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(f.criado_em) AS mais_antiga\n   FROM evento_publicacao_falha f\n  WHERE f.motivo = 'sem_destino'::text AND f.republicado_em IS NULL\n  GROUP BY 'sem_destino'::text\nUNION ALL\n SELECT 'entrega_morta'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'morto'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'entrega_com_erro'::text AS motivo,\n    e.destino,\n    count(*) AS quantidade,\n    min(e.proxima_tentativa_em) AS mais_antiga\n   FROM outbox_entregas e\n  WHERE e.status = 'erro'::text\n  GROUP BY e.destino\nUNION ALL\n SELECT 'inbox_com_erro'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(x.primeiro_em) AS mais_antiga\n   FROM evento_inbox_erros x\n  WHERE x.resolvido_em IS NULL\n HAVING count(*) > 0\nUNION ALL\n SELECT 'sem_tratador'::text AS motivo,\n    NULL::text AS destino,\n    count(*) AS quantidade,\n    min(i.recebido_em) AS mais_antiga\n   FROM evento_inbox i\n  WHERE i.processado_em IS NULL AND i.motivo = 'sem_tratador'::text\n HAVING count(*) > 0;",
         "depends_on": [
+          "public.evento_inbox",
           "public.evento_inbox_erros",
           "public.evento_publicacao_falha",
           "public.outbox_entregas"
@@ -181254,6 +183003,23 @@
         ],
         "kind": "view",
         "name": "evento_fila_saude",
+        "options": [
+          "security_invoker=true"
+        ],
+        "owner": "postgres",
+        "populated": null,
+        "schema": "public",
+        "security_invoker": true
+      },
+      {
+        "comment": null,
+        "definition": " SELECT tipo,\n    origem,\n    count(*) AS quantidade,\n    min(recebido_em) AS mais_antigo,\n    max(recebido_em) AS mais_recente\n   FROM evento_inbox i\n  WHERE processado_em IS NULL AND (motivo = 'sem_tratador'::text OR (EXISTS ( SELECT 1\n           FROM evento_inbox_erros x\n          WHERE x.evento_id = i.evento_id AND x.resolvido_em IS NULL AND x.erro ~~ 'tipo_nao_tratado%'::text)))\n  GROUP BY tipo, origem;",
+        "depends_on": [
+          "public.evento_inbox",
+          "public.evento_inbox_erros"
+        ],
+        "kind": "view",
+        "name": "evento_inbox_sem_tratador",
         "options": [
           "security_invoker=true"
         ],

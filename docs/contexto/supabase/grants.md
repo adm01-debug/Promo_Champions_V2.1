@@ -365,6 +365,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.evento_fila_saude | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.evento_inbox | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.evento_inbox_erros | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.evento_inbox_sem_tratador | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.evento_publicacao_falha | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.evento_rota_entrada | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.evento_rota_saude | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -526,6 +527,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.password_reset_requests | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.pedido_envio_parcial | authenticated | SELECT |
 | public.pedido_envio_parcial | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.pedido_fato | authenticated | SELECT |
+| public.pedido_fato | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.performance_bets | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.performance_bets | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.performance_impact_factors | authenticated | DELETE, INSERT, SELECT, UPDATE |
@@ -1013,6 +1016,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.migration_log_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.orders_conversion_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.orders_conversion_seq | service_role | USAGE, SELECT, UPDATE |
+| public.pedido_fato_id_seq | service_role | USAGE, SELECT, UPDATE |
 | public.plan_rollback_ddl_id_seq | anon | USAGE, SELECT, UPDATE |
 | public.plan_rollback_ddl_id_seq | authenticated | USAGE, SELECT, UPDATE |
 | public.plan_rollback_ddl_id_seq | service_role | USAGE, SELECT, UPDATE |

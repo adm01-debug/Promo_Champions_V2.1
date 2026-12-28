@@ -32,14 +32,28 @@
 | 12 | `personalizacao` | `jsonb` | sim |  |  | Snapshot do orcamento. Quando o item nao casa, guarda os candidatos (lista). |
 | 13 | `gifts_item_id` | `uuid` | sim |  |  |  |
 | 14 | `total_price` | `numeric` | sim |  |  |  |
+| 15 | `gifts_produto_id` | `text` | sim |  |  | Produto no Gifts, dono do cadastro. Copiado do item do orcamento. |
+| 16 | `gifts_variante_id` | `text` | sim |  |  | Variante do produto no Gifts. |
+| 17 | `tamanho` | `text` | sim |  |  | Tamanho vendido, como veio do Gifts. |
+| 18 | `ncm` | `text` | sim |  |  | NCM do produto, como veio do Gifts. |
+| 19 | `fornecimento` | `text` | sim |  |  | liso: Compras compra ja. fabricado: espera a O.S. fechada. Vem do Gifts ou o vendedor informa. |
+| 20 | `eh_frete` | `boolean` | não | `false` |  | Linha de frete do orcamento do Gifts (gifts_tipo = frete): soma em valor_frete e nao vai como produto. |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| order_items_fornecimento_check | CHECK | `CHECK (fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text]))` |  |  | sim |
 | order_items_order_id_fkey | FOREIGN KEY | `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE` | CASCADE | NO ACTION | sim |
 | order_items_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
+
+
+## Referenciada por (FKs de outras tabelas)
+
+| tabela | constraint | colunas | on delete |
+|---|---|---|---|
+| public.pedido_fato | pedido_fato_order_item_id_fkey | order_item_id | CASCADE |
 
 
 ## Índices
@@ -88,7 +102,9 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_order_items_guarda_formalizado | BEFORE | INSERT OR DELETE OR UPDATE | ROW | enabled | private.tg_order_items_guarda_formalizado |
+| trg_order_items_linha_do_gifts | BEFORE | INSERT | ROW | enabled | private.tg_order_items_linha_do_gifts |
 | trg_order_items_personalizacao_gifts | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_order_items_personalizacao_gifts |
+| trg_order_items_setores | BEFORE | INSERT | ROW | enabled | private.tg_order_items_setores |
 | trg_order_items_sku_gifts | BEFORE | INSERT | ROW | enabled | public.tg_order_items_sku_gifts |
 | trg_supply_enqueue_from_order_item | AFTER | INSERT | ROW | enabled | public.tg_supply_enqueue_from_order_item |
 

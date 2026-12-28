@@ -9,6 +9,12 @@ declare
   v_id    uuid;
   v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), '');
 begin
+  -- Fato de pedido de teste nao sai (nulo: nada foi publicado).
+  if p_ids->>'champions_pedido_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+     and private.pedido_e_de_teste((p_ids->>'champions_pedido_id')::uuid) then
+    return null;
+  end if;
+
   v_ret := public.eventos_publicar(p_tipo, p_origem, p_dados, p_ids, p_chave_unica, p_versao);
 
   if v_ret = 'sem_destino_ativo' then

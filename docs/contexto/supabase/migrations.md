@@ -1010,3 +1010,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270338000000 | [20270338000000_comissao_com_percentual_do_dp](migrations/20270338000000_20270338000000_comissao_com_percentual_do_dp.sql) | 0 |
 | 20270339000000 | [20270339000000_orcamento_vencido_sai_com_motivo](migrations/20270339000000_20270339000000_orcamento_vencido_sai_com_motivo.sql) | 0 |
 | 20270341000000 | [20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca](migrations/20270341000000_20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql) | 0 |
+| 20270342000000 | [20270342000000_barramento_kit_0231](migrations/20270342000000_20270342000000_barramento_kit_0231.sql) | 0 |
+| 20270343000000 | [20270343000000_pedido_completo_para_os_setores](migrations/20270343000000_20270343000000_pedido_completo_para_os_setores.sql) | 0 |
+| 20270344000000 | [20270344000000_conversao_confirma_pedido_do_gifts](migrations/20270344000000_20270344000000_conversao_confirma_pedido_do_gifts.sql) | 0 |
+| 20270345000000 | [20270345000000_etapas_do_pedido_pelos_setores](migrations/20270345000000_20270345000000_etapas_do_pedido_pelos_setores.sql) | 0 |
+| 20270346000000 | [20270346000000_vendedor_de_verdade_e_pedido_de_teste](migrations/20270346000000_20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql) | 0 |

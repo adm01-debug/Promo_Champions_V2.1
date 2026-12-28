@@ -578,6 +578,7 @@ Uso e tamanho em `stats.md`.
 | public.error_logs | idx_error_logs_severity_created_at | btree | severity, created_at | não | sim |  |
 | public.error_logs | idx_error_logs_user_created | btree | user_id, created_at | não | sim |  |
 | public.evento_destinos | evento_destinos_pkey | btree | nome | sim | sim |  |
+| public.evento_inbox | evento_inbox_motivo_idx | btree | motivo, tipo, recebido_em | não | sim | `(motivo IS NOT NULL)` |
 | public.evento_inbox | evento_inbox_pkey | btree | evento_id | sim | sim |  |
 | public.evento_inbox | evento_inbox_tipo_idx | btree | tipo, recebido_em | não | sim |  |
 | public.evento_inbox_erros | evento_inbox_erros_abertos_idx | btree | ultimo_em | não | sim | `(resolvido_em IS NULL)` |
@@ -824,6 +825,11 @@ Uso e tamanho em `stats.md`.
 | public.pedido_envio_parcial | pedido_envio_parcial_order_idx | btree | order_id, solicitado_em | não | sim |  |
 | public.pedido_envio_parcial | pedido_envio_parcial_pkey | btree | id | sim | sim |  |
 | public.pedido_envio_parcial | pedido_envio_parcial_um_pendente | btree | order_id | sim | sim | `(status = 'pendente'::text)` |
+| public.pedido_fato | pedido_fato_item_idx | btree | order_item_id | não | sim | `(order_item_id IS NOT NULL)` |
+| public.pedido_fato | pedido_fato_order_idx | btree | order_id, ocorrido_em | não | sim |  |
+| public.pedido_fato | pedido_fato_pkey | btree | id | sim | sim |  |
+| public.pedido_fato | pedido_fato_referencia_idx | btree | order_id, tipo, referencia | não | sim | `(referencia IS NOT NULL)` |
+| public.pedido_fato | pedido_fato_uma_vez | btree | evento_id, order_id, order_item_id | sim | sim |  |
 | public.performance_bets | idx_performance_bets_salesperson | btree | salesperson_id | não | sim |  |
 | public.performance_bets | idx_performance_bets_status | btree | status | não | sim |  |
 | public.performance_bets | performance_bets_pkey | btree | id | sim | sim |  |

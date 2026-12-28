@@ -10,7 +10,7 @@
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.evento_fila_motivos |
+| usada por views | public.evento_fila_motivos, public.evento_inbox_sem_tratador |
 
 
 ## Colunas
@@ -57,7 +57,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_inbox_erro_de_pedido | AFTER | INSERT | ROW | enabled | private.tg_inbox_erro_de_pedido |
 
 
 ## Grants

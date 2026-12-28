@@ -1,0 +1,53 @@
+CREATE OR REPLACE FUNCTION public.pedido_setores_gravar(p_order_id uuid, p_dados jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  o        public.orders%ROWTYPE;
+  v_cnpj   text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), '');
+  v_tipo   text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), '');
+BEGIN
+  IF NOT private.pedido_setores_pode(p_order_id) THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF o.status = 'cancelled' THEN
+    RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado'
+               AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado') THEN
+    RAISE EXCEPTION '[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_tipo IS NOT NULL AND v_tipo NOT IN ('padrao', 'evento', 'urgente', 'amostra', 'reposicao') THEN
+    RAISE EXCEPTION '[TIPO_INVALIDO] Escolha um tipo de pedido da lista.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_cnpj IS NOT NULL AND private.cnpj_limpo(v_cnpj) IS NULL THEN
+    RAISE EXCEPTION '[CNPJ_INVALIDO] Confira o CNPJ de faturamento.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF jsonb_typeof(p_dados->'entregas') = 'array' AND jsonb_array_length(p_dados->'entregas') > 20 THEN
+    RAISE EXCEPTION '[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  UPDATE public.orders SET
+    tipo_pedido = COALESCE(v_tipo, tipo_pedido),
+    cliente_razao_social = CASE WHEN p_dados ? 'razao_social' THEN left(NULLIF(btrim(p_dados->>'razao_social'), ''), 200) ELSE cliente_razao_social END,
+    cliente_cnpj = CASE WHEN p_dados ? 'cnpj' THEN private.cnpj_limpo(v_cnpj) ELSE cliente_cnpj END,
+    cliente_inscricao_estadual = CASE WHEN p_dados ? 'inscricao_estadual' THEN left(NULLIF(btrim(p_dados->>'inscricao_estadual'), ''), 30) ELSE cliente_inscricao_estadual END,
+    condicao_pagamento = CASE WHEN p_dados ? 'condicao_pagamento' THEN left(NULLIF(btrim(p_dados->>'condicao_pagamento'), ''), 300) ELSE condicao_pagamento END,
+    entregas = CASE WHEN jsonb_typeof(p_dados->'entregas') = 'array'
+                    THEN NULLIF(private.entregas_limpas(p_dados->'entregas'), '[]'::jsonb) ELSE entregas END
+  WHERE id = p_order_id;
+
+  UPDATE public.order_items i SET fornecimento = x->>'fornecimento'
+    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_dados->'itens') = 'array' THEN p_dados->'itens' ELSE '[]' END) x
+   WHERE i.order_id = p_order_id AND i.id::text = x->>'id'
+     AND x->>'fornecimento' IN ('liso', 'fabricado')
+     AND i.fornecimento IS DISTINCT FROM x->>'fornecimento';
+
+  PERFORM private.pedido_formalizado_publicar(p_order_id);
+  RETURN public.pedido_setores_ler(p_order_id);
+END;
+$function$

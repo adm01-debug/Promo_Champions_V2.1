@@ -18,17 +18,20 @@ DECLARE
   v_attempts     int := 0;
   v_reused_order boolean := false;
   v_territory_id uuid;
+  v_sale_status  text;
 BEGIN
   IF v_caller IS NULL THEN
-    RAISE EXCEPTION '[NOT_AUTHENTICATED] SessÃ£o invÃ¡lida ou expirada' USING ERRCODE = '42501';
+    RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
   END IF;
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] OrÃ§amento nÃ£o encontrado' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
   END IF;
 
-  IF v_quote.sale_id IS NOT NULL THEN
+  -- Ja convertido. Ter venda ligada nao basta: o orcamento que vem do Gifts ja nasce com a
+  -- venda do funil, e o pedido dele so e confirmado aqui.
+  IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NULL THEN
     SELECT id, order_number
       INTO v_order_id, v_order_number
       FROM public.orders WHERE quote_id = _quote_id
@@ -46,27 +49,27 @@ BEGIN
     SELECT id INTO v_caller_sp FROM public.salespeople
      WHERE auth_user_id = v_caller AND is_active = true LIMIT 1;
     IF v_caller_sp IS NULL OR v_caller_sp IS DISTINCT FROM v_quote.created_by THEN
-      RAISE EXCEPTION '[FORBIDDEN] VocÃª nÃ£o tem permissÃ£o para converter este orÃ§amento' USING ERRCODE = '42501';
+      RAISE EXCEPTION '[FORBIDDEN] Você não tem permissão para converter este orçamento' USING ERRCODE = '42501';
     END IF;
   END IF;
 
   IF v_quote.status NOT IN ('accepted','approved','won') THEN
-    RAISE EXCEPTION '[INVALID_STATUS] OrÃ§amento precisa estar aprovado/aceito. Status atual: %', v_quote.status USING ERRCODE = '22023';
+    RAISE EXCEPTION '[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %', v_quote.status USING ERRCODE = '22023';
   END IF;
 
   IF v_quote.total_value IS NULL OR v_quote.total_value < 0 THEN
-    RAISE EXCEPTION '[INVALID_TOTAL] Valor total do orÃ§amento invÃ¡lido' USING ERRCODE = '22023';
+    RAISE EXCEPTION '[INVALID_TOTAL] Valor total do orçamento inválido' USING ERRCODE = '22023';
   END IF;
 
   SELECT COUNT(*), COALESCE(SUM(total_price), 0)::numeric(15,2)
     INTO v_item_count, v_items_total FROM public.quote_items WHERE quote_id = _quote_id;
 
   IF v_item_count = 0 THEN
-    RAISE EXCEPTION '[EMPTY_ITEMS] OrÃ§amento sem itens nÃ£o pode virar venda' USING ERRCODE = '22023';
+    RAISE EXCEPTION '[EMPTY_ITEMS] Orçamento sem itens não pode virar venda' USING ERRCODE = '22023';
   END IF;
 
   IF ABS(v_items_total - v_quote.total_value) > 0.02 THEN
-    RAISE EXCEPTION '[TOTAL_MISMATCH] Total do orÃ§amento (%) nÃ£o bate com a soma dos itens (%)',
+    RAISE EXCEPTION '[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)',
       v_quote.total_value, v_items_total USING ERRCODE = '22023';
   END IF;
 
@@ -89,11 +92,29 @@ BEGIN
             t.name ASC
    LIMIT 1;
 
-  INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id)
-  VALUES (v_quote.client_name, LEFT(COALESCE(v_product_desc, v_quote.title), 500),
-          v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id,
-          v_territory_id)
-  RETURNING id INTO v_sale_id;
+  -- Venda que ja existe e aproveitada: contar outra dobraria comissao e ranking. Venda perdida
+  -- (sem volta para ganha) fica como esta, e a conversao abre uma nova.
+  IF v_quote.sale_id IS NOT NULL THEN
+    SELECT s.status INTO v_sale_status FROM public.sales s
+     WHERE s.id = v_quote.sale_id AND s.deleted_at IS NULL FOR UPDATE;
+    IF v_sale_status IN ('won', 'closed', 'completed') THEN
+      v_sale_id := v_quote.sale_id;
+    ELSIF v_sale_status IS NOT NULL
+          AND public.is_valid_status_transition('sales', v_sale_status, 'won') THEN
+      UPDATE public.sales
+         SET status = 'won', amount = v_quote.total_value,
+             territory_id = COALESCE(territory_id, v_territory_id), updated_at = now()
+       WHERE id = v_quote.sale_id;
+      v_sale_id := v_quote.sale_id;
+    END IF;
+  END IF;
+  IF v_sale_id IS NULL THEN
+    INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id)
+    VALUES (v_quote.client_name, LEFT(COALESCE(v_product_desc, v_quote.title), 500),
+            v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id,
+            v_territory_id)
+    RETURNING id INTO v_sale_id;
+  END IF;
 
   SELECT id, order_number INTO v_order_id, v_order_number
   FROM public.orders WHERE quote_id = _quote_id
@@ -137,8 +158,8 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM public.order_items WHERE order_id = v_order_id) THEN
-    INSERT INTO public.order_items (order_id, product_name, quantity, unit_price)
-    SELECT v_order_id, product_name, quantity, unit_price
+    INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku)
+    SELECT v_order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku
       FROM public.quote_items WHERE quote_id = _quote_id;
   END IF;
 

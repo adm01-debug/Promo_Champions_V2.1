@@ -268,6 +268,8 @@
 | public.pedido_envio_parcial | decidido_por | auth.users | id | SET NULL | NO ACTION |
 | public.pedido_envio_parcial | order_id | public.orders | id | RESTRICT | NO ACTION |
 | public.pedido_envio_parcial | solicitado_por | auth.users | id | SET NULL | NO ACTION |
+| public.pedido_fato | order_id | public.orders | id | CASCADE | NO ACTION |
+| public.pedido_fato | order_item_id | public.order_items | id | CASCADE | NO ACTION |
 | public.performance_bets | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.personal_assistant_nudges | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.pipeline_coverage_recommendations | snapshot_id | public.pipeline_coverage_snapshots | id | CASCADE | NO ACTION |

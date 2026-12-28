@@ -85,6 +85,12 @@ begin
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
-  raise exception 'tipo_nao_tratado: %', e.tipo;
+  if private.pedido_retorno_origem(e.tipo) is not null then
+    return private.pedido_tratar_retorno(p_evento_id);
+  end if;
+
+  -- Ninguem trata este tipo aqui: fica em evento_inbox_sem_tratador e volta por
+  -- eventos_reprocessar_sem_tratador quando houver quem trate.
+  return jsonb_build_object('sem_tratador', true);
 end;
 $function$

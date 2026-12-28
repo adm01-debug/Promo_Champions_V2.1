@@ -87,12 +87,15 @@ BEGIN
 
   -- Copy items from the normalized quote_items table (not the JSONB blob).
   -- Uses only columns that exist on public.order_items.
-  INSERT INTO public.order_items (order_id, product_name, quantity, unit_price)
+  INSERT INTO public.order_items (order_id, product_name, quantity, unit_price, gifts_item_id, color_name, sku)
   SELECT
     v_order_id,
     qi.product_name,
     qi.quantity,
-    qi.unit_price
+    qi.unit_price,
+    qi.gifts_item_id,
+    qi.color_name,
+    qi.sku
   FROM public.quote_items qi
   WHERE qi.quote_id = NEW.id;
 

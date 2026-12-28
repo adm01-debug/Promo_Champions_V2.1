@@ -47,6 +47,14 @@
 | 26 | `singu_contato_id` | `text` | sim |  |  | Id do contato no Singu que pediu, copiado do orçamento de origem. |
 | 27 | `data_evento` | `date` | sim |  |  | Copia da data do evento do orcamento, herdada na formalizacao. Quando o pedido nao veio de orcamento, o vendedor informa direto. |
 | 28 | `eh_teste` | `boolean` | não | `false` |  | Pedido de teste/demonstracao. Fica fora de todo indicador de negocio. |
+| 29 | `tipo_pedido` | `text` | sim |  |  | Tipo do pedido no contrato pedido.formalizado v2. Nulo: evento se ha data de evento, urgente se a producao e urgente, senao padrao. |
+| 30 | `entregas` | `jsonb` | sim |  |  | Enderecos de entrega, no formato de dados.entregas do contrato pedido.formalizado v2. |
+| 31 | `cliente_razao_social` | `text` | sim |  |  | Razao social de faturamento informada no pedido; nula: a do cadastro do cliente. |
+| 32 | `cliente_cnpj` | `text` | sim |  |  | CNPJ de faturamento informado no pedido; nulo: o do cadastro do cliente. |
+| 33 | `cliente_inscricao_estadual` | `text` | sim |  |  | Inscricao estadual de faturamento, ou ISENTO. |
+| 34 | `condicao_pagamento` | `text` | sim |  |  | Condicao de pagamento como esta no aceite. |
+| 35 | `etapa` | `text` | sim |  |  | Etapa em que todos os itens ja chegaram, calculada dos avisos em pedido_fato. Nula: nenhum aviso ainda. |
+| 36 | `etapa_em` | `timestamp with time zone` | sim |  |  | Quando a etapa mudou pela ultima vez. |
 
 
 ## Constraints
@@ -55,13 +63,16 @@
 |---|---|---|---|---|---|
 | orders_client_id_fkey | FOREIGN KEY | `FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_credit_status_check | CHECK | `CHECK (credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text]))` |  |  | sim |
+| orders_entregas_check | CHECK | `CHECK (jsonb_typeof(entregas) = 'array'::text)` |  |  | sim |
 | orders_order_number_key | UNIQUE | `UNIQUE (order_number)` |  |  | sim |
 | orders_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | orders_prazo_avaliacao_id_fkey | FOREIGN KEY | `FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text]))` |  |  | sim |
+| orders_tipo_pedido_check | CHECK | `CHECK (tipo_pedido = ANY (ARRAY['padrao'::text, 'evento'::text, 'urgente'::text, 'amostra'::text, 'reposicao'::text]))` |  |  | sim |
 | orders_total_non_negative | CHECK | `CHECK (total IS NULL OR total >= 0::numeric)` |  |  | sim |
+| trg_publica_pedido_formalizado | t | `TRIGGER DEFERRABLE INITIALLY DEFERRED` |  |  | sim |
 
 
 ## Referenciada por (FKs de outras tabelas)
@@ -74,6 +85,7 @@
 | public.order_items | order_items_order_id_fkey | order_id | CASCADE |
 | public.order_status_events | order_status_events_order_id_fkey | order_id | CASCADE |
 | public.pedido_envio_parcial | pedido_envio_parcial_order_id_fkey | order_id | RESTRICT |
+| public.pedido_fato | pedido_fato_order_id_fkey | order_id | CASCADE |
 | public.quote_conversion_audit | quote_conversion_audit_order_id_fkey | order_id | SET NULL |
 | public.sales_outbox | sales_outbox_order_id_fkey | order_id | CASCADE |
 | public.supply_outbox | supply_outbox_order_id_fkey | order_id | CASCADE |
@@ -151,6 +163,7 @@
 | trg_log_order_creation | AFTER | INSERT | ROW | enabled | private.log_order_creation |
 | trg_log_order_status_change | BEFORE | UPDATE | ROW | enabled | private.log_order_status_change |
 | trg_order_marca_primeira_venda | BEFORE | INSERT | ROW | enabled | public.tg_order_marca_primeira_venda |
+| trg_orders_copia_dados_setores | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_copia_dados_setores |
 | trg_orders_copia_data_evento | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_data_evento |
 | trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
 | trg_orders_guarda_formalizado | BEFORE | UPDATE | ROW | enabled | private.tg_orders_guarda_formalizado |

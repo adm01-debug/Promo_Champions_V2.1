@@ -68,6 +68,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | trg_sales_outbox_updated_at | BEFORE | UPDATE | ROW | enabled | public.tg_sales_outbox_touch_updated_at |
+| trg_sales_outbox_vendedor | BEFORE | INSERT | ROW | enabled | private.tg_fila_vendedor_e_teste |
 
 
 ## Grants

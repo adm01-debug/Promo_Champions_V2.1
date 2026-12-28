@@ -133,7 +133,7 @@ BEGIN
 
     INSERT INTO public.quote_items (
       quote_id, product_id, product_name, quantity, unit_price,
-      discount_amount, total_price
+      discount_amount, total_price, gifts_item_id, color_name, sku
     )
     SELECT
       v_quote_id,
@@ -145,7 +145,11 @@ BEGIN
       COALESCE(
         (it.item->>'subtotal')::numeric,
         (it.item->>'quantity')::numeric * (it.item->>'unit_price')::numeric
-      )
+      ),
+      CASE WHEN it.item->>'gifts_item_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
+           THEN (it.item->>'gifts_item_id')::uuid END,
+      NULLIF(btrim(it.item->>'color_name'), ''),
+      left(NULLIF(btrim(it.item->>'product_sku'), ''), 120)
     FROM jsonb_array_elements(p_items) AS it(item)
     LEFT JOIN public.products AS prod
       ON prod.id::text = it.item->>'product_id';

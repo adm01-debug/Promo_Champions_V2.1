@@ -63,7 +63,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_credit_outbox_vendedor | BEFORE | INSERT | ROW | enabled | private.tg_fila_vendedor_e_teste |
 
 
 ## Grants
