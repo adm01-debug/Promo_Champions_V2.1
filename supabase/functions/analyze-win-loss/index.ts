@@ -267,6 +267,7 @@ Deno.serve(
         .select(
           'id,status,amount,stage,segment,notes,loss_reason,competitor_name,created_at,updated_at,closed_at'
         )
+        .eq('eh_teste', false)
         .in('status', [...WON_SALE_STATUSES, ...LOST_SALE_STATUSES])
         .gte('updated_at', since)
         .limit(500);

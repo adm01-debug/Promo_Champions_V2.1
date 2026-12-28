@@ -121,6 +121,7 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
     const { data: salesStats, error: statsError } = await supabase
       .from('sales')
       .select('salesperson_id, amount')
+      .eq('eh_teste', false)
       .in('status', [...WON_SALE_STATUSES])
       .gte('created_at', startOfMonth.toISOString())
       .limit(50000);
@@ -150,6 +151,7 @@ Deno.serve(withRequestId('broadcast-sale-notification', async (req, ctx) => {
     const { data: recipients, error: recipientsError } = await supabase
       .from('salespeople')
       .select('id, auth_user_id, name, email, notify_sales_in_app, notify_sales_email')
+      .eq('eh_teste', false)
       .eq('is_active', true)
       .neq('id', salesperson_id)
       .limit(500);

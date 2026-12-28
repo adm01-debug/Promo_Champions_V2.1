@@ -3,6 +3,8 @@
 // (credito.decidido) e aplica no pedido via aplicar_decisao_credito:
 //   aprovado  -> orders.credit_status='aprovado' + itens enfileirados no Supply
 //   reprovado -> orders.credit_status='reprovado' (vendedor decide o que fazer)
+// e a mudanca posterior do modo fiscal (pedido.modo_fiscal_alterado), via aplicar_modo_fiscal:
+//   aplicada, ou ja aplicada -> 200; nao cabe mais (nota emitida, pedido cancelado) -> 409 com o motivo
 //
 // Dedupe em public.webhook_inbound_dedupe por correlation_key (= analise_id).
 import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
@@ -16,6 +18,8 @@ import { validateWebhookPayload } from "../_shared/webhook-validator.ts";
 import {
   CREDIT_DECISION_EVENT,
   CreditDecisionPayloadSchema,
+  FISCAL_MODE_EVENT,
+  FiscalModePayloadSchema,
   signatureMatches,
 } from "./contract.ts";
 
@@ -72,7 +76,7 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
   const correlationKey = parsed.correlation_key ?? req.headers.get("x-correlation-key") ?? undefined;
   const payload = parsed.payload;
 
-  if (event !== CREDIT_DECISION_EVENT) {
+  if (event !== CREDIT_DECISION_EVENT && event !== FISCAL_MODE_EVENT) {
     return errorEnvelope("BAD_REQUEST", "unsupported_event", {
       requestId: ctx.requestId,
       details: { event },
@@ -88,14 +92,50 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
     });
   }
 
-  const validation = validateWebhookPayload(CreditDecisionPayloadSchema, payload);
-  if (!validation.success || !validation.data) {
-    return errorEnvelope("BAD_REQUEST", validation.error ?? "invalid_payload", {
+  const recusarFormato = (v: { error?: string; contract_version?: string; details?: unknown[] }) =>
+    errorEnvelope("BAD_REQUEST", v.error ?? "invalid_payload", {
       status: 422,
       requestId: ctx.requestId,
-      details: { contract_version: validation.contract_version, issues: validation.details ?? [] },
+      details: { contract_version: v.contract_version, issues: v.details ?? [] },
     });
+
+  if (event === FISCAL_MODE_EVENT) {
+    const mudanca = validateWebhookPayload(FiscalModePayloadSchema, payload);
+    if (!mudanca.success || !mudanca.data) return recusarFormato(mudanca);
+    // Sem reserva em webhook_inbound_dedupe: a versao guardada no pedido ja faz a repeticao nao mudar
+    // nada, e uma recusa repetida precisa devolver a mesma recusa, nao "duplicado".
+    const { data, error } = await supabase.rpc("aplicar_modo_fiscal" as never, {
+      p_order_id: mudanca.data.pedido_id,
+      p_modo_fiscal: mudanca.data.modo_fiscal,
+      p_versao: mudanca.data.modo_fiscal_versao,
+      p_motivo: mudanca.data.motivo,
+    } as never);
+    if (error) {
+      ctx.log("error", "fiscal_mode_apply_failed", { error: error.message, pedido_id: mudanca.data.pedido_id });
+      return errorEnvelope("INTERNAL_ERROR", "internal", { requestId: ctx.requestId });
+    }
+    const r = (data ?? {}) as { status?: string; motivo?: string; modo_fiscal?: string; modo_fiscal_versao?: number };
+    ctx.log("info", "fiscal_mode_received", { pedido_id: mudanca.data.pedido_id, resultado: r.status });
+    if (r.status === "pedido_nao_encontrado") {
+      return errorEnvelope("NOT_FOUND", "pedido_nao_encontrado", {
+        requestId: ctx.requestId,
+        details: { pedido_id: mudanca.data.pedido_id },
+      });
+    }
+    if (r.status === "recusado") {
+      return errorEnvelope("CONFLICT", r.motivo ?? "recusado", {
+        requestId: ctx.requestId,
+        details: { pedido_id: mudanca.data.pedido_id, modo_fiscal: r.modo_fiscal, modo_fiscal_versao: r.modo_fiscal_versao },
+      });
+    }
+    return jsonResponse(
+      { status: r.status, pedido_id: mudanca.data.pedido_id, modo_fiscal: r.modo_fiscal, modo_fiscal_versao: r.modo_fiscal_versao },
+      { requestId: ctx.requestId },
+    );
   }
+
+  const validation = validateWebhookPayload(CreditDecisionPayloadSchema, payload);
+  if (!validation.success || !validation.data) return recusarFormato(validation);
   const decision = validation.data;
 
   const { data: reservation, error: dedupeErr } = await supabase
@@ -129,6 +169,11 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
       p_limite: decision.limite_aprovado ?? null,
       p_parcelas: decision.parcelas_max ?? null,
       p_parecer: decision.parecer ?? null,
+      p_sinal_percentual: decision.sinal_percentual ?? null,
+      p_sinal_valor: decision.sinal_valor ?? null,
+      p_modo_fiscal: decision.modo_fiscal ?? null,
+      p_modo_fiscal_versao: decision.modo_fiscal_versao ?? null,
+      p_motivo_recusa: decision.motivo_recusa ?? null,
     } as never,
   );
 
@@ -145,7 +190,12 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
     return errorEnvelope("INTERNAL_ERROR", "internal", { requestId: ctx.requestId });
   }
 
-  const result = (applied ?? {}) as { status?: string; credit_status?: string; itens_supply?: number };
+  const result = (applied ?? {}) as {
+    status?: string;
+    credit_status?: string;
+    itens_supply?: number;
+    modo_fiscal_a_conferir?: boolean;
+  };
   if (result.status === "pedido_nao_encontrado") {
     return errorEnvelope("NOT_FOUND", "pedido_nao_encontrado", {
       requestId: ctx.requestId,
@@ -166,6 +216,7 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "promo_finance" }, withRequestI
       pedido_id: decision.pedido_id,
       credit_status: result.credit_status ?? decision.decisao,
       itens_supply: result.itens_supply ?? 0,
+      modo_fiscal_a_conferir: result.modo_fiscal_a_conferir ?? false,
     },
     { requestId: ctx.requestId },
   );

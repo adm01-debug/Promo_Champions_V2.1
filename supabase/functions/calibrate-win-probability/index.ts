@@ -99,6 +99,7 @@ Deno.serve(withRequestId("calibrate-win-probability", async (req, ctx) => {
     const { data: sales, error } = await supabase
       .from("sales")
       .select("id, status, amount, salesperson_id, category, created_at, updated_at")
+      .eq("eh_teste", false)
       .gte("updated_at", since)
       .limit(50000);
     if (error) throw error;
