@@ -985,7 +985,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
 | `process_race_event_on_sale` | 20261014000000_gamificacao_server_side.sql | — | — |
-| `process_weekly_league_reset` | 20270280000000_process_weekly_league_reset_so_gestor.sql | — | 1 arquivo(s) |
+| `process_weekly_league_reset` | 20270366000000_rotina_das_ligas_volta_a_fechar_a_semana.sql | — | 1 arquivo(s) |
 | `protect_pa_nudge_content` | 20260723122258_04332939-3a35-43e1-b47e-9ec896a02355.sql | — | — |
 | `purge_old_telemetry` | 20270277000000_bitrix_fora_de_verdade.sql | service_role | — |
 | `purge_telemetry_retention` | 20260831130001_repair_cron_and_fk_indexes.sql | service_role | — |
