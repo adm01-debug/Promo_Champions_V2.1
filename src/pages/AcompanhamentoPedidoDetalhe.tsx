@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackButton } from '@/components/navigation/BackButton';
 import { AlteracaoPedidoCard } from '@/components/orders/AlteracaoPedidoCard';
+import { DadosDosSetoresCard } from '@/components/orders/DadosDosSetoresCard';
 import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
@@ -143,6 +144,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
               />
+              <DadosDosSetoresCard pedidoId={order.id} />
               <EnvioParcialCard
                 pedidoId={order.id}
                 statusDoPedido={order.status}

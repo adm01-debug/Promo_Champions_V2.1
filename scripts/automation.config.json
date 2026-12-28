@@ -199,6 +199,14 @@
       "reason": "Legado mantido no fluxo existente; referência literal: .github/workflows/pr-checks.yml (node --test ... scripts/check-migrations.test.mjs). O dispatcher não executa esta operação."
     },
     {
+      "id": "kit-check-promo-tarefas",
+      "kind": "legacy",
+      "files": ["scripts/check-promo-tarefas.mjs"],
+      "manual": ["node", "scripts/check-promo-tarefas.mjs"],
+      "triggers": ["manual"],
+      "reason": "Copia do kit promo-tarefas: confere que os arquivos vindos do kit nao foram editados aqui (.promo-tarefas.lock). Referencia literal: package.json:scripts (check:promo-tarefas). O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-5176684a37e170b3",
       "kind": "legacy",
       "files": ["scripts/check-public-surface.mjs"],
