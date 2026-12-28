@@ -20,6 +20,8 @@ import { ThemeCustomizer } from '@/components/settings/ThemeCustomizer';
 import { ApiIntegrationSettings } from '@/components/settings/ApiIntegrationSettings';
 import { CustomFieldsManager } from '@/components/settings/CustomFieldsManager';
 import { FeatureFlagsAdmin } from '@/components/settings/FeatureFlagsAdmin';
+import { DemonstracaoCard } from '@/components/settings/DemonstracaoCard';
+import { ClientesDeTesteCard } from '@/components/settings/ClientesDeTesteCard';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -45,6 +47,7 @@ import {
   Settings2,
   Fingerprint,
   Flag,
+  FlaskConical,
   RefreshCw,
   Smartphone,
   Lock,
@@ -165,6 +168,15 @@ export default function Configuracoes() {
                     >
                       <Briefcase className="h-3.5 w-3.5 mr-2" />
                       Portfolio
+                    </TabsTrigger>
+                  )}
+                  {isAdmin && (
+                    <TabsTrigger
+                      value="demonstracao"
+                      className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
+                    >
+                      <FlaskConical className="h-3.5 w-3.5 mr-2" />
+                      Demonstração
                     </TabsTrigger>
                   )}
                   <TabsTrigger
@@ -394,6 +406,11 @@ export default function Configuracoes() {
 
                 <TabsContent value="circuits" className="mt-6">
                   <CircuitBreakerDashboard />
+                </TabsContent>
+
+                <TabsContent value="demonstracao" className="mt-6 space-y-6">
+                  <DemonstracaoCard />
+                  <ClientesDeTesteCard />
                 </TabsContent>
 
                 <TabsContent value="feature-flags" className="mt-6">

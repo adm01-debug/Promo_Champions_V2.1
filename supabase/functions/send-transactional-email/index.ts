@@ -21,8 +21,16 @@ const MAX_EMAIL_LENGTH = 254;
 const MAX_SUBJECT_LENGTH = 200;
 const MAX_BODY_LENGTH = 100_000;
 const DIRECT_SEND_LIMIT = 15;
+/** base64 de um PDF de 10 MB, o teto de quem monta a proposta. */
+const MAX_ATTACHMENT_LENGTH = 14_000_000;
 
 type EmailPurpose = "transactional" | "outreach";
+
+interface EmailAttachment {
+  filename: string;
+  /** base64 */
+  content: string;
+}
 
 interface TransactionalEmailPayload {
   to: string;
@@ -34,6 +42,8 @@ interface TransactionalEmailPayload {
   replyTo?: string;
   /** Nome do vendedor no cabeçalho De:, para o cliente saber quem escreveu. */
   fromName?: string;
+  /** Só de outra função nossa: o PDF da proposta. */
+  attachments?: EmailAttachment[];
 }
 
 interface PreparedEmail {
@@ -67,6 +77,20 @@ function readBody(value: unknown): string | undefined {
   return body.length > 0 && body.length <= MAX_BODY_LENGTH ? body : undefined;
 }
 
+/** undefined = sem anexo; null = anexo inválido. Um PDF por mensagem. */
+function readAttachments(value: unknown): EmailAttachment[] | undefined | null {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value) || value.length !== 1) return null;
+  const { filename, content } = (value[0] ?? {}) as Record<string, unknown>;
+  if (
+    typeof filename !== "string" || !/^[A-Za-z0-9_-]{1,120}\.pdf$/.test(filename) ||
+    typeof content !== "string" || content.length > MAX_ATTACHMENT_LENGTH ||
+    // "%PDF-" em base64
+    !content.startsWith("JVBERi") || !/^[A-Za-z0-9+/]+={0,2}$/.test(content)
+  ) return null;
+  return [{ filename, content }];
+}
+
 function parsePayload(value: unknown): TransactionalEmailPayload | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
@@ -84,6 +108,7 @@ function parsePayload(value: unknown): TransactionalEmailPayload | null {
         raw.fromName.trim().length <= 80 && !/[<>\r\n]/.test(raw.fromName)
       ? raw.fromName.trim()
       : null);
+  const attachments = readAttachments(raw.attachments);
 
   if (
     !to || !subject || subject.length > MAX_SUBJECT_LENGTH ||
@@ -91,13 +116,13 @@ function parsePayload(value: unknown): TransactionalEmailPayload | null {
     (!html && !text) ||
     (raw.html !== undefined && !html) ||
     (raw.text !== undefined && !text) ||
-    replyTo === null || fromName === null ||
+    replyTo === null || fromName === null || attachments === null ||
     (purpose !== "transactional" && purpose !== "outreach")
   ) {
     return null;
   }
 
-  return { to, subject, html, text, purpose, replyTo, fromName };
+  return { to, subject, html, text, purpose, replyTo, fromName, attachments };
 }
 
 async function isAuthorizedDirectSender(
@@ -246,6 +271,11 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
     return json({ ok: false, error: "direct_transactional_send_forbidden" }, 403, cors);
   }
 
+  // Anexo só entra por encadeamento interno: o navegador não escolhe arquivo para mandar.
+  if (!internalRequest && payload.attachments) {
+    return json({ ok: false, error: "direct_attachment_forbidden" }, 403, cors);
+  }
+
   // `reply_to` e `from` com nome só no fluxo comercial: usuário autenticado só
   // alcança o fluxo comercial (ver acima), então nenhum deles sai daqui para o
   // caminho transacional interno.
@@ -319,6 +349,7 @@ Deno.serve(withRequestId("send-transactional-email", async (req, ctx) => {
           ...(payload.replyTo ? { reply_to: payload.replyTo } : {}),
           ...(prepared.html ? { html: prepared.html } : {}),
           ...(prepared.text ? { text: prepared.text } : {}),
+          ...(payload.attachments ? { attachments: payload.attachments } : {}),
         }),
       },
       {

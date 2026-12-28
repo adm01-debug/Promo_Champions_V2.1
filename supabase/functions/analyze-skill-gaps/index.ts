@@ -174,6 +174,7 @@ Deno.serve(
       const { data: salespeople } = await supabase
         .from('salespeople')
         .select('id, name')
+        .eq('eh_teste', false)
         .eq('active', true)
         .limit(500);
       if (!salespeople?.length) {

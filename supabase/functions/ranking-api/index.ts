@@ -117,6 +117,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const { data, error } = await supabase
         .from("salespeople")
         .select("id, name, email, avatar_url, role, score_total, is_active")
+        .eq("eh_teste", false)
         .eq("is_active", true)
         .limit(500);
 
@@ -490,6 +491,7 @@ Deno.serve(withRequestId("ranking-api", async (req, ctx) => {
       const { data, error } = await supabase
         .from("salespeople")
         .select("id, name, email, avatar_url, role, score_total, is_active")
+        .eq("eh_teste", false)
         .eq("is_active", true)
         .order("name")
         .limit(500);

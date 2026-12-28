@@ -47,12 +47,13 @@ Deno.serve(withRequestId("coaching-intelligence", async (req, _ctx) => {
     const since30 = new Date(Date.now() - 30 * 86400000).toISOString();
 
     const [{ data: salespeople }, { data: sales }, { data: activities }, goalsRes] = await Promise.all([
-      supabase.from("salespeople").select("id, name, avatar_url, role, is_active").eq("is_active", true).limit(500),
-      supabase.from("sales").select("id, salesperson_id, status, amount, created_at").gte("created_at", since30).limit(10000),
+      supabase.from("salespeople").select("id, name, avatar_url, role, is_active").eq("eh_teste", false).eq("is_active", true).limit(500),
+      supabase.from("sales").select("id, salesperson_id, status, amount, created_at").eq("eh_teste", false).gte("created_at", since30).limit(10000),
       supabase.from("activities").select("id, salesperson_id, created_at").is("deleted_at", null).gte("created_at", since30).limit(50000),
       supabase
         .from("sales_goals")
-        .select("salesperson_id, goal_amount, month")
+        .select("salesperson_id, goal_amount, month, salespeople!inner(eh_teste)")
+        .eq("salespeople.eh_teste", false)
         .lte("month", toBusinessMonthStart())
         .order("month", { ascending: false })
         .limit(5000),

@@ -190,6 +190,7 @@ Deno.serve(withRequestId('ai-copilot', async (req, _ctx) => {
       const { data: deals, count: dealCount } = await supabase
         .from('sales')
         .select('title, value, status', { count: 'exact' })
+        .eq('eh_teste', false)
         .eq('salesperson_id', effectiveSalespersonId)
         // Faltavam 'pending' e 'prospecting' na contagem de deals abertos.
         .in('status', [...OPEN_SALE_STATUSES_QUERY])

@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { BackButton } from '@/components/navigation/BackButton';
 import { AlteracaoPedidoCard } from '@/components/orders/AlteracaoPedidoCard';
+import { CancelamentoPedidoCard } from '@/components/orders/CancelamentoPedidoCard';
+import { CondicoesDoFinanceiroCard } from '@/components/orders/CondicoesDoFinanceiroCard';
 import { DadosDosSetoresCard } from '@/components/orders/DadosDosSetoresCard';
 import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
@@ -77,7 +79,8 @@ export default function AcompanhamentoPedidoDetalhe() {
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
               Este pedido não existe, não está mais disponível ou você não tem permissão
-              para visualizá-lo.
+              para visualizá-lo. Pedido marcado como teste só abre para o administrador,
+              com “Mostrar demonstração” ligada em Configurações.
             </p>
             <Button asChild>
               <Link to="/acompanhamento-pedidos">Ver acompanhamento</Link>
@@ -151,6 +154,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 shipping={Number(order.shipping)}
                 total={Number(order.total)}
               />
+              <CondicoesDoFinanceiroCard pedido={order} />
               <DadosDosSetoresCard pedidoId={order.id} />
               <EnvioParcialCard
                 pedidoId={order.id}
@@ -168,6 +172,7 @@ export default function AcompanhamentoPedidoDetalhe() {
                 numeroDoPedido={order.order_number}
               />
               <AlteracaoPedidoCard pedido={order} itens={data.items} />
+              <CancelamentoPedidoCard pedidoId={order.id} />
               {order.notes && (
                 <Card>
                   <CardHeader>
