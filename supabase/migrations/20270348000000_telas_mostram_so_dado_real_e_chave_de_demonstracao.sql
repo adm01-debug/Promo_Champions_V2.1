@@ -116,7 +116,7 @@ CREATE OR REPLACE FUNCTION private.compute_cohort_retention(_cohort_id uuid, _pe
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _c RECORD;
   _trunc TEXT;
@@ -167,14 +167,14 @@ BEGIN
     ORDER BY a.first_period DESC, period_offset ASC
   $f$, _trunc, _trunc, _trunc) USING _periods;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.comercial_desconto_fila(p_status text DEFAULT 'pending'::text)
  RETURNS TABLE(request_id uuid, quote_id uuid, orcamento text, cliente text, vendedor text, status text, percentual_pedido numeric, percentual_concedido numeric, alcada_percentual numeric, alcada_origem text, valor_original numeric, valor_pedido numeric, custo_total numeric, margem_valor numeric, margem_percentual numeric, abaixo_de_2x_custo boolean, justificativa text, solicitado_em timestamp with time zone, expira_em timestamp with time zone, horas_restantes numeric, decidido_em timestamp with time zone)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $$
+AS $function$
 BEGIN
   IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
@@ -212,14 +212,14 @@ BEGIN
   ORDER BY (r.status = 'pending') DESC, r.created_at DESC
   LIMIT 200;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.compute_forecast_rollup(_horizon_days integer DEFAULT 90)
  RETURNS TABLE(category forecast_category, deal_count integer, total_amount numeric, weighted_amount numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
   RETURN QUERY
   WITH weights AS (
@@ -244,14 +244,14 @@ BEGIN
   GROUP BY s.forecast_category
   ORDER BY s.forecast_category;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.compute_salesperson_retention_cohort(_months_back integer DEFAULT 12)
  RETURNS TABLE(cohort_month date, cohort_size integer, month_offset integer, retained integer, retention_pct numeric)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
   WITH first_won AS (
     SELECT
       s.salesperson_id,
@@ -293,14 +293,14 @@ AS $$
   JOIN retained_counts rc USING (cohort_month)
   WHERE cs.cohort_month >= (date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - (_months_back || ' months')::interval)::date
   ORDER BY cs.cohort_month DESC, rc.month_offset ASC;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_ab_test_results(_ab_test_id uuid)
  RETURNS TABLE(variant text, cadence_name text, enrolled integer, completed integer, replied integer, converted integer, reply_rate numeric, conversion_rate numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
   RETURN QUERY
   WITH test AS (
@@ -343,14 +343,14 @@ BEGIN
   LEFT JOIN stats s ON s.variant = b.variant
   ORDER BY b.variant;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_cadence_metrics(_cadence_id uuid DEFAULT NULL::uuid, _days integer DEFAULT 30)
  RETURNS TABLE(cadence_id uuid, cadence_name text, total_enrolled integer, active_count integer, paused_count integer, completed_count integer, cancelled_count integer, auto_paused_count integer, total_tasks integer, tasks_completed integer, tasks_skipped integer, completion_rate numeric, reply_rate numeric, conversion_rate numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
   RETURN QUERY
   WITH base AS (
@@ -431,14 +431,14 @@ BEGIN
   LEFT JOIN conversions cv ON cv.cadence_id = b.id
   ORDER BY COALESCE(e.total, 0) DESC;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_client_purchase_heatmap(_client_id uuid DEFAULT NULL::uuid, _months integer DEFAULT 24)
  RETURNS TABLE(client_id uuid, client_name text, month_start date, salesperson_id uuid, salesperson_name text, is_current_user boolean, deal_count bigint, revenue numeric, won_count bigint)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _uid uuid := auth.uid();
   _sp_id uuid := public.get_current_salesperson_id();
@@ -471,14 +471,14 @@ BEGIN
   GROUP BY c.id, c.name, date_trunc('month', s.created_at AT TIME ZONE 'America/Sao_Paulo'), s.salesperson_id, sp.name
   ORDER BY month_start DESC, revenue DESC;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_client_seasonality(_client_id uuid, _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, quotes_count bigint, total_revenue numeric, avg_ticket numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
     RETURN QUERY
     SELECT 
@@ -493,14 +493,14 @@ BEGIN
     GROUP BY 1, 2
     ORDER BY 1 DESC, 2 DESC;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_client_top_products(_client_id uuid, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_quantity bigint, total_revenue numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
     RETURN QUERY
     SELECT 
@@ -517,14 +517,14 @@ BEGIN
     ORDER BY total_revenue DESC
     LIMIT _limit;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_engagement_leaderboard(_limit integer DEFAULT 20)
  RETURNS TABLE(sale_id uuid, client_name text, score integer, tier text, open_rate numeric, click_rate numeric, reply_rate numeric, total_sent integer, recency_days integer, salesperson_id uuid)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
   SELECT 
     e.sale_id,
     s.client_name,
@@ -545,14 +545,14 @@ AS $$
     OR sp.auth_user_id = auth.uid()
   ORDER BY e.score DESC, e.last_calculated_at DESC
   LIMIT GREATEST(1, LEAST(_limit, 100));
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer DEFAULT 180)
  RETURNS TABLE(metric_name text, industry_avg numeric, unit text)
  LANGUAGE sql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
   WITH parametros AS (
     SELECT
       now() - make_interval(days => GREATEST(COALESCE(_days, 180), 1)) AS inicio,
@@ -615,14 +615,14 @@ AS $$
   ) m
   WHERE m.valor IS NOT NULL
   ORDER BY m.ordem;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
     RETURN QUERY
     WITH monthly_stats AS (
@@ -647,14 +647,14 @@ BEGIN
     GROUP BY 1, 2
     ORDER BY 1 DESC, 2 DESC;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
     RETURN QUERY
     WITH cur AS (
@@ -691,14 +691,14 @@ BEGIN
     ORDER BY total_sales DESC
     LIMIT _limit;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.get_purchase_intelligence_summary(_client_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _uid uuid := auth.uid();
   _sp_id uuid := public.get_current_salesperson_id();
@@ -805,14 +805,14 @@ BEGIN
 
   RETURN _result;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_fila()
  RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, itens jsonb, motivo text, status text, solicitado_em timestamp with time zone, decidido_em timestamp with time zone, observacao text, pedi_eu boolean)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $$
+AS $function$
 BEGIN
   IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
@@ -828,14 +828,14 @@ BEGIN
    ORDER BY (e.status = 'pendente') DESC, e.solicitado_em DESC
    LIMIT 100;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.win_rate_breakdown(_dimension text DEFAULT 'category'::text, _days integer DEFAULT 180)
  RETURNS TABLE(segment text, total_deals integer, won_deals integer, lost_deals integer, win_rate numeric, avg_deal_size numeric, total_revenue numeric)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _col text;
 BEGIN
@@ -865,14 +865,14 @@ BEGIN
     LIMIT 50
   $f$, _col, _col) USING _days;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.alteracao_pedido_listar(p_order_id uuid DEFAULT NULL::uuid)
  RETURNS TABLE(id uuid, order_id uuid, quote_id uuid, numero text, cliente text, vendedor text, itens jsonb, prazo_anterior date, prazo_novo date, outras_mudancas text, valor_anterior numeric, valor_novo numeric, motivo text, status text, solicitado_em timestamp with time zone, aprovada_em timestamp with time zone, encerrada_em timestamp with time zone, pedi_eu boolean, posso_confirmar boolean, posso_cancelar boolean, areas_para_decidir text[], decisoes jsonb, prazo_em timestamp with time zone, atrasada boolean)
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO ''
-AS $$
+AS $function$
 DECLARE
   v_uid     uuid := auth.uid();
   v_areas   text[] := private.alteracao_pedido_areas_de(auth.uid());
@@ -911,7 +911,7 @@ BEGIN
    ORDER BY (a.status IN ('em_aprovacao', 'aguardando_cliente')) DESC, a.solicitado_em DESC
    LIMIT 100;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE VIEW public.race_leaderboard_view AS
  WITH season_metrics AS (
@@ -933,10 +933,10 @@ CREATE OR REPLACE VIEW public.race_leaderboard_view AS
             (count(s.id) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS deals_count_raw,
             (count(DISTINCT s.client_name) FILTER (WHERE (s.deal_status = 'completed'::deal_status)))::numeric AS new_clients_raw,
             ( SELECT (count(*))::numeric AS count
-                   FROM public.activities a
+                   FROM activities a
                   WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL))) AS activities_raw,
             ( SELECT (count(*))::numeric AS count
-                   FROM public.activities a
+                   FROM activities a
                   WHERE ((a.salesperson_id = rc.salesperson_id) AND ((a.created_at)::date >= rs.start_date) AND ((a.created_at)::date <= rs.end_date) AND (a.deleted_at IS NULL) AND (a.outcome = ANY (ARRAY['connected'::activity_outcome, 'qualified'::activity_outcome, 'scheduled'::activity_outcome, 'callback'::activity_outcome])))) AS conversations_raw
            FROM (((race_seasons rs
              CROSS JOIN race_cars rc)
@@ -1008,7 +1008,7 @@ CREATE OR REPLACE FUNCTION private.trg_badges_venda()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   v_desde timestamptz;
   v_mes timestamp;
@@ -1046,14 +1046,14 @@ EXCEPTION WHEN OTHERS THEN
   RAISE WARNING 'badges de venda falharam para %: % (%)', NEW.id, SQLERRM, SQLSTATE;
   RETURN NEW;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.handle_performance_update()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     v_bet RECORD;
     v_xp_change INTEGER;
@@ -1133,14 +1133,14 @@ BEGIN
     
     RETURN NEW;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.sync_performance_bets()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     v_salesperson_id UUID;
 BEGIN
@@ -1177,21 +1177,21 @@ BEGIN
 
     RETURN NEW;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.sync_battle_score()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $$;
+AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
 
 CREATE OR REPLACE FUNCTION public.notify_sale_completion()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     v_seller_name TEXT;
     v_sale_amount NUMERIC;
@@ -1318,14 +1318,14 @@ BEGIN
     END IF;
     RETURN NEW;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.conceder_badges_ranking_mensal(p_mes date DEFAULT NULL::date)
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   v_mes timestamp;
   v_inicio timestamptz;
@@ -1365,14 +1365,14 @@ BEGIN
 
   RETURN v_total;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.compute_challenge_progress_value(p_salesperson_id uuid, p_challenge_type text, p_start date, p_end date)
  RETURNS integer
  LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   v_types activity_type[];
   v_val integer;
@@ -1415,14 +1415,14 @@ BEGIN
   END IF;
   RETURN COALESCE(v_val, 0);
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.compute_pipeline_inspection()
  RETURNS integer
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _r RECORD;
   _flags jsonb;
@@ -1443,7 +1443,7 @@ BEGIN
     _flags := '[]'::jsonb;
     _days_stage := EXTRACT(epoch FROM (now() - _r.updated_at))::integer / 86400;
 
-    SELECT MAX(a.created_at) INTO _last_act FROM public.activities a WHERE a.sale_id = _r.id AND a.deleted_at IS NULL;
+    SELECT MAX(created_at) INTO _last_act FROM public.activities WHERE sale_id = _r.id AND deleted_at IS NULL;
     _days_act := CASE WHEN _last_act IS NULL THEN NULL ELSE EXTRACT(epoch FROM (now() - _last_act))::integer / 86400 END;
 
     IF _days_stage > 14 THEN _flags := _flags || jsonb_build_array(jsonb_build_object('flag','stale_stage','severity','high','days',_days_stage)); END IF;
@@ -1463,14 +1463,14 @@ BEGIN
 
   RETURN _count;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.update_performance_bet_progress()
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     bet_record RECORD;
     progress_val NUMERIC;
@@ -1557,13 +1557,13 @@ BEGIN
         END IF;
     END LOOP;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone DEFAULT now())
  RETURNS jsonb
  LANGUAGE plpgsql
  SET search_path TO 'public', 'pg_temp'
-AS $$
+AS $function$
 DECLARE
   v_cfg public.follow_up_settings%ROWTYPE;
   v_abertos constant text[] :=
@@ -1697,14 +1697,14 @@ BEGIN
 
   RETURN jsonb_build_object('tarefas', v_tarefas, 'alertas', v_alertas);
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.check_sla_violations()
  RETURNS TABLE(processed integer, new_warnings integer, new_violations integer)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _row RECORD;
   _hours NUMERIC;
@@ -1771,14 +1771,14 @@ BEGIN
 
   RETURN QUERY SELECT _processed, _warnings, _violations;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.notify_rank_overtake()
  RETURNS trigger
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $$
+AS $function$
 DECLARE
   v_ganhas constant text[] := ARRAY['completed', 'won', 'closed'];
   v_mes constant timestamp := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo');
@@ -1846,14 +1846,14 @@ BEGIN
 
   RETURN NULL;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.sincronizar_territorio(p_territory_id uuid)
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     v_top_salesperson_id UUID;
     v_top_revenue NUMERIC;
@@ -1914,14 +1914,14 @@ BEGIN
                 COALESCE(v_top_deals, 0), now());
     END IF;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION private.update_territory_conquests()
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
     territory_rec RECORD;
     top_owner_id UUID;
@@ -1978,7 +1978,7 @@ BEGIN
         END IF;
     END LOOP;
 END;
-$$;
+$function$;
 
 -- Venda de teste nao avisa, nao entra no feed, nao move a corrida e nao da medalha.
 DROP TRIGGER IF EXISTS tr_notify_sale_completion ON public.sales;
@@ -2003,7 +2003,7 @@ CREATE OR REPLACE FUNCTION public.auto_assign_lead(_sale_id uuid)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   v_rule public.lead_routing_rules%ROWTYPE;
   v_sale public.sales%ROWTYPE;
@@ -2183,14 +2183,14 @@ BEGIN
 
   RETURN QUERY SELECT v_chosen, v_rule.strategy, v_rule.id;
 END;
-$$;
+$function$;
 
 CREATE OR REPLACE FUNCTION public.route_unassigned_client_portfolio(p_client_id uuid, p_strategy text, p_salesperson_id uuid DEFAULT NULL::uuid, p_reason text DEFAULT NULL::text)
  RETURNS TABLE(portfolio_id uuid, assigned_to uuid, strategy_used text)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   v_existing public.client_portfolio%ROWTYPE;
   v_target uuid;
@@ -2347,7 +2347,7 @@ BEGIN
 
   RETURN QUERY SELECT v_portfolio_id, v_target, v_strategy;
 END;
-$$;
+$function$;
 
 -- ------------------------------------------------------------------ 6. encerrar a corrida
 CREATE OR REPLACE FUNCTION public.finalize_race_season(_season_id uuid)
@@ -2355,7 +2355,7 @@ CREATE OR REPLACE FUNCTION public.finalize_race_season(_season_id uuid)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 DECLARE
   _winner_id uuid;
   _top_rows jsonb;
@@ -2417,7 +2417,7 @@ BEGIN
     'top5', COALESCE(_top_rows, '[]'::jsonb)
   );
 END;
-$$;
+$function$;
 
 DROP VIEW IF EXISTS public.competitive_ranking;
 DROP MATERIALIZED VIEW IF EXISTS public.mv_competitive_ranking;
@@ -2519,7 +2519,7 @@ CREATE OR REPLACE FUNCTION private.refresh_monthly_sales_summary(p_month text)
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
-AS $$
+AS $function$
 BEGIN
     -- Bug pré-existente: o INSERT...SELECT abaixo retorna zero linhas quando
     -- o mês ficou sem vendas (DELETE da última venda ou UPDATE cross-month),
@@ -2558,7 +2558,7 @@ BEGIN
         demo_lost_deals = EXCLUDED.demo_lost_deals,
         updated_at = EXCLUDED.updated_at;
 END;
-$$;
+$function$;
 
 DO $$ BEGIN
   PERFORM private.refresh_monthly_sales_summary(m.month) FROM (SELECT month FROM public.monthly_sales_summary) m;
