@@ -11,7 +11,7 @@ export type CorrecaoDeMarca =
   Funcoes['admin_marca_de_teste_historico']['Returns'][number];
 
 /** O que o banco diz que mudou. */
-export interface EfeitoDaCorrecao {
+export interface EfeitoDaCorrecao extends Record<string, unknown> {
   vendas: number;
   pedidos: number;
   orcamentos: number;
@@ -61,7 +61,7 @@ export function useMarcaDeTeste() {
         p_motivo: p.motivo,
       });
       if (error) throw error;
-      return data as unknown as EfeitoDaCorrecao;
+      return data as EfeitoDaCorrecao;
     },
     onSuccess: (efeito, { deTeste }) => {
       if (deTeste) {
