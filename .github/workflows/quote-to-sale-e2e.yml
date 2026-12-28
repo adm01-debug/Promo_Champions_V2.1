@@ -1,24 +1,18 @@
 name: Quote-to-Sale Guard Rails
 
 on:
-  # O gatilho `pull_request` foi removido em 24/12/2026: os dois jobs que
-  # dependiam de credencial (`e2e-quote-to-sale` e `invariants`) gravam na
-  # base oficial, então rodavam a cada push de PR e gravavam produção.
-  # `unit-tests` continua coberto pelo vitest completo de pr-checks.yml
-  # ("Run Unit Tests (with coverage gate + retry)", sem filtro de arquivo).
-  # Para religar em PRs é preciso um projeto Supabase descartável.
+  # Só disparo manual. A suíte sobe um banco descartável no próprio executor
+  # (scripts/ci/banco-de-teste.sh) e não usa segredo nenhum: até 24/12/2026 ela
+  # gravava na base oficial a cada push de PR.
   workflow_dispatch:
 
 permissions:
   contents: read
   actions: write
 
-# Grupo único repo-wide: a suíte e os invariantes batem na MESMA base de
-# produção — duas PRs em paralelo fariam o invariants de uma flagar sales
-# mid-flight da outra. Sem cancel-in-progress: cancelar uma suíte no meio
-# deixaria dados de teste órfãos.
+# Cada execução tem o próprio banco; o grupo só evita repetir o mesmo ramo.
 concurrency:
-  group: quote-to-sale
+  group: quote-to-sale-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,67 +34,11 @@ jobs:
       - name: Vitest — quote-error-messages
         run: npx vitest run src/test/quote-error-messages.test.ts src/test/quote-conversion-errors.test.ts
 
-  invariants:
-    name: Production Invariants
-    runs-on: ubuntu-latest
-    timeout-minutes: 8
-    # Roda DEPOIS da suíte E2E: o check bate em produção e sales mid-flight
-    # de specs em execução apareceriam como órfãs falsas.
-    needs: [unit-tests, e2e-quote-to-sale]
-    # Somente disparo manual: a suíte bate na base OFICIAL (os secrets
-    # VITE_SUPABASE_URL apontam para o projeto de produção) e cria/apaga
-    # cotações, pedidos, vendas e comissões reais. Medido em 24/12/2026:
-    # 13.323 vendas, 13.605 pedidos e 8.793 comissões "E2E ..." criados e
-    # apagados — 31 por hora em média — e 1.024 linhas de
-    # quote_conversion_audit com quote_id órfão. Mesmo critério do job
-    # `e2e` de pr-checks.yml, desligado em PRs pelo commit 460622417.
-    # always() mantido: no disparo manual o invariants deve conferir
-    # produção mesmo que a suíte E2E falhe.
-    if: always() && github.event_name == 'workflow_dispatch'
-    environment: pr-preview
-    env:
-      HUSKY: 0
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '22'
-          cache: 'npm'
-          cache-dependency-path: package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Run invariants script
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: |
-          n=0
-          [ -n "$VITE_SUPABASE_URL" ] && n=$((n+1))
-          [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ] && n=$((n+1))
-          [ -n "$E2E_TEST_EMAIL" ] && n=$((n+1))
-          [ -n "$E2E_TEST_PASSWORD" ] && n=$((n+1))
-          if [ "$n" -eq 0 ]; then
-            echo "::warning::Invariantes SKIPPED — nenhum secret de integração configurado"
-            exit 0
-          elif [ "$n" -lt 4 ]; then
-            echo "::error::Configuração parcial ($n/4). Secrets necessários: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, E2E_TEST_EMAIL, E2E_TEST_PASSWORD"
-            exit 1
-          fi
-          npx tsx scripts/verify-quote-to-sale-invariants.ts
-
   e2e-quote-to-sale:
     name: E2E — Quote-to-Sale Suite
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     needs: unit-tests
-    # DESLIGADO em PRs pelo mesmo motivo do job `invariants` acima: os
-    # secrets de integração apontam para a base oficial e cada execução
-    # gravava dados reais, apagando-os em seguida. Religar exige antes um
-    # projeto Supabase descartável com secrets próprios.
-    if: github.event_name == 'workflow_dispatch'
-    environment: pr-preview
     env:
       HUSKY: 0
     steps:
@@ -112,72 +50,19 @@ jobs:
           cache-dependency-path: package-lock.json
       - name: Install
         run: npm ci
-      - name: Validar configuração E2E
-        id: skip
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: |
-          n=0
-          [ -n "$VITE_SUPABASE_URL" ] && n=$((n+1))
-          [ -n "$VITE_SUPABASE_PUBLISHABLE_KEY" ] && n=$((n+1))
-          [ -n "$E2E_TEST_EMAIL" ] && n=$((n+1))
-          [ -n "$E2E_TEST_PASSWORD" ] && n=$((n+1))
-          if [ "$n" -eq 0 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::E2E SKIPPED — nenhum secret de integração configurado"
-          elif [ "$n" -lt 4 ]; then
-            echo "::error::Configuração parcial ($n/4). Secrets necessários: VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY, E2E_TEST_EMAIL, E2E_TEST_PASSWORD"
-            exit 1
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
-      # Mesmo contrato do pr-checks.yml: secrets presentes porém inválidos
-      # falham o job (antes viravam skip verde); falha transitória de rede
-      # (exit 3) segue skip legítimo com warning.
-      - name: Verificar validade das credenciais Supabase
-        id: precheck
-        if: steps.skip.outputs.run == 'true'
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: |
-          set +e
-          node scripts/e2e-precheck.mjs
-          CODE=$?
-          set -e
-          if [ "$CODE" -eq 0 ]; then
-            echo "valid=true" >> "$GITHUB_OUTPUT"
-          elif [ "$CODE" -eq 3 ]; then
-            echo "valid=skip" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Credenciais E2E configuradas, mas inválidas. Corrija ou remova a configuração parcial; não é seguro aprovar o gate sem executar os cenários."
-            exit 1
-          fi
+      - name: Subir banco descartável
+        run: scripts/ci/banco-de-teste.sh
       - name: Install Playwright
-        if: steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
         run: npx playwright install --with-deps chromium
       - name: Playwright — quote-to-sale specs
-        if: steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          # global-setup exige o project ref para persistir a sessão. O precheck
-          # o deriva da URL verificada (<ref>.supabase.co); o secret vira só
-          # fallback para hosts fora de *.supabase.co.
-          VITE_SUPABASE_PROJECT_ID: ${{ steps.precheck.outputs.project_ref || secrets.VITE_SUPABASE_PROJECT_ID }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
         # Seleção por projeto (testMatch /quote-to-sale.*\.spec\.ts/) — o glob
-        # anterior 'quote-to-sale-*.spec.ts' deixava fora 'quote-to-sale.spec.ts'
-        # (sem sufixo), que hoje só rodava por acidente no job genérico de E2E.
+        # anterior 'quote-to-sale-*.spec.ts' deixava fora 'quote-to-sale.spec.ts'.
         run: npx playwright test --project=quote-to-sale --workers=1
+      - name: Invariantes da conversão, no mesmo banco
+        if: "!cancelled()"
+        run: npx tsx scripts/verify-quote-to-sale-invariants.ts
       - name: Upload report
-        if: always() && steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-quote-to-sale-report
