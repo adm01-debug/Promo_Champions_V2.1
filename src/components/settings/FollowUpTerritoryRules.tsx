@@ -47,6 +47,46 @@ interface SalespersonOption {
 /** Valor dos Selects quando a regra não restringe aquele campo. */
 const QUALQUER = 'none';
 
+function CampoTerritorio({
+  valor,
+  aoMudar,
+  territorios,
+  carregando,
+  falhou,
+}: {
+  valor: string;
+  aoMudar: (territorio: string) => void;
+  territorios: { id: string; name: string }[] | undefined;
+  carregando: boolean;
+  falhou: boolean;
+}) {
+  return (
+    <>
+      <Select value={valor} onValueChange={aoMudar}>
+        <SelectTrigger aria-label="Território">
+          <SelectValue placeholder={carregando ? 'Carregando...' : 'Qualquer'} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={QUALQUER}>Qualquer</SelectItem>
+          {territorios?.map(t => (
+            <SelectItem key={t.id} value={t.name}>
+              {t.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {falhou && (
+        <p className="text-xs text-destructive">
+          Não foi possível carregar os territórios.
+        </p>
+      )}
+      {territorios?.length === 0 && (
+        <p className="text-xs text-muted-foreground">Nenhum território cadastrado.</p>
+      )}
+    </>
+  );
+}
+
 export function FollowUpTerritoryRules() {
   const { isAdmin } = useUserRoles();
   const queryClient = useQueryClient();
@@ -198,31 +238,13 @@ export function FollowUpTerritoryRules() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="space-y-2">
               <Label>Território (opcional)</Label>
-              <Select value={selectedTerritory} onValueChange={setSelectedTerritory}>
-                <SelectTrigger aria-label="Território">
-                  <SelectValue
-                    placeholder={isLoadingTerritories ? 'Carregando...' : 'Qualquer'}
-                  />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={QUALQUER}>Qualquer</SelectItem>
-                  {territories?.map(t => (
-                    <SelectItem key={t.id} value={t.name}>
-                      {t.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              {isTerritoriesError && (
-                <p className="text-xs text-destructive">
-                  Não foi possível carregar os territórios.
-                </p>
-              )}
-              {territories?.length === 0 && (
-                <p className="text-xs text-muted-foreground">
-                  Nenhum território cadastrado.
-                </p>
-              )}
+              <CampoTerritorio
+                valor={selectedTerritory}
+                aoMudar={setSelectedTerritory}
+                territorios={territories}
+                carregando={isLoadingTerritories}
+                falhou={isTerritoriesError}
+              />
             </div>
             <div className="space-y-2">
               <Label>Vendedor (opcional)</Label>
