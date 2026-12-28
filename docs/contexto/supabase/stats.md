@@ -6,8 +6,8 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | métrica | valor |
 |---|---|
-| tamanho | 758.7 MB |
-| schema public | 552.9 MB |
+| tamanho | 759.8 MB |
+| schema public | 553.9 MB |
 | schema private | 104.0 KB |
 
 
@@ -15,109 +15,107 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 
 | tabela | linhas (~) | total | heap | índices | linhas mortas (~) | seq scans (~) | idx scans (~) | último autovacuum |
 |---|---|---|---|---|---|---|---|---|
-| public.audit_logs | ~132.8k | 386.5 MB | 239.4 MB | 71.6 MB | ~21.9k | ~60 | ~1.6k | 2026-12-27 |
-| public.notifications | ~29.1k | 34.5 MB | 20.9 MB | 13.6 MB | ~580 | ~360 | ~20.2k | 2026-12-27 |
+| public.audit_logs | ~132.8k | 387.5 MB | 240.3 MB | 71.6 MB | ~22.6k | ~60 | ~1.6k | 2026-12-27 |
+| public.notifications | ~29.1k | 34.5 MB | 20.9 MB | 13.6 MB | ~1.2k | ~370 | ~20.3k | 2026-12-27 |
 | public.semantic_index | ~3.3k | 28.4 MB | 1.2 MB | 14.0 MB | ~500 | ~340 | ~37k | 2026-11-21 |
 | public.web_vitals_samples | ~15.2k | 10.9 MB | 4.2 MB | 6.7 MB | ~180 | ~80 | ~300 | 2026-12-24 |
 | public.active_sessions | ~13.4k | 7.7 MB | 6.6 MB | 1.1 MB | ~60 | ~1.6k | ~9.3k | 2026-12-24 |
-| public.sale_notifications_audit | ~21.7k | 7.2 MB | 5.0 MB | 2.1 MB | ~2.2k | ~1.8k | ~8.6k | 2026-12-27 |
-| public.edge_retry_events | ~13.2k | 7.2 MB | 3.2 MB | 3.9 MB | ~2.3k | ~220 | ~279.9k | 2026-12-28 |
-| public.tasks | ~4.2k | 4.3 MB | 2.3 MB | 2.0 MB | ~440 | ~68.2k | ~19.7k | 2026-12-27 |
-| public.sales | ~960 | 2.5 MB | 512.0 KB | 2.0 MB | ~140 | ~606.8k | ~11.6M | 2026-12-27 |
-| public.quotes | ~3.2k | 2.5 MB | 1.1 MB | 1.3 MB | 0 | ~13k | ~1.6M | 2026-12-27 |
-| public.cron_failure_alerts | ~3.3k | 2.3 MB | 1.3 MB | 976.0 KB | ~60 | ~1.5k | ~215.7k | 2026-12-27 |
+| public.sale_notifications_audit | ~21.7k | 7.2 MB | 5.0 MB | 2.1 MB | ~2.7k | ~1.8k | ~8.6k | 2026-12-27 |
+| public.edge_retry_events | ~13.2k | 7.2 MB | 3.2 MB | 4.0 MB | ~2.7k | ~220 | ~280.3k | 2026-12-28 |
+| public.tasks | ~4.2k | 4.3 MB | 2.3 MB | 2.0 MB | ~540 | ~68.3k | ~19.9k | 2026-12-27 |
+| public.sales | ~960 | 2.5 MB | 512.0 KB | 2.0 MB | 0 | ~607k | ~11.6M | 2026-12-28 |
+| public.quotes | ~3.2k | 2.5 MB | 1.1 MB | 1.3 MB | ~300 | ~13k | ~1.6M | 2026-12-27 |
+| public.cron_failure_alerts | ~3.3k | 2.3 MB | 1.3 MB | 976.0 KB | ~80 | ~1.5k | ~215.8k | 2026-12-27 |
 | public.webhook_inbound_log | ~4.4k | 2.2 MB | 824.0 KB | 1.4 MB | 0 | ~90 | ~180 | 2026-12-25 |
-| public.evento_publicacao_falha | ~3.7k | 2.2 MB | 968.0 KB | 1.2 MB | ~250 | ~1.5k | ~30 | 2026-12-27 |
-| public.lead_scores | ~960 | 1.9 MB | 1.6 MB | 248.0 KB | ~210 | ~160 | ~46.6k | 2026-12-27 |
+| public.evento_publicacao_falha | ~3.7k | 2.2 MB | 968.0 KB | 1.2 MB | ~500 | ~1.5k | ~30 | 2026-12-27 |
+| public.lead_scores | ~960 | 1.9 MB | 1.6 MB | 248.0 KB | ~220 | ~160 | ~46.7k | 2026-12-27 |
 | public.maintenance_log | ~3.9k | 1.8 MB | 1.0 MB | 736.0 KB | 0 | ~50 | ~20 |  |
 | public.db_rollback_snapshots | ~8.9k | 1.8 MB | 872.0 KB | 888.0 KB | ~290 | ~50 | ~40 | 2026-12-24 |
-| public.activities | ~2.2k | 1.7 MB | 392.0 KB | 1.3 MB | ~490 | ~280 | ~103.2k | 2026-12-05 |
+| public.activities | ~2.2k | 1.7 MB | 392.0 KB | 1.3 MB | 0 | ~280 | ~103.3k | 2026-12-28 |
 | public.race_powerups | ~3.1k | 1.7 MB | 944.0 KB | 720.0 KB | 0 | ~100 | ~3.4k | 2026-12-22 |
 | public.error_logs | ~20 | 1.5 MB | 1.2 MB | 152.0 KB | ~60 | ~60 | ~7.9k |  |
-| public.quote_client_approval_evidence | ~1.3k | 1.5 MB | 856.0 KB | 656.0 KB | ~300 | ~2.3k | ~344.3k | 2026-12-27 |
+| public.quote_client_approval_evidence | ~1.3k | 1.5 MB | 856.0 KB | 656.0 KB | 0 | ~2.3k | ~344.8k | 2026-12-28 |
 | public.quote_sync_inbound_log | ~3k | 1.4 MB | 392.0 KB | 848.0 KB | 0 | ~110 | ~60 | 2026-12-25 |
-| public.lead_score_history | ~2.3k | 1.3 MB | 1.0 MB | 296.0 KB | ~40 | ~270 | ~9.7k | 2026-12-27 |
-| public.territories | ~40 | 1.2 MB | 896.0 KB | 256.0 KB | 6 | ~82.2k | ~7.8M | 2026-12-05 |
-| public.orders | ~980 | 1.1 MB | 432.0 KB | 640.0 KB | ~150 | ~15.3k | ~1.7M | 2026-12-27 |
-| public.outbox | ~1.2k | 1.1 MB | 536.0 KB | 536.0 KB | ~150 | ~60 | ~58k | 2026-12-27 |
-| public.quote_items | ~3.2k | 896.0 KB | 432.0 KB | 424.0 KB | ~200 | ~170 | ~911.3k | 2026-12-27 |
-| public.clients | ~100 | 864.0 KB | 48.0 KB | 776.0 KB | ~40 | ~2.2k | ~66k | 2026-12-27 |
-| public.daily_challenge_progress | ~2.3k | 744.0 KB | 256.0 KB | 456.0 KB | ~70 | ~330 | ~3.2k | 2026-12-10 |
-| public.commissions | ~940 | 712.0 KB | 280.0 KB | 392.0 KB | 1 | ~4k | ~192.6k | 2026-12-27 |
-| public.login_attempts | ~80 | 688.0 KB | 216.0 KB | 432.0 KB | ~250 | ~120 | ~155.6k | 2026-12-27 |
+| public.lead_score_history | ~2.3k | 1.3 MB | 1.0 MB | 296.0 KB | ~50 | ~270 | ~9.7k | 2026-12-27 |
+| public.territories | ~40 | 1.2 MB | 896.0 KB | 256.0 KB | 6 | ~82.3k | ~7.8M | 2026-12-05 |
+| public.orders | ~980 | 1.1 MB | 432.0 KB | 640.0 KB | 0 | ~15.4k | ~1.7M | 2026-12-28 |
+| public.outbox | ~1.2k | 1.1 MB | 536.0 KB | 536.0 KB | 0 | ~60 | ~58.1k | 2026-12-28 |
+| public.quote_items | ~3.2k | 896.0 KB | 432.0 KB | 424.0 KB | ~300 | ~180 | ~911.9k | 2026-12-27 |
+| public.clients | ~100 | 864.0 KB | 48.0 KB | 776.0 KB | ~50 | ~2.2k | ~66.1k | 2026-12-27 |
+| public.daily_challenge_progress | ~2.3k | 744.0 KB | 256.0 KB | 456.0 KB | ~70 | ~340 | ~3.2k | 2026-12-10 |
+| public.commissions | ~940 | 712.0 KB | 280.0 KB | 392.0 KB | ~110 | ~4k | ~192.9k | 2026-12-27 |
+| public.login_attempts | ~80 | 688.0 KB | 216.0 KB | 432.0 KB | ~260 | ~120 | ~155.7k | 2026-12-27 |
 | public.quote_conversion_audit | ~1k | 680.0 KB | 312.0 KB | 328.0 KB | ~140 | ~950 | ~6.4k | 2026-12-12 |
-| public.credit_outbox | ~600 | 648.0 KB | 400.0 KB | 208.0 KB | ~100 | ~46k | ~249.6k | 2026-12-27 |
+| public.credit_outbox | ~600 | 648.0 KB | 400.0 KB | 208.0 KB | 0 | ~46.1k | ~249.8k | 2026-12-28 |
 | public.deal_health_scores | ~900 | 632.0 KB | 400.0 KB | 200.0 KB | 0 | ~170 | ~11.8k |  |
-| public.forecast_snapshots | ~2.4k | 616.0 KB | 352.0 KB | 224.0 KB | 0 | ~70 | 4 | 2026-12-19 |
-| public.deal_stage_transitions | ~1.4k | 608.0 KB | 208.0 KB | 360.0 KB | 0 | ~170 | ~9.9k | 2026-12-27 |
-| public.competitive_chat_messages | ~1.7k | 560.0 KB | 296.0 KB | 224.0 KB | ~110 | ~70 | ~270 | 2026-12-27 |
+| public.forecast_snapshots | ~2.4k | 616.0 KB | 352.0 KB | 224.0 KB | 0 | ~70 | ~10 | 2026-12-19 |
+| public.deal_stage_transitions | ~1.4k | 608.0 KB | 208.0 KB | 360.0 KB | ~130 | ~170 | ~9.9k | 2026-12-27 |
+| public.competitive_chat_messages | ~1.7k | 560.0 KB | 296.0 KB | 224.0 KB | ~220 | ~70 | ~280 | 2026-12-27 |
 | public.audit_log | ~340 | 552.0 KB | 304.0 KB | 216.0 KB | 4 | ~70 | ~1.5k |  |
 | public.win_loss_analyses | ~760 | 544.0 KB | 208.0 KB | 296.0 KB | 0 | ~140 | ~14.5k | 2026-12-28 |
-| public.deal_stage_history | ~1.4k | 536.0 KB | 168.0 KB | 328.0 KB | 0 | ~250 | ~221k | 2026-12-27 |
+| public.deal_stage_history | ~1.4k | 536.0 KB | 168.0 KB | 328.0 KB | ~130 | ~250 | ~221.1k | 2026-12-27 |
 | public.page_analytics | ~180 | 480.0 KB | 208.0 KB | 232.0 KB | ~140 | ~190 | ~20 |  |
 | public.security_events | ~510 | 472.0 KB | 200.0 KB | 232.0 KB | ~80 | ~130 | ~100 | 2026-12-27 |
-| public.activity_audit_logs | 0 | 424.0 KB | 16.0 KB | 376.0 KB | ~20 | ~100 | 0 | 2026-12-27 |
+| public.activity_audit_logs | 0 | 432.0 KB | 24.0 KB | 376.0 KB | ~20 | ~100 | 0 | 2026-12-27 |
 | public.deal_velocity_predictions | ~900 | 408.0 KB | 240.0 KB | 136.0 KB | 0 | ~150 | ~9.7k |  |
-| public.supply_outbox | ~280 | 400.0 KB | 200.0 KB | 160.0 KB | 3 | ~55.6k | ~291.4k | 2026-11-26 |
-| public.order_items | ~1.3k | 384.0 KB | 168.0 KB | 176.0 KB | ~300 | ~6.8k | ~680.4k | 2026-12-27 |
+| public.supply_outbox | ~280 | 400.0 KB | 200.0 KB | 160.0 KB | 3 | ~55.6k | ~291.6k | 2026-11-26 |
+| public.order_items | ~1.3k | 384.0 KB | 168.0 KB | 176.0 KB | 0 | ~6.8k | ~681k | 2026-12-28 |
 | public.salesperson_performance_telemetry | ~1.6k | 376.0 KB | 160.0 KB | 176.0 KB | 0 | ~180 | 8 | 2026-12-23 |
-| public.asset_usage_logs | 0 | 360.0 KB | 0 B | 336.0 KB | 0 | ~2.2k | ~250 | 2026-12-27 |
-| public.order_status_events | ~1.1k | 352.0 KB | 136.0 KB | 176.0 KB | ~150 | ~110 | ~10.4k | 2026-12-27 |
+| public.asset_usage_logs | 0 | 360.0 KB | 0 B | 336.0 KB | 0 | ~2.2k | ~250 | 2026-12-28 |
+| public.order_status_events | ~1.1k | 352.0 KB | 136.0 KB | 176.0 KB | 0 | ~110 | ~10.4k | 2026-12-28 |
 | public.quotes_inbound | ~150 | 352.0 KB | 48.0 KB | 136.0 KB | ~20 | ~90 | ~330 |  |
 | public.webhook_inbound_dedupe | 0 | 352.0 KB | 88.0 KB | 96.0 KB | ~190 | ~100 | ~410 |  |
-| public.sales_outbox | ~240 | 344.0 KB | 200.0 KB | 104.0 KB | ~10 | ~120 | ~27.9k | 2026-12-14 |
+| public.sales_outbox | ~240 | 344.0 KB | 200.0 KB | 104.0 KB | ~10 | ~120 | ~28k | 2026-12-14 |
 | public.deal_stakeholders | ~600 | 336.0 KB | 136.0 KB | 168.0 KB | 0 | ~170 | ~10.3k |  |
-| public.cadence_tasks | ~480 | 312.0 KB | 104.0 KB | 168.0 KB | ~130 | ~18.1k | ~40.4k | 2026-12-27 |
-| public.deal_outcomes | ~500 | 304.0 KB | 96.0 KB | 168.0 KB | ~110 | ~70 | ~95.4k | 2026-12-27 |
+| public.cadence_tasks | ~480 | 312.0 KB | 104.0 KB | 168.0 KB | ~140 | ~18.1k | ~40.5k | 2026-12-27 |
+| public.deal_outcomes | ~500 | 296.0 KB | 88.0 KB | 168.0 KB | 0 | ~70 | ~95.7k | 2026-12-28 |
 | public.deal_probability_scores | ~530 | 280.0 KB | 144.0 KB | 104.0 KB | 0 | ~5.5k | ~7.9k |  |
-| public.products | ~20 | 272.0 KB | 8.0 KB | 224.0 KB | ~20 | ~86.4k | ~400 | 2026-12-27 |
+| public.products | ~20 | 272.0 KB | 8.0 KB | 224.0 KB | ~20 | ~86.6k | ~410 | 2026-12-27 |
 | public.email_logs | ~340 | 256.0 KB | 136.0 KB | 88.0 KB | 0 | ~90 | ~4.6k |  |
 | public.deal_health_history | ~900 | 240.0 KB | 96.0 KB | 112.0 KB | 0 | ~150 | ~9.6k |  |
-| public.prospect_cadences | ~120 | 216.0 KB | 32.0 KB | 144.0 KB | ~60 | ~99.2k | ~84.6k | 2026-12-27 |
+| public.prospect_cadences | ~120 | 216.0 KB | 32.0 KB | 144.0 KB | ~70 | ~99.2k | ~85k | 2026-12-27 |
 | public.account_activities | ~360 | 200.0 KB | 56.0 KB | 112.0 KB | 0 | ~80 | ~20 |  |
-| public.accounts | ~120 | 200.0 KB | 40.0 KB | 120.0 KB | 1 | ~14.9k | ~617.3k | 2026-12-27 |
-| public.xp_history | ~390 | 192.0 KB | 80.0 KB | 72.0 KB | ~130 | ~11.1k | ~1.9k | 2026-12-27 |
-| public.salespeople | ~20 | 184.0 KB | 16.0 KB | 128.0 KB | ~40 | ~23.6M | ~6.4M | 2026-12-27 |
+| public.accounts | ~120 | 200.0 KB | 40.0 KB | 120.0 KB | 0 | ~14.9k | ~617.6k | 2026-12-28 |
+| public.qbr_reports | 0 | 176.0 KB | 32.0 KB | 48.0 KB | 0 | ~70 | ~10 |  |
+| public.salespeople | ~20 | 176.0 KB | 8.0 KB | 128.0 KB | 0 | ~23.6M | ~6.4M | 2026-12-28 |
+| public.xp_history | ~390 | 176.0 KB | 64.0 KB | 72.0 KB | 0 | ~11.3k | ~1.9k | 2026-12-28 |
 | public.client_portfolio | ~100 | 168.0 KB | 16.0 KB | 120.0 KB | 2 | ~100 | ~710 |  |
-| public.stock_movements | ~480 | 168.0 KB | 48.0 KB | 88.0 KB | 1 | ~240 | ~180 |  |
+| public.stock_movements | ~480 | 168.0 KB | 48.0 KB | 88.0 KB | 1 | ~240 | ~190 |  |
 | public.win_loss_insights | 5 | 168.0 KB | 88.0 KB | 48.0 KB | ~40 | ~120 | 1 |  |
 | public.data_access_log | ~260 | 160.0 KB | 32.0 KB | 88.0 KB | ~90 | ~60 | ~120 | 2026-12-27 |
-| public.qbr_reports | 0 | 160.0 KB | 24.0 KB | 48.0 KB | 0 | ~70 | ~10 |  |
-| public.agenda_events | 4 | 144.0 KB | 8.0 KB | 96.0 KB | 7 | ~9.6k | ~60 | 2026-12-27 |
-| public.deal_velocity_alerts | ~90 | 144.0 KB | 40.0 KB | 64.0 KB | 0 | ~9.5k | ~1.1k | 2026-12-28 |
+| public.agenda_events | 4 | 144.0 KB | 8.0 KB | 96.0 KB | 8 | ~9.6k | ~60 | 2026-12-27 |
+| public.deal_velocity_alerts | ~90 | 144.0 KB | 40.0 KB | 64.0 KB | 0 | ~9.5k | ~1.2k | 2026-12-28 |
 | public.feed_reactions | ~150 | 144.0 KB | 24.0 KB | 88.0 KB | ~60 | ~60 | ~3.1k |  |
 | public.price_history | ~200 | 144.0 KB | 32.0 KB | 80.0 KB | 0 | ~70 | 0 |  |
-| public.renewals | ~100 | 144.0 KB | 24.0 KB | 80.0 KB | ~10 | ~110 | ~110 | 2026-12-08 |
-| public.icp_data | ~100 | 136.0 KB | 16.0 KB | 80.0 KB | 0 | ~1.6k | ~7.2k | 2026-12-27 |
-| public.salesperson_xp | 6 | 136.0 KB | 72.0 KB | 32.0 KB | 0 | ~3.7k | ~22.8k | 2026-12-27 |
-| public.v4_callback_dead_letters | 5 | 136.0 KB | 32.0 KB | 64.0 KB | ~20 | ~87k | ~34.8k | 2026-12-16 |
+| public.renewals | ~100 | 144.0 KB | 24.0 KB | 80.0 KB | ~10 | ~110 | ~120 | 2026-12-08 |
+| public.icp_data | ~100 | 136.0 KB | 16.0 KB | 80.0 KB | 0 | ~1.6k | ~7.2k | 2026-12-28 |
+| public.salesperson_xp | 6 | 136.0 KB | 72.0 KB | 32.0 KB | ~30 | ~3.7k | ~23.1k | 2026-12-27 |
+| public.v4_callback_dead_letters | 5 | 136.0 KB | 32.0 KB | 64.0 KB | ~20 | ~87k | ~34.9k | 2026-12-16 |
 | public.win_loss_patterns | ~40 | 136.0 KB | 16.0 KB | 80.0 KB | 0 | ~120 | 0 | 2026-12-28 |
 | public.achievements | 4 | 128.0 KB | 8.0 KB | 80.0 KB | ~40 | ~290 | ~30 | 2026-12-27 |
 | public.call_recordings | 0 | 128.0 KB | 8.0 KB | 112.0 KB | 3 | ~9.7k | 1 |  |
-| public.channel_interactions | 0 | 128.0 KB | 8.0 KB | 96.0 KB | ~50 | ~9.6k | ~20 | 2026-12-27 |
 | public.daily_challenges | ~110 | 128.0 KB | 24.0 KB | 64.0 KB | ~40 | ~1.5k | ~2.5k | 2026-12-27 |
-| public.task_assignments | 0 | 128.0 KB | 8.0 KB | 96.0 KB | 6 | ~190 | 0 | 2026-12-27 |
-| public.weekly_matchups | ~90 | 128.0 KB | 24.0 KB | 64.0 KB | ~40 | ~150 | ~270 | 2026-12-27 |
+| public.task_assignments | 0 | 128.0 KB | 8.0 KB | 96.0 KB | 7 | ~190 | 0 | 2026-12-27 |
+| public.weekly_matchups | ~90 | 128.0 KB | 24.0 KB | 64.0 KB | ~40 | ~150 | ~280 | 2026-12-27 |
 | public.win_probability_calibrations | ~100 | 128.0 KB | 24.0 KB | 64.0 KB | 0 | ~60 | ~310 | 2026-12-28 |
 | public.access_denied_logs | ~10 | 120.0 KB | 40.0 KB | 48.0 KB | ~50 | ~360 | ~1.7k |  |
 | public.battle_participants | 1 | 120.0 KB | 16.0 KB | 64.0 KB | 0 | ~100 | 9 |  |
-| public.cadence_versions | 0 | 120.0 KB | 56.0 KB | 32.0 KB | ~50 | ~20 | 0 | 2026-12-27 |
+| public.channel_interactions | 0 | 120.0 KB | 0 B | 96.0 KB | 0 | ~9.6k | ~20 | 2026-12-28 |
 | public.nps_surveys | ~250 | 120.0 KB | 40.0 KB | 48.0 KB | ~20 | ~190 | ~9.5k |  |
 | public.sdr_alert_history | 0 | 120.0 KB | 56.0 KB | 32.0 KB | 0 | ~60 | ~60 |  |
 | public.slow_query_alerts | ~10 | 120.0 KB | 16.0 KB | 64.0 KB | ~40 | ~1.9k | ~1.8k | 2026-12-27 |
 | public.suppliers | 6 | 120.0 KB | 8.0 KB | 104.0 KB | 8 | ~80 | ~100 |  |
 | public.support_tickets | ~150 | 120.0 KB | 24.0 KB | 64.0 KB | 0 | ~80 | ~300 |  |
 | public.victory_feed | ~80 | 120.0 KB | 32.0 KB | 48.0 KB | ~60 | ~70 | ~290 | 2026-12-27 |
-| public.client_churn_alerts_state | ~20 | 112.0 KB | 8.0 KB | 64.0 KB | 5 | ~1k | ~250 | 2026-12-27 |
-| public.monthly_sales_summary | ~30 | 112.0 KB | 56.0 KB | 16.0 KB | 0 | ~50 | ~427.6k | 2026-12-27 |
+| public.approval_requests | 0 | 112.0 KB | 8.0 KB | 80.0 KB | ~20 | ~38.6k | 9 | 2026-12-27 |
+| public.client_churn_alerts_state | ~20 | 112.0 KB | 8.0 KB | 64.0 KB | 6 | ~1k | ~260 | 2026-12-27 |
+| public.monthly_sales_summary | ~30 | 112.0 KB | 56.0 KB | 16.0 KB | 0 | ~50 | ~427.8k | 2026-12-28 |
 | public.onboarding_journeys | ~100 | 112.0 KB | 16.0 KB | 64.0 KB | 0 | ~70 | 1 |  |
-| public.price_alerts | ~20 | 112.0 KB | 8.0 KB | 64.0 KB | 3 | ~130 | 0 | 2026-12-27 |
+| public.price_alerts | ~20 | 112.0 KB | 8.0 KB | 64.0 KB | 4 | ~130 | 0 | 2026-12-27 |
 | public.supplier_products | ~40 | 112.0 KB | 16.0 KB | 64.0 KB | ~40 | ~60 | 0 |  |
-| public.approval_requests | 0 | 104.0 KB | 0 B | 80.0 KB | 0 | ~38.6k | 9 | 2026-12-27 |
 | public.winloss_webhook_deliveries | 1 | 104.0 KB | 8.0 KB | 56.0 KB | ~40 | ~8.9k | 0 | 2026-12-27 |
-| public.approval_decisions | 0 | 96.0 KB | 8.0 KB | 64.0 KB | ~40 | ~9k | ~7.1k | 2026-12-27 |
-| public.cadence_steps | 5 | 96.0 KB | 8.0 KB | 48.0 KB | ~10 | ~15.4k | 0 | 2026-12-27 |
-| public.commission_bonus_awards | 0 | 96.0 KB | 8.0 KB | 64.0 KB | ~50 | ~5.6k | ~2.2k | 2026-12-27 |
+| public.approval_decisions | 0 | 96.0 KB | 8.0 KB | 64.0 KB | ~50 | ~9k | ~7.1k | 2026-12-27 |
+| public.cadence_steps | 5 | 96.0 KB | 8.0 KB | 48.0 KB | ~20 | ~15.5k | 0 | 2026-12-27 |
 | public.csat_ces_surveys | ~110 | 96.0 KB | 16.0 KB | 48.0 KB | 0 | ~70 | ~220 |  |
 | public.data_subject_requests | 1 | 96.0 KB | 8.0 KB | 80.0 KB | 2 | ~80 | 0 |  |
 | public.designs_inbound | 0 | 96.0 KB | 8.0 KB | 80.0 KB | 0 | ~60 | 2 |  |
@@ -127,78 +125,82 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.sequence_enrollments | 0 | 96.0 KB | 8.0 KB | 80.0 KB | 4 | ~11.1k | ~20 |  |
 | public.teams | 3 | 96.0 KB | 8.0 KB | 80.0 KB | 0 | ~80 | 6 |  |
 | public.territory_history | ~20 | 96.0 KB | 8.0 KB | 48.0 KB | ~10 | ~940 | 6 | 2026-12-05 |
-| public.whatsapp_conversations | 0 | 96.0 KB | 8.0 KB | 64.0 KB | 6 | ~9.5k | ~170 | 2026-12-27 |
-| public.xp_adjustments | 0 | 96.0 KB | 8.0 KB | 64.0 KB | 5 | ~60 | 0 | 2026-12-27 |
+| public.whatsapp_conversations | 0 | 96.0 KB | 8.0 KB | 64.0 KB | 7 | ~9.5k | ~170 | 2026-12-27 |
+| public.xp_adjustments | 0 | 96.0 KB | 8.0 KB | 64.0 KB | ~10 | ~60 | 0 | 2026-12-27 |
 | public.coaching_sessions | 0 | 88.0 KB | 8.0 KB | 72.0 KB | 7 | ~80 | 0 |  |
+| public.commission_bonus_awards | 0 | 88.0 KB | 0 B | 64.0 KB | 0 | ~5.6k | ~2.2k | 2026-12-28 |
 | public.integration_logs | 0 | 88.0 KB | 8.0 KB | 72.0 KB | 2 | ~140 | 0 |  |
 | public.plan_rollback_ddl | ~80 | 88.0 KB | 40.0 KB | 16.0 KB | 0 | ~50 | 0 |  |
 | public.sales_goals | ~10 | 88.0 KB | 8.0 KB | 80.0 KB | 6 | ~3.7k | ~3.2k |  |
-| public.user_roles | ~10 | 88.0 KB | 8.0 KB | 48.0 KB | 0 | ~19.3M | ~737.3k | 2026-12-27 |
-| public.api_tokens | 0 | 80.0 KB | 8.0 KB | 48.0 KB | ~30 | ~290 | ~110 | 2026-12-27 |
+| public.salesperson_badges | 0 | 88.0 KB | 8.0 KB | 64.0 KB | ~20 | ~1.3k | ~17.4k | 2026-12-27 |
+| public.user_roles | ~10 | 88.0 KB | 8.0 KB | 48.0 KB | ~20 | ~19.3M | ~738.3k | 2026-12-27 |
+| public.api_tokens | 0 | 80.0 KB | 8.0 KB | 48.0 KB | ~30 | ~300 | ~120 | 2026-12-27 |
 | public.cadence_outcome_rules | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 4 | ~70 | 0 |  |
-| public.cadences | 1 | 80.0 KB | 8.0 KB | 32.0 KB | ~30 | ~16.1k | ~50 | 2026-12-27 |
+| public.cadences | 1 | 80.0 KB | 8.0 KB | 32.0 KB | ~30 | ~16.2k | ~50 | 2026-12-27 |
+| public.commission_bonuses | 0 | 80.0 KB | 8.0 KB | 48.0 KB | 5 | ~5.4k | ~560 | 2026-12-27 |
 | public.commission_rules | 0 | 80.0 KB | 8.0 KB | 64.0 KB | ~10 | ~198.2k | 0 |  |
-| public.competitors_pricing | 0 | 80.0 KB | 8.0 KB | 48.0 KB | 6 | ~70 | 0 | 2026-12-27 |
+| public.competitors_pricing | 0 | 80.0 KB | 8.0 KB | 48.0 KB | 7 | ~70 | 0 | 2026-12-27 |
 | public.contact_engagement_score | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 4 | ~60 | 0 |  |
 | public.contact_send_time_profile | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 4 | ~70 | 0 |  |
 | public.csp_violation_reports | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 3 | ~20 | ~20 |  |
 | public.follow_up_audit_logs | 0 | 80.0 KB | 8.0 KB | 48.0 KB | ~20 | ~10.5k | ~500 | 2026-12-27 |
+| public.forecast_confidence_scores | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~70 | 0 |  |
 | public.known_devices | 2 | 80.0 KB | 8.0 KB | 64.0 KB | ~20 | ~140 | ~60 |  |
 | public.quote_sync_logs | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~90 | 5 |  |
 | public.race_badges | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~60 | ~720 |  |
-| public.rank_change_notifications | 0 | 80.0 KB | 8.0 KB | 48.0 KB | 7 | ~260 | 0 | 2026-12-27 |
+| public.rank_change_notifications | 0 | 80.0 KB | 8.0 KB | 48.0 KB | 8 | ~260 | 0 | 2026-12-27 |
 | public.report_embed_tokens | 0 | 80.0 KB | 8.0 KB | 64.0 KB | ~10 | ~100 | 0 |  |
 | public.revenue_forecasts | 3 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~80 | ~10 |  |
-| public.sales_enablement_assets | 0 | 80.0 KB | 8.0 KB | 48.0 KB | ~20 | ~59.1k | 0 | 2026-12-27 |
-| public.salesperson_badges | 0 | 80.0 KB | 0 B | 64.0 KB | 0 | ~1.3k | ~17.2k | 2026-12-27 |
+| public.sales_enablement_assets | 0 | 80.0 KB | 8.0 KB | 48.0 KB | ~20 | ~60.2k | 0 | 2026-12-27 |
 | public.stage_conversion_metrics | 6 | 80.0 KB | 8.0 KB | 64.0 KB | 0 | ~70 | 0 |  |
 | public.stage_velocity_baselines | ~10 | 80.0 KB | 8.0 KB | 64.0 KB | ~10 | ~80 | ~220 |  |
 | public.webhook_outbox | 0 | 80.0 KB | 8.0 KB | 64.0 KB | 4 | ~6k | ~10 |  |
-| public.combo_tracking | 0 | 72.0 KB | 8.0 KB | 48.0 KB | ~40 | ~70 | ~520 | 2026-12-27 |
-| public.commission_bonuses | 0 | 72.0 KB | 0 B | 48.0 KB | 0 | ~5.4k | ~560 | 2026-12-27 |
+| public.combo_tracking | 0 | 72.0 KB | 8.0 KB | 48.0 KB | ~40 | ~70 | ~530 | 2026-12-27 |
 | public.email_bulk_drafts | 0 | 72.0 KB | 0 B | 64.0 KB | 0 | ~2.4k | 0 |  |
-| public.league_members | 0 | 72.0 KB | 8.0 KB | 48.0 KB | ~40 | ~7.2k | 0 | 2026-12-27 |
+| public.league_members | 0 | 72.0 KB | 8.0 KB | 48.0 KB | ~20 | ~7.3k | 0 | 2026-12-27 |
 | public.mood_entries | 0 | 72.0 KB | 8.0 KB | 48.0 KB | ~10 | ~120 | ~170 | 2026-12-27 |
 | public.prize_wheel_spins | 0 | 72.0 KB | 8.0 KB | 40.0 KB | ~10 | ~70 | ~120 | 2026-12-27 |
-| public.progressive_goals | 0 | 72.0 KB | 0 B | 48.0 KB | 0 | ~16.1k | ~10.2k | 2026-12-27 |
+| public.progressive_goals | 0 | 72.0 KB | 0 B | 48.0 KB | 0 | ~16.4k | ~10.3k | 2026-12-28 |
 | public.qbr_schedule | ~20 | 72.0 KB | 8.0 KB | 64.0 KB | ~20 | ~580 | ~20 |  |
 | public.role_permissions | ~30 | 72.0 KB | 8.0 KB | 48.0 KB | ~10 | ~330 | 1 |  |
-| public.sales_streaks | 9 | 72.0 KB | 8.0 KB | 32.0 KB | ~10 | ~7.5k | 0 | 2026-12-27 |
+| public.sales_streaks | 9 | 72.0 KB | 8.0 KB | 32.0 KB | ~20 | ~7.5k | 0 | 2026-12-27 |
 | public.team_closers | 6 | 72.0 KB | 8.0 KB | 64.0 KB | 0 | ~70 | 2 |  |
-| public.winloss_webhook_subscriptions | 1 | 72.0 KB | 8.0 KB | 24.0 KB | ~40 | ~163.2k | 0 | 2026-12-27 |
+| public.winloss_webhook_subscriptions | 1 | 72.0 KB | 8.0 KB | 24.0 KB | ~40 | ~163.3k | 0 | 2026-12-27 |
 | public.active_power_ups | 4 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~60 | ~40 |  |
-| public.approval_workflows | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 2 | ~18.9k | 0 | 2026-12-27 |
+| public.approval_workflows | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 4 | ~18.9k | 0 | 2026-12-27 |
 | public.automation_runs | ~40 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~80 | ~90 |  |
 | public.automation_workflows | 7 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~110 | ~20 |  |
-| public.cadence_funnel_rules | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 6 | ~290 | 0 | 2026-12-27 |
+| public.cadence_funnel_rules | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 7 | ~290 | 0 | 2026-12-27 |
 | public.coaching_actions | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 6 | ~110 | ~180 |  |
-| public.collectible_badges | ~10 | 64.0 KB | 8.0 KB | 16.0 KB | ~20 | ~36.5k | 0 | 2026-12-27 |
+| public.collectible_badges | ~10 | 64.0 KB | 8.0 KB | 16.0 KB | ~30 | ~37.1k | 0 | 2026-12-27 |
 | public.commercial_approval_requests | 0 | 64.0 KB | 8.0 KB | 48.0 KB | ~10 | ~140 | 0 |  |
-| public.competitors_registry | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 6 | ~120 | 0 | 2026-12-27 |
+| public.competitors_registry | 0 | 64.0 KB | 8.0 KB | 32.0 KB | 7 | ~120 | 0 | 2026-12-27 |
 | public.deal_committee_coverage | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~9.5k | 5 |  |
 | public.email_tracking_events | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 3 | ~9.7k | 0 |  |
 | public.engagement_score_history | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 4 | ~60 | 0 |  |
 | public.external_seller_map | 1 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~100 | ~10 |  |
-| public.follow_up_settings | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~20 | ~800 | 0 | 2026-12-27 |
+| public.follow_up_settings | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~30 | ~820 | 0 | 2026-12-27 |
+| public.forecast_accuracy | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~1.1k | 6 |  |
 | public.intent_audit_logs | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~20 | ~240 | 0 | 2026-12-27 |
-| public.leagues | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~40 | ~1.4k | ~500 | 2026-12-27 |
+| public.leagues | 0 | 64.0 KB | 8.0 KB | 32.0 KB | ~40 | ~1.5k | ~510 | 2026-12-27 |
 | public.permissions | ~10 | 64.0 KB | 8.0 KB | 48.0 KB | ~30 | ~320 | ~510 |  |
 | public.personal_assistant_briefings | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~280 | 6 |  |
 | public.playbook_items | 0 | 64.0 KB | 8.0 KB | 48.0 KB | ~20 | ~70 | 0 |  |
 | public.race_reactions | 1 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~60 | 0 |  |
 | public.race_scoring_rules | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 3 | ~47.3k | 0 |  |
 | public.rate_limit_logs | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~220 | 7 |  |
-| public.sales_battles | 3 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~412.1k | 0 |  |
+| public.sales_battles | 3 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~412.4k | 0 |  |
 | public.sequences | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 4 | ~120 | ~20 |  |
 | public.user_mfa_settings | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 4 | ~180 | 4 |  |
 | public.webauthn_challenges | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 0 | ~60 | 0 |  |
-| public.webhooks | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~281.7k | 0 |  |
+| public.webhooks | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 2 | ~282k | 0 |  |
 | public.winloss_alert_settings | 0 | 64.0 KB | 8.0 KB | 48.0 KB | 1 | ~3.7k | 0 |  |
-| private.progressive_goal_sales | 0 | 56.0 KB | 0 B | 32.0 KB | 0 | ~9k | ~1.3k | 2026-12-27 |
+| private.progressive_goal_sales | 0 | 56.0 KB | 0 B | 32.0 KB | 0 | ~9.1k | ~1.3k | 2026-12-28 |
 | public.activity_goals | 9 | 56.0 KB | 8.0 KB | 48.0 KB | ~20 | ~150 | ~100 |  |
+| public.cadence_versions | 0 | 56.0 KB | 0 B | 32.0 KB | 0 | ~20 | 0 | 2026-12-28 |
 | public.conversation_analyses | 0 | 56.0 KB | 0 B | 48.0 KB | 0 | ~9.6k | 0 |  |
-| public.cron_job_last_run | ~100 | 56.0 KB | 8.0 KB | 16.0 KB | ~30 | ~218.9k | ~85.8k | 2026-12-05 |
-| public.cron_job_last_run_cursor | 1 | 56.0 KB | 8.0 KB | 16.0 KB | 4 | ~6.8k | ~100 | 2026-12-28 |
+| public.cron_job_last_run | ~100 | 56.0 KB | 8.0 KB | 16.0 KB | ~30 | ~219.2k | ~85.9k | 2026-12-05 |
+| public.cron_job_last_run_cursor | 1 | 56.0 KB | 8.0 KB | 16.0 KB | 8 | ~6.8k | ~100 | 2026-12-28 |
 | public.custom_reports | 0 | 56.0 KB | 8.0 KB | 40.0 KB | 5 | ~90 | 0 |  |
 | public.daily_metrics | ~30 | 56.0 KB | 8.0 KB | 48.0 KB | 7 | ~70 | ~1.4k |  |
 | public.experiment_assignments | 0 | 56.0 KB | 8.0 KB | 48.0 KB | 1 | ~90 | 7 |  |
@@ -215,11 +217,11 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.calendario_feriado | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~40 | ~40 |  |
 | public.call_logs | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~9.5k | 0 |  |
 | public.call_metric_benchmarks | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 5 | ~60 | 0 |  |
-| public.call_recording_ingest_jobs | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~56.4k | 0 |  |
+| public.call_recording_ingest_jobs | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~56.5k | 0 |  |
 | public.category_metrics | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 8 | ~70 | 0 |  |
 | public.channel_credentials | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 2 | ~3k | 0 |  |
 | public.coaching_opportunities | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~60 | 0 |  |
-| public.comercial_parametro_orcamento | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~10 | ~18.8k |  |
+| public.comercial_parametro_orcamento | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~10 | ~19.1k |  |
 | public.comercial_politica | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~20 | 3 |  |
 | public.comercial_politica_versao | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~30 | 1 |  |
 | public.committee_coverage_history | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~9.5k | 0 |  |
@@ -231,11 +233,11 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.experiment_variants | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 8 | ~70 | 7 |  |
 | public.feature_flags | 1 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~8.3k | 1 |  |
 | public.inbound_reply_events | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~100 | 0 |  |
-| public.indicadores_360_chaves | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 1 | 9 | ~3.5k |  |
+| public.indicadores_360_chaves | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 1 | 9 | ~3.6k |  |
 | public.lead_assignments | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~9.5k | 0 |  |
 | public.login_alerts | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 2 | ~16.4k | 0 |  |
 | public.outbound_messages | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~90 | 0 |  |
-| public.pipeline_stages | 7 | 48.0 KB | 8.0 KB | 32.0 KB | ~20 | ~71.7k | 0 |  |
+| public.pipeline_stages | 7 | 48.0 KB | 8.0 KB | 32.0 KB | ~20 | ~71.8k | 0 |  |
 | public.portfolio_settings | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 3 | ~130 | 0 |  |
 | public.prize_wheel_prizes | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~40 | ~10 |  |
 | public.quota_attainment_forecasts | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~60 | 0 |  |
@@ -253,7 +255,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.sla_policies | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 5 | ~80 | 6 |  |
 | public.sms_verification_codes | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 4 | ~80 | 3 |  |
 | public.stage_inactivity_rules | 6 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~70 | 0 |  |
-| public.task_catalog | 0 | 48.0 KB | 8.0 KB | 16.0 KB | 6 | ~130 | 0 | 2026-12-27 |
+| public.task_catalog | 0 | 48.0 KB | 8.0 KB | 16.0 KB | 7 | ~130 | 0 | 2026-12-27 |
 | public.tournament_matches | 0 | 48.0 KB | 0 B | 40.0 KB | 0 | ~70 | 0 |  |
 | public.v4_callback_alert_settings | 1 | 48.0 KB | 8.0 KB | 32.0 KB | 0 | ~10.9k | 0 |  |
 | public.weekly_challenges | 0 | 48.0 KB | 8.0 KB | 32.0 KB | 5 | ~1.1k | 0 |  |
@@ -277,7 +279,6 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.email_engagement_scores | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~9.5k | 0 |  |
 | public.embedded_report_tokens | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
 | public.follow_up_notifications | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~15.2k | 0 |  |
-| public.forecast_confidence_scores | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~70 | 0 |  |
 | public.geo_blocked_regions | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~80 | 0 |  |
 | public.integration_autotest_settings | 0 | 40.0 KB | 8.0 KB | 32.0 KB | 1 | ~1.4k | 0 |  |
 | public.integration_secret_refs | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
@@ -286,7 +287,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.message_templates | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~80 | 0 |  |
 | public.objection_library | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
 | public.objections_library | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
-| public.outbox_entregas | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~50 | ~9.7k |  |
+| public.outbox_entregas | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~50 | ~9.8k |  |
 | public.pipeline_coverage_snapshots | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
 | public.playbook_progress | 0 | 40.0 KB | 0 B | 40.0 KB | 0 | ~21k | 0 |  |
 | public.product_usage_summary | 0 | 40.0 KB | 0 B | 16.0 KB | 0 | ~80 | ~210 | 2026-12-23 |
@@ -298,7 +299,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.ranking_notifications | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~140 | 0 |  |
 | public.salesperson_coaching_aggregates | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
 | public.salesperson_custom_field_values | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
-| public.scheduled_reports | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~980 | 0 |  |
+| public.scheduled_reports | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~990 | 0 |  |
 | public.sequence_step_executions | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~80 | 0 |  |
 | public.stage_bottleneck_insights | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~70 | 0 |  |
 | public.user_2fa | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~70 | 0 |  |
@@ -313,10 +314,10 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.winloss_webhook_replay_invocations | 0 | 40.0 KB | 0 B | 32.0 KB | 0 | ~60 | 0 |  |
 | public._internal_secrets | 3 | 32.0 KB | 8.0 KB | 16.0 KB | 0 | ~1M | 3 |  |
 | public.alteracao_pedido | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~10 | 0 |  |
-| public.app_config | ~10 | 32.0 KB | 8.0 KB | 16.0 KB | ~20 | ~186.2k | ~130 |  |
+| public.app_config | ~10 | 32.0 KB | 8.0 KB | 16.0 KB | 2 | ~186.7k | ~140 |  |
 | public.cadence_ab_tests | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~80 | 0 |  |
 | public.cadence_alert_templates | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 2 | ~60 | 0 |  |
-| public.cadence_enrollment_rules | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~325k | 0 |  |
+| public.cadence_enrollment_rules | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~325.3k | 0 |  |
 | public.call_conversation_metrics | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~60 | 0 |  |
 | public.call_objections | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~70 | 0 |  |
 | public.call_questions | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~60 | 0 |  |
@@ -337,17 +338,16 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.duplicate_block_logs | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 4 | ~170 | 0 |  |
 | public.email_bulk_jobs | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~2k | 0 |  |
 | public.error_log_alerts | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~20 | ~230 |  |
-| public.evento_destinos | 0 | 32.0 KB | 8.0 KB | 16.0 KB | ~20 | ~63.6k | ~40 |  |
+| public.evento_destinos | 0 | 32.0 KB | 8.0 KB | 16.0 KB | ~20 | ~63.8k | ~40 |  |
 | public.executive_briefings | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~80 | 0 |  |
 | public.experiments | 0 | 32.0 KB | 8.0 KB | 16.0 KB | 5 | ~100 | ~10 |  |
 | public.follow_up_territory_rules | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~70 | 0 |  |
-| public.forecast_accuracy | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~70 | 0 |  |
 | public.forecast_deal_contributions | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~9.5k | 0 |  |
 | public.forecast_narrative_dead_letters | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~60 | 0 |  |
 | public.geo_access_logs | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~160 | 0 |  |
-| public.icp_parameters | 1 | 32.0 KB | 8.0 KB | 16.0 KB | 9 | ~100.3k | 0 |  |
+| public.icp_parameters | 1 | 32.0 KB | 8.0 KB | 16.0 KB | ~10 | ~100.5k | 0 |  |
 | public.integration_connections | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~110 | 0 |  |
-| public.internal_edge_job_allowlist | ~50 | 32.0 KB | 8.0 KB | 16.0 KB | 7 | ~179.2k | ~30.5k |  |
+| public.internal_edge_job_allowlist | ~50 | 32.0 KB | 8.0 KB | 16.0 KB | 7 | ~179.6k | ~30.5k |  |
 | public.ip_whitelist | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~1.2k | 0 |  |
 | public.kudos | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~110 | 0 |  |
 | public.lead_detailed_logs | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~80 | 0 |  |
@@ -389,7 +389,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.workflow_executions | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~70 | 0 |  |
 | public.workflows | 0 | 32.0 KB | 0 B | 24.0 KB | 0 | ~70 | 0 |  |
 | private.comissao_percentual_dp | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 6 | 0 |  |
-| private.vendedor_dp | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 6 | ~4k |  |
+| private.vendedor_dp | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | 6 | ~4.1k |  |
 | public.ai_agent_actions | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~70 | 0 |  |
 | public.ai_sales_insights | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~9.5k | 0 |  |
 | public.alteracao_pedido_aprovador | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~10 | 2 |  |
@@ -440,7 +440,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 | public.scheduled_report_runs | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~70 | 0 |  |
 | public.sdr_alert_configs | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~70 | 5 |  |
 | public.sdr_performance_settings | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~80 | 0 |  |
-| public.security_alert_settings | 0 | 24.0 KB | 8.0 KB | 16.0 KB | 1 | ~870 | 0 |  |
+| public.security_alert_settings | 0 | 24.0 KB | 8.0 KB | 16.0 KB | 1 | ~880 | 0 |  |
 | public.send_time_profiles | 0 | 24.0 KB | 0 B | 16.0 KB | 0 | ~9.5k | 0 |  |
 | public.squad_members | 0 | 24.0 KB | 0 B | 24.0 KB | 0 | ~60 | 0 |  |
 | public.supplier_order_items | 0 | 24.0 KB | 0 B | 24.0 KB | 0 | ~60 | 0 |  |
@@ -508,21 +508,21 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 ## Consultas mais custosas (pg_stat_statements, desde o último reset)
 | role | chamadas (~) | total ms (~) | média ms | query |
 |---|---|---|---|---|
-| postgres | ~1.1k | ~25.7k | 22.57 | `SELECT public.trigger_internal_edge_job('?')` |
-| service_role | ~20 | ~12.3k | 823.27 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_since_minutes" FROM json_to_record(pgrst_payload.json_data) AS _("_since_minutes" integer) LIMIT $4) pgrst_body ,` |
-| postgres | ~80 | ~3.9k | 52.36 | `SELECT public.retry_pending_internal_edge_jobs()` |
-| postgres | 3 | ~2.8k | 941.76 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
-| anon | ~150 | ~2.4k | 16.08 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT "public"."indicadores_360_champions"("desde" := $1::timestamp with time zone) pgrst_scalar) pgrst_call) SELECT $4::bigint AS total_result_set, $5 AS page_` |
-| service_role | ~150 | ~1.1k | 7.15 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limite" FROM json_to_record(pgrst_payload.json_data) AS _("p_limite" integer) LIMIT $4) pgrst_body , LA` |
-| service_role | ~30 | ~840 | 27.93 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."fn_wal_health_interno"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t)->$4, $5` |
-| postgres | 3 | ~760 | 252.44 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
-| service_role | ~150 | ~720 | 4.79 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limit" FROM json_to_record(pgrst_payload.json_data) AS _("p_limit" integer) LIMIT $4) pgrst_body , LATE` |
-| postgres | 3 | ~720 | 239.40 | `SELECT n.nspname AS schema, c.relname AS name, GREATEST(c.reltuples::bigint, $1) AS est_rows, pg_total_relation_size(c.oid) AS total_bytes, pg_relation_size(c.oid) AS heap_bytes, pg_indexes_size(c.oid) AS index_bytes, s.` |
-| service_role | ~150 | ~710 | 4.72 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limit" FROM json_to_record(pgrst_payload.json_data) AS _("p_limit" integer) LIMIT $4) pgrst_body , LATE` |
-| postgres | 9 | ~680 | 75.22 | `SELECT public.detect_stalled_cron_jobs()` |
-| service_role | ~150 | ~550 | 3.66 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_batch_size", "_worker_id" FROM json_to_record(pgrst_payload.json_data) AS _("_batch_size" integer, "_worker_id" t` |
-| postgres | 3 | ~540 | 178.98 | `SELECT n.nspname AS schema, t.relname AS "table", ic.relname AS name, pg_get_indexdef(ix.indexrelid) AS definition, ix.indisunique AS is_unique, ix.indisprimary AS is_primary, ix.indisvalid AS is_valid, am.amname AS meth` |
-| postgres | 3 | ~450 | 149.88 | `SELECT e.extname AS name, e.extversion AS version, n.nspname AS schema, (SELECT default_version FROM pg_available_extensions a WHERE a.name = e.extname) AS available_version FROM pg_extension e JOIN pg_namespace n ON n.o` |
+| postgres | ~1.5k | ~33.6k | 22.43 | `SELECT public.trigger_internal_edge_job('?')` |
+| service_role | ~20 | ~15.7k | 785.81 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "_since_minutes" FROM json_to_record(pgrst_payload.json_data) AS _("_since_minutes" integer) LIMIT $4) pgrst_body ,` |
+| postgres | ~100 | ~5.3k | 53.89 | `SELECT public.retry_pending_internal_edge_jobs()` |
+| postgres | 4 | ~3.8k | 938.59 | `SELECT jobid, runid, status, start_time, end_time, EXTRACT($2 FROM (end_time - start_time))::numeric(10,2) AS seconds, left(return_message, $3) AS return_message FROM (SELECT *, row_number() OVER (PARTITION BY jobid ORDE` |
+| anon | ~200 | ~3.2k | 16.16 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT "public"."indicadores_360_champions"("desde" := $1::timestamp with time zone) pgrst_scalar) pgrst_call) SELECT $4::bigint AS total_result_set, $5 AS page_` |
+| postgres | 1 | ~2.4k | 2372.50 | `SELECT coalesce(d.jobname, $1 \|\| d.jobid::text) AS jobname, d.status, d.start_time, left(coalesce(d.return_message, $2), $3) AS mensagem FROM ( SELECT DISTINCT ON (r.jobid) r.jobid, j.jobname, r.status, r.start_time, r.r` |
+| service_role | ~200 | ~1.4k | 7.07 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limite" FROM json_to_record(pgrst_payload.json_data) AS _("p_limite" integer) LIMIT $4) pgrst_body , LA` |
+| service_role | ~40 | ~1.1k | 27.83 | `WITH pgrst_source AS (SELECT "pgrst_call".* FROM "public"."fn_wal_health_interno"() pgrst_call) SELECT $3::bigint AS total_result_set, pg_catalog.count(_postgrest_t) AS page_total, coalesce(json_agg(_postgrest_t)->$4, $5` |
+| postgres | 4 | ~1k | 255.71 | `SELECT n.nspname AS schema, c.relname AS "table", a.attnum AS position, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type, NOT a.attnotnull AS nullable, pg_get_expr(d.adbin, d.adrelid) AS "default", NULLIF(` |
+| postgres | ~10 | ~980 | 75.38 | `SELECT public.detect_stalled_cron_jobs()` |
+| postgres | 4 | ~960 | 241.04 | `SELECT n.nspname AS schema, c.relname AS name, GREATEST(c.reltuples::bigint, $1) AS est_rows, pg_total_relation_size(c.oid) AS total_bytes, pg_relation_size(c.oid) AS heap_bytes, pg_indexes_size(c.oid) AS index_bytes, s.` |
+| service_role | ~200 | ~940 | 4.75 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limit" FROM json_to_record(pgrst_payload.json_data) AS _("p_limit" integer) LIMIT $4) pgrst_body , LATE` |
+| service_role | ~200 | ~910 | 4.64 | `WITH pgrst_source AS (SELECT pgrst_call.pgrst_scalar FROM (SELECT $1 AS json_data) pgrst_payload, LATERAL (SELECT "p_limit" FROM json_to_record(pgrst_payload.json_data) AS _("p_limit" integer) LIMIT $4) pgrst_body , LATE` |
+| postgres | 1 | ~830 | 833.93 | `SELECT d.jobid, d.status, d.start_time, d.end_time, round(extract($1 FROM (d.end_time - d.start_time))::numeric, $2) AS segundos, left(coalesce(d.return_message, $3), $4) AS retorno FROM cron.job_run_details d JOIN cron.` |
+| postgres | 1 | ~740 | 734.57 | `SELECT coalesce(j.jobname, $1 \|\| r.jobid::text) AS jobname, count(*) AS falhas, max(r.start_time) AS ultima, left(coalesce(max(r.return_message), $2), $3) AS exemplo FROM cron.job_run_details r LEFT JOIN cron.job j ON j.` |
 
 
 ## Conexões
@@ -530,7 +530,7 @@ Valores aproximados de propósito, para não gerar commits a cada coleta. Fora d
 |---|---|---|
 | authenticator | idle | 9 |
 | pgbouncer | idle | 2 |
-| postgres | active | 2 |
+| postgres | active | 1 |
+| postgres | idle | 1 |
 | supabase_admin | idle | 2 |
 | supabase_admin |  | 1 |
-| supabase_storage_admin | idle | 1 |

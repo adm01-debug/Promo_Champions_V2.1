@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
+  "sha": "a1e4faa0196f57d37521e353623809e1930d764f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-28 06:29 UTC",
+  "generated_at": "2026-12-28 07:16 UTC",
   "files_total": 5112,
   "code_files": 4650,
   "code_lines": 672585
@@ -409113,10 +409113,20 @@
   }
  },
  "git": {
-  "sha": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
+  "sha": "a1e4faa0196f57d37521e353623809e1930d764f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a1e4faa",
+    "date": "2026-12-28",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#1910)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "75fdd42",
     "date": "2026-12-28",
@@ -409700,15 +409710,6 @@
      "src/components/admin/connections/WebhooksTab.test.tsx",
      "src/components/settings/ApiIntegrationSettings.tsx"
     ]
-   },
-   {
-    "sha": "d879fbc",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(barramento): destinos do Champions saem do endereco de reserva (#1768)",
-    "files": [
-     "supabase/migrations/20270300000000_destinos_saem_do_placeholder.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -409727,6 +409728,14 @@
    [
     "scripts/run-sql-tests.sh",
     3
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
    ],
    [
     ".github/workflows/apply-migration.yml",
@@ -409782,14 +409791,6 @@
    ],
    [
     "docs/RUNBOOK.md",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cors.ts",
-    1
-   ],
-   [
-    "supabase/functions/_shared/cors_test.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "75fdd42e7ff4d9884c2646128d9c043670ceeb4f",
+  "commit": "a1e4faa0196f57d37521e353623809e1930d764f",
   "branch": "main",
-  "data_commit": "2026-12-28T06:20:30Z",
+  "data_commit": "2026-12-28T06:51:01Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a1e4faa",
+    "data": "2026-12-28",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1910)"
+   },
    {
     "sha": "75fdd42",
     "data": "2026-12-28",
@@ -126,11 +131,6 @@
     "sha": "8ec6a07",
     "data": "2026-12-26",
     "assunto": "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)"
-   },
-   {
-    "sha": "78a0dd0",
-    "data": "2026-12-26",
-    "assunto": "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)"
    }
   ],
   "arquivos_mudados_7d": 718,
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -305,11 +305,11 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 27
+    "commits": 26
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 25
+    "commits": 26
    }
   ]
  },

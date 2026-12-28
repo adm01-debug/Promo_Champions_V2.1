@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#1910)",
    "chore(deps): bump treosh/lighthouse-ci-action from 13.8.0 to 13.9.0 (#1899)",
    "chore(deps): bump googleapis/release-please-action from 5.0.3 to 5.0.4 (#1897)",
    "fix: libera champions.gift.app.br no CORS das edge functions (#1894)",
-   "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)",
-   "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)"
+   "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
