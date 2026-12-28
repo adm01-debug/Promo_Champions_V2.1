@@ -253,7 +253,7 @@ function Correcao({
   correcao: CorrecaoDeMarca;
   devolver: (p: Pedido) => void;
 }) {
-  const efeito = h.efeito as unknown as EfeitoDaCorrecao;
+  const efeito = h.efeito as EfeitoDaCorrecao;
   const comissoes = efeito.comissoes + efeito.comissoes_novas;
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 p-3 text-sm">
