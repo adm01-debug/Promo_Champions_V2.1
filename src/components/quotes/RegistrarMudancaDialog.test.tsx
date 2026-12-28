@@ -80,7 +80,7 @@ describe('cliente pediu mudança', () => {
   });
 
   it('o cartão mostra o pedido em aberto daquele orçamento', () => {
-    const m = [{ id: '1', quote_id: 'q1' }] as unknown as MudancaPedida[];
+    const m = [{ id: '1', quote_id: 'q1' }] as Partial<MudancaPedida>[] as MudancaPedida[];
     expect(mudancaEmAberto(m, 'q1')?.id).toBe('1');
     expect(mudancaEmAberto(m, 'q2')).toBeNull();
     expect(mudancaEmAberto(undefined, 'q1')).toBeNull();

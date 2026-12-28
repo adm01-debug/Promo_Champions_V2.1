@@ -61,7 +61,7 @@ export function useMarcaDeTeste() {
         p_motivo: p.motivo,
       });
       if (error) throw error;
-      return data as unknown as EfeitoDaCorrecao;
+      return data as EfeitoDaCorrecao;
     },
     onSuccess: (efeito, { deTeste }) => {
       if (deTeste) {
