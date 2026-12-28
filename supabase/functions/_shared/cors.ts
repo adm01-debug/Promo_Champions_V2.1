@@ -25,6 +25,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
   "https://promochampions.com.br",
   "https://www.promochampions.com.br",
   "https://*.promobrindes.com.br",
+  "https://champions.gift.app.br",
   "https://promo-champions-v2-1.vercel.app",
   "https://promo-champions-v2-1*.vercel.app",
   "http://localhost:*",
