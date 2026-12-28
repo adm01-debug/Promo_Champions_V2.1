@@ -163,7 +163,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (458)
+-- 4. TABELAS (461)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.alteracao_pedido_aprovador_previsto (
     "area" text not null,
@@ -182,6 +182,10 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "origem" text,
     "ocorrido_em" timestamp with time zone not null,
     "recebido_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.destino_ligado (
+    "destino" text not null primary key,
+    "ligado_em" timestamp with time zone not null
 );
 CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "tabela" text not null,
@@ -9158,7 +9162,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (712)
+-- 8. FUNCOES (724)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -9663,6 +9667,57 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.aviso_e_de_antes(p_destino text, p_ocorrido_em timestamp with time zone)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT EXISTS (SELECT 1 FROM private.destino_ligado l WHERE l.destino = p_destino AND p_ocorrido_em < l.ligado_em)
+$function$;
+
+CREATE OR REPLACE FUNCTION private.aviso_fica_guardado(p_ids jsonb)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  SELECT CASE WHEN p_ids->>'champions_pedido_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$' THEN
+           NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = (p_ids->>'champions_pedido_id')::uuid)
+           OR private.pedido_de_teste_retido((p_ids->>'champions_pedido_id')::uuid)
+         ELSE false END
+$function$;
+
+CREATE OR REPLACE FUNCTION private.avisos_antigos_como_historico()
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_refeitos integer;
+  v_guardados integer;
+BEGIN
+  INSERT INTO public.outbox (tipo, versao, origem, ocorrido_em, ids, dados, chave_unica)
+  SELECT f.tipo, COALESCE(f.versao, 1), f.origem, f.criado_em, jsonb_build_object('champions_pedido_id', p[1]),
+         jsonb_build_object('etapa', p[2], 'atualizado_em', to_char(to_timestamp(p[3]::bigint) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'), 'prazo_situacao', 'normal'),
+         f.chave_negocio
+    FROM public.evento_publicacao_falha f, regexp_match(f.chave_negocio, '^pedido_status:([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}):([a-z_]+):([0-9]+)$') p
+   WHERE f.tipo = 'champions.pedido.status' AND f.motivo = 'sem_destino' AND f.republicado_em IS NULL AND f.dados IS NULL AND p IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id::text = p[1] AND o.prazo_prometido IS NOT NULL)
+   ORDER BY f.id
+  ON CONFLICT (tipo, chave_unica) WHERE chave_unica IS NOT NULL DO NOTHING;
+  GET DIAGNOSTICS v_refeitos = ROW_COUNT;
+
+  UPDATE public.evento_publicacao_falha f
+     SET motivo = 'historico: ' || f.motivo, evento_id = COALESCE(f.evento_id, (SELECT o.evento_id FROM public.outbox o WHERE o.tipo = f.tipo AND o.chave_unica = f.chave_negocio))
+   WHERE f.tipo IN ('champions.pedido.status', 'pedido.formalizado') AND f.motivo IN ('sem_destino', 'sem_empresa_do_singu') AND f.republicado_em IS NULL AND f.dados IS NULL
+     AND split_part(f.chave_negocio, ':', 1) IN ('pedido_status', 'pedido') AND private.aviso_fica_guardado(jsonb_build_object('champions_pedido_id', split_part(f.chave_negocio, ':', 2)));
+  GET DIAGNOSTICS v_guardados = ROW_COUNT;
+  RETURN jsonb_build_object('refeitos', v_refeitos, 'guardados', v_guardados);
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.award_achievement_if_not_exists(p_salesperson_id uuid, p_type text)
  RETURNS void
  LANGUAGE plpgsql
@@ -9892,15 +9947,21 @@ begin
   if p_limite is null or p_limite < 1 then
     raise exception 'limite_invalido' using errcode = '22023';
   end if;
+  -- Sem data, sairia tudo o que ficou guardado desde sempre.
+  if p_desde is null then
+    raise exception '[DESDE_OBRIGATORIO] Diga a partir de quando.' using errcode = '22023';
+  end if;
   for r in
     select o.evento_id, o.tipo, o.chave_unica
       from public.outbox o
      where o.tipo <> 'kit.rota.teste'
        and (p_tipo is null or o.tipo = p_tipo)
-       and (p_desde is null or o.ocorrido_em >= p_desde)
+       and o.ocorrido_em >= p_desde
+       and not private.aviso_fica_guardado(o.ids)
        and not exists (select 1 from public.outbox_entregas e where e.evento_id = o.evento_id)
        and exists (select 1 from public.evento_destinos d
-                    where d.ativo and (o.tipo = any (d.tipos) or '*' = any (d.tipos)))
+                    where d.ativo and (o.tipo = any (d.tipos) or '*' = any (d.tipos))
+                      and not private.aviso_e_de_antes(d.nome, o.ocorrido_em))
      order by o.ocorrido_em, o.evento_id
      limit p_limite
        for update of o skip locked
@@ -13519,6 +13580,20 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_evento_destinos_ligado()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NEW.ativo AND (TG_OP = 'INSERT' OR NOT OLD.ativo) THEN
+    INSERT INTO private.destino_ligado (destino, ligado_em) VALUES (NEW.nome, now()) ON CONFLICT (destino) DO UPDATE SET ligado_em = EXCLUDED.ligado_em;
+  END IF;
+  RETURN NULL;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.tg_excecao_pedido_minimo_avisa()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -13997,6 +14072,20 @@ BEGIN
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
     NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_outbox_entregas_guarda()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.outbox o WHERE o.evento_id = NEW.evento_id AND (private.aviso_fica_guardado(o.ids) OR private.aviso_e_de_antes(NEW.destino, o.ocorrido_em))) THEN
+    RETURN NULL;
   END IF;
   RETURN NEW;
 END;
@@ -36167,7 +36256,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (399)
+-- 9. TRIGGERS (401)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -36357,6 +36446,7 @@ CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON public.s
 CREATE TRIGGER trg_enqueue_v4_callback AFTER UPDATE OF status ON public.quotes FOR EACH ROW EXECUTE FUNCTION enqueue_v4_callback();
 CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
 CREATE TRIGGER trg_estorno_comissao_no_cancelamento AFTER UPDATE OF status, deal_status ON public.sales FOR EACH ROW EXECUTE FUNCTION tg_estorno_comissao_no_cancelamento();
+CREATE TRIGGER trg_evento_destinos_ligado AFTER INSERT OR UPDATE OF ativo ON public.evento_destinos FOR EACH ROW EXECUTE FUNCTION private.tg_evento_destinos_ligado();
 CREATE TRIGGER trg_evento_inbox_processar AFTER INSERT ON public.evento_inbox FOR EACH ROW EXECUTE FUNCTION evento_inbox_ao_receber();
 CREATE TRIGGER trg_exp_opps_uat BEFORE UPDATE ON public.expansion_opportunities FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_exp_playbooks_uat BEFORE UPDATE ON public.expansion_playbooks FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -36397,6 +36487,7 @@ CREATE TRIGGER trg_orders_guarda_formalizado BEFORE UPDATE OF status, total, sub
 CREATE TRIGGER trg_orders_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, quote_id, salesperson_id, eh_teste ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_orders_herda_marca_de_teste();
 CREATE TRIGGER trg_orders_so_o_financeiro_define BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, modo_fiscal_a_conferir, credit_refusal_reason ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
 CREATE TRIGGER trg_outbound_messages_updated_at BEFORE UPDATE ON public.outbound_messages FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER trg_outbox_entregas_guarda BEFORE INSERT ON public.outbox_entregas FOR EACH ROW EXECUTE FUNCTION private.tg_outbox_entregas_guarda();
 CREATE TRIGGER trg_pa_nudges_protect BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION protect_pa_nudge_content();
 CREATE TRIGGER trg_pa_nudges_updated_at BEFORE UPDATE ON public.personal_assistant_nudges FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_pab_updated_at BEFORE UPDATE ON public.personal_assistant_briefings FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -36571,6 +36662,7 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- ==========================================================
 ALTER TABLE IF EXISTS private.alteracao_pedido_aprovador_previsto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.destino_ligado ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_correcao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_historico ENABLE ROW LEVEL SECURITY;
@@ -38526,7 +38618,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1999)
+-- 12. GRANTS (2012)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -39523,6 +39615,8 @@ GRANT EXECUTE ON FUNCTION private.auto_set_forecast_category() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.auto_set_forecast_category() TO service_role;
 GRANT EXECUTE ON FUNCTION private.auto_victory_post() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.auto_victory_post() TO service_role;
+GRANT EXECUTE ON FUNCTION private.aviso_e_de_antes(p_destino text, p_ocorrido_em timestamp with time zone) TO service_role;
+GRANT EXECUTE ON FUNCTION private.aviso_fica_guardado(p_ids jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION private.award_achievement_if_not_exists(p_salesperson_id uuid, p_type text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.award_xp_on_quote_approved_via_cadence() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.award_xp_on_quote_approved_via_cadence() TO service_role;
@@ -40555,11 +40649,12 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4788)
+-- 14. COMENTARIOS (4792)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
+COMMENT ON TABLE private.destino_ligado IS 'Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
 COMMENT ON TABLE private.marca_de_teste_correcao IS 'Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia.';
 COMMENT ON TABLE private.marca_de_teste_historico IS 'Cada mudanca da marca de teste de um cliente feita pelo administrador: motivo, autor e efeito. Nao se apaga nem se altera.';
