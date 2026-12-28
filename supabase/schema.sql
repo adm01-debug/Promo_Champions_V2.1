@@ -9162,7 +9162,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (724)
+-- 8. FUNCOES (708)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -14102,102 +14102,6 @@ BEGIN
     RETURN NEW;
   END IF;
   RAISE EXCEPTION '[REGISTRO_FIXO] A saida de um pedido de teste so pode ser fechada, nunca alterada ou apagada.' USING ERRCODE = 'check_violation';
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.tg_quotes_avisa_valor_pendente()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-DECLARE
-  v_nome  text := COALESCE(NEW.quote_number, NEW.title);
-  v_vend  uuid := (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = NEW.created_by AND s.is_active);
-  v_itens text;
-BEGIN
-  IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN
-    RETURN NULL;
-  END IF;
-  IF NEW.aprovacao_em_espera IS NULL THEN
-    IF NEW.total_value IS DISTINCT FROM OLD.total_value AND v_vend IS NOT NULL THEN
-      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-      VALUES (v_vend, 'orcamento_valor_mudou', 'sales', 'high', 'O valor mudou: o cliente precisa aprovar de novo',
-              NEW.client_name || ', orcamento ' || v_nome || '. A aprovacao anterior era de outro valor.', '/orcamentos', jsonb_build_object('quote_id', NEW.id));
-    END IF;
-    RETURN NULL;
-  END IF;
-
-  SELECT string_agg(DISTINCT i->>'item', ', ') INTO v_itens FROM jsonb_array_elements(NEW.aprovacao_em_espera->'itens') i;
-  WITH compras AS (
-    SELECT a.user_id FROM public.alteracao_pedido_aprovador a WHERE a.area = 'compras' AND a.ativo
-  ), falta AS (
-    SELECT bool_or(i->>'motivo' = 'custo_subiu') AS vendedor, bool_or(i->>'motivo' <> 'custo_subiu') AS compras FROM jsonb_array_elements(NEW.aprovacao_em_espera->'itens') i
-  )
-  INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-  SELECT u.user_id, 'orcamento_aguarda_valor', 'approval', 'high', u.titulo, NEW.client_name || ', orcamento ' || v_nome || ': ' || left(v_itens, 300), '/orcamentos',
-         jsonb_build_object('quote_id', NEW.id)
-    FROM (SELECT v_vend AS user_id, CASE WHEN f.vendedor THEN 'O cliente aprovou, mas o custo subiu: reveja o preco' ELSE 'O cliente aprovou: o pedido espera Compras confirmar o valor' END AS titulo FROM falta f
-          UNION ALL SELECT c.user_id, 'Confirme o valor: o cliente ja aprovou' FROM compras c, falta f WHERE f.compras AND c.user_id IS DISTINCT FROM v_vend
-          UNION ALL SELECT r.user_id, 'O cliente aprovou, e falta quem confirme o valor' FROM public.user_roles r, falta f
-                     WHERE r.role::text = 'admin' AND f.compras AND NOT EXISTS (SELECT 1 FROM compras) AND r.user_id IS DISTINCT FROM v_vend) u
-   WHERE u.user_id IS NOT NULL AND NOT NEW.eh_teste;
-  RETURN NULL;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.tg_quotes_item_sem_valor()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-DECLARE
-  c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
-  v_espera jsonb;
-BEGIN
-  -- Cortesia e decisao da gestao. O Gifts chega sem usuario logado.
-  IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS (
-       SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(NEW.items) = 'array' THEN NEW.items ELSE '[]' END) n(x)
-        WHERE n.x->'cortesia' = 'true'::jsonb
-          AND NOT (TG_OP = 'UPDATE' AND COALESCE(OLD.items, '[]') @> jsonb_build_array(n.x))) THEN
-    RAISE EXCEPTION '[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.' USING ERRCODE = '42501';
-  END IF;
-
-  IF TG_OP = 'UPDATE' THEN
-    NEW.aprovacao_em_espera := OLD.aprovacao_em_espera;
-    IF OLD.aprovacao_em_espera IS NOT NULL THEN
-      IF NEW.total_value IS DISTINCT FROM OLD.total_value THEN
-        -- O cliente aprovou outro valor.
-        NEW.aprovacao_em_espera := NULL;
-        NEW.approval_evidence_id := NULL;
-      ELSIF NEW.status = 'expired' AND auth.uid() IS NULL THEN
-        NEW.status := OLD.status;
-      ELSIF NEW.status <> ALL (c_aprovados || ARRAY['sent']) THEN
-        NEW.aprovacao_em_espera := NULL;
-      END IF;
-    END IF;
-    IF NOT (NEW.status = ANY (c_aprovados)) OR OLD.status = ANY (c_aprovados) THEN
-      RETURN NEW;
-    END IF;
-  ELSE
-    NEW.aprovacao_em_espera := NULL;
-    IF NOT (NEW.status = ANY (c_aprovados)) THEN
-      RETURN NEW;
-    END IF;
-  END IF;
-
-  v_espera := private.orcamento_itens_a_confirmar(NEW);
-  IF v_espera = '[]'::jsonb THEN
-    NEW.aprovacao_em_espera := NULL;
-    RETURN NEW;
-  END IF;
-  -- A prova do cliente fica ligada ao orcamento; a aprovacao so conta quando se completar.
-  NEW.aprovacao_em_espera := jsonb_build_object('status', NEW.status, 'desde', now(), 'por', auth.uid(), 'itens', v_espera);
-  NEW.status := 'sent';
-  NEW.approved_at := NULL;
-  NEW.approved_by := NULL;
-  RETURN NEW;
 END;
 $function$;
 
@@ -36256,7 +36160,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (401)
+-- 9. TRIGGERS (398)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -38618,7 +38522,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (2012)
+-- 12. GRANTS (1995)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -40649,7 +40553,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4792)
+-- 14. COMENTARIOS (4784)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
