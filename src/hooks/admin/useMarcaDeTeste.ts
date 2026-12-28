@@ -11,7 +11,7 @@ export type CorrecaoDeMarca =
   Funcoes['admin_marca_de_teste_historico']['Returns'][number];
 
 /** O que o banco diz que mudou. */
-export interface EfeitoDaCorrecao {
+export type EfeitoDaCorrecao = {
   vendas: number;
   pedidos: number;
   orcamentos: number;
@@ -20,7 +20,7 @@ export interface EfeitoDaCorrecao {
   valor_comissoes: number;
   continuam_de_teste: number;
   pedidos_sem_envio: number;
-}
+};
 
 export const contar = (n: number, um: string, varios: string) =>
   `${n} ${n === 1 ? um : varios}`;
@@ -61,7 +61,7 @@ export function useMarcaDeTeste() {
         p_motivo: p.motivo,
       });
       if (error) throw error;
-      return data as unknown as EfeitoDaCorrecao;
+      return data as EfeitoDaCorrecao;
     },
     onSuccess: (efeito, { deTeste }) => {
       if (deTeste) {
