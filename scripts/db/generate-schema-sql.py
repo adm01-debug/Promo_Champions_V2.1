@@ -72,6 +72,17 @@ for e in enums: A("DO $$ BEGIN\n  CREATE TYPE %s.%s AS ENUM (%s);\nEXCEPTION WHE
 seqs=q("select n.nspname as sch, c.relname as nome, s.seqstart as st, s.seqincrement as inc, s.seqmin as mn, s.seqmax as mx, s.seqcache as cache, s.seqcycle as cyc from pg_sequence s join pg_class c on c.oid=s.seqrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') order by 1,2")
 A("\n-- ==========================================================\n-- 3. SEQUENCES\n-- ==========================================================\n")
 for s in seqs: A("CREATE SEQUENCE IF NOT EXISTS %s.%s AS bigint INCREMENT BY %s MINVALUE %s MAXVALUE %s START WITH %s CACHE %s%s;\n" % (s['sch'],s['nome'],s['inc'],s['mn'],s['mx'],s['st'],s['cache'],' CYCLE' if s['cyc'] else ''))
+# 3.1. FUNCOES, antes das tabelas. Colunas `generated always as (...)` chamam
+# funcao no proprio CREATE TABLE (public.quote_client_approval_evidence usa
+# is_free_email_domain em is_free_email). Com a secao 8 no fim do arquivo o
+# CREATE TABLE falhava com "function does not exist" e levava junto os ~40
+# ALTER TABLE daquela tabela, deixando o banco reconstruido sem ela. A secao 8
+# continua repetindo todas as funcoes no fim, porque corpo de funcao pode
+# referenciar outra funcao -- e `check_function_bodies = false` ja desliga a
+# validacao.
+fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
+A("\n-- ==========================================================\n-- 3.1 FUNCOES ANTES DAS TABELAS (%d)\n-- ==========================================================\n"%len(fns))
+for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
 # colunas com format_type exato (preserva vector(768), numeric(p,s), varchar(n))
 cols=q("""select n.nspname as sch, c.relname as tbl, a.attname as col,
   format_type(a.atttypid, a.atttypmod) as tipo,
