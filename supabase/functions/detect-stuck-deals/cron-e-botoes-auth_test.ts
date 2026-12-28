@@ -165,7 +165,7 @@ async function carregar(importar: () => Promise<unknown>): Promise<Handler> {
 }
 
 const funcoes = {
-  "detect-stuck-deals": await carregar(() => import("../detect-stuck-deals/index.ts")),
+  "detect-stuck-deals": await carregar(() => import("./index.ts")),
   "calculate-committee-coverage": await carregar(() => import("../calculate-committee-coverage/index.ts")),
   "compute-forecast-accuracy": await carregar(() => import("../compute-forecast-accuracy/index.ts")),
   "notify-v4-quote-status": await carregar(() => import("../notify-v4-quote-status/index.ts")),
