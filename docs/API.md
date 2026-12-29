@@ -990,6 +990,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `protect_pa_nudge_content` | 20260723122258_04332939-3a35-43e1-b47e-9ec896a02355.sql | — | — |
 | `purge_old_telemetry` | 20270277000000_bitrix_fora_de_verdade.sql | service_role | — |
 | `purge_telemetry_retention` | 20260831130001_repair_cron_and_fk_indexes.sql | service_role | — |
+| `quem_troca_dado_de_pessoa` | 20270379000000_ninguem_troca_dado_de_pessoa.sql | service_role | — |
 | `quotes_trava_desconto_acima_da_alcada` | 20261230170000_alcada_desconto_parametrizada.sql | — | — |
 | `race_cars_guard_counters` | 20261019153000_lgpd_gamificacao_r2.sql | — | — |
 | `ranking_com_demonstracao` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
