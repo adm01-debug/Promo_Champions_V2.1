@@ -158,20 +158,6 @@ function AdminSolicitacoesTitular() {
     }
   };
 
-  const _handleAnonymize = async () => {
-    if (!erasureTarget) return;
-    try {
-      await anonymizeMutation.mutateAsync(erasureTarget);
-      toast.success(
-        `Anonimização de ${erasureTarget.subject_email} concluída e registrada.`
-      );
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setErasureTarget(null);
-    }
-  };
-
   return (
     <PageTransition>
       <Helmet>
@@ -475,8 +461,8 @@ function AdminSolicitacoesTitular() {
           <AlertDialogHeader>
             <AlertDialogTitle>Anonimizar dados do titular?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta execução está desligada. O pedido continua registrado e em aberto,
-              com data e responsável.{' '}
+              Esta execução está desligada. O pedido continua registrado e em aberto, com
+              data e responsável.{' '}
               {erasureTarget?.subject_email && (
                 <>
                   Titular: <strong>{erasureTarget.subject_email}</strong>.

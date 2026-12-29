@@ -17,27 +17,3 @@ GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(text, uuid, text, text, 
 
 REVOKE ALL ON FUNCTION public.anonymize_jsonb_pii(text, uuid, text, text, boolean) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(text, uuid, text, text, boolean) TO service_role;
-
--- Prova de leitura: quem pode executar cada uma, sem depender de interpretar grant.
-CREATE OR REPLACE FUNCTION public.quem_troca_dado_de_pessoa()
-RETURNS TABLE (funcao text, anon boolean, authenticated boolean, service_role boolean)
-LANGUAGE sql
-SECURITY DEFINER
-SET search_path = pg_catalog, public
-AS $$
-  SELECT 'anonymize_data_subject'::text,
-         has_function_privilege('anon', 'public.anonymize_data_subject(text, uuid, text, text, uuid)', 'EXECUTE'),
-         has_function_privilege('authenticated', 'public.anonymize_data_subject(text, uuid, text, text, uuid)', 'EXECUTE'),
-         has_function_privilege('service_role', 'public.anonymize_data_subject(text, uuid, text, text, uuid)', 'EXECUTE')
-  UNION ALL
-  SELECT 'anonymize_jsonb_pii'::text,
-         has_function_privilege('anon', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         has_function_privilege('authenticated', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         has_function_privilege('service_role', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE');
-$$;
-
-COMMENT ON FUNCTION public.quem_troca_dado_de_pessoa() IS
-  'Leitura: mostra quem tem EXECUTE nas funcoes que trocam dado de pessoa. Deve dar anon=false e authenticated=false nas duas.';
-
-REVOKE ALL ON FUNCTION public.quem_troca_dado_de_pessoa() FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.quem_troca_dado_de_pessoa() TO service_role;
