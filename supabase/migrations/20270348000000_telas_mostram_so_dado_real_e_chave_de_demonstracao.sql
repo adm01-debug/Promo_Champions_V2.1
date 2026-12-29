@@ -1,4 +1,5 @@
 -- types-drift: pre-migration
+<<<<<<< HEAD
 -- Telas e relatorios mostram so dado real. O administrador pode ligar "mostrar demonstracao" para olhar.
 --
 -- 1. public.ve_demonstracao(): verdadeiro so para administrador, so no pedido em que a tela manda o
@@ -21,11 +22,38 @@
 -- Nada e apagado. Rollback: DROP das politicas "So dado real, salvo demonstracao ligada"; recriar as
 -- funcoes, os gatilhos, a vista race_leaderboard_view, a materializada e competitive_ranking do
 -- schema.sql anterior; devolver os territorios da tabela acima.
+=======
+-- Telas e relatorios mostram so dado real. O administrador pode ligar "mostrar demonstracao" para si.
+--
+-- 1. public.ve_demonstracao(): verdadeiro so para administrador que ligou a chave. A chave e por pessoa.
+-- 2. Regra de acesso: venda, comissao, pedido, orcamento, cliente, vendedor e meta com a marca de teste
+--    ficam invisiveis, salvo com a chave ligada. Vale para toda leitura direta das telas e para as
+--    vistas que respeitam a regra de quem consulta.
+-- 3. Relatorios que rodam com o acesso do dono do banco (a regra de acesso nao os alcanca) passam a ler
+--    private.sales_visiveis, orders_visiveis e quotes_visiveis.
+-- 4. Ranking, medalha, desafio, aposta, territorio, prazo de atendimento e rotina de follow-up leem so
+--    dado real, com a chave ligada ou nao.
+-- 5. O resumo mensal guarda o que e de demonstracao em colunas separadas.
+--
+-- Nada e apagado. Rollback: DROP das politicas "So dado real, salvo demonstracao ligada"; recriar as
+-- funcoes, a vista race_leaderboard_view, a materializada e competitive_ranking do schema.sql anterior.
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
 
 -- ------------------------------------------------------------------ 1. a chave
+<<<<<<< HEAD
+=======
+CREATE TABLE IF NOT EXISTS private.demonstracao_ligada (
+  user_id   uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  ligada_em timestamptz NOT NULL DEFAULT now()
+);
+COMMENT ON TABLE private.demonstracao_ligada IS 'Administradores que estao vendo os dados de demonstracao. Linha existe = chave ligada.';
+ALTER TABLE private.demonstracao_ligada ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.demonstracao_ligada FROM PUBLIC, anon, authenticated;
+
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 CREATE OR REPLACE FUNCTION public.ve_demonstracao()
 RETURNS boolean
 LANGUAGE sql
@@ -33,11 +61,38 @@ STABLE
 SECURITY DEFINER
 SET search_path = ''
 AS $$
+<<<<<<< HEAD
   SELECT COALESCE(NULLIF(current_setting('request.headers', true), '')::jsonb ->> 'x-demonstracao', '') = '1'
      AND current_setting('transaction_read_only') = 'on'
      AND public.has_role(auth.uid(), 'admin'::public.app_role)
 $$;
 COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador, em leitura, quando a tela pede com o cabecalho x-demonstracao. Nunca em gravacao.';
+=======
+  SELECT EXISTS (SELECT 1 FROM private.demonstracao_ligada d WHERE d.user_id = auth.uid())
+     AND public.has_role(auth.uid(), 'admin'::public.app_role)
+$$;
+COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador com a chave "mostrar demonstracao" ligada.';
+
+CREATE OR REPLACE FUNCTION public.demonstracao_definir(p_ligada boolean)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'Só o administrador pode mostrar os dados de demonstração.' USING ERRCODE = '42501';
+  END IF;
+  IF p_ligada THEN
+    INSERT INTO private.demonstracao_ligada (user_id) VALUES (auth.uid()) ON CONFLICT (user_id) DO NOTHING;
+  ELSE
+    DELETE FROM private.demonstracao_ligada WHERE user_id = auth.uid();
+  END IF;
+  RETURN COALESCE(p_ligada, false);
+END;
+$$;
+COMMENT ON FUNCTION public.demonstracao_definir(boolean) IS 'Liga ou desliga, para quem chama, a exibicao dos dados de demonstracao. So administrador.';
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 
 -- ------------------------------------------------------------------ 2. regra de acesso
 CREATE OR REPLACE FUNCTION public.vendedor_e_de_teste(p_vendedor uuid)
@@ -51,6 +106,7 @@ AS $$
 $$;
 COMMENT ON FUNCTION public.vendedor_e_de_teste(uuid) IS 'Usada pela regra de acesso das metas: a conta de teste fica invisivel para quem consulta.';
 
+<<<<<<< HEAD
 CREATE OR REPLACE FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid)
 RETURNS boolean
 LANGUAGE sql
@@ -63,6 +119,8 @@ AS $$
 $$;
 COMMENT ON FUNCTION public.cadencia_e_de_teste(uuid, uuid) IS 'Usada pela regra de acesso das cadencias: a de venda ou de orcamento de teste fica invisivel para quem consulta.';
 
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 DROP POLICY IF EXISTS "So dado real, salvo demonstracao ligada" ON public.sales;
 CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.sales AS RESTRICTIVE FOR SELECT TO authenticated
   USING (NOT eh_teste OR (SELECT public.ve_demonstracao()));
@@ -84,9 +142,12 @@ CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.salespeople AS
 DROP POLICY IF EXISTS "So dado real, salvo demonstracao ligada" ON public.sales_goals;
 CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.sales_goals AS RESTRICTIVE FOR SELECT TO authenticated
   USING (NOT public.vendedor_e_de_teste(salesperson_id) OR (SELECT public.ve_demonstracao()));
+<<<<<<< HEAD
 DROP POLICY IF EXISTS "So dado real, salvo demonstracao ligada" ON public.prospect_cadences;
 CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.prospect_cadences AS RESTRICTIVE FOR SELECT TO authenticated
   USING (NOT public.cadencia_e_de_teste(sale_id, quote_id) OR (SELECT public.ve_demonstracao()));
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 
 -- ------------------------------------------------------------------ 3. relatorios com acesso do dono
 CREATE OR REPLACE VIEW private.sales_visiveis AS
@@ -98,7 +159,11 @@ SELECT * FROM public.quotes WHERE NOT eh_teste OR (SELECT public.ve_demonstracao
 CREATE OR REPLACE VIEW private.prospect_cadences_visiveis AS
 SELECT * FROM public.prospect_cadences pc
  WHERE (SELECT public.ve_demonstracao())
+<<<<<<< HEAD
     OR NOT public.cadencia_e_de_teste(pc.sale_id, pc.quote_id);
+=======
+    OR NOT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = pc.sale_id AND s.eh_teste);
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 CREATE OR REPLACE VIEW private.sales_reais AS
 SELECT * FROM public.sales WHERE NOT eh_teste;
 CREATE OR REPLACE VIEW private.quotes_reais AS
@@ -106,7 +171,11 @@ SELECT * FROM public.quotes WHERE NOT eh_teste;
 COMMENT ON VIEW private.sales_visiveis IS 'Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui.';
 COMMENT ON VIEW private.orders_visiveis IS 'Pedidos que quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.quotes_visiveis IS 'Orcamentos que quem consulta pode ver. Ver private.sales_visiveis.';
+<<<<<<< HEAD
 COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda e cujo orcamento quem consulta pode ver. Ver private.sales_visiveis.';
+=======
+COMMENT ON VIEW private.prospect_cadences_visiveis IS 'Cadencias cuja venda quem consulta pode ver. Ver private.sales_visiveis.';
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 COMMENT ON VIEW private.sales_reais IS 'Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui.';
 COMMENT ON VIEW private.quotes_reais IS 'Orcamentos sem marca de teste, com a chave ligada ou nao.';
 REVOKE ALL ON private.sales_visiveis, private.orders_visiveis, private.quotes_visiveis, private.prospect_cadences_visiveis, private.sales_reais, private.quotes_reais FROM PUBLIC, anon, authenticated;
@@ -476,7 +545,11 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_client_seasonality(_client_id uuid, _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, quotes_count bigint, total_revenue numeric, avg_ticket numeric)
  LANGUAGE plpgsql
+<<<<<<< HEAD
  STABLE SECURITY DEFINER
+=======
+ SECURITY DEFINER
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -498,7 +571,11 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_client_top_products(_client_id uuid, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_quantity bigint, total_revenue numeric)
  LANGUAGE plpgsql
+<<<<<<< HEAD
  STABLE SECURITY DEFINER
+=======
+ SECURITY DEFINER
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -620,7 +697,11 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
  LANGUAGE plpgsql
+<<<<<<< HEAD
  STABLE SECURITY DEFINER
+=======
+ SECURITY DEFINER
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -652,7 +733,11 @@ $function$;
 CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
  LANGUAGE plpgsql
+<<<<<<< HEAD
  STABLE SECURITY DEFINER
+=======
+ SECURITY DEFINER
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -1003,6 +1088,7 @@ CREATE OR REPLACE VIEW public.race_leaderboard_view AS
    FROM scored;
 
 -- ------------------------------------------------------------------ 4. so dado real, sempre
+<<<<<<< HEAD
 CREATE OR REPLACE FUNCTION private.trg_badges_venda()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -1320,6 +1406,8 @@ BEGIN
 END;
 $function$;
 
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 CREATE OR REPLACE FUNCTION private.conceder_badges_ranking_mensal(p_mes date DEFAULT NULL::date)
  RETURNS integer
  LANGUAGE plpgsql
@@ -1895,12 +1983,15 @@ BEGIN
            updated_at = now()
      WHERE id = p_territory_id;
 
+<<<<<<< HEAD
     -- Sem venda de verdade, o territorio fica sem dono.
     IF v_top_salesperson_id IS NULL AND v_current_owner_id IS NOT NULL THEN
         UPDATE public.territories SET current_owner_id = NULL, conquered_at = NULL WHERE id = p_territory_id;
         UPDATE public.territory_history SET lost_at = now() WHERE territory_id = p_territory_id AND lost_at IS NULL;
     END IF;
 
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
     IF v_top_salesperson_id IS NOT NULL
        AND v_top_salesperson_id IS DISTINCT FROM v_current_owner_id THEN
         UPDATE public.territories
@@ -1980,6 +2071,7 @@ BEGIN
 END;
 $function$;
 
+<<<<<<< HEAD
 -- Venda de teste nao avisa, nao entra no feed, nao move a corrida e nao da medalha.
 DROP TRIGGER IF EXISTS tr_notify_sale_completion ON public.sales;
 CREATE TRIGGER tr_notify_sale_completion AFTER INSERT OR UPDATE OF status, deal_status, salesperson_id ON public.sales FOR EACH ROW WHEN (NOT new.eh_teste) EXECUTE FUNCTION notify_sale_completion();
@@ -2419,6 +2511,8 @@ BEGIN
 END;
 $function$;
 
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 DROP VIEW IF EXISTS public.competitive_ranking;
 DROP MATERIALIZED VIEW IF EXISTS public.mv_competitive_ranking;
 CREATE MATERIALIZED VIEW public.mv_competitive_ranking AS
@@ -2490,7 +2584,11 @@ WITH monthly_sales AS (
   ) r
    WHERE public.ve_demonstracao()
 $$;
+<<<<<<< HEAD
 COMMENT ON FUNCTION public.ranking_com_demonstracao() IS 'O mesmo ranking do mes com os dados de demonstracao. Vazio sem a chave ligada.';
+=======
+COMMENT ON FUNCTION public.ranking_com_demonstracao() IS 'O mesmo ranking do mes com os dados de demonstracao. Vazio para quem nao esta com a chave ligada.';
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 
 CREATE VIEW public.competitive_ranking WITH (security_invoker = true) AS
 SELECT id, name, avatar_url, role, total_sales, deals_count, leads_count, rank
@@ -2503,7 +2601,11 @@ REVOKE ALL ON public.competitive_ranking FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.competitive_ranking TO authenticated;
 GRANT ALL ON public.competitive_ranking TO service_role;
 
+<<<<<<< HEAD
 -- ------------------------------------------------------------------ 7. resumo mensal e territorios
+=======
+-- ------------------------------------------------------------------ 5. resumo mensal
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 ALTER TABLE public.monthly_sales_summary
   ADD COLUMN IF NOT EXISTS demo_revenue numeric NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS demo_deals integer NOT NULL DEFAULT 0,
@@ -2560,6 +2662,7 @@ BEGIN
 END;
 $function$;
 
+<<<<<<< HEAD
 DO $$ BEGIN
   PERFORM private.refresh_monthly_sales_summary(m.month) FROM (SELECT month FROM public.monthly_sales_summary) m;
 END $$;
@@ -2579,6 +2682,16 @@ REVOKE ALL ON FUNCTION public.vendedor_e_de_teste(uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.ranking_com_demonstracao() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.cadencia_e_de_teste(uuid, uuid) TO authenticated, service_role;
+=======
+SELECT private.refresh_monthly_sales_summary(m.month) FROM (SELECT month FROM public.monthly_sales_summary) m;
+
+REVOKE ALL ON FUNCTION public.ve_demonstracao() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.demonstracao_definir(boolean) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.vendedor_e_de_teste(uuid) FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION public.ranking_com_demonstracao() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION public.demonstracao_definir(boolean) TO authenticated, service_role;
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 GRANT EXECUTE ON FUNCTION public.vendedor_e_de_teste(uuid) TO authenticated, service_role;
 GRANT EXECUTE ON FUNCTION public.ranking_com_demonstracao() TO authenticated, service_role;
 

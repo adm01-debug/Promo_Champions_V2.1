@@ -31,14 +31,24 @@ export function DemonstracaoCard() {
           <Switch
             id="mostrar-demonstracao"
             checked={ligada}
+<<<<<<< HEAD
             onCheckedChange={ligar => void definir(ligar)}
+=======
+            disabled={definir.isPending}
+            onCheckedChange={ligar => definir.mutate(ligar)}
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
           />
           <Label htmlFor="mostrar-demonstracao">Mostrar demonstração</Label>
         </div>
         <p className="text-sm text-muted-foreground">
+<<<<<<< HEAD
           Vale só para você, nesta aba, até desligar ou sair. É só para olhar: com ela
           ligada as telas não gravam. Metas, comissões, prêmios e avisos a outros setores
           nunca usam esses dados.
+=======
+          Vale só para você, até desligar. Metas, comissões, prêmios e avisos ao
+          Financeiro e a Compras nunca usam esses dados.
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
         </p>
       </CardContent>
     </Card>

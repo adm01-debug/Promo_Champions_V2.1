@@ -21,7 +21,10 @@ import { ApiIntegrationSettings } from '@/components/settings/ApiIntegrationSett
 import { CustomFieldsManager } from '@/components/settings/CustomFieldsManager';
 import { FeatureFlagsAdmin } from '@/components/settings/FeatureFlagsAdmin';
 import { DemonstracaoCard } from '@/components/settings/DemonstracaoCard';
+<<<<<<< HEAD
 import { ClientesDeTesteCard } from '@/components/settings/ClientesDeTesteCard';
+=======
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -408,9 +411,14 @@ export default function Configuracoes() {
                   <CircuitBreakerDashboard />
                 </TabsContent>
 
+<<<<<<< HEAD
                 <TabsContent value="demonstracao" className="mt-6 space-y-6">
                   <DemonstracaoCard />
                   <ClientesDeTesteCard />
+=======
+                <TabsContent value="demonstracao" className="mt-6">
+                  <DemonstracaoCard />
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
                 </TabsContent>
 
                 <TabsContent value="feature-flags" className="mt-6">

@@ -718,6 +718,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `decide_approval_request` | 20261230170000_alcada_desconto_parametrizada.sql | authenticated, service_role | 1 arquivo(s) |
 | `decide_commercial_approval` | 20270275000000_aprovacao_so_marca_com_efeito.sql | authenticated, service_role | 1 arquivo(s) |
 | `declare_step_winner` | 20260417004724_5b69c678-9bcb-4757-afa3-c7f08a0bd49c.sql | — | 1 arquivo(s) |
+| `demonstracao_definir` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
 | `dequeue_call_recording_ingest_jobs` | 20260712230117_598d71a5-beaa-46b3-876a-df1bde70d0f7.sql | service_role | — |
 | `detect_renewal_risks` | 20260416232618_f6dcab79-5212-4086-b46f-7ff5f3532a80.sql | — | — |
 | `detect_slow_queries` | 20261219330000_maintenance_log_grava_falha.sql | service_role | — |
@@ -975,7 +976,11 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
+<<<<<<< HEAD
 | `private` | 20270365000000_avisos_antigos_ficam_como_historico.sql | authenticated, service_role | — |
+=======
+| `private` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
@@ -1138,7 +1143,11 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `validate_mood_value` | 20270313000000_gravacoes_que_sempre_falham.sql | — | — |
 | `validate_race_event` | 20260419145440_18e5089e-576c-497e-8cb9-3fce68746a1b.sql | — | — |
 | `validate_session` | 20251231120846_562120aa-f001-412e-8054-805485a4cfb6.sql | — | 1 arquivo(s) |
+<<<<<<< HEAD
 | `ve_demonstracao` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
+=======
+| `ve_demonstracao` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | 1 arquivo(s) |
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
 | `vendedor_e_de_teste` | 20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql | authenticated, service_role | — |
 | `verify_and_enable_sms` | 20260321195552_1a939365-b697-4a37-870b-c118281c25b2.sql | — | 1 arquivo(s) |
 | `verify_and_enable_totp` | 20260402114944_69ceffa7-70a2-44d1-9c6d-ba4872fdbc77.sql | — | — |

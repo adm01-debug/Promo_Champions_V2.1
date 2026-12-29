@@ -7,7 +7,11 @@
     "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
+<<<<<<< HEAD
     "hooks_distintos": 1103,
+=======
+    "hooks_distintos": 1091,
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
     "problemas": 0
   },
   "urls": [
@@ -6357,7 +6361,11 @@
           "rotulo": "Configurações"
         }
       ],
+<<<<<<< HEAD
       "arquivos_lidos": 100,
+=======
+      "arquivos_lidos": 95,
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6539,6 +6547,7 @@
         "admin_marca_de_teste_historico",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
+        "demonstracao_definir",
         "disable_sms",
         "disable_totp",
         "fn_commission_rates_for_salespeople",
@@ -6552,6 +6561,7 @@
         "regenerate_backup_codes",
         "set_mfa_preferred_method",
         "setup_sms_mfa",
+        "ve_demonstracao",
         "verify_and_enable_sms",
         "verify_mfa_code",
         "verify_reauth_request"
@@ -14857,7 +14867,11 @@
         }
       ],
       "atalhos": [],
+<<<<<<< HEAD
       "arquivos_lidos": 37,
+=======
+      "arquivos_lidos": 36,
+>>>>>>> 84428092b (feat(telas): so dado real por padrao e chave mostrar demonstracao para o administrador)
       "hooks": [
         {
           "nome": "useAuth",
@@ -14910,10 +14924,12 @@
         "registrar-dispositivo-login"
       ],
       "rpcs": [
+        "demonstracao_definir",
         "is_ip_blocked",
         "is_ip_whitelisted",
         "record_failed_login_attempt",
-        "record_successful_login_attempt"
+        "record_successful_login_attempt",
+        "ve_demonstracao"
       ],
       "tabelas": [
         "blocked_ips",

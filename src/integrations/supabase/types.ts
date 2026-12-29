@@ -20,6 +20,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      demonstracao_definir: {
+        Args: { p_ligada: boolean }
+        Returns: boolean
+      }
       graphql: {
         Args: {
           extensions?: Json
@@ -28,6 +32,24 @@ export type Database = {
           variables?: Json
         }
         Returns: Json
+      }
+      ranking_com_demonstracao: {
+        Args: never
+        Returns: {
+          avatar_url: string
+          deals_count: number
+          id: string
+          leads_count: number
+          name: string
+          rank: number
+          role: Database["public"]["Enums"]["salesperson_role"]
+          total_sales: number
+        }[]
+      }
+      ve_demonstracao: { Args: never; Returns: boolean }
+      vendedor_e_de_teste: {
+        Args: { p_vendedor: string }
+        Returns: boolean
       }
     }
     Enums: {
