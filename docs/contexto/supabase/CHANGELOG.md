@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 22:11 UTC
+
+- **functions** alterado (2): `public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid)`, `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`
+- **migrations** adicionado (1): `20270379000000_20270379000000_ninguem_troca_dado_de_pessoa`
+
 ## 2026-12-29 19:20 UTC
 
 - **colunas** adicionado (36): `private.colaborador_dp.ativo`, `private.colaborador_dp.atualizado_em`, `private.colaborador_dp.auth_user_id`, `private.colaborador_dp.cargo`, `private.colaborador_dp.confirmado_em`, `private.colaborador_dp.confirmado_por`, `private.colaborador_dp.dp_colaborador_id`, `private.colaborador_dp.email_corporativo`, `private.colaborador_dp.evento_id`, `private.colaborador_dp.nome`, `private.colaborador_dp_trilha.acao`, `private.colaborador_dp_trilha.auth_user_id`, `private.colaborador_dp_trilha.dp_colaborador_id`, `private.colaborador_dp_trilha.feito_em`, `private.colaborador_dp_trilha.feito_por`, `private.colaborador_dp_trilha.id`, `private.colaborador_dp_trilha.motivo`, `private.colaborador_dp_trilha.salesperson_id`, `private.destino_ligado.destino`, `private.destino_ligado.ligado_em`, `private.pedido_teste_saida.aberta_em`, `private.pedido_teste_saida.aberta_por`, `private.pedido_teste_saida.fechada_em`, `private.pedido_teste_saida.fechada_por`, `private.pedido_teste_saida.motivo`, `private.pedido_teste_saida.order_id`, `private.pedido_teste_saida.order_number`, `private.pedido_teste_saida.vale_ate`, `public.order_items.cortesia`, `public.order_items.gravacao_definida_em`, `public.order_items.gravacao_definida_por`, `public.order_items.gravacao_externa`, `public.quotes.aprovacao_em_espera`, `public.quotes.lembrete_aprovacao_em`, `public.quotes.lembrete_aprovacao_task_id`, `public.quotes.provas_superadas`

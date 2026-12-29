@@ -1044,3 +1044,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270375000000 | [acertos_depois_da_ordem_trocada](migrations/20270375000000_acertos_depois_da_ordem_trocada.sql) | 0 |
 | 20270376000000 | [varredura_de_pii_fecha_para_anon](migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql) | 0 |
 | 20270377000000 | [envio_parcial_autorizado_chega_a_logistica](migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql) | 0 |
+| 20270379000000 | [20270379000000_ninguem_troca_dado_de_pessoa](migrations/20270379000000_20270379000000_ninguem_troca_dado_de_pessoa.sql) | 0 |

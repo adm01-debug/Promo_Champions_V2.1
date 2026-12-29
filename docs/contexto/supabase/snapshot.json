@@ -105629,7 +105629,7 @@
         ],
         "definition": null,
         "definition_sha": "a38c242c7e193bbd",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -105666,7 +105666,7 @@
         ],
         "definition": null,
         "definition_sha": "d8c487cb2695ed66",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -167056,6 +167056,11 @@
         "name": "envio_parcial_autorizado_chega_a_logistica",
         "statements": [],
         "version": "20270377000000"
+      },
+      {
+        "name": "20270379000000_ninguem_troca_dado_de_pessoa",
+        "statements": null,
+        "version": "20270379000000"
       }
     ],
     "policies": [
