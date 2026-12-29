@@ -4201,7 +4201,7 @@
    "nome": "notify-ranking-position",
    "entrada": "supabase/functions/notify-ranking-position/index.ts",
    "arquivos": 1,
-   "linhas": 142,
+   "linhas": 143,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4444,7 +4444,7 @@
    "nome": "predict-quota-attainment",
    "entrada": "supabase/functions/predict-quota-attainment/index.ts",
    "arquivos": 1,
-   "linhas": 411,
+   "linhas": 413,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5551,7 +5551,7 @@
    "nome": "revops-hub",
    "entrada": "supabase/functions/revops-hub/index.ts",
    "arquivos": 1,
-   "linhas": 211,
+   "linhas": 212,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6213,7 +6213,7 @@
    "nome": "send-alert-notifications",
    "entrada": "supabase/functions/send-alert-notifications/index.ts",
    "arquivos": 3,
-   "linhas": 672,
+   "linhas": 676,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -6799,7 +6799,7 @@
    "nome": "snapshot-forecast",
    "entrada": "supabase/functions/snapshot-forecast/index.ts",
    "arquivos": 1,
-   "linhas": 136,
+   "linhas": 137,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

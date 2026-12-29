@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6a9d1c758a9cd8de9427173866e4114949da7397",
+  "commit": "6928db644d0f7ad0087e40badd12a3f1d3218d6b",
   "branch": "main",
-  "data_commit": "2026-12-28T18:20:49-03:00",
+  "data_commit": "2026-12-28T20:28:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6928db6",
+    "data": "2026-12-28",
+    "assunto": "Merge pull request #1868 from adm01-debug/claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032"
+   },
    {
     "sha": "6a9d1c7",
     "data": "2026-12-28",
@@ -16,6 +21,11 @@
     "sha": "a506d68",
     "data": "2026-12-28",
     "assunto": "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605"
+   },
+   {
+    "sha": "bf670e8",
+    "data": "2026-12-28",
+    "assunto": "Merge remote-tracking branch 'origin/main' into claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032"
    },
    {
     "sha": "0bbfc15",
@@ -73,6 +83,11 @@
     "assunto": "ci(testes): banco descartavel ganha as pastas de arquivos"
    },
    {
+    "sha": "187ab50",
+    "data": "2026-12-27",
+    "assunto": "Merge: traz a main (58d94211c)"
+   },
+   {
     "sha": "5c1f289",
     "data": "2026-12-27",
     "assunto": "chore(db): lista de versoes antigas aponta o arquivo equivalente"
@@ -98,46 +113,31 @@
     "assunto": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local"
    },
    {
+    "sha": "bf5b2fe",
+    "data": "2026-12-27",
+    "assunto": "fix(comissao): venda que deixa de ser teste paga fechador e SDR pela regra de sempre"
+   },
+   {
+    "sha": "209f60d",
+    "data": "2026-12-27",
+    "assunto": "test(comissao): suite da venda de teste completa os dados que o banco exige"
+   },
+   {
     "sha": "f30cddf",
     "data": "2026-12-27",
     "assunto": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
    },
    {
-    "sha": "bb5543c",
+    "sha": "19df633",
     "data": "2026-12-27",
-    "assunto": "ci(testes): testes de tela rodam em banco descartavel, nunca na base oficial"
-   },
-   {
-    "sha": "17a95e9",
-    "data": "2026-12-27",
-    "assunto": "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)"
-   },
-   {
-    "sha": "abd922b",
-    "data": "2026-12-27",
-    "assunto": "feat: main igual ao banco e regras do pedido ligadas de ponta a ponta (#1857)"
-   },
-   {
-    "sha": "ce03f47",
-    "data": "2026-12-27",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1840)"
-   },
-   {
-    "sha": "e555c37",
-    "data": "2026-12-26",
-    "assunto": "chore(db): regenera schema.sql e snapshot apos as 4 migrations (20270330-20270333) (#1854)"
-   },
-   {
-    "sha": "67e8cbe",
-    "data": "2026-12-26",
-    "assunto": "docs: relatório da auditoria front-end de 2026-12-25 (#1827)"
+    "assunto": "fix(comissao): venda de teste fora da comissao, do bonus, da meta e dos avisos externos"
    }
   ],
   "arquivos_mudados_7d": 593,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 165
+    "mudancas": 192
    },
    {
     "pasta": "src/components/admin",
@@ -156,6 +156,10 @@
     "mudancas": 80
    },
    {
+    "pasta": "supabase/schema.sql",
+    "mudancas": 74
+   },
+   {
     "pasta": "src/hooks/win-loss",
     "mudancas": 70
    },
@@ -169,10 +173,6 @@
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 65
-   },
-   {
-    "pasta": "supabase/schema.sql",
     "mudancas": 65
    },
    {
@@ -199,15 +199,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 65
+    "mudancas": 74
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 48
+    "mudancas": 50
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
@@ -215,7 +215,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 25
+    "mudancas": 31
    },
    {
     "arquivo": "deno.lock",
@@ -230,6 +230,10 @@
     "mudancas": 12
    },
    {
+    "arquivo": "docs/API.md",
+    "mudancas": 11
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 9
    },
@@ -242,6 +246,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 8
    },
@@ -250,11 +258,19 @@
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 7
    },
    {
@@ -280,28 +296,12 @@
    {
     "arquivo": "src/pages/Orcamentos.tsx",
     "mudancas": 6
-   },
-   {
-    "arquivo": "src/routes/lazyPages.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/analyze-win-loss/index.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 257
+    "commits": 276
    },
    {
     "autor": "dependabot[bot]",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5108,
+  "arquivos_total": 5110,
   "arquivos_codigo": 3567,
-  "linhas_codigo": 585821,
+  "linhas_codigo": 585836,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -329,10 +329,10 @@
   "componentes": 1446,
   "hooks": 594,
   "edge_functions": 191,
-  "tabelas": 457,
-  "migrations": 998,
+  "tabelas": 458,
+  "migrations": 999,
   "cron_jobs": 78,
-  "testes": 796,
+  "testes": 797,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 316
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29960
+   "linhas": 29966
   },
   "src/lib": {
    "arquivos": 178,
@@ -716,7 +716,7 @@
   },
   "supabase/functions": {
    "arquivos": 483,
-   "linhas": 92742
+   "linhas": 92751
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29548
+   "linhas": 29554
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

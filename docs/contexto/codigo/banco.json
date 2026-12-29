@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 998,
+ "migrations": 999,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "82 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "83 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -2536,6 +2536,13 @@
    "nome": "trg_refresh_ranking_apos_venda",
    "quando": "after",
    "evento": "insert or update or delete",
+   "tabela": "sales",
+   "funcao": "private"
+  },
+  {
+   "nome": "trg_sales_marca_a_comissao",
+   "quando": "after",
+   "evento": "update",
    "tabela": "sales",
    "funcao": "private"
   },
@@ -16135,6 +16142,13 @@
      "nn": true,
      "pk": false,
      "default": "now()",
+     "ref": null
+    },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
      "ref": null
     },
     "fica_firme_em": {
@@ -34951,6 +34965,41 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "private.marca_de_teste_aplicada": {
+   "colunas": {
+    "marcado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registro": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "tabela": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "private.progressive_goal_sales": {
    "colunas": {
     "amount": {
@@ -41624,6 +41673,13 @@
      "default": null,
      "ref": null
     },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "enrichment_data": {
      "tipo": "jsonb",
      "nn": false,
@@ -41977,6 +42033,11 @@
      "unico": false
     },
     {
+     "nome": "idx_sales_reais",
+     "colunas": "salesperson_id, created_at",
+     "unico": false
+    },
+    {
      "nome": "idx_sales_salesperson_status",
      "colunas": "salesperson_id, status",
      "unico": false
@@ -42117,6 +42178,7 @@
     "trg_enforce_status_transition",
     "trg_record_sale_stage_transition",
     "trg_refresh_ranking_apos_venda",
+    "trg_sales_marca_a_comissao",
     "trg_sales_motivo_de_perda_da_lista",
     "trg_sales_stamp_closed_at",
     "trg_ultrapassagem_ranking_ins",

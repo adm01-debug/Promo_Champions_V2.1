@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6a9d1c758a` · branch `main` · 2026-12-29 00:02 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6928db644d` · branch `main` · 2026-12-29 00:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -369,6 +369,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `closer_id` | FK → salespeople.id ON DELETE SET NULL |
 | `sales` | `is_first_sale` | default false |
 | `sales` | `version` | default 1 |
+| `sales` | `eh_teste` | default false |
 | `sales` | `(tabela)` | constraint sales_amount_positive CHECK ((amount >= (0)::numeric)) |
 | `sales` | `(tabela)` | constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text]))) |
 | `sales` | `(tabela)` | constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text])))) |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| `salesperson_xp` | `total_xp` | default 0 |
-| … +4340 linhas — lista completa em `context.json` | | |
+| … +4346 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -869,6 +869,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
 | trg_refresh_ranking_apos_venda | AFTER INSERT OR DELETE OR UPDATE | `sales` | `refresh_ranking_after_sales_change` |  |
 | trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
+| trg_sales_marca_a_comissao | AFTER UPDATE | `sales` | `tg_sales_marca_a_comissao` | `(old.eh_teste IS DISTINCT FROM new.eh_teste)` |
 | trg_sales_motivo_de_perda_da_lista | BEFORE INSERT OR UPDATE OF LOSS_REASON | `sales` | `tg_sales_motivo_de_perda_da_lista` |  |
 | trg_sales_outbox_updated_at | BEFORE UPDATE | `sales_outbox` | `tg_sales_outbox_touch_updated_at` |  |
 | trg_sales_outbox_vendedor | BEFORE INSERT | `sales_outbox` | `tg_fila_vendedor_e_teste` |  |
@@ -903,7 +904,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
 | trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
 | trg_website_visitor_log_consent | BEFORE INSERT | `website_visitor_logs` | `fn_website_visitor_log_consent` |  |
-| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
+| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` | `(NOT new.eh_teste)` |
 | trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
 | trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
 | trigger_record_price_history | AFTER UPDATE | `supplier_products` | `record_price_history` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_cadences_updated_at | BEFORE UPDATE | `cadences` | `update_updated_at_column` |  |
 | update_call_intelligence_triggers_updated_at | BEFORE UPDATE | `call_intelligence_triggers` | `update_updated_at_column` |  |
 | update_call_recordings_updated_at | BEFORE UPDATE | `call_recordings` | `update_updated_at_column` |  |
-| update_challenge_progress_updated_at | BEFORE UPDATE | `challenge_progress` | `update_updated_at_column` |  |
-| … +74 linhas — lista completa em `context.json` | | | | |
+| … +75 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -993,6 +993,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | origem_nao_e_dono: % nao publica % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
+| `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado. | `supabase/schema.sql` |
@@ -1228,8 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `fn_csp_reports_purge` | access denied | `supabase/schema.sql` |
 | `fn_icp_sincronizar_faltantes` | FORBIDDEN: sincronizar ICP exige papel admin ou gestor | `supabase/schema.sql` |
 | `fn_record_conversion_attempt` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
-| `fn_record_conversion_attempt` | [QUOTE_NAO_ENCONTRADA] quote_id % nao existe em public.quotes | `supabase/schema.sql` |
-| … +177 linhas — lista completa em `context.json` | | |
+| … +178 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -3344,7 +3344,7 @@ _nenhum item encontrado_
   ```
 - **generateAlerts(supabase: SupabaseClient, pref: NotificationPreference)** — `supabase/functions/send-alert-notifications/index.ts`
   ```
-  const alerts: Alert[] = []; const now = new Date(); // Check for stagnant deals if (pref.notify_stagnant_deals) { const { data: pendingDeals } = await supabase .from('sales') .select('updated_at, client_name, product_name, amount') .in('status', [...OPEN_SALE_STATUSES]) .limit(500); pendingDeals?.forEach( (deal: { updated_at: string; client_name: string; product_name: string; amount: number | string; }) => { const updatedAt = new Date(deal.updated_at); const daysSinceUpdate = differenceInDays(no …
+  const alerts: Alert[] = []; const now = new Date(); // Check for stagnant deals if (pref.notify_stagnant_deals) { const { data: pendingDeals } = await supabase .from('sales') .select('updated_at, client_name, product_name, amount') .in('status', [...OPEN_SALE_STATUSES]) .eq('eh_teste', false) .limit(500); pendingDeals?.forEach( (deal: { updated_at: string; client_name: string; product_name: string; amount: number | string; }) => { const updatedAt = new Date(deal.updated_at); const daysSinceUpdat …
   ```
 - **podeEnviarAlertas({ frequencia, horarioPreferido, ultimoEnvio, agora, }: JanelaDeEnvio)** — `supabase/functions/send-alert-notifications/janela-de-envio.ts`
   ```
@@ -4269,7 +4269,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +243 linhas — lista completa em `context.json` | |
+| … +244 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
