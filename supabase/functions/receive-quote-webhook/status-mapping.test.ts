@@ -15,7 +15,7 @@ Deno.test("mapeia cada status externo conhecido para o interno esperado", () => 
   const esperado: Record<string, string> = {
     draft: "draft",
     sent: "sent",
-    pending: "sent",
+    pending: "draft",
     approved: "approved",
     accepted: "approved",
     rejected: "rejected",

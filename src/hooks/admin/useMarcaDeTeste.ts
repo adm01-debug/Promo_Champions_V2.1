@@ -11,7 +11,7 @@ export type CorrecaoDeMarca =
   Funcoes['admin_marca_de_teste_historico']['Returns'][number];
 
 /** O que o banco diz que mudou. */
-export interface EfeitoDaCorrecao extends Record<string, unknown> {
+export type EfeitoDaCorrecao = {
   vendas: number;
   pedidos: number;
   orcamentos: number;
@@ -20,7 +20,7 @@ export interface EfeitoDaCorrecao extends Record<string, unknown> {
   valor_comissoes: number;
   continuam_de_teste: number;
   pedidos_sem_envio: number;
-}
+};
 
 export const contar = (n: number, um: string, varios: string) =>
   `${n} ${n === 1 ? um : varios}`;
