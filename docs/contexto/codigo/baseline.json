@@ -2,11 +2,36 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6acfe908cedf7020f1d7e15ad39a76acdd60aa69",
+  "commit": "a625c1e532bd4c92e465e447c19c4e951bf84129",
   "branch": "main",
-  "data_commit": "2026-12-29T07:36:34-03:00",
+  "data_commit": "2026-12-29T13:05:53Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a625c1e",
+    "data": "2026-12-29",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)"
+   },
+   {
+    "sha": "0a0c3d9",
+    "data": "2026-12-29",
+    "assunto": "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)"
+   },
+   {
+    "sha": "8c3dfb0",
+    "data": "2026-12-29",
+    "assunto": "chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)"
+   },
+   {
+    "sha": "f82d4b6",
+    "data": "2026-12-29",
+    "assunto": "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
+   },
+   {
+    "sha": "bbbd329",
+    "data": "2026-12-29",
+    "assunto": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
+   },
    {
     "sha": "6acfe90",
     "data": "2026-12-29",
@@ -106,31 +131,6 @@
     "sha": "187ab50",
     "data": "2026-12-27",
     "assunto": "Merge: traz a main (58d94211c)"
-   },
-   {
-    "sha": "5c1f289",
-    "data": "2026-12-27",
-    "assunto": "chore(db): lista de versoes antigas aponta o arquivo equivalente"
-   },
-   {
-    "sha": "58d9421",
-    "data": "2026-12-27",
-    "assunto": "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)"
-   },
-   {
-    "sha": "e20d92a",
-    "data": "2026-12-27",
-    "assunto": "ci: aplicacao das pendentes nao para calada com a lista de bloqueio vazia (#1865)"
-   },
-   {
-    "sha": "afc0f78",
-    "data": "2026-12-27",
-    "assunto": "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)"
-   },
-   {
-    "sha": "639beeb",
-    "data": "2026-12-27",
-    "assunto": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local"
    }
   ],
   "arquivos_mudados_7d": 458,
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 76
+    "mudancas": 77
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -199,27 +199,27 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 76
+    "mudancas": 77
    },
    {
     "arquivo": "inventario/estado/rotas.json",
     "mudancas": 50
    },
    {
-    "arquivo": "package.json",
+    "arquivo": "src/integrations/supabase/types.ts",
     "mudancas": 33
    },
    {
-    "arquivo": "src/integrations/supabase/types.ts",
+    "arquivo": "package.json",
     "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -305,11 +305,11 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 29
+    "commits": 30
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 27
+    "commits": 26
    },
    {
     "autor": "Copilot App",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5111,
   "arquivos_codigo": 3567,
-  "linhas_codigo": 585830,
+  "linhas_codigo": 585836,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29960
+   "linhas": 29966
   },
   "src/lib": {
    "arquivos": 178,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29548
+   "linhas": 29554
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `6acfe908cedf7020f1d7e15ad39a76acdd60aa69` (2026-12-29T07:36:34-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a625c1e532bd4c92e465e447c19c4e951bf84129` (2026-12-29T13:05:53Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5111 |
 | arquivos_codigo | 3567 |
-| linhas_codigo | 585830 |
+| linhas_codigo | 585836 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -680,18 +680,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36746 nós · 103379 arestas · 1675 comunidades · grafo do commit `6acfe908`
-- comunidades maiores: Card (667), schema.sql (594), Parcial (501) (495), public (467), @tanstack/react-query (416), getCorsHeaders (413), DialogContent (397), Button (395), Badge (386), public.quotes (372), cn (359), lucide-react (338)
+- 36755 nós · 103404 arestas · 1729 comunidades · grafo do commit `a625c1e5`
+- comunidades maiores: Card (1080), Button (986), Badge (848), schema.sql (650), Parcial (501) (495), public (489), Índice (394), @tanstack/react-query (383), getCorsHeaders (345), public.sales (331), Parcial (325) (323), public.quotes (305)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), formatBRL() (src/lib/money.ts), Label (src/components/ui/label.tsx), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (76)
+- supabase/schema.sql (77)
 - inventario/estado/rotas.json (50)
-- package.json (33)
-- src/integrations/supabase/types.ts (32)
-- package-lock.json (31)
-- deno.lock (20)
+- src/integrations/supabase/types.ts (33)
+- package.json (32)
+- package-lock.json (30)
+- deno.lock (19)
 - .github/workflows/pr-checks.yml (12)
 - docs/API.md (12)
 - scripts/db-audit/legacy-ledger-versions.txt (12)
@@ -888,6 +888,11 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 ## Últimos commits
+- 2026-12-29 `a625c1e` chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)
+- 2026-12-29 `0a0c3d9` chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)
+- 2026-12-29 `8c3dfb0` chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)
+- 2026-12-29 `f82d4b6` chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)
+- 2026-12-29 `bbbd329` chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)
 - 2026-12-29 `6acfe90` Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755
 - 2026-12-29 `c4fe4db` chore: atualiza o grafo do Graphify [auto] (#1920)
 - 2026-12-29 `0a63928` chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)
@@ -898,11 +903,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-28 `bf670e8` Merge remote-tracking branch 'origin/main' into claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032
 - 2026-12-28 `0bbfc15` ci(testes): sessao dos testes de tela fica fora do repositorio
 - 2026-12-28 `e3962fb` Merge remote-tracking branch 'origin/main' into claude/infra-testes-em-banco-descartavel-261227-1035
-- 2026-12-28 `e28564b` ci(testes): pastas de arquivos criadas uma vez so
-- 2026-12-28 `01c758c` ci(testes): banco descartavel ganha os baldes de arquivos
-- 2026-12-28 `24a91e4` chore: inventario do estado real [auto] (#1911)
-- 2026-12-28 `a1e4faa` chore: atualiza o grafo do Graphify [auto] (#1910)
-- 2026-12-28 `75fdd42` chore(deps): bump treosh/lighthouse-ci-action from 13.8.0 to 13.9.0 (#1899)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

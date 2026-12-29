@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6acfe908ce` · branch `main` · 2026-12-29 11:41 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a625c1e532` · branch `main` · 2026-12-29 13:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -369,6 +369,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `sales` | `closer_id` | FK → salespeople.id ON DELETE SET NULL |
 | `sales` | `is_first_sale` | default false |
 | `sales` | `version` | default 1 |
+| `sales` | `eh_teste` | default false |
 | `sales` | `(tabela)` | constraint sales_amount_positive CHECK ((amount >= (0)::numeric)) |
 | `sales` | `(tabela)` | constraint sales_category_check CHECK ((category = ANY (ARRAY['subscription'::text, 'service'::text, 'project'::text, 'other'::text, 'brindes'::text]))) |
 | `sales` | `(tabela)` | constraint sales_cost_source_check CHECK (((cost_source IS NULL) OR (cost_source = ANY (ARRAY['promo_gifts'::text, 'manual'::text, 'product_default'::text])))) |
@@ -616,8 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| `salesperson_xp` | `total_xp` | default 0 |
-| … +4344 linhas — lista completa em `context.json` | | |
+| … +4346 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,7 +634,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| trg_sales_marca_a_comissao | AFTER UPDATE | `sales` | `tg_sales_marca_a_comissao` | `OLD.eh_teste IS DISTINCT FROM NEW.eh_teste` |
 | tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
 | tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
 | tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
@@ -870,6 +869,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_recording_generate_coaching | AFTER INSERT OR UPDATE OF TRANSCRIPT | `call_recordings` | `trg_recording_generate_coaching` |  |
 | trg_refresh_ranking_apos_venda | AFTER INSERT OR DELETE OR UPDATE | `sales` | `refresh_ranking_after_sales_change` |  |
 | trg_renewals_uat | BEFORE UPDATE | `renewals` | `update_updated_at_column` |  |
+| trg_sales_marca_a_comissao | AFTER UPDATE | `sales` | `tg_sales_marca_a_comissao` | `(old.eh_teste IS DISTINCT FROM new.eh_teste)` |
 | trg_sales_motivo_de_perda_da_lista | BEFORE INSERT OR UPDATE OF LOSS_REASON | `sales` | `tg_sales_motivo_de_perda_da_lista` |  |
 | trg_sales_outbox_updated_at | BEFORE UPDATE | `sales_outbox` | `tg_sales_outbox_touch_updated_at` |  |
 | trg_sales_outbox_vendedor | BEFORE INSERT | `sales_outbox` | `tg_fila_vendedor_e_teste` |  |
@@ -904,7 +904,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_webhook_outbox_from_task | AFTER UPDATE OF STATUS | `tasks` | `tg_webhook_outbox_from_task` |  |
 | trg_webhook_outbox_updated_at | BEFORE UPDATE | `webhook_outbox` | `tg_webhook_outbox_touch_updated_at` |  |
 | trg_website_visitor_log_consent | BEFORE INSERT | `website_visitor_logs` | `fn_website_visitor_log_consent` |  |
-| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` |  |
+| trg_winloss_enqueue_from_sale | AFTER INSERT OR UPDATE OF STATUS | `sales` | `tg_winloss_enqueue_from_sale` | `(NOT new.eh_teste)` |
 | trg_winloss_outbox_updated_at | BEFORE UPDATE | `winloss_webhook_outbox` | `tg_winloss_outbox_touch_updated_at` |  |
 | trig_update_icp_score | BEFORE INSERT OR UPDATE | `icp_data` | `fn_calculate_icp_score` |  |
 | trigger_record_price_history | AFTER UPDATE | `supplier_products` | `record_price_history` |  |
@@ -929,7 +929,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql` |
 | `acesso_pode` | acesso_pode_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_pode` | acesso_pode_escopo_invalido: % | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_auditar` | auditoria_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
@@ -994,6 +993,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | origem_nao_e_dono: % nao publica % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
+| `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado. | `supabase/schema.sql` |
