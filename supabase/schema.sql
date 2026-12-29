@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-26. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-29. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -163,7 +163,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 4. TABELAS (447)
+-- 4. TABELAS (448)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "evento_id" uuid not null primary key,
@@ -175,12 +175,6 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
     "origem" text,
     "ocorrido_em" timestamp with time zone not null,
     "recebido_em" timestamp with time zone default now() not null
-);
-CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
-    "tabela" text not null,
-    "registro" uuid not null,
-    "marcado_em" timestamp with time zone default now() not null,
-    PRIMARY KEY ("tabela", "registro")
 );
 CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
     "sale_id" uuid not null primary key,
@@ -1541,8 +1535,7 @@ CREATE TABLE IF NOT EXISTS public.commissions (
     "fica_firme_em" timestamp with time zone,
     "firme_em" timestamp with time zone,
     "confirmada_pelo_sistema" boolean default false not null,
-    "alerta_financeiro_em" timestamp with time zone,
-    "eh_teste" boolean default false not null
+    "alerta_financeiro_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.committee_coverage_history (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -4219,8 +4212,7 @@ CASE
     WHEN (status = 'negotiation'::text) THEN 'negotiation'::deal_status
     WHEN (status = ANY (ARRAY['pending'::text, 'lead'::text, 'prospecting'::text, 'open'::text, 'in_progress'::text])) THEN 'pending'::deal_status
     ELSE NULL::deal_status
-END) stored,
-    "eh_teste" boolean default false not null
+END) stored
 );
 CREATE TABLE IF NOT EXISTS public.sales_battles (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -7781,7 +7773,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (946)
+-- 7.2 INDEXES (949)
 -- ==========================================================
 CREATE INDEX alteracao_pedido_aprovador_user_idx ON public.alteracao_pedido_aprovador USING btree (user_id) WHERE ativo;
 CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (order_id, solicitado_em DESC);
@@ -8438,7 +8430,6 @@ CREATE INDEX idx_sales_outbox_due ON public.sales_outbox USING btree (next_attem
 CREATE INDEX idx_sales_pipeline_id ON public.sales USING btree (pipeline_id);
 CREATE INDEX idx_sales_product_id ON public.sales USING btree (product_id);
 CREATE INDEX idx_sales_product_name_trgm ON public.sales USING gin (product_name gin_trgm_ops);
-CREATE INDEX idx_sales_reais ON public.sales USING btree (salesperson_id, created_at) WHERE (NOT eh_teste);
 CREATE INDEX idx_sales_salesperson_status ON public.sales USING btree (salesperson_id, status);
 CREATE INDEX idx_sales_sdr_id ON public.sales USING btree (sdr_id);
 CREATE INDEX idx_sales_source ON public.sales USING btree (source);
@@ -8735,7 +8726,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (653)
+-- 8. FUNCOES (649)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text DEFAULT 'system'::text)
  RETURNS boolean
@@ -10041,7 +10032,6 @@ BEGIN
     SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id;
     IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF;
     IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF;
-    IF v_c.eh_teste THEN RETURN 'comissao_de_teste'; END IF;
 
     -- Trava de dado: sem pedido não houve formalização, logo não há provisão.
     IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF;
@@ -10760,9 +10750,6 @@ BEGIN
         (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
         OR
         (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
-        OR
-        -- Venda ja ganha que deixa de ser teste: a comissao nasce agora.
-        (TG_OP = 'UPDATE' AND OLD.eh_teste AND NOT NEW.eh_teste AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
     ) THEN
         v_target_closer_id := COALESCE(NEW.closer_id, NEW.salesperson_id);
 
@@ -12070,14 +12057,13 @@ BEGIN
 
     -- Le o estado ATUAL da linha: outro gatilho pode ter atualizado a venda
     -- depois da imagem em NEW (ex.: atribuicao automatica de vendedor).
-    SELECT status, salesperson_id, amount, deleted_at, closed_at, eh_teste
+    SELECT status, salesperson_id, amount, deleted_at, closed_at
       INTO v_venda
       FROM public.sales
      WHERE id = v_sale_id;
 
     IF FOUND AND v_venda.status = ANY (v_ganhas)
-       AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL
-       AND NOT v_venda.eh_teste THEN
+       AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL THEN
       v_vendedor := v_venda.salesperson_id;
       v_valor := GREATEST(v_venda.amount, 0);
     END IF;
@@ -12093,7 +12079,7 @@ BEGIN
         RETURN NULL;
       END IF;
       IF TG_OP = 'UPDATE' THEN
-        IF OLD.status = ANY (v_ganhas) AND OLD.salesperson_id IS NOT NULL AND NOT OLD.eh_teste THEN
+        IF OLD.status = ANY (v_ganhas) AND OLD.salesperson_id IS NOT NULL THEN
           RETURN NULL;
         END IF;
       END IF;
@@ -12509,33 +12495,6 @@ BEGIN
   NEW.prazo_em := public.comercial_horas_uteis_somar(
     NEW.solicitado_em,
     COALESCE((SELECT v.alteracao_aprovacao_horas FROM public.comercial_parametro_orcamento_vigente() v), 4));
-  RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.tg_commissions_de_teste()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-BEGIN
-  IF TG_OP = 'INSERT' THEN
-    IF private.venda_e_de_teste(NEW.sale_id)
-       OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = NEW.salesperson_id AND s.eh_teste) THEN
-      RETURN NULL;
-    END IF;
-    NEW.eh_teste := false;
-    RETURN NEW;
-  END IF;
-
-  -- So a venda muda a marca (gatilho dela, um nivel abaixo).
-  IF auth.uid() IS NOT NULL AND pg_trigger_depth() = 1 THEN
-    NEW.eh_teste := OLD.eh_teste;
-  END IF;
-  IF NEW.eh_teste AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved', 'paid') THEN
-    RAISE EXCEPTION 'Comissão de teste não é aprovada nem paga.' USING ERRCODE = 'check_violation';
-  END IF;
   RETURN NEW;
 END;
 $function$;
@@ -13028,42 +12987,6 @@ BEGIN
     NEW.valid_until := v_teto;
   END IF;
   RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.tg_sales_herda_marca_de_teste()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-BEGIN
-  IF auth.uid() IS NOT NULL THEN
-    NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
-  END IF;
-  -- Marca que veio da regra acompanha o cadastro; a posta de outro jeito fica.
-  IF TG_OP = 'UPDATE' AND OLD.eh_teste
-     AND private.orcamento_e_de_teste(OLD.client_id, COALESCE(OLD.closer_id, OLD.salesperson_id), OLD.client_name) THEN
-    NEW.eh_teste := false;
-  END IF;
-  NEW.eh_teste := NEW.eh_teste
-    OR private.orcamento_e_de_teste(NEW.client_id, COALESCE(NEW.closer_id, NEW.salesperson_id), NEW.client_name);
-  RETURN NEW;
-END;
-$function$;
-
-CREATE OR REPLACE FUNCTION private.tg_sales_marca_a_comissao()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-BEGIN
-  UPDATE public.commissions c
-     SET eh_teste = NEW.eh_teste
-                    OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = c.salesperson_id AND s.eh_teste)
-   WHERE c.sale_id = NEW.id;
-  RETURN NULL;
 END;
 $function$;
 
@@ -13736,15 +13659,6 @@ CREATE OR REPLACE FUNCTION private.valor_em_reais(p_valor numeric, p_moeda text,
 AS $function$
   SELECT round(COALESCE(p_valor, 0)
          * CASE WHEN COALESCE(p_moeda, 'BRL') = 'BRL' THEN 1 ELSE GREATEST(COALESCE(p_taxa, 0), 0) END, 2)
-$function$;
-
-CREATE OR REPLACE FUNCTION private.venda_e_de_teste(p_sale_id uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-  SELECT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = p_sale_id AND s.eh_teste)
 $function$;
 
 CREATE OR REPLACE FUNCTION public._revoga_anon_em_ddl()
@@ -16364,7 +16278,7 @@ BEGIN
 
   -- Deriva salesperson_id do usuário autenticado (impossível forjar)
   SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1;
-  IF _sp_id IS NULL OR EXISTS (SELECT 1 FROM public.salespeople WHERE id = _sp_id AND eh_teste) THEN
+  IF _sp_id IS NULL THEN
     RETURN NULL;
   END IF;
 
@@ -16389,7 +16303,7 @@ BEGIN
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
     WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL AND NOT eh_teste;
+      AND deleted_at IS NULL;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
@@ -16409,7 +16323,7 @@ BEGIN
              RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
       FROM public.sales s
       WHERE status IN ('completed', 'won', 'closed')
-        AND deleted_at IS NULL AND NOT eh_teste
+        AND deleted_at IS NULL
         AND COALESCE(closed_at, updated_at) >= _period_start
         AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
@@ -16427,7 +16341,7 @@ BEGIN
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
     SELECT count(*) INTO _total_sales FROM public.sales
-    WHERE salesperson_id = _sp_id AND deleted_at IS NULL AND NOT eh_teste;
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -16461,7 +16375,7 @@ BEGIN
     SELECT COALESCE(SUM(amount), 0) INTO _base_amount
     FROM public.sales
     WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL AND NOT eh_teste;
+      AND deleted_at IS NULL;
     _pct := COALESCE(_bonus.bonus_amount, 0);
     _valor := round(_base_amount * _pct / 100.0, 2);
   ELSE
@@ -16507,7 +16421,7 @@ BEGIN
     RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000';
   END IF;
 
-  SELECT id, salesperson_id, amount, status, client_name, eh_teste
+  SELECT id, salesperson_id, amount, status, client_name
     INTO v_sale
     FROM public.sales
    WHERE id = p_sale_id;
@@ -16522,10 +16436,6 @@ BEGIN
   IF v_sale.status IS NULL
      OR NOT (v_sale.status = ANY (ARRAY['completed','won','closed'])) THEN
     RETURN jsonb_build_object('awarded', false, 'reason', 'sale_not_won');
-  END IF;
-
-  IF v_sale.eh_teste THEN
-    RETURN jsonb_build_object('awarded', false, 'reason', 'test_sale');
   END IF;
 
   IF v_sale.salesperson_id IS NULL THEN
@@ -21148,13 +21058,6 @@ CREATE OR REPLACE FUNCTION public.enqueue_webhook_event(p_event text, p_source_t
 AS $function$
 BEGIN
   IF p_event IS NULL OR p_source_id IS NULL THEN
-    RETURN false;
-  END IF;
-
-  -- Dado de teste nao sai para outro sistema.
-  IF (p_source_table = 'sales' AND private.venda_e_de_teste(p_source_id))
-     OR (p_source_table = 'quotes' AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = p_source_id AND q.eh_teste))
-     OR (p_source_table = 'clients' AND EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_source_id AND c.eh_teste)) THEN
     RETURN false;
   END IF;
 
@@ -26106,8 +26009,7 @@ BEGIN
   -- ---- 4. P01.F2.I04 meta do mes ----
   SELECT sum(g.goal_amount) INTO v_meta
     FROM public.sales_goals g
-   WHERE g.month = v_inicio_mes
-     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = g.salesperson_id AND s.eh_teste);
+   WHERE g.month = v_inicio_mes;
   IF v_hoje >= c_estreia AND v_meta IS NOT NULL AND v_meta > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P01.F2.I04',
@@ -26185,8 +26087,7 @@ BEGIN
   SELECT count(*), COALESCE(sum(cm.commission_amount), 0)
     INTO v_n_pedidos, v_faturado
     FROM public.commissions cm
-   WHERE cm.eh_teste = false
-     AND (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+   WHERE (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
   IF v_n_pedidos > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P02.F6.I06',
@@ -34125,7 +34026,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (390)
+-- 9. TRIGGERS (387)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -34291,7 +34192,6 @@ CREATE TRIGGER trg_comercial_pico_sem_exclusao BEFORE DELETE ON public.comercial
 CREATE TRIGGER trg_comercial_politica_sem_exclusao BEFORE DELETE ON public.comercial_politica FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
 CREATE TRIGGER trg_comercial_versao_imutavel BEFORE UPDATE ON public.comercial_politica_versao FOR EACH ROW EXECUTE FUNCTION bloquear_mudanca_versao_publicada();
 CREATE TRIGGER trg_comercial_versao_sem_exclusao BEFORE DELETE ON public.comercial_politica_versao FOR EACH ROW EXECUTE FUNCTION recusar_exclusao_regra_comercial();
-CREATE TRIGGER trg_commissions_de_teste BEFORE INSERT OR UPDATE OF status, eh_teste ON public.commissions FOR EACH ROW EXECUTE FUNCTION private.tg_commissions_de_teste();
 CREATE TRIGGER trg_competitors_registry_updated_at BEFORE UPDATE ON public.competitors_registry FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_compute_next_run BEFORE INSERT OR UPDATE OF frequency, hour_of_day, day_of_week, day_of_month, last_run_at, enabled ON public.scheduled_reports FOR EACH ROW EXECUTE FUNCTION compute_scheduled_report_next_run();
 CREATE TRIGGER trg_confere_minimo_na_confirmacao BEFORE INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_pedido_minimo();
@@ -34334,7 +34234,7 @@ CREATE TRIGGER trg_lead_score_explanations_updated BEFORE UPDATE ON public.lead_
 CREATE TRIGGER trg_lead_scores_history AFTER INSERT OR UPDATE OF score ON public.lead_scores FOR EACH ROW EXECUTE FUNCTION record_lead_score_history();
 CREATE TRIGGER trg_log_order_creation AFTER INSERT ON public.orders FOR EACH ROW EXECUTE FUNCTION private.log_order_creation();
 CREATE TRIGGER trg_log_order_status_change BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.log_order_status_change();
-CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, closer_id, client_id, client_name, deleted_at, eh_teste ON public.sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale();
+CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, deleted_at ON public.sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale();
 CREATE TRIGGER trg_normalize_quotes_inbound BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_normalize_quotes_inbound();
 CREATE TRIGGER trg_notify_bonus_paid AFTER INSERT OR UPDATE OF status ON public.commission_bonus_awards FOR EACH ROW WHEN ((new.status = 'paid'::text)) EXECUTE FUNCTION notify_salesperson_on_bonus_paid();
 CREATE TRIGGER trg_notify_critical_moment AFTER INSERT ON public.call_critical_moments FOR EACH ROW EXECUTE FUNCTION private.notify_critical_moment_created();
@@ -34384,8 +34284,6 @@ CREATE TRIGGER trg_recording_generate_coaching AFTER INSERT OR UPDATE OF transcr
 CREATE TRIGGER trg_refresh_ranking_apos_venda AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH STATEMENT EXECUTE FUNCTION private.refresh_ranking_after_sales_change();
 CREATE TRIGGER trg_registra_desfecho_da_venda AFTER INSERT OR UPDATE OF status, loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.registra_desfecho_da_venda();
 CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER trg_sales_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, salesperson_id, closer_id, client_name, eh_teste ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_herda_marca_de_teste();
-CREATE TRIGGER trg_sales_marca_a_comissao AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((old.eh_teste IS DISTINCT FROM new.eh_teste)) EXECUTE FUNCTION private.tg_sales_marca_a_comissao();
 CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista();
 CREATE TRIGGER trg_sales_outbox_from_order AFTER INSERT OR UPDATE OF status, credit_status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_from_order();
 CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_touch_updated_at();
@@ -34423,7 +34321,7 @@ CREATE TRIGGER trg_webhook_outbox_from_sale AFTER INSERT OR UPDATE ON public.sal
 CREATE TRIGGER trg_webhook_outbox_from_task AFTER UPDATE OF status ON public.tasks FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_from_task();
 CREATE TRIGGER trg_webhook_outbox_updated_at BEFORE UPDATE ON public.webhook_outbox FOR EACH ROW EXECUTE FUNCTION tg_webhook_outbox_touch_updated_at();
 CREATE TRIGGER trg_website_visitor_log_consent BEFORE INSERT ON public.website_visitor_logs FOR EACH ROW EXECUTE FUNCTION fn_website_visitor_log_consent();
-CREATE TRIGGER trg_winloss_enqueue_from_sale AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW WHEN ((NOT new.eh_teste)) EXECUTE FUNCTION tg_winloss_enqueue_from_sale();
+CREATE TRIGGER trg_winloss_enqueue_from_sale AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION tg_winloss_enqueue_from_sale();
 CREATE TRIGGER trg_winloss_outbox_updated_at BEFORE UPDATE ON public.winloss_webhook_outbox FOR EACH ROW EXECUTE FUNCTION tg_winloss_outbox_touch_updated_at();
 CREATE TRIGGER trig_update_icp_score BEFORE INSERT OR UPDATE ON public.icp_data FOR EACH ROW EXECUTE FUNCTION fn_calculate_icp_score();
 CREATE TRIGGER trigger_record_price_history AFTER UPDATE ON public.supplier_products FOR EACH ROW EXECUTE FUNCTION record_price_history();
@@ -34522,7 +34420,6 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 -- 10. ROW LEVEL SECURITY
 -- ==========================================================
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
-ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
@@ -38433,11 +38330,10 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4723)
+-- 14. COMENTARIOS (4720)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
-COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
 COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.ab_tests IS 'Registro de decisões de testes: hipótese, métrica, aprendizado e decisão (adotar/descartar/repetir), ligado a experiments ou cadence_ab_tests.';
@@ -39866,7 +39762,6 @@ COMMENT ON COLUMN public.commissions.base_amount IS 'Coluna base_amount da tabel
 COMMENT ON COLUMN public.commissions.commission_amount IS 'Coluna commission_amount da tabela public.commissions. Tipo PostgreSQL: numeric(12,2). Não aceita NULL.';
 COMMENT ON COLUMN public.commissions.confirmada_pelo_sistema IS 'true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa.';
 COMMENT ON COLUMN public.commissions.created_at IS 'Coluna created_at da tabela public.commissions. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
-COMMENT ON COLUMN public.commissions.eh_teste IS 'Comissao de venda ou de conta de teste. Nao e aprovada nem paga, e fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.commissions.fica_firme_em IS 'Data em que a provisão completa 15 dias e pode virar firme (data do pedido + 15 dias).';
 COMMENT ON COLUMN public.commissions.firme_em IS 'Quando a comissão deixou de ser provisória. NULL = ainda provisória.';
 COMMENT ON COLUMN public.commissions.id IS 'Coluna id da tabela public.commissions. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().';
@@ -41881,7 +41776,6 @@ COMMENT ON COLUMN public.sales.deal_status IS 'Status normalizado do negócio, d
 COMMENT ON COLUMN public.sales.delete_reason IS 'Motivo informado para marcar o negócio como excluído.';
 COMMENT ON COLUMN public.sales.deleted_at IS 'Data e hora da exclusão lógica; preenchido indica que o registro foi marcado como excluído.';
 COMMENT ON COLUMN public.sales.deleted_by IS 'Usuário que marcou o negócio como excluído.';
-COMMENT ON COLUMN public.sales.eh_teste IS 'Venda de teste ou de demonstracao. Nao gera comissao, bonus, XP nem meta, e fica fora de todo indicador de negocio.';
 COMMENT ON COLUMN public.sales.enrichment_data IS 'Dados adicionais de enriquecimento do negócio em formato JSON.';
 COMMENT ON COLUMN public.sales.enrichment_status IS 'Estado do processo de enriquecimento, conforme utilizado pela aplicação.';
 COMMENT ON COLUMN public.sales.external_deal_id IS 'Identificador do negócio no sistema externo de origem, quando disponível.';

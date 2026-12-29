@@ -5910,7 +5910,6 @@ export type Database = {
           commission_amount: number
           confirmada_pelo_sistema: boolean
           created_at: string
-          eh_teste: boolean
           fica_firme_em: string | null
           firme_em: string | null
           id: string
@@ -5938,7 +5937,6 @@ export type Database = {
           commission_amount: number
           confirmada_pelo_sistema?: boolean
           created_at?: string
-          eh_teste?: boolean
           fica_firme_em?: string | null
           firme_em?: string | null
           id?: string
@@ -5965,7 +5963,6 @@ export type Database = {
           commission_amount?: number
           confirmada_pelo_sistema?: boolean
           created_at?: string
-          eh_teste?: boolean
           fica_firme_em?: string | null
           firme_em?: string | null
           id?: string
@@ -18184,7 +18181,6 @@ export type Database = {
           delete_reason: string | null
           deleted_at: string | null
           deleted_by: string | null
-          eh_teste: boolean
           enrichment_data: Json | null
           enrichment_status: string | null
           external_deal_id: string | null
@@ -18239,7 +18235,6 @@ export type Database = {
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          eh_teste?: boolean
           enrichment_data?: Json | null
           enrichment_status?: string | null
           external_deal_id?: string | null
@@ -18293,7 +18288,6 @@ export type Database = {
           delete_reason?: string | null
           deleted_at?: string | null
           deleted_by?: string | null
-          eh_teste?: boolean
           enrichment_data?: Json | null
           enrichment_status?: string | null
           external_deal_id?: string | null
@@ -25107,7 +25101,7 @@ export type Database = {
           mais_recente: string | null
           origem: string | null
           quantidade: number | null
-          tipo: string
+          tipo: string | null
         }
         ComputedFields: never
         Relationships: []
