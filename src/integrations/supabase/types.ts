@@ -25101,7 +25101,7 @@ export type Database = {
           mais_recente: string | null
           origem: string | null
           quantidade: number | null
-          tipo: string
+          tipo: string | null
         }
         ComputedFields: never
         Relationships: []

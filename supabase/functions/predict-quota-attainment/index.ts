@@ -154,7 +154,7 @@ Deno.serve(withRequestId("predict-quota-attainment", async (req, _ctx) => {
     const elapsedDays = Math.max(1, Math.ceil((now.getTime() - periodStart.getTime()) / 86400000));
     const remainingDays = Math.max(1, totalDays - elapsedDays);
 
-    let spQuery = supabase.from("salespeople").select("id, name").limit(500);
+    let spQuery = supabase.from("salespeople").select("id, name").eq("eh_teste", false).limit(500);
     if (filterSp) spQuery = spQuery.eq("id", filterSp);
     const { data: salespeople, error: spErr } = await spQuery;
     if (spErr) throw spErr;
@@ -189,6 +189,7 @@ Deno.serve(withRequestId("predict-quota-attainment", async (req, _ctx) => {
           .select("id, amount, salesperson_id")
           .in("salesperson_id", chunk)
           .in("status", [...WON_SALE_STATUSES])
+          .eq("eh_teste", false)
           .gte("created_at", periodStart.toISOString())
           .lte("created_at", periodEnd.toISOString())
           .limit(10000),
@@ -201,6 +202,7 @@ Deno.serve(withRequestId("predict-quota-attainment", async (req, _ctx) => {
           .select("id, amount, stage, salesperson_id")
           .in("salesperson_id", chunk)
           .in("status", [...OPEN_SALE_STATUSES])
+          .eq("eh_teste", false)
           .limit(10000),
         { maxConcurrency: 4, label: "predict-quota-attainment.open" },
       ),
