@@ -145,11 +145,22 @@ export function useRegisterQuoteClientApproval() {
       if (error) throw erroDeAprovacao(error);
       return data;
     },
-    onSuccess: (_d, { quoteId }) => {
+    onSuccess: (resposta, { quoteId }) => {
       qc.invalidateQueries({ queryKey: ['quotes'] });
       qc.invalidateQueries({ queryKey: ['quotes-summary'] });
       qc.invalidateQueries({ queryKey: quoteApprovalEvidenceKey(quoteId) });
-      toast.success('Aprovação do cliente registrada');
+      const status = (resposta as { status?: string } | null)?.status;
+      if (status === 'aguardando_valor') {
+        toast.info(
+          'Aprovação registrada. O pedido nasce quando o valor dos itens for confirmado.'
+        );
+      } else if (status === 'aprovar_de_novo') {
+        toast.error(
+          'O orçamento mudou depois da aprovação. O cliente precisa aprovar de novo.'
+        );
+      } else {
+        toast.success('Aprovação do cliente registrada');
+      }
     },
     onError: (e: Error) => toast.error(e.message),
   });

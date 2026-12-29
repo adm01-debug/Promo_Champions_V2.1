@@ -13005,6 +13005,7 @@ export type Database = {
       order_items: {
         Row: {
           color_name: string | null
+          cortesia: boolean
           created_at: string
           eh_frete: boolean
           fornecimento: string | null
@@ -13031,6 +13032,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
@@ -13056,6 +13058,7 @@ export type Database = {
         }
         Update: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
@@ -16274,6 +16277,7 @@ export type Database = {
           approval_evidence_id: string | null
           approved_at: string | null
           approved_by: string | null
+          aprovacao_em_espera: Json | null
           billing_status: string | null
           cadencia_id: string | null
           client_email: string | null
@@ -16307,6 +16311,7 @@ export type Database = {
           notes: string | null
           pdf_url: string | null
           prioridade: string | null
+          provas_superadas: string[]
           quote_number: string | null
           reaberto_em: string | null
           rejected_at: string | null
@@ -16334,6 +16339,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -16367,6 +16373,7 @@ export type Database = {
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
           reaberto_em?: string | null
           rejected_at?: string | null
@@ -16393,6 +16400,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -16426,6 +16434,7 @@ export type Database = {
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
           reaberto_em?: string | null
           rejected_at?: string | null
@@ -27318,6 +27327,47 @@ export type Database = {
           status: string
         }[]
       }
+      colaborador_dp_confirmar: {
+        Args: {
+          p_dp_colaborador_id: string
+          p_login_id?: string
+          p_vendedor_id?: string
+        }
+        Returns: string
+      }
+      colaborador_dp_desfazer: {
+        Args: { p_dp_colaborador_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      colaborador_dp_listar: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          cargo: string
+          confirmado_em: string
+          dp_colaborador_id: string
+          email_corporativo: string
+          login_id: string
+          login_nome: string
+          nome: string
+          situacao: string
+          sugestao_forca: string
+          sugestao_login_id: string
+          sugestao_nome: string
+          sugestao_vendedor_id: string
+          vendedor_id: string
+        }[]
+      }
+      colaborador_dp_sem_par: {
+        Args: never
+        Returns: {
+          email: string
+          login_id: string
+          nome: string
+          vendedor_ativo: boolean
+          vendedor_id: string
+        }[]
+      }
       comercial_alcada_definir: {
         Args: {
           p_motivo?: string
@@ -28870,6 +28920,10 @@ export type Database = {
       normalize_bulk_failure_reason: {
         Args: { _error: string }
         Returns: string
+      }
+      orcamento_confirmar_itens: {
+        Args: { p_external_quote_id: string; p_itens: Json }
+        Returns: Json
       }
       orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
       orcamento_registrar_mudanca: {
