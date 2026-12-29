@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
+  "sha": "6acfe908cedf7020f1d7e15ad39a76acdd60aa69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 07:15 UTC",
-  "files_total": 5115,
-  "code_files": 4652,
-  "code_lines": 673754
+  "generated_at": "2026-12-29 11:41 UTC",
+  "files_total": 5116,
+  "code_files": 4653,
+  "code_lines": 673843
  },
  "version": "1.3.2",
- "facts_hash": "ea7509147dcd57b6",
+ "facts_hash": "25736e44d5f82d15",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1817,
    ".ts": 1647,
-   ".sql": 1085,
+   ".sql": 1086,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -57738,7 +57738,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demo …",
+    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT (session_user = 'postgres' AND auth.uid() IS NULL) AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league …",
     "raises": [
      "Not authorized: apenas admin ou gestor pode resetar as ligas"
     ],
@@ -84191,6 +84191,7 @@
    "supabase/migrations/20270345000000_etapas_do_pedido_pelos_setores.sql",
    "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
    "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+   "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -142077,8 +142078,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 999,
-   "lines": 101628,
+   "files": 1000,
+   "lines": 101708,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -142196,7 +142197,7 @@
   {
    "module": "supabase/tests",
    "files": 75,
-   "lines": 8786,
+   "lines": 8795,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -251285,7 +251286,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league_record.promotion_slots; bottom_slots := league_record.demo …",
+    "body": "DECLARE league_record RECORD; member_record RECORD; next_league_id UUID; prev_league_id UUID; top_slots INT; bottom_slots INT; current_rank INT; BEGIN IF NOT (session_user = 'postgres' AND auth.uid() IS NULL) AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas' USING ERRCODE = 'insufficient_privilege'; END IF; INSERT INTO public.league_history (salesperson_id, league_id, rank_achieved, xp_earned, season_date) SELECT salesperson_id, league_id, 0, weekly_xp, (CURRENT_DATE - INTERVAL '1 day')::DATE FROM public.league_members; FOR league_record IN SELECT * FROM public.leagues ORDER BY tier DESC LOOP top_slots := league …",
     "raises": [
      "Not authorized: apenas admin ou gestor pode resetar as ligas"
     ],
@@ -406713,6 +406714,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql": {
+   "path": "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
+   "lines": 80
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -407029,7 +407034,7 @@
   },
   "supabase/tests/process_weekly_league_reset_guard_assertions.sql": {
    "path": "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
-   "lines": 51,
+   "lines": 60,
    "is_test": true
   },
   "supabase/tests/quorum_aprovacao_assertions.sql": {
@@ -409528,10 +409533,17 @@
   }
  },
  "git": {
-  "sha": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
+  "sha": "6acfe908cedf7020f1d7e15ad39a76acdd60aa69",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6acfe90",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755",
+    "files": []
+   },
    {
     "sha": "c4fe4db",
     "date": "2026-12-29",
@@ -409565,6 +409577,18 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035",
     "files": []
+   },
+   {
+    "sha": "56cc852",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "fix(gamificacao): rotina das ligas volta a fechar a semana",
+    "files": [
+     "docs/API.md",
+     "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
+     "supabase/schema.sql",
+     "supabase/tests/process_weekly_league_reset_guard_assertions.sql"
+    ]
    },
    {
     "sha": "a506d68",
@@ -409870,29 +409894,6 @@
      "supabase/schema.sql",
      "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql"
     ]
-   },
-   {
-    "sha": "5ef50f3",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix(pedidos): filas levam o vendedor do pedido e pedido de teste nao sai",
-    "files": [
-     "docs/API.md",
-     "docs/contratos/pedido-completo.md",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
-     "supabase/schema.sql",
-     "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql"
-    ]
-   },
-   {
-    "sha": "fdbfac6",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "test(pedidos): aviso repetido conta so o aviso de etapa",
-    "files": [
-     "supabase/tests/etapas_do_pedido_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -409901,23 +409902,15 @@
     6
    ],
    [
-    "src/integrations/supabase/types.ts",
-    4
-   ],
-   [
     "scripts/ci/banco-de-teste.sh",
     4
    ],
    [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
     "docs/API.md",
-    3
-   ],
-   [
-    "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
-    3
-   ],
-   [
-    "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
     3
    ],
    [
@@ -409937,10 +409930,6 @@
     2
    ],
    [
-    "docs/contratos/pedido-completo.md",
-    2
-   ],
-   [
     "inventario/estado/rotas.json",
     2
    ],
@@ -409949,12 +409938,24 @@
     2
    ],
    [
-    "supabase/tests/etapas_do_pedido_assertions.sql",
+    "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
+    2
+   ],
+   [
+    "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
     2
    ],
    [
     "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     2
+   ],
+   [
+    "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
+    1
+   ],
+   [
+    "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
+    1
    ],
    [
     ".gitignore",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
+  "commit": "6acfe908cedf7020f1d7e15ad39a76acdd60aa69",
   "branch": "main",
-  "data_commit": "2026-12-29T06:47:58Z",
+  "data_commit": "2026-12-29T07:36:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6acfe90",
+    "data": "2026-12-29",
+    "assunto": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755"
+   },
    {
     "sha": "c4fe4db",
     "data": "2026-12-29",
@@ -26,6 +31,11 @@
     "sha": "6a9d1c7",
     "data": "2026-12-28",
     "assunto": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035"
+   },
+   {
+    "sha": "56cc852",
+    "data": "2026-12-28",
+    "assunto": "fix(gamificacao): rotina das ligas volta a fechar a semana"
    },
    {
     "sha": "a506d68",
@@ -121,19 +131,9 @@
     "sha": "639beeb",
     "data": "2026-12-27",
     "assunto": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local"
-   },
-   {
-    "sha": "bf5b2fe",
-    "data": "2026-12-27",
-    "assunto": "fix(comissao): venda que deixa de ser teste paga fechador e SDR pela regra de sempre"
-   },
-   {
-    "sha": "209f60d",
-    "data": "2026-12-27",
-    "assunto": "test(comissao): suite da venda de teste completa os dados que o banco exige"
    }
   ],
-  "arquivos_mudados_7d": 576,
+  "arquivos_mudados_7d": 458,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 75
+    "mudancas": 76
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 75
+    "mudancas": 76
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -215,23 +215,23 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 20
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 12
    },
    {
-    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "arquivo": "docs/API.md",
     "mudancas": 12
    },
    {
-    "arquivo": "docs/API.md",
-    "mudancas": 11
+    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "mudancas": 12
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 276
+    "commits": 278
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 26
+    "commits": 27
    },
    {
     "autor": "Copilot App",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5110,
+  "arquivos_total": 5111,
   "arquivos_codigo": 3567,
   "linhas_codigo": 585830,
   "rotas": 189,
@@ -330,7 +330,7 @@
   "hooks": 594,
   "edge_functions": 191,
   "tabelas": 458,
-  "migrations": 999,
+  "migrations": 1000,
   "cron_jobs": 78,
   "testes": 797,
   "workflows": 35,
