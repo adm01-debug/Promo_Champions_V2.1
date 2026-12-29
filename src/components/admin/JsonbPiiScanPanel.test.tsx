@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
 
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
+  info: vi.fn(),
   success: vi.fn(),
 }));
 
@@ -54,140 +55,23 @@ describe('JsonbPiiScanPanel', () => {
     vi.clearAllMocks();
   });
 
-  it('só libera a varredura depois de um identificador', () => {
+  it('nao oferece varredura: a execucao esta desligada', () => {
     renderPanel();
 
-    const botao = screen.getByRole('button', { name: 'Ver o que seria alterado' });
-    expect(botao).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Ver o que seria alterado' })).toBeNull();
     expect(
-      screen.getByText('Preencha um identificador para liberar a varredura.')
+      screen.getByRole('button', { name: 'Anonimizar campos livres' })
     ).toBeInTheDocument();
-
-    preencherEmail();
-    expect(botao).toBeEnabled();
   });
 
-  it('a prévia mostra por tabela e deixa claro que nada foi alterado', async () => {
-    mocks.rpc.mockResolvedValue({ data: PREVIA, error: null });
+  it('avisa que o pedido segue registrado e em aberto, sem chamar o banco', () => {
     renderPanel();
-    preencherEmail();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Anonimizar campos livres' }));
 
-    expect(await screen.findByText('Prévia — nada foi alterado')).toBeInTheDocument();
-    expect(screen.getByText('webhook_events')).toBeInTheDocument();
-    expect(screen.getByText('3 registro(s) em 2 tabela(s)')).toBeInTheDocument();
-    expect(mocks.rpc).toHaveBeenCalledWith(
-      'anonymize_jsonb_pii',
-      expect.objectContaining({ p_dry_run: true })
+    expect(toast.info).toHaveBeenCalledWith(
+      'Esta execução está desligada. O pedido continua registrado e em aberto, com data e responsável.'
     );
-  });
-
-  it('não oferece aplicar sem prévia, e só aplica após confirmar', async () => {
-    mocks.rpc.mockResolvedValue({ data: PREVIA, error: null });
-    renderPanel();
-    preencherEmail();
-
-    expect(screen.queryByRole('button', { name: /Anonimizar 3/ })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
-    const aplicar = await screen.findByRole('button', {
-      name: 'Anonimizar 3 registro(s)',
-    });
-
-    mocks.rpc.mockResolvedValue({
-      data: { ...PREVIA, dry_run: false, linhas_afetadas: 3 },
-      error: null,
-    });
-    fireEvent.click(aplicar);
-
-    expect(await screen.findByText('Anonimizar campos livres?')).toBeInTheDocument();
-    // Enquanto o diálogo está aberto, nada foi aplicado ainda.
-    expect(mocks.rpc).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Anonimizar agora' }));
-
-    await waitFor(() =>
-      expect(mocks.rpc).toHaveBeenLastCalledWith(
-        'anonymize_jsonb_pii',
-        expect.objectContaining({ p_dry_run: false })
-      )
-    );
-    expect(await screen.findByText('Aplicado')).toBeInTheDocument();
-    expect(toast.success).toHaveBeenCalledWith(
-      '3 registro(s) anonimizado(s) em campos livres.'
-    );
-  });
-
-  it('mostra as tabelas que a varredura não conseguiu ler', async () => {
-    mocks.rpc.mockResolvedValue({
-      data: {
-        ...PREVIA,
-        erros: { tabela_sem_pk: 'sem primary key de coluna unica' },
-      },
-      error: null,
-    });
-    renderPanel();
-    preencherEmail();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
-
-    expect(
-      await screen.findByText('1 tabela(s) não puderam ser varridas:')
-    ).toBeInTheDocument();
-    expect(screen.getByText(/sem primary key de coluna unica/)).toBeInTheDocument();
-  });
-
-  it('avisa quem não é admin em vez de mostrar erro cru do banco', async () => {
-    mocks.rpc.mockResolvedValue({
-      data: null,
-      error: { message: 'forbidden: somente admin/manager ou service_role' },
-    });
-    renderPanel();
-    preencherEmail();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
-
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith(
-        'Só admin ou gestor pode varrer PII em campos livres.'
-      )
-    );
-    expect(screen.queryByText(/Prévia/)).toBeNull();
-  });
-
-  it('avisa quando o titular não tem dado em campo livre', async () => {
-    mocks.rpc.mockResolvedValue({
-      data: { ...PREVIA, linhas_afetadas: 0, por_tabela: {} },
-      error: null,
-    });
-    renderPanel();
-    preencherEmail();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
-
-    expect(
-      await screen.findByText('Nenhum campo livre com dado desse titular.')
-    ).toBeInTheDocument();
-    expect(toast.success).toHaveBeenCalledWith(
-      'Nenhum dado do titular encontrado em campos livres.'
-    );
-    expect(screen.queryByRole('button', { name: /^Anonimizar \d/ })).toBeNull();
-  });
-
-  it('descarta o resultado quando o identificador muda, para não aplicar prévia velha', async () => {
-    mocks.rpc.mockResolvedValue({ data: PREVIA, error: null });
-    renderPanel();
-    preencherEmail();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Ver o que seria alterado' }));
-    expect(await screen.findByText('Prévia — nada foi alterado')).toBeInTheDocument();
-
-    preencherEmail('outro@exemplo.com');
-
-    await waitFor(() =>
-      expect(screen.queryByText('Prévia — nada foi alterado')).toBeNull()
-    );
-    expect(screen.queryByRole('button', { name: /^Anonimizar \d/ })).toBeNull();
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
