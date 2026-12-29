@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 797,
+ "total": 824,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 653
+  "unit": 664
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 635
+   "arquivos": 646
   },
   {
    "padrao": "tests/",
@@ -1583,6 +1583,16 @@
    "casos": 2
   },
   {
+   "arquivo": "src/components/layout/DemonstracaoBanner.test.tsx",
+   "tipo": "unit",
+   "linhas": 38,
+   "testa": [
+    "src/components/layout/DemonstracaoBanner.tsx",
+    "src/components/settings/DemonstracaoCard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
    "tipo": "unit",
    "linhas": 71,
@@ -1621,6 +1631,26 @@
     "src/hooks/orders/useOrder.ts"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/orders/CancelamentoPedidoCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 163,
+   "testa": [
+    "src/components/orders/CancelamentoPedidoCard.tsx",
+    "src/hooks/orders/useCancelamentoPedido.ts"
+   ],
+   "casos": 7
+  },
+  {
+   "arquivo": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 51,
+   "testa": [
+    "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+    "src/hooks/orders/useOrder.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/orders/DadosDosSetoresCard.test.tsx",
@@ -1677,6 +1707,16 @@
     "src/components/orders/PedirExcecaoComercial.tsx"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/orders/QuemGrava.test.tsx",
+   "tipo": "unit",
+   "linhas": 78,
+   "testa": [
+    "src/components/orders/QuemGrava.tsx",
+    "src/hooks/orders/useQuemGrava.ts"
+   ],
+   "casos": 5
   },
   {
    "arquivo": "src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx",
@@ -2008,6 +2048,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/components/quotes/QuoteCard.envio.test.tsx",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "src/components/quotes/QuoteCard.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/components/quotes/QuoteDetailDialog.test.tsx",
    "tipo": "unit",
    "linhas": 229,
@@ -2026,6 +2075,16 @@
     "src/hooks/useQuoteApprovalEvidence.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/quotes/RegistrarMudancaDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 90,
+   "testa": [
+    "src/components/quotes/RegistrarMudancaDialog.tsx",
+    "src/hooks/quotes/useMudancasPedidas.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
@@ -2150,11 +2209,11 @@
   {
    "arquivo": "src/components/reports/sales/SalesMonthlySeriesChart.test.tsx",
    "tipo": "unit",
-   "linhas": 67,
+   "linhas": 97,
    "testa": [
     "src/components/reports/sales/SalesMonthlySeriesChart.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/components/revops/PipelineCoveragePanel.test.tsx",
@@ -2367,6 +2426,15 @@
    "casos": 1
   },
   {
+   "arquivo": "src/components/settings/ClientesDeTesteCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 197,
+   "testa": [
+    "src/components/settings/ClientesDeTesteCard.tsx"
+   ],
+   "casos": 8
+  },
+  {
    "arquivo": "src/components/settings/FeatureFlagsAdmin.test.tsx",
    "tipo": "unit",
    "linhas": 59,
@@ -2529,6 +2597,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/contexts/AuthContext.contaDesativada.test.tsx",
+   "tipo": "unit",
+   "linhas": 72,
+   "testa": [
+    "src/contexts/AuthContext.tsx"
+   ],
+   "casos": 2
+  },
+  {
    "arquivo": "src/contexts/AuthContext.dispositivo.test.tsx",
    "tipo": "unit",
    "linhas": 143,
@@ -2616,6 +2693,16 @@
     "src/hooks/admin/useDeletedRecords.ts"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "src/hooks/admin/useDemonstracao.test.tsx",
+   "tipo": "unit",
+   "linhas": 53,
+   "testa": [
+    "src/hooks/admin/useDemonstracao.ts",
+    "src/lib/demonstracao.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/admin/useExternalSellerMap.test.tsx",
@@ -4282,6 +4369,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/lib/demonstracao.test.ts",
+   "tipo": "unit",
+   "linhas": 69,
+   "testa": [
+    "src/lib/demonstracao.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "src/lib/draftMigration.test.ts",
    "tipo": "unit",
    "linhas": 84,
@@ -4901,7 +4997,7 @@
   {
    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
    "tipo": "unit",
-   "linhas": 116,
+   "linhas": 119,
    "testa": [
     "src/pages/AcompanhamentoPedidoDetalhe.tsx"
    ],
@@ -5063,6 +5159,17 @@
     "src/pages/Agenda.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/pages/AlteracoesDePedido.test.tsx",
+   "tipo": "unit",
+   "linhas": 67,
+   "testa": [
+    "src/hooks/orders/useAlteracaoPedido.ts",
+    "src/hooks/orders/useCancelamentoPedido.ts",
+    "src/pages/AlteracoesDePedido.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/pages/AutomationBuilder.triggerConfig.test.tsx",
@@ -5294,7 +5401,7 @@
   {
    "arquivo": "src/pages/Orcamentos.test.tsx",
    "tipo": "unit",
-   "linhas": 205,
+   "linhas": 210,
    "testa": [
     "src/pages/Orcamentos.tsx"
    ],
@@ -6506,18 +6613,24 @@
   }
  ],
  "sql": [
+  "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql",
   "supabase/tests/anon-grant-estado.sql",
   "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
   "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
+  "supabase/tests/aprovador_previsto_assertions.sql",
   "supabase/tests/arena_metas_e_ultrapassagem_assertions.sql",
   "supabase/tests/auto_enroll_log_assertions.sql",
   "supabase/tests/auto_pause_cadence_on_response_assertions.sql",
+  "supabase/tests/aviso_de_comissao_paga_assertions.sql",
   "supabase/tests/aviso_venda_fechada_trigger_assertions.sql",
+  "supabase/tests/avisos_antigos_como_historico_assertions.sql",
   "supabase/tests/award_bonus_if_eligible_assertions.sql",
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/cadence_tasks_status_check_assertions.sql",
+  "supabase/tests/cancelamento_de_pedido_assertions.sql",
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
+  "supabase/tests/cliente_respondeu_assertions.sql",
   "supabase/tests/combo_liga_escrita_direta_assertions.sql",
   "supabase/tests/comissao_reabertura_venda_assertions.sql",
   "supabase/tests/comissao_regras_resolucao_assertions.sql",
@@ -6552,30 +6665,40 @@
   "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
   "supabase/tests/internal_edge_job_allowlist_assertions.sql",
   "supabase/tests/jsonb_pii_varredura_assertions.sql",
+  "supabase/tests/lembrete_da_aprovacao_assertions.sql",
   "supabase/tests/ligacao_hello_historico_assertions.sql",
+  "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
+  "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
+  "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
   "supabase/tests/origem_de_embed_permitida_assertions.sql",
   "supabase/tests/pedido_formalizado_barramento_assertions.sql",
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
   "supabase/tests/porta_indicadores_360_assertions.sql",
   "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
   "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
+  "supabase/tests/quem_grava_cada_item_assertions.sql",
   "supabase/tests/quorum_aprovacao_assertions.sql",
   "supabase/tests/quote-to-sale-stress.sql",
   "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
+  "supabase/tests/retorno_de_pos_venda_assertions.sql",
   "supabase/tests/retry_dispatcher_assertions.sql",
   "supabase/tests/revoga_anon_em_ddl_assertions.sql",
   "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
   "supabase/tests/rls_desempenho_por_papel_assertions.sql",
   "supabase/tests/rls_test_suite.sql",
   "supabase/tests/role_helpers_matrix_assertions.sql",
+  "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
   "supabase/tests/sales_outbox_constraint_assertions.sql",
   "supabase/tests/sales_trigger_profile_assertions.sql",
+  "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
+  "supabase/tests/situacao_da_conta_assertions.sql",
   "supabase/tests/supply_outbox_diagnostics.sql",
   "supabase/tests/supply_outbox_estado.sql",
   "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
   "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
   "supabase/tests/sync_quote_status_oficial_assertions.sql",
   "supabase/tests/sync_weekly_xp_assertions.sql",
+  "supabase/tests/telas_so_dado_real_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
   "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
   "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
@@ -6752,18 +6875,22 @@
   "src/components/gamification/decidirCelebracao.ts": 1,
   "src/components/goals/TeamGoalProgress.tsx": 1,
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
+  "src/components/layout/DemonstracaoBanner.tsx": 1,
   "src/components/layout/sidebar/sidebarMenuData.ts": 1,
   "src/components/lead-scoring/LeadChurnAlertsPanel.tsx": 1,
   "src/components/lead-scoring/LeadNeuralDossier.tsx": 1,
   "src/components/multichannel/multichannelHelpers.ts": 1,
   "src/components/navigation/BackButton.tsx": 1,
   "src/components/orders/AlteracaoPedidoCard.tsx": 1,
+  "src/components/orders/CancelamentoPedidoCard.tsx": 1,
+  "src/components/orders/CondicoesDoFinanceiroCard.tsx": 1,
   "src/components/orders/DadosDosSetoresCard.tsx": 1,
   "src/components/orders/EnvioParcialCard.tsx": 1,
   "src/components/orders/EtapasDoPedidoCard.tsx": 1,
   "src/components/orders/OrderItemsCard.tsx": 1,
   "src/components/orders/OrderTrackingBoard.tsx": 1,
   "src/components/orders/PedirExcecaoComercial.tsx": 1,
+  "src/components/orders/QuemGrava.tsx": 1,
   "src/components/pipeline-pulse/CriticalAlertsFeed.tsx": 1,
   "src/components/pipeline-pulse/ModuleDrillCards.tsx": 1,
   "src/components/pipeline-pulse/pulseHelpers.ts": 1,
@@ -6798,8 +6925,10 @@
   "src/components/purchase-intelligence/resumoFinanceiro.ts": 1,
   "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx": 1,
   "src/components/quotes/ExcecaoDePedidoMinimo.tsx": 1,
+  "src/components/quotes/QuoteCard.tsx": 1,
   "src/components/quotes/QuoteDetailDialog.tsx": 1,
   "src/components/quotes/RegistrarAprovacaoDialog.tsx": 1,
+  "src/components/quotes/RegistrarMudancaDialog.tsx": 1,
   "src/components/quotes/rejeicaoDeOrcamento.ts": 1,
   "src/components/race/CheckinStreakStrip.tsx": 1,
   "src/components/race/PositionEvolutionCard.tsx": 1,
@@ -6836,6 +6965,8 @@
   "src/components/sequences/EnrollContactsDialog.tsx": 1,
   "src/components/sequences/SequenceStepCard.tsx": 1,
   "src/components/sequences/sendTimeHelpers.ts": 1,
+  "src/components/settings/ClientesDeTesteCard.tsx": 1,
+  "src/components/settings/DemonstracaoCard.tsx": 1,
   "src/components/settings/FeatureFlagsAdmin.tsx": 1,
   "src/components/settings/FollowUpSettings.tsx": 1,
   "src/components/tasks/CreateTaskDialog.tsx": 1,
@@ -6857,7 +6988,7 @@
   "src/config/external.ts": 1,
   "src/config/role-permissions.json": 1,
   "src/constants/index.ts": 1,
-  "src/contexts/AuthContext.tsx": 3,
+  "src/contexts/AuthContext.tsx": 4,
   "src/contexts/DashboardThemeContext.tsx": 3,
   "src/contexts/GamificationContext.tsx": 1,
   "src/contexts/GamificationProvider.tsx": 1,
@@ -6868,6 +6999,7 @@
   "src/hooks/admin/rankingApiCatalog.ts": 1,
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
   "src/hooks/admin/useDeletedRecords.ts": 2,
+  "src/hooks/admin/useDemonstracao.ts": 1,
   "src/hooks/admin/useExternalSellerMap.ts": 1,
   "src/hooks/admin/useJsonbPiiScan.ts": 1,
   "src/hooks/admin/usePlatformDiagnostics.ts": 1,
@@ -6942,9 +7074,12 @@
   "src/hooks/gamification/useWeeklyRanking.ts": 1,
   "src/hooks/intelligence/useClientIntelligenceAlerts.ts": 1,
   "src/hooks/multichannel/useChannelCredentials.ts": 1,
+  "src/hooks/orders/useAlteracaoPedido.ts": 1,
+  "src/hooks/orders/useCancelamentoPedido.ts": 2,
   "src/hooks/orders/useEnvioParcial.ts": 1,
-  "src/hooks/orders/useOrder.ts": 2,
+  "src/hooks/orders/useOrder.ts": 3,
   "src/hooks/orders/useOrderTracking.ts": 1,
+  "src/hooks/orders/useQuemGrava.ts": 1,
   "src/hooks/pipeline/moverEmMassaComContingencia.ts": 1,
   "src/hooks/pipeline/useDealCardContext.ts": 1,
   "src/hooks/pipeline/useWeeklyWonDeals.ts": 1,
@@ -6957,6 +7092,7 @@
   "src/hooks/profile/useUpdateOwnProfile.ts": 2,
   "src/hooks/purchase-intelligence/usePurchaseIntelligence.ts": 2,
   "src/hooks/quoteErrorMessages.ts": 5,
+  "src/hooks/quotes/useMudancasPedidas.ts": 1,
   "src/hooks/race/checkinStreak.ts": 2,
   "src/hooks/race/racePreferences.ts": 2,
   "src/hooks/race/rivalidades.ts": 1,
@@ -7075,6 +7211,7 @@
   "src/lib/csvImportParser.ts": 1,
   "src/lib/customerSuccess/saudeDoClienteV2.ts": 1,
   "src/lib/date.ts": 1,
+  "src/lib/demonstracao.ts": 2,
   "src/lib/draftMigration.ts": 1,
   "src/lib/experiments/atribuicao.ts": 2,
   "src/lib/experiments/registroDeDecisao.ts": 1,
@@ -7141,6 +7278,7 @@
   "src/pages/AdminPremiacoes.tsx": 1,
   "src/pages/AdminSupressaoEmails.tsx": 1,
   "src/pages/Agenda.tsx": 1,
+  "src/pages/AlteracoesDePedido.tsx": 1,
   "src/pages/Auth.tsx": 1,
   "src/pages/AutomationBuilder.tsx": 1,
   "src/pages/BIGestor.tsx": 1,
@@ -7262,7 +7400,6 @@
    "src/pages/AdminSolicitacoesTitular.tsx",
    "src/pages/AdminTasksPage.tsx",
    "src/pages/AdminTelemetria.tsx",
-   "src/pages/AlteracoesDePedido.tsx",
    "src/pages/Analytics.tsx",
    "src/pages/ApprovalWorkflowsPage.tsx",
    "src/pages/ArenaCompetitiva.tsx",
@@ -7413,6 +7550,7 @@
    "src/hooks/admin/useFilasTravadas.ts",
    "src/hooks/admin/useIntegrationConnections.ts",
    "src/hooks/admin/useInviteUser.ts",
+   "src/hooks/admin/useMarcaDeTeste.ts",
    "src/hooks/admin/usePlatformSLO.ts",
    "src/hooks/admin/useSaudeOperacional.ts",
    "src/hooks/admin/useUsageAnalytics.ts",
@@ -7546,7 +7684,6 @@
    "src/hooks/multichannel/useOutboundMessages.ts",
    "src/hooks/nlq/useNLQ.ts",
    "src/hooks/notifications/useAlerts.ts",
-   "src/hooks/orders/useAlteracaoPedido.ts",
    "src/hooks/orders/useOrderNps.ts",
    "src/hooks/orders/usePedidoFatos.ts",
    "src/hooks/orders/usePedidoSetores.ts",

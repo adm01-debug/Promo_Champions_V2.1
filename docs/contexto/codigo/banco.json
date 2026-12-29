@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1000,
+ "migrations": 1017,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "83 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "85 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -217,6 +217,7 @@
   "follow_up_audit_view",
   "latest_briefing_view",
   "mv_competitive_ranking",
+  "private",
   "race_leaderboard_view",
   "race_rivalries_view",
   "race_spectator_view",
@@ -253,6 +254,9 @@
   "admin_edge_cron_status",
   "admin_get_cron_job_stats",
   "admin_get_rollback_rate_series",
+  "admin_marca_de_teste_clientes",
+  "admin_marca_de_teste_definir",
+  "admin_marca_de_teste_historico",
   "admin_reset_query_stats",
   "admin_settle_performance_bets",
   "admin_top_queries",
@@ -266,6 +270,7 @@
   "anonymize_data_subject",
   "anonymize_jsonb_pii",
   "aplicar_decisao_credito",
+  "aplicar_modo_fiscal",
   "append_agent_step",
   "approval_request_criar",
   "approve_agent_run",
@@ -319,6 +324,7 @@
   "bulk_transition_sale_status",
   "bulk_update_deal_stages",
   "bump_row_version",
+  "cadencia_e_de_teste",
   "cadencia_motivo_de_parada",
   "cadencia_parar_por_motivo",
   "cadencia_reagendar_tentativa",
@@ -392,6 +398,8 @@
   "compute_pipeline_inspection",
   "compute_salesperson_retention_cohort",
   "compute_scheduled_report_next_run",
+  "conta_ativa",
+  "conta_conferir",
   "convert_quote_to_order",
   "count_failed_login_attempts",
   "count_reset_requests_24h",
@@ -623,13 +631,24 @@
   "notify_sale_completion",
   "notify_salesperson_on_bonus_paid",
   "orcamento_preparar_envio",
+  "orcamento_registrar_mudanca",
+  "orcamento_situacao_do_gifts",
   "origem_de_embed_permitida",
   "override_quote_approval_free_email",
+  "pedido_cancelamento_decidir",
+  "pedido_cancelamento_desistir",
+  "pedido_cancelamento_listar",
+  "pedido_cancelamento_previa",
+  "pedido_cancelamento_solicitar",
+  "pedido_direcao_definir",
+  "pedido_direcao_listar",
   "pedido_envio_parcial_cancelar",
   "pedido_envio_parcial_decidir",
   "pedido_envio_parcial_fila",
   "pedido_envio_parcial_solicitar",
+  "pedido_item_definir_gravacao",
   "pedido_prazo_registrar",
+  "pedido_quem_grava",
   "pedido_setores_gravar",
   "pedido_setores_ler",
   "pick_step_variant",
@@ -651,6 +670,7 @@
   "purge_telemetry_retention",
   "quotes_trava_desconto_acima_da_alcada",
   "race_cars_guard_counters",
+  "ranking_com_demonstracao",
   "reassign_inactive_client_portfolio",
   "recompute_engagement_score",
   "record_email_opt_out",
@@ -796,6 +816,8 @@
   "validate_mood_value",
   "validate_race_event",
   "validate_session",
+  "ve_demonstracao",
+  "vendedor_e_de_teste",
   "verify_and_enable_sms",
   "verify_and_enable_totp",
   "verify_mfa_code",
@@ -1658,6 +1680,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_evento_destinos_ligado",
+   "quando": "after",
+   "evento": "insert or update of ativo",
+   "tabela": "evento_destinos",
+   "funcao": "private"
+  },
+  {
    "nome": "trg_evento_inbox_processar",
    "quando": "after",
    "evento": "insert",
@@ -2001,6 +2030,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "trg_outbox_entregas_guarda",
+   "quando": "before",
+   "evento": "insert",
+   "tabela": "outbox_entregas",
+   "funcao": "private"
+  },
+  {
    "nome": "update_password_reset_requests_updated_at",
    "quando": "before",
    "evento": "update",
@@ -2069,6 +2105,20 @@
    "evento": "update",
    "tabela": "pricing_rules",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "trg_pedido_teste_saida_sem_truncate",
+   "quando": "before",
+   "evento": "truncate",
+   "tabela": "private.pedido_teste_saida",
+   "funcao": "private"
+  },
+  {
+   "nome": "trg_pedido_teste_saida_so_fecha",
+   "quando": "before",
+   "evento": "update or delete",
+   "tabela": "private.pedido_teste_saida",
+   "funcao": "private"
   },
   {
    "nome": "set_updated_at",
@@ -2209,6 +2259,13 @@
    "evento": "update of status",
    "tabela": "quotes",
    "funcao": "enqueue_v4_callback"
+  },
+  {
+   "nome": "trg_quotes_a_mudanca_segura_o_vencimento",
+   "quando": "before",
+   "evento": "update of status",
+   "tabela": "quotes",
+   "funcao": "private"
   },
   {
    "nome": "trg_quotes_guard_client_approval",
@@ -3280,6 +3337,11 @@
    "nome": "helpdesk-sync-daily",
    "agenda": "35 6 * * *",
    "migration": "20261209000000_agenda_crons_perdidos_das_branches.sql"
+  },
+  {
+   "nome": "lembrete-aprovacao-30min",
+   "agenda": "*/30 11-21 * * 1-5",
+   "migration": "20270357100000_lembrete_da_aprovacao_por_email.sql"
   },
   {
    "nome": "mine-win-loss-patterns-daily",
@@ -13568,6 +13630,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
      "nome": "Users can delete own clients",
      "comando": "delete",
      "para": "public",
@@ -16284,6 +16352,12 @@
      "comando": "select",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -23755,7 +23829,9 @@
    "criada_em": "20270101000000_promo_eventos_receptor.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_evento_destinos_ligado"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -29765,6 +29841,34 @@
      "default": "0",
      "ref": null
     },
+    "demo_deals": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "demo_lost_deals": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "demo_revenue": {
+     "tipo": "numeric",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
+    "demo_won_deals": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "0",
+     "ref": null
+    },
     "lost_deals": {
      "tipo": "integer",
      "nn": true,
@@ -31128,6 +31232,98 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "orcamento_mudanca": {
+   "colunas": {
+    "canal": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "quote_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "quotes"
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registrado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": "auth.uid()",
+     "ref": "auth"
+    },
+    "resolvida_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "task_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tasks"
+    },
+    "texto": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Quem ve o orcamento ve a mudanca pedida",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "idx_orcamento_mudanca_aberta",
+     "colunas": "quote_id",
+     "unico": false
+    },
+    {
+     "nome": "idx_orcamento_mudanca_quote",
+     "colunas": "quote_id, registrado_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "quote_id->quotes",
+    "registrado_por->auth",
+    "task_id->tasks"
+   ],
+   "criada_em": "20270349000000_cliente_pediu_mudanca_no_orcamento.sql",
+   "usada_no_front": 1,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": false
+  },
   "order_items": {
    "colunas": {
     "color_name": {
@@ -31174,6 +31370,27 @@
     },
     "gifts_variante_id": {
      "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gravacao_definida_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "gravacao_definida_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "gravacao_externa": {
+     "tipo": "boolean",
      "nn": false,
      "pk": false,
      "default": null,
@@ -31300,6 +31517,7 @@
     }
    ],
    "fks": [
+    "gravacao_definida_por->auth",
     "order_id->orders"
    ],
    "criada_em": "20260422151947_37e13489-51d3-4414-8a2d-9f0b34c481b0.sql",
@@ -31466,6 +31684,13 @@
      "default": null,
      "ref": null
     },
+    "credit_refusal_reason": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "credit_status": {
      "tipo": "text",
      "nn": true,
@@ -31529,6 +31754,41 @@
      "default": "'{}'::jsonb",
      "ref": null
     },
+    "modo_fiscal": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "modo_fiscal_a_conferir": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "modo_fiscal_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "modo_fiscal_motivo": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "modo_fiscal_versao": {
+     "tipo": "integer",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "notes": {
      "tipo": "text",
      "nn": false,
@@ -31583,6 +31843,20 @@
      "nn": true,
      "pk": false,
      "default": "0",
+     "ref": null
+    },
+    "sinal_percentual": {
+     "tipo": "numeric(5,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "sinal_valor": {
+     "tipo": "numeric(12,2)",
+     "nn": false,
+     "pk": false,
+     "default": null,
      "ref": null
     },
     "singu_contato_id": {
@@ -31655,6 +31929,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "Users insert own orders",
@@ -32104,7 +32384,9 @@
    "criada_em": "20270101000000_promo_eventos_receptor.sql",
    "usada_no_front": 0,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "trg_outbox_entregas_guarda"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -34882,6 +35164,50 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "private.alteracao_pedido_aprovador_previsto": {
+   "colunas": {
+    "area": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "email": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registrado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "registrado_por->auth"
+   ],
+   "criada_em": "20270351000000_aprovador_previsto_antes_da_conta.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "private.comissao_percentual_dp": {
    "colunas": {
     "dp_colaborador_id": {
@@ -34965,6 +35291,34 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "private.destino_ligado": {
+   "colunas": {
+    "destino": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "ligado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270365000000_avisos_antigos_ficam_como_historico.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "private.marca_de_teste_aplicada": {
    "colunas": {
     "marcado_em": {
@@ -34997,6 +35351,335 @@
    "usada_no_front": 0,
    "usada_em_edges": [],
    "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.marca_de_teste_correcao": {
+   "colunas": {
+    "transacao": {
+     "tipo": "xid8",
+     "nn": false,
+     "pk": true,
+     "default": "pg_current_xact_id()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270350000000_administrador_corrige_marca_de_teste.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.marca_de_teste_historico": {
+   "colunas": {
+    "client_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "de_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "efeito": {
+     "tipo": "jsonb",
+     "nn": true,
+     "pk": false,
+     "default": "'{}'::jsonb",
+     "ref": null
+    },
+    "feito_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "feito_por": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "idx_marca_de_teste_historico_cliente",
+     "colunas": "client_id, feito_em DESC",
+     "unico": false
+    }
+   ],
+   "fks": [],
+   "criada_em": "20270350000000_administrador_corrige_marca_de_teste.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.pedido_cancelamento": {
+   "colunas": {
+    "decidido_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "decidido_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "destino_do_sinal": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "direto": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "fase": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "material_comprado": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "mensagem_cliente": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "order_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "orders"
+    },
+    "solicitado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "solicitado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "status": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [
+    {
+     "nome": "pedido_cancelamento_por_pedido",
+     "colunas": "order_id, solicitado_em DESC",
+     "unico": false
+    },
+    {
+     "nome": "pedido_cancelamento_um_por_vez",
+     "colunas": "order_id",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "decidido_por->auth",
+    "order_id->orders",
+    "solicitado_por->auth"
+   ],
+   "criada_em": "20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.pedido_direcao": {
+   "colunas": {
+    "email": {
+     "tipo": "text",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "registrado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "registrado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "registrado_por->auth"
+   ],
+   "criada_em": "20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.pedido_teste_saida": {
+   "colunas": {
+    "aberta_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "aberta_por": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "fechada_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "fechada_por": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "order_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": null,
+     "ref": "orders"
+    },
+    "order_number": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vale_ate": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "order_id->orders"
+   ],
+   "criada_em": "20270363000000_saida_de_um_pedido_de_teste.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "trg_pedido_teste_saida_sem_truncate",
+    "trg_pedido_teste_saida_so_fecha"
+   ],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -35056,6 +35739,19 @@
    "triggers": [
     "set_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.territorios_antes_20270348": {
+   "colunas": {},
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },
@@ -36107,6 +36803,12 @@
      "comando": "select",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "Users can delete own prospect_cadences",
@@ -38216,6 +38918,13 @@
      "default": null,
      "ref": null
     },
+    "gifts_situacao_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "id": {
      "tipo": "uuid",
      "nn": true,
@@ -38236,6 +38945,20 @@
      "pk": false,
      "default": null,
      "ref": null
+    },
+    "lembrete_aprovacao_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "lembrete_aprovacao_task_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "tasks"
     },
     "notes": {
      "tipo": "text",
@@ -38260,6 +38983,13 @@
     },
     "quote_number": {
      "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "reaberto_em": {
+     "tipo": "timestamptz",
      "nn": false,
      "pk": false,
      "default": null,
@@ -38410,6 +39140,12 @@
      "comando": "update",
      "para": "public",
      "tipo": "permissive"
+    },
+    {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
     }
    ],
    "indices": [
@@ -38474,6 +39210,11 @@
      "unico": false
     },
     {
+     "nome": "quotes_lembrete_aprovacao_task_id_idx",
+     "colunas": "lembrete_aprovacao_task_id",
+     "unico": false
+    },
+    {
      "nome": "ux_quotes_external_quote_id",
      "colunas": "external_quote_id",
      "unico": true
@@ -38489,6 +39230,7 @@
     "cadencia_id->cadences",
     "client_id->clients",
     "created_by->salespeople",
+    "lembrete_aprovacao_task_id->tasks",
     "sale_id->sales"
    ],
    "criada_em": "20260224122543_2f8671be-0b7b-4e02-a676-c51df0746d97.sql",
@@ -38506,6 +39248,7 @@
     "trg_award_xp_on_quote_approved_via_cadence",
     "trg_convert_quote_to_order",
     "trg_enqueue_v4_callback",
+    "trg_quotes_a_mudanca_segura_o_vencimento",
     "trg_quotes_guard_client_approval",
     "trg_quotes_propaga_data_evento",
     "trg_webhook_outbox_from_quote_approval",
@@ -41947,6 +42690,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
      "nome": "Users can delete own sales",
      "comando": "delete",
      "para": "public",
@@ -42511,6 +43260,12 @@
      "tipo": "permissive"
     },
     {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
+    },
+    {
      "nome": "Users can read own goals or admins all",
      "comando": "select",
      "para": "public",
@@ -42976,6 +43731,12 @@
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "So dado real, salvo demonstracao ligada",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "Users can delete own salesperson record",
@@ -47699,6 +48460,12 @@
      "comando": "insert",
      "para": "authenticated",
      "tipo": "permissive"
+    },
+    {
+     "nome": "Conta desativada fica sem arquivos",
+     "comando": "all",
+     "para": "authenticated",
+     "tipo": "restrictive"
     },
     {
      "nome": "owner can read own report snapshots",
@@ -55909,6 +56676,21 @@
    "usada_em": 1
   },
   {
+   "nome": "admin_marca_de_teste_clientes",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "admin_marca_de_teste_definir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "admin_marca_de_teste_historico",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "admin_reset_query_stats",
    "definida": true,
    "usada_em": 1
@@ -55970,6 +56752,11 @@
   },
   {
    "nome": "aplicar_decisao_credito",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "aplicar_modo_fiscal",
    "definida": true,
    "usada_em": 1
   },
@@ -56315,6 +57102,11 @@
   },
   {
    "nome": "compute_salesperson_retention_cohort",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "conta_conferir",
    "definida": true,
    "usada_em": 1
   },
@@ -56904,7 +57696,52 @@
    "usada_em": 1
   },
   {
+   "nome": "orcamento_registrar_mudanca",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "orcamento_situacao_do_gifts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "override_quote_approval_free_email",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_cancelamento_decidir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_cancelamento_desistir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_cancelamento_listar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_cancelamento_previa",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_cancelamento_solicitar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_direcao_definir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_direcao_listar",
    "definida": true,
    "usada_em": 1
   },
@@ -56925,6 +57762,16 @@
   },
   {
    "nome": "pedido_envio_parcial_solicitar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_item_definir_gravacao",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_quem_grava",
    "definida": true,
    "usada_em": 1
   },

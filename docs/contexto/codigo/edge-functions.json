@@ -119,6 +119,7 @@
   "supabase/functions/_shared/auth-client-canary.ts",
   "supabase/functions/_shared/auth-client-canary_test.ts",
   "supabase/functions/_shared/auth-client.ts",
+  "supabase/functions/_shared/auth-client_conta_test.ts",
   "supabase/functions/_shared/avisos-id-de-login_test.ts",
   "supabase/functions/_shared/business-date.ts",
   "supabase/functions/_shared/calendario-horas-uteis.ts",
@@ -330,7 +331,7 @@
    "nome": "activity-goal-alerts",
    "entrada": "supabase/functions/activity-goal-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 320,
+   "linhas": 321,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -526,7 +527,7 @@
    "nome": "ai-copilot",
    "entrada": "supabase/functions/ai-copilot/index.ts",
    "arquivos": 1,
-   "linhas": 302,
+   "linhas": 303,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -755,7 +756,7 @@
    "nome": "analyze-pipeline-coverage",
    "entrada": "supabase/functions/analyze-pipeline-coverage/index.ts",
    "arquivos": 1,
-   "linhas": 295,
+   "linhas": 297,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -869,7 +870,7 @@
    "nome": "analyze-skill-gaps",
    "entrada": "supabase/functions/analyze-skill-gaps/index.ts",
    "arquivos": 1,
-   "linhas": 328,
+   "linhas": 329,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -956,7 +957,7 @@
    "nome": "analyze-win-loss",
    "entrada": "supabase/functions/analyze-win-loss/index.ts",
    "arquivos": 1,
-   "linhas": 341,
+   "linhas": 342,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1002,7 +1003,7 @@
    "nome": "auto-enroll-cadence",
    "entrada": "supabase/functions/auto-enroll-cadence/index.ts",
    "arquivos": 1,
-   "linhas": 252,
+   "linhas": 253,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -1158,7 +1159,7 @@
    "nome": "broadcast-sale-notification",
    "entrada": "supabase/functions/broadcast-sale-notification/index.ts",
    "arquivos": 1,
-   "linhas": 265,
+   "linhas": 267,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1242,7 +1243,7 @@
    "nome": "calculate-deal-health",
    "entrada": "supabase/functions/calculate-deal-health/index.ts",
    "arquivos": 1,
-   "linhas": 473,
+   "linhas": 474,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1287,7 +1288,7 @@
    "nome": "calibrate-win-probability",
    "entrada": "supabase/functions/calibrate-win-probability/index.ts",
    "arquivos": 1,
-   "linhas": 239,
+   "linhas": 240,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -1371,7 +1372,7 @@
    "nome": "challenge-expiration-alerts",
    "entrada": "supabase/functions/challenge-expiration-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 203,
+   "linhas": 204,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1412,7 +1413,7 @@
    "nome": "check-lead-sla",
    "entrada": "supabase/functions/check-lead-sla/index.ts",
    "arquivos": 2,
-   "linhas": 288,
+   "linhas": 289,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1455,7 +1456,7 @@
    "nome": "check-quote-expiration",
    "entrada": "supabase/functions/check-quote-expiration/index.ts",
    "arquivos": 1,
-   "linhas": 146,
+   "linhas": 147,
    "verify_jwt": true,
    "metodos": [],
    "tabelas": [
@@ -1558,7 +1559,7 @@
    "nome": "coaching-intelligence",
    "entrada": "supabase/functions/coaching-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 165,
+   "linhas": 166,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -1668,7 +1669,7 @@
    "nome": "compute-forecast-accuracy",
    "entrada": "supabase/functions/compute-forecast-accuracy/index.ts",
    "arquivos": 1,
-   "linhas": 208,
+   "linhas": 209,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -1743,7 +1744,7 @@
    "nome": "create-stagnant-tasks",
    "entrada": "supabase/functions/create-stagnant-tasks/index.ts",
    "arquivos": 1,
-   "linhas": 245,
+   "linhas": 246,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2160,7 +2161,7 @@
    "nome": "detect-client-churn-alerts",
    "entrada": "supabase/functions/detect-client-churn-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 493,
+   "linhas": 494,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -2206,7 +2207,7 @@
    "nome": "detect-coaching-opportunities",
    "entrada": "supabase/functions/detect-coaching-opportunities/index.ts",
    "arquivos": 1,
-   "linhas": 335,
+   "linhas": 337,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2401,7 +2402,7 @@
    "nome": "dialer-queue-builder",
    "entrada": "supabase/functions/dialer-queue-builder/index.ts",
    "arquivos": 1,
-   "linhas": 148,
+   "linhas": 149,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -2896,7 +2897,7 @@
    "nome": "engagement-score-recompute",
    "entrada": "supabase/functions/engagement-score-recompute/index.ts",
    "arquivos": 2,
-   "linhas": 278,
+   "linhas": 279,
    "verify_jwt": false,
    "metodos": [
     "GET",
@@ -3540,7 +3541,7 @@
    "nome": "generate-urgent-client-tasks",
    "entrada": "supabase/functions/generate-urgent-client-tasks/index.ts",
    "arquivos": 1,
-   "linhas": 232,
+   "linhas": 234,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -4032,7 +4033,7 @@
    "nome": "next-best-action",
    "entrada": "supabase/functions/next-best-action/index.ts",
    "arquivos": 1,
-   "linhas": 555,
+   "linhas": 557,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4397,7 +4398,7 @@
    "nome": "predict-deal-velocity",
    "entrada": "supabase/functions/predict-deal-velocity/index.ts",
    "arquivos": 1,
-   "linhas": 615,
+   "linhas": 616,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4574,7 +4575,7 @@
    "nome": "pricing-intelligence",
    "entrada": "supabase/functions/pricing-intelligence/index.ts",
    "arquivos": 1,
-   "linhas": 445,
+   "linhas": 446,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4700,7 +4701,7 @@
    "nome": "process-race-event",
    "entrada": "supabase/functions/process-race-event/index.ts",
    "arquivos": 2,
-   "linhas": 527,
+   "linhas": 530,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -4891,7 +4892,7 @@
    "nome": "qbr-generator",
    "entrada": "supabase/functions/qbr-generator/index.ts",
    "arquivos": 1,
-   "linhas": 176,
+   "linhas": 177,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5006,7 +5007,7 @@
    "nome": "ranking-api",
    "entrada": "supabase/functions/ranking-api/index.ts",
    "arquivos": 4,
-   "linhas": 816,
+   "linhas": 818,
    "verify_jwt": false,
    "metodos": [
     "DELETE",
@@ -5089,8 +5090,8 @@
   {
    "nome": "receive-credit-decision",
    "entrada": "supabase/functions/receive-credit-decision/index.ts",
-   "arquivos": 2,
-   "linhas": 236,
+   "arquivos": 3,
+   "linhas": 433,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5100,7 +5101,8 @@
     "webhook_inbound_dedupe"
    ],
    "rpcs": [
-    "aplicar_decisao_credito"
+    "aplicar_decisao_credito",
+    "aplicar_modo_fiscal"
    ],
    "env": [
     "FINANCE_CREDITO_WEBHOOK_SECRET",
@@ -5109,7 +5111,9 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "cors.ts",
     "http-envelope.ts",
@@ -5210,8 +5214,8 @@
   {
    "nome": "receive-quote-sync",
    "entrada": "supabase/functions/receive-quote-sync/index.ts",
-   "arquivos": 4,
-   "linhas": 634,
+   "arquivos": 5,
+   "linhas": 769,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5223,7 +5227,9 @@
     "quotes_inbound",
     "webhook_inbound_dedupe"
    ],
-   "rpcs": [],
+   "rpcs": [
+    "orcamento_situacao_do_gifts"
+   ],
    "env": [
     "PROMOGIFTS_WEBHOOK_SECRET",
     "QUOTE_SYNC_WEBHOOK_SECRET",
@@ -5232,7 +5238,9 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "cors.ts",
     "quote-pdf-url.ts",
@@ -5251,7 +5259,7 @@
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
    "arquivos": 6,
-   "linhas": 789,
+   "linhas": 790,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5700,7 +5708,7 @@
    "nome": "sales-assistant-chat",
    "entrada": "supabase/functions/sales-assistant-chat/index.ts",
    "arquivos": 1,
-   "linhas": 490,
+   "linhas": 491,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -5949,7 +5957,7 @@
    "nome": "sdr-consecutive-alerts",
    "entrada": "supabase/functions/sdr-consecutive-alerts/index.ts",
    "arquivos": 1,
-   "linhas": 548,
+   "linhas": 549,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -6343,7 +6351,7 @@
    "nome": "send-multichannel-message",
    "entrada": "supabase/functions/send-multichannel-message/index.ts",
    "arquivos": 2,
-   "linhas": 580,
+   "linhas": 584,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -6389,7 +6397,6 @@
     "mfa-sms-code",
     "process-cadence-tasks",
     "process-scheduled-sends",
-    "send-quote-to-client",
     "sequence-runner"
    ],
    "chamada_por_sql_ou_cron": false,
@@ -6483,10 +6490,11 @@
   {
    "nome": "send-quote-to-client",
    "entrada": "supabase/functions/send-quote-to-client/index.ts",
-   "arquivos": 5,
-   "linhas": 465,
+   "arquivos": 6,
+   "linhas": 588,
    "verify_jwt": true,
    "metodos": [
+    "GET",
     "OPTIONS",
     "POST"
    ],
@@ -6503,10 +6511,12 @@
    "env": [],
    "buckets": [],
    "chama_edges": [
-    "send-multichannel-message",
     "send-transactional-email"
    ],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "outro.site",
+    "supabase.teste"
+   ],
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
@@ -6564,7 +6574,7 @@
    "nome": "send-transactional-email",
    "entrada": "supabase/functions/send-transactional-email/index.ts",
    "arquivos": 3,
-   "linhas": 589,
+   "linhas": 620,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS",
@@ -6838,7 +6848,7 @@
    "nome": "start-race-season",
    "entrada": "supabase/functions/start-race-season/index.ts",
    "arquivos": 2,
-   "linhas": 216,
+   "linhas": 217,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -6990,7 +7000,7 @@
    "nome": "territory-optimization",
    "entrada": "supabase/functions/territory-optimization/index.ts",
    "arquivos": 1,
-   "linhas": 375,
+   "linhas": 376,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"

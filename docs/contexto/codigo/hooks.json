@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 594,
+ "total": 599,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -346,7 +346,7 @@
    "hooks_exportados": [
     "useAuth"
    ],
-   "linhas": 228,
+   "linhas": 240,
    "dominio": "contexts",
    "tabelas": [
     "salespeople"
@@ -364,7 +364,7 @@
     "useToast"
    ],
    "canais_realtime": [],
-   "usado_por": 112,
+   "usado_por": 113,
    "usado_por_arquivos": [
     "src/App.tsx",
     "src/components/activities/ActivityGoalForm.tsx",
@@ -397,7 +397,7 @@
     "src/components/dashboard/widgets/MicroGoalsWidget.tsx",
     "src/components/dashboard/widgets/RecentActivitiesWidget.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/contexts/DashboardThemeContext.tsx",
@@ -1029,6 +1029,33 @@
    "coberto_por_testes": 2
   },
   {
+   "arquivo": "src/hooks/admin/useDemonstracao.ts",
+   "hooks_exportados": [
+    "useDemonstracao"
+   ],
+   "linhas": 42,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useAuth",
+    "useCallback",
+    "useEffect",
+    "useQueryClient",
+    "useSyncExternalStore",
+    "useUserRoles"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/layout/DemonstracaoBanner.tsx",
+    "src/components/settings/DemonstracaoCard.tsx",
+    "src/hooks/reports/useMonthlySalesSummary.ts"
+   ],
+   "coberto_por_testes": 1
+  },
+  {
    "arquivo": "src/hooks/admin/useExternalSellerMap.ts",
    "hooks_exportados": [
     "useExternalSellerMap",
@@ -1162,6 +1189,33 @@
     "src/components/admin/JsonbPiiScanPanel.tsx"
    ],
    "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/admin/useMarcaDeTeste.ts",
+   "hooks_exportados": [
+    "useMarcaDeTeste"
+   ],
+   "linhas": 86,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "admin_marca_de_teste_clientes",
+    "admin_marca_de_teste_definir",
+    "admin_marca_de_teste_historico"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient",
+    "useUserRoles"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/settings/ClientesDeTesteCard.tsx"
+   ],
+   "coberto_por_testes": 0
   },
   {
    "arquivo": "src/hooks/admin/usePlatformDiagnostics.ts",
@@ -6430,7 +6484,7 @@
     "useDefinirAprovador",
     "useSolicitarAlteracao"
    ],
-   "linhas": 192,
+   "linhas": 200,
    "dominio": "hooks/orders",
    "tabelas": [],
    "rpcs": [
@@ -6450,13 +6504,55 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 3,
+   "usado_por": 5,
    "usado_por_arquivos": [
     "src/components/orders/AlteracaoPedidoCard.tsx",
     "src/components/orders/AlteracaoPedidoResumo.tsx",
+    "src/hooks/orders/useCancelamentoPedido.ts",
+    "src/hooks/orders/useQuemGrava.ts",
     "src/pages/AlteracoesDePedido.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
+  },
+  {
+   "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+   "hooks_exportados": [
+    "useCaminhoDoCancelamento",
+    "useCancelamentos",
+    "useDecidirCancelamento",
+    "useDefinirDirecao",
+    "useDesistirCancelamento",
+    "useDirecao",
+    "usePedirCancelamento"
+   ],
+   "linhas": 147,
+   "dominio": "hooks/orders",
+   "tabelas": [],
+   "rpcs": [
+    "pedido_cancelamento_decidir",
+    "pedido_cancelamento_desistir",
+    "pedido_cancelamento_listar",
+    "pedido_cancelamento_previa",
+    "pedido_cancelamento_solicitar",
+    "pedido_direcao_definir",
+    "pedido_direcao_listar"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useAcao",
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 4,
+   "usado_por_arquivos": [
+    "src/components/orders/CancelamentoPedidoCard.tsx",
+    "src/components/orders/CancelamentoResumo.tsx",
+    "src/components/orders/DirecaoCard.tsx",
+    "src/pages/AlteracoesDePedido.tsx"
+   ],
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/orders/useEnvioParcial.ts",
@@ -6500,7 +6596,7 @@
    "hooks_exportados": [
     "useOrder"
    ],
-   "linhas": 102,
+   "linhas": 112,
    "dominio": "hooks/orders",
    "tabelas": [
     "order_items",
@@ -6513,9 +6609,10 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 8,
+   "usado_por": 9,
    "usado_por_arquivos": [
     "src/components/orders/AlteracaoPedidoCard.tsx",
+    "src/components/orders/CondicoesDoFinanceiroCard.tsx",
     "src/components/orders/EnvioParcialCard.tsx",
     "src/components/orders/EtapasDoPedidoCard.tsx",
     "src/components/orders/OrderItemsCard.tsx",
@@ -6524,7 +6621,7 @@
     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "src/pages/OrderDetailPage.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/orders/useOrderNps.ts",
@@ -6644,6 +6741,32 @@
     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/orders/useQuemGrava.ts",
+   "hooks_exportados": [
+    "useDefinirQuemGrava",
+    "useQuemGrava"
+   ],
+   "linhas": 54,
+   "dominio": "hooks/orders",
+   "tabelas": [],
+   "rpcs": [
+    "pedido_item_definir_gravacao",
+    "pedido_quem_grava"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/orders/QuemGrava.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/pipeline-pulse/usePipelinePulse.ts",
@@ -7027,6 +7150,35 @@
     "src/components/purchase-intelligence/SeasonalityHeatmap.tsx"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/quotes/useMudancasPedidas.ts",
+   "hooks_exportados": [
+    "useMudancasPedidas",
+    "useRegistrarMudanca"
+   ],
+   "linhas": 75,
+   "dominio": "hooks/quotes",
+   "tabelas": [
+    "orcamento_mudanca"
+   ],
+   "rpcs": [
+    "orcamento_registrar_mudanca"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 3,
+   "usado_por_arquivos": [
+    "src/components/quotes/QuoteCard.tsx",
+    "src/components/quotes/RegistrarMudancaDialog.tsx",
+    "src/pages/Orcamentos.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/race/useCalmMode.ts",
@@ -8529,7 +8681,7 @@
    "hooks_exportados": [
     "useMonthlySalesSummary"
    ],
-   "linhas": 27,
+   "linhas": 38,
    "dominio": "hooks/reports",
    "tabelas": [
     "monthly_sales_summary"
@@ -8537,6 +8689,7 @@
    "rpcs": [],
    "edges": [],
    "hooks_internos": [
+    "useDemonstracao",
     "useQuery"
    ],
    "canais_realtime": [],
@@ -13974,7 +14127,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 57,
+   "usado_por": 59,
    "usado_por_arquivos": [
     "src/components/assistant/SalesAssistantChat.tsx",
     "src/components/auth/ProtectedRoute.tsx",

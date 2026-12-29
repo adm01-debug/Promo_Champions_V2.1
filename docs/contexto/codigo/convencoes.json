@@ -6,22 +6,22 @@
    "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1244)",
+   "src/components (1253)",
    "src/pages (193)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (573)",
+   "src/hooks (578)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (100)",
+   "src/lib (102)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (635)",
+   "co-localizado (*.test) (646)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -43,11 +43,11 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (99%)",
-  "tabelas": "snake_case (91%)"
+  "tabelas": "snake_case (90%)"
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1446)"
+  ".tsx (1455)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715",
+   "test(contas): declara o erro de console esperado no teste da conta desativada",
+   "Junta a main: versoes de dependencia e arquivos gerados",
    "chore(main): release 1.22.0 (#1813)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)",
-   "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)",
-   "chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)",
-   "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

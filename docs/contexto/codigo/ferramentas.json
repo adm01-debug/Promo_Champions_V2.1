@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3465)",
-   "SQL (1086)",
+   "TypeScript (3496)",
+   "SQL (1119)",
    "Markdown (316)",
    "JavaScript (98)",
    "JSON (40)",
@@ -1356,7 +1356,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 1131
+   "linhas": 1152
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -1920,6 +1920,10 @@
     "arquivos": 10
    },
    {
+    "host": "supabase.teste",
+    "arquivos": 8
+   },
+   {
     "host": "usyxfpqlsspldubptrdl.supabase.co",
     "arquivos": 8
    },
@@ -1941,10 +1945,6 @@
    },
    {
     "host": "promochampions.com.br",
-    "arquivos": 4
-   },
-   {
-    "host": "supabase.teste",
     "arquivos": 4
    },
    {
@@ -2152,6 +2152,10 @@
     "arquivos": 1
    },
    {
+    "host": "exemplo.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "externo.com",
     "arquivos": 1
    },
@@ -2205,6 +2209,10 @@
    },
    {
     "host": "openrouter.ai",
+    "arquivos": 1
+   },
+   {
+    "host": "outro.site",
     "arquivos": 1
    },
    {
@@ -2441,7 +2449,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 62
+    "ocorrencias": 66
    },
    {
     "papel": "user",
@@ -2465,11 +2473,11 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 20
+    "ocorrencias": 22
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 14
+    "ocorrencias": 16
    },
    {
     "papel": "hybrid",
@@ -2721,6 +2729,9 @@
    "admin_edge_cron_status",
    "admin_get_cron_job_stats",
    "admin_get_rollback_rate_series",
+   "admin_marca_de_teste_clientes",
+   "admin_marca_de_teste_definir",
+   "admin_marca_de_teste_historico",
    "admin_reset_query_stats",
    "admin_settle_performance_bets",
    "admin_top_queries",

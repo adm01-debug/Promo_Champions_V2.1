@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b7eefbe3a18e2b95ccdcaf4fa655eb44e0036bb7",
+  "commit": "9a0ab7a44b5fc3cfefca39347b7437f9c08fed4e",
   "branch": "main",
-  "data_commit": "2026-12-29T13:23:09Z",
+  "data_commit": "2026-12-29T11:59:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9a0ab7a",
+    "data": "2026-12-29",
+    "assunto": "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715"
+   },
+   {
+    "sha": "5997e81",
+    "data": "2026-12-29",
+    "assunto": "test(contas): declara o erro de console esperado no teste da conta desativada"
+   },
+   {
+    "sha": "7ea38fb",
+    "data": "2026-12-29",
+    "assunto": "Junta a main: versoes de dependencia e arquivos gerados"
+   },
    {
     "sha": "b7eefbe",
     "data": "2026-12-29",
@@ -38,9 +53,39 @@
     "assunto": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
    },
    {
+    "sha": "883fc9f",
+    "data": "2026-12-29",
+    "assunto": "fix(types): funcoes novas ficam em public, e nao em graphql_public"
+   },
+   {
+    "sha": "9fe6541",
+    "data": "2026-12-29",
+    "assunto": "chore(db): retrato das policies com a dos arquivos da versao 357"
+   },
+   {
+    "sha": "b563662",
+    "data": "2026-12-29",
+    "assunto": "Junta a #1916 atualizada"
+   },
+   {
+    "sha": "1abec9f",
+    "data": "2026-12-29",
+    "assunto": "chore(db): retrato das policies com pedido_fato e as das versoes 348 e 349"
+   },
+   {
+    "sha": "f91b509",
+    "data": "2026-12-29",
+    "assunto": "Junta a main: #1918"
+   },
+   {
     "sha": "6acfe90",
     "data": "2026-12-29",
     "assunto": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755"
+   },
+   {
+    "sha": "3405b65",
+    "data": "2026-12-29",
+    "assunto": "Junta a main: #1868, #1869 e arquivos gerados"
    },
    {
     "sha": "c4fe4db",
@@ -63,81 +108,36 @@
     "assunto": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035"
    },
    {
-    "sha": "56cc852",
+    "sha": "1bb4336",
     "data": "2026-12-28",
-    "assunto": "fix(gamificacao): rotina das ligas volta a fechar a semana"
+    "assunto": "chore(db): schema.sql sem as versoes que sairam para outra entrega"
    },
    {
-    "sha": "a506d68",
+    "sha": "639c5c8",
     "data": "2026-12-28",
-    "assunto": "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605"
+    "assunto": "test(engajamento): a consulta da situacao da conta nao conta como gravacao"
    },
    {
-    "sha": "bf670e8",
+    "sha": "fe18c3e",
     "data": "2026-12-28",
-    "assunto": "Merge remote-tracking branch 'origin/main' into claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032"
+    "assunto": "fix(eventos): aviso antigo vira historico e aviso de teste nunca e entregue"
    },
    {
-    "sha": "0bbfc15",
+    "sha": "5095696",
     "data": "2026-12-28",
-    "assunto": "ci(testes): sessao dos testes de tela fica fora do repositorio"
+    "assunto": "feat(eventos): um pedido de teste por vez pode sair, por poucas horas"
    },
    {
-    "sha": "e3962fb",
+    "sha": "fa6638e",
     "data": "2026-12-28",
-    "assunto": "Merge remote-tracking branch 'origin/main' into claude/infra-testes-em-banco-descartavel-261227-1035"
-   },
-   {
-    "sha": "e28564b",
-    "data": "2026-12-28",
-    "assunto": "ci(testes): pastas de arquivos criadas uma vez so"
-   },
-   {
-    "sha": "01c758c",
-    "data": "2026-12-28",
-    "assunto": "ci(testes): banco descartavel ganha os baldes de arquivos"
-   },
-   {
-    "sha": "24a91e4",
-    "data": "2026-12-28",
-    "assunto": "chore: inventario do estado real [auto] (#1911)"
-   },
-   {
-    "sha": "a1e4faa",
-    "data": "2026-12-28",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1910)"
-   },
-   {
-    "sha": "75fdd42",
-    "data": "2026-12-28",
-    "assunto": "chore(deps): bump treosh/lighthouse-ci-action from 13.8.0 to 13.9.0 (#1899)"
-   },
-   {
-    "sha": "8a59fe5",
-    "data": "2026-12-28",
-    "assunto": "chore(deps): bump googleapis/release-please-action from 5.0.3 to 5.0.4 (#1897)"
-   },
-   {
-    "sha": "9c7e97c",
-    "data": "2026-12-27",
-    "assunto": "fix: libera champions.gift.app.br no CORS das edge functions (#1894)"
-   },
-   {
-    "sha": "b4a719e",
-    "data": "2026-12-27",
-    "assunto": "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)"
-   },
-   {
-    "sha": "a195bb8",
-    "data": "2026-12-27",
-    "assunto": "ci(testes): banco descartavel ganha as pastas de arquivos"
+    "assunto": "feat(cadencia): cliente que responde no Zapp para a cadencia"
    }
   ],
-  "arquivos_mudados_7d": 458,
+  "arquivos_mudados_7d": 565,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 192
+    "mudancas": 194
    },
    {
     "pasta": "src/components/admin",
@@ -148,16 +148,16 @@
     "mudancas": 114
    },
    {
+    "pasta": "supabase/schema.sql",
+    "mudancas": 99
+   },
+   {
     "pasta": "src/components/conversational",
     "mudancas": 85
    },
    {
     "pasta": "src/components/analytics",
     "mudancas": 80
-   },
-   {
-    "pasta": "supabase/schema.sql",
-    "mudancas": 77
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -176,6 +176,10 @@
     "mudancas": 65
    },
    {
+    "pasta": "inventario/estado/rotas.json",
+    "mudancas": 58
+   },
+   {
     "pasta": "src/hooks/race",
     "mudancas": 58
    },
@@ -184,38 +188,38 @@
     "mudancas": 58
    },
    {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 54
+   },
+   {
     "pasta": "src/components/deal-intelligence",
     "mudancas": 53
-   },
-   {
-    "pasta": "src/components/pipeline",
-    "mudancas": 52
-   },
-   {
-    "pasta": "src/pages/admin",
-    "mudancas": 52
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 77
+    "mudancas": 99
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 50
+    "mudancas": 58
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 33
+    "mudancas": 46
+   },
+   {
+    "arquivo": "docs/API.md",
+    "mudancas": 31
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "deno.lock",
@@ -226,19 +230,19 @@
     "mudancas": 12
    },
    {
-    "arquivo": "docs/API.md",
-    "mudancas": 12
-   },
-   {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
     "mudancas": 12
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 9
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 11
    },
    {
-    "arquivo": "docs/estado/policies-snapshot.json",
+    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+    "mudancas": 11
+   },
+   {
+    "arquivo": "CHANGELOG.md",
     "mudancas": 9
    },
    {
@@ -247,6 +251,14 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/pages/Orcamentos.tsx",
     "mudancas": 8
    },
    {
@@ -266,42 +278,30 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/service-role-baseline.json",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+    "arquivo": "supabase/functions/analyze-win-loss/index.ts",
     "mudancas": 7
    },
    {
     "arquivo": ".env.example",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/db/check-schema-sql-fresh.mjs",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/GamifiedProfilePage.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/Orcamentos.tsx",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 278
+    "commits": 337
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 25
+    "commits": 24
    },
    {
     "autor": "Copilot App",
@@ -318,21 +318,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5111,
-  "arquivos_codigo": 3567,
-  "linhas_codigo": 585836,
+  "arquivos_total": 5175,
+  "arquivos_codigo": 3598,
+  "linhas_codigo": 589302,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
-  "modulos": 207,
-  "componentes": 1446,
-  "hooks": 594,
+  "modulos": 208,
+  "componentes": 1455,
+  "hooks": 599,
   "edge_functions": 191,
-  "tabelas": 458,
-  "migrations": 1000,
-  "cron_jobs": 78,
-  "testes": 797,
+  "tabelas": 467,
+  "migrations": 1017,
+  "cron_jobs": 79,
+  "testes": 824,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 316
@@ -656,11 +656,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 173
+   "linhas": 175
   },
   "src/components": {
-   "arquivos": 1598,
-   "linhas": 241655
+   "arquivos": 1614,
+   "linhas": 243404
   },
   "src/config": {
    "arquivos": 7,
@@ -671,28 +671,28 @@
    "linhas": 159
   },
   "src/contexts": {
-   "arquivos": 11,
-   "linhas": 1125
+   "arquivos": 12,
+   "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 783,
-   "linhas": 93884
+   "arquivos": 789,
+   "linhas": 94370
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29966
+   "linhas": 30226
   },
   "src/lib": {
-   "arquivos": 178,
-   "linhas": 19288
+   "arquivos": 181,
+   "linhas": 19452
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 253,
-   "linhas": 58813
+   "arquivos": 254,
+   "linhas": 58964
   },
   "src/routes": {
    "arquivos": 5,
@@ -715,8 +715,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 483,
-   "linhas": 92751
+   "arquivos": 487,
+   "linhas": 93321
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29554
+   "linhas": 29812
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -802,7 +802,7 @@
   },
   {
    "arquivo": "src/pages/Orcamentos.tsx",
-   "linhas": 893
+   "linhas": 896
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -880,7 +880,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linha": 117,
+   "linha": 118,
    "tipo": "TODO",
    "texto": "componente motion respeitar o"
   },

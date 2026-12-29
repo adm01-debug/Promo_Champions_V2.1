@@ -1,24 +1,24 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2845,
- "arestas": 11646,
+ "nos": 2865,
+ "arestas": 11730,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
-   "importado_por": 812
+   "importado_por": 817
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 661
+   "importado_por": 668
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 653
+   "importado_por": 657
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 633
+   "importado_por": 634
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -26,19 +26,19 @@
   },
   {
    "arquivo": "src/components/ui/skeleton.tsx",
-   "importado_por": 388
+   "importado_por": 391
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 251
+   "importado_por": 255
   },
   {
    "arquivo": "src/lib/money.ts",
-   "importado_por": 209
+   "importado_por": 210
   },
   {
    "arquivo": "src/components/ui/label.tsx",
-   "importado_por": 198
+   "importado_por": 204
   },
   {
    "arquivo": "supabase/functions/_shared/request-id.ts",
@@ -50,15 +50,15 @@
   },
   {
    "arquivo": "src/components/ui/select.tsx",
-   "importado_por": 183
+   "importado_por": 184
   },
   {
    "arquivo": "src/components/ui/dialog.tsx",
-   "importado_por": 157
+   "importado_por": 160
   },
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
-   "importado_por": 144
+   "importado_por": 145
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -70,7 +70,7 @@
   },
   {
    "arquivo": "src/contexts/AuthContext.tsx",
-   "importado_por": 115
+   "importado_por": 117
   },
   {
    "arquivo": "src/components/ui/scroll-area.tsx",
@@ -86,18 +86,18 @@
   },
   {
    "arquivo": "src/components/ui/textarea.tsx",
-   "importado_por": 84
+   "importado_por": 87
   },
   {
    "arquivo": "src/components/ui/tooltip.tsx",
    "importado_por": 84
   },
   {
-   "arquivo": "src/components/ui/progress.tsx",
-   "importado_por": 78
+   "arquivo": "src/components/ui/switch.tsx",
+   "importado_por": 79
   },
   {
-   "arquivo": "src/components/ui/switch.tsx",
+   "arquivo": "src/components/ui/progress.tsx",
    "importado_por": 78
   },
   {
@@ -109,12 +109,12 @@
    "importado_por": 65
   },
   {
-   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
-   "importado_por": 59
+   "arquivo": "src/hooks/useUserRoles.ts",
+   "importado_por": 60
   },
   {
-   "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 58
+   "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
+   "importado_por": 59
   },
   {
    "arquivo": "src/lib/supabase/realtime.ts",
@@ -153,11 +153,11 @@
    "importado_por": 39
   },
   {
-   "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 35
+   "arquivo": "src/integrations/supabase/types.ts",
+   "importado_por": 37
   },
   {
-   "arquivo": "src/integrations/supabase/types.ts",
+   "arquivo": "src/hooks/use-toast.ts",
    "importado_por": 35
   },
   {
@@ -241,9 +241,11 @@
   "supabase/functions/ranking-api/escopo_time_test.ts",
   "supabase/functions/ranking-api/time_test.ts",
   "supabase/functions/receive-catalog-sync/receive-catalog-sync_test.ts",
+  "supabase/functions/receive-credit-decision/condicoes_do_financeiro_test.ts",
   "supabase/functions/receive-design-sync/contract_test.ts",
   "supabase/functions/receive-pode-fechar/logica_test.ts",
   "supabase/functions/receive-quote-sync/pdf_url_guard_test.ts",
+  "supabase/functions/receive-quote-sync/reaberto_test.ts",
   "supabase/functions/receive-quote-sync/security_test.ts",
   "supabase/functions/recompute-stage-baselines/janela_test.ts",
   "supabase/functions/scheduled-reports-runner/entidade_test.ts",
@@ -252,8 +254,8 @@
   "supabase/functions/send-cadence-alert/alerta_test.ts",
   "supabase/functions/send-multichannel-message/authz_test.ts",
   "supabase/functions/send-password-reset/authz_test.ts",
+  "supabase/functions/send-quote-to-client/anexo_test.ts",
   "supabase/functions/send-quote-to-client/authz_test.ts",
-  "supabase/functions/send-quote-to-client/pdf_fallback_test.ts",
   "supabase/functions/send-quote-to-client/regras_do_orcamento_test.ts",
   "supabase/functions/send-transactional-email/callers_test.ts",
   "supabase/functions/send-transactional-email/contract_test.ts",
@@ -281,8 +283,13 @@
  "modulos_mais_acoplados": [
   {
    "modulo": "pages",
-   "depende_de": 142,
+   "depende_de": 143,
    "importado_por": 3
+  },
+  {
+   "modulo": "lib",
+   "depende_de": 10,
+   "importado_por": 113
   },
   {
    "modulo": "hooks",
@@ -290,19 +297,14 @@
    "importado_por": 95
   },
   {
-   "modulo": "lib",
-   "depende_de": 10,
-   "importado_por": 111
-  },
-  {
    "modulo": "components/ui",
    "depende_de": 3,
-   "importado_por": 108
+   "importado_por": 109
   },
   {
    "modulo": "integrations/supabase",
-   "depende_de": 0,
-   "importado_por": 110
+   "depende_de": 1,
+   "importado_por": 111
   },
   {
    "modulo": "contexts",

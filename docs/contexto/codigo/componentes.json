@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1446,
+ "total": 1455,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -102,7 +102,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 173,
+   "linhas": 175,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -10346,6 +10346,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/layout/DemonstracaoBanner.tsx",
+   "exports": [
+    "DemonstracaoBanner"
+   ],
+   "export_default": null,
+   "linhas": 32,
+   "dominio": "components/layout",
+   "hooks_locais": [
+    "useDemonstracao"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/layout/ProductionDbWarningBanner.tsx",
    "exports": [
     "ProductionDbWarningBanner"
@@ -11217,6 +11233,55 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/orders/CancelamentoPedidoCard.tsx",
+   "exports": [
+    "CancelamentoPedidoCard"
+   ],
+   "export_default": null,
+   "linhas": 161,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useCaminhoDoCancelamento",
+    "useCancelamentos",
+    "usePedirCancelamento"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/CancelamentoResumo.tsx",
+   "exports": [
+    "CancelamentoResumo"
+   ],
+   "export_default": null,
+   "linhas": 112,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useDecidirCancelamento",
+    "useDesistirCancelamento"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+   "exports": [
+    "CondicoesDoFinanceiroCard"
+   ],
+   "export_default": null,
+   "linhas": 79,
+   "dominio": "components/orders",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/orders/DadosDosSetoresCard.tsx",
    "exports": [
     "DadosDosSetoresCard"
@@ -11242,6 +11307,23 @@
    "dominio": "components/orders",
    "hooks_locais": [
     "useGravarPedidoSetores"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/DirecaoCard.tsx",
+   "exports": [
+    "DirecaoCard"
+   ],
+   "export_default": null,
+   "linhas": 79,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useDefinirDirecao",
+    "useDirecao"
    ],
    "tabelas": [],
    "edges": [],
@@ -11289,7 +11371,7 @@
     "OrderItemsCard"
    ],
    "export_default": null,
-   "linhas": 52,
+   "linhas": 61,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],
@@ -11354,6 +11436,23 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/QuemGrava.tsx",
+   "exports": [
+    "QuemGrava"
+   ],
+   "export_default": null,
+   "linhas": 66,
+   "dominio": "components/orders",
+   "hooks_locais": [
+    "useDefinirQuemGrava",
+    "useQuemGrava"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -12691,7 +12790,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 279,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -12735,6 +12834,22 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 2,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/RegistrarMudancaDialog.tsx",
+   "exports": [
+    "RegistrarMudancaDialog"
+   ],
+   "export_default": null,
+   "linhas": 112,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useRegistrarMudanca"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
    "orfao": false
   },
   {
@@ -16933,6 +17048,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/ClientesDeTesteCard.tsx",
+   "exports": [
+    "ClientesDeTesteCard"
+   ],
+   "export_default": null,
+   "linhas": 303,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useMarcaDeTeste"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/CustomFieldsManager.tsx",
    "exports": [
     "CustomFieldsManager"
@@ -16947,6 +17078,22 @@
     "team_custom_fields",
     "teams"
    ],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/settings/DemonstracaoCard.tsx",
+   "exports": [
+    "DemonstracaoCard"
+   ],
+   "export_default": null,
+   "linhas": 47,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useDemonstracao"
+   ],
+   "tabelas": [],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -17868,7 +18015,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 633,
+   "usado_por": 634,
    "orfao": false
   },
   {
@@ -17902,7 +18049,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 661,
+   "usado_por": 668,
    "orfao": false
   },
   {
@@ -17934,7 +18081,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 812,
+   "usado_por": 817,
    "orfao": false
   },
   {
@@ -18005,7 +18152,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 157,
+   "usado_por": 160,
    "orfao": false
   },
   {
@@ -18043,7 +18190,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 13,
+   "usado_por": 14,
    "orfao": false
   },
   {
@@ -18076,7 +18223,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 251,
+   "usado_por": 255,
    "orfao": false
   },
   {
@@ -18090,7 +18237,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 198,
+   "usado_por": 204,
    "orfao": false
   },
   {
@@ -18230,7 +18377,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 183,
+   "usado_por": 184,
    "orfao": false
   },
   {
@@ -18321,7 +18468,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 388,
+   "usado_por": 391,
    "orfao": false
   },
   {
@@ -18349,7 +18496,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 78,
+   "usado_por": 79,
    "orfao": false
   },
   {
@@ -18399,7 +18546,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 84,
+   "usado_por": 87,
    "orfao": false
   },
   {
@@ -19906,7 +20053,7 @@
     "AuthProvider"
    ],
    "export_default": null,
-   "linhas": 228,
+   "linhas": 240,
    "dominio": "contexts",
    "hooks_locais": [
     "useAuth",
@@ -19918,7 +20065,7 @@
     "salespeople"
    ],
    "edges": [],
-   "usado_por": 112,
+   "usado_por": 113,
    "orfao": false
   },
   {
@@ -20099,7 +20246,7 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 206,
+   "linhas": 211,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder",
@@ -20832,11 +20979,12 @@
     "AlteracoesDePedido"
    ],
    "export_default": "AlteracoesDePedido",
-   "linhas": 166,
+   "linhas": 217,
    "dominio": "pages",
    "hooks_locais": [
     "useAlteracoesPedido",
     "useAprovadoresDeAlteracao",
+    "useCancelamentos",
     "useDefinirAprovador",
     "useUserRoles"
    ],
@@ -21449,7 +21597,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 418,
+   "linhas": 435,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",
@@ -22319,7 +22467,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 893,
+   "linhas": 896,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22327,6 +22475,7 @@
     "useDealsForQuotes",
     "useDeleteQuote",
     "useFormDraft",
+    "useMudancasPedidas",
     "useParametroOrcamento",
     "useQuoteSummary",
     "useQuotes",

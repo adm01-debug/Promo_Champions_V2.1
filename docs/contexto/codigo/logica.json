@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 122,
+ "total": 124,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 100,
+  "lib": 102,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -410,7 +410,7 @@
     "supabase"
    ],
    "export_default": null,
-   "linhas": 17,
+   "linhas": 19,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 650,
+   "usado_por": 654,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -507,6 +507,7 @@
     "hooks/produtores",
     "hooks/profile",
     "hooks/purchase-intelligence",
+    "hooks/quotes",
     "hooks/race",
     "hooks/reporting",
     "hooks/reports",
@@ -584,7 +585,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 29554,
+   "linhas": 29812,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -593,7 +594,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 34,
+   "usado_por": 36,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -610,6 +611,7 @@
     "hooks/deal-workspace",
     "hooks/gamification",
     "hooks/orders",
+    "hooks/quotes",
     "hooks/reporting",
     "hooks/sales",
     "hooks/security",
@@ -1199,6 +1201,34 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/demonstracao.ts",
+   "camada": "lib",
+   "exports": [
+    "AVISO_SO_LEITURA",
+    "definirDemonstracao",
+    "donoDaDemonstracao",
+    "fetchComDemonstracao",
+    "ouvirDemonstracao"
+   ],
+   "export_default": null,
+   "linhas": 89,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "hooks/admin",
+    "integrations/supabase"
+   ],
+   "coberto_por_testes": 2,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/draftMigration.ts",
    "camada": "lib",
    "exports": [
@@ -1367,6 +1397,30 @@
     "hooks/experiments"
    ],
    "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/fraseDoErro.ts",
+   "camada": "lib",
+   "exports": [
+    "fraseDoErro"
+   ],
+   "export_default": null,
+   "linhas": 6,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "hooks/admin",
+    "hooks/quotes"
+   ],
+   "coberto_por_testes": 0,
    "orfao": false
   },
   {
@@ -1657,7 +1711,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 208,
+   "usado_por": 209,
    "usado_por_modulos": [
     "components/admin",
     "components/analytics",
@@ -1703,6 +1757,7 @@
     "components/revops",
     "components/roi",
     "components/sales",
+    "components/settings",
     "components/shared",
     "components/territories",
     "components/territory-optimization",
