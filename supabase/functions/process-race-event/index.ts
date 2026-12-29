@@ -194,6 +194,7 @@ Deno.serve(withRequestId('process-race-event', async (req, _ctx) => {
       const { count: otherSales } = await supabase
         .from('sales')
         .select('id', { count: 'exact', head: true })
+        .eq('eh_teste', false)
         .eq('salesperson_id', salespersonId)
         .eq('client_name', saleClientName)
         .in('status', COUNTED_SALE_STATUSES)
@@ -407,6 +408,7 @@ Deno.serve(withRequestId('process-race-event', async (req, _ctx) => {
       const { count: recentSalesCount } = await supabase
         .from('sales')
         .select('id', { count: 'exact', head: true })
+        .eq('eh_teste', false)
         .eq('salesperson_id', salespersonId)
         .in('status', COUNTED_SALE_STATUSES)
         .gte('created_at', oneHourAgo);
@@ -419,6 +421,7 @@ Deno.serve(withRequestId('process-race-event', async (req, _ctx) => {
       const { data: lastSales } = await supabase
         .from('sales')
         .select('id, status')
+        .eq('eh_teste', false)
         .eq('salesperson_id', salespersonId)
         .order('created_at', { ascending: false })
         .limit(3);

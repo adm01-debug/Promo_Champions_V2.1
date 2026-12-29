@@ -110,6 +110,7 @@ const closerMainItems: MenuItem[] = [
 ];
 
 const gestaoMainItems: MenuItem[] = [
+  { title: 'Pipeline', url: '/pipeline', icon: Kanban },
   { title: 'Vendedores', url: '/vendedores', icon: Users },
   { title: 'Alterações de pedido', url: '/alteracoes-de-pedido', icon: FileText },
   { title: 'Metas', url: '/metas', icon: Target },

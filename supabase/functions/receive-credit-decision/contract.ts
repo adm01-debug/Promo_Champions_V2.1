@@ -3,7 +3,7 @@
  *
  * Envelope (mesmo formato dos demais webhooks inbound do CRM):
  *   headers: x-webhook-signature: sha256=<hex>, x-webhook-event, x-correlation-key
- *   body:    { event: 'credito.decidido', correlation_key, payload }
+ *   body:    { event: 'credito.decidido' | 'pedido.modo_fiscal_alterado', correlation_key, payload }
  *   secret:  FINANCE_CREDITO_WEBHOOK_SECRET
  *
  * Sem Supabase e sem rede para poder ser testado.
@@ -11,6 +11,12 @@
 import { z } from "npm:zod@3";
 
 export const CREDIT_DECISION_EVENT = "credito.decidido";
+/** O Financeiro mudou o modo fiscal depois de aprovar o pedido. */
+export const FISCAL_MODE_EVENT = "pedido.modo_fiscal_alterado";
+
+const ModoFiscal = z.enum(["remessa_e_venda_apos_entrega", "venda_na_saida"], {
+  errorMap: () => ({ message: "modo_fiscal deve ser 'remessa_e_venda_apos_entrega' ou 'venda_na_saida'" }),
+});
 
 export const CreditDecisionPayloadSchema = z.object({
   pedido_id: z.string().uuid({ message: "pedido_id deve ser um UUID" }),
@@ -22,6 +28,21 @@ export const CreditDecisionPayloadSchema = z.object({
   parcelas_max: z.number().int().positive().max(60).optional().nullable(),
   parecer: z.string().max(2000).optional().nullable(),
   decidido_em: z.string().optional().nullable(),
+  // Definidos pelo Financeiro no pedido. Opcionais: o formato antigo não os traz.
+  sinal_percentual: z.number().min(0).max(100).optional().nullable(),
+  sinal_valor: z.number().nonnegative().optional().nullable(),
+  // Texto livre: valor que o Champions não conhece não para o crédito, fica "a conferir" no pedido.
+  modo_fiscal: z.string().trim().max(200).optional().nullable(),
+  modo_fiscal_versao: z.number().int().positive().optional().nullable(),
+  motivo_recusa: z.enum(["credito", "margem", "outro"]).optional().nullable().catch(null),
+});
+
+export const FiscalModePayloadSchema = z.object({
+  pedido_id: z.string().uuid({ message: "pedido_id deve ser um UUID" }),
+  analise_id: z.string().min(1, { message: "analise_id e obrigatorio" }),
+  modo_fiscal: ModoFiscal,
+  modo_fiscal_versao: z.number().int().positive({ message: "modo_fiscal_versao comeca em 1" }),
+  motivo: z.string().trim().min(1, { message: "motivo e obrigatorio" }).max(2000),
 });
 
 export type CreditDecisionPayload = z.infer<typeof CreditDecisionPayloadSchema>;

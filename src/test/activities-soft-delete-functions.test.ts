@@ -26,20 +26,20 @@ const FUNCTIONS = [
   'get_semantic_coverage',
 ] as const;
 
-/** Corpo ($$ … $$) da última definição de `fn` nas migrations, com o arquivo. */
+/** Corpo ($$ … $$ ou $function$ … $function$) da última definição de `fn` nas migrations, com o arquivo. */
 function lastDefinition(fn: string): { file: string; body: string } {
   const files = fs
     .readdirSync(MIGRATIONS_DIR)
     .filter(f => f.endsWith('.sql'))
     .sort();
   const re = new RegExp(
-    `CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?AS\\s+\\$\\$([\\s\\S]*?)\\$\\$`,
+    `CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?AS\\s+(\\$\\w*\\$)([\\s\\S]*?)\\1`,
     'gi'
   );
   let found: { file: string; body: string } | null = null;
   for (const file of files) {
     const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
-    for (const m of sql.matchAll(re)) found = { file, body: m[1]! };
+    for (const m of sql.matchAll(re)) found = { file, body: m[2]! };
   }
   if (!found) throw new Error(`nenhuma migration define public.${fn}`);
   return found;

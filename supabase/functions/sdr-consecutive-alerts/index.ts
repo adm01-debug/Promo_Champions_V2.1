@@ -40,6 +40,7 @@ async function getUnderperformingSDRs(
   const { data: sdrs, error: sdrsError } = await supabase
     .from('salespeople')
     .select('id, name, email, role')
+    .eq('eh_teste', false)
     .in('role', ['sdr', 'hybrid'])
     .eq('is_active', true)
     .limit(500);

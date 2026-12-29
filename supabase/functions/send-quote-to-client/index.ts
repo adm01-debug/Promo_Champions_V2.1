@@ -3,6 +3,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { escapeHtml } from "../_shared/html-escape.ts";
 import { getServiceClient, getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { extrairCaminhoPdf } from "../_shared/quote-pdf-url.ts";
+import { type AnexoPdf, montarAnexoPdf } from "./anexo.ts";
 import { assuntoDaProposta } from "./assunto.ts";
 
 interface SendQuoteRequest {
@@ -90,7 +91,7 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
 
   const { data: quote, error: quoteErr } = await svcSupabase
     .from("quotes")
-    .select("id, quote_number, client_name, client_email, client_phone, total_value, valid_until, pdf_url, client_id, notes, created_by")
+    .select("id, quote_number, client_name, client_email, total_value, valid_until, pdf_url, client_id, notes, created_by")
     .eq("id", body.quote_id)
     .maybeSingle();
 
@@ -175,22 +176,14 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
 
   const results: Record<string, unknown> = {};
 
-  // Gerar signed URL (30 dias) se houver PDF.
+  // O PDF vai ANEXADO. O cliente não recebe link: decisão do dono de 27/12/2026 (nada por
+  // link público). `pdf_url` só diz onde o arquivo está no bucket privado `quote-pdfs`.
   //
-  // NUNCA caia de volta para `quote.pdf_url`: o bucket `quote-pdfs` é privado
-  // (supabase/schema.sql, bucket criado com `public` = false; migration
-  // 20260402110607 fez `UPDATE storage.buckets SET public = false`) e
-  // `pdf_url` guarda o endereço no formato
-  // `/storage/v1/object/public/quote-pdfs/...`, que com bucket privado responde
-  // 404. O fallback antigo mandava link morto ao cliente por e-mail e WhatsApp
-  // registrando só um `console.warn` — ninguém ficava sabendo.
-  //
-  // DECISÃO: falha ao assinar NÃO aborta o envio. A mensagem sem link ainda tem
-  // valor comercial (valor, validade e a mensagem do vendedor) e o cliente pode
-  // pedir o PDF ao vendedor; abortar deixaria a proposta parada por um problema
-  // de storage. Em troca, o chamador distingue os dois casos pela resposta:
-  // `pdf_attached` (boolean) e `pdf_error` (motivo, ou null).
-  let signedPdfUrl: string | null = null;
+  // DECISÃO: falha ao ler o arquivo NÃO aborta o envio. A mensagem sem o PDF ainda tem
+  // valor comercial (valor, validade e a mensagem do vendedor); abortar deixaria a proposta
+  // parada por um problema de storage. Em troca, o chamador distingue os dois casos pela
+  // resposta: `pdf_attached` (boolean) e `pdf_error` (motivo, ou null).
+  let anexo: AnexoPdf | null = null;
   let pdfError: string | null = null;
   if (quote.pdf_url) {
     try {
@@ -198,44 +191,40 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
       if (!pdfPath) {
         pdfError = "pdf_url fora do padrão do bucket quote-pdfs";
       } else {
-        const { data: signed, error: signErr } = await svcSupabase.storage
+        const { data: arquivo, error: baixarErr } = await svcSupabase.storage
           .from("quote-pdfs")
-          .createSignedUrl(pdfPath, 60 * 60 * 24 * 30);
-        if (signErr || !signed?.signedUrl) {
-          pdfError = signErr?.message ?? "createSignedUrl não devolveu URL";
+          .download(pdfPath);
+        if (baixarErr || !arquivo) {
+          // O cliente de storage devolve "{}" como mensagem quando o arquivo não existe.
+          const detalhe = baixarErr?.message;
+          pdfError = detalhe && detalhe !== "{}" ? detalhe : "arquivo não encontrado no armazenamento";
         } else {
-          signedPdfUrl = signed.signedUrl;
+          anexo = montarAnexoPdf(new Uint8Array(await arquivo.arrayBuffer()), quote.quote_number);
         }
       }
     } catch (e) {
       pdfError = e instanceof Error ? e.message : String(e);
     }
-
     if (pdfError) {
       // `error`, não `warn`: o cliente recebe a proposta sem o PDF.
-      console.error("[send-quote-to-client] PDF não anexado, enviando sem link:", {
+      console.error("[send-quote-to-client] PDF não anexado:", {
         quote_id: body.quote_id,
         motivo: pdfError,
       });
     }
   }
 
-  // Fallback de contato: cotações manuais não preenchem client_email/
-  // client_phone — resolve pelo cadastro do cliente vinculado.
+  // Fallback de contato: cotações manuais não preenchem client_email — resolve
+  // pelo cadastro do cliente vinculado.
   let clientEmail = quote.client_email as string | null;
-  let clientPhone = quote.client_phone as string | null;
-  if ((!clientEmail || !clientPhone) && quote.client_id) {
+  if (!clientEmail && quote.client_id) {
     const { data: cli } = await svcSupabase
       .from("clients")
-      .select("email, phone")
+      .select("email")
       .eq("id", quote.client_id)
       .maybeSingle();
-    clientEmail = clientEmail ?? cli?.email ?? null;
-    clientPhone = clientPhone ?? cli?.phone ?? null;
+    clientEmail = cli?.email ?? null;
   }
-
-  const pdfLine = signedPdfUrl ? `\n\nAcesse a proposta: ${signedPdfUrl}` : "";
-  const customLine = body.custom_message ? `\n\n${body.custom_message}` : "";
 
   // ── Email ──
   if (channels.includes("email") && clientEmail) {
@@ -247,8 +236,9 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
         html: `<p>Olá ${escapeHtml(quote.client_name) || "cliente"},</p>
                <p>Segue sua proposta no valor de <strong>R$ ${Number(quote.total_value).toFixed(2)}</strong>.</p>
                ${quote.valid_until ? `<p>Válida até ${new Date(quote.valid_until).toLocaleDateString("pt-BR")}.</p>` : ""}
-               ${signedPdfUrl ? `<p><a href="${escapeHtml(signedPdfUrl)}">Acessar proposta em PDF</a></p>` : ""}
+               ${anexo ? "<p>A proposta em PDF está anexada a este e-mail.</p>" : ""}
                ${body.custom_message ? `<p>${escapeHtml(body.custom_message)}</p>` : ""}`,
+        ...(anexo ? { attachments: [anexo] } : {}),
       };
 
       const { data, error } = await svcSupabase.functions.invoke("send-transactional-email", {
@@ -263,34 +253,17 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
   }
 
   // ── WhatsApp ──
-  if (channels.includes("whatsapp") && clientPhone) {
-    try {
-      const msg = `Olá ${quote.client_name || "cliente"}! Sua proposta ${quote.quote_number} está pronta.\nValor: R$ ${Number(quote.total_value).toFixed(2)}${pdfLine}${customLine}`;
-      const { data, error } = await svcSupabase.functions.invoke("send-multichannel-message", {
-        body: {
-          ownerId: auth.userId,
-          channel: "whatsapp",
-          to: clientPhone,
-          body: msg,
-        },
-      });
-      const result = data as { ok?: boolean; error?: string } | null;
-      results.whatsapp = error
-        ? { error: error.message }
-        : result?.ok
-          ? { ok: true, data: result }
-          : { error: result?.error ?? "multichannel_send_failed" };
-    } catch (e) {
-      results.whatsapp = { error: e instanceof Error ? e.message : String(e) };
-    }
-  } else if (channels.includes("whatsapp")) {
-    results.whatsapp = { skipped: "sem client_phone" };
+  // Quem manda WhatsApp ao cliente é o Zapp, nunca o Champions direto. Até o pedido de
+  // envio ao Zapp existir, o canal responde que ainda não está disponível.
+  if (channels.includes("whatsapp")) {
+    results.whatsapp = { skipped: "disponível quando o Zapp estiver ligado" };
   }
 
   // ── Marcar como enviado ──
-  const anySuccess = Object.values(results).some(
-    (r) => typeof r === "object" && r !== null && "ok" in (r as object)
-  );
+  const enviados = Object.entries(results)
+    .filter(([, r]) => typeof r === "object" && r !== null && "ok" in r)
+    .map(([canal]) => canal);
+  const anySuccess = enviados.length > 0;
 
   if (anySuccess) {
     await svcSupabase
@@ -314,12 +287,12 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
           user_id: auth.userId,
           type: "proposal",
           content:
-            `Proposta ${quote.quote_number} enviada via ${channels.join(", ")}`,
+            `Proposta ${quote.quote_number} enviada via ${enviados.join(", ")}`,
           metadata: {
             quote_id: body.quote_id,
             quote_number: quote.quote_number,
-            channels,
-            pdf_attached: signedPdfUrl !== null,
+            channels: enviados,
+            pdf_attached: anexo !== null,
           },
         });
 
@@ -335,9 +308,8 @@ Deno.serve(withRequestId("send-quote-to-client", async (req, _ctx) => {
     JSON.stringify({
       success: anySuccess,
       channels: results,
-      pdf_url: signedPdfUrl,
-      // Deixa explícito para o chamador se o link foi anexado às mensagens.
-      pdf_attached: signedPdfUrl !== null,
+      // Deixa explícito para o chamador se o PDF foi anexado.
+      pdf_attached: anexo !== null,
       pdf_error: pdfError,
     }),
     { status: 200, headers: { ...responseCorsHeaders, "Content-Type": "application/json" } }

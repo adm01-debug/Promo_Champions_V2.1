@@ -7,7 +7,7 @@
 //    - Destino: upsert em public.quotes (por external_quote_id)
 //    - Resposta: { status: "ok"|"duplicate_ignored", ... }
 //
-// B) Fluxo PromoGifts — header x-webhook-event presente
+// B) Fluxo PromoGifts — header x-webhook-event ou x-event presente
 //    - Secret: PROMOGIFTS_WEBHOOK_SECRET
 //    - Headers: x-webhook-signature (hex), x-webhook-event, x-correlation-key
 //    - Body:   { event, payload, correlation_key }
@@ -305,6 +305,19 @@ function isUuid(v: unknown): v is string {
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 }
 
+/** Os dois avisos que podem querer dizer "reaberto". Os outros só atualizam o espelho. */
+const EVENTOS_DE_SITUACAO = new Set(["quote.pending", "quote.draft"]);
+
+/** Aviso sem chave própria: o mesmo orçamento, na mesma situação e na mesma hora, é o mesmo aviso. */
+function chaveDoAviso(payload: unknown): string | undefined {
+  const p = payload as Record<string, unknown> | null | undefined;
+  if (typeof p?.quote_id !== "string" || typeof p.status !== "string" || typeof p.event_at !== "string") return undefined;
+  return `gifts:${p.quote_id}:${p.status}:${p.event_at}`;
+}
+
+/** Nome do evento no cabeçalho: x-webhook-event, ou x-event do despachante do Gifts. */
+const eventoDoCabecalho = (req: Request) => req.headers.get("x-webhook-event") ?? req.headers.get("x-event");
+
 async function handlePromoGifts(
   supabase: SupabaseClient,
   rawBody: string,
@@ -344,6 +357,8 @@ async function handlePromoGifts(
   let parsed: {
     event?: string;
     payload?: Record<string, unknown>;
+    // O despachante de avisos do Gifts manda { event, timestamp, version, data }, sem correlation_key.
+    data?: Record<string, unknown>;
     correlation_key?: string;
   };
   try { parsed = JSON.parse(rawBody); }
@@ -353,8 +368,8 @@ async function handlePromoGifts(
   }
 
   const event = parsed.event ?? headerEvent ?? undefined;
-  const correlationKey = parsed.correlation_key ?? headerCorrelation ?? undefined;
-  const payload = parsed.payload;
+  const payload = parsed.payload ?? parsed.data;
+  const correlationKey = parsed.correlation_key ?? headerCorrelation ?? chaveDoAviso(payload);
 
   const missing: string[] = [];
   if (!isBoundedText(event, MAX_EVENT_LENGTH)) missing.push("event");
@@ -441,18 +456,41 @@ async function handlePromoGifts(
     return json(req, { ok: false, error: "internal", request_id: requestId }, 500);
   }
 
+  // Reaberto no Gifts: o orçamento volta a rascunho e o cartão ao funil. Quem decide se vale é o banco.
+  let situacao: string | null = null;
+  if (EVENTOS_DE_SITUACAO.has(event!)) {
+    const { data, error } = await supabase.rpc("orcamento_situacao_do_gifts" as never, {
+      p_external_quote_id: quoteId,
+      p_status: p.status ?? null,
+      p_old_status: p.old_status ?? null,
+      p_ocorrido_em: p.event_at ?? null,
+    } as never);
+    if (error) {
+      // Libera a chave: o Gifts tenta de novo e o aviso não se perde.
+      await releaseDedupeReservation(supabase, dedupeReservationId);
+      console.error("[receive-quote-sync/promogifts] situacao failed", error);
+      await logInbound(supabase, {
+        status: "upsert_failed", http_status: 500, event, correlation_key: correlationKey,
+        external_quote_id: quoteId, error_message: error.message, payload: parsed, source: "promogifts",
+      });
+      return json(req, { ok: false, error: "internal", request_id: requestId }, 500);
+    }
+    situacao = (data as { resultado?: string } | null)?.resultado ?? null;
+  }
+
   await logInbound(supabase, {
     status: "processed", http_status: 200, event, correlation_key: correlationKey,
     external_quote_id: quoteId, payload: parsed, source: "promogifts",
+    ...(situacao ? { error_message: `situacao: ${situacao}` } : {}),
   });
 
-  return json(req, { ok: true, status: "processed", quote_id: quoteId }, 200);
+  return json(req, { ok: true, status: "processed", quote_id: quoteId, ...(situacao ? { situacao } : {}) }, 200);
 }
 
 // ─── Handler principal ─────────────────────────────────────────────────────
 // `source` segue o roteamento interno: header de evento => fluxo PromoGifts, senao V4 legado.
 Deno.serve(comRegistroDeEntradaWebhook(
-  { source: (req) => (req.headers.get("x-webhook-event") ? "promogifts" : "v4") },
+  { source: (req) => (eventoDoCabecalho(req) ? "promogifts" : "v4") },
   withRequestId('receive-quote-sync', async (req, ctx) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: getCorsHeaders(req) });
 
@@ -478,12 +516,11 @@ Deno.serve(comRegistroDeEntradaWebhook(
   const signatureHeader =
     req.headers.get("x-webhook-signature") ??
     req.headers.get("X-Webhook-Signature") ?? "";
-  const headerEvent =
-    req.headers.get("x-webhook-event") ?? req.headers.get("X-Webhook-Event");
+  const headerEvent = eventoDoCabecalho(req);
   const headerCorrelation =
     req.headers.get("x-correlation-key") ?? req.headers.get("X-Correlation-Key");
 
-  // Roteamento: presença de x-webhook-event ⇒ fluxo PromoGifts.
+  // Roteamento: presença do nome do evento no cabeçalho ⇒ fluxo PromoGifts.
   if (headerEvent) {
     return handlePromoGifts(supabase, rawBody, signatureHeader, headerEvent, headerCorrelation, ctx.requestId, req);
   }
