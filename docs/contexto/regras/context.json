@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9a0ab7a44b5fc3cfefca39347b7437f9c08fed4e",
+  "sha": "533b743d3ea690291a3fa46822b3ca755fceee58",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 15:03 UTC",
-  "files_total": 5180,
-  "code_files": 4717,
-  "code_lines": 685040
+  "generated_at": "2026-12-29 16:23 UTC",
+  "files_total": 5193,
+  "code_files": 4730,
+  "code_lines": 687513
  },
  "version": "1.3.2",
- "facts_hash": "d855855f44c0a396",
+ "facts_hash": "8d8944c08a1bcced",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1836,
-   ".ts": 1659,
-   ".sql": 1119,
+   ".tsx": 1840,
+   ".ts": 1662,
+   ".sql": 1125,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -8781,6 +8781,20 @@
       "name": "lembrete_aprovacao_task_id",
       "type": "uuid",
       "fk": "tasks.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "aprovacao_em_espera",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "provas_superadas",
+      "type": "uuid[] default '{}'::uuid[] not null",
+      "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
      }
@@ -26490,6 +26504,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cortesia",
+      "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -37914,6 +37935,250 @@
     "comment": "Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu.",
     "origin": "migration"
    },
+   "private.acesso_dp": {
+    "columns": [
+     {
+      "name": "evento_id",
+      "type": "uuid not null primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "dp_colaborador_id",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "acao",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "vale_de",
+      "type": "timestamp with time zone not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "ocorrido_em",
+      "type": "timestamp with time zone not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "recebido_em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "aplicado_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "auth_user_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "resultado",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "origem",
+      "type": "text default 'acesso'::text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint acesso_dp_acao_check CHECK ((acao = ANY (ARRAY['revogar'::text, 'provisionar'::text])))",
+     "constraint acesso_dp_origem_check CHECK ((origem = ANY (ARRAY['acesso'::text, 'cadastro'::text, 'par'::text])))",
+     "constraint acesso_dp_resultado_check CHECK ((resultado = ANY (ARRAY['bloqueado'::text, 'liberado'::text, 'sem_conta'::text, 'superado'::text, 'unico_administrador'::text, 'retirada_vale'::text])))"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.",
+    "origin": "migration"
+   },
+   "private.colaborador_dp": {
+    "columns": [
+     {
+      "name": "dp_colaborador_id",
+      "type": "text not null primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "nome",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "email_corporativo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "cargo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "ativo",
+      "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "atualizado_em",
+      "type": "timestamp with time zone not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "evento_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "auth_user_id",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "confirmado_por",
+      "type": "uuid",
+      "fk": "users.id ON DELETE SET NULL",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "confirmado_em",
+      "type": "timestamp with time zone",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint colaborador_dp_auth_user_id_key UNIQUE (auth_user_id)",
+     "constraint colaborador_dp_auth_user_id_fkey FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL",
+     "constraint colaborador_dp_confirmado_por_fkey FOREIGN KEY (confirmado_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.",
+    "origin": "migration"
+   },
+   "private.colaborador_dp_trilha": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "bigint generated always as identity not null primary key",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "dp_colaborador_id",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "acao",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "auth_user_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "motivo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "feito_por",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "feito_em",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [
+     "constraint colaborador_dp_trilha_acao_check CHECK ((acao = ANY (ARRAY['confirmado'::text, 'desfeito'::text])))"
+    ],
+    "src": "supabase/schema.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "chave_mestra_registro": {
     "columns": [
      {
@@ -40218,6 +40483,28 @@
     ],
     "constraints": [],
     "src": "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
+    "comment": "",
+    "origin": "migration"
+   },
+   "resposta": {
+    "columns": [
+     {
+      "name": "n",
+      "type": "int",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/item_sem_valor_assertions.sql"
+     },
+     {
+      "name": "r",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/item_sem_valor_assertions.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
     "comment": "",
     "origin": "migration"
    },
@@ -54449,6 +54736,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_quotes_avisa_valor_pendente",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "quotes",
+    "function": "tg_quotes_avisa_valor_pendente",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_quotes_guard_client_approval",
     "when": "BEFORE INSERT OR UPDATE OF STATUS",
     "table": "quotes",
@@ -62684,7 +62980,7 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FORBIDDEN] Só o vendedor …",
+    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; v_ja_espera boolean; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FOR …",
     "raises": [
      "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
      "[QUOTE_NOT_FOUND] Orçamento não encontrado",
@@ -65244,22 +65540,17 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_regra text; v_completo boolean; v_abertura boolean; v_mail text; v_ids uuid[]; v_n integer; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); IF v_dp IS NULL THEN RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente'; END IF; IF e.tipo = 'comissao.percentual.definido' THEN v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''), NULLIF(b …",
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_regra text; v_completo boolean; v_abertura boolean; v_n integer; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); IF v_dp IS NULL THEN RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente'; END IF; IF e.tipo = 'comissao.percentual.definido' THEN v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ' …",
     "raises": [
      "origem_nao_e_dono: % nao publica %",
      "evento_sem_colaborador: ids.dp_colaborador_id ausente",
      "percentual_incompleto: faltam percentual e vigencia_inicio, ou a data do fim",
-     "encerramento_sem_regra: o aviso nao diz qual regra termina",
-     "vendedor_ambiguo: % cadastros com o mesmo e-mail"
+     "encerramento_sem_regra: o aviso nao diz qual regra termina"
     ],
     "tables": [
-     "SET",
-     "auth",
      "e",
      "evento_inbox",
-     "private",
-     "salespeople",
-     "v_ids"
+     "private"
     ]
    },
    "tg_quotes_moeda_da_integracao": {
@@ -66295,9 +66586,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE) AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson')",
+    "body": "SELECT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_uid AND u.banned_until > now()) OR (EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE) AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))",
     "raises": [],
     "tables": [
+     "auth",
      "salespeople",
      "user_roles"
     ]
@@ -66618,6 +66910,346 @@
      "evento_publicacao_falha",
      "orders",
      "outbox"
+    ]
+   },
+   "ha_outro_administrador": {
+    "args": "p_uid uuid, p_agora timestamp with time zone",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT EXISTS ( SELECT 1 FROM public.user_roles r JOIN auth.users u ON u.id = r.user_id WHERE r.role::text = 'admin' AND r.user_id IS DISTINCT FROM p_uid AND u.email_confirmed_at IS NOT NULL AND (u.banned_until IS NULL OR u.banned_until <= p_agora) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id AND s.eh_teste))",
+    "raises": [],
+    "tables": [
+     "auth",
+     "p_uid",
+     "salespeople",
+     "user_roles"
+    ]
+   },
+   "acesso_retirada_em_vigor": {
+    "args": "p_dp text, p_agora timestamp with time zone",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT r.evento_id FROM private.acesso_dp r WHERE r.dp_colaborador_id = p_dp AND r.origem = 'acesso' AND r.acao = 'revogar' AND r.vale_de <= p_agora AND NOT EXISTS (SELECT 1 FROM private.acesso_dp p WHERE p.dp_colaborador_id = p_dp AND p.origem = 'acesso' AND p.acao = 'provisionar' AND p.vale_de <= p_agora AND p.ocorrido_em > r.ocorrido_em AND (p.vale_de >= r.vale_de OR r.vale_de <= p.ocorrido_em)) ORDER BY r.ocorrido_em DESC, r.evento_id DESC LIMIT 1",
+    "raises": [],
+    "tables": [
+     "private"
+    ]
+   },
+   "acesso_aplicar": {
+    "args": "p_agora timestamp with time zone DEFAULT now(",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE a private.acesso_dp%ROWTYPE; v_sp uuid; v_uid uuid; v_fez text; v_nome text; v_vale uuid; v_fora boolean; v_n integer := 0; BEGIN PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar')); FOR a IN SELECT * FROM private.acesso_dp WHERE aplicado_em IS NULL AND vale_de <= p_agora ORDER BY ocorrido_em, vale_de, evento_id FOR UPDATE LOOP v_sp := NULL; v_uid := NULL; v_nome := NULL; SELECT v.sp, COALESCE(c.uid, v.uid), COALESCE(c.nome, v.nome) INTO v_sp, v_uid, v_nome FROM (SELECT 1) um LEFT JOIN LATERAL (SELECT x.auth_user_id AS uid, x.nome FROM private.colaborador_dp x WHERE x.dp_colaborador_id = a.dp_colaborador_id AND x.confirmado_em IS NOT NULL) c ON true LEFT JOIN LATERAL (S …",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "LOOP",
+     "a",
+     "auth",
+     "notifications",
+     "private",
+     "salespeople",
+     "user_roles",
+     "v_sp",
+     "v_uid"
+    ]
+   },
+   "acesso_tratar_evento": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_inicio text; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; IF lower(btrim(COALESCE(e.dados->>'sistema', ''))) !~ '^(promo[_ -]?)?champions([_ -]?v[0-9._]+)?$' THEN RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'outro_sistema'); END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); v_inicio := NULLIF(btrim(COALESCE(e.dados #>> '{vigencia,inicio}', '')), ''); IF v_dp IS NULL OR v_inicio IS NULL THEN RAISE EXCEPTION 'ace …",
+    "raises": [
+     "origem_nao_e_dono: % nao publica %",
+     "acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio"
+    ],
+    "tables": [
+     "e",
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "item_a_confirmar": {
+    "args": "x jsonb",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN x->>'gifts_tipo' = 'frete' THEN NULL WHEN COALESCE(NULLIF(btrim(x->>'valor_situacao'), ''), 'confirmado') <> 'confirmado' THEN COALESCE(NULLIF(btrim(x->>'a_confirmar_motivo'), ''), CASE WHEN v.valor > 0 THEN 'falta_confirmar' ELSE 'sem_valor' END) WHEN v.valor > 0 THEN NULL WHEN x->'cortesia' = 'true'::jsonb AND length(btrim(COALESCE(x->>'cortesia_motivo', ''))) >= 3 THEN NULL ELSE 'sem_valor' END FROM (SELECT CASE WHEN x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (x->>'unit_price')::numeric ELSE 0 END AS valor) v",
+    "raises": [],
+    "tables": []
+   },
+   "orcamento_itens_a_confirmar": {
+    "args": "q quotes",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH linhas AS ( SELECT i.x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' UNION ALL SELECT jsonb_build_object('product_name', qi.product_name, 'unit_price', qi.unit_price) FROM public.quote_items qi WHERE qi.quote_id = q.id AND q.external_quote_id IS NULL AND qi.unit_price <= 0 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) j(y) WHERE j.y->>'product_name' = qi.product_name AND private.item_a_confirmar(j.y || jsonb_build_object('unit_price', 0)) IS NULL) ) SELECT COALESCE(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('gifts_item_i …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "linhas",
+     "quote_items"
+    ]
+   },
+   "orcamento_retrato": {
+    "args": "q quotes",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH linhas AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.product_name, i.quantity, i.unit_price, i.gifts_item_id, i.color_name, i.sku, COALESCE(i.discount_amount, 0)) AS x FROM public.quote_items i WHERE i.quote_id = q.id) l ), itens AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.x->>'product_name', trim_scale(CASE WHEN i.x->>'quantity' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'quantity')::numeric END), trim_scale(CASE WHEN i.x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'unit_price')::numeric ELSE 0 END), i.x->>'gifts_item_id', i.x->>'color_name', i.x->>'product_sku') AS x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.it …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "linhas",
+     "quote_items"
+    ]
+   },
+   "itens_marcas_do_valor": {
+    "args": "p_itens jsonb, p_do_gifts boolean",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT COALESCE(jsonb_agg(m.marca ORDER BY m.marca), '[]') FROM (SELECT jsonb_build_array(COALESCE(i.x->>'gifts_item_id', i.x->>'product_name'), i.x->>'valor_situacao', i.x->>'a_confirmar_motivo', i.x->>'gifts_tipo', private.item_a_confirmar(i.x) IS NOT NULL) AS marca FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_itens) = 'array' THEN p_itens ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' AND (i.x->>'valor_situacao' IS NOT NULL OR i.x->>'a_confirmar_motivo' IS NOT NULL OR i.x->>'gifts_tipo' IS NOT NULL OR (p_do_gifts AND private.item_a_confirmar(i.x) IS NOT NULL))) m",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements"
+    ]
+   },
+   "tg_quotes_item_sem_valor": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_espera jsonb; v_caiu boolean := false; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS ( SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(NEW.items) = 'array' THEN NEW.items ELSE '[]' END) n(x) WHERE n.x->'cortesia' = 'true'::jsonb AND NOT (TG_OP = 'UPDATE' AND COALESCE(OLD.items, '[]') @> jsonb_build_array(n.x))) THEN RAISE EXCEPTION '[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.' USING ERRCODE = '42501'; END IF; IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND ( CASE WHEN TG_OP = 'INSERT' THEN private.itens_marcas_do_va …",
+    "raises": [
+     "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
+     "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
+     "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente."
+    ],
+    "tables": [
+     "OLD",
+     "jsonb_array_elements",
+     "private",
+     "quote_client_approval_evidence"
+    ]
+   },
+   "tg_quotes_avisa_valor_pendente": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_nome text := COALESCE(NEW.quote_number, NEW.title); v_vend uuid := (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = NEW.created_by AND s.is_active); v_itens text; BEGIN IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN IF NEW.aprovacao_em_espera IS NOT NULL AND NEW.external_quote_id IS NULL AND NEW.status = 'sent' AND private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN UPDATE public.quotes SET status = NEW.aprovacao_em_espera->>'status', approved_at = now(), approved_by = NULLIF(NEW.aprovacao_em_espera->>'por', '')::uuid WHERE id = NEW.id; END IF; RETURN NULL; END IF; IF NEW.aprovacao_em_espera IS …",
+    "raises": [],
+    "tables": [
+     "alteracao_pedido_aprovador",
+     "compras",
+     "falta",
+     "jsonb_array_elements",
+     "notifications",
+     "quotes",
+     "salespeople",
+     "user_roles",
+     "v_itens",
+     "v_vend"
+    ]
+   },
+   "orcamento_confirmar_itens": {
+    "args": "p_external_quote_id text, p_itens jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE q public.quotes%ROWTYPE; v_itens jsonb; v_faltam jsonb; v_nasceu boolean := false; v_espera jsonb; BEGIN IF p_itens IS NOT NULL AND (jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) i WHERE i->>'valor_situacao' IS DISTINCT FROM 'confirmado' OR COALESCE(i->>'gifts_item_id', '') = '' OR i ?| ARRAY['unit_price', 'subtotal', 'total', 'preco', 'valor', 'cortesia'])) THEN RAISE EXCEPTION 'itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado' USING ERRCODE = '22023'; END IF; SELECT * INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDAT …",
+    "raises": [
+     "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado"
+    ],
+    "tables": [
+     "jsonb_array_elements",
+     "orders",
+     "q",
+     "quotes",
+     "v_itens"
+    ]
+   },
+   "tg_order_items_valor": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_cand jsonb; BEGIN IF TG_OP = 'UPDATE' THEN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := OLD.cortesia; END IF; ELSE IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := false; END IF; IF NEW.unit_price <= 0 AND NOT NEW.cortesia THEN v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); NEW.cortesia := COALESCE(jsonb_array_length(v_cand) = 1 AND v_cand->0->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(v_cand->0) IS NULL, false); NEW.cortesia := NEW.cortesia OR EXISTS (SELECT 1 FROM public.orders o JOIN public.quotes q ON q. …",
+    "raises": [
+     "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia."
+    ],
+    "tables": [
+     "orders",
+     "quotes"
+    ]
+   },
+   "colaborador_dp_sugestao": {
+    "args": "p_dp text",
+    "returns": "TABLE(salesperson_id uuid, auth_user_id uuid, nome text, email text, forca text)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH alvos AS ( SELECT s.id AS sp, s.auth_user_id AS uid, s.name AS nome, COALESCE(u.email, s.email) AS email, s.email AS email2 FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT NULL, u.id, NULL, u.email, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) ) SELECT a.sp, a.uid, COALESCE(a.nome, a.email), a.email, f.forca FROM private.colaborador_dp c, alvos a, LATERAL (SELECT CASE WHEN c.email_corporativo IN (lower(a.email), lower(a.email2)) THEN 'email' WHEN lower(btrim(c.nome)) = lower(btrim(a.nome)) THEN 'nome' …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_acesso": {
+    "args": "p_dp text, p_acao text, p_motivo text, p_sempre boolean DEFAULT false",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_ultima text; v_id uuid := gen_random_uuid(); BEGIN SELECT a.acao INTO v_ultima FROM private.acesso_dp a JOIN private.colaborador_dp c ON c.dp_colaborador_id = a.dp_colaborador_id WHERE a.dp_colaborador_id = p_dp AND a.origem = 'cadastro' AND (a.auth_user_id IS NULL OR a.auth_user_id = c.auth_user_id) AND NOT (p_acao = 'revogar' AND a.resultado IS NOT DISTINCT FROM 'sem_conta') ORDER BY a.ocorrido_em DESC, a.evento_id DESC LIMIT 1; IF NOT p_sempre AND COALESCE(v_ultima, 'provisionar') = p_acao THEN RETURN 'sem_mudanca'; END IF; INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em, origem) VALUES (v_id, p_dp, p_acao, now(), p_motivo, clock_t …",
+    "raises": [],
+    "tables": [
+     "private",
+     "v_ultima"
+    ]
+   },
+   "colaborador_dp_avisar_sem_par": {
+    "args": "p_dp text, p_motivo text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE s record; BEGIN SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp); IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata) SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END, 'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Con …",
+    "raises": [],
+    "tables": [
+     "notifications",
+     "private",
+     "s",
+     "user_roles"
+    ]
+   },
+   "colaborador_dp_receber": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; c private.colaborador_dp%ROWTYPE; v_dp text; v_quando timestamptz; v_ativo boolean; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; v_dp := btrim(e.ids->>'dp_colaborador_id'); PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar')); v_quando := LEAST(COALESCE((e.dados->>'atualizado_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp()); v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, lower(NULLIF(btrim(COALESCE(e.dados->>'status', '')), '')) <> 'desligado', (SELECT x.ativo FROM private.colaborador_dp x WHERE x.dp_colaborador_id = v_dp), true); INSERT INTO p …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "c",
+     "e",
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "colaborador_dp_listar": {
+    "args": "",
+    "returns": "TABLE(dp_colaborador_id text, nome text, email_corporativo text, cargo text, ativo boolean, situacao text, login_id uuid, vendedor_id uuid, login_nome text, sugestao_login_id uuid, sugestao_vendedor_id uuid, sugestao_nome text, sugestao_forca text, confirmado_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo, CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END, c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em FROM private.colaborador_dp c LEFT JOIN auth.users u ON u.id = c.auth_user_id LE …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
+    ],
+    "tables": [
+     "LATERAL",
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_sem_par": {
+    "args": "",
+    "returns": "TABLE(login_id uuid, vendedor_id uuid, nome text, email text, vendedor_ativo boolean)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT s.auth_user_id, s.id, s.name, COALESCE(u.email::text, s.email), s.is_active FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT s.eh_teste AND NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT u.id, NULL, u.email::text, u.email::text, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) AND NOT EXISTS (SELECT 1 FROM private.colaborador_dp c WHERE …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
+    ],
+    "tables": [
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_confirmar": {
+    "args": "p_dp_colaborador_id text, p_vendedor_id uuid DEFAULT NULL::uuid, p_login_id uuid DEFAULT NULL::uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c private.colaborador_dp%ROWTYPE; v_login uuid := p_login_id; v_vale uuid; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador confirma o par.' USING ERRCODE = '42501'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.' USING ERRCODE = 'PT404'; END IF; IF p_vendedor_id IS NOT NULL THEN SELECT COALESCE(v_login, s.auth_user_id) INTO v_login FROM public.salespeople s WHERE s.id = p_vendedor_id; IF NOT FOUND OR EXISTS (SEL …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador confirma o par.",
+     "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
+     "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
+     "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
+     "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo."
+    ],
+    "tables": [
+     "auth",
+     "c",
+     "private",
+     "salespeople",
+     "v_login"
+    ]
+   },
+   "colaborador_dp_desfazer": {
+    "args": "p_dp_colaborador_id text, p_motivo text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c private.colaborador_dp%ROWTYPE; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador desfaz o par.' USING ERRCODE = '42501'; ELSIF length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.' USING ERRCODE = '22023'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id AND confirmado_em IS NOT NULL FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[SEM_PAR] Esta pessoa nao tem par confirmado.' USING ERRCODE = 'PT404'; END IF; INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, a …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
+     "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
+     "[SEM_PAR] Esta pessoa nao tem par confirmado."
+    ],
+    "tables": [
+     "auth",
+     "c",
+     "private",
+     "salespeople"
     ]
    },
    "chaves_mestras_aplicar": {
@@ -68005,6 +68637,82 @@
     "raises": [],
     "tables": []
    },
+   "e": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('f9600000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "dp": {
+    "args": "p_tipo text, p_dp text, p_dados jsonb, minutos int DEFAULT 0",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "INSERT INTO public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) VALUES (gen_random_uuid(), p_tipo, 'dp', now() + make_interval(mins => minutos - 60), jsonb_build_object('dp_colaborador_id', p_dp), p_dados || jsonb_build_object('atualizado_em', now() + make_interval(mins => minutos - 60)))",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "conta": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', CASE WHEN u.banned_until > now() THEN 'bloqueada' ELSE 'entra' END, COALESCE((SELECT string_agg(CASE WHEN s.is_active THEN 'ativo' ELSE 'inativo' END, '+' ORDER BY s.id) FROM public.salespeople s WHERE s.auth_user_id = u.id), '-'), (SELECT count(*) FROM auth.sessions x WHERE x.user_id = u.id)) FROM auth.users u WHERE u.id = pg_temp.u(n)",
+    "raises": [],
+    "tables": [
+     "auth",
+     "salespeople"
+    ]
+   },
+   "em": {
+    "args": "p_quando interval, p_tipo text, p_dp text, p_inicio text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v uuid := gen_random_uuid(); r jsonb; BEGIN INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em) VALUES (v, p_tipo, 'dp', jsonb_build_object('dp_colaborador_id', p_dp), jsonb_build_object('sistema', 'champions', 'vigencia', jsonb_build_object('inicio', p_inicio)), now() + p_quando); r := public.eventos_tratador_do_sistema(v); RETURN COALESCE((SELECT x.resultado FROM private.acesso_dp x WHERE x.evento_id = v), r->>'resultado'); END",
+    "raises": [],
+    "tables": [
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "dia": {
+    "args": "p_dias int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date + p_dias)::text",
+    "raises": [],
+    "tables": []
+   },
+   "avisou": {
+    "args": "p_dp text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(7) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp",
+    "raises": [],
+    "tables": [
+     "notifications"
+    ]
+   },
    "v": {
     "args": "n int",
     "returns": "uuid",
@@ -68089,16 +68797,16 @@
     ]
    },
    "lista": {
-    "args": "",
+    "args": "p_dp text",
     "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/aprovador_previsto_assertions.sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT string_agg(area || ' ' || email || ' ' || (user_id IS NOT NULL), ', ' ORDER BY area, email) FROM public.alteracao_pedido_aprovadores() WHERE email LIKE '%@previsto.local'",
+    "body": "SELECT concat_ws('|', situacao, COALESCE(sugestao_forca, '-'), COALESCE(right(sugestao_login_id::text, 1), '-'), COALESCE(right(login_id::text, 1), '-')) FROM public.colaborador_dp_listar() WHERE dp_colaborador_id = p_dp",
     "raises": [],
     "tables": [
-     "alteracao_pedido_aprovadores"
+     "colaborador_dp_listar"
     ]
    },
    "o": {
@@ -68113,13 +68821,13 @@
     "tables": []
    },
    "avisos": {
-    "args": "",
-    "returns": "bigint",
+    "args": "n int",
+    "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/follow_up_rotina_diaria_assertions.sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT count(*) FROM public.notifications WHERE user_id = '00000000-0000-0000-0000-00000f011a01' AND type = 'follow_up_cadence';",
+    "body": "SELECT COALESCE(string_agg(right(user_id::text, 1), ',' ORDER BY user_id), '') FROM public.notifications WHERE type = 'orcamento_aguarda_valor' AND metadata->>'quote_id' = pg_temp.q(n)::text",
     "raises": [],
     "tables": [
      "notifications"
@@ -68380,6 +69088,17 @@
      "sales"
     ]
    },
+   "liga": {
+    "args": "p_dp text, p_vendedor uuid, p_desfaz text DEFAULT NULL",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('request.jwt.claims', '{\"sub\": \"a0000000-0000-4000-8000-0000000000d9\", \"role\": \"authenticated\"}', true), set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000d9', true); IF p_desfaz IS NOT NULL THEN PERFORM public.colaborador_dp_desfazer(p_desfaz, 'cadastro novo no DP'); END IF; PERFORM public.colaborador_dp_confirmar(p_dp, p_vendedor); PERFORM set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true); END",
+    "raises": [],
+    "tables": []
+   },
    "pedir": {
     "args": "p_item text, p_qtd text",
     "returns": "text",
@@ -68490,6 +69209,82 @@
     "raises": [],
     "tables": []
    },
+   "g": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('d9580000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "ve": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', COALESCE(trim_scale(sinal_percentual)::text, '-'), COALESCE(trim_scale(sinal_valor)::text, '-'), COALESCE(modo_fiscal, '-'), COALESCE(modo_fiscal_versao::text, '-'), COALESCE(modo_fiscal_motivo, '-'), COALESCE(credit_refusal_reason, '-')) FROM public.orders WHERE id = pg_temp.o(n)",
+    "raises": [],
+    "tables": [
+     "orders"
+    ]
+   },
+   "confirma": {
+    "args": "n int, VARIADIC itens int[]",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', r->>'resultado', r->>'itens_a_confirmar', r->>'pedido_criado') FROM (SELECT public.orcamento_confirmar_itens('gifts-v' || n, (SELECT jsonb_agg(jsonb_build_object('gifts_item_id', pg_temp.g(i), 'valor_situacao', 'confirmado')) FROM unnest(itens) i)) r) x",
+    "raises": [],
+    "tables": [
+     "unnest"
+    ]
+   },
+   "item": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT id FROM public.order_items WHERE gifts_item_id = pg_temp.g(n)",
+    "raises": [],
+    "tables": [
+     "order_items"
+    ]
+   },
+   "k": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('d9610000-0000-4000-8000-00000000010' || n)::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "vk": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', q.status, (q.aprovacao_em_espera IS NOT NULL)::text, (SELECT string_agg(i.product_name || 'x' || i.quantity || '@' || i.unit_price::int, ',' ORDER BY i.product_name) FROM public.order_items i JOIN public.orders o ON o.id = i.order_id WHERE o.quote_id = q.id)) FROM public.quotes q WHERE q.id = pg_temp.k(n)",
+    "raises": [],
+    "tables": [
+     "order_items",
+     "orders",
+     "quotes"
+    ]
+   },
    "h": {
     "args": "p text",
     "returns": "timestamptz",
@@ -68528,19 +69323,6 @@
      "tasks"
     ]
    },
-   "ve": {
-    "args": "n int",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT concat_ws('|', COALESCE(trim_scale(sinal_percentual)::text, '-'), COALESCE(trim_scale(sinal_valor)::text, '-'), COALESCE(modo_fiscal, '-'), COALESCE(modo_fiscal_versao::text, '-'), COALESCE(modo_fiscal_motivo, '-'), COALESCE(credit_refusal_reason, '-')) FROM public.orders WHERE id = pg_temp.o(n)",
-    "raises": [],
-    "tables": [
-     "orders"
-    ]
-   },
    "avisa": {
     "args": "n int, novo text, antes text, minutos int DEFAULT 0",
     "returns": "text",
@@ -68551,6 +69333,30 @@
     "body": "SELECT public.orcamento_situacao_do_gifts('gifts-' || n, novo, antes, now() - make_interval(mins => minutos))->>'resultado'",
     "raises": [],
     "tables": []
+   },
+   "acesso": {
+    "args": "",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/situacao_da_conta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM public.conta_conferir(); RETURN 'passa'; EXCEPTION WHEN SQLSTATE 'PT403' THEN RETURN split_part(SQLERRM, ' ', 1); END",
+    "raises": [],
+    "tables": []
+   },
+   "duvidas": {
+    "args": "p_dp text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(1) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp",
+    "raises": [],
+    "tables": [
+     "notifications"
+    ]
    },
    "fatos": {
     "args": "p_tipo text, p_pedido uuid",
@@ -68563,30 +69369,6 @@
     "raises": [],
     "tables": [
      "outbox"
-    ]
-   },
-   "g": {
-    "args": "n int",
-    "returns": "uuid",
-    "lang": "sql",
-    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT ('d9580000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
-    "raises": [],
-    "tables": []
-   },
-   "item": {
-    "args": "n int",
-    "returns": "uuid",
-    "lang": "sql",
-    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT id FROM public.order_items WHERE gifts_item_id = pg_temp.g(n)",
-    "raises": [],
-    "tables": [
-     "order_items"
     ]
    },
    "quem": {
@@ -68686,17 +69468,6 @@
      "order_items",
      "orders"
     ]
-   },
-   "acesso": {
-    "args": "",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/tests/situacao_da_conta_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN PERFORM public.conta_conferir(); RETURN 'passa'; EXCEPTION WHEN SQLSTATE 'PT403' THEN RETURN split_part(SQLERRM, ' ', 1); END",
-    "raises": [],
-    "tables": []
    },
    "sync": {
     "args": "p_ext text, p_status text, p_total numeric DEFAULT 100",
@@ -76616,6 +77387,30 @@
     "src": "supabase/migrations/20270357100000_lembrete_da_aprovacao_por_email.sql"
    },
    {
+    "name": "acesso_dp_a_aplicar",
+    "table": "private.acesso_dp",
+    "columns": "vale_de",
+    "unique": false,
+    "where": "WHERE aplicado_em IS NULL",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "name": "acesso_dp_por_colaborador",
+    "table": "private.acesso_dp",
+    "columns": "dp_colaborador_id, vale_de DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "name": "colaborador_dp_trilha_por_pessoa",
+    "table": "private.colaborador_dp_trilha",
+    "columns": "dp_colaborador_id, feito_em DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
     "name": "chave_mestra_alvo_entidade_idx",
     "table": "chave_mestra_alvo",
     "columns": "entidade",
@@ -77104,6 +77899,22 @@
     "src": "supabase/promo-tarefas/promo_tarefas_modelo.sql"
    },
    {
+    "name": "acesso_dp_a_aplicar",
+    "table": "private.acesso_dp",
+    "columns": "vale_de",
+    "unique": false,
+    "where": "WHERE (aplicado_em IS NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "acesso_dp_por_colaborador",
+    "table": "private.acesso_dp",
+    "columns": "dp_colaborador_id, vale_de DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "alteracao_pedido_aprovador_user_idx",
     "table": "alteracao_pedido_aprovador",
     "columns": "user_id",
@@ -77139,6 +77950,14 @@
     "name": "call_recording_ingest_jobs_salesperson_idx",
     "table": "call_recording_ingest_jobs",
     "columns": "salesperson_id, created_at DESC",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "colaborador_dp_trilha_por_pessoa",
+    "table": "private.colaborador_dp_trilha",
+    "columns": "dp_colaborador_id, feito_em DESC",
     "unique": false,
     "where": "",
     "src": "supabase/schema.sql"
@@ -85168,6 +85987,12 @@
     "src": "supabase/migrations/20270357100000_lembrete_da_aprovacao_por_email.sql"
    },
    {
+    "job": "acesso-dp-aplicar-15min",
+    "schedule": "7-59/15 * * * *",
+    "body": "SELECT private.acesso_aplicar();",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
     "job": "promo-tarefas-varrer-atrasos",
     "schedule": "15 11 * * 1-5",
     "body": "select public.tarefas_varrer_atrasos()",
@@ -86420,6 +87245,9 @@
    "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
    "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
    "supabase/migrations/20270365000000_avisos_antigos_ficam_como_historico.sql",
+   "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+   "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+   "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -86427,6 +87255,7 @@
    "supabase/promo-tarefas/promo_tarefas_regras_semente.sql",
    "supabase/schema.sql",
    "supabase/seed.sql",
+   "supabase/tests/acesso_segue_o_dp_assertions.sql",
    "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql",
    "supabase/tests/anon-grant-estado.sql",
    "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
@@ -86478,6 +87307,7 @@
    "supabase/tests/integridade_comercial_assertions.sql",
    "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
    "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+   "supabase/tests/item_sem_valor_assertions.sql",
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/lembrete_da_aprovacao_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -86485,6 +87315,7 @@
    "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
    "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
    "supabase/tests/origem_de_embed_permitida_assertions.sql",
+   "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/porta_indicadores_360_assertions.sql",
@@ -86980,6 +87811,9 @@
    "private.pedido_cancelamento": "enabled",
    "private.pedido_teste_saida": "enabled",
    "private.destino_ligado": "enabled",
+   "private.acesso_dp": "enabled",
+   "private.colaborador_dp": "enabled",
+   "private.colaborador_dp_trilha": "enabled",
    "chave_mestra_registro": "enabled",
    "chave_mestra_alvo": "enabled",
    "acesso_usuario": "enabled",
@@ -102116,6 +102950,206 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.acesso_dp",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.conta_desativada",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.ha_outro_administrador",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_retirada_em_vigor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.item_a_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.itens_marcas_do_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.orcamento_retrato",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.orcamento_itens_a_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_item_sem_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_avisa_valor_pendente",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_order_items_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orcamento_confirmar_itens",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_sugestao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_acesso",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_receber",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_avisar_sem_par",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.dp_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_sem_par",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -111388,6 +112422,30 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.acesso_retirada_em_vigor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.acesso_tratar_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.add_salesperson_xp",
     "objkind": "function",
     "roles": "service_role",
@@ -111676,6 +112734,38 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.colaborador_dp_acesso",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_avisar_sem_par",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_receber",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_sugestao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.compute_cohort_retention",
     "objkind": "function",
     "roles": "authenticated",
@@ -111804,6 +112894,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.ha_outro_administrador",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.handle_audit_logging",
     "objkind": "function",
     "roles": "authenticated",
@@ -111893,6 +112991,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.item_a_confirmar",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -111917,6 +113023,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "private.item_quem_grava",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.itens_marcas_do_valor",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -112036,7 +113150,23 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.orcamento_itens_a_confirmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.orcamento_lembrar_aprovacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.orcamento_retrato",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -113765,6 +114895,70 @@
     "kind": "grant",
     "privs": "execute",
     "object": "coaching_progress_by_salesperson",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_sem_par",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_sem_par",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -117252,6 +118446,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "orcamento_confirmar_itens",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "orcamento_preparar_envio",
     "objkind": "function",
     "roles": "service_role",
@@ -119779,6 +120981,30 @@
    },
    {
     "kind": "grant",
+    "privs": "all",
+    "object": "resposta",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "execute",
     "object": "pg_temp",
     "objkind": "functions",
@@ -120082,6 +121308,16 @@
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
    },
    {
+    "function": "acesso_tratar_evento",
+    "msg": "origem_nao_e_dono: % nao publica %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "acesso_tratar_evento",
+    "msg": "acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bloquear_giro_direto",
     "msg": "Giro da roleta so pode ser registrado pelo proprio giro",
     "src": "supabase/schema.sql"
@@ -120119,11 +121355,6 @@
    {
     "function": "dp_tratar_evento",
     "msg": "encerramento_sem_regra: o aviso nao diz qual regra termina",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "dp_tratar_evento",
-    "msg": "vendedor_ambiguo: % cadastros com o mesmo e-mail",
     "src": "supabase/schema.sql"
    },
    {
@@ -120247,6 +121478,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "tg_order_items_valor",
+    "msg": "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "tg_orders_guarda_formalizado",
     "msg": "[CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro.",
     "src": "supabase/schema.sql"
@@ -120264,6 +121500,21 @@
    {
     "function": "tg_pedido_teste_saida_so_fecha",
     "msg": "[REGISTRO_FIXO] A saida de um pedido de teste so pode ser fechada, nunca alterada ou apagada.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente.",
     "src": "supabase/schema.sql"
    },
    {
@@ -120839,6 +122090,56 @@
    {
     "function": "claim_weekly_challenge_reward",
     "msg": "Desafio não concluído ou recompensa já resgatada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[SO_ADMINISTRADOR] So o administrador confirma o par.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[SEM_PAR] Esta pessoa nao tem par confirmado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_listar",
+    "msg": "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_sem_par",
+    "msg": "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.",
     "src": "supabase/schema.sql"
    },
    {
@@ -121649,6 +122950,11 @@
    {
     "function": "next_dialer_item",
     "msg": "Not authorized for queue %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orcamento_confirmar_itens",
+    "msg": "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado",
     "src": "supabase/schema.sql"
    },
    {
@@ -122773,6 +124079,12 @@
    "column:order_items.gravacao_definida_por": "Quem definiu na tela. Vazio = veio do orcamento.",
    "table:private.pedido_teste_saida": "Pedido de teste que pode sair para os outros sistemas, quem abriu e ate quando. Um por vez, uma vez na vida.",
    "table:private.destino_ligado": "Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu.",
+   "table:private.acesso_dp": "Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.",
+   "column:private.acesso_dp.origem": "acesso: o DP mandou retirar ou devolver o Champions. cadastro: a pessoa foi desligada ou voltou. par: o administrador desfez um par errado.",
+   "column:quotes.aprovacao_em_espera": "O cliente aprovou, mas ha item sem valor confirmado: {status, desde, por, itens, retrato}. O pedido nasce quando o ultimo for confirmado, se o retrato do aprovado continuar igual.",
+   "column:quotes.provas_superadas": "Provas de aprovacao que deixaram de valer porque o orcamento mudou enquanto esperava.",
+   "column:order_items.cortesia": "Brinde dado de graca de proposito. Vem do orcamento.",
+   "table:private.colaborador_dp": "Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -130567,8 +131879,19 @@
      "admin_marca_de_teste_clientes",
      "admin_marca_de_teste_definir",
      "admin_marca_de_teste_historico",
+     "alteracao_pedido_aprovador_definir",
+     "alteracao_pedido_aprovadores",
+     "alteracao_pedido_cancelar",
+     "alteracao_pedido_confirmar_cliente",
+     "alteracao_pedido_decidir",
+     "alteracao_pedido_listar",
+     "alteracao_pedido_solicitar",
      "bi_vendas_por_status",
      "check_2fa_failed_attempts",
+     "colaborador_dp_confirmar",
+     "colaborador_dp_desfazer",
+     "colaborador_dp_listar",
+     "colaborador_dp_sem_par",
      "disable_sms",
      "disable_totp",
      "fn_commission_rates_for_salespeople",
@@ -130586,7 +131909,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 127
+    "deps_count": 130
    },
    {
     "path": "/conversational-intelligence",
@@ -131623,7 +132946,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "/perfil-gamer",
@@ -139133,7 +140456,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1614,
+  "components_count": 1618,
   "hooks": [
    {
     "name": "useContacts",
@@ -139382,6 +140705,10 @@
    {
     "name": "useLogAuditEvent",
     "file": "src/hooks/admin/useAuditLogs.ts"
+   },
+   {
+    "name": "useColaboradoresDp",
+    "file": "src/hooks/admin/useColaboradoresDp.ts"
    },
    {
     "name": "useCronJobStats",
@@ -144354,8 +145681,8 @@
   },
   {
    "module": "src/components",
-   "files": 1614,
-   "lines": 243403,
+   "files": 1618,
+   "lines": 243837,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -144703,8 +146030,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 789,
-   "lines": 94370,
+   "files": 790,
+   "lines": 94489,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -145272,7 +146599,7 @@
   {
    "module": "src/lib",
    "files": 181,
-   "lines": 19452,
+   "lines": 19455,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -145447,7 +146774,7 @@
   {
    "module": "src/pages",
    "files": 254,
-   "lines": 58964,
+   "lines": 58978,
    "tables": [
     "achievements",
     "activities",
@@ -145891,8 +147218,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 487,
-   "lines": 93321,
+   "files": 489,
+   "lines": 93472,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -146255,8 +147582,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1017,
-   "lines": 108103,
+   "files": 1020,
+   "lines": 109323,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -146373,14 +147700,15 @@
   },
   {
    "module": "supabase/tests",
-   "files": 91,
-   "lines": 10389,
+   "files": 94,
+   "lines": 10921,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
+    "supabase/tests/acesso_segue_o_dp_assertions.sql",
     "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql",
     "supabase/tests/anon-grant-estado.sql",
     "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
@@ -146423,6 +147751,7 @@
     "supabase/tests/integridade_comercial_assertions.sql",
     "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
     "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+    "supabase/tests/item_sem_valor_assertions.sql",
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/lembrete_da_aprovacao_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -146430,6 +147759,7 @@
     "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
     "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
+    "supabase/tests/par_com_o_dp_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/porta_indicadores_360_assertions.sql",
@@ -146457,10 +147787,7 @@
     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
     "supabase/tests/sync_quote_status_oficial_assertions.sql",
     "supabase/tests/sync_weekly_xp_assertions.sql",
-    "supabase/tests/telas_so_dado_real_assertions.sql",
-    "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
-    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
-    "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql"
+    "supabase/tests/telas_so_dado_real_assertions.sql"
    ]
   },
   {
@@ -155755,6 +157082,18 @@
    "coaching_progress_by_salesperson": [
     "src/hooks/conversational/useCoachingProgress.ts"
    ],
+   "colaborador_dp_confirmar": [
+    "src/hooks/admin/useColaboradoresDp.ts"
+   ],
+   "colaborador_dp_desfazer": [
+    "src/hooks/admin/useColaboradoresDp.ts"
+   ],
+   "colaborador_dp_listar": [
+    "src/hooks/admin/useColaboradoresDp.ts"
+   ],
+   "colaborador_dp_sem_par": [
+    "src/hooks/admin/useColaboradoresDp.ts"
+   ],
    "comercial_alcada_definir": [
     "src/hooks/comercial/useAlcadaDesconto.ts"
    ],
@@ -156323,6 +157662,10 @@
    ],
    "nome": [
     "scripts/supabase_snapshot/snapshot.py"
+   ],
+   "orcamento_confirmar_itens": [
+    "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+    "supabase/functions/receive-quote-webhook/index.ts"
    ],
    "orcamento_preparar_envio": [
     "supabase/functions/send-quote-to-client/index.ts"
@@ -157684,6 +159027,7 @@
   "tables_only_in_schema": [
    "acesso_auditoria",
    "acesso_delegacao",
+   "acesso_dp",
    "acesso_papeis",
    "acesso_usuario",
    "alteracao_pedido",
@@ -157697,6 +159041,8 @@
    "chave_mestra_alvo",
    "chave_mestra_registro",
    "client_renewals",
+   "colaborador_dp",
+   "colaborador_dp_trilha",
    "comercial_alcada_desconto_historico",
    "comissao_percentual_dp",
    "consent_records",
@@ -157735,6 +159081,7 @@
    "progressive_goal_sales",
    "regras_tarefa",
    "report_embed_rate",
+   "resposta",
    "resultado",
    "sales_territories",
    "salesperson_leagues",
@@ -158199,6 +159546,14 @@
     "name": "DesignPayloadSchema",
     "kind": "object",
     "body": "{ design_id: z.string().uuid({ message: \"expected_uuid\" }), name: z.string().trim().min(1, { message: \"required\" }).max(300), product_name: optionalText, product_sku: optionalText, thumbnail_url: optionalText, seller_email: optionalText, updated_at: optionalText, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+    "name": "Corpo",
+    "kind": "object",
+    "body": "{ action: z.literal(ACAO_CONFIRMAR), source: z.string().max(60).optional(), timestamp: z.string().max(40).optional(), quote_id: z.string().trim().min(1).max(120), event_at: z.string().datetime({ offset: true }), // Fechado: preço ou qualquer outro campo é recusado. Preço novo vem pelo envio completo, e o cliente aprova de novo. itens: z.array( z.object({ gifts_item_id: z.string().trim().min(1).max(120), valor_situacao: z.literal(\"confirmado\") }).strict(), ).min(1).max(500), }",
     "refines": [],
     "chain": []
    },
@@ -160025,7 +161380,7 @@
    {
     "file": "src/lib/quotes/emailDeAprovacao.ts",
     "name": "ErroAprovacaoCodigo",
-    "values": "NOT_AUTHENTICATED | QUOTE_NOT_FOUND | FORBIDDEN | ALREADY_APPROVED | APPROVAL_EVIDENCE_REQUIRED | APPROVAL_EVIDENCE_MISMATCH | FREE_EMAIL_NEEDS_OVERRIDE | JUSTIFICATIVA_OBRIGATORIA | EVIDENCE_NOT_FOUND | NOT_FREE_EMAIL | DUPLICADA | UNKNOWN"
+    "values": "NOT_AUTHENTICATED | QUOTE_NOT_FOUND | FORBIDDEN | ALREADY_APPROVED | APPROVAL_EVIDENCE_REQUIRED | APPROVAL_EVIDENCE_MISMATCH | FREE_EMAIL_NEEDS_OVERRIDE | PROVA_DE_OUTRA_VERSAO | JUSTIFICATIVA_OBRIGATORIA | EVIDENCE_NOT_FOUND | NOT_FREE_EMAIL | DUPLICADA | UNKNOWN"
    },
    {
     "file": "src/lib/quotes/emailDeAprovacao.ts",
@@ -161752,6 +163107,10 @@
     "msg": ">\n      <span>Não foi possível carregar {oQue}.</span>\n      <Button size="
    },
    {
+    "file": "src/components/settings/ColaboradoresDpCard.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/settings/CustomFieldsManager.tsx",
     "msg": "Preencha todos os campos"
    },
@@ -162264,6 +163623,10 @@
     "msg": "Query lenta detectada"
    },
    {
+    "file": "src/hooks/useQuoteApprovalEvidence.ts",
+    "msg": "O orçamento mudou depois da aprovação. O cliente precisa aprovar de novo."
+   },
+   {
     "file": "src/hooks/useQuotes.ts",
     "msg": "Desconto acima da alcada. Abra o pedido em Comercial > Alcada de desconto."
    },
@@ -162622,6 +163985,10 @@
    {
     "file": "src/hooks/admin/useApprovalWorkflows.ts",
     "msg": "Solicitação expirou antes da decisão ser registrada."
+   },
+   {
+    "file": "src/hooks/admin/useColaboradoresDp.ts",
+    "msg": "Par confirmado, mas o acesso continua: é o único administrador. Cadastre outro."
    },
    {
     "file": "src/hooks/admin/useDataSubjectRequests.ts",
@@ -169960,6 +171327,14 @@
     "text": "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDATE;"
    },
    {
+    "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+    "text": "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDATE;"
+   },
+   {
+    "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+    "text": "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1;"
+   },
+   {
     "file": "tests/migrations/authz_hardening_contract_test.ts",
     "text": "edge functions de custo mantêm autenticação + rate limit."
    },
@@ -174708,6 +176083,11 @@
     "table": "quotes",
     "column": "lembrete_aprovacao_task_id",
     "rule": "FK → tasks.id ON DELETE SET NULL"
+   },
+   {
+    "table": "quotes",
+    "column": "provas_superadas",
+    "rule": "default '{}'::uuid[]"
    },
    {
     "table": "quotes",
@@ -185781,6 +187161,11 @@
    },
    {
     "table": "order_items",
+    "column": "cortesia",
+    "rule": "default false"
+   },
+   {
+    "table": "order_items",
     "column": "(tabela)",
     "rule": "constraint order_items_fornecimento_check CHECK ((fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text])))"
    },
@@ -192550,6 +193935,126 @@
     "rule": "obrigatório"
    },
    {
+    "table": "private.acesso_dp",
+    "column": "evento_id",
+    "rule": "PK"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "dp_colaborador_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "acao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "vale_de",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "ocorrido_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "recebido_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "origem",
+    "rule": "default 'acesso'::text"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "(tabela)",
+    "rule": "constraint acesso_dp_acao_check CHECK ((acao = ANY (ARRAY['revogar'::text, 'provisionar'::text])))"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "(tabela)",
+    "rule": "constraint acesso_dp_origem_check CHECK ((origem = ANY (ARRAY['acesso'::text, 'cadastro'::text, 'par'::text])))"
+   },
+   {
+    "table": "private.acesso_dp",
+    "column": "(tabela)",
+    "rule": "constraint acesso_dp_resultado_check CHECK ((resultado = ANY (ARRAY['bloqueado'::text, 'liberado'::text, 'sem_conta'::text, 'superado'::text, 'unico_administrador'::text, 'retirada_vale'::text])))"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "dp_colaborador_id",
+    "rule": "PK"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "ativo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "atualizado_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "evento_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "auth_user_id",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "confirmado_por",
+    "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "(tabela)",
+    "rule": "constraint colaborador_dp_auth_user_id_key UNIQUE (auth_user_id)"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "(tabela)",
+    "rule": "constraint colaborador_dp_auth_user_id_fkey FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "private.colaborador_dp",
+    "column": "(tabela)",
+    "rule": "constraint colaborador_dp_confirmado_por_fkey FOREIGN KEY (confirmado_por) REFERENCES auth.users(id) ON DELETE SET NULL"
+   },
+   {
+    "table": "private.colaborador_dp_trilha",
+    "column": "id",
+    "rule": "PK"
+   },
+   {
+    "table": "private.colaborador_dp_trilha",
+    "column": "dp_colaborador_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.colaborador_dp_trilha",
+    "column": "acao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.colaborador_dp_trilha",
+    "column": "feito_em",
+    "rule": "default now()"
+   },
+   {
+    "table": "private.colaborador_dp_trilha",
+    "column": "(tabela)",
+    "rule": "constraint colaborador_dp_trilha_acao_check CHECK ((acao = ANY (ARRAY['confirmado'::text, 'desfeito'::text])))"
+   },
+   {
     "table": "chave_mestra_registro",
     "column": "entidade",
     "rule": "PK"
@@ -195480,6 +196985,11 @@
     "file": "supabase/functions/receive-quote-sync/security_test.ts",
     "name": "MAX_WEBHOOK_BODY_BYTES",
     "value": "240"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+    "name": "ACAO_CONFIRMAR",
+    "value": "\"confirm_quote_items\""
    },
    {
     "file": "supabase/functions/receive-quote-webhook/index.ts",
@@ -199874,6 +201384,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/settings/ColaboradoresDpCard.tsx",
+    "field": "situacao",
+    "value": "desligado_sem_par",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.tsx",
+    "field": "situacao",
+    "value": "confirmado",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/settings/PermissionMatrix.tsx",
     "field": "role",
     "value": "admin",
@@ -200918,6 +202440,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useQuoteApprovalEvidence.ts",
+    "field": "status",
+    "value": "aguardando_valor",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/useQuoteApprovalEvidence.ts",
+    "field": "status",
+    "value": "aprovar_de_novo",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useQuotes.ts",
     "field": "new_status",
     "value": "converted",
@@ -201156,6 +202690,12 @@
     "field": "status",
     "value": "approved",
     "kind": "compara"
+   },
+   {
+    "file": "src/hooks/admin/useColaboradoresDp.ts",
+    "field": "situacao",
+    "value": "confirmado",
+    "kind": "escreve"
    },
    {
     "file": "src/hooks/admin/useCreditAnalysis.ts",
@@ -211348,6 +212888,12 @@
     "body": "const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };"
    },
    {
+    "file": "src/components/quotes/ValorEmEspera.tsx",
+    "name": "ValorEmEspera",
+    "params": "{ espera }: { espera: AprovacaoEmEspera }",
+    "body": "return ( <div className=\"mt-1 space-y-0.5 text-xs text-status-warning\"> <p className=\"font-medium\"> Aprovado pelo cliente. O pedido espera a confirmação do valor: </p> <ul className=\"list-disc pl-4\"> {espera.itens.map((i, n) => ( <li key={n}> {i.item ?? 'Item'}: {i.texto ?? MOTIVO[i.motivo] ?? 'valor a confirmar'} </li> ))} </ul> </div> );"
+   },
+   {
     "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
     "name": "rejeicaoValida",
     "params": "status: string, rejectionReason: string | null | undefined",
@@ -214712,6 +216258,14 @@
    {
     "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
     "line": "CONSTRAINT pedido_teste_saida_prazo CHECK (vale_ate > aberta_em AND vale_ate <= aberta_em + interval '24 hours')"
+   },
+   {
+    "file": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+    "line": "UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;"
+   },
+   {
+    "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+    "line": "UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;"
    },
    {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -221662,6 +223216,14 @@
     "name": "o cartão mostra o pedido em aberto daquele orçamento"
    },
    {
+    "file": "src/components/quotes/ValorEmEspera.test.tsx",
+    "name": "ValorEmEspera"
+   },
+   {
+    "file": "src/components/quotes/ValorEmEspera.test.tsx",
+    "name": "diz qual item falta e com quem está"
+   },
+   {
     "file": "src/components/quotes/rejeicaoDeOrcamento.test.ts",
     "name": "rejeicaoValida"
    },
@@ -222644,6 +224206,34 @@
    {
     "file": "src/components/settings/ClientesDeTesteCard.test.tsx",
     "name": "devolve a marca pelo histórico, só quando o banco diz que pode"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "pessoas do Departamento Pessoal"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "sugere, mas só liga quando o administrador confirma"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "desligado e sem par: o botão diz que o acesso sai"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "sem login parecido, precisa escolher"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "desfazer pede o motivo"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "desfazer o par de quem foi desligado avisa que o acesso volta"
+   },
+   {
+    "file": "src/components/settings/ColaboradoresDpCard.test.tsx",
+    "name": "lista vazia e falha têm aviso próprio"
    },
    {
     "file": "src/components/settings/FeatureFlagsAdmin.test.tsx",
@@ -235332,6 +236922,26 @@
    {
     "file": "supabase/functions/receive-quote-sync/status-oficial.test.ts",
     "name": "sem status no payload: nada muda"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+    "name": "confirma e diz quantos faltam e se o pedido nasceu"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+    "name": "preço, cortesia, outra situação ou campo a mais: 422, e o banco nem é chamado"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+    "name": "orçamento que não chegou é 404, e falha do banco é 500 para o Gifts tentar de novo"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+    "name": "item sem preço entra como zero a confirmar, com o motivo"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+    "name": "cortesia só com preço zero e motivo"
    },
    {
     "file": "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts",
@@ -252637,6 +254247,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "trg_quotes_avisa_valor_pendente",
+    "when": "AFTER INSERT OR UPDATE",
+    "table": "quotes",
+    "function": "tg_quotes_avisa_valor_pendente",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "trg_quotes_guard_client_approval",
     "when": "BEFORE INSERT OR UPDATE OF STATUS",
     "table": "quotes",
@@ -260872,7 +262491,7 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FORBIDDEN] Só o vendedor …",
+    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; v_ja_espera boolean; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FOR …",
     "raises": [
      "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
      "[QUOTE_NOT_FOUND] Orçamento não encontrado",
@@ -263432,22 +265051,17 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_regra text; v_completo boolean; v_abertura boolean; v_mail text; v_ids uuid[]; v_n integer; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); IF v_dp IS NULL THEN RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente'; END IF; IF e.tipo = 'comissao.percentual.definido' THEN v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''), NULLIF(b …",
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_regra text; v_completo boolean; v_abertura boolean; v_n integer; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); IF v_dp IS NULL THEN RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente'; END IF; IF e.tipo = 'comissao.percentual.definido' THEN v_regra := COALESCE(NULLIF(btrim(e.dados->>'regra_id'), ''), NULLIF(btrim(e.ids->>'dp_comissao_regra_id'), ''), NULLIF(btrim(e.dados->>'origem'), ' …",
     "raises": [
      "origem_nao_e_dono: % nao publica %",
      "evento_sem_colaborador: ids.dp_colaborador_id ausente",
      "percentual_incompleto: faltam percentual e vigencia_inicio, ou a data do fim",
-     "encerramento_sem_regra: o aviso nao diz qual regra termina",
-     "vendedor_ambiguo: % cadastros com o mesmo e-mail"
+     "encerramento_sem_regra: o aviso nao diz qual regra termina"
     ],
     "tables": [
-     "SET",
-     "auth",
      "e",
      "evento_inbox",
-     "private",
-     "salespeople",
-     "v_ids"
+     "private"
     ]
    },
    "tg_quotes_moeda_da_integracao": {
@@ -264483,9 +266097,10 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "SELECT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE) AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson')",
+    "body": "SELECT EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p_uid AND u.banned_until > now()) OR (EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE) AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))",
     "raises": [],
     "tables": [
+     "auth",
      "salespeople",
      "user_roles"
     ]
@@ -264806,6 +266421,346 @@
      "evento_publicacao_falha",
      "orders",
      "outbox"
+    ]
+   },
+   "ha_outro_administrador": {
+    "args": "p_uid uuid, p_agora timestamp with time zone",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT EXISTS ( SELECT 1 FROM public.user_roles r JOIN auth.users u ON u.id = r.user_id WHERE r.role::text = 'admin' AND r.user_id IS DISTINCT FROM p_uid AND u.email_confirmed_at IS NOT NULL AND (u.banned_until IS NULL OR u.banned_until <= p_agora) AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id AND s.eh_teste))",
+    "raises": [],
+    "tables": [
+     "auth",
+     "p_uid",
+     "salespeople",
+     "user_roles"
+    ]
+   },
+   "acesso_retirada_em_vigor": {
+    "args": "p_dp text, p_agora timestamp with time zone",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT r.evento_id FROM private.acesso_dp r WHERE r.dp_colaborador_id = p_dp AND r.origem = 'acesso' AND r.acao = 'revogar' AND r.vale_de <= p_agora AND NOT EXISTS (SELECT 1 FROM private.acesso_dp p WHERE p.dp_colaborador_id = p_dp AND p.origem = 'acesso' AND p.acao = 'provisionar' AND p.vale_de <= p_agora AND p.ocorrido_em > r.ocorrido_em AND (p.vale_de >= r.vale_de OR r.vale_de <= p.ocorrido_em)) ORDER BY r.ocorrido_em DESC, r.evento_id DESC LIMIT 1",
+    "raises": [],
+    "tables": [
+     "private"
+    ]
+   },
+   "acesso_aplicar": {
+    "args": "p_agora timestamp with time zone DEFAULT now(",
+    "returns": "integer",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE a private.acesso_dp%ROWTYPE; v_sp uuid; v_uid uuid; v_fez text; v_nome text; v_vale uuid; v_fora boolean; v_n integer := 0; BEGIN PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar')); FOR a IN SELECT * FROM private.acesso_dp WHERE aplicado_em IS NULL AND vale_de <= p_agora ORDER BY ocorrido_em, vale_de, evento_id FOR UPDATE LOOP v_sp := NULL; v_uid := NULL; v_nome := NULL; SELECT v.sp, COALESCE(c.uid, v.uid), COALESCE(c.nome, v.nome) INTO v_sp, v_uid, v_nome FROM (SELECT 1) um LEFT JOIN LATERAL (SELECT x.auth_user_id AS uid, x.nome FROM private.colaborador_dp x WHERE x.dp_colaborador_id = a.dp_colaborador_id AND x.confirmado_em IS NOT NULL) c ON true LEFT JOIN LATERAL (S …",
+    "raises": [],
+    "tables": [
+     "LATERAL",
+     "LOOP",
+     "a",
+     "auth",
+     "notifications",
+     "private",
+     "salespeople",
+     "user_roles",
+     "v_sp",
+     "v_uid"
+    ]
+   },
+   "acesso_tratar_evento": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; v_dp text; v_inicio text; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; IF e.origem IS DISTINCT FROM 'dp' THEN RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo; END IF; IF lower(btrim(COALESCE(e.dados->>'sistema', ''))) !~ '^(promo[_ -]?)?champions([_ -]?v[0-9._]+)?$' THEN RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'outro_sistema'); END IF; v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), ''); v_inicio := NULLIF(btrim(COALESCE(e.dados #>> '{vigencia,inicio}', '')), ''); IF v_dp IS NULL OR v_inicio IS NULL THEN RAISE EXCEPTION 'ace …",
+    "raises": [
+     "origem_nao_e_dono: % nao publica %",
+     "acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio"
+    ],
+    "tables": [
+     "e",
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "item_a_confirmar": {
+    "args": "x jsonb",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT CASE WHEN x->>'gifts_tipo' = 'frete' THEN NULL WHEN COALESCE(NULLIF(btrim(x->>'valor_situacao'), ''), 'confirmado') <> 'confirmado' THEN COALESCE(NULLIF(btrim(x->>'a_confirmar_motivo'), ''), CASE WHEN v.valor > 0 THEN 'falta_confirmar' ELSE 'sem_valor' END) WHEN v.valor > 0 THEN NULL WHEN x->'cortesia' = 'true'::jsonb AND length(btrim(COALESCE(x->>'cortesia_motivo', ''))) >= 3 THEN NULL ELSE 'sem_valor' END FROM (SELECT CASE WHEN x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (x->>'unit_price')::numeric ELSE 0 END AS valor) v",
+    "raises": [],
+    "tables": []
+   },
+   "orcamento_itens_a_confirmar": {
+    "args": "q quotes",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH linhas AS ( SELECT i.x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' UNION ALL SELECT jsonb_build_object('product_name', qi.product_name, 'unit_price', qi.unit_price) FROM public.quote_items qi WHERE qi.quote_id = q.id AND q.external_quote_id IS NULL AND qi.unit_price <= 0 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) j(y) WHERE j.y->>'product_name' = qi.product_name AND private.item_a_confirmar(j.y || jsonb_build_object('unit_price', 0)) IS NULL) ) SELECT COALESCE(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('gifts_item_i …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "linhas",
+     "quote_items"
+    ]
+   },
+   "orcamento_retrato": {
+    "args": "q quotes",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH linhas AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.product_name, i.quantity, i.unit_price, i.gifts_item_id, i.color_name, i.sku, COALESCE(i.discount_amount, 0)) AS x FROM public.quote_items i WHERE i.quote_id = q.id) l ), itens AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.x->>'product_name', trim_scale(CASE WHEN i.x->>'quantity' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'quantity')::numeric END), trim_scale(CASE WHEN i.x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'unit_price')::numeric ELSE 0 END), i.x->>'gifts_item_id', i.x->>'color_name', i.x->>'product_sku') AS x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.it …",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements",
+     "linhas",
+     "quote_items"
+    ]
+   },
+   "itens_marcas_do_valor": {
+    "args": "p_itens jsonb, p_do_gifts boolean",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": true,
+    "body": "SELECT COALESCE(jsonb_agg(m.marca ORDER BY m.marca), '[]') FROM (SELECT jsonb_build_array(COALESCE(i.x->>'gifts_item_id', i.x->>'product_name'), i.x->>'valor_situacao', i.x->>'a_confirmar_motivo', i.x->>'gifts_tipo', private.item_a_confirmar(i.x) IS NOT NULL) AS marca FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_itens) = 'array' THEN p_itens ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' AND (i.x->>'valor_situacao' IS NOT NULL OR i.x->>'a_confirmar_motivo' IS NOT NULL OR i.x->>'gifts_tipo' IS NOT NULL OR (p_do_gifts AND private.item_a_confirmar(i.x) IS NOT NULL))) m",
+    "raises": [],
+    "tables": [
+     "jsonb_array_elements"
+    ]
+   },
+   "tg_quotes_item_sem_valor": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_espera jsonb; v_caiu boolean := false; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS ( SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(NEW.items) = 'array' THEN NEW.items ELSE '[]' END) n(x) WHERE n.x->'cortesia' = 'true'::jsonb AND NOT (TG_OP = 'UPDATE' AND COALESCE(OLD.items, '[]') @> jsonb_build_array(n.x))) THEN RAISE EXCEPTION '[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.' USING ERRCODE = '42501'; END IF; IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND ( CASE WHEN TG_OP = 'INSERT' THEN private.itens_marcas_do_va …",
+    "raises": [
+     "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
+     "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
+     "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente."
+    ],
+    "tables": [
+     "OLD",
+     "jsonb_array_elements",
+     "private",
+     "quote_client_approval_evidence"
+    ]
+   },
+   "tg_quotes_avisa_valor_pendente": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_nome text := COALESCE(NEW.quote_number, NEW.title); v_vend uuid := (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = NEW.created_by AND s.is_active); v_itens text; BEGIN IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN IF NEW.aprovacao_em_espera IS NOT NULL AND NEW.external_quote_id IS NULL AND NEW.status = 'sent' AND private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN UPDATE public.quotes SET status = NEW.aprovacao_em_espera->>'status', approved_at = now(), approved_by = NULLIF(NEW.aprovacao_em_espera->>'por', '')::uuid WHERE id = NEW.id; END IF; RETURN NULL; END IF; IF NEW.aprovacao_em_espera IS …",
+    "raises": [],
+    "tables": [
+     "alteracao_pedido_aprovador",
+     "compras",
+     "falta",
+     "jsonb_array_elements",
+     "notifications",
+     "quotes",
+     "salespeople",
+     "user_roles",
+     "v_itens",
+     "v_vend"
+    ]
+   },
+   "orcamento_confirmar_itens": {
+    "args": "p_external_quote_id text, p_itens jsonb",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE q public.quotes%ROWTYPE; v_itens jsonb; v_faltam jsonb; v_nasceu boolean := false; v_espera jsonb; BEGIN IF p_itens IS NOT NULL AND (jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) i WHERE i->>'valor_situacao' IS DISTINCT FROM 'confirmado' OR COALESCE(i->>'gifts_item_id', '') = '' OR i ?| ARRAY['unit_price', 'subtotal', 'total', 'preco', 'valor', 'cortesia'])) THEN RAISE EXCEPTION 'itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado' USING ERRCODE = '22023'; END IF; SELECT * INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDAT …",
+    "raises": [
+     "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado"
+    ],
+    "tables": [
+     "jsonb_array_elements",
+     "orders",
+     "q",
+     "quotes",
+     "v_itens"
+    ]
+   },
+   "tg_order_items_valor": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_cand jsonb; BEGIN IF TG_OP = 'UPDATE' THEN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := OLD.cortesia; END IF; ELSE IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := false; END IF; IF NEW.unit_price <= 0 AND NOT NEW.cortesia THEN v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); NEW.cortesia := COALESCE(jsonb_array_length(v_cand) = 1 AND v_cand->0->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(v_cand->0) IS NULL, false); NEW.cortesia := NEW.cortesia OR EXISTS (SELECT 1 FROM public.orders o JOIN public.quotes q ON q. …",
+    "raises": [
+     "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia."
+    ],
+    "tables": [
+     "orders",
+     "quotes"
+    ]
+   },
+   "colaborador_dp_sugestao": {
+    "args": "p_dp text",
+    "returns": "TABLE(salesperson_id uuid, auth_user_id uuid, nome text, email text, forca text)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "WITH alvos AS ( SELECT s.id AS sp, s.auth_user_id AS uid, s.name AS nome, COALESCE(u.email, s.email) AS email, s.email AS email2 FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT NULL, u.id, NULL, u.email, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) ) SELECT a.sp, a.uid, COALESCE(a.nome, a.email), a.email, f.forca FROM private.colaborador_dp c, alvos a, LATERAL (SELECT CASE WHEN c.email_corporativo IN (lower(a.email), lower(a.email2)) THEN 'email' WHEN lower(btrim(c.nome)) = lower(btrim(a.nome)) THEN 'nome' …",
+    "raises": [],
+    "tables": [
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_acesso": {
+    "args": "p_dp text, p_acao text, p_motivo text, p_sempre boolean DEFAULT false",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_ultima text; v_id uuid := gen_random_uuid(); BEGIN SELECT a.acao INTO v_ultima FROM private.acesso_dp a JOIN private.colaborador_dp c ON c.dp_colaborador_id = a.dp_colaborador_id WHERE a.dp_colaborador_id = p_dp AND a.origem = 'cadastro' AND (a.auth_user_id IS NULL OR a.auth_user_id = c.auth_user_id) AND NOT (p_acao = 'revogar' AND a.resultado IS NOT DISTINCT FROM 'sem_conta') ORDER BY a.ocorrido_em DESC, a.evento_id DESC LIMIT 1; IF NOT p_sempre AND COALESCE(v_ultima, 'provisionar') = p_acao THEN RETURN 'sem_mudanca'; END IF; INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em, origem) VALUES (v_id, p_dp, p_acao, now(), p_motivo, clock_t …",
+    "raises": [],
+    "tables": [
+     "private",
+     "v_ultima"
+    ]
+   },
+   "colaborador_dp_avisar_sem_par": {
+    "args": "p_dp text, p_motivo text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE s record; BEGIN SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp); IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata) SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END, 'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Con …",
+    "raises": [],
+    "tables": [
+     "notifications",
+     "private",
+     "s",
+     "user_roles"
+    ]
+   },
+   "colaborador_dp_receber": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE e public.evento_inbox%ROWTYPE; c private.colaborador_dp%ROWTYPE; v_dp text; v_quando timestamptz; v_ativo boolean; BEGIN SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id; v_dp := btrim(e.ids->>'dp_colaborador_id'); PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar')); v_quando := LEAST(COALESCE((e.dados->>'atualizado_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp()); v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, lower(NULLIF(btrim(COALESCE(e.dados->>'status', '')), '')) <> 'desligado', (SELECT x.ativo FROM private.colaborador_dp x WHERE x.dp_colaborador_id = v_dp), true); INSERT INTO p …",
+    "raises": [],
+    "tables": [
+     "SET",
+     "c",
+     "e",
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "colaborador_dp_listar": {
+    "args": "",
+    "returns": "TABLE(dp_colaborador_id text, nome text, email_corporativo text, cargo text, ativo boolean, situacao text, login_id uuid, vendedor_id uuid, login_nome text, sugestao_login_id uuid, sugestao_vendedor_id uuid, sugestao_nome text, sugestao_forca text, confirmado_em timestamp with time zone)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo, CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END, c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em FROM private.colaborador_dp c LEFT JOIN auth.users u ON u.id = c.auth_user_id LE …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
+    ],
+    "tables": [
+     "LATERAL",
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_sem_par": {
+    "args": "",
+    "returns": "TABLE(login_id uuid, vendedor_id uuid, nome text, email text, vendedor_ativo boolean)",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT s.auth_user_id, s.id, s.name, COALESCE(u.email::text, s.email), s.is_active FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT s.eh_teste AND NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT u.id, NULL, u.email::text, u.email::text, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) AND NOT EXISTS (SELECT 1 FROM private.colaborador_dp c WHERE …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
+    ],
+    "tables": [
+     "auth",
+     "private",
+     "salespeople"
+    ]
+   },
+   "colaborador_dp_confirmar": {
+    "args": "p_dp_colaborador_id text, p_vendedor_id uuid DEFAULT NULL::uuid, p_login_id uuid DEFAULT NULL::uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c private.colaborador_dp%ROWTYPE; v_login uuid := p_login_id; v_vale uuid; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador confirma o par.' USING ERRCODE = '42501'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.' USING ERRCODE = 'PT404'; END IF; IF p_vendedor_id IS NOT NULL THEN SELECT COALESCE(v_login, s.auth_user_id) INTO v_login FROM public.salespeople s WHERE s.id = p_vendedor_id; IF NOT FOUND OR EXISTS (SEL …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador confirma o par.",
+     "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
+     "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
+     "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
+     "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo."
+    ],
+    "tables": [
+     "auth",
+     "c",
+     "private",
+     "salespeople",
+     "v_login"
+    ]
+   },
+   "colaborador_dp_desfazer": {
+    "args": "p_dp_colaborador_id text, p_motivo text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE c private.colaborador_dp%ROWTYPE; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador desfaz o par.' USING ERRCODE = '42501'; ELSIF length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.' USING ERRCODE = '22023'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id AND confirmado_em IS NOT NULL FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[SEM_PAR] Esta pessoa nao tem par confirmado.' USING ERRCODE = 'PT404'; END IF; INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, a …",
+    "raises": [
+     "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
+     "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
+     "[SEM_PAR] Esta pessoa nao tem par confirmado."
+    ],
+    "tables": [
+     "auth",
+     "c",
+     "private",
+     "salespeople"
     ]
    },
    "chaves_mestras_aplicar": {
@@ -266193,6 +268148,82 @@
     "raises": [],
     "tables": []
    },
+   "e": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('f9600000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "dp": {
+    "args": "p_tipo text, p_dp text, p_dados jsonb, minutos int DEFAULT 0",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "INSERT INTO public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados) VALUES (gen_random_uuid(), p_tipo, 'dp', now() + make_interval(mins => minutos - 60), jsonb_build_object('dp_colaborador_id', p_dp), p_dados || jsonb_build_object('atualizado_em', now() + make_interval(mins => minutos - 60)))",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
+    ]
+   },
+   "conta": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', CASE WHEN u.banned_until > now() THEN 'bloqueada' ELSE 'entra' END, COALESCE((SELECT string_agg(CASE WHEN s.is_active THEN 'ativo' ELSE 'inativo' END, '+' ORDER BY s.id) FROM public.salespeople s WHERE s.auth_user_id = u.id), '-'), (SELECT count(*) FROM auth.sessions x WHERE x.user_id = u.id)) FROM auth.users u WHERE u.id = pg_temp.u(n)",
+    "raises": [],
+    "tables": [
+     "auth",
+     "salespeople"
+    ]
+   },
+   "em": {
+    "args": "p_quando interval, p_tipo text, p_dp text, p_inicio text",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v uuid := gen_random_uuid(); r jsonb; BEGIN INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em) VALUES (v, p_tipo, 'dp', jsonb_build_object('dp_colaborador_id', p_dp), jsonb_build_object('sistema', 'champions', 'vigencia', jsonb_build_object('inicio', p_inicio)), now() + p_quando); r := public.eventos_tratador_do_sistema(v); RETURN COALESCE((SELECT x.resultado FROM private.acesso_dp x WHERE x.evento_id = v), r->>'resultado'); END",
+    "raises": [],
+    "tables": [
+     "evento_inbox",
+     "private"
+    ]
+   },
+   "dia": {
+    "args": "p_dias int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date + p_dias)::text",
+    "raises": [],
+    "tables": []
+   },
+   "avisou": {
+    "args": "p_dp text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(7) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp",
+    "raises": [],
+    "tables": [
+     "notifications"
+    ]
+   },
    "v": {
     "args": "n int",
     "returns": "uuid",
@@ -266277,16 +268308,16 @@
     ]
    },
    "lista": {
-    "args": "",
+    "args": "p_dp text",
     "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/aprovador_previsto_assertions.sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT string_agg(area || ' ' || email || ' ' || (user_id IS NOT NULL), ', ' ORDER BY area, email) FROM public.alteracao_pedido_aprovadores() WHERE email LIKE '%@previsto.local'",
+    "body": "SELECT concat_ws('|', situacao, COALESCE(sugestao_forca, '-'), COALESCE(right(sugestao_login_id::text, 1), '-'), COALESCE(right(login_id::text, 1), '-')) FROM public.colaborador_dp_listar() WHERE dp_colaborador_id = p_dp",
     "raises": [],
     "tables": [
-     "alteracao_pedido_aprovadores"
+     "colaborador_dp_listar"
     ]
    },
    "o": {
@@ -266301,13 +268332,13 @@
     "tables": []
    },
    "avisos": {
-    "args": "",
-    "returns": "bigint",
+    "args": "n int",
+    "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/follow_up_rotina_diaria_assertions.sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT count(*) FROM public.notifications WHERE user_id = '00000000-0000-0000-0000-00000f011a01' AND type = 'follow_up_cadence';",
+    "body": "SELECT COALESCE(string_agg(right(user_id::text, 1), ',' ORDER BY user_id), '') FROM public.notifications WHERE type = 'orcamento_aguarda_valor' AND metadata->>'quote_id' = pg_temp.q(n)::text",
     "raises": [],
     "tables": [
      "notifications"
@@ -266568,6 +268599,17 @@
      "sales"
     ]
    },
+   "liga": {
+    "args": "p_dp text, p_vendedor uuid, p_desfaz text DEFAULT NULL",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('request.jwt.claims', '{\"sub\": \"a0000000-0000-4000-8000-0000000000d9\", \"role\": \"authenticated\"}', true), set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000d9', true); IF p_desfaz IS NOT NULL THEN PERFORM public.colaborador_dp_desfazer(p_desfaz, 'cadastro novo no DP'); END IF; PERFORM public.colaborador_dp_confirmar(p_dp, p_vendedor); PERFORM set_config('request.jwt.claims', '', true), set_config('request.jwt.claim.sub', '', true); END",
+    "raises": [],
+    "tables": []
+   },
    "pedir": {
     "args": "p_item text, p_qtd text",
     "returns": "text",
@@ -266678,6 +268720,82 @@
     "raises": [],
     "tables": []
    },
+   "g": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('d9580000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "ve": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', COALESCE(trim_scale(sinal_percentual)::text, '-'), COALESCE(trim_scale(sinal_valor)::text, '-'), COALESCE(modo_fiscal, '-'), COALESCE(modo_fiscal_versao::text, '-'), COALESCE(modo_fiscal_motivo, '-'), COALESCE(credit_refusal_reason, '-')) FROM public.orders WHERE id = pg_temp.o(n)",
+    "raises": [],
+    "tables": [
+     "orders"
+    ]
+   },
+   "confirma": {
+    "args": "n int, VARIADIC itens int[]",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', r->>'resultado', r->>'itens_a_confirmar', r->>'pedido_criado') FROM (SELECT public.orcamento_confirmar_itens('gifts-v' || n, (SELECT jsonb_agg(jsonb_build_object('gifts_item_id', pg_temp.g(i), 'valor_situacao', 'confirmado')) FROM unnest(itens) i)) r) x",
+    "raises": [],
+    "tables": [
+     "unnest"
+    ]
+   },
+   "item": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT id FROM public.order_items WHERE gifts_item_id = pg_temp.g(n)",
+    "raises": [],
+    "tables": [
+     "order_items"
+    ]
+   },
+   "k": {
+    "args": "n int",
+    "returns": "uuid",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT ('d9610000-0000-4000-8000-00000000010' || n)::uuid",
+    "raises": [],
+    "tables": []
+   },
+   "vk": {
+    "args": "n int",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/item_sem_valor_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT concat_ws('|', q.status, (q.aprovacao_em_espera IS NOT NULL)::text, (SELECT string_agg(i.product_name || 'x' || i.quantity || '@' || i.unit_price::int, ',' ORDER BY i.product_name) FROM public.order_items i JOIN public.orders o ON o.id = i.order_id WHERE o.quote_id = q.id)) FROM public.quotes q WHERE q.id = pg_temp.k(n)",
+    "raises": [],
+    "tables": [
+     "order_items",
+     "orders",
+     "quotes"
+    ]
+   },
    "h": {
     "args": "p text",
     "returns": "timestamptz",
@@ -266716,19 +268834,6 @@
      "tasks"
     ]
    },
-   "ve": {
-    "args": "n int",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT concat_ws('|', COALESCE(trim_scale(sinal_percentual)::text, '-'), COALESCE(trim_scale(sinal_valor)::text, '-'), COALESCE(modo_fiscal, '-'), COALESCE(modo_fiscal_versao::text, '-'), COALESCE(modo_fiscal_motivo, '-'), COALESCE(credit_refusal_reason, '-')) FROM public.orders WHERE id = pg_temp.o(n)",
-    "raises": [],
-    "tables": [
-     "orders"
-    ]
-   },
    "avisa": {
     "args": "n int, novo text, antes text, minutos int DEFAULT 0",
     "returns": "text",
@@ -266739,6 +268844,30 @@
     "body": "SELECT public.orcamento_situacao_do_gifts('gifts-' || n, novo, antes, now() - make_interval(mins => minutos))->>'resultado'",
     "raises": [],
     "tables": []
+   },
+   "acesso": {
+    "args": "",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/situacao_da_conta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM public.conta_conferir(); RETURN 'passa'; EXCEPTION WHEN SQLSTATE 'PT403' THEN RETURN split_part(SQLERRM, ' ', 1); END",
+    "raises": [],
+    "tables": []
+   },
+   "duvidas": {
+    "args": "p_dp text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/par_com_o_dp_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(1) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp",
+    "raises": [],
+    "tables": [
+     "notifications"
+    ]
    },
    "fatos": {
     "args": "p_tipo text, p_pedido uuid",
@@ -266751,30 +268880,6 @@
     "raises": [],
     "tables": [
      "outbox"
-    ]
-   },
-   "g": {
-    "args": "n int",
-    "returns": "uuid",
-    "lang": "sql",
-    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT ('d9580000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid",
-    "raises": [],
-    "tables": []
-   },
-   "item": {
-    "args": "n int",
-    "returns": "uuid",
-    "lang": "sql",
-    "src": "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT id FROM public.order_items WHERE gifts_item_id = pg_temp.g(n)",
-    "raises": [],
-    "tables": [
-     "order_items"
     ]
    },
    "quem": {
@@ -266874,17 +268979,6 @@
      "order_items",
      "orders"
     ]
-   },
-   "acesso": {
-    "args": "",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/tests/situacao_da_conta_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "BEGIN PERFORM public.conta_conferir(); RETURN 'passa'; EXCEPTION WHEN SQLSTATE 'PT403' THEN RETURN split_part(SQLERRM, ' ', 1); END",
-    "raises": [],
-    "tables": []
    },
    "sync": {
     "args": "p_ext text, p_status text, p_total numeric DEFAULT 100",
@@ -267298,6 +269392,16 @@
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
    },
    {
+    "function": "acesso_tratar_evento",
+    "msg": "origem_nao_e_dono: % nao publica %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "acesso_tratar_evento",
+    "msg": "acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "bloquear_giro_direto",
     "msg": "Giro da roleta so pode ser registrado pelo proprio giro",
     "src": "supabase/schema.sql"
@@ -267335,11 +269439,6 @@
    {
     "function": "dp_tratar_evento",
     "msg": "encerramento_sem_regra: o aviso nao diz qual regra termina",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "dp_tratar_evento",
-    "msg": "vendedor_ambiguo: % cadastros com o mesmo e-mail",
     "src": "supabase/schema.sql"
    },
    {
@@ -267463,6 +269562,11 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "tg_order_items_valor",
+    "msg": "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "tg_orders_guarda_formalizado",
     "msg": "[CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro.",
     "src": "supabase/schema.sql"
@@ -267480,6 +269584,21 @@
    {
     "function": "tg_pedido_teste_saida_so_fecha",
     "msg": "[REGISTRO_FIXO] A saida de um pedido de teste so pode ser fechada, nunca alterada ou apagada.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "tg_quotes_item_sem_valor",
+    "msg": "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente.",
     "src": "supabase/schema.sql"
    },
    {
@@ -268055,6 +270174,56 @@
    {
     "function": "claim_weekly_challenge_reward",
     "msg": "Desafio não concluído ou recompensa já resgatada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[SO_ADMINISTRADOR] So o administrador confirma o par.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_confirmar",
+    "msg": "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_desfazer",
+    "msg": "[SEM_PAR] Esta pessoa nao tem par confirmado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_listar",
+    "msg": "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "colaborador_dp_sem_par",
+    "msg": "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.",
     "src": "supabase/schema.sql"
    },
    {
@@ -268865,6 +271034,11 @@
    {
     "function": "next_dialer_item",
     "msg": "Not authorized for queue %",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orcamento_confirmar_itens",
+    "msg": "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado",
     "src": "supabase/schema.sql"
    },
    {
@@ -274238,6 +276412,13 @@
      "aberto": [
       "compara:src/components/experiments/RegistroDeDecisoesCard.tsx"
      ],
+     "desligado_sem_par": [
+      "compara:src/components/settings/ColaboradoresDpCard.tsx"
+     ],
+     "confirmado": [
+      "compara:src/components/settings/ColaboradoresDpCard.tsx",
+      "escreve:src/hooks/admin/useColaboradoresDp.ts"
+     ],
      "rascunho": [
       "compara:src/pages/PoliticaFrete.tsx",
       "compara:src/pages/PoliticaPrazo.tsx",
@@ -275119,6 +277300,12 @@
      ],
      "ativo": [
       "escreve:src/hooks/useProducts.ts"
+     ],
+     "aguardando_valor": [
+      "compara:src/hooks/useQuoteApprovalEvidence.ts"
+     ],
+     "aprovar_de_novo": [
+      "compara:src/hooks/useQuoteApprovalEvidence.ts"
      ],
      "resolved": [
       "compara:src/hooks/admin/useV4Callbacks.ts",
@@ -280129,7 +282316,28 @@
      "authenticated: public.is_admin_or_manager(auth.uid())"
     ]
    },
+   "private.acesso_dp": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "private.alteracao_pedido_aprovador_previsto": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "private.colaborador_dp": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "private.colaborador_dp_trilha": {
     "rls": "enabled",
     "SELECT": [],
     "INSERT": [],
@@ -280888,6 +283096,13 @@
     "DELETE": [
      "authenticated: created_by = auth.uid() OR public.is_admin_or_manager(auth.uid())"
     ]
+   },
+   "resposta": {
+    "rls": "não encontrado",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
    },
    "resultado": {
     "rls": "não encontrado",
@@ -283276,11 +285491,15 @@
    "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
    "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
    "supabase/migrations/20270365000000_avisos_antigos_ficam_como_historico.sql",
+   "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+   "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+   "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_modelo.sql",
    "supabase/promo-tarefas/promo_tarefas_regras_semente.sql",
+   "supabase/tests/acesso_segue_o_dp_assertions.sql",
    "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql",
    "supabase/tests/auto_enroll_log_assertions.sql",
    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
@@ -283300,10 +285519,12 @@
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/hardening_catalogo_assertions.sql",
    "supabase/tests/icp_nativo_sem_bitrix_assertions.sql",
+   "supabase/tests/item_sem_valor_assertions.sql",
    "supabase/tests/lembrete_da_aprovacao_assertions.sql",
    "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
    "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
    "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
+   "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/quem_grava_cada_item_assertions.sql",
    "supabase/tests/retorno_de_pos_venda_assertions.sql",
@@ -283319,6 +285540,7 @@
   ],
   "security_definer_fns": [
    "_revoga_anon_em_ddl",
+   "acesso_aplicar",
    "acesso_auditar",
    "acesso_chefe_id",
    "acesso_meu_colaborador_id",
@@ -283326,7 +285548,9 @@
    "acesso_meus_papeis",
    "acesso_minha_conta_id",
    "acesso_pode",
+   "acesso_retirada_em_vigor",
    "acesso_tem_papel",
+   "acesso_tratar_evento",
    "add_league_weekly_xp",
    "add_salesperson_xp",
    "admin_capture_rollback_snapshot",
@@ -283423,6 +285647,14 @@
    "cleanup_expired_narrative_cache",
    "cliente_respondeu_tratar",
    "coaching_progress_by_salesperson",
+   "colaborador_dp_acesso",
+   "colaborador_dp_avisar_sem_par",
+   "colaborador_dp_confirmar",
+   "colaborador_dp_desfazer",
+   "colaborador_dp_listar",
+   "colaborador_dp_receber",
+   "colaborador_dp_sem_par",
+   "colaborador_dp_sugestao",
    "comercial_alcada_definir",
    "comercial_alcada_desconto_checa_sobreposicao",
    "comercial_alcada_desconto_registra",
@@ -283601,6 +285833,7 @@
    "get_user_permissions",
    "get_user_role",
    "grant_task_xp",
+   "ha_outro_administrador",
    "handle_audit_logging",
    "handle_new_user_role",
    "handle_performance_update",
@@ -283662,10 +285895,13 @@
    "notify_rank_overtake",
    "notify_sale_completion",
    "notify_salesperson_on_bonus_paid",
+   "orcamento_confirmar_itens",
    "orcamento_e_de_teste",
+   "orcamento_itens_a_confirmar",
    "orcamento_lembrar_aprovacao",
    "orcamento_preparar_envio",
    "orcamento_registrar_mudanca",
+   "orcamento_retrato",
    "orcamento_situacao_do_gifts",
    "override_quote_approval_free_email",
    "pedido_cancelamento_avisar",
@@ -283858,6 +286094,7 @@
    "tg_order_items_quem_grava",
    "tg_order_items_setores",
    "tg_order_items_sku_gifts",
+   "tg_order_items_valor",
    "tg_order_marca_primeira_venda",
    "tg_orders_copia_dados_setores",
    "tg_orders_copia_data_evento",
@@ -283870,7 +286107,9 @@
    "tg_publica_pedido_formalizado",
    "tg_publica_status_do_pedido",
    "tg_quote_items_sku_gifts",
+   "tg_quotes_avisa_valor_pendente",
    "tg_quotes_herda_marca_de_teste",
+   "tg_quotes_item_sem_valor",
    "tg_quotes_moeda_da_integracao",
    "tg_quotes_motivo_de_perda_da_lista",
    "tg_quotes_pedido_minimo",
@@ -299154,6 +301393,206 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.acesso_dp",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.conta_desativada",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.ha_outro_administrador",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_retirada_em_vigor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.item_a_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.itens_marcas_do_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.orcamento_retrato",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.orcamento_itens_a_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_item_sem_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_avisa_valor_pendente",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_order_items_valor",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orcamento_confirmar_itens",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_sugestao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_acesso",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_receber",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.colaborador_dp_avisar_sem_par",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.dp_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_sem_par",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -308426,6 +310865,30 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.acesso_aplicar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.acesso_retirada_em_vigor",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.acesso_tratar_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.add_salesperson_xp",
     "objkind": "function",
     "roles": "service_role",
@@ -308714,6 +311177,38 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.colaborador_dp_acesso",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_avisar_sem_par",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_receber",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.colaborador_dp_sugestao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.compute_cohort_retention",
     "objkind": "function",
     "roles": "authenticated",
@@ -308842,6 +311337,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.ha_outro_administrador",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.handle_audit_logging",
     "objkind": "function",
     "roles": "authenticated",
@@ -308931,6 +311434,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.item_a_confirmar",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -308955,6 +311466,14 @@
     "kind": "grant",
     "privs": "execute",
     "object": "private.item_quem_grava",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.itens_marcas_do_valor",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -309074,7 +311593,23 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "private.orcamento_itens_a_confirmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "private.orcamento_lembrar_aprovacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "private.orcamento_retrato",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -310803,6 +313338,70 @@
     "kind": "grant",
     "privs": "execute",
     "object": "coaching_progress_by_salesperson",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_confirmar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_desfazer",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_sem_par",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "colaborador_dp_sem_par",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -314290,6 +316889,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "orcamento_confirmar_itens",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "orcamento_preparar_envio",
     "objkind": "function",
     "roles": "service_role",
@@ -316817,6 +319424,30 @@
    },
    {
     "kind": "grant",
+    "privs": "all",
+    "object": "resposta",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/item_sem_valor_assertions.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "execute",
     "object": "pg_temp",
     "objkind": "functions",
@@ -317334,6 +319965,10 @@
    ],
    [
     "alteracao_pedido_aprovador",
+    "ativo"
+   ],
+   [
+    "private.colaborador_dp",
     "ativo"
    ],
    [
@@ -318767,6 +321402,11 @@
    "private.pedido_cancelamento": [],
    "private.pedido_teste_saida": [],
    "private.destino_ligado": [],
+   "private.acesso_dp": [],
+   "private.colaborador_dp": [
+    "atualizado_em"
+   ],
+   "private.colaborador_dp_trilha": [],
    "chave_mestra_registro": [
     "criado_em"
    ],
@@ -318846,6 +321486,7 @@
    ],
    "private.territorios_antes_20270348": [],
    "ids": [],
+   "resposta": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
    "resultado": []
@@ -319369,6 +322010,21 @@
    },
    {
     "kind": "status",
+    "msg": "valor `desligado_sem_par` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/settings/ColaboradoresDpCard.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `confirmado` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/settings/ColaboradoresDpCard.tsx",
+     "escreve:src/hooks/admin/useColaboradoresDp.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/pages/ClosingTimePage.tsx"
@@ -319522,6 +322178,20 @@
     "msg": "valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/hooks/useNextBestAction.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `aguardando_valor` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useQuoteApprovalEvidence.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `aprovar_de_novo` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/hooks/useQuoteApprovalEvidence.ts"
     ]
    },
    {
@@ -320933,7 +323603,7 @@
    "`private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "51/492 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "53/496 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -340523,7 +343193,7 @@
   },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
-   "lines": 279,
+   "lines": 285,
    "exports": [
     "const QuoteCard"
    ],
@@ -340687,6 +343357,29 @@
    "lines": 100,
    "exports": [
     "const RejeitarOrcamentoDialog"
+   ]
+  },
+  "src/components/quotes/ValorEmEspera.test.tsx": {
+   "path": "src/components/quotes/ValorEmEspera.test.tsx",
+   "lines": 31,
+   "is_test": true,
+   "tests": [
+    "ValorEmEspera",
+    "diz qual item falta e com quem está"
+   ]
+  },
+  "src/components/quotes/ValorEmEspera.tsx": {
+   "path": "src/components/quotes/ValorEmEspera.tsx",
+   "lines": 26,
+   "exports": [
+    "function ValorEmEspera"
+   ],
+   "calc_fns": [
+    {
+     "name": "ValorEmEspera",
+     "params": "{ espera }: { espera: AprovacaoEmEspera }",
+     "body": "return ( <div className=\"mt-1 space-y-0.5 text-xs text-status-warning\"> <p className=\"font-medium\"> Aprovado pelo cliente. O pedido espera a confirmação do valor: </p> <ul className=\"list-disc pl-4\"> {espera.itens.map((i, n) => ( <li key={n}> {i.item ?? 'Item'}: {i.texto ?? MOTIVO[i.motivo] ?? 'valor a confirmar'} </li> ))} </ul> </div> );"
+    }
    ]
   },
   "src/components/quotes/rejeicaoDeOrcamento.test.ts": {
@@ -345751,6 +348444,42 @@
     {
      "name": "MOTIVO_MINIMO",
      "value": "10"
+    }
+   ]
+  },
+  "src/components/settings/ColaboradoresDpCard.test.tsx": {
+   "path": "src/components/settings/ColaboradoresDpCard.test.tsx",
+   "lines": 139,
+   "is_test": true,
+   "tests": [
+    "pessoas do Departamento Pessoal",
+    "sugere, mas só liga quando o administrador confirma",
+    "desligado e sem par: o botão diz que o acesso sai",
+    "sem login parecido, precisa escolher",
+    "desfazer pede o motivo",
+    "desfazer o par de quem foi desligado avisa que o acesso volta",
+    "lista vazia e falha têm aviso próprio"
+   ]
+  },
+  "src/components/settings/ColaboradoresDpCard.tsx": {
+   "path": "src/components/settings/ColaboradoresDpCard.tsx",
+   "lines": 232,
+   "exports": [
+    "function ColaboradoresDpCard"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "desligado_sem_par",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "confirmado",
+     "kind": "compara"
     }
    ]
   },
@@ -353605,7 +356334,7 @@
   },
   "src/hooks/useQuoteApprovalEvidence.ts": {
    "path": "src/hooks/useQuoteApprovalEvidence.ts",
-   "lines": 184,
+   "lines": 195,
    "exports": [
     "type QuoteApprovalEvidence",
     "const quoteApprovalEvidenceKey",
@@ -353635,6 +356364,21 @@
    "rpc": [
     "override_quote_approval_free_email",
     "register_quote_client_approval"
+   ],
+   "errors": [
+    "O orçamento mudou depois da aprovação. O cliente precisa aprovar de novo."
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "aguardando_valor",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "aprovar_de_novo",
+     "kind": "compara"
+    }
    ],
    "hooks": [
     "useQuoteApprovalEvidences",
@@ -353676,9 +356420,10 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 518,
+   "lines": 525,
    "exports": [
     "interface Quote",
+    "interface AprovacaoEmEspera",
     "interface QuoteItem",
     "function parseQuoteItems",
     "const QUOTE_STATUSES",
@@ -357191,6 +359936,34 @@
    "hooks": [
     "useAuditLogs",
     "useLogAuditEvent"
+   ]
+  },
+  "src/hooks/admin/useColaboradoresDp.ts": {
+   "path": "src/hooks/admin/useColaboradoresDp.ts",
+   "lines": 101,
+   "exports": [
+    "interface ColaboradorDp",
+    "interface LoginSemPar",
+    "function useColaboradoresDp"
+   ],
+   "rpc": [
+    "colaborador_dp_confirmar",
+    "colaborador_dp_desfazer",
+    "colaborador_dp_listar",
+    "colaborador_dp_sem_par"
+   ],
+   "errors": [
+    "Par confirmado, mas o acesso continua: é o único administrador. Cadastre outro."
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "confirmado",
+     "kind": "escreve"
+    }
+   ],
+   "hooks": [
+    "useColaboradoresDp"
    ]
   },
   "src/hooks/admin/useConnectionMetrics.ts": {
@@ -379841,7 +382614,7 @@
   },
   "src/lib/quotes/emailDeAprovacao.ts": {
    "path": "src/lib/quotes/emailDeAprovacao.ts",
-   "lines": 301,
+   "lines": 304,
    "exports": [
     "const BUCKET_PROVAS_DE_APROVACAO",
     "const TAMANHO_MAXIMO_PROVA",
@@ -379871,7 +382644,7 @@
     },
     {
      "name": "ErroAprovacaoCodigo",
-     "values": "NOT_AUTHENTICATED | QUOTE_NOT_FOUND | FORBIDDEN | ALREADY_APPROVED | APPROVAL_EVIDENCE_REQUIRED | APPROVAL_EVIDENCE_MISMATCH | FREE_EMAIL_NEEDS_OVERRIDE | JUSTIFICATIVA_OBRIGATORIA | EVIDENCE_NOT_FOUND | NOT_FREE_EMAIL | DUPLICADA | UNKNOWN"
+     "values": "NOT_AUTHENTICATED | QUOTE_NOT_FOUND | FORBIDDEN | ALREADY_APPROVED | APPROVAL_EVIDENCE_REQUIRED | APPROVAL_EVIDENCE_MISMATCH | FREE_EMAIL_NEEDS_OVERRIDE | PROVA_DE_OUTRA_VERSAO | JUSTIFICATIVA_OBRIGATORIA | EVIDENCE_NOT_FOUND | NOT_FREE_EMAIL | DUPLICADA | UNKNOWN"
     },
     {
      "name": "EXTENSOES_ACEITAS",
@@ -382682,7 +385455,7 @@
   },
   "src/pages/Configuracoes.tsx": {
    "path": "src/pages/Configuracoes.tsx",
-   "lines": 435,
+   "lines": 449,
    "exports": [
     "function Configuracoes"
    ],
@@ -390800,7 +393573,7 @@
   },
   "supabase/functions/_shared/webhook-validator.ts": {
    "path": "supabase/functions/_shared/webhook-validator.ts",
-   "lines": 298,
+   "lines": 308,
    "exports": [
     "interface WebhookValidationError",
     "interface WebhookValidationResult",
@@ -404521,6 +407294,45 @@
    ],
    "doc": "Status oficial do orçamento é do Champions (decisão do dono, 13/12/2026). O Promo Gifts/V4 guarda uma cópia do orçamento para o vendedor, mas aprovação, recusa e conversão em pedido só valem registradas no CRM. A mesma regra vive no banco, em `sync_quote_from_webhook` (migration 20261219630000); aqu …"
   },
+  "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts": {
+   "path": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+   "lines": 68,
+   "is_test": true,
+   "tests": [
+    "confirma e diz quantos faltam e se o pedido nasceu",
+    "preço, cortesia, outra situação ou campo a mais: 422, e o banco nem é chamado",
+    "orçamento que não chegou é 404, e falha do banco é 500 para o Gifts tentar de novo",
+    "item sem preço entra como zero a confirmar, com o motivo",
+    "cortesia só com preço zero e motivo"
+   ]
+  },
+  "supabase/functions/receive-quote-webhook/confirmar-itens.ts": {
+   "path": "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+   "lines": 56,
+   "exports": [
+    "const ACAO_CONFIRMAR",
+    "function confirmarItens"
+   ],
+   "rpc": [
+    "orcamento_confirmar_itens"
+   ],
+   "zod": [
+    {
+     "name": "Corpo",
+     "kind": "object",
+     "body": "{ action: z.literal(ACAO_CONFIRMAR), source: z.string().max(60).optional(), timestamp: z.string().max(40).optional(), quote_id: z.string().trim().min(1).max(120), event_at: z.string().datetime({ offset: true }), // Fechado: preço ou qualquer outro campo é recusado. Preço novo vem pelo envio completo, e o cliente aprova de novo. itens: z.array( z.object({ gifts_item_id: z.string().trim().min(1).max(120), valor_situacao: z.literal(\"confirmado\") }).strict(), ).min(1).max(500), }",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "params": [
+    {
+     "name": "ACAO_CONFIRMAR",
+     "value": "\"confirm_quote_items\""
+    }
+   ],
+   "doc": "confirm_quote_items: o Gifts avisa que Compras confirmou o valor de itens de um orçamento já aprovado. Contrato: ECOSSISTEMA-COORDENACAO/INTEGRACAO/GIFTS-CHAMPIONS-ITEM-SEM-VALOR-E-QUEM-GRAVA.md. Não leva preço."
+  },
   "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts": {
    "path": "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts",
    "lines": 206,
@@ -404570,7 +407382,7 @@
   },
   "supabase/functions/receive-quote-webhook/index.ts": {
    "path": "supabase/functions/receive-quote-webhook/index.ts",
-   "lines": 459,
+   "lines": 476,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -404638,6 +407450,7 @@
     ]
    },
    "rpc": [
+    "orcamento_confirmar_itens",
     "sync_quote_from_webhook"
    ],
    "storage": [
@@ -416315,6 +419128,31 @@
    "lines": 185,
    "uses_service_role": true
   },
+  "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql": {
+   "path": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+   "lines": 222,
+   "temporal": [
+    "UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql": {
+   "path": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+   "lines": 421,
+   "rule_comments": [
+    "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDATE;",
+    "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1;"
+   ],
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql": {
+   "path": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+   "lines": 577,
+   "temporal": [
+    "UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;"
+   ],
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -416354,6 +419192,24 @@
   "supabase/promo-tarefas/promo_tarefas_regras_semente.sql": {
    "path": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql",
    "lines": 170,
+   "uses_service_role": true
+  },
+  "supabase/tests/acesso_segue_o_dp_assertions.sql": {
+   "path": "supabase/tests/acesso_segue_o_dp_assertions.sql",
+   "lines": 133,
+   "is_test": true,
+   "temporal": [
+    "INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, ocorrido_em) VALUES (pg_temp.e(4), 'dp-1', 'revogar', now() - interval '1 day', now( …",
+    "SELECT pg_temp.em('-3 hours', 'acesso.provisionar', 'dp-8', (now() - interval '3 hours')::text);",
+    "SELECT pg_temp.exige(pg_temp.em('-55 minutes', 'acesso.revogar', 'dp-8', (now() - interval '55 minutes')::text) = 'bloqueado' AND pg_temp.em('-52 minutes', 'ace …",
+    "SELECT pg_temp.exige(private.acesso_aplicar(now() + interval '2 days') = 0 AND private.acesso_aplicar(now() + interval '4 days') = 1 AND pg_temp.conta(4) LIKE ' …",
+    "SELECT private.acesso_aplicar(now() + interval '1 minute'), private.acesso_aplicar(now() + interval '2 minutes');",
+    "SELECT private.acesso_aplicar(now() + interval '1 minute');",
+    "SELECT private.acesso_aplicar(now() + interval '21 days');",
+    "SELECT private.acesso_aplicar(now() + interval '3 days');",
+    "SELECT private.acesso_aplicar(now() + interval '3 minutes');",
+    "SELECT private.acesso_aplicar(now() + interval '31 days');"
+   ],
    "uses_service_role": true
   },
   "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql": {
@@ -416635,6 +419491,21 @@
    "lines": 57,
    "is_test": true
   },
+  "supabase/tests/item_sem_valor_assertions.sql": {
+   "path": "supabase/tests/item_sem_valor_assertions.sql",
+   "lines": 218,
+   "is_test": true,
+   "rule_comments": [
+    ") = 0 FROM public.commissions WHERE sale_id IN (pg_temp.q(1), pg_temp.q(3), pg_temp.q(4), pg_temp.q(5))), 'sem comissao');"
+   ],
+   "temporal": [
+    "INSERT INTO public.quotes (id, client_name, title, quote_number, total_value, subtotal, status, sent_at, created_by, items) VALUES (pg_temp.k(5), 'Empresa', 't' …",
+    "SELECT pg_temp.k(n), 'Empresa', 't', 'K-' || n, 1000, 1000, 'sent', now() - interval '1 day', pg_temp.u(1), 'gifts-k' || n,",
+    "SELECT pg_temp.q(n), 'Empresa', 't', 'V-' || n, 1000, 'sent', now() - interval '1 day', pg_temp.u(1), 'gifts-v' || n,",
+    "UPDATE public.quotes SET status = 'sent', sent_at = now() - interval '1 day' WHERE id::text LIKE 'd961%';"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/jsonb_pii_varredura_assertions.sql": {
    "path": "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "lines": 103,
@@ -416684,6 +419555,15 @@
    "path": "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "lines": 71,
    "is_test": true
+  },
+  "supabase/tests/par_com_o_dp_assertions.sql": {
+   "path": "supabase/tests/par_com_o_dp_assertions.sql",
+   "lines": 167,
+   "is_test": true,
+   "rule_comments": [
+    "FROM public.colaborador_dp_listar() LIMIT 2) l WHERE situacao = 'retirado_sem_par'), 'e os dois ficam no alto da lista');"
+   ],
+   "uses_service_role": true
   },
   "supabase/tests/pedido_formalizado_barramento_assertions.sql": {
    "path": "supabase/tests/pedido_formalizado_barramento_assertions.sql",
@@ -416947,7 +419827,7 @@
   },
   "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql": {
    "path": "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
-   "lines": 121,
+   "lines": 135,
    "is_test": true,
    "temporal": [
     "'{\"percentual\":11,\"vigencia_inicio\":\"2026-12-01\",\"origem\":\"pessoa\",\"regra_id\":\"R-2\"}', now() - interval '3 hours');",
@@ -419266,15 +422146,36 @@
   }
  },
  "git": {
-  "sha": "9a0ab7a44b5fc3cfefca39347b7437f9c08fed4e",
+  "sha": "533b743d3ea690291a3fa46822b3ca755fceee58",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "533b743",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750",
+    "files": []
+   },
+   {
+    "sha": "79da094",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Junta a main com o lote de dezessete versoes",
+    "files": []
+   },
    {
     "sha": "9a0ab7a",
     "date": "2026-12-29",
     "author": "adm01-debug",
     "subject": "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715",
+    "files": []
+   },
+   {
+    "sha": "39a89d7",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Junta o commit final do lote de dezessete versoes",
     "files": []
    },
    {
@@ -419284,6 +422185,23 @@
     "subject": "test(contas): declara o erro de console esperado no teste da conta desativada",
     "files": [
      "src/contexts/AuthContext.contaDesativada.test.tsx"
+    ]
+   },
+   {
+    "sha": "3021417",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Junta o lote de dezessete versoes; retrato do banco com as tres corrigidas",
+    "files": []
+   },
+   {
+    "sha": "a1e7a83",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(orcamentos): cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois",
+    "files": [
+     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+     "supabase/tests/item_sem_valor_assertions.sql"
     ]
    },
    {
@@ -419349,6 +422267,24 @@
     ]
    },
    {
+    "sha": "02cfb75",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "fix(contas): aprovacao vale para o que o cliente viu, e retirada sem par avisa",
+    "files": [
+     "src/components/settings/ColaboradoresDpCard.tsx",
+     "src/hooks/admin/useColaboradoresDp.ts",
+     "src/hooks/useQuoteApprovalEvidence.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/quotes/emailDeAprovacao.ts",
+     "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+     "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+     "supabase/tests/item_sem_valor_assertions.sql",
+     "supabase/tests/par_com_o_dp_assertions.sql"
+    ]
+   },
+   {
     "sha": "bbbd329",
     "date": "2026-12-29",
     "author": "dependabot[bot]",
@@ -419366,6 +422302,38 @@
     "subject": "fix(types): funcoes novas ficam em public, e nao em graphql_public",
     "files": [
      "src/integrations/supabase/types.ts"
+    ]
+   },
+   {
+    "sha": "84bca55",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "feat(contas): acesso segue o DP, par confirmado e item sem valor (367 a 369)",
+    "files": [
+     "docs/API.md",
+     "inventario/estado/rotas.json",
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/quotes/ValorEmEspera.test.tsx",
+     "src/components/quotes/ValorEmEspera.tsx",
+     "src/components/settings/ColaboradoresDpCard.test.tsx",
+     "src/components/settings/ColaboradoresDpCard.tsx",
+     "src/hooks/admin/useColaboradoresDp.ts",
+     "src/hooks/useQuoteApprovalEvidence.ts",
+     "src/hooks/useQuotes.ts",
+     "src/integrations/supabase/types.ts",
+     "src/pages/Configuracoes.tsx",
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+     "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+     "supabase/functions/receive-quote-webhook/index.ts",
+     "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+     "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+     "supabase/schema.sql",
+     "supabase/tests/acesso_segue_o_dp_assertions.sql",
+     "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
+     "supabase/tests/item_sem_valor_assertions.sql",
+     "supabase/tests/par_com_o_dp_assertions.sql"
     ]
    },
    {
@@ -419477,115 +422445,9 @@
      "supabase/schema.sql",
      "supabase/tests/avisos_antigos_como_historico_assertions.sql"
     ]
-   },
-   {
-    "sha": "5095696",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(eventos): um pedido de teste por vez pode sair, por poucas horas",
-    "files": [
-     "docs/API.md",
-     "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
-     "supabase/schema.sql",
-     "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql"
-    ]
-   },
-   {
-    "sha": "fa6638e",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(cadencia): cliente que responde no Zapp para a cadencia",
-    "files": [
-     "docs/API.md",
-     "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
-     "supabase/schema.sql",
-     "supabase/tests/cliente_respondeu_assertions.sql"
-    ]
-   },
-   {
-    "sha": "345ecb2",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix(agenda): retorno de pos-venda nasce em toda venda ganha",
-    "files": [
-     "docs/API.md",
-     "inventario/estado/rotas.json",
-     "src/components/layout/sidebar/sidebarMenuData.ts",
-     "supabase/migrations/20270359000000_retorno_de_pos_venda_em_toda_venda_ganha.sql",
-     "supabase/schema.sql",
-     "supabase/tests/retorno_de_pos_venda_assertions.sql"
-    ]
-   },
-   {
-    "sha": "e744099",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(pedidos): cada item diz quem grava, o fornecedor ou a Promo",
-    "files": [
-     "docs/API.md",
-     "inventario/estado/rotas.json",
-     "src/components/orders/OrderItemsCard.tsx",
-     "src/components/orders/QuemGrava.test.tsx",
-     "src/components/orders/QuemGrava.tsx",
-     "src/hooks/orders/useQuemGrava.ts",
-     "src/integrations/supabase/types.ts",
-     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
-     "supabase/migrations/20270358000000_quem_grava_cada_item.sql",
-     "supabase/schema.sql",
-     "supabase/tests/quem_grava_cada_item_assertions.sql"
-    ]
-   },
-   {
-    "sha": "9a25a77",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(orcamentos): lembrar o vendedor do e-mail de aprovacao 24 horas depois do envio",
-    "files": [
-     "docs/API.md",
-     "src/integrations/supabase/types.ts",
-     "supabase/migrations/20270357100000_lembrete_da_aprovacao_por_email.sql",
-     "supabase/schema.sql",
-     "supabase/tests/lembrete_da_aprovacao_assertions.sql"
-    ]
-   },
-   {
-    "sha": "5f978ea",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "feat(contas): situacao da conta e conferida a cada acesso",
-    "files": [
-     "docs/API.md",
-     "src/contexts/AuthContext.contaDesativada.test.tsx",
-     "src/contexts/AuthContext.tsx",
-     "src/integrations/supabase/types.ts",
-     "supabase/functions/_shared/auth-client.ts",
-     "supabase/functions/_shared/auth-client_conta_test.ts",
-     "supabase/migrations/20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql",
-     "supabase/schema.sql",
-     "supabase/tests/situacao_da_conta_assertions.sql"
-    ]
-   },
-   {
-    "sha": "c1a087a",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "Junta a #1916 (348 a 356)",
-    "files": []
    }
   ],
   "hot_files": [
-   [
-    "supabase/schema.sql",
-    10
-   ],
-   [
-    "docs/API.md",
-    7
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    6
-   ],
    [
     "package-lock.json",
     5
@@ -419595,11 +422457,51 @@
     5
    ],
    [
+    "src/integrations/supabase/types.ts",
+    5
+   ],
+   [
+    "supabase/schema.sql",
+    5
+   ],
+   [
     "deno.lock",
     4
    ],
    [
-    "src/contexts/AuthContext.contaDesativada.test.tsx",
+    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+    3
+   ],
+   [
+    "supabase/tests/item_sem_valor_assertions.sql",
+    3
+   ],
+   [
+    "src/components/settings/ColaboradoresDpCard.tsx",
+    2
+   ],
+   [
+    "src/hooks/admin/useColaboradoresDp.ts",
+    2
+   ],
+   [
+    "src/hooks/useQuoteApprovalEvidence.ts",
+    2
+   ],
+   [
+    "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+    2
+   ],
+   [
+    "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+    2
+   ],
+   [
+    "supabase/tests/par_com_o_dp_assertions.sql",
+    2
+   ],
+   [
+    "docs/API.md",
     2
    ],
    [
@@ -419607,8 +422509,8 @@
     2
    ],
    [
-    "inventario/estado/rotas.json",
-    2
+    "src/contexts/AuthContext.contaDesativada.test.tsx",
+    1
    ],
    [
     ".release-please-manifest.json",
@@ -419619,39 +422521,11 @@
     1
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "src/lib/quotes/emailDeAprovacao.ts",
     1
    ],
    [
-    "graphify-out/manifest.json",
-    1
-   ],
-   [
-    "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270365000000_avisos_antigos_ficam_como_historico.sql",
-    1
-   ],
-   [
-    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
-    1
-   ],
-   [
-    "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
-    1
-   ],
-   [
-    "supabase/tests/cliente_respondeu_assertions.sql",
+    "inventario/estado/rotas.json",
     1
    ]
   ]

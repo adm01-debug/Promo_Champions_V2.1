@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 824,
+ "total": 830,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 664
+  "unit": 667
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 646
+   "arquivos": 649
   },
   {
    "padrao": "tests/",
@@ -2097,6 +2097,15 @@
    "casos": 4
   },
   {
+   "arquivo": "src/components/quotes/ValorEmEspera.test.tsx",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/components/quotes/ValorEmEspera.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/race/admin/escuderias.test.ts",
    "tipo": "unit",
    "linhas": 79,
@@ -2433,6 +2442,16 @@
     "src/components/settings/ClientesDeTesteCard.tsx"
    ],
    "casos": 8
+  },
+  {
+   "arquivo": "src/components/settings/ColaboradoresDpCard.test.tsx",
+   "tipo": "unit",
+   "linhas": 139,
+   "testa": [
+    "src/components/settings/ColaboradoresDpCard.tsx",
+    "src/hooks/admin/useColaboradoresDp.ts"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "src/components/settings/FeatureFlagsAdmin.test.tsx",
@@ -6092,6 +6111,16 @@
    "casos": 4
   },
   {
+   "arquivo": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
+   "tipo": "unit",
+   "linhas": 68,
+   "testa": [
+    "supabase/functions/_shared/webhook-validator.ts",
+    "supabase/functions/receive-quote-webhook/confirmar-itens.ts"
+   ],
+   "casos": 5
+  },
+  {
    "arquivo": "supabase/functions/receive-quote-webhook/contrato-gifts.test.ts",
    "tipo": "unit",
    "linhas": 206,
@@ -6613,6 +6642,7 @@
   }
  ],
  "sql": [
+  "supabase/tests/acesso_segue_o_dp_assertions.sql",
   "supabase/tests/administrador_corrige_marca_de_teste_assertions.sql",
   "supabase/tests/anon-grant-estado.sql",
   "supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql",
@@ -6664,6 +6694,7 @@
   "supabase/tests/integridade_comercial_assertions.sql",
   "supabase/tests/integridade_tabelas_com_dados_assertions.sql",
   "supabase/tests/internal_edge_job_allowlist_assertions.sql",
+  "supabase/tests/item_sem_valor_assertions.sql",
   "supabase/tests/jsonb_pii_varredura_assertions.sql",
   "supabase/tests/lembrete_da_aprovacao_assertions.sql",
   "supabase/tests/ligacao_hello_historico_assertions.sql",
@@ -6671,6 +6702,7 @@
   "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
   "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
   "supabase/tests/origem_de_embed_permitida_assertions.sql",
+  "supabase/tests/par_com_o_dp_assertions.sql",
   "supabase/tests/pedido_formalizado_barramento_assertions.sql",
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
   "supabase/tests/porta_indicadores_360_assertions.sql",
@@ -6929,6 +6961,7 @@
   "src/components/quotes/QuoteDetailDialog.tsx": 1,
   "src/components/quotes/RegistrarAprovacaoDialog.tsx": 1,
   "src/components/quotes/RegistrarMudancaDialog.tsx": 1,
+  "src/components/quotes/ValorEmEspera.tsx": 1,
   "src/components/quotes/rejeicaoDeOrcamento.ts": 1,
   "src/components/race/CheckinStreakStrip.tsx": 1,
   "src/components/race/PositionEvolutionCard.tsx": 1,
@@ -6966,6 +6999,7 @@
   "src/components/sequences/SequenceStepCard.tsx": 1,
   "src/components/sequences/sendTimeHelpers.ts": 1,
   "src/components/settings/ClientesDeTesteCard.tsx": 1,
+  "src/components/settings/ColaboradoresDpCard.tsx": 1,
   "src/components/settings/DemonstracaoCard.tsx": 1,
   "src/components/settings/FeatureFlagsAdmin.tsx": 1,
   "src/components/settings/FollowUpSettings.tsx": 1,
@@ -6998,6 +7032,7 @@
   "src/hooks/activities/useActivityGoals.ts": 4,
   "src/hooks/admin/rankingApiCatalog.ts": 1,
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
+  "src/hooks/admin/useColaboradoresDp.ts": 1,
   "src/hooks/admin/useDeletedRecords.ts": 2,
   "src/hooks/admin/useDemonstracao.ts": 1,
   "src/hooks/admin/useExternalSellerMap.ts": 1,
@@ -7358,7 +7393,7 @@
   "supabase/functions/_shared/promo-tarefas/versionamento.ts": 1,
   "supabase/functions/_shared/retry-policy.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
-  "supabase/functions/_shared/webhook-validator.ts": 3,
+  "supabase/functions/_shared/webhook-validator.ts": 4,
   "supabase/functions/_shared/winloss-contract.ts": 1,
   "supabase/functions/analyze-win-loss/index.ts": 1,
   "supabase/functions/check-v4-callback-alerts/alerts.ts": 1,
@@ -7370,6 +7405,7 @@
   "supabase/functions/receive-credit-decision/contract.ts": 1,
   "supabase/functions/receive-design-sync/mapping.ts": 1,
   "supabase/functions/receive-quote-sync/status-oficial.ts": 1,
+  "supabase/functions/receive-quote-webhook/confirmar-itens.ts": 1,
   "supabase/functions/receive-quote-webhook/dados-pedido.ts": 1,
   "supabase/functions/receive-quote-webhook/mirror-inbound.ts": 1,
   "supabase/functions/receive-quote-webhook/status-mapping.ts": 2,

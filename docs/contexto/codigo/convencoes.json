@@ -6,12 +6,12 @@
    "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1253)",
+   "src/components (1255)",
    "src/pages (193)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (578)",
+   "src/hooks (579)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (646)",
+   "co-localizado (*.test) (649)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -43,11 +43,11 @@
   "hooks": "use + PascalCase",
   "servicos": "camelCase (98%)",
   "edge_functions": "kebab-case (99%)",
-  "tabelas": "snake_case (90%)"
+  "tabelas": "snake_case (89%)"
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1455)"
+  ".tsx (1457)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750",
+   "Junta a main com o lote de dezessete versoes",
    "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715",
-   "test(contas): declara o erro de console esperado no teste da conta desativada",
-   "Junta a main: versoes de dependencia e arquivos gerados",
-   "chore(main): release 1.22.0 (#1813)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)"
+   "Junta o commit final do lote de dezessete versoes",
+   "test(contas): declara o erro de console esperado no teste da conta desativada"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

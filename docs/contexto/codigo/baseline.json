@@ -2,20 +2,45 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9a0ab7a44b5fc3cfefca39347b7437f9c08fed4e",
+  "commit": "533b743d3ea690291a3fa46822b3ca755fceee58",
   "branch": "main",
-  "data_commit": "2026-12-29T11:59:07-03:00",
+  "data_commit": "2026-12-29T13:06:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "533b743",
+    "data": "2026-12-29",
+    "assunto": "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750"
+   },
+   {
+    "sha": "79da094",
+    "data": "2026-12-29",
+    "assunto": "Junta a main com o lote de dezessete versoes"
+   },
    {
     "sha": "9a0ab7a",
     "data": "2026-12-29",
     "assunto": "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715"
    },
    {
+    "sha": "39a89d7",
+    "data": "2026-12-29",
+    "assunto": "Junta o commit final do lote de dezessete versoes"
+   },
+   {
     "sha": "5997e81",
     "data": "2026-12-29",
     "assunto": "test(contas): declara o erro de console esperado no teste da conta desativada"
+   },
+   {
+    "sha": "3021417",
+    "data": "2026-12-29",
+    "assunto": "Junta o lote de dezessete versoes; retrato do banco com as tres corrigidas"
+   },
+   {
+    "sha": "a1e7a83",
+    "data": "2026-12-29",
+    "assunto": "fix(orcamentos): cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois"
    },
    {
     "sha": "7ea38fb",
@@ -48,6 +73,11 @@
     "assunto": "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
    },
    {
+    "sha": "02cfb75",
+    "data": "2026-12-29",
+    "assunto": "fix(contas): aprovacao vale para o que o cliente viu, e retirada sem par avisa"
+   },
+   {
     "sha": "bbbd329",
     "data": "2026-12-29",
     "assunto": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
@@ -56,6 +86,11 @@
     "sha": "883fc9f",
     "data": "2026-12-29",
     "assunto": "fix(types): funcoes novas ficam em public, e nao em graphql_public"
+   },
+   {
+    "sha": "84bca55",
+    "data": "2026-12-29",
+    "assunto": "feat(contas): acesso segue o DP, par confirmado e item sem valor (367 a 369)"
    },
    {
     "sha": "9fe6541",
@@ -96,48 +131,13 @@
     "sha": "0a63928",
     "data": "2026-12-29",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)"
-   },
-   {
-    "sha": "6928db6",
-    "data": "2026-12-28",
-    "assunto": "Merge pull request #1868 from adm01-debug/claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032"
-   },
-   {
-    "sha": "6a9d1c7",
-    "data": "2026-12-28",
-    "assunto": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035"
-   },
-   {
-    "sha": "1bb4336",
-    "data": "2026-12-28",
-    "assunto": "chore(db): schema.sql sem as versoes que sairam para outra entrega"
-   },
-   {
-    "sha": "639c5c8",
-    "data": "2026-12-28",
-    "assunto": "test(engajamento): a consulta da situacao da conta nao conta como gravacao"
-   },
-   {
-    "sha": "fe18c3e",
-    "data": "2026-12-28",
-    "assunto": "fix(eventos): aviso antigo vira historico e aviso de teste nunca e entregue"
-   },
-   {
-    "sha": "5095696",
-    "data": "2026-12-28",
-    "assunto": "feat(eventos): um pedido de teste por vez pode sair, por poucas horas"
-   },
-   {
-    "sha": "fa6638e",
-    "data": "2026-12-28",
-    "assunto": "feat(cadencia): cliente que responde no Zapp para a cadencia"
    }
   ],
-  "arquivos_mudados_7d": 565,
+  "arquivos_mudados_7d": 580,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 194
+    "mudancas": 195
    },
    {
     "pasta": "src/components/admin",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "pasta": "src/components/conversational",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "pasta": "src/hooks/race",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 54
+    "mudancas": 56
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -199,19 +199,19 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 99
+    "mudancas": 100
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 58
+    "mudancas": 59
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 46
+    "mudancas": 48
    },
    {
     "arquivo": "docs/API.md",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "package.json",
@@ -250,11 +250,23 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 9
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 8
    },
    {
@@ -270,23 +282,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
-    "mudancas": 8
-   },
-   {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "scripts/service-role-baseline.json",
     "mudancas": 7
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 337
+    "commits": 344
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 24
+    "commits": 23
    },
    {
     "autor": "Copilot App",
@@ -318,21 +318,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5175,
-  "arquivos_codigo": 3598,
-  "linhas_codigo": 589302,
+  "arquivos_total": 5188,
+  "arquivos_codigo": 3605,
+  "linhas_codigo": 590077,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 208,
-  "componentes": 1455,
-  "hooks": 599,
+  "componentes": 1457,
+  "hooks": 600,
   "edge_functions": 191,
-  "tabelas": 467,
-  "migrations": 1017,
-  "cron_jobs": 79,
-  "testes": 824,
+  "tabelas": 470,
+  "migrations": 1020,
+  "cron_jobs": 80,
+  "testes": 830,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 316
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1614,
-   "linhas": 243404
+   "arquivos": 1618,
+   "linhas": 243838
   },
   "src/config": {
    "arquivos": 7,
@@ -675,16 +675,16 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 789,
-   "linhas": 94370
+   "arquivos": 790,
+   "linhas": 94489
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 30226
+   "linhas": 30280
   },
   "src/lib": {
    "arquivos": 181,
-   "linhas": 19452
+   "linhas": 19455
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -692,7 +692,7 @@
   },
   "src/pages": {
    "arquivos": 254,
-   "linhas": 58964
+   "linhas": 58978
   },
   "src/routes": {
    "arquivos": 5,
@@ -715,8 +715,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 487,
-   "linhas": 93321
+   "arquivos": 489,
+   "linhas": 93472
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29812
+   "linhas": 29866
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

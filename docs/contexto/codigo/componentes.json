@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1455,
+ "total": 1457,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -12790,7 +12790,7 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 279,
+   "linhas": 285,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -12859,6 +12859,20 @@
    ],
    "export_default": null,
    "linhas": 100,
+   "dominio": "components/quotes",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/quotes/ValorEmEspera.tsx",
+   "exports": [
+    "ValorEmEspera"
+   ],
+   "export_default": null,
+   "linhas": 26,
    "dominio": "components/quotes",
    "hooks_locais": [],
    "tabelas": [],
@@ -17064,6 +17078,22 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/settings/ColaboradoresDpCard.tsx",
+   "exports": [
+    "ColaboradoresDpCard"
+   ],
+   "export_default": null,
+   "linhas": 232,
+   "dominio": "components/settings",
+   "hooks_locais": [
+    "useColaboradoresDp"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/settings/CustomFieldsManager.tsx",
    "exports": [
     "CustomFieldsManager"
@@ -18015,7 +18045,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 634,
+   "usado_por": 635,
    "orfao": false
   },
   {
@@ -18049,7 +18079,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 668,
+   "usado_por": 669,
    "orfao": false
   },
   {
@@ -18081,7 +18111,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 817,
+   "usado_por": 818,
    "orfao": false
   },
   {
@@ -18223,7 +18253,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 255,
+   "usado_por": 256,
    "orfao": false
   },
   {
@@ -18237,7 +18267,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 204,
+   "usado_por": 205,
    "orfao": false
   },
   {
@@ -18377,7 +18407,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 184,
+   "usado_por": 185,
    "orfao": false
   },
   {
@@ -18468,7 +18498,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 391,
+   "usado_por": 392,
    "orfao": false
   },
   {
@@ -21597,7 +21627,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 435,
+   "linhas": 449,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",

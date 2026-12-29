@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a0ab7a44b` · branch `main` · 2026-12-29 15:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `533b743d3e` · branch `main` · 2026-12-29 16:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -258,7 +258,7 @@
 | `onboarding_journeys` | Jornadas de onboarding de contas, com progresso e responsável. | 11 colunas | migration |
 | `onboarding_steps` | Tabela public.onboarding_steps. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), journey_id uuid NOT NULL, title text NOT NULL, description text NULLABLE, order_index integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'pending'::text, due_date date NULLABLE, completed_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: journey_id → public.onboarding_journeys(id). | 9 colunas | migration |
 | `orcamento_mudanca` | Mudanca que o cliente pediu no orcamento enviado. Fica aberta (resolvida_em vazia) ate a proposta ser enviada de novo, aprovada ou recusada. | 8 colunas | migration |
-| `order_items` | Tabela public.order_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, product_name text NOT NULL, quantity integer NOT NULL DEFAULT 1, unit_price numeric(12,2) NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id). | 23 colunas | migration |
+| `order_items` | Tabela public.order_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, product_name text NOT NULL, quantity integer NOT NULL DEFAULT 1, unit_price numeric(12,2) NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id). | 24 colunas | migration |
 | `order_status_events` | Tabela public.order_status_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, status text NOT NULL, description text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id). | 5 colunas | migration |
 | `orders` | Tabela public.orders. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NULLABLE, order_number text NOT NULL, status text NOT NULL DEFAULT 'pending'::text, subtotal numeric(12,2) NOT NULL DEFAULT 0, shipping numeric(12,2) NOT NULL DEFAULT 0, total numeric(12,2) NOT NULL DEFAULT 0, cancellation_reason text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), quote_id uuid NULLABLE, client_id uuid NULLABLE, salesperson_id uuid NULLABLE, notes text NULLABLE, metadata jsonb NULLABLE DEFAULT '{}'::jsonb. Relacionamentos FK: client_id → public.clients(id); quote_id → public.quotes(id); salesperson_id → public.salespeople(id). | 44 colunas | migration |
 | `outbound_messages` | Tabela public.outbound_messages. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), owner_id uuid NOT NULL, enrollment_id uuid NULLABLE, step_id uuid NULLABLE, channel text NOT NULL, provider text NOT NULL, to_number text NOT NULL, body text NULLABLE, template_id text NULLABLE, provider_message_id text NULLABLE, status text NOT NULL DEFAULT 'queued'::text, error text NULLABLE, metadata jsonb NOT NULL DEFAULT '{}'::jsonb, sent_at timestamp with time zone NULLABLE, delivered_at timestamp with time zone NULLABLE, read_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: enrollment_id → public.sequence_enrollments(id); step_id → public.sequence_steps(id). | 18 colunas | migration |
@@ -292,7 +292,10 @@
 | `price_history` | Histórico de alterações de preços de produtos e fornecedores. | 9 colunas | migration |
 | `price_protection_rules` | Tabela public.price_protection_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, min_margin_pct numeric(5,2) NULLABLE DEFAULT 10.0, target_position text NULLABLE DEFAULT 'match'::text, auto_apply boolean NULLABLE DEFAULT false, is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 8 colunas | migration |
 | `pricing_rules` | Tabela public.pricing_rules. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), name text NOT NULL, rule_type text NOT NULL, product_id uuid NULLABLE, min_quantity integer NULLABLE, discount_percentage numeric(5,2) NULLABLE, active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 9 colunas | migration |
+| `private.acesso_dp` | Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um. | 12 colunas | migration |
 | `private.alteracao_pedido_aprovador_previsto` | Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado. | 4 colunas | migration |
+| `private.colaborador_dp` | Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa. | 10 colunas | migration |
+| `private.colaborador_dp_trilha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `private.comissao_percentual_dp` | Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce. | 9 colunas | migration |
 | `private.destino_ligado` | Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu. | 2 colunas | migration |
 | `private.marca_de_teste_aplicada` | Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam. | 3 colunas | migration |
@@ -304,10 +307,7 @@
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `private.territorios_antes_20270348` | Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar. | 6 colunas | migration |
 | `private.vendedor_dp` | Vendedor do Champions = colaborador do DP. So os eventos do DP gravam. | 5 colunas | migration |
-| `prize_wheel_prizes` | _(sem COMMENT ON TABLE — significado não documentado)_ | 10 colunas | migration |
-| `prize_wheel_spins` | Tabela public.prize_wheel_spins. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, prize_type text NOT NULL, prize_value integer NOT NULL DEFAULT 0, prize_label text NOT NULL, trigger_type text NOT NULL DEFAULT 'mission'::text, spun_at timestamp with time zone NOT NULL DEFAULT now(), request_id uuid NULLABLE. Relacionamentos FK: salesperson_id → public.salespeople(id). | 8 colunas | migration |
-| `product_stock_log` | Tabela public.product_stock_log. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), product_id uuid NULLABLE, change_amount integer NOT NULL, reason text NULLABLE, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: product_id → public.products(id). | 5 colunas | migration |
-| … +542 linhas — lista completa em `context.json` | | | |
+| … +546 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -333,6 +333,8 @@
 |---|---|---|
 | status | valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
 | status | valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `desligado_sem_par` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/ColaboradoresDpCard.tsx` |
+| status | valor `confirmado` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/ColaboradoresDpCard.tsx`<br>`escreve:src/hooks/admin/useColaboradoresDp.ts` |
 | status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
 | status | valor `na_media` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
 | status | valor `acima` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx`<br>`compara:src/pages/cicloDeVendas.ts`<br>`escreve:src/pages/cicloDeVendas.ts` |
@@ -354,6 +356,8 @@
 | status | valor `sem_canal_sms` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
 | status | valor `aguarde` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useMFA.ts` |
 | status | valor `Proposta` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useNextBestAction.ts` |
+| status | valor `aguardando_valor` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useQuoteApprovalEvidence.ts` |
+| status | valor `aprovar_de_novo` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/useQuoteApprovalEvidence.ts` |
 | status | valor `fired` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | status | valor `suppressed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | status | valor `renewed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClientHealthScore.tsx` |
@@ -648,7 +652,7 @@
 - `private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 51/492 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
+- 53/496 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a0ab7a44b` · branch `main` · 2026-12-29 15:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `533b743d3e` · branch `main` · 2026-12-29 16:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4425 linhas — lista completa em `context.json` | | |
+| … +4451 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -860,6 +860,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_quote_approval_evidence_before_insert | BEFORE INSERT | `quote_client_approval_evidence` | `tg_quote_approval_evidence_before_insert` |  |
 | trg_quote_items_sku_gifts | BEFORE INSERT | `quote_items` | `tg_quote_items_sku_gifts` |  |
 | trg_quotes_a_mudanca_segura_o_vencimento | BEFORE UPDATE OF STATUS | `quotes` | `tg_mudanca_segura_o_vencimento` |  |
+| trg_quotes_avisa_valor_pendente | AFTER INSERT OR UPDATE | `quotes` | `tg_quotes_avisa_valor_pendente` |  |
 | trg_quotes_guard_client_approval | BEFORE INSERT OR UPDATE OF STATUS | `quotes` | `tg_quotes_guard_client_approval` |  |
 | trg_quotes_inbound_ordering_guard | BEFORE INSERT OR UPDATE | `quotes_inbound` | `fn_quotes_inbound_ordering_guard` |  |
 | trg_quotes_inbound_updated_at | BEFORE UPDATE | `quotes_inbound` | `set_quotes_inbound_updated_at` |  |
@@ -922,8 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
 | update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
-| update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
-| … +80 linhas — lista completa em `context.json` | | | | |
+| … +81 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -975,6 +975,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tarefas_robo_acao` | ação de robô desconhecida: % | `supabase/promo-tarefas/promo_tarefas_modelo.sql` |
 | `tarefas_regras_semear` | sistema_sem_regra_na_semente: % | `supabase/promo-tarefas/promo_tarefas_regras_semente.sql` |
 | `tarefas_regras_ligar` | chaves_obrigatorias | `supabase/promo-tarefas/promo_tarefas_regras_semente.sql` |
+| `acesso_tratar_evento` | origem_nao_e_dono: % nao publica % | `supabase/schema.sql` |
+| `acesso_tratar_evento` | acesso_incompleto: faltam ids.dp_colaborador_id ou dados.vigencia.inicio | `supabase/schema.sql` |
 | `bloquear_giro_direto` | Giro da roleta so pode ser registrado pelo proprio giro | `supabase/schema.sql` |
 | `champions_outbox_enfileirar_sem_entrega` | limite_invalido | `supabase/schema.sql` |
 | `champions_outbox_enfileirar_sem_entrega` | [DESDE_OBRIGATORIO] Diga a partir de quando. | `supabase/schema.sql` |
@@ -983,7 +985,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `dp_tratar_evento` | evento_sem_colaborador: ids.dp_colaborador_id ausente | `supabase/schema.sql` |
 | `dp_tratar_evento` | percentual_incompleto: faltam percentual e vigencia_inicio, ou a data do fim | `supabase/schema.sql` |
 | `dp_tratar_evento` | encerramento_sem_regra: o aviso nao diz qual regra termina | `supabase/schema.sql` |
-| `dp_tratar_evento` | vendedor_ambiguo: % cadastros com o mesmo e-mail | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `guard_follow_up_audit_log_update` | Log de auditoria de follow-up: só status e retry_count podem ser alterados | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
@@ -1008,10 +1009,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao. | `supabase/schema.sql` |
 | `tg_order_items_guarda_formalizado` | [PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
+| `tg_order_items_valor` | [ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia. | `supabase/schema.sql` |
 | `tg_orders_guarda_formalizado` | [CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro. | `supabase/schema.sql` |
 | `tg_orders_guarda_formalizado` | [PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
 | `tg_orders_pedido_minimo` | [ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial. | `supabase/schema.sql` |
 | `tg_pedido_teste_saida_so_fecha` | [REGISTRO_FIXO] A saida de um pedido de teste so pode ser fechada, nunca alterada ou apagada. | `supabase/schema.sql` |
+| `tg_quotes_item_sem_valor` | [CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia. | `supabase/schema.sql` |
+| `tg_quotes_item_sem_valor` | [CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item. | `supabase/schema.sql` |
+| `tg_quotes_item_sem_valor` | [PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente. | `supabase/schema.sql` |
 | `tg_quotes_moeda_da_integracao` | [MOEDA_DA_INTEGRACAO] O orcamento e feito em reais. Outra moeda so chega pela integracao. | `supabase/schema.sql` |
 | `tg_quotes_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento. | `supabase/schema.sql` |
 | `tg_quotes_pedido_minimo` | [ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial. | `supabase/schema.sql` |
@@ -1127,6 +1132,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `claim_weekly_challenge_reward` | Perfil comercial não encontrado para o usuário autenticado | `supabase/schema.sql` |
 | `claim_weekly_challenge_reward` | Desafio não encontrado | `supabase/schema.sql` |
 | `claim_weekly_challenge_reward` | Desafio não concluído ou recompensa já resgatada | `supabase/schema.sql` |
+| `colaborador_dp_confirmar` | [SO_ADMINISTRADOR] So o administrador confirma o par. | `supabase/schema.sql` |
+| `colaborador_dp_confirmar` | [COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa. | `supabase/schema.sql` |
+| `colaborador_dp_confirmar` | [VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login. | `supabase/schema.sql` |
+| `colaborador_dp_confirmar` | [ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa. | `supabase/schema.sql` |
+| `colaborador_dp_confirmar` | [JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo. | `supabase/schema.sql` |
+| `colaborador_dp_desfazer` | [SO_ADMINISTRADOR] So o administrador desfaz o par. | `supabase/schema.sql` |
+| `colaborador_dp_desfazer` | [MOTIVO_OBRIGATORIO] Diga por que o par esta errado. | `supabase/schema.sql` |
+| `colaborador_dp_desfazer` | [SEM_PAR] Esta pessoa nao tem par confirmado. | `supabase/schema.sql` |
+| `colaborador_dp_listar` | [SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal. | `supabase/schema.sql` |
+| `colaborador_dp_sem_par` | [SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal. | `supabase/schema.sql` |
 | `comercial_alcada_definir` | not_authenticated | `supabase/schema.sql` |
 | `comercial_alcada_definir` | not_authorized | `supabase/schema.sql` |
 | `comercial_alcada_definir` | percentual_invalido: % | `supabase/schema.sql` |
@@ -1214,22 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
 | `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
-| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
-| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_sessao: ids.hello_call_session_id ausente | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_sem_cliente: ids.origem_registro_id ausente | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_invalido: ids.origem_registro_id nao e uuid | `supabase/schema.sql` |
-| `eventos_tratador_do_sistema` | ligacao_cliente_inexistente: % | `supabase/schema.sql` |
-| `finalize_race_season` | Apenas administradores podem finalizar temporadas | `supabase/schema.sql` |
-| `finalize_race_season` | Temporada não encontrada | `supabase/schema.sql` |
-| `fn_admin_cleanup_stale_logs` | permission denied: admin role required | `supabase/schema.sql` |
-| `fn_admin_conversion_trail` | [NOT_AUTHENTICATED] auth.uid() ausente | `supabase/schema.sql` |
-| `fn_admin_conversion_trail` | [FORBIDDEN] admin role requerido | `supabase/schema.sql` |
-| `fn_admin_conversion_trail` | [INVALID_INPUT] informe quote_id ou sale_id | `supabase/schema.sql` |
-| `fn_admin_cron_alert_breakdown` | access_denied | `supabase/schema.sql` |
-| `fn_admin_cron_alert_metrics` | access denied | `supabase/schema.sql` |
-| … +231 linhas — lista completa em `context.json` | | |
+| … +247 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1618,6 +1618,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `situacao` | `abaixo` | compara | `src/pages/ClosingTimePage.tsx` |
 | `situacao` | `aberto` | compara | `src/components/experiments/RegistroDeDecisoesCard.tsx` |
 | `situacao` | `acima` | compara, escreve | `src/pages/ClosingTimePage.tsx`<br>`src/pages/cicloDeVendas.ts` |
+| `situacao` | `confirmado` | compara, escreve | `src/components/settings/ColaboradoresDpCard.tsx`<br>`src/hooks/admin/useColaboradoresDp.ts` |
+| `situacao` | `desligado_sem_par` | compara | `src/components/settings/ColaboradoresDpCard.tsx` |
 | `situacao` | `empatado` | compara | `src/components/activities/ActivityVersusDuel.tsx` |
 | `situacao` | `falha` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
 | `situacao` | `falhas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
@@ -1646,6 +1648,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `aguardando_cliente` | compara | `src/components/orders/AlteracaoPedidoCard.tsx`<br>`src/components/orders/AlteracaoPedidoResumo.tsx` |
 | `status` | `aguardando_credito` | compara | `src/components/orders/orderHelpers.ts` |
 | `status` | `aguardando_decisao` | compara, escreve | `src/hooks/orders/useCancelamentoPedido.ts` |
+| `status` | `aguardando_valor` | compara | `src/hooks/useQuoteApprovalEvidence.ts` |
 | `status` | `aguarde` | compara | `src/hooks/useMFA.ts` |
 | `status` | `ahead` | compara | `src/components/race/GhostStatusBadge.tsx` |
 | `status` | `all` | compara, escreve | `src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/SDRAdvancedFilters.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/sequences/useSendTimeOptimization.ts`<br>`src/hooks/useCriticalMoments.ts`<br>… +3 |
@@ -1653,6 +1656,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `aplicado` | escreve | `supabase/functions/_shared/webhook-inbound-log_test.ts`<br>`supabase/functions/receive-credit-decision/condicoes_do_financeiro_test.ts` |
 | `status` | `approved` | compara, escreve, filtra | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`src/hooks/cadences/useQuoteCadenceComparison.ts`<br>`src/hooks/cadences/useQuoteCadenceConversion.ts`<br>`src/hooks/cadences/useQuoteCadences.ts`<br>… +10 |
 | `status` | `aprovado` | compara | `src/components/orders/CancelamentoResumo.tsx`<br>`src/components/orders/orderHelpers.ts` |
+| `status` | `aprovar_de_novo` | compara | `src/hooks/useQuoteApprovalEvidence.ts` |
 | `status` | `archived` | compara, escreve | `src/components/win-loss/ReplayStatusByIdPanel.tsx`<br>`src/hooks/win-loss/useWebhookDeadLetters.ts` |
 | `status` | `at_risk` | compara | `src/pages/AccountBasedSelling.tsx`<br>`src/pages/ClientHealthScore.tsx`<br>`supabase/functions/customer-success-360/index.ts` |
 | `status` | `ativo` | escreve | `src/hooks/useProducts.ts` |
@@ -1715,11 +1719,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `inactive` | compara, filtra | `src/components/portfolio/PortfolioCloserGrid.tsx`<br>`src/hooks/crm/useClientPortfolio.ts`<br>`supabase/functions/auto-reassign-inactive/index.ts` |
 | `status` | `inativo` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `initiated` | escreve | `supabase/functions/twilio-click-to-call/index.ts` |
-| `status` | `invalid_json` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `invalid_payload` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `invalid_signature` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `lead` | compara, escreve | `src/components/pipeline/DealSummaryCard.tsx`<br>`src/components/sdr/RecentProspects.tsx`<br>`src/components/sdr/TopSDRsRanking.tsx`<br>`src/lib/winloss/atRiskFixtures.ts`<br>`supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts`<br>… +2 |
-| … +225 linhas — lista completa em `context.json` | | | |
+| … +229 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2000,7 +2000,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | SEVERIDADES | 'low', 'medium', 'high', 'critical' | `src/lib/pipeline/riscoDoDeal.ts` |
 | SeveridadeAlerta | abaixo_da_margem \| sem_custo | `src/lib/pricing/regrasDePreco.ts` |
 | ClassificacaoSugerida | aprovacao \| recusa \| duvida \| indefinida | `src/lib/quotes/emailDeAprovacao.ts` |
-| ErroAprovacaoCodigo | NOT_AUTHENTICATED \| QUOTE_NOT_FOUND \| FORBIDDEN \| ALREADY_APPROVED \| APPROVAL_EVIDENCE_REQUIRED \| APPROVAL_EVIDENCE_MISMATCH \| FREE_EMAIL_NEEDS_OVERRIDE \| JUSTIFICATIVA_OBRIGATORIA \| EVIDENCE_NOT_FOUND \| NOT_FREE_EMAIL \| DUPLICADA \| UNKNOWN | `src/lib/quotes/emailDeAprovacao.ts` |
+| ErroAprovacaoCodigo | NOT_AUTHENTICATED \| QUOTE_NOT_FOUND \| FORBIDDEN \| ALREADY_APPROVED \| APPROVAL_EVIDENCE_REQUIRED \| APPROVAL_EVIDENCE_MISMATCH \| FREE_EMAIL_NEEDS_OVERRIDE \| PROVA_DE_OUTRA_VERSAO \| JUSTIFICATIVA_OBRIGATORIA \| EVIDENCE_NOT_FOUND \| NOT_FREE_EMAIL \| DUPLICADA \| UNKNOWN | `src/lib/quotes/emailDeAprovacao.ts` |
 | EXTENSOES_ACEITAS | '.eml', '.msg', '.pdf' | `src/lib/quotes/emailDeAprovacao.ts` |
 | EASE_F1_BRAKE | 0.16, 1, 0.3, 1 | `src/lib/race/easings.ts` |
 | TIPOS_DE_PERIODO | 'week', 'month', 'quarter' | `src/lib/reports/coortesDeRetencao.ts` |
@@ -2190,6 +2190,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **DesignPayloadSchema** (`supabase/functions/receive-design-sync/mapping.ts`, z.object):
   ```ts
   { design_id: z.string().uuid({ message: "expected_uuid" }), name: z.string().trim().min(1, { message: "required" }).max(300), product_name: optionalText, product_sku: optionalText, thumbnail_url: optionalText, seller_email: optionalText, updated_at: optionalText, }
+  ```
+- **Corpo** (`supabase/functions/receive-quote-webhook/confirmar-itens.ts`, z.object):
+  ```ts
+  { action: z.literal(ACAO_CONFIRMAR), source: z.string().max(60).optional(), timestamp: z.string().max(40).optional(), quote_id: z.string().trim().min(1).max(120), event_at: z.string().datetime({ offset: true }), // Fechado: preço ou qualquer outro campo é recusado. Preço novo vem pelo envio completo, e o cliente aprova de novo. itens: z.array( z.object({ gifts_item_id: z.string().trim().min(1).max(120), valor_situacao: z.literal("confirmado") }).strict(), ).min(1).max(500), }
   ```
 - **UUID** (`supabase/functions/winloss-webhook-dispatcher/schema.ts`, z.string):
   ```ts
@@ -2570,6 +2574,10 @@ _nenhum item encontrado_
 - **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
   ```
   const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
+  ```
+- **ValorEmEspera({ espera }: { espera: AprovacaoEmEspera })** — `src/components/quotes/ValorEmEspera.tsx`
+  ```
+  return ( <div className="mt-1 space-y-0.5 text-xs text-status-warning"> <p className="font-medium"> Aprovado pelo cliente. O pedido espera a confirmação do valor: </p> <ul className="list-disc pl-4"> {espera.itens.map((i, n) => ( <li key={n}> {i.item ?? 'Item'}: {i.texto ?? MOTIVO[i.motivo] ?? 'valor a confirmar'} </li> ))} </ul> </div> );
   ```
 - **rejeicaoValida(status: string, rejectionReason: string | null | undefined)** — `src/components/quotes/rejeicaoDeOrcamento.ts`
   ```
@@ -3984,7 +3992,7 @@ _nenhum item encontrado_
 | `SLACK_CIRCUIT` | `'slack:deal-risk-digest'` | `supabase/functions/deal-risk-digest/index.ts` |
 | `BASE` | `"http://supabase.teste"` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
 | `ANON` | `"chave-anon-de-teste"` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
-| … +152 linhas — lista completa em `context.json` | | |
+| … +153 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4290,7 +4298,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +253 linhas — lista completa em `context.json` | |
+| … +255 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 
@@ -4902,7 +4910,7 @@ _nenhum item encontrado_
 | Handoff necessário | `src/components/sdr/MQLQualificationForm.tsx` |
 | Nenhum lead selecionado | `src/components/sdr/MQLQualificationForm.tsx` |
 | Preencha os campos obrigatórios | `src/components/sdr/MQLQualificationForm.tsx` |
-| … +982 linhas — lista completa em `context.json` | |
+| … +985 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5021,7 +5029,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5220 testes em 699 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5234 testes em 702 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5263,6 +5271,7 @@ _nenhum item encontrado_
 | `src/components/products/ProductStockHistoryDialog.test.tsx` | 7 | ProductStockHistoryDialog · mostra o histórico com variação e origem · estado vazio · estado de erro com nova tentativa … |
 | `src/components/purchase-intelligence/SeasonalityHeatmap.test.ts` | 7 | multiplicadorDoPico · compara o pico com a média das células com venda · ignora células sem receita na média · arredonda para uma casa decimal … |
 | `src/components/reporting/CohortAnalysesPanel.test.tsx` | 7 | CohortAnalysesPanel · lista as análises salvas · mostra o estado vazio · mostra o erro da consulta … |
+| `src/components/settings/ColaboradoresDpCard.test.tsx` | 7 | pessoas do Departamento Pessoal · sugere, mas só liga quando o administrador confirma · desligado e sem par: o botão diz que o acesso sai · sem login parecido, precisa escolher … |
 | `src/components/win-loss/BroadcastSemAssinantePanel.test.tsx` | 7 | BroadcastSemAssinantePanel · agrupa por evento e lista cada ocorrência com o motivo · filtra pela métrica do detector e pela janela padrão de 30 dias · não corta por data quando a janela é  … |
 | `src/components/win-loss/ExportPdfButton.test.tsx` | 7 | ExportPdfButton · abre a URL assinada quando o relatório foi para o storage · baixa o PDF que veio no payload quando não há URL assinada · avisa o erro quando a function não devolve nem URL nem arquivo … |
 | `src/contexts/GamificationProvider.test.tsx` | 7 | GamificationProvider · avisa o XP ganho e recarrega o progresso · ignora XP zero ou invalido · nao celebra quando o nivel nao subiu … |
@@ -5324,8 +5333,7 @@ _nenhum item encontrado_
 | `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 6 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
-| `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
-| … +399 linhas — lista completa em `context.json` | | |
+| … +402 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5935,4 +5943,4 @@ _nenhum item encontrado_
 | `limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do | `src/hooks/orders/useOrderTracking.ts` |
 | * Quem grava cada item. Quem não pode saber recebe a lista vazia. */ | `src/hooks/orders/useQuemGrava.ts` |
 | aborte o lote inteiro. Não é um atalho para contornar a validação. | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |
-| … +697 linhas — lista completa em `context.json` | |
+| … +699 linhas — lista completa em `context.json` | |

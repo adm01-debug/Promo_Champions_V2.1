@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 654,
+   "usado_por": 655,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -585,7 +585,7 @@
     "TablesUpdate"
    ],
    "export_default": null,
-   "linhas": 29812,
+   "linhas": 29866,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -2398,7 +2398,7 @@
     "validarArquivoDeProva"
    ],
    "export_default": null,
-   "linhas": 301,
+   "linhas": 304,
    "tabelas": [],
    "rpcs": [],
    "edges": [],

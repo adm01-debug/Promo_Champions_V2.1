@@ -5258,8 +5258,8 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 6,
-   "linhas": 790,
+   "arquivos": 7,
+   "linhas": 863,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5274,6 +5274,7 @@
     "webhook_inbound_dedupe"
    ],
    "rpcs": [
+    "orcamento_confirmar_itens",
     "sync_quote_from_webhook"
    ],
    "env": [
@@ -5296,7 +5297,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 5
+   "testes": 6
   },
   {
    "nome": "recompute-stage-baselines",

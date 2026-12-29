@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9a0ab7a44b` · branch `main` · 2026-12-29 15:03 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `533b743d3e` · branch `main` · 2026-12-29 16:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -301,7 +301,10 @@
 | `price_history` | enabled | authenticated: is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | — | — |
 | `price_protection_rules` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) |
 | `pricing_rules` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) | authenticated: public.is_admin_or_manager(auth.uid()) |
+| `private.acesso_dp` | enabled | — | — | — | — |
 | `private.alteracao_pedido_aprovador_previsto` | enabled | — | — | — | — |
+| `private.colaborador_dp` | enabled | — | — | — | — |
+| `private.colaborador_dp_trilha` | enabled | — | — | — | — |
 | `private.comissao_percentual_dp` | enabled | — | — | — | — |
 | `private.destino_ligado` | enabled | — | — | — | — |
 | `private.marca_de_teste_aplicada` | enabled | — | — | — | — |
@@ -313,14 +316,11 @@
 | `private.progressive_goal_sales` | enabled | — | — | — | — |
 | `private.territorios_antes_20270348` | enabled | — | — | — | — |
 | `private.vendedor_dp` | enabled | — | — | — | — |
-| `prize_wheel_prizes` | enabled | authenticated: true<br>authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) | authenticated: public.has_role(auth.uid(), 'admin'::public.app_role) |
-| `prize_wheel_spins` | enabled | authenticated: salesperson_id = get_current_salesperson_id() OR is_admin_or_manager(auth.uid()) | — | — | — |
-| `product_stock_log` | enabled | public: (auth.role() = 'authenticated'::text) | authenticated: public.is_admin_or_manager(auth.uid()) | — | — |
-| … +192 linhas — lista completa em `context.json` | | | | | |
+| … +196 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 545 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 551 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,11 +472,12 @@
 - `supabase/functions/receive-quote-sync/reaberto_test.ts`
 - `supabase/functions/receive-quote-webhook/index.ts`
 - `supabase/functions/registrar-dispositivo-login/index.ts`
-- … +395 (lista completa em `context.json`)
+- … +401 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
 - `_revoga_anon_em_ddl`
+- `acesso_aplicar`
 - `acesso_auditar`
 - `acesso_chefe_id`
 - `acesso_meu_colaborador_id`
@@ -484,7 +485,9 @@
 - `acesso_meus_papeis`
 - `acesso_minha_conta_id`
 - `acesso_pode`
+- `acesso_retirada_em_vigor`
 - `acesso_tem_papel`
+- `acesso_tratar_evento`
 - `add_league_weekly_xp`
 - `add_salesperson_xp`
 - `admin_capture_rollback_snapshot`
@@ -581,6 +584,14 @@
 - `cleanup_expired_narrative_cache`
 - `cliente_respondeu_tratar`
 - `coaching_progress_by_salesperson`
+- `colaborador_dp_acesso`
+- `colaborador_dp_avisar_sem_par`
+- `colaborador_dp_confirmar`
+- `colaborador_dp_desfazer`
+- `colaborador_dp_listar`
+- `colaborador_dp_receber`
+- `colaborador_dp_sem_par`
+- `colaborador_dp_sugestao`
 - `comercial_alcada_definir`
 - `comercial_alcada_desconto_checa_sobreposicao`
 - `comercial_alcada_desconto_registra`
@@ -759,6 +770,7 @@
 - `get_user_permissions`
 - `get_user_role`
 - `grant_task_xp`
+- `ha_outro_administrador`
 - `handle_audit_logging`
 - `handle_new_user_role`
 - `handle_performance_update`
@@ -820,10 +832,13 @@
 - `notify_rank_overtake`
 - `notify_sale_completion`
 - `notify_salesperson_on_bonus_paid`
+- `orcamento_confirmar_itens`
 - `orcamento_e_de_teste`
+- `orcamento_itens_a_confirmar`
 - `orcamento_lembrar_aprovacao`
 - `orcamento_preparar_envio`
 - `orcamento_registrar_mudanca`
+- `orcamento_retrato`
 - `orcamento_situacao_do_gifts`
 - `override_quote_approval_free_email`
 - `pedido_cancelamento_avisar`
@@ -1016,6 +1031,7 @@
 - `tg_order_items_quem_grava`
 - `tg_order_items_setores`
 - `tg_order_items_sku_gifts`
+- `tg_order_items_valor`
 - `tg_order_marca_primeira_venda`
 - `tg_orders_copia_dados_setores`
 - `tg_orders_copia_data_evento`
@@ -1028,7 +1044,9 @@
 - `tg_publica_pedido_formalizado`
 - `tg_publica_status_do_pedido`
 - `tg_quote_items_sku_gifts`
+- `tg_quotes_avisa_valor_pendente`
 - `tg_quotes_herda_marca_de_teste`
+- `tg_quotes_item_sem_valor`
 - `tg_quotes_moeda_da_integracao`
 - `tg_quotes_motivo_de_perda_da_lista`
 - `tg_quotes_pedido_minimo`
@@ -1240,8 +1258,8 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | execute | `get_embedded_report_by_token`, `get_current_salesperson_id`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `indicadores_360_champions`, `pg_temp` |
 | grant | anon, authenticated | select | `race_spectator_view`, `mv_competitive_ranking`, `race_spectator_view` |
 | grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir` |
-| grant | authenticated | all | `ids` |
-| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +486 |
+| grant | authenticated | all | `ids`, `resposta` |
+| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +492 |
 | grant | authenticated | insert | `email_opt_outs` |
 | grant | authenticated | insert, update, delete, maintain | `channel_credentials` |
 | grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +86 |
@@ -1265,7 +1283,7 @@ Middleware matcher (Next.js): nenhum
 | grant | postgres | execute | `retry_pending_internal_edge_jobs`, `retry_pending_internal_edge_jobs` |
 | grant | postgres, service_role | execute | `log_audit_event`, `retry_pending_internal_edge_jobs` |
 | grant | service_role | all | `web_vitals_samples`, `password_reset_requests`, `mv_competitive_ranking`, `competitive_ranking`, `password_reset_requests`, `external_seller_map`, `v4_callback_dead_letters`, `v4_callback_metrics`, `v4_callback_alert_settings`, `v4_callback_alerts`, `webhook_inbound_dedupe`, `quote_sync_inbound_log`, `quotes_inbound`, `webhook_inbound_log`, `maintenance_log` … +43 |
-| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +844 |
+| grant | service_role | execute | `increment_race_car_wins`, `increment_race_car_overtakes`, `public`, `public`, `upsert_client_from_quote`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale` … +861 |
 | grant | service_role | select | `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health`, `v_platform_slo`, `v_web_vitals_p75`, `sales_with_markup`, `v_deleted_clients`, `sales_with_markup`, `v_quote_to_sale_invariants`, `evento_fila_saude`, `evento_fila_saude`, `evento_fila_motivos`, `evento_rota_saude`, `evento_rota_entrada`, `evento_fila_saude` … +11 |
 | grant | service_role | select, insert | `pedido_fato` |
 | grant | service_role | select, insert, delete | `report_embed_rate` |
@@ -1277,9 +1295,9 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role, authenticated | execute | `is_webhook_host_allowed` |
 | revoke | PUBLIC | all | `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `increment_race_car_wins`, `increment_race_car_overtakes`, `increment_v4_callback_metric`, `fn_cleanup_webhook_dedupe`, `webhook_inbound_dedupe`, `v_platform_slo`, `dequeue_call_recording_ingest_jobs`, `complete_call_recording_ingest_job`, `record_login_attempt`, `fn_cleanup_webhook_dedupe`, `award_bonus_if_eligible`, `notify_salesperson_on_bonus_paid` … +46 |
 | revoke | PUBLIC | execute | `public`, `disable_totp`, `initialize_totp`, `disable_sms`, `has_pending_reset_request`, `get_mfa_status`, `public`, `public`, `fn_cleanup_webhook_dedupe`, `fn_auto_map_inbound_seller`, `detect_stalled_cron_jobs`, `verify_reauth_request`, `get_mfa_status`, `get_monthly_sales_benchmark`, `bulk_transition_sale_status` … +32 |
-| revoke | PUBLIC, anon | all | `get_dashboard_kpis`, `fn_test_cleanup_dedupe_privileges`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `orders_conversion_seq`, `fn_convert_quote_to_sale`, `fn_admin_platform_slo`, `fn_record_conversion_attempt`, `v_quote_conversion_history`, `v_quote_conversion_metrics_daily`, `fn_admin_conversion_trail`, `fn_admin_cleanup_stale_logs`, `fn_admin_web_vitals_p75`, `fn_admin_reset_circuit`, `admin_get_cron_job_stats` … +151 |
+| revoke | PUBLIC, anon | all | `get_dashboard_kpis`, `fn_test_cleanup_dedupe_privileges`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `orders_conversion_seq`, `fn_convert_quote_to_sale`, `fn_admin_platform_slo`, `fn_record_conversion_attempt`, `v_quote_conversion_history`, `v_quote_conversion_metrics_daily`, `fn_admin_conversion_trail`, `fn_admin_cleanup_stale_logs`, `fn_admin_web_vitals_p75`, `fn_admin_reset_circuit`, `admin_get_cron_job_stats` … +155 |
 | revoke | PUBLIC, anon | execute | `fn_list_cron_jobs`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_convert_quote_to_sale`, `fn_get_orders_conversion_seq_last`, `fn_backfill_orders_conversion_seq`, `fn_admin_security_definer_exposure`, `fn_admin_wal_health`, `compute_salesperson_retention_cohort`, `compute_salesperson_retention_cohort` |
-| revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +299 |
+| revoke | PUBLIC, anon, authenticated | all | `private.add_salesperson_xp`, `private.refresh_competitive_ranking`, `private.refresh_monthly_sales_summary`, `private.snapshot_race_daily`, `private.award_achievement_if_not_exists`, `private.check_is_first_activation`, `private.update_performance_bet_progress`, `private.update_territory_conquests`, `upsert_client_from_quote`, `convert_quote_to_order`, `enqueue_v4_callback`, `auto_add_client_to_portfolio`, `v_quote_to_sale_invariants`, `v_security_definer_exposure`, `v_platform_wal_health` … +320 |
 | revoke | PUBLIC, anon, authenticated | execute | `check_battle_achievements`, `compute_scheduled_report_next_run`, `fn_calculate_icp_score`, `increment_asset_view_count`, `maintain_sales_streaks`, `manage_stock_on_sale`, `generate_mfa_backup_codes`, `get_current_user_email`, `record_engagement_signal`, `is_authenticated`, `backfill_orders_conversion_seq`, `fn_slo_burn_rate`, `fn_check_slo_burn_rate`, `increment_race_car_wins`, `increment_race_car_overtakes` … +6 |
 | revoke | PUBLIC, anon, authenticated | insert | `approval_requests` |
 | revoke | PUBLIC, anon, authenticated | insert, update, delete | `maintenance_log` |
@@ -1383,6 +1401,7 @@ Middleware matcher (Next.js): nenhum
 | `evento_destinos` | `ativo` |
 | `indicadores_360_chaves` | `ativo` |
 | `alteracao_pedido_aprovador` | `ativo` |
+| `private.colaborador_dp` | `ativo` |
 | `acesso_usuario` | `ativo` |
 | `acesso_papeis` | `ativo` |
 | `tarefa_quadros` | `ativo` |
@@ -1695,7 +1714,7 @@ Middleware matcher (Next.js): nenhum
 | `external_seller_map` | `created_at`, `updated_at` |
 | `v4_callback_dead_letters` | `created_at`, `updated_at` |
 | `v4_callback_metrics` | `created_at`, `updated_at` |
-| … +85 linhas — lista completa em `context.json` | |
+| … +86 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 

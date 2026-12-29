@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 599,
+ "total": 600,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -916,6 +916,33 @@
     "src/pages/ImportExport.tsx"
    ],
    "coberto_por_testes": 0
+  },
+  {
+   "arquivo": "src/hooks/admin/useColaboradoresDp.ts",
+   "hooks_exportados": [
+    "useColaboradoresDp"
+   ],
+   "linhas": 101,
+   "dominio": "hooks/admin",
+   "tabelas": [],
+   "rpcs": [
+    "colaborador_dp_confirmar",
+    "colaborador_dp_desfazer",
+    "colaborador_dp_listar",
+    "colaborador_dp_sem_par"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/components/settings/ColaboradoresDpCard.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/useConnectionMetrics.ts",
@@ -6504,10 +6531,11 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/orders/AlteracaoPedidoCard.tsx",
     "src/components/orders/AlteracaoPedidoResumo.tsx",
+    "src/hooks/admin/useColaboradoresDp.ts",
     "src/hooks/orders/useCancelamentoPedido.ts",
     "src/hooks/orders/useQuemGrava.ts",
     "src/pages/AlteracoesDePedido.tsx"
@@ -12955,7 +12983,7 @@
     "useRegisterQuoteClientApproval",
     "useUploadQuoteApprovalEvidence"
    ],
-   "linhas": 184,
+   "linhas": 195,
    "dominio": "hooks",
    "tabelas": [
     "quote_client_approval_evidence"
@@ -12988,7 +13016,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 518,
+   "linhas": 525,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -13007,11 +13035,12 @@
     "useSolicitarDesconto"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
     "src/components/quotes/QuoteCard.tsx",
     "src/components/quotes/QuoteDetailDialog.tsx",
+    "src/components/quotes/ValorEmEspera.tsx",
     "src/lib/quotePdfExporter.ts",
     "src/pages/Orcamentos.tsx"
    ],
