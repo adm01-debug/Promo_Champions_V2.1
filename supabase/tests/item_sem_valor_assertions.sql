@@ -165,7 +165,7 @@ SET LOCAL ROLE authenticated;
 DO $$ BEGIN PERFORM public.register_quote_client_approval(pg_temp.k(n), pg_temp.k(n)) FROM generate_series(1, 4) n; END $$;
 UPDATE public.quote_items SET product_name = 'Chaveiro', unit_price = 0.01 WHERE quote_id = pg_temp.k(1) AND product_name = 'Item 101';
 UPDATE public.quote_items SET quantity = 50, unit_price = 10 WHERE quote_id = pg_temp.k(2) AND product_name = 'Item 102';
-UPDATE public.quotes SET discount_percent = 40 WHERE id = pg_temp.k(3);
+UPDATE public.quotes SET discount_percent = 5 WHERE id = pg_temp.k(3);
 UPDATE public.quotes SET description = 'nota', provas_superadas = ARRAY[pg_temp.k(1)] WHERE id = pg_temp.k(4);
 RESET ROLE;
 SELECT pg_temp.exige((SELECT bool_and(aprovacao_em_espera IS NOT NULL AND provas_superadas = '{}') FROM public.quotes WHERE external_quote_id LIKE 'gifts-k%'), 'ainda esperam, e ninguem escreve nas provas');
