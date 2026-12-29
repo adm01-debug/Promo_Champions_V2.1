@@ -66,33 +66,33 @@ RETURNS boolean
 LANGUAGE sql
 IMMUTABLE
 AS $fn$
-  -- Cada alvo e testado com position(), nunca com unnest() nem com LIKE
-  -- '%'||x||'%': as duas formas medidas em producao custavam 20s+ por coluna
-  -- em audit_logs (132k linhas) porque o valor do array era recoletado linha a
-  -- linha. Aqui a expressao e constante e so a conversao jsonb->text incide
-  -- sobre a linha.
-  SELECT p_valor IS NOT NULL AND (
-         position(p_alvos[1] IN p_valor::text) > 0
-      OR (p_alvos[2] IS NOT NULL AND position(p_alvos[2] IN p_valor::text) > 0)
-      OR (p_alvos[3] IS NOT NULL AND position(p_alvos[3] IN p_valor::text) > 0)
-      OR (p_alvos[4] IS NOT NULL AND position(p_alvos[4] IN p_valor::text) > 0)
-      OR (p_alvos[1] IS NOT NULL AND position(p_alvos[1] IN p_valor::text) > 0)
-      OR (p_alvos[1] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[1]) IN p_valor::text) > 0)
-      OR (p_alvos[2] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[2]) IN p_valor::text) > 0)
-      OR (p_alvos[3] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[3]) IN p_valor::text) > 0)
-      OR (p_alvos[4] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[4]) IN p_valor::text) > 0)
-      OR (p_alvos[1] IS NOT NULL AND regexp_replace(p_alvos[1], '\D', '', 'g') <> ''
-          AND position(regexp_replace(p_alvos[1], '\D', '', 'g')
-                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
-      OR (p_alvos[2] IS NOT NULL AND regexp_replace(p_alvos[2], '\D', '', 'g') <> ''
-          AND position(regexp_replace(p_alvos[2], '\D', '', 'g')
-                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
-      OR (p_alvos[3] IS NOT NULL AND regexp_replace(p_alvos[3], '\D', '', 'g') <> ''
-          AND position(regexp_replace(p_alvos[3], '\D', '', 'g')
-                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
-      OR (p_alvos[4] IS NOT NULL AND regexp_replace(p_alvos[4], '\D', '', 'g') <> ''
-          AND position(regexp_replace(p_alvos[4], '\D', '', 'g')
-                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+  -- Pre-filtro de custo baixo para a varredura de PII (F2720).
+  --
+  -- O valor e convertido para texto UMA vez (subconsulta com alias), nao uma
+  -- vez por comparacao -- a primeira versao repetia p_valor::text em cada OR e
+  -- custava 80s por alvo em audit_logs (132k linhas x 4 colunas JSONB).
+  --
+  -- GUARDA: position('' IN x) devolve 1 em PostgreSQL -- alvo vazio casaria
+  -- com TODA linha. Por isso o padrao so entra na lista quando nao e vazio.
+  --
+  -- Duas formas de comparacao, porque o dado pode estar gravado assim ou assado:
+  --   (a) substring literal (e-mail, uuid, ip);
+  --   (b) substring dos SO digitos (telefone "11 99999-8888" contem 11999998888).
+  -- Sem (b) o pre-filtro descartaria telefone formatado; foi o que sucedeu na
+  -- primeira versao (suite falhou em telefone_formatado_nao_anonimizado).
+  SELECT v.t IS NOT NULL AND EXISTS (
+    SELECT 1
+      FROM (SELECT p_valor::text AS t) AS v
+      CROSS JOIN LATERAL (
+        SELECT unnest(ARRAY[p_alvos[1], p_alvos[2], p_alvos[3], p_alvos[4]]) AS a
+      ) AS x
+     WHERE x.a IS NOT NULL AND x.a <> ''
+       AND (position(x.a IN v.t) > 0
+            OR (regexp_replace(x.a, '\D', '', 'g') <> ''
+                AND position(regexp_replace(x.a, '\D', '', 'g')
+                             IN regexp_replace(v.t, '\D', '', 'g')) > 0)
+            OR (public.jsonb_pii_com_separadores(x.a) <> ''
+                AND position(public.jsonb_pii_com_separadores(x.a) IN v.t) > 0))
   );
 $fn$;
 
