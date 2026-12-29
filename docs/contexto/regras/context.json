@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "533b743d3ea690291a3fa46822b3ca755fceee58",
+  "sha": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 16:23 UTC",
+  "generated_at": "2026-12-29 17:26 UTC",
   "files_total": 5193,
   "code_files": 4730,
   "code_lines": 687513
@@ -422146,10 +422146,29 @@
   }
  },
  "git": {
-  "sha": "533b743d3ea690291a3fa46822b3ca755fceee58",
+  "sha": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "35a6985",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2",
+    "files": []
+   },
+   {
+    "sha": "98158a7",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.22.1",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "533b743",
     "date": "2026-12-29",
@@ -422424,37 +422443,16 @@
     "files": [
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "639c5c8",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "test(engajamento): a consulta da situacao da conta nao conta como gravacao",
-    "files": [
-     "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts"
-    ]
-   },
-   {
-    "sha": "fe18c3e",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "fix(eventos): aviso antigo vira historico e aviso de teste nunca e entregue",
-    "files": [
-     "docs/API.md",
-     "supabase/migrations/20270365000000_avisos_antigos_ficam_como_historico.sql",
-     "supabase/schema.sql",
-     "supabase/tests/avisos_antigos_como_historico_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "package-lock.json",
-    5
+    6
    ],
    [
     "package.json",
-    5
+    6
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -422462,7 +422460,7 @@
    ],
    [
     "supabase/schema.sql",
-    5
+    4
    ],
    [
     "deno.lock",
@@ -422475,6 +422473,14 @@
    [
     "supabase/tests/item_sem_valor_assertions.sql",
     3
+   ],
+   [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
+    2
    ],
    [
     "src/components/settings/ColaboradoresDpCard.tsx",
@@ -422501,10 +422507,6 @@
     2
    ],
    [
-    "docs/API.md",
-    2
-   ],
-   [
     "docs/estado/policies-snapshot.json",
     2
    ],
@@ -422513,15 +422515,11 @@
     1
    ],
    [
-    ".release-please-manifest.json",
-    1
-   ],
-   [
-    "CHANGELOG.md",
-    1
-   ],
-   [
     "src/lib/quotes/emailDeAprovacao.ts",
+    1
+   ],
+   [
+    "docs/API.md",
     1
    ],
    [

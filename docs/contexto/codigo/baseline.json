@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "533b743d3ea690291a3fa46822b3ca755fceee58",
+  "commit": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
   "branch": "main",
-  "data_commit": "2026-12-29T13:06:59-03:00",
+  "data_commit": "2026-12-29T14:05:12-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "35a6985",
+    "data": "2026-12-29",
+    "assunto": "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2"
+   },
+   {
+    "sha": "98158a7",
+    "data": "2026-12-29",
+    "assunto": "chore(main): release 1.22.1"
+   },
    {
     "sha": "533b743",
     "data": "2026-12-29",
@@ -121,19 +131,9 @@
     "sha": "3405b65",
     "data": "2026-12-29",
     "assunto": "Junta a main: #1868, #1869 e arquivos gerados"
-   },
-   {
-    "sha": "c4fe4db",
-    "data": "2026-12-29",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1920)"
-   },
-   {
-    "sha": "0a63928",
-    "data": "2026-12-29",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)"
    }
   ],
-  "arquivos_mudados_7d": 580,
+  "arquivos_mudados_7d": 579,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 30
    },
    {
     "arquivo": "deno.lock",
@@ -243,7 +243,7 @@
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -305,7 +305,7 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 31
+    "commits": 32
    },
    {
     "autor": "dependabot[bot]",

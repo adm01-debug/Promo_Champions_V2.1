@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2",
+   "chore(main): release 1.22.1",
    "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750",
    "Junta a main com o lote de dezessete versoes",
-   "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715",
-   "Junta o commit final do lote de dezessete versoes",
-   "test(contas): declara o erro de console esperado no teste da conta desativada"
+   "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
