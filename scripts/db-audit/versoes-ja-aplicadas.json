@@ -15,19 +15,9 @@
     "motivo": "evento_sem_destino_fica_na_outbox — aplicada em producao antes do arquivo entrar no repo"
   },
   {
-    "versao": "20270374000000",
-    "sha256": "5cf23f86c9cde43b21b2afd031eb3126940faa5968e81fdb9b096ec5ae9b9c1d",
-    "motivo": "varredura_de_dado_pessoal_so_pelo_servidor — aplicada em producao antes do arquivo entrar no repo"
-  },
-  {
     "versao": "20270375000000",
     "sha256": "249cf5ffda746c938f6e7c642b4df8ab22be60af9d6a62200aa580cbe1d1ccf3",
     "motivo": "acertos_depois_da_ordem_trocada — aplicada em producao antes do arquivo entrar no repo"
-  },
-  {
-    "versao": "20270376000000",
-    "sha256": "9526a1f63b0da6942a4f7354791180c01dd641000a247b735178d3759740315a",
-    "motivo": "varredura_de_pii_fecha_para_anon — aplicada em producao antes do arquivo entrar no repo"
   },
   {
     "versao": "20270377000000",
