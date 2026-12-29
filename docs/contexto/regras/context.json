@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6928db644d0f7ad0087e40badd12a3f1d3218d6b",
+  "sha": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 00:24 UTC",
+  "generated_at": "2026-12-29 01:24 UTC",
   "files_total": 5115,
   "code_files": 4652,
   "code_lines": 673754
  },
  "version": "1.3.2",
- "facts_hash": "3901e881153c03f8",
+ "facts_hash": "ea7509147dcd57b6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -1137,13 +1137,6 @@
      {
       "name": "deal_status",
       "type": "deal_status generated always as ( CASE WHEN (status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) THEN 'completed'::deal_status WHEN (status = ANY (ARRAY['lost'::text, 'cancelled'::te …",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "eh_teste",
-      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -12360,13 +12353,6 @@
      {
       "name": "alerta_financeiro_em",
       "type": "timestamp with time zone",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "eh_teste",
-      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -37322,30 +37308,30 @@
     "columns": [
      {
       "name": "tabela",
-      "type": "text not null",
+      "type": "text NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
      },
      {
       "name": "registro",
-      "type": "uuid not null",
+      "type": "uuid NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
      },
      {
       "name": "marcado_em",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
      }
     ],
     "constraints": [
-     "PRIMARY KEY (\"tabela\", \"registro\")"
+     "PRIMARY KEY (tabela, registro)"
     ],
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "comment": "Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.",
     "origin": "migration"
    },
@@ -51671,6 +51657,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_sales_marca_a_comissao",
+    "when": "AFTER UPDATE",
+    "table": "sales",
+    "function": "tg_sales_marca_a_comissao",
+    "condition": "OLD.eh_teste IS DISTINCT FROM NEW.eh_teste",
+    "each": "row",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -53786,15 +53781,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_sales_marca_a_comissao",
-    "when": "AFTER UPDATE",
-    "table": "sales",
-    "function": "tg_sales_marca_a_comissao",
-    "condition": "(old.eh_teste IS DISTINCT FROM new.eh_teste)",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_sales_motivo_de_perda_da_lista",
     "when": "BEFORE INSERT OR UPDATE OF LOSS_REASON",
     "table": "sales",
@@ -54105,7 +54091,7 @@
     "when": "AFTER INSERT OR UPDATE OF STATUS",
     "table": "sales",
     "function": "tg_winloss_enqueue_from_sale",
-    "condition": "(NOT new.eh_teste)",
+    "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -58248,7 +58234,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) OR (TG_OP = …",
+    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) ) THEN v_tar …",
     "raises": [],
     "tables": [
      "NEW",
@@ -59305,7 +59291,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL OR E …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
     "raises": [
      "not authenticated"
     ],
@@ -60196,7 +60182,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_sale record; v_per_1000 numeric; v_xp integer; v_old_xp integer; v_new_xp integer; v_thresholds jsonb; v_prev_level integer; v_new_level integer; v_full_result boolean; BEGIN IF auth.role() IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000'; END IF; SELECT id, salesperson_id, amount, status, client_name, eh_teste INTO v_sale FROM public.sales WHERE id = p_sale_id; IF NOT FOUND THEN RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002'; END IF; v_full_result := auth.role() = 'service_role' OR public.is_admin_or_manager(auth.uid()) OR v_sale.salesperson_id = public.get_current_salesperson_id(); IF v_ …",
+    "body": "DECLARE v_sale record; v_per_1000 numeric; v_xp integer; v_old_xp integer; v_new_xp integer; v_thresholds jsonb; v_prev_level integer; v_new_level integer; v_full_result boolean; BEGIN IF auth.role() IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000'; END IF; SELECT id, salesperson_id, amount, status, client_name INTO v_sale FROM public.sales WHERE id = p_sale_id; IF NOT FOUND THEN RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002'; END IF; v_full_result := auth.role() = 'service_role' OR public.is_admin_or_manager(auth.uid()) OR v_sale.salesperson_id = public.get_current_salesperson_id(); IF v_sale.statu …",
     "raises": [
      "Autenticação obrigatória",
      "Venda não encontrada"
@@ -60926,11 +60912,9 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF p_event IS NULL OR p_source_id IS NULL THEN RETURN false; END IF; IF (p_source_table = 'sales' AND private.venda_e_de_teste(p_source_id)) OR (p_source_table = 'quotes' AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = p_source_id AND q.eh_teste)) OR (p_source_table = 'clients' AND EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_source_id AND c.eh_teste)) THEN RETURN false; END IF; IF NOT EXISTS ( SELECT 1 FROM public.webhooks w WHERE w.is_active AND p_event = ANY (w.events) ) THEN RETURN false; END IF; INSERT INTO public.webhook_outbox (event, source_table, source_id, payload) VALUES ( p_event, p_source_table, p_source_id, jsonb_build_object('event', p_event, 'occurred_at …",
+    "body": "BEGIN IF p_event IS NULL OR p_source_id IS NULL THEN RETURN false; END IF; IF NOT EXISTS ( SELECT 1 FROM public.webhooks w WHERE w.is_active AND p_event = ANY (w.events) ) THEN RETURN false; END IF; INSERT INTO public.webhook_outbox (event, source_table, source_id, payload) VALUES ( p_event, p_source_table, p_source_id, jsonb_build_object('event', p_event, 'occurred_at', now()) || COALESCE(p_payload, '{}'::jsonb) ) ON CONFLICT DO NOTHING; RETURN true; END;",
     "raises": [],
     "tables": [
-     "clients",
-     "quotes",
      "webhook_outbox",
      "webhooks"
     ]
@@ -62852,7 +62836,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.eh_teste THEN RETURN 'comissao_de_teste'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN …",
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN …",
     "raises": [],
     "tables": [
      "clients",
@@ -63320,7 +63304,6 @@
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
-     "salespeople",
      "unnest",
      "v_meta",
      "v_n_pedidos",
@@ -63846,7 +63829,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_ganhas constant text[] := ARRAY['completed', 'won', 'closed']; v_inicio_mes constant timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; v_sale_id uuid; v_venda record; v_livro private.progressive_goal_sales%ROWTYPE; v_vendedor uuid; v_valor numeric := 0; BEGIN BEGIN IF TG_OP = 'DELETE' THEN v_sale_id := OLD.id; ELSE v_sale_id := NEW.id; END IF; SELECT status, salesperson_id, amount, deleted_at, closed_at, eh_teste INTO v_venda FROM public.sales WHERE id = v_sale_id; IF FOUND AND v_venda.status = ANY (v_ganhas) AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL AND NOT v_venda.eh_teste THEN v_vendedor := v_ …",
+    "body": "DECLARE v_ganhas constant text[] := ARRAY['completed', 'won', 'closed']; v_inicio_mes constant timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; v_sale_id uuid; v_venda record; v_livro private.progressive_goal_sales%ROWTYPE; v_vendedor uuid; v_valor numeric := 0; BEGIN BEGIN IF TG_OP = 'DELETE' THEN v_sale_id := OLD.id; ELSE v_sale_id := NEW.id; END IF; SELECT status, salesperson_id, amount, deleted_at, closed_at INTO v_venda FROM public.sales WHERE id = v_sale_id; IF FOUND AND v_venda.status = ANY (v_ganhas) AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL THEN v_vendedor := v_venda.salesperson_id; v_valor := GR …",
     "raises": [],
     "tables": [
      "private",
@@ -64866,7 +64849,7 @@
     "args": "p_sale_id uuid",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "SELECT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = p_sale_id AND s.eh_teste)",
@@ -64879,7 +64862,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF auth.uid() IS NOT NULL THEN NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END; END IF; IF TG_OP = 'UPDATE' AND OLD.eh_teste AND private.orcamento_e_de_teste(OLD.client_id, COALESCE(OLD.closer_id, OLD.salesperson_id), OLD.client_name) THEN NEW.eh_teste := false; END IF; NEW.eh_teste := NEW.eh_teste OR private.orcamento_e_de_teste(NEW.client_id, COALESCE(NEW.closer_id, NEW.salesperson_id), NEW.client_name); RETURN NEW; END;",
@@ -64890,7 +64873,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF TG_OP = 'INSERT' THEN IF private.venda_e_de_teste(NEW.sale_id) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = NEW.salesperson_id AND s.eh_teste) THEN RETURN NULL; END IF; NEW.eh_teste := false; RETURN NEW; END IF; IF auth.uid() IS NOT NULL AND pg_trigger_depth() = 1 THEN NEW.eh_teste := OLD.eh_teste; END IF; IF NEW.eh_teste AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved', 'paid') THEN RAISE EXCEPTION 'Comissão de teste não é aprovada nem paga.' USING ERRCODE = 'check_violation'; END IF; RETURN NEW; END;",
@@ -64906,7 +64889,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN UPDATE public.commissions c SET eh_teste = NEW.eh_teste OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = c.salesperson_id AND s.eh_teste) WHERE c.sale_id = NEW.id; RETURN NULL; END;",
@@ -80233,14 +80216,6 @@
     "columns": "product_name gin_trgm_ops",
     "unique": false,
     "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "idx_sales_reais",
-    "table": "sales",
-    "columns": "salesperson_id, created_at",
-    "unique": false,
-    "where": "WHERE (NOT eh_teste)",
     "src": "supabase/schema.sql"
    },
    {
@@ -116134,6 +116109,11 @@
   ],
   "raises": [
    {
+    "function": "tg_commissions_de_teste",
+    "msg": "Comissão de teste não é aprovada nem paga.",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
+   },
+   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -116451,11 +116431,6 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_commissions_de_teste",
-    "msg": "Comissão de teste não é aprovada nem paga.",
     "src": "supabase/schema.sql"
    },
    {
@@ -153555,6 +153530,10 @@
    },
    {
     "table": "sales",
+    "column": "eh_teste"
+   },
+   {
+    "table": "sales",
     "column": "lost_reason"
    },
    {
@@ -153632,6 +153611,10 @@
    {
     "table": "sequence_enrollments",
     "column": "salesperson_id"
+   },
+   {
+    "table": "commissions",
+    "column": "eh_teste"
    },
    {
     "table": "coaching_actions",
@@ -165875,11 +165858,6 @@
    },
    {
     "table": "sales",
-    "column": "eh_teste",
-    "rule": "default false"
-   },
-   {
-    "table": "sales",
     "column": "(tabela)",
     "rule": "constraint sales_amount_positive CHECK ((amount >= (0)::numeric))"
    },
@@ -172736,11 +172714,6 @@
    {
     "table": "commissions",
     "column": "confirmada_pelo_sistema",
-    "rule": "default false"
-   },
-   {
-    "table": "commissions",
-    "column": "eh_teste",
     "rule": "default false"
    },
    {
@@ -187796,7 +187769,7 @@
    {
     "table": "private.marca_de_teste_aplicada",
     "column": "(tabela)",
-    "rule": "PRIMARY KEY (\"tabela\", \"registro\")"
+    "rule": "PRIMARY KEY (tabela, registro)"
    },
    {
     "table": "chave_mestra_registro",
@@ -245231,6 +245204,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "trg_sales_marca_a_comissao",
+    "when": "AFTER UPDATE",
+    "table": "sales",
+    "function": "tg_sales_marca_a_comissao",
+    "condition": "OLD.eh_teste IS DISTINCT FROM NEW.eh_teste",
+    "each": "row",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -247346,15 +247328,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_sales_marca_a_comissao",
-    "when": "AFTER UPDATE",
-    "table": "sales",
-    "function": "tg_sales_marca_a_comissao",
-    "condition": "(old.eh_teste IS DISTINCT FROM new.eh_teste)",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_sales_motivo_de_perda_da_lista",
     "when": "BEFORE INSERT OR UPDATE OF LOSS_REASON",
     "table": "sales",
@@ -247665,7 +247638,7 @@
     "when": "AFTER INSERT OR UPDATE OF STATUS",
     "table": "sales",
     "function": "tg_winloss_enqueue_from_sale",
-    "condition": "(NOT new.eh_teste)",
+    "condition": "",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -251808,7 +251781,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) OR (TG_OP = …",
+    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) ) THEN v_tar …",
     "raises": [],
     "tables": [
      "NEW",
@@ -252865,7 +252838,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL OR E …",
+    "body": "DECLARE _sp_id uuid; _bonus record; _period date := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo')::date; _period_start timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; _existing uuid; _new_id uuid; _trigger jsonb; _milestone numeric; _rank_top integer; _streak_days integer; _mtd_revenue numeric; _current_streak integer; _total_sales integer; _rank integer; _eligible boolean := false; _base_amount numeric; _pct numeric; _valor numeric; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not authenticated'; END IF; SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1; IF _sp_id IS NULL THEN …",
     "raises": [
      "not authenticated"
     ],
@@ -253756,7 +253729,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_sale record; v_per_1000 numeric; v_xp integer; v_old_xp integer; v_new_xp integer; v_thresholds jsonb; v_prev_level integer; v_new_level integer; v_full_result boolean; BEGIN IF auth.role() IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000'; END IF; SELECT id, salesperson_id, amount, status, client_name, eh_teste INTO v_sale FROM public.sales WHERE id = p_sale_id; IF NOT FOUND THEN RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002'; END IF; v_full_result := auth.role() = 'service_role' OR public.is_admin_or_manager(auth.uid()) OR v_sale.salesperson_id = public.get_current_salesperson_id(); IF v_ …",
+    "body": "DECLARE v_sale record; v_per_1000 numeric; v_xp integer; v_old_xp integer; v_new_xp integer; v_thresholds jsonb; v_prev_level integer; v_new_level integer; v_full_result boolean; BEGIN IF auth.role() IS DISTINCT FROM 'service_role' AND auth.uid() IS NULL THEN RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000'; END IF; SELECT id, salesperson_id, amount, status, client_name INTO v_sale FROM public.sales WHERE id = p_sale_id; IF NOT FOUND THEN RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002'; END IF; v_full_result := auth.role() = 'service_role' OR public.is_admin_or_manager(auth.uid()) OR v_sale.salesperson_id = public.get_current_salesperson_id(); IF v_sale.statu …",
     "raises": [
      "Autenticação obrigatória",
      "Venda não encontrada"
@@ -254486,11 +254459,9 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF p_event IS NULL OR p_source_id IS NULL THEN RETURN false; END IF; IF (p_source_table = 'sales' AND private.venda_e_de_teste(p_source_id)) OR (p_source_table = 'quotes' AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = p_source_id AND q.eh_teste)) OR (p_source_table = 'clients' AND EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_source_id AND c.eh_teste)) THEN RETURN false; END IF; IF NOT EXISTS ( SELECT 1 FROM public.webhooks w WHERE w.is_active AND p_event = ANY (w.events) ) THEN RETURN false; END IF; INSERT INTO public.webhook_outbox (event, source_table, source_id, payload) VALUES ( p_event, p_source_table, p_source_id, jsonb_build_object('event', p_event, 'occurred_at …",
+    "body": "BEGIN IF p_event IS NULL OR p_source_id IS NULL THEN RETURN false; END IF; IF NOT EXISTS ( SELECT 1 FROM public.webhooks w WHERE w.is_active AND p_event = ANY (w.events) ) THEN RETURN false; END IF; INSERT INTO public.webhook_outbox (event, source_table, source_id, payload) VALUES ( p_event, p_source_table, p_source_id, jsonb_build_object('event', p_event, 'occurred_at', now()) || COALESCE(p_payload, '{}'::jsonb) ) ON CONFLICT DO NOTHING; RETURN true; END;",
     "raises": [],
     "tables": [
-     "clients",
-     "quotes",
      "webhook_outbox",
      "webhooks"
     ]
@@ -256412,7 +256383,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.eh_teste THEN RETURN 'comissao_de_teste'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN …",
+    "body": "DECLARE v_c public.commissions%ROWTYPE; v_venda public.sales%ROWTYPE; v_pedido public.orders%ROWTYPE; v_quote public.quotes%ROWTYPE; v_email text; v_tem_compra boolean; BEGIN SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id; IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF; IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF; IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = v_c.pedido_id; IF v_pedido.id IS NULL THEN RETURN 'sem_pedido'; END IF; IF v_pedido.status = 'cancelled' THEN RETURN 'pedido_cancelado'; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN …",
     "raises": [],
     "tables": [
      "clients",
@@ -256880,7 +256851,6 @@
      "indicadores_360_chaves",
      "quotes",
      "sales_goals",
-     "salespeople",
      "unnest",
      "v_meta",
      "v_n_pedidos",
@@ -257406,7 +257376,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_ganhas constant text[] := ARRAY['completed', 'won', 'closed']; v_inicio_mes constant timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; v_sale_id uuid; v_venda record; v_livro private.progressive_goal_sales%ROWTYPE; v_vendedor uuid; v_valor numeric := 0; BEGIN BEGIN IF TG_OP = 'DELETE' THEN v_sale_id := OLD.id; ELSE v_sale_id := NEW.id; END IF; SELECT status, salesperson_id, amount, deleted_at, closed_at, eh_teste INTO v_venda FROM public.sales WHERE id = v_sale_id; IF FOUND AND v_venda.status = ANY (v_ganhas) AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL AND NOT v_venda.eh_teste THEN v_vendedor := v_ …",
+    "body": "DECLARE v_ganhas constant text[] := ARRAY['completed', 'won', 'closed']; v_inicio_mes constant timestamptz := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'; v_sale_id uuid; v_venda record; v_livro private.progressive_goal_sales%ROWTYPE; v_vendedor uuid; v_valor numeric := 0; BEGIN BEGIN IF TG_OP = 'DELETE' THEN v_sale_id := OLD.id; ELSE v_sale_id := NEW.id; END IF; SELECT status, salesperson_id, amount, deleted_at, closed_at INTO v_venda FROM public.sales WHERE id = v_sale_id; IF FOUND AND v_venda.status = ANY (v_ganhas) AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL THEN v_vendedor := v_venda.salesperson_id; v_valor := GR …",
     "raises": [],
     "tables": [
      "private",
@@ -258426,7 +258396,7 @@
     "args": "p_sale_id uuid",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "SELECT EXISTS (SELECT 1 FROM public.sales s WHERE s.id = p_sale_id AND s.eh_teste)",
@@ -258439,7 +258409,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF auth.uid() IS NOT NULL THEN NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END; END IF; IF TG_OP = 'UPDATE' AND OLD.eh_teste AND private.orcamento_e_de_teste(OLD.client_id, COALESCE(OLD.closer_id, OLD.salesperson_id), OLD.client_name) THEN NEW.eh_teste := false; END IF; NEW.eh_teste := NEW.eh_teste OR private.orcamento_e_de_teste(NEW.client_id, COALESCE(NEW.closer_id, NEW.salesperson_id), NEW.client_name); RETURN NEW; END;",
@@ -258450,7 +258420,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF TG_OP = 'INSERT' THEN IF private.venda_e_de_teste(NEW.sale_id) OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = NEW.salesperson_id AND s.eh_teste) THEN RETURN NULL; END IF; NEW.eh_teste := false; RETURN NEW; END IF; IF auth.uid() IS NOT NULL AND pg_trigger_depth() = 1 THEN NEW.eh_teste := OLD.eh_teste; END IF; IF NEW.eh_teste AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved', 'paid') THEN RAISE EXCEPTION 'Comissão de teste não é aprovada nem paga.' USING ERRCODE = 'check_violation'; END IF; RETURN NEW; END;",
@@ -258466,7 +258436,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN UPDATE public.commissions c SET eh_teste = NEW.eh_teste OR EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = c.salesperson_id AND s.eh_teste) WHERE c.sale_id = NEW.id; RETURN NULL; END;",
@@ -260388,6 +260358,11 @@
   },
   "db_raises": [
    {
+    "function": "tg_commissions_de_teste",
+    "msg": "Comissão de teste não é aprovada nem paga.",
+    "src": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql"
+   },
+   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -260705,11 +260680,6 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_commissions_de_teste",
-    "msg": "Comissão de teste não é aprovada nem paga.",
     "src": "supabase/schema.sql"
    },
    {
@@ -311326,6 +311296,11 @@
    },
    {
     "kind": "coluna",
+    "msg": "coluna `eh_teste` usada no código não existe no schema de `sales`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
     "msg": "coluna `lost_reason` usada no código não existe no schema de `sales`",
     "where": []
    },
@@ -311422,6 +311397,11 @@
    {
     "kind": "coluna",
     "msg": "coluna `salesperson_id` usada no código não existe no schema de `sequence_enrollments`",
+    "where": []
+   },
+   {
+    "kind": "coluna",
+    "msg": "coluna `eh_teste` usada no código não existe no schema de `commissions`",
     "where": []
    },
    {
@@ -409548,10 +409528,20 @@
   }
  },
  "git": {
-  "sha": "6928db644d0f7ad0087e40badd12a3f1d3218d6b",
+  "sha": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "0a63928",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "6928db6",
     "date": "2026-12-28",
@@ -409908,39 +409898,23 @@
      "scripts/ci/banco-de-teste.sh",
      "tests/e2e/global-setup.ts"
     ]
-   },
-   {
-    "sha": "17a95e9",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "fix: reatribuição automática pede confirmação e token de time só vê o próprio time (#1839)",
-    "files": [
-     "src/components/admin/BackendAutomationMonitor.test.tsx",
-     "src/components/admin/BackendAutomationMonitor.tsx",
-     "src/hooks/admin/rankingApiCatalog.ts",
-     "supabase/functions/auto-reassign-inactive/acesso_test.ts",
-     "supabase/functions/auto-reassign-inactive/contract_test.ts",
-     "supabase/functions/auto-reassign-inactive/index.ts",
-     "supabase/functions/ranking-api/escopo_time_test.ts",
-     "supabase/functions/ranking-api/index.ts"
-    ]
    }
   ],
   "hot_files": [
+   [
+    "supabase/schema.sql",
+    6
+   ],
    [
     "scripts/ci/banco-de-teste.sh",
     5
    ],
    [
-    "supabase/schema.sql",
-    5
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
     "docs/API.md",
-    3
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     3
    ],
    [

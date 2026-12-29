@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6928db644d0f7ad0087e40badd12a3f1d3218d6b",
+  "commit": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
   "branch": "main",
-  "data_commit": "2026-12-28T20:28:39-03:00",
+  "data_commit": "2026-12-29T01:00:34Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0a63928",
+    "data": "2026-12-29",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)"
+   },
    {
     "sha": "6928db6",
     "data": "2026-12-28",
@@ -126,11 +131,6 @@
     "sha": "f30cddf",
     "data": "2026-12-27",
     "assunto": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
-   },
-   {
-    "sha": "19df633",
-    "data": "2026-12-27",
-    "assunto": "fix(comissao): venda de teste fora da comissao, do bonus, da meta e dos avisos externos"
    }
   ],
   "arquivos_mudados_7d": 593,
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 74
+    "mudancas": 75
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 74
+    "mudancas": 75
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,19 +207,19 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 34
-   },
-   {
-    "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
+    "mudancas": 32
+   },
+   {
+    "arquivo": "package-lock.json",
     "mudancas": 31
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 21
+    "mudancas": 20
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -304,11 +304,11 @@
     "commits": 276
    },
    {
-    "autor": "dependabot[bot]",
+    "autor": "github-actions[bot]",
     "commits": 28
    },
    {
-    "autor": "github-actions[bot]",
+    "autor": "dependabot[bot]",
     "commits": 27
    },
    {
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5110,
   "arquivos_codigo": 3567,
-  "linhas_codigo": 585836,
+  "linhas_codigo": 585830,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29966
+   "linhas": 29960
   },
   "src/lib": {
    "arquivos": 178,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29554
+   "linhas": 29548
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
