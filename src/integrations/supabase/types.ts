@@ -213,13 +213,6 @@ export type Database = {
             foreignKeyName: "account_activities_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "account_activities_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -470,13 +463,6 @@ export type Database = {
             foreignKeyName: "accounts_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "accounts_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -534,13 +520,6 @@ export type Database = {
             foreignKeyName: "achievements_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "achievements_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -593,13 +572,6 @@ export type Database = {
           source?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "active_power_ups_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "active_power_ups_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -779,13 +751,6 @@ export type Database = {
             foreignKeyName: "activities_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activities_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -894,13 +859,6 @@ export type Database = {
           whatsapp_goal?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "activity_goals_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "activity_goals_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -1022,13 +980,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "agenda_events_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -1965,13 +1916,6 @@ export type Database = {
             foreignKeyName: "available_spins_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "available_spins_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -2023,13 +1967,6 @@ export type Database = {
             columns: ["battle_id"]
             isOneToOne: false
             referencedRelation: "sales_battles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "battle_participants_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -3095,13 +3032,6 @@ export type Database = {
             foreignKeyName: "call_critical_moments_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "call_critical_moments_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -3745,13 +3675,6 @@ export type Database = {
             foreignKeyName: "call_recordings_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "call_recordings_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -3981,13 +3904,6 @@ export type Database = {
             foreignKeyName: "challenge_progress_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "challenge_progress_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -4113,13 +4029,6 @@ export type Database = {
             foreignKeyName: "channel_interactions_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "channel_interactions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -4170,13 +4079,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "chat_conversations_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "chat_conversations_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -4511,13 +4413,6 @@ export type Database = {
             foreignKeyName: "client_portfolio_assigned_by_fkey"
             columns: ["assigned_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_portfolio_assigned_by_fkey"
-            columns: ["assigned_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -4568,13 +4463,6 @@ export type Database = {
             columns: ["client_id"]
             isOneToOne: false
             referencedRelation: "v_deleted_clients"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "client_portfolio_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -4826,13 +4714,6 @@ export type Database = {
             foreignKeyName: "coaching_actions_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "coaching_actions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -4897,13 +4778,6 @@ export type Database = {
           team_benchmark?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "coaching_opportunities_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "coaching_opportunities_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -5009,13 +4883,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "coaching_sessions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "coaching_sessions_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -5187,13 +5054,6 @@ export type Database = {
             foreignKeyName: "combo_tracking_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "combo_tracking_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -5246,13 +5106,6 @@ export type Database = {
           vigencia_inicio?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "comercial_alcada_desconto_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "comercial_alcada_desconto_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -5722,13 +5575,6 @@ export type Database = {
             foreignKeyName: "commission_bonus_awards_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "commission_bonus_awards_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -5793,13 +5639,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "commission_bonuses_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "commission_bonuses_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -5871,13 +5710,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "commission_rules_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "commission_rules_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -6018,13 +5850,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "commissions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -6202,13 +6027,6 @@ export type Database = {
             foreignKeyName: "competitive_chat_messages_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "competitive_chat_messages_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -6224,13 +6042,6 @@ export type Database = {
             columns: ["salesperson_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "competitive_chat_messages_target_salesperson_id_fkey"
-            columns: ["target_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -7124,13 +6935,6 @@ export type Database = {
             foreignKeyName: "daily_challenge_progress_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "daily_challenge_progress_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -7277,13 +7081,6 @@ export type Database = {
             foreignKeyName: "daily_streak_achievements_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "daily_streak_achievements_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -7327,13 +7124,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "dashboard_layouts_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "dashboard_layouts_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -7617,13 +7407,6 @@ export type Database = {
             foreignKeyName: "deal_chat_history_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "deal_chat_history_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -7868,13 +7651,6 @@ export type Database = {
             foreignKeyName: "deal_outcomes_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "deal_outcomes_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -7976,13 +7752,6 @@ export type Database = {
           signal_type?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "deal_risk_signals_resolved_by_fkey"
-            columns: ["resolved_by"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "deal_risk_signals_resolved_by_fkey"
             columns: ["resolved_by"]
@@ -8577,13 +8346,6 @@ export type Database = {
             foreignKeyName: "digital_signatures_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "digital_signatures_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -9119,13 +8881,6 @@ export type Database = {
             foreignKeyName: "email_tracking_events_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "email_tracking_events_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -9641,13 +9396,6 @@ export type Database = {
             foreignKeyName: "expansion_opportunities_owner_salesperson_id_fkey"
             columns: ["owner_salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "expansion_opportunities_owner_salesperson_id_fkey"
-            columns: ["owner_salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -9852,13 +9600,6 @@ export type Database = {
             foreignKeyName: "external_seller_map_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "external_seller_map_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -9950,13 +9691,6 @@ export type Database = {
             foreignKeyName: "feed_comments_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "feed_comments_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -10005,13 +9739,6 @@ export type Database = {
             columns: ["feed_item_id"]
             isOneToOne: false
             referencedRelation: "victory_feed"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "feed_reactions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -11236,13 +10963,6 @@ export type Database = {
             foreignKeyName: "kudos_from_salesperson_id_fkey"
             columns: ["from_salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "kudos_from_salesperson_id_fkey"
-            columns: ["from_salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -11258,13 +10978,6 @@ export type Database = {
             columns: ["from_salesperson_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "kudos_to_salesperson_id_fkey"
-            columns: ["to_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -11339,13 +11052,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "lead_assignments_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -11584,13 +11290,6 @@ export type Database = {
             foreignKeyName: "lead_routing_log_from_salesperson_id_fkey"
             columns: ["from_salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "lead_routing_log_from_salesperson_id_fkey"
-            columns: ["from_salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -11606,13 +11305,6 @@ export type Database = {
             columns: ["from_salesperson_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "lead_routing_log_to_salesperson_id_fkey"
-            columns: ["to_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -11937,13 +11629,6 @@ export type Database = {
             foreignKeyName: "league_history_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "league_history_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -12010,13 +11695,6 @@ export type Database = {
             columns: ["league_id"]
             isOneToOne: false
             referencedRelation: "leagues"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "league_members_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -12248,13 +11926,6 @@ export type Database = {
             foreignKeyName: "message_templates_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "message_templates_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -12398,13 +12069,6 @@ export type Database = {
             foreignKeyName: "mood_entries_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "mood_entries_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -12478,13 +12142,6 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "mql_qualifications_qualified_by_fkey"
-            columns: ["qualified_by"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "mql_qualifications_qualified_by_fkey"
             columns: ["qualified_by"]
@@ -12692,13 +12349,6 @@ export type Database = {
             foreignKeyName: "nps_surveys_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "nps_surveys_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -12803,13 +12453,6 @@ export type Database = {
             foreignKeyName: "objections_library_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "objections_library_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -12876,13 +12519,6 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "onboarding_journeys_owner_salesperson_id_fkey"
-            columns: ["owner_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -12998,6 +12634,13 @@ export type Database = {
             columns: ["task_id"]
             isOneToOne: false
             referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orcamento_mudanca_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks_active"
             referencedColumns: ["id"]
           },
         ]
@@ -13333,13 +12976,6 @@ export type Database = {
             foreignKeyName: "orders_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -13580,13 +13216,6 @@ export type Database = {
           session_id?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "page_analytics_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "page_analytics_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -13859,13 +13488,6 @@ export type Database = {
             foreignKeyName: "performance_bets_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "performance_bets_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -14057,13 +13679,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "personal_assistant_nudges_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "personal_assistant_nudges_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -14499,13 +14114,6 @@ export type Database = {
             foreignKeyName: "playbook_progress_completed_by_fkey"
             columns: ["completed_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "playbook_progress_completed_by_fkey"
-            columns: ["completed_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -14919,13 +14527,6 @@ export type Database = {
             foreignKeyName: "prize_wheel_spins_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "prize_wheel_spins_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -15243,13 +14844,6 @@ export type Database = {
             foreignKeyName: "progressive_goals_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "progressive_goals_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -15371,13 +14965,6 @@ export type Database = {
             foreignKeyName: "prospect_cadences_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "prospect_cadences_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -15471,13 +15058,6 @@ export type Database = {
             foreignKeyName: "qbr_reports_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "qbr_reports_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -15541,13 +15121,6 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "qbr_schedule_owner_salesperson_id_fkey"
-            columns: ["owner_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -15708,13 +15281,6 @@ export type Database = {
             foreignKeyName: "quota_attainment_alerts_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quota_attainment_alerts_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -15791,13 +15357,6 @@ export type Database = {
           weighted_open?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "quota_attainment_forecasts_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "quota_attainment_forecasts_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -15881,13 +15440,6 @@ export type Database = {
           weighted_pipeline?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "quota_attainment_predictions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "quota_attainment_predictions_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -16510,13 +16062,6 @@ export type Database = {
             foreignKeyName: "quotes_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "quotes_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -16532,6 +16077,20 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_lembrete_aprovacao_task_id_fkey"
+            columns: ["lembrete_aprovacao_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "quotes_lembrete_aprovacao_task_id_fkey"
+            columns: ["lembrete_aprovacao_task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks_active"
             referencedColumns: ["id"]
           },
           {
@@ -16639,13 +16198,6 @@ export type Database = {
             foreignKeyName: "race_badges_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "race_badges_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -16737,13 +16289,6 @@ export type Database = {
           victory_quote?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "race_cars_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "race_cars_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -16860,13 +16405,6 @@ export type Database = {
             foreignKeyName: "race_events_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "race_events_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -16965,13 +16503,6 @@ export type Database = {
           used_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "race_powerups_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "race_powerups_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -17234,13 +16765,6 @@ export type Database = {
           winner_id?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "race_seasons_winner_id_fkey"
-            columns: ["winner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "race_seasons_winner_id_fkey"
             columns: ["winner_id"]
@@ -17517,13 +17041,6 @@ export type Database = {
             foreignKeyName: "rank_change_notifications_overtaken_by_id_fkey"
             columns: ["overtaken_by_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rank_change_notifications_overtaken_by_id_fkey"
-            columns: ["overtaken_by_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -17539,13 +17056,6 @@ export type Database = {
             columns: ["overtaken_by_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "rank_change_notifications_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -17613,13 +17123,6 @@ export type Database = {
           total_sales?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "ranking_notifications_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "ranking_notifications_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -17801,13 +17304,6 @@ export type Database = {
             columns: ["account_id"]
             isOneToOne: false
             referencedRelation: "accounts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "renewals_owner_salesperson_id_fkey"
-            columns: ["owner_salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -18099,13 +17595,6 @@ export type Database = {
             foreignKeyName: "revenue_forecasts_owner_id_fkey"
             columns: ["owner_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "revenue_forecasts_owner_id_fkey"
-            columns: ["owner_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18210,13 +17699,6 @@ export type Database = {
             foreignKeyName: "sale_notifications_audit_recipient_id_fkey"
             columns: ["recipient_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sale_notifications_audit_recipient_id_fkey"
-            columns: ["recipient_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18246,13 +17728,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sale_notifications_audit_seller_id_fkey"
-            columns: ["seller_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -18489,13 +17964,6 @@ export type Database = {
             foreignKeyName: "sales_closer_id_fkey"
             columns: ["closer_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_closer_id_fkey"
-            columns: ["closer_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18545,13 +18013,6 @@ export type Database = {
             foreignKeyName: "sales_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18567,13 +18028,6 @@ export type Database = {
             columns: ["salesperson_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_sdr_id_fkey"
-            columns: ["sdr_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -18655,13 +18109,6 @@ export type Database = {
             foreignKeyName: "sales_battles_created_by_fkey"
             columns: ["created_by"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_battles_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18677,13 +18124,6 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_battles_winner_id_fkey"
-            columns: ["winner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -18785,13 +18225,6 @@ export type Database = {
           salesperson_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "sales_goals_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "sales_goals_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -18907,13 +18340,6 @@ export type Database = {
             foreignKeyName: "sales_streaks_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_streaks_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -18972,13 +18398,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "sales_territories_current_owner_id_fkey"
-            columns: ["current_owner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "sales_territories_current_owner_id_fkey"
             columns: ["current_owner_id"]
@@ -19100,13 +18519,6 @@ export type Database = {
             foreignKeyName: "salesperson_badges_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesperson_badges_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -19206,13 +18618,6 @@ export type Database = {
             foreignKeyName: "salesperson_commission_configs_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesperson_commission_configs_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -19267,13 +18672,6 @@ export type Database = {
             columns: ["field_id"]
             isOneToOne: false
             referencedRelation: "team_custom_fields"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesperson_custom_field_values_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -19335,13 +18733,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "salesperson_leagues_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "salesperson_leagues_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -19433,13 +18824,6 @@ export type Database = {
             foreignKeyName: "salesperson_preferences_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "salesperson_preferences_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -19489,13 +18873,6 @@ export type Database = {
           xp_to_next_level?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "salesperson_xp_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "salesperson_xp_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -19772,13 +19149,6 @@ export type Database = {
             columns: ["api_token_id"]
             isOneToOne: false
             referencedRelation: "api_tokens"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "score_change_logs_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -20511,13 +19881,6 @@ export type Database = {
             foreignKeyName: "skill_assessments_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "skill_assessments_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -20579,13 +19942,6 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "skill_development_tracks_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "skill_development_tracks_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -21802,13 +21158,6 @@ export type Database = {
             foreignKeyName: "tasks_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tasks_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -21856,13 +21205,6 @@ export type Database = {
           team_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "team_closers_closer_id_fkey"
-            columns: ["closer_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "team_closers_closer_id_fkey"
             columns: ["closer_id"]
@@ -21992,13 +21334,6 @@ export type Database = {
             foreignKeyName: "teams_sdr_id_fkey"
             columns: ["sdr_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "teams_sdr_id_fkey"
-            columns: ["sdr_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -22048,13 +21383,6 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "territories_current_owner_id_fkey"
-            columns: ["current_owner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "territories_current_owner_id_fkey"
             columns: ["current_owner_id"]
@@ -22111,13 +21439,6 @@ export type Database = {
           territory_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "territory_history_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "territory_history_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -22200,13 +21521,6 @@ export type Database = {
             foreignKeyName: "tournament_matches_player1_id_fkey"
             columns: ["player1_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_player1_id_fkey"
-            columns: ["player1_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -22222,13 +21536,6 @@ export type Database = {
             columns: ["player1_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_player2_id_fkey"
-            columns: ["player2_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -22257,13 +21564,6 @@ export type Database = {
             columns: ["tournament_id"]
             isOneToOne: false
             referencedRelation: "tournaments"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tournament_matches_winner_id_fkey"
-            columns: ["winner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -22322,13 +21622,6 @@ export type Database = {
           tournament_id?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "tournament_participants_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "tournament_participants_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -22410,13 +21703,6 @@ export type Database = {
           xp_reward?: number
         }
         Relationships: [
-          {
-            foreignKeyName: "tournaments_created_by_fkey"
-            columns: ["created_by"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "tournaments_created_by_fkey"
             columns: ["created_by"]
@@ -22911,13 +22197,6 @@ export type Database = {
           value?: number | null
         }
         Relationships: [
-          {
-            foreignKeyName: "victory_feed_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "victory_feed_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -23587,13 +22866,6 @@ export type Database = {
             foreignKeyName: "weekly_matchups_salesperson_a_id_fkey"
             columns: ["salesperson_a_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "weekly_matchups_salesperson_a_id_fkey"
-            columns: ["salesperson_a_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -23615,13 +22887,6 @@ export type Database = {
             foreignKeyName: "weekly_matchups_salesperson_b_id_fkey"
             columns: ["salesperson_b_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "weekly_matchups_salesperson_b_id_fkey"
-            columns: ["salesperson_b_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -23637,13 +22902,6 @@ export type Database = {
             columns: ["salesperson_b_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "weekly_matchups_winner_id_fkey"
-            columns: ["winner_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -24604,13 +23862,6 @@ export type Database = {
             foreignKeyName: "workflow_rules_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "workflow_rules_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -24755,13 +24006,6 @@ export type Database = {
             foreignKeyName: "xp_history_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "xp_history_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -24887,13 +24131,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activities_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -25072,13 +24309,6 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
-          {
-            foreignKeyName: "coaching_sessions_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "coaching_sessions_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -25339,13 +24569,6 @@ export type Database = {
             foreignKeyName: "race_cars_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "race_cars_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -25418,13 +24641,6 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
-          {
-            foreignKeyName: "race_cars_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: true
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "race_cars_salesperson_id_fkey"
             columns: ["salesperson_id"]
@@ -25573,13 +24789,6 @@ export type Database = {
             foreignKeyName: "sales_closer_id_fkey"
             columns: ["closer_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_closer_id_fkey"
-            columns: ["closer_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -25615,13 +24824,6 @@ export type Database = {
             foreignKeyName: "sales_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -25637,13 +24839,6 @@ export type Database = {
             columns: ["salesperson_id"]
             isOneToOne: false
             referencedRelation: "salespeople_public"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "sales_sdr_id_fkey"
-            columns: ["sdr_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -25824,13 +25019,6 @@ export type Database = {
             foreignKeyName: "tasks_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "tasks_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -25961,13 +25149,6 @@ export type Database = {
             columns: ["sale_id"]
             isOneToOne: false
             referencedRelation: "sales_with_markup"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "activities_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
             referencedColumns: ["id"]
           },
           {
@@ -26245,13 +25426,6 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
-          {
-            foreignKeyName: "teams_sdr_id_fkey"
-            columns: ["sdr_id"]
-            isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "teams_sdr_id_fkey"
             columns: ["sdr_id"]
@@ -26653,13 +25827,6 @@ export type Database = {
             foreignKeyName: "orders_salesperson_id_fkey"
             columns: ["salesperson_id"]
             isOneToOne: false
-            referencedRelation: "competitive_ranking"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "orders_salesperson_id_fkey"
-            columns: ["salesperson_id"]
-            isOneToOne: false
             referencedRelation: "mv_competitive_ranking"
             referencedColumns: ["id"]
           },
@@ -26749,7 +25916,7 @@ export type Database = {
         }[]
       }
       admin_marca_de_teste_clientes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           client_id: string
           cnpj: string
@@ -26771,7 +25938,7 @@ export type Database = {
         Returns: Json
       }
       admin_marca_de_teste_historico: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           client_id: string
           de_teste: boolean
@@ -27340,7 +26507,7 @@ export type Database = {
         Returns: undefined
       }
       colaborador_dp_listar: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ativo: boolean
           cargo: string
@@ -27359,7 +26526,7 @@ export type Database = {
         }[]
       }
       colaborador_dp_sem_par: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           login_id: string
@@ -27657,8 +26824,8 @@ export type Database = {
           retention_pct: number
         }[]
       }
-      conta_ativa: { Args: never; Returns: boolean }
-      conta_conferir: { Args: never; Returns: undefined }
+      conta_ativa: { Args: Record<PropertyKey, never>; Returns: boolean }
+      conta_conferir: { Args: Record<PropertyKey, never>; Returns: undefined }
       count_failed_login_attempts: {
         Args: { check_email: string; check_ip: string; window_minutes?: number }
         Returns: number
@@ -28818,6 +27985,7 @@ export type Database = {
           valor: string
         }[]
       }
+      jsonb_pii_com_separadores: { Args: { p_alvo: string }; Returns: string }
       jsonb_pii_keys: { Args: Record<PropertyKey, never>; Returns: string[] }
       jsonb_pii_reescrever: {
         Args: {
@@ -28993,7 +28161,7 @@ export type Database = {
         Returns: undefined
       }
       pedido_direcao_listar: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           email: string
           nome: string
@@ -29109,7 +28277,7 @@ export type Database = {
         }[]
       }
       ranking_com_demonstracao: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           avatar_url: string
           deals_count: number
@@ -29552,11 +28720,16 @@ export type Database = {
           valid: boolean
         }[]
       }
-      ve_demonstracao: { Args: never; Returns: boolean }
-      vendedor_e_de_teste: {
-        Args: { p_vendedor: string }
-        Returns: boolean
+      varredura_de_pii_recusa_provar: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          anon_bloqueado: boolean
+          pode_chamar: boolean
+          servidor_ok: boolean
+        }[]
       }
+      ve_demonstracao: { Args: Record<PropertyKey, never>; Returns: boolean }
+      vendedor_e_de_teste: { Args: { p_vendedor: string }; Returns: boolean }
       verify_and_enable_sms: { Args: { p_code: string }; Returns: boolean }
       verify_and_enable_totp: { Args: { p_token: string }; Returns: Json }
       verify_mfa_code: {
