@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 12:55 UTC
+
+- **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
+- **migrations** adicionado (1): `20270347100000_20270347100000_rotina_das_ligas_volta_a_fechar_a_semana`
+
 ## 2026-12-29 00:50 UTC
 
 - **colunas** adicionado (5): `private.marca_de_teste_aplicada.marcado_em`, `private.marca_de_teste_aplicada.registro`, `private.marca_de_teste_aplicada.tabela`, `public.commissions.eh_teste`, `public.sales.eh_teste`

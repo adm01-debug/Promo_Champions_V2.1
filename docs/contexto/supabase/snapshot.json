@@ -109895,7 +109895,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 246,
+          "code_total_files": 247,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -110105,7 +110105,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 246,
+          "code_total_files": 247,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -112706,9 +112706,13 @@
             {
               "file": "supabase/migrations/20270280000000_process_weekly_league_reset_so_gestor.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [
             "1:weekly-league-reset"
           ],
@@ -112721,7 +112725,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1d4b159f22759970",
+        "definition_sha": "785f074a077804e8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -157777,6 +157781,11 @@
         "name": "20270347000000_venda_de_teste_fora_da_comissao_e_da_meta",
         "statements": null,
         "version": "20270347000000"
+      },
+      {
+        "name": "20270347100000_rotina_das_ligas_volta_a_fechar_a_semana",
+        "statements": null,
+        "version": "20270347100000"
       }
     ],
     "policies": [

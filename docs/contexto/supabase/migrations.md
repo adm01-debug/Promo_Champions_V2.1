@@ -1016,3 +1016,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270345000000 | [20270345000000_etapas_do_pedido_pelos_setores](migrations/20270345000000_20270345000000_etapas_do_pedido_pelos_setores.sql) | 0 |
 | 20270346000000 | [20270346000000_vendedor_de_verdade_e_pedido_de_teste](migrations/20270346000000_20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql) | 0 |
 | 20270347000000 | [20270347000000_venda_de_teste_fora_da_comissao_e_da_meta](migrations/20270347000000_20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql) | 0 |
+| 20270347100000 | [20270347100000_rotina_das_ligas_volta_a_fechar_a_semana](migrations/20270347100000_20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql) | 0 |
