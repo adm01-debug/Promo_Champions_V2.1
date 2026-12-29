@@ -7,7 +7,7 @@
     "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1104,
+    "hooks_distintos": 1103,
     "problemas": 0
   },
   "urls": [
@@ -2461,10 +2461,6 @@
         {
           "nome": "useDataSubjectRequests",
           "arquivo": "src/hooks/admin/useDataSubjectRequests.ts"
-        },
-        {
-          "nome": "useJsonbPiiScan",
-          "arquivo": "src/hooks/admin/useJsonbPiiScan.ts"
         },
         {
           "nome": "useUpdateDataSubjectRequest",
@@ -21277,12 +21273,6 @@
         "/arena",
         "/dashboard",
         "/dashboard/:section"
-      ]
-    },
-    "useJsonbPiiScan": {
-      "arquivo": "src/hooks/admin/useJsonbPiiScan.ts",
-      "urls": [
-        "/admin/solicitacoes-titular"
       ]
     },
     "useKudos": {
