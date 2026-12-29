@@ -85,7 +85,7 @@ npm run build      # build de produção
 #### Secrets obrigatórios (Supabase Dashboard → Edge Functions → Secrets)
 
 - `ALLOWED_ORIGINS` — allowlist de CORS de produção:
-  `https://promochampions.com.br,https://promo-champions-v2-1.vercel.app` (2026-10-18: o domínio `championgifts.lovable.app` é legado).
+  `https://champions.gift.app.br,https://promochampions.com.br,https://promo-champions-v2-1.vercel.app` (2026-10-18: o domínio `championgifts.lovable.app` é legado).
   Sem ele o CORS cai no fallback `*` (só aceitável em dev).
 - ~~`BITRIX24_STATE_SECRET`~~ — **não existe mais**: o Bitrix24 saiu do
   ecossistema em 17/12/2026 e as edge functions `bitrix24-*` foram removidas em

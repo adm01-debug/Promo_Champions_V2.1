@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PRODUCTION_PROJECT_REF } from '../../src/config/deployEnv';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const AUTH_DIR = path.resolve(__dirname, '.auth');
@@ -23,6 +24,17 @@ const SESSION_FILE = path.join(AUTH_DIR, 'session.json');
  * o setup respeita a sessão gerenciada e não faz login.
  */
 export default async function globalSetup(): Promise<void> {
+  // Estes testes criam e apagam orçamento, pedido, venda e comissão: com login, nunca na base oficial.
+  const temLogin = Boolean(
+    process.env.LOVABLE_BROWSER_SUPABASE_SESSION_JSON || process.env.E2E_TEST_PASSWORD,
+  );
+  if (temLogin && process.env.VITE_SUPABASE_URL?.includes(PRODUCTION_PROJECT_REF)) {
+    throw new Error(
+      '[e2e global-setup] VITE_SUPABASE_URL aponta para a base oficial. ' +
+        'Suba o banco descartável com scripts/ci/banco-de-teste.sh.',
+    );
+  }
+
   if (
     process.env.LOVABLE_BROWSER_SUPABASE_SESSION_JSON &&
     process.env.LOVABLE_BROWSER_SUPABASE_STORAGE_KEY

@@ -27,8 +27,10 @@ permissions:
   actions: write
 
 concurrency:
+  # Dois merges seguidos com banco: cada um dispara so os arquivos dele, entao nenhum pode sair da fila.
   group: auto-apply-migrations
   cancel-in-progress: false
+  queue: max
 
 jobs:
   dispatch:
