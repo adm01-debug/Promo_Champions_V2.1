@@ -46,11 +46,18 @@ export interface Quote {
   discount_percent: number | null;
   items: QuoteItem[] | string | null; // JSONB stored as array or object
   external_quote_id: string | null;
+  /** O cliente aprovou, mas falta confirmar o valor de algum item: o pedido ainda não existe. */
+  aprovacao_em_espera?: AprovacaoEmEspera | null;
   sync_status: string | null;
   pdf_url: string | null;
   // joined
   salespeople?: { name: string } | null;
   sales?: { client_name: string; product_name: string; status: string } | null;
+}
+
+export interface AprovacaoEmEspera {
+  desde: string;
+  itens: { item?: string; motivo: string; texto?: string }[];
 }
 
 export interface QuoteItem {

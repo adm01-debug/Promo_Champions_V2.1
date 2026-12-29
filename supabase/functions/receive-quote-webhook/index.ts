@@ -1,6 +1,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
-import { validateWebhookPayload, WebhookContracts, validationFailureResponse } from "../_shared/webhook-validator.ts";
+import { ACAO_CONFIRMAR, confirmarItens } from "./confirmar-itens.ts";
+import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { detectFileSignature } from "../_shared/file-signature.ts";
@@ -70,7 +71,7 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -124,11 +125,30 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
       );
     }
 
+    // Confirmação de valor de um orçamento que já está aqui: não traz o orçamento, só os itens.
+    if ((rawBody as { action?: unknown } | null)?.action === ACAO_CONFIRMAR) {
+      const r = await confirmarItens(supabase, rawBody);
+      return new Response(JSON.stringify(r.corpo), {
+        status: r.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Contract validation
     const validation = validateWebhookPayload(WebhookContracts.quoteSync, rawBody, "1.3.0");
     if (!validation.success) {
-      // CT-01: toda falha de validação sai no envelope único 422.
-      return validationFailureResponse(validation, { requestId: ctx.requestId, corsHeaders });
+      if (validation.statusCode === 422) {
+        return createValidationErrorResponse(
+          validation.error!,
+          validation.details!,
+          validation.contract_version,
+          corsHeaders
+        );
+      }
+      return new Response(
+        JSON.stringify({ error: validation.error, contract_version: validation.contract_version }),
+        { status: validation.statusCode, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     const { action, quote, pdf_base64, timestamp } = validation.data as {
@@ -294,6 +314,13 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
         );
       }
       console.info(`[receive-quote-webhook] synced quote ${quoteId} (sale ${saleId ?? "—"})`);
+
+      // Aprovação que esperava valor: se veio tudo confirmado e com o mesmo total, ela se completa.
+      const { error: esperaErr } = await supabase.rpc("orcamento_confirmar_itens" as never, {
+        p_external_quote_id: quote.id,
+        p_itens: null,
+      } as never);
+      if (esperaErr && esperaErr.code !== "PGRST202") throw esperaErr;
 
       // ── Vínculo com o cadastro do Singu ───────────────────────
       // Grava só o que veio: reenvio sem os campos não apaga o vínculo.
