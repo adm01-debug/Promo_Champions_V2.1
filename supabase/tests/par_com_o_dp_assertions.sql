@@ -93,6 +93,43 @@ SELECT pg_temp.exige((SELECT dp_colaborador_id = 'dp-bruno' AND situacao = 'desl
 SELECT pg_temp.exige(public.colaborador_dp_confirmar('dp-bruno', pg_temp.u(3)) = 'bloqueado', 'confirmou, perde o acesso na hora');
 SELECT pg_temp.exige(pg_temp.conta(3) = 'bloqueada|inativo|0', 'bloqueado: ' || pg_temp.conta(3));
 
+-- 4b. quem o DP tirou do Champions e segue empregado nao volta com a proxima atualizacao de cadastro
+SELECT pg_temp.entra(NULL);
+CREATE FUNCTION pg_temp.acesso(p_tipo text, p_dp text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v uuid := gen_random_uuid();
+BEGIN
+  INSERT INTO public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
+  VALUES (v, p_tipo, 'dp', clock_timestamp(), jsonb_build_object('dp_colaborador_id', p_dp), jsonb_build_object('sistema', 'champions', 'vigencia', jsonb_build_object('inicio', to_char(now() AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD'))));
+  RETURN (SELECT x.resultado FROM private.acesso_dp x WHERE x.evento_id = v);
+END $$;
+CREATE FUNCTION pg_temp.duvidas(p_dp text) RETURNS bigint LANGUAGE sql AS $$ SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(1) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp $$;
+SELECT pg_temp.exige(pg_temp.acesso('acesso.revogar', 'dp-ana') = 'bloqueado', 'tirada so do Champions, no mesmo dia em que voltou');
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "cargo": "Compras", "ativo": true}', 11);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0' AND pg_temp.duvidas('dp-ana') = 0, 'mudou o cargo e continua sem acesso: ' || pg_temp.conta(2));
+SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 13);
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 15);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0' AND pg_temp.duvidas('dp-ana') = 1, 'recontratada com a retirada do Champions de pe: sem acesso, e o administrador sabe: ' || pg_temp.conta(2));
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 17);
+SELECT pg_temp.exige(pg_temp.duvidas('dp-ana') = 1, 'avisado uma vez');
+SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 19);
+SELECT pg_temp.exige(pg_temp.acesso('acesso.provisionar', 'dp-ana') = 'retirada_vale' AND pg_temp.conta(2) = 'bloqueada|inativo|0' AND pg_temp.duvidas('dp-ana') = 2, 'devolver o Champions a quem segue desligado nao abre: ' || pg_temp.conta(2));
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 21);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'entra|ativo|0', 'com os dois a favor, volta: ' || pg_temp.conta(2));
+-- desligado com a mesma hora de uma atualizacao: vale o desligamento
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 23);
+SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 23);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0', 'mesma hora: ' || pg_temp.conta(2));
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 25);
+-- retirada que chegou antes do par vale quando o par e confirmado, e acompanha a pessoa se o par estava errado
+SELECT pg_temp.dp('colaborador.criado', 'dp-eva', '{"nome": "Caio", "ativo": true}');
+SELECT pg_temp.exige(pg_temp.acesso('acesso.revogar', 'dp-eva') = 'sem_conta', 'sem par ainda');
+SELECT pg_temp.entra(1);
+SELECT pg_temp.exige(public.colaborador_dp_confirmar('dp-eva', pg_temp.u(5)) = 'bloqueado' AND pg_temp.conta(5) = 'bloqueada|inativo|0', 'o par confirmado leva a retirada: ' || pg_temp.conta(5));
+SELECT public.colaborador_dp_desfazer('dp-eva', 'nao era o Caio');
+SELECT pg_temp.exige(pg_temp.conta(5) = 'entra|ativo|0', 'desfeito, o login errado volta: ' || pg_temp.conta(5));
+SELECT pg_temp.exige(public.colaborador_dp_confirmar('dp-eva', NULL, pg_temp.u(5)) = 'bloqueado', 'e a retirada continua valendo para a pessoa');
+SELECT public.colaborador_dp_desfazer('dp-eva', 'nao era o Caio');
+
 -- 5. desfazer pede motivo, solta o par e nao mexe no acesso; tudo fica na trilha
 SELECT pg_temp.recusa($$SELECT public.colaborador_dp_desfazer('dp-ana', ' ')$$, 'MOTIVO_OBRIGATORIO');
 SELECT pg_temp.recusa($$SELECT public.colaborador_dp_desfazer('dp-fora', 'nao tem par')$$, 'SEM_PAR');
