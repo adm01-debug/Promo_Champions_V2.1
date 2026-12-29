@@ -5522,6 +5522,16 @@
   {
     "schema": "storage",
     "tabela": "objects",
+    "nome": "Conta desativada fica sem arquivos",
+    "permissiva": "RESTRICTIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "( SELECT conta_ativa() AS conta_ativa)",
+    "with_check": "( SELECT conta_ativa() AS conta_ativa)"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
     "nome": "Quote approval evidence: owner or management read",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
