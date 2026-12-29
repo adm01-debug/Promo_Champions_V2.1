@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#1920)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)",
    "Merge pull request #1868 from adm01-debug/claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032",
    "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035",
-   "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605",
-   "Merge remote-tracking branch 'origin/main' into claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032"
+   "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

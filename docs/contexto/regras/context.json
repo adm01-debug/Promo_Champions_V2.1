@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
+  "sha": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 01:24 UTC",
+  "generated_at": "2026-12-29 07:15 UTC",
   "files_total": 5115,
   "code_files": 4652,
   "code_lines": 673754
@@ -409528,10 +409528,20 @@
   }
  },
  "git": {
-  "sha": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
+  "sha": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c4fe4db",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#1920)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "0a63928",
     "date": "2026-12-29",
@@ -409883,21 +409893,6 @@
     "files": [
      "supabase/tests/etapas_do_pedido_assertions.sql"
     ]
-   },
-   {
-    "sha": "bb5543c",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "ci(testes): testes de tela rodam em banco descartavel, nunca na base oficial",
-    "files": [
-     ".github/ENVIRONMENTS.md",
-     ".github/workflows/pr-checks.yml",
-     ".github/workflows/qa-exhaustive.yml",
-     ".github/workflows/quote-to-sale-e2e.yml",
-     "playwright.config.ts",
-     "scripts/ci/banco-de-teste.sh",
-     "tests/e2e/global-setup.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -409906,11 +409901,11 @@
     6
    ],
    [
-    "scripts/ci/banco-de-teste.sh",
-    5
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "scripts/ci/banco-de-teste.sh",
     4
    ],
    [
@@ -409930,7 +409925,11 @@
     3
    ],
    [
-    ".github/workflows/pr-checks.yml",
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
     2
    ],
    [
@@ -409970,11 +409969,7 @@
     1
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "graphify-out/manifest.json",
+    ".github/workflows/pr-checks.yml",
     1
    ],
    [

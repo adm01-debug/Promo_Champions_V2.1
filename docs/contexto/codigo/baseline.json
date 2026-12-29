@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0a63928aee9026c51a4af4480c7a08bf17a167d8",
+  "commit": "c4fe4dbeaddef7ecefabb437f0c41c878ef621b7",
   "branch": "main",
-  "data_commit": "2026-12-29T01:00:34Z",
+  "data_commit": "2026-12-29T06:47:58Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "c4fe4db",
+    "data": "2026-12-29",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1920)"
+   },
    {
     "sha": "0a63928",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "209f60d",
     "data": "2026-12-27",
     "assunto": "test(comissao): suite da venda de teste completa os dados que o banco exige"
-   },
-   {
-    "sha": "f30cddf",
-    "data": "2026-12-27",
-    "assunto": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
    }
   ],
-  "arquivos_mudados_7d": 593,
+  "arquivos_mudados_7d": 576,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 20
+    "mudancas": 19
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -305,11 +305,11 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 28
+    "commits": 29
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 27
+    "commits": 26
    },
    {
     "autor": "Copilot App",
