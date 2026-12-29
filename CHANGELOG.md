@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.0...promo-champions-v2-v1.22.1) (2026-12-29)
+
+
+### Correções
+
+* **orcamentos:** cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois ([a1e7a83](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a1e7a83405663aaa92f224f27b43aefad09b7c8c))
+
 ## [1.22.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.21.0...promo-champions-v2-v1.22.0) (2026-12-29)
 
 
