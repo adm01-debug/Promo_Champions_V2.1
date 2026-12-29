@@ -15,37 +15,55 @@
 -- timeout}' e PII intacta.
 --
 -- CORRECAO
--- A varredura passa a ser em duas etapas por tabela:
---   1. SET LOCAL statement_timeout: orcamento proprio, para uma tabela grande
---      nao consumir o tempo das que vem depois no laco;
---   2. um unico LATERAL jsonb_folhas por coluna, juntando as tabelas com UNION
---      ALL e agregando com to_jsonb(t) -> um resultado por linha encontrada,
---      reaproveitado pelo UPDATE por IN (SELECT id ...).
--- O numero de chamadas cai de (linhas x colunas) para (linhas x colunas) apenas
--- nas linhas que tem alguma folha com chave identificadora... que e o mesmo
--- numero. O ganho real vem de parar de avaliar jsonb_folhas em toda linha: o
--- pre-filtro textual `col::text ILIKE` derruba a linha sem chamar a funcao
--- quando o identificador nem aparece em forma crua. O ILIKE e somente
--- pre-filtro: o resultado continua sendo decidido por jsonb_folhas (mesma
--- semantica, inclusive o alvo so-digitos de telefone, que fica fora da
--- varredura por design e nao e esquecido -- se o pre-filtro casar, o EXISTS
--- completo decide).
+-- A varredura chama jsonb_folhas (plpgsql, custosa) so nas linhas que passam por
+-- um pre-filtro barato: public.jsonb_pii_tem_alvo. Sem ele, o EXISTS escalar
+-- executa jsonb_folhas em toda linha de toda tabela JSONB; em audit_logs isso
+-- estourava o statement_timeout de 2min e o erro era engolido pelo EXCEPTION
+-- WHEN OTHERS do laco -- atendimento a titular LGPD terminava com
+-- 'erros: {audit_logs: canceling statement due to statement timeout}' e PII
+-- intacta.
 
 -- ============================================================================
 -- (1) jsonb_pii_tem_alvo: pre-filtro barato, sem falso negativo
 -- ============================================================================
--- Verdadeiro quando QUALQUER alvo aparece como substring do texto do jsonb.
--- Como jsonb_folhas so casa quando o valor da folha E igual ao alvo, toda linha
--- que casaria contem o alvo como substring -- logo o pre-filtro nunca descarta
--- uma linha que o teste completo aceitaria.
+-- Verdadeiro quando o jsonb "pode" conter um alvo. Duas formas, porque o alvo
+-- pode estar gravado com ou sem formatacao:
+--   (a) substring literal do texto do jsonb (e-mail, uuid, ip);
+--   (b) substring dos SO DIGITOS do texto, comparada com os digitos do alvo
+--       (telefone gravado "11 99999-8888" contem 11999998888).
+-- A forma (b) e obrigatoria: o teste completo casa telefone comparando
+-- regexp_replace(valor,'\D','','g'), e sem ela o pre-filtro descartaria a
+-- linha -- foi exatamente o que sucedeu na primeira versao deste conserto
+-- (suite falhou em telefone_formatado_nao_anonimizado).
+-- Nao ha falso negativo: se o teste completo aceita a folha, ou o valor e
+-- igual ao alvo, ou os digitos do valor sao iguais aos digitos do alvo.
 CREATE OR REPLACE FUNCTION public.jsonb_pii_tem_alvo(p_valor jsonb, p_alvos text[])
 RETURNS boolean
 LANGUAGE sql
 IMMUTABLE
 AS $fn$
-  SELECT p_valor IS NOT NULL AND EXISTS (
-    SELECT 1 FROM unnest(p_alvos) AS a
-     WHERE position(a IN p_valor::text) > 0
+  -- Cada alvo e testado com position(), nunca com unnest() nem com LIKE
+  -- '%'||x||'%': as duas formas medidas em producao custavam 20s+ por coluna
+  -- em audit_logs (132k linhas) porque o valor do array era recoletado linha a
+  -- linha. Aqui a expressao e constante e so a conversao jsonb->text incide
+  -- sobre a linha.
+  SELECT p_valor IS NOT NULL AND (
+         position(p_alvos[1] IN p_valor::text) > 0
+      OR (p_alvos[2] IS NOT NULL AND position(p_alvos[2] IN p_valor::text) > 0)
+      OR (p_alvos[3] IS NOT NULL AND position(p_alvos[3] IN p_valor::text) > 0)
+      OR (p_alvos[4] IS NOT NULL AND position(p_alvos[4] IN p_valor::text) > 0)
+      OR (p_alvos[1] IS NOT NULL AND regexp_replace(p_alvos[1], '\D', '', 'g') <> ''
+          AND position(regexp_replace(p_alvos[1], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (p_alvos[2] IS NOT NULL AND regexp_replace(p_alvos[2], '\D', '', 'g') <> ''
+          AND position(regexp_replace(p_alvos[2], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (p_alvos[3] IS NOT NULL AND regexp_replace(p_alvos[3], '\D', '', 'g') <> ''
+          AND position(regexp_replace(p_alvos[3], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (p_alvos[4] IS NOT NULL AND regexp_replace(p_alvos[4], '\D', '', 'g') <> ''
+          AND position(regexp_replace(p_alvos[4], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
   );
 $fn$;
 
@@ -125,9 +143,6 @@ BEGIN
     ORDER BY c.table_name
   LOOP
     BEGIN
-      -- Uma tabela grande nao pode consumir o tempo das seguintes.
-      SET LOCAL statement_timeout = '30s';
-
       IF v_rec.pk IS NULL THEN
         RAISE EXCEPTION 'sem primary key de coluna unica: update por caminho nao aplicavel';
       END IF;
