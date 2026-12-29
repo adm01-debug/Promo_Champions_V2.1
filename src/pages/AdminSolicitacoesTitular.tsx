@@ -158,20 +158,6 @@ function AdminSolicitacoesTitular() {
     }
   };
 
-  const _handleAnonymize = async () => {
-    if (!erasureTarget) return;
-    try {
-      await anonymizeMutation.mutateAsync(erasureTarget);
-      toast.success(
-        `Anonimização de ${erasureTarget.subject_email} concluída e registrada.`
-      );
-    } catch (e) {
-      toast.error((e as Error).message);
-    } finally {
-      setErasureTarget(null);
-    }
-  };
-
   return (
     <PageTransition>
       <Helmet>

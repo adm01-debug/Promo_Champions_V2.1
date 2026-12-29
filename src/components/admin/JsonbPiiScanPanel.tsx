@@ -10,8 +10,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
-  useJsonbPiiScan,
-  mensagemDeErro,
   temIdentificador,
   porTabelaOrdenado,
   errosOrdenados,
@@ -56,40 +54,11 @@ export function JsonbPiiScanPanel() {
   const [aplicado, setAplicado] = useState<JsonbPiiScanResult | null>(null);
   const [confirmando, setConfirmando] = useState(false);
 
-  const scan = useJsonbPiiScan();
   const identificadores = { email, telefone, ip, subjectId };
-  const _podeVarrer = temIdentificador(identificadores) && !scan.isPending;
 
   const limparResultados = () => {
     setPrevia(null);
     setAplicado(null);
-  };
-
-  const _handlePrevia = async () => {
-    limparResultados();
-    try {
-      const resultado = await scan.mutateAsync({ ...identificadores, dryRun: true });
-      setPrevia(resultado);
-      if (resultado.linhas_afetadas === 0) {
-        toast.success('Nenhum dado do titular encontrado em campos livres.');
-      }
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
-    }
-  };
-
-  const _handleAplicar = async () => {
-    setConfirmando(false);
-    try {
-      const resultado = await scan.mutateAsync({ ...identificadores, dryRun: false });
-      setAplicado(resultado);
-      setPrevia(null);
-      toast.success(
-        `${resultado.linhas_afetadas} registro(s) anonimizado(s) em campos livres.`
-      );
-    } catch (e) {
-      toast.error(mensagemDeErro(e));
-    }
   };
 
   const resultado = aplicado ?? previa;
