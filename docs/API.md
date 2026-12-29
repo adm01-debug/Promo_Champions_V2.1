@@ -920,7 +920,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `jsonb_folhas` | 20261208120000_jsonb_pii_varredura_automatica.sql | — | — |
 | `jsonb_pii_com_separadores` | 20270375000000_acertos_depois_da_ordem_trocada.sql | service_role | — |
 | `jsonb_pii_keys` | 20261208120000_jsonb_pii_varredura_automatica.sql | — | — |
-| `jsonb_pii_reescrever` | 20270371000000_varredura_de_pii_cabe_no_tempo.sql | authenticated, service_role | — |
+| `jsonb_pii_reescrever` | 20270371000000_varredura_de_pii_cabe_no_tempo.sql | anon, authenticated, service_role | — |
 | `log_audit` | 20250102000001_audit_log.sql | — | — |
 | `log_audit_event` | 20261001193100_audit_log_canonical.sql | authenticated, postgres, service_role | 1 arquivo(s) |
 | `log_data_access` | 20260104183000_security_enhancements.sql | — | — |
