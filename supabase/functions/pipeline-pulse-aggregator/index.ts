@@ -104,14 +104,14 @@ Deno.serve(withRequestId("pipeline-pulse-aggregator", async (req, _ctx) => {
     ] = await Promise.all([
       supabase.from("sales").select(
         "id, amount, status, salesperson_id, created_at",
-      ).in("status", [...OPEN_SALE_STATUSES_QUERY]).limit(1000),
+      ).eq("eh_teste", false).in("status", [...OPEN_SALE_STATUSES_QUERY]).limit(1000),
       // Ganha tem tres grafias: so "won" ignorava "completed" (entrada
       // manual, o status dominante) e "closed" (sync Bitrix24).
-      supabase.from("sales").select("id, amount, updated_at").in(
+      supabase.from("sales").select("id, amount, updated_at").eq("eh_teste", false).in(
         "status",
         [...WON_SALE_STATUSES],
       ).gte("updated_at", since30).limit(1000),
-      supabase.from("sales").select("id, amount, updated_at").in(
+      supabase.from("sales").select("id, amount, updated_at").eq("eh_teste", false).in(
         "status",
         [...LOST_SALE_STATUSES],
       ).gte("updated_at", since30).limit(1000),

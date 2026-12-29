@@ -134,6 +134,7 @@ Deno.serve(withRequestId('sales-assistant-chat', async (req, _ctx) => {
         .select(
           'id, amount, status, client_name, product_name, category, source, created_at, updated_at'
         )
+        .eq('eh_teste', false)
         .eq('salesperson_id', effectiveSalespersonId)
         .gte('created_at', startOfMonth.toISOString())
         .limit(10000);

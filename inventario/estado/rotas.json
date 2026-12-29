@@ -4,10 +4,10 @@
   "resumo": {
     "urls": 198,
     "paginas_distintas": 186,
-    "itens_de_menu": 235,
+    "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1090,
+    "hooks_distintos": 1103,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 43,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -278,6 +278,14 @@
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
+        },
+        {
+          "nome": "useCaminhoDoCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useCancelamentos",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useCancelarAlteracao",
@@ -298,6 +306,18 @@
         {
           "nome": "useDecidirAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDecidirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
+          "nome": "useDesistirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useEnviosParciaisDoPedido",
@@ -340,12 +360,20 @@
           "arquivo": "src/hooks/orders/usePedidoSetores.ts"
         },
         {
+          "nome": "usePedirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
           "nome": "usePedirExcecaoComercial",
           "arquivo": "src/hooks/comercial/usePedirExcecaoComercial.ts"
         },
         {
           "nome": "usePermissions",
           "arquivo": "src/hooks/usePermissions.ts"
+        },
+        {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         },
         {
           "nome": "useQuoteApprovalEvidences",
@@ -389,10 +417,19 @@
         "is_ip_blocked",
         "is_ip_whitelisted",
         "override_quote_approval_free_email",
+        "pedido_cancelamento_decidir",
+        "pedido_cancelamento_desistir",
+        "pedido_cancelamento_listar",
+        "pedido_cancelamento_previa",
+        "pedido_cancelamento_solicitar",
+        "pedido_direcao_definir",
+        "pedido_direcao_listar",
         "pedido_envio_parcial_cancelar",
         "pedido_envio_parcial_decidir",
         "pedido_envio_parcial_fila",
         "pedido_envio_parcial_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava",
         "pedido_setores_gravar",
         "pedido_setores_ler",
         "record_failed_login_attempt",
@@ -3212,7 +3249,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 17,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -3225,6 +3262,10 @@
         {
           "nome": "useAuth",
           "arquivo": "src/contexts/AuthContext.tsx"
+        },
+        {
+          "nome": "useCancelamentos",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useCancelarAlteracao",
@@ -3243,8 +3284,24 @@
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
         },
         {
+          "nome": "useDecidirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
           "nome": "useDefinirAprovador",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDefinirDirecao",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDesistirCancelamento",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDirecao",
+          "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -3296,6 +3353,13 @@
         "is_ip_blocked",
         "is_ip_whitelisted",
         "override_quote_approval_free_email",
+        "pedido_cancelamento_decidir",
+        "pedido_cancelamento_desistir",
+        "pedido_cancelamento_listar",
+        "pedido_cancelamento_previa",
+        "pedido_cancelamento_solicitar",
+        "pedido_direcao_definir",
+        "pedido_direcao_listar",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
         "register_quote_client_approval"
@@ -6293,7 +6357,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 93,
+      "arquivos_lidos": 100,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6332,6 +6396,10 @@
           "arquivo": "src/hooks/useFeatureFlagsAdmin.ts"
         },
         {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
+        },
+        {
           "nome": "useDesativarLegacy2FA",
           "arquivo": "src/hooks/security/useLegacy2FA.ts"
         },
@@ -6358,6 +6426,10 @@
         {
           "nome": "useLegacy2FA",
           "arquivo": "src/hooks/security/useLegacy2FA.ts"
+        },
+        {
+          "nome": "useMarcaDeTeste",
+          "arquivo": "src/hooks/admin/useMarcaDeTeste.ts"
         },
         {
           "nome": "useMeuHistoricoDeSenha",
@@ -6462,6 +6534,9 @@
         "webauthn"
       ],
       "rpcs": [
+        "admin_marca_de_teste_clientes",
+        "admin_marca_de_teste_definir",
+        "admin_marca_de_teste_historico",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
         "disable_sms",
@@ -11656,20 +11731,38 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
         },
         {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
           "nome": "useOrder",
           "arquivo": "src/hooks/orders/useOrder.ts"
+        },
+        {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         }
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava"
+      ],
       "tabelas": [
         "order_items",
         "order_status_events",
@@ -12149,7 +12242,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12204,6 +12297,10 @@
           "arquivo": "src/hooks/useIdleTimeout.ts"
         },
         {
+          "nome": "useMudancasPedidas",
+          "arquivo": "src/hooks/quotes/useMudancasPedidas.ts"
+        },
+        {
           "nome": "useOverrideQuoteApprovalFreeEmail",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
@@ -12234,6 +12331,10 @@
         {
           "nome": "useRegisterQuoteClientApproval",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useRegistrarMudanca",
+          "arquivo": "src/hooks/quotes/useMudancasPedidas.ts"
         },
         {
           "nome": "useRegrasDoOrcamento",
@@ -12284,6 +12385,7 @@
         "get_user_permissions",
         "is_ip_blocked",
         "is_ip_whitelisted",
+        "orcamento_registrar_mudanca",
         "override_quote_approval_free_email",
         "record_failed_login_attempt",
         "record_successful_login_attempt",
@@ -12303,6 +12405,7 @@
         "ip_whitelist",
         "known_devices",
         "login_attempts",
+        "orcamento_mudanca",
         "price_protection_rules",
         "pricing_rules",
         "products",
@@ -12465,6 +12568,11 @@
         {
           "rotulo": "Pipeline",
           "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Pipeline",
+          "perfil": "gestao",
           "grupo": null
         },
         {
@@ -14749,7 +14857,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 35,
+      "arquivos_lidos": 37,
       "hooks": [
         {
           "nome": "useAuth",
@@ -14766,6 +14874,10 @@
         {
           "nome": "useCountUp",
           "arquivo": "src/hooks/useCountUp.ts"
+        },
+        {
+          "nome": "useDemonstracao",
+          "arquivo": "src/hooks/admin/useDemonstracao.ts"
         },
         {
           "nome": "useIdleTimeout",
@@ -18502,6 +18614,12 @@
         "/race-arena/tv"
       ]
     },
+    "useCaminhoDoCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useCampaignDeliveryStats": {
       "arquivo": "src/hooks/email/useCampaignDeliveryStats.ts",
       "urls": [
@@ -18548,6 +18666,13 @@
       "arquivo": "src/hooks/sequences/useSendTimeOptimization.ts",
       "urls": [
         "/engagement/send-time"
+      ]
+    },
+    "useCancelamentos": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
       ]
     },
     "useCancelarAlteracao": {
@@ -19881,6 +20006,13 @@
         "/alteracoes-de-pedido"
       ]
     },
+    "useDecidirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
+      ]
+    },
     "useDecidirTeste": {
       "arquivo": "src/hooks/experiments/useRegistroDeDecisoes.ts",
       "urls": [
@@ -19909,6 +20041,19 @@
       "arquivo": "src/hooks/orders/useAlteracaoPedido.ts",
       "urls": [
         "/alteracoes-de-pedido"
+      ]
+    },
+    "useDefinirDirecao": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
+      ]
+    },
+    "useDefinirQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
       ]
     },
     "useDeleteAccount": {
@@ -20200,6 +20345,13 @@
         "/previsao-demanda"
       ]
     },
+    "useDemonstracao": {
+      "arquivo": "src/hooks/admin/useDemonstracao.ts",
+      "urls": [
+        "/configuracoes",
+        "/relatorios/vendas"
+      ]
+    },
     "useDesativarLegacy2FA": {
       "arquivo": "src/hooks/security/useLegacy2FA.ts",
       "urls": [
@@ -20210,6 +20362,13 @@
       "arquivo": "src/hooks/designs-inbound/useDesignsInbound.ts",
       "urls": [
         "/admin/design-inbound"
+      ]
+    },
+    "useDesistirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/alteracoes-de-pedido"
       ]
     },
     "useDetectCoachingOpportunities": {
@@ -20255,6 +20414,12 @@
       "arquivo": "src/hooks/useDigitalSignatures.ts",
       "urls": [
         "/assinatura-digital"
+      ]
+    },
+    "useDirecao": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
+      "urls": [
+        "/alteracoes-de-pedido"
       ]
     },
     "useDirtyFields": {
@@ -21336,6 +21501,12 @@
         "/admin/supressao-emails"
       ]
     },
+    "useMarcaDeTeste": {
+      "arquivo": "src/hooks/admin/useMarcaDeTeste.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
     "useMarkAllNotificationsRead": {
       "arquivo": "src/hooks/useNotifications.ts",
       "urls": [
@@ -21528,6 +21699,12 @@
       "arquivo": "src/hooks/deal-workspace/useMqlQualification.ts",
       "urls": [
         "/deal-intelligence"
+      ]
+    },
+    "useMudancasPedidas": {
+      "arquivo": "src/hooks/quotes/useMudancasPedidas.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useMyBonusAwards": {
@@ -21808,6 +21985,12 @@
     },
     "usePedidoSetores": {
       "arquivo": "src/hooks/orders/usePedidoSetores.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
+    "usePedirCancelamento": {
+      "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
       ]
@@ -22132,6 +22315,13 @@
       "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
       "urls": [
         "/customer-success-360"
+      ]
+    },
+    "useQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
       ]
     },
     "useQuestionAnalysis": {
@@ -22663,6 +22853,12 @@
       "arquivo": "src/hooks/security/useAdminSeguranca.ts",
       "urls": [
         "/admin/seguranca"
+      ]
+    },
+    "useRegistrarMudanca": {
+      "arquivo": "src/hooks/quotes/useMudancasPedidas.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useRegistrarPerda": {

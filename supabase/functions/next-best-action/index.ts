@@ -132,6 +132,7 @@ Deno.serve(
         supabase
           .from('sales')
           .select('id, client_name, product_name, amount, status, created_at, updated_at')
+          .eq('eh_teste', false)
           .eq('salesperson_id', salespersonId)
           .in('status', [...OPEN_SALE_STATUSES])
           .order('updated_at', { ascending: true })
@@ -167,6 +168,7 @@ Deno.serve(
         supabase
           .from('sales')
           .select('amount, updated_at')
+          .eq('eh_teste', false)
           .eq('salesperson_id', salespersonId)
           .in('status', [...WON_SALE_STATUSES])
           .gte('updated_at', businessMonthStartInstant().toISOString()),

@@ -115,11 +115,13 @@ Deno.serve(
           supabase
             .from('salespeople')
             .select('id, name, is_active')
+            .eq('eh_teste', false)
             .eq('is_active', true)
             .limit(500),
           supabase
             .from('sales')
             .select('id, salesperson_id, status, amount, created_at, updated_at')
+            .eq('eh_teste', false)
             .gte('created_at', since)
             .limit(10000),
           supabase

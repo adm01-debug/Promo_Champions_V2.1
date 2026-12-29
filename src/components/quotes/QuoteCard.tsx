@@ -13,6 +13,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Send, Clock, Trash2, Link2, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -27,6 +33,8 @@ import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
 import { EnrollQuoteCadenceDialog } from '@/components/cadences/quote/EnrollQuoteCadenceDialog';
 import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
 import { RegistrarAprovacaoDialog } from './RegistrarAprovacaoDialog';
+import { RegistrarMudancaDialog } from './RegistrarMudancaDialog';
+import type { MudancaPedida } from '@/hooks/quotes/useMudancasPedidas';
 
 import { formatBRL } from '@/lib/money';
 interface QuoteCardProps {
@@ -39,6 +47,8 @@ interface QuoteCardProps {
     rejection_reason?: string;
   }) => void;
   onDelete: (id: string) => void;
+  /** Mudança que o cliente pediu e ainda não voltou para ele. */
+  mudanca?: MudancaPedida | null;
 }
 
 const getStatusConfig = (status: string) =>
@@ -58,6 +68,7 @@ export const QuoteCard = React.memo(function QuoteCard({
   onView,
   onUpdateStatus,
   onDelete,
+  mudanca,
 }: QuoteCardProps) {
   const queryClient = useQueryClient();
   const [sending, setSending] = useState(false);
@@ -67,7 +78,7 @@ export const QuoteCard = React.memo(function QuoteCard({
     setSending(true);
     try {
       const { data, error } = await supabase.functions.invoke('send-quote-to-client', {
-        body: { quote_id: quote.id, channels: ['email', 'whatsapp'] },
+        body: { quote_id: quote.id, channels: ['email'] },
       });
       if (error) throw error;
       const res = data as {
@@ -75,10 +86,9 @@ export const QuoteCard = React.memo(function QuoteCard({
         /** Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */
         motivo?: string;
         channels?: Record<string, { ok?: boolean; error?: string; skipped?: string }>;
-        // A function devolve esses dois desde o conserto do link morto: ela não
-        // aborta o envio quando a assinatura do PDF falha, porque a mensagem
-        // sem link ainda tem valor — mas então o vendedor PRECISA saber, senão
-        // o toast verde esconde que o cliente recebeu proposta sem PDF.
+        // A function não aborta o envio quando não consegue anexar o PDF, porque a
+        // mensagem ainda tem valor — mas então o vendedor PRECISA saber, senão o
+        // toast verde esconde que o cliente recebeu proposta sem PDF.
         pdf_attached?: boolean;
         pdf_error?: string | null;
       } | null;
@@ -153,10 +163,20 @@ export const QuoteCard = React.memo(function QuoteCard({
               </span>
             )}
           </div>
-          {quote.description && (
-            <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
-              {quote.description}
+          {mudanca ? (
+            <p
+              className="text-xs font-medium text-status-warning mt-1 line-clamp-1"
+              title={mudanca.texto}
+            >
+              Cliente pediu mudança em {format(new Date(mudanca.registrado_em), 'dd/MM')}:{' '}
+              {mudanca.texto}
             </p>
+          ) : (
+            quote.description && (
+              <p className="text-xs text-muted-foreground mt-1 line-clamp-1">
+                {quote.description}
+              </p>
+            )
           )}
           <p className="text-xs text-muted-foreground/60 mt-1">
             Criado em{' '}
@@ -175,20 +195,32 @@ export const QuoteCard = React.memo(function QuoteCard({
             <Eye className="h-3 w-3" />
             Detalhes
           </Button>
-          {quote.status === 'draft' && (
-            <Button
-              size="sm"
-              variant="outline"
-              className="gap-1 text-xs"
-              disabled={sending}
-              onClick={handleSend}
-            >
-              <Send className="h-3 w-3" />
-              {sending ? 'Enviando…' : 'Enviar'}
-            </Button>
-          )}
           {quote.status === 'sent' && (
             <>
+              {/* O envio nasce no Gifts, com canal e cadência escolhidos lá; o Champions só
+                  registra e, aqui, reenvia o que já foi registrado (decisão do dono, 14/12). */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="gap-1 text-xs"
+                    disabled={sending}
+                  >
+                    <Send className="h-3 w-3" />
+                    {sending ? 'Reenviando…' : 'Reenviar'}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => void handleSend()}>
+                    Por e-mail, com o PDF anexado
+                  </DropdownMenuItem>
+                  {/* Quem manda WhatsApp ao cliente é o Zapp, nunca o Champions direto. */}
+                  <DropdownMenuItem disabled>
+                    Por WhatsApp: disponível quando o Zapp estiver ligado
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <EnrollQuoteCadenceDialog
                 quoteId={quote.id}
                 clientName={quote.client_name}
@@ -198,6 +230,7 @@ export const QuoteCard = React.memo(function QuoteCard({
                   recusado pela guarda do banco sem prova; o fluxo passa pelo
                   diálogo, que chama register_quote_client_approval. */}
               <RegistrarAprovacaoDialog quoteId={quote.id} titulo={quote.title} />
+              <RegistrarMudancaDialog quoteId={quote.id} titulo={quote.title} />
               <RejeitarOrcamentoDialog
                 titulo={quote.title}
                 onRejeitar={motivo =>
