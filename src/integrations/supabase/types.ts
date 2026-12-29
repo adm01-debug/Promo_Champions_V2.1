@@ -26757,6 +26757,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      alteracao_pedido_cancelar: { Args: { p_id: string }; Returns: undefined }
       alteracao_pedido_confirmar_cliente: {
         Args: { p_id: string; p_prova_id: string }
         Returns: undefined
@@ -26902,6 +26903,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      approve_agent_run: { Args: { _run_id: string }; Returns: undefined }
+      archive_old_activities: { Args: { p_days_old?: number }; Returns: number }
       arquivar_cadencia: {
         Args: { _cadence_id: string; _motivo?: string }
         Returns: Json
@@ -26910,6 +26913,7 @@ export type Database = {
         Args: { _motivo?: string; _step_id: string }
         Returns: Json
       }
+      assign_cadence_variant: { Args: { _ab_test_id: string }; Returns: string }
       assign_task_to_squad: {
         Args: {
           _catalog_id: string
@@ -26919,6 +26923,7 @@ export type Database = {
         }
         Returns: number
       }
+      audit_scrub: { Args: { p_data: Json }; Returns: Json }
       auto_assign_lead: {
         Args: { _sale_id: string }
         Returns: {
@@ -26946,6 +26951,7 @@ export type Database = {
         }
         Returns: string
       }
+      award_sale_xp: { Args: { p_sale_id: string }; Returns: Json }
       award_salesperson_xp: {
         Args: {
           p_description: string
@@ -27147,6 +27153,7 @@ export type Database = {
           positive_factors: Json
         }[]
       }
+      calculate_deal_risk_score: { Args: { p_sale_id: string }; Returns: Json }
       calculate_lead_distribution: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -27163,6 +27170,7 @@ export type Database = {
         Args: { _feriados: Json; _origem?: string }
         Returns: number
       }
+      canonical_phone_key: { Args: { p_phone: string }; Returns: string }
       capture_salesperson_telemetry: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -27187,6 +27195,7 @@ export type Database = {
           reset_at: string
         }[]
       }
+      check_report_embed_rate: { Args: { _token_id: string }; Returns: boolean }
       check_sla_violations: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -27199,6 +27208,7 @@ export type Database = {
         Args: { _subscription_id: string }
         Returns: boolean
       }
+      claim_credit_outbox: { Args: { p_limit?: number }; Returns: Json }
       claim_daily_challenge_reward: {
         Args: { p_challenge_id: string }
         Returns: Json
@@ -27227,10 +27237,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: Json
       }
+      claim_supply_outbox: { Args: { p_limit?: number }; Returns: Json }
+      claim_webhook_outbox: { Args: { p_limit?: number }; Returns: Json }
       claim_weekly_challenge_reward: {
         Args: { p_challenge_id: string }
         Returns: Json
       }
+      claim_winloss_outbox: { Args: { p_limit?: number }; Returns: Json }
       cleanup_expired_narrative_cache: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -27239,6 +27252,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cleanup_old_records: { Args: Record<PropertyKey, never>; Returns: number }
       coaching_progress_by_salesperson: {
         Args: { _days?: number; _salesperson_id: string }
         Returns: {
@@ -27686,6 +27700,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      devolver_cadencia_ao_uso: { Args: { _cadence_id: string }; Returns: Json }
       dias_uteis_entre: {
         Args: { _ate: string; _de: string; _uf?: string }
         Returns: number
@@ -27698,10 +27713,13 @@ export type Database = {
         Args: { _dias: number; _fim: string; _uf?: string }
         Returns: string
       }
+      disable_sms: { Args: Record<PropertyKey, never>; Returns: boolean }
+      disable_totp: { Args: Record<PropertyKey, never>; Returns: boolean }
       duplicar_cadencia: {
         Args: { _cadence_id: string; _nome?: string }
         Returns: string
       }
+      eh_dia_util: { Args: { _data: string; _uf?: string }; Returns: boolean }
       encerrar_cadencias_no_prazo: {
         Args: { p_agora?: string }
         Returns: number
@@ -27727,6 +27745,7 @@ export type Database = {
         Args: { p_evento_id: string; p_processar?: string }
         Returns: Json
       }
+      eventos_cron_valido: { Args: { p_token: string }; Returns: boolean }
       eventos_destino_ativar: {
         Args: { p_ativo: boolean; p_nome: string }
         Returns: boolean
@@ -27794,10 +27813,12 @@ export type Database = {
         Args: { p_limite?: number; p_tipo?: string }
         Returns: number
       }
+      eventos_reservar_lote: { Args: { p_limite?: number }; Returns: Json }
       eventos_rota_testar: {
         Args: { p_destino?: string; p_origem: string }
         Returns: Json
       }
+      eventos_segredo_destino: { Args: { p_nome: string }; Returns: string }
       eventos_tratador_do_sistema: {
         Args: { p_evento_id: string }
         Returns: Json
@@ -27806,6 +27827,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      finalize_race_season: { Args: { _season_id: string }; Returns: Json }
       find_matching_cadence_rule: {
         Args: { _sale_id: string }
         Returns: {
@@ -28063,6 +28085,7 @@ export type Database = {
           salesperson_id: string
         }[]
       }
+      fn_convert_quote_to_sale: { Args: { _quote_id: string }; Returns: Json }
       fn_cron_expected_interval: {
         Args: { _schedule: string }
         Returns: string
@@ -28071,6 +28094,8 @@ export type Database = {
         Args: { _schedule: string }
         Returns: string
       }
+      fn_csp_report_ingest: { Args: { p_payload: Json }; Returns: string }
+      fn_csp_reports_purge: { Args: { _dias?: number }; Returns: number }
       fn_gc_call_recording_ingest_jobs: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -28132,6 +28157,7 @@ export type Database = {
         }
         Returns: string
       }
+      fn_sales_outbox_payload: { Args: { p_order_id: string }; Returns: Json }
       fn_sku_gifts_do_item_orcamento: {
         Args: {
           p_product_id: string
@@ -28163,6 +28189,7 @@ export type Database = {
         Args: { _hours: number; _jobid: number }
         Returns: number
       }
+      fn_test_cleanup_cron_alerts: { Args: { _jobid: number }; Returns: number }
       fn_test_cleanup_dedupe_privileges: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -28214,6 +28241,8 @@ export type Database = {
         Args: { _fatos: Json; _gravar?: boolean; _referencia_id?: string }
         Returns: Json
       }
+      frete_politica_simular: { Args: { _fatos: Json }; Returns: Json }
+      generate_api_token: { Args: Record<PropertyKey, never>; Returns: string }
       generate_device_fingerprint: {
         Args: { p_ip_address: string; p_user_agent: string }
         Returns: string
@@ -28222,6 +28251,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      gerar_codigo_sms_mfa: { Args: Record<PropertyKey, never>; Returns: Json }
       get_ab_test_results: {
         Args: { _ab_test_id: string }
         Returns: {
@@ -28262,6 +28292,7 @@ export type Database = {
         Args: { p_default: number; p_key: string }
         Returns: number
       }
+      get_auto_paused_count: { Args: { _days?: number }; Returns: number }
       get_bulk_job_summary: {
         Args: { _job_id: string }
         Returns: {
@@ -28547,6 +28578,7 @@ export type Database = {
           total_rows: number
         }[]
       }
+      get_stage_probability: { Args: { p_stage: string }; Returns: number }
       get_top_accounts: {
         Args: { _limit?: number }
         Returns: {
@@ -28604,6 +28636,8 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_combo: { Args: { p_salesperson_id: string }; Returns: boolean }
+      increment_embed_view: { Args: { p_token_id: string }; Returns: undefined }
       increment_goal_progress: {
         Args: { p_goal_id: string; p_increment?: number }
         Returns: boolean
@@ -28624,6 +28658,9 @@ export type Database = {
         Args: { _column: string; _delta?: number }
         Returns: undefined
       }
+      indicadores_360_champions:
+        | { Args: { desde?: string }; Returns: Json }
+        | { Args: { p_chave: string }; Returns: Json }
       initialize_totp: {
         Args: { p_email: string }
         Returns: {
@@ -28634,6 +28671,10 @@ export type Database = {
         Args: { p_function_name: string }
         Returns: number
       }
+      is_admin_or_manager:
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
+        | { Args: { _user_id: string }; Returns: boolean }
+      is_authenticated: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_coordenador_comercial: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -28642,10 +28683,16 @@ export type Database = {
         Args: { check_country_code: string }
         Returns: boolean
       }
+      is_email_opted_out: { Args: { _email: string }; Returns: boolean }
+      is_free_email_domain: { Args: { p_domain: string }; Returns: boolean }
+      is_ip_blocked: { Args: { check_ip: string }; Returns: boolean }
+      is_ip_whitelisted: { Args: { check_ip: string }; Returns: boolean }
       is_known_device: {
         Args: { p_fingerprint: string; p_user_id: string }
         Returns: boolean
       }
+      is_mfa_enabled: { Args: { check_user_id: string }; Returns: boolean }
+      is_recipient_opted_out: { Args: { p_phone: string }; Returns: boolean }
       is_salesperson_active: {
         Args: { _salesperson_id: string }
         Returns: boolean
@@ -28654,6 +28701,7 @@ export type Database = {
         Args: { p_destino: string; p_entity: string; p_origem: string }
         Returns: boolean
       }
+      is_webhook_host_allowed: { Args: { p_host: string }; Returns: boolean }
       jsonb_folhas: {
         Args: { p_valor: Json }
         Returns: {
@@ -28662,6 +28710,7 @@ export type Database = {
           valor: string
         }[]
       }
+      jsonb_pii_keys: { Args: Record<PropertyKey, never>; Returns: string[] }
       jsonb_pii_reescrever: {
         Args: {
           p_alvos: string[]
@@ -28750,6 +28799,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      mfa_sms_status: { Args: Record<PropertyKey, never>; Returns: Json }
       next_dialer_item: {
         Args: { _queue_id: string }
         Returns: {
@@ -28763,13 +28813,14 @@ export type Database = {
         Args: { _error: string }
         Returns: string
       }
-      orcamento_registrar_mudanca: {
-        Args: { p_canal: string; p_quote_id: string; p_texto: string }
-        Returns: Json
-      }
+      orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
       origem_de_embed_permitida: {
         Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
         Returns: boolean
+      }
+      orcamento_registrar_mudanca: {
+        Args: { p_canal: string; p_quote_id: string; p_texto: string }
+        Returns: Json
       }
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
@@ -28812,6 +28863,7 @@ export type Database = {
         Args: { p_dados: Json; p_order_id: string }
         Returns: Json
       }
+      pedido_setores_ler: { Args: { p_order_id: string }; Returns: Json }
       pick_step_variant: {
         Args: { _step_id: string }
         Returns: {
@@ -28825,6 +28877,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      pode_gerir_cadencias: { Args: { _user_id: string }; Returns: boolean }
       pode_gerir_politica_comercial: {
         Args: { _user_id: string }
         Returns: boolean
@@ -28841,6 +28894,8 @@ export type Database = {
         Args: { _fatos: Json; _gravar?: boolean; _referencia_id?: string }
         Returns: Json
       }
+      prazo_politica_simular: { Args: { _fatos: Json }; Returns: Json }
+      prazo_pontualidade_painel: { Args: { _dias?: number }; Returns: Json }
       process_lead_intent_event: {
         Args: {
           p_details?: Json
@@ -28963,6 +29018,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      refresh_session: { Args: { session_id: string }; Returns: boolean }
       regenerate_backup_codes: {
         Args: Record<PropertyKey, never>
         Returns: string[]
@@ -29020,6 +29076,7 @@ export type Database = {
           strategy_used: string
         }[]
       }
+      schedule_next_qbrs: { Args: Record<PropertyKey, never>; Returns: number }
       search_call_library: {
         Args: { _limit?: number; _query: string }
         Returns: {
@@ -29073,6 +29130,8 @@ export type Database = {
         }
         Returns: string
       }
+      set_mfa_preferred_method: { Args: { p_method: string }; Returns: boolean }
+      setup_sms_mfa: { Args: { p_phone: string }; Returns: boolean }
       soft_delete_record: {
         Args: {
           p_reason?: string
@@ -29240,6 +29299,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      update_lead_score: { Args: { client_id: string }; Returns: undefined }
       update_own_profile: {
         Args: { p_avatar_url?: string; p_name?: string }
         Returns: undefined
@@ -29289,6 +29349,7 @@ export type Database = {
         Args: { _contact_id: string; _contact_type: string }
         Returns: boolean
       }
+      user_owns_sequence_step: { Args: { _step_id: string }; Returns: boolean }
       validate_api_token: {
         Args: { p_token: string }
         Returns: {
@@ -29305,10 +29366,13 @@ export type Database = {
           valid: boolean
         }[]
       }
+      ve_demonstracao: { Args: never; Returns: boolean }
       vendedor_e_de_teste: {
         Args: { p_vendedor: string }
         Returns: boolean
       }
+      verify_and_enable_sms: { Args: { p_code: string }; Returns: boolean }
+      verify_and_enable_totp: { Args: { p_token: string }; Returns: Json }
       verify_mfa_code: {
         Args: { p_code: string; p_method?: string }
         Returns: boolean
