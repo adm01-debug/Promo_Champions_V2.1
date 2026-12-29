@@ -35,6 +35,7 @@ import { RejeitarOrcamentoDialog } from './RejeitarOrcamentoDialog';
 import { RegistrarAprovacaoDialog } from './RegistrarAprovacaoDialog';
 import { RegistrarMudancaDialog } from './RegistrarMudancaDialog';
 import type { MudancaPedida } from '@/hooks/quotes/useMudancasPedidas';
+import { ValorEmEspera } from './ValorEmEspera';
 
 import { formatBRL } from '@/lib/money';
 interface QuoteCardProps {
@@ -178,6 +179,9 @@ export const QuoteCard = React.memo(function QuoteCard({
               </p>
             )
           )}
+          {quote.aprovacao_em_espera && (
+            <ValorEmEspera espera={quote.aprovacao_em_espera} />
+          )}
           <p className="text-xs text-muted-foreground/60 mt-1">
             Criado em{' '}
             {format(new Date(quote.created_at), 'dd MMM yyyy', { locale: ptBR })}
@@ -229,7 +233,9 @@ export const QuoteCard = React.memo(function QuoteCard({
                   O antigo "Aprovar" (onUpdateStatus status 'approved') agora é
                   recusado pela guarda do banco sem prova; o fluxo passa pelo
                   diálogo, que chama register_quote_client_approval. */}
-              <RegistrarAprovacaoDialog quoteId={quote.id} titulo={quote.title} />
+              {!quote.aprovacao_em_espera && (
+                <RegistrarAprovacaoDialog quoteId={quote.id} titulo={quote.title} />
+              )}
               <RegistrarMudancaDialog quoteId={quote.id} titulo={quote.title} />
               <RejeitarOrcamentoDialog
                 titulo={quote.title}
