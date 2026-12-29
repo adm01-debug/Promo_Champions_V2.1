@@ -77,7 +77,8 @@ export default function AcompanhamentoPedidoDetalhe() {
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
               Este pedido não existe, não está mais disponível ou você não tem permissão
-              para visualizá-lo.
+              para visualizá-lo. Pedido marcado como teste só abre para o administrador,
+              com “Mostrar demonstração” ligada em Configurações.
             </p>
             <Button asChild>
               <Link to="/acompanhamento-pedidos">Ver acompanhamento</Link>
