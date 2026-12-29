@@ -1,6 +1,6 @@
 import { createElement, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -35,20 +35,6 @@ function renderPanel() {
     </Wrapper>
   );
 }
-
-function preencherEmail(valor = 'pessoa@exemplo.com') {
-  fireEvent.change(screen.getByLabelText('E-mail do titular'), {
-    target: { value: valor },
-  });
-}
-
-const PREVIA = {
-  dry_run: true,
-  linhas_afetadas: 3,
-  por_tabela: { webhook_events: 2, audit_log: 1 },
-  erros: {},
-  chaves_varridas: ['email', 'phone'],
-};
 
 describe('JsonbPiiScanPanel', () => {
   beforeEach(() => {
