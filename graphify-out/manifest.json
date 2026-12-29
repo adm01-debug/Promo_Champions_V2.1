@@ -30887,9 +30887,9 @@
     "semantic_hash": ""
   },
   "supabase/functions/receive-quote-webhook/confirmar-itens.ts": {
-    "mtime": 1798551831.314471,
-    "seen": 1798552099.7597182,
-    "ast_hash": "08dd0cb8e4cd7a4fa2852ab9d1324b0f",
+    "mtime": 1798552973.1264188,
+    "seen": 1798553067.286183,
+    "ast_hash": "3b5a1910b5052274ed5208b4ee328e80",
     "semantic_hash": ""
   },
   "supabase/migrations/20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql": {
