@@ -7,7 +7,7 @@
     "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1103,
+    "hooks_distintos": 1104,
     "problemas": 0
   },
   "urls": [
@@ -6357,7 +6357,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 100,
+      "arquivos_lidos": 103,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6382,6 +6382,10 @@
         {
           "nome": "useCircuitBreakerHistory",
           "arquivo": "src/hooks/useCircuitBreakerHistory.ts"
+        },
+        {
+          "nome": "useColaboradoresDp",
+          "arquivo": "src/hooks/admin/useColaboradoresDp.ts"
         },
         {
           "nome": "useCreateFeatureFlag",
@@ -6537,8 +6541,19 @@
         "admin_marca_de_teste_clientes",
         "admin_marca_de_teste_definir",
         "admin_marca_de_teste_historico",
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
+        "colaborador_dp_confirmar",
+        "colaborador_dp_desfazer",
+        "colaborador_dp_listar",
+        "colaborador_dp_sem_par",
         "disable_sms",
         "disable_totp",
         "fn_commission_rates_for_salespeople",
@@ -12242,7 +12257,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
@@ -19112,6 +19127,12 @@
         "/relatorios-custom",
         "/relatorios-custom/:id",
         "/relatorios/cohort"
+      ]
+    },
+    "useColaboradoresDp": {
+      "arquivo": "src/hooks/admin/useColaboradoresDp.ts",
+      "urls": [
+        "/configuracoes"
       ]
     },
     "useCollectibleBadges": {

@@ -1,5 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.4";
 import { getCorsHeaders } from "../_shared/cors.ts";
+import { ACAO_CONFIRMAR, confirmarItens } from "./confirmar-itens.ts";
 import { validateWebhookPayload, WebhookContracts, createValidationErrorResponse } from "../_shared/webhook-validator.ts";
 import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
@@ -122,6 +123,15 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
         JSON.stringify({ error: "Invalid JSON body" }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
+    }
+
+    // Confirmação de valor de um orçamento que já está aqui: não traz o orçamento, só os itens.
+    if ((rawBody as { action?: unknown } | null)?.action === ACAO_CONFIRMAR) {
+      const r = await confirmarItens(supabase, rawBody);
+      return new Response(JSON.stringify(r.corpo), {
+        status: r.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Contract validation
@@ -304,6 +314,13 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
         );
       }
       console.info(`[receive-quote-webhook] synced quote ${quoteId} (sale ${saleId ?? "—"})`);
+
+      // Aprovação que esperava valor: se veio tudo confirmado e com o mesmo total, ela se completa.
+      const { error: esperaErr } = await supabase.rpc("orcamento_confirmar_itens" as never, {
+        p_external_quote_id: quote.id,
+        p_itens: null,
+      } as never);
+      if (esperaErr && esperaErr.code !== "PGRST202") throw esperaErr;
 
       // ── Vínculo com o cadastro do Singu ───────────────────────
       // Grava só o que veio: reenvio sem os campos não apaga o vínculo.
