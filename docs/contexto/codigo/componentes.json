@@ -1237,11 +1237,9 @@
     "JsonbPiiScanPanel"
    ],
    "export_default": "JsonbPiiScanPanel",
-   "linhas": 274,
+   "linhas": 236,
    "dominio": "components/admin",
-   "hooks_locais": [
-    "useJsonbPiiScan"
-   ],
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -20902,7 +20900,7 @@
     "AdminSolicitacoesTitular"
    ],
    "export_default": "AdminSolicitacoesTitular",
-   "linhas": 508,
+   "linhas": 493,
    "dominio": "pages",
    "hooks_locais": [
     "useAnonymizeDataSubject",

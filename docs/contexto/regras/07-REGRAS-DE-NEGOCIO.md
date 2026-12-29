@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `35a6985c20` · branch `main` · 2026-12-29 17:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `21b124c5eb` · branch `main` · 2026-12-29 22:01 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -634,6 +634,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
+| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` | `NEW.deal_status = 'completed'::public.deal_status` |
 | tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
 | tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
 | tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
@@ -738,7 +739,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_sync_total_xp | AFTER INSERT | `xp_history` | `sync_total_xp` |  |
 | tr_sync_weekly_xp | AFTER INSERT | `xp_history` | `sync_weekly_xp_from_history` |  |
 | tr_template_versioning | BEFORE UPDATE | `follow_up_settings` | `handle_template_versioning` |  |
-| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` | `(new.deal_status = 'completed'::deal_status)` |
 | tr_update_product_stock | AFTER INSERT OR UPDATE | `sales` | `update_product_stock` |  |
 | tr_victory_sale | AFTER UPDATE | `sales` | `auto_victory_post` |  |
 | trg_ab_tests_updated_at | BEFORE UPDATE | `ab_tests` | `update_updated_at_column` |  |
@@ -5029,7 +5029,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5234 testes em 702 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5232 testes em 703 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5224,7 +5224,6 @@ _nenhum item encontrado_
 | `scripts/check-edge-public-surface.test.mjs` | 8 | le so as secoes com verify_jwt = false · verify_jwt = false comentado nao conta como aberto · aberta sem credencial propria e violacao · aberta com credencial propria passa … |
 | `src/components/activities/ArenaPulseFeed.test.ts` | 8 | derivarEventosDoPulso · marca vitória quando o progresso fecha 100% · marca marco em 80% e não marca vitória · usa o número real de conexões na mensagem da sequência … |
 | `src/components/admin/BackendAutomationMonitor.test.tsx` | 8 | BackendAutomationMonitor — reatribuição automática · só conta antes de confirmar e mostra quantos clientes mudam · cancelar não reatribui ninguém · desligada nas configurações: avisa e não deixa confirmar … |
-| `src/components/admin/JsonbPiiScanPanel.test.tsx` | 8 | JsonbPiiScanPanel · só libera a varredura depois de um identificador · a prévia mostra por tabela e deixa claro que nada foi alterado · não oferece aplicar sem prévia, e só aplica após confirmar … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
 | `src/components/customer-success/ExpansionPlaybooksPanel.test.tsx` | 8 | ExpansionPlaybooksPanel · avisa que sem playbook a detecção não cria oportunidade · lista o playbook com o gatilho em português e a ação sugerida · marca o playbook cujo gatilho o detector não avalia … |
@@ -5333,7 +5332,8 @@ _nenhum item encontrado_
 | `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 6 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
-| … +402 linhas — lista completa em `context.json` | | |
+| `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
+| … +403 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

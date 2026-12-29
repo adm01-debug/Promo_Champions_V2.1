@@ -261,7 +261,7 @@
    "modulo": "components/admin",
    "arquivos": 86,
    "testes": 23,
-   "linhas": 13232,
+   "linhas": 13194,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -21631,8 +21631,8 @@
   {
    "modulo": "pages",
    "arquivos": 171,
-   "testes": 46,
-   "linhas": 44060,
+   "testes": 47,
+   "linhas": 44045,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
+  "sha": "21b124c5eb91b4746103179ab46c6380b3d4617f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 17:26 UTC",
-  "files_total": 5193,
-  "code_files": 4730,
-  "code_lines": 687513
+  "generated_at": "2026-12-29 22:01 UTC",
+  "files_total": 5195,
+  "code_files": 4732,
+  "code_lines": 687378
  },
  "version": "1.3.2",
- "facts_hash": "8d8944c08a1bcced",
+ "facts_hash": "5aabee2b73947b78",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1840,
+   ".tsx": 1841,
    ".ts": 1662,
-   ".sql": 1125,
+   ".sql": 1126,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -52702,6 +52702,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "tr_territory_conquest",
+    "when": "AFTER INSERT",
+    "table": "sales",
+    "function": "handle_territory_conquest",
+    "condition": "NEW.deal_status = 'completed'::public.deal_status",
+    "each": "row",
+    "src": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -53634,15 +53643,6 @@
     "table": "follow_up_settings",
     "function": "handle_template_versioning",
     "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "tr_territory_conquest",
-    "when": "AFTER INSERT",
-    "table": "sales",
-    "function": "handle_territory_conquest",
-    "condition": "(new.deal_status = 'completed'::deal_status)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -61909,11 +61909,13 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE v_tipo text := jsonb_typeof(p_valor); v_res jsonb; v_k text; v_v jsonb; v_arr jsonb := '[]'::jsonb; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; IF v_tipo = 'object' THEN v_res := '{}'::jsonb; FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF jsonb_typeof(v_v) = 'string' AND lower(v_k) = ANY(p_chaves) AND ((v_v #>> '{}') = ANY(p_alvos) OR (regexp_replace(v_v #>> '{}', '\\D', '', 'g') <> '' AND regexp_replace(v_v #>> '{}', '\\D', '', 'g') = ANY(p_alvos))) THEN v_res := v_res || jsonb_build_object(v_k, p_nome); ELSE v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome)); END IF; END LOOP; RETURN v_res; END IF; IF v_ti …",
+    "body": "DECLARE v_tipo text; v_chave text; v_v jsonb; v_txt text; v_novo jsonb; v_dig text[]; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; v_dig := ARRAY(SELECT regexp_replace(a, '\\D', '', 'g') FROM unnest(p_alvos) AS a WHERE a ~ '[0-9]' AND regexp_replace(a, '\\D', '', 'g') <> ''); v_tipo := jsonb_typeof(p_valor); IF v_tipo = 'object' THEN v_novo := p_valor; FOR v_chave, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF lower(v_chave) = ANY(p_chaves) AND jsonb_typeof(v_v) = 'string' THEN v_txt := v_v #>> '{}'; IF (v_txt = ANY(p_alvos)) OR (coalesce(array_length(v_dig, 1), 0) > 0 AND regexp_replace(v_txt, '\\D', '', 'g') <> '' AND regexp_replace(v_txt, '\\D', '', 'g') = ANY(v_dig)) THEN v …",
     "raises": [],
     "tables": [
      "jsonb_array_elements",
-     "jsonb_each"
+     "jsonb_each",
+     "unnest",
+     "v_novo"
     ]
    },
    "anonymize_jsonb_pii": {
@@ -61923,13 +61925,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_token text; v_nome text; v_chaves text[] := public.jsonb_pii_keys(); v_alvos text[]; v_total bigint := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n bigint; v_rec record; v_cond text; v_sets text; v_novos text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 …",
+    "body": "DECLARE v_rec record; v_alvos text[]; v_chaves text[]; v_nome text; v_total int := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n int; v_cond text; v_chaves_sql text; v_alvos_sql text; v_dig_sql text; v_like_sql text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 ); I …",
     "raises": [
      "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
      "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
      "sem primary key de coluna unica: update por caminho nao aplicavel"
     ],
     "tables": [
+     "LATERAL",
+     "generate_series",
      "information_schema",
      "jsonb_folhas",
      "pg_attribute",
@@ -62106,7 +62110,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; PERFORM private.sincronizar_territorio(NEW.territory_id); RETURN NEW; END;",
+    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
     "raises": [],
     "tables": []
    },
@@ -64496,14 +64500,16 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare r record; v_id text; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null and f.dados is not null and (p_tipo is null or f.tipo = p_tipo) and exists (select 1 from public.evento_destinos d where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos))) order by f.id limit p_limite for update of f skip locked loop v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1)); if v_id is n …",
+    "body": "declare r record; v_id text; v_dados jsonb; v_ids jsonb; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao, o.dados as dados_da_outbox, o.ids as ids_da_outbox from public.evento_publicacao_falha f left join public.outbox o on o.chave_unica = f.chave_negocio and o.tipo = f.tipo where f.motivo = 'sem_destino' and f.republicado_em is null and (p_tipo is null or f.tipo = p_tipo) and coalesce(nullif(f.dados, '{}'::jsonb), nullif(o.dados, '{}'::jsonb)) is not null order by f.id limit p_limite for update of f skip locked loop v_dados := coal …",
     "raises": [
      "limite_invalido"
     ],
     "tables": [
      "evento_destinos",
      "evento_publicacao_falha",
-     "of"
+     "of",
+     "outbox",
+     "outbox_entregas"
     ]
    },
    "eventos_cron_valido": {
@@ -65089,7 +65095,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_s public.pedido_envio_parcial%ROWTYPE; v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), ''); BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_autorizar IS NULL THEN RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023'; END IF; SELECT * INTO v_s FROM public.pedido_envio_parcial WHERE id = p_id FOR UPDATE; IF v_s.id IS NULL OR v_s.status <> 'pendente' THEN RAISE EXCEPTION '[JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente.' USING ERRCODE = 'check_violation'; END IF; IF …",
+    "body": "DECLARE v_uid uuid := auth.uid(); v_s public.pedido_envio_parcial%ROWTYPE; v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), ''); v_num text; v_dp text; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_autorizar IS NULL THEN RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023'; END IF; SELECT * INTO v_s FROM public.pedido_envio_parcial WHERE id = p_id FOR UPDATE; IF v_s.id IS NULL OR v_s.status <> 'pendente' THEN RAISE EXCEPTION '[JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente.' USING ERRCODE = 'check_ …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -65099,9 +65105,13 @@
      "[MOTIVO_OBRIGATORIO] Diga por que recusou."
     ],
     "tables": [
+     "auth",
+     "jsonb_array_elements",
      "notifications",
      "orders",
      "pedido_envio_parcial",
+     "private",
+     "salespeople",
      "v_s"
     ]
    },
@@ -67406,7 +67416,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; if not exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) then insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids) values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb)); raise warning ' …",
+    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); v_tem_destino boolean; begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; select exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) into v_tem_destino; insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, c …",
     "raises": [
      "chave_negocio_obrigatoria: %",
      "versao_invalida: % v%"
@@ -67416,7 +67426,8 @@
      "evento_publicacao_falha",
      "outbox",
      "outbox_entregas",
-     "v_id"
+     "v_id",
+     "v_tem_destino"
     ]
    },
    "eventos_receber": {
@@ -68612,6 +68623,28 @@
      "jsonb_each_text",
      "v_id"
     ]
+   },
+   "jsonb_pii_com_separadores": {
+    "args": "p_alvo text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
+    "raises": [],
+    "tables": []
+   },
+   "varredura_de_pii_recusa_provar": {
+    "args": "",
+    "returns": "TABLE(pode_chamar boolean, anon_bloqueado boolean, servidor_ok boolean)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT has_function_privilege('authenticated', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'), NOT has_function_privilege('anon', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'), has_function_privilege('service_role', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE');",
+    "raises": [],
+    "tables": []
    },
    "exige": {
     "args": "ok boolean, m text",
@@ -87248,6 +87281,7 @@
    "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
    "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+   "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -103150,6 +103184,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "anonymize_data_subject",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_data_subject",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -108741,18 +108807,18 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
-    "object": "order_items",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "orcamento_mudanca",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, maintain",
+    "object": "order_items",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -118102,6 +118168,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "jsonb_pii_keys",
     "objkind": "function",
     "roles": "authenticated",
@@ -120638,6 +120712,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "varredura_de_pii_recusa_provar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "ve_demonstracao",
     "objkind": "function",
     "roles": "authenticated",
@@ -120919,14 +121001,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "jsonb_pii_keys",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "jsonb_pii_reescrever",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -128817,6 +128891,15 @@
     "invokes_transitive": [],
     "rpc_transitive": [],
     "deps_count": 9
+   },
+   {
+    "path": "",
+    "file": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+    "component": "AdminSolicitacoesTitular.execucaoDesligada.test",
+    "tables_transitive": [],
+    "invokes_transitive": [],
+    "rpc_transitive": [],
+    "deps_count": 0
    },
    {
     "path": "",
@@ -145682,7 +145765,7 @@
   {
    "module": "src/components",
    "files": 1618,
-   "lines": 243837,
+   "lines": 243669,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146773,8 +146856,8 @@
   },
   {
    "module": "src/pages",
-   "files": 254,
-   "lines": 58978,
+   "files": 255,
+   "lines": 58991,
    "tables": [
     "achievements",
     "activities",
@@ -146847,12 +146930,12 @@
     "BadgesGalleryPage.tsx: BadgesGalleryPage"
    ],
    "docs": [
+    "AdminSolicitacoesTitular.execucaoDesligada.test.tsx: Regra do dono (29/12/2026): guardar tudo, para sempre. Ninguem troca nem anonimiza dado de pessoa, nem administrador. A tela nao pode mais executar a anonimizacao; ela informa que a execucao esta desligada e que o pedido continua registrado, em aberto, com data e responsavel.",
     "Analytics.tsx: Analytics page - MainLayout is applied at route level",
     "Assistente.tsx: MainLayout is already applied at route level in App.tsx",
     "EmbeddedReportByTokenPage.tsx: EmbeddedReportByTokenPage — abre um relatório pelo link gerado em \"Relatórios Personalizados > Links\" (tabela embedded_report_tokens). A rota exige login: get_embedded_report_by_token só tem EXECUTE para authenticated e service_role (anon NÃO tem, de propósito), e o relatório roda com a permissão do …",
     "semFraseInventada.test.ts: Guarda contra a volta das frases inventadas das duas rotas de análise. `ClosingTimePage` e `ObjectionsLibraryPage` exibiam números escritos à mão ao lado de dados reais — \"40% a mais que a média histórica\", \"45% das perdas\", \"Player X\", \"18% superior\", e um array `benchmarks` com 2/5/7/10 dias que n …",
-    "AdminApostasPage.tsx: AdminApostasPage — apostas de performance e liquidação. Lista as apostas da equipe e permite ao admin liquidar as que bateram a meta (XP = aposta × multiplicador) ou venceram sem bater (perde a aposta de XP).",
-    "AdminCoachingConfigPage.tsx: AdminCoachingConfigPage — configuração de coaching de chamadas (admin). Pesos do scorecard (coaching_scorecard_config), benchmarks das métricas (call_metric_benchmarks) e gatilhos palavra-chave → material (call_intelligence_triggers). Consumidos pela tela de resumo da chamada."
+    "AdminApostasPage.tsx: AdminApostasPage — apostas de performance e liquidação. Lista as apostas da equipe e permite ao admin liquidar as que bateram a meta (XP = aposta × multiplicador) ou venceram sem bater (perde a aposta de XP)."
    ],
    "deps": [
     "@tanstack/react-query",
@@ -146912,6 +146995,7 @@
     "src/pages/AdminPremiacoes.tsx",
     "src/pages/AdminRegrasInatividade.tsx",
     "src/pages/AdminSaudeSecrets.tsx",
+    "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
     "src/pages/AdminSolicitacoesTitular.tsx",
     "src/pages/AdminSupressaoEmails.test.tsx",
     "src/pages/AdminSupressaoEmails.tsx",
@@ -146967,8 +147051,7 @@
     "src/pages/Configuracoes.tsx",
     "src/pages/ConversationalIntelligence.tsx",
     "src/pages/ConversationalIntelligenceHub.tsx",
-    "src/pages/CustomReports.tsx",
-    "src/pages/CustomerSuccess360.tsx"
+    "src/pages/CustomReports.tsx"
    ]
   },
   {
@@ -147582,8 +147665,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1020,
-   "lines": 109323,
+   "files": 1021,
+   "lines": 109343,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -218933,31 +219016,11 @@
    },
    {
     "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "só libera a varredura depois de um identificador"
+    "name": "nao oferece varredura: a execucao esta desligada"
    },
    {
     "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "a prévia mostra por tabela e deixa claro que nada foi alterado"
-   },
-   {
-    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "não oferece aplicar sem prévia, e só aplica após confirmar"
-   },
-   {
-    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "mostra as tabelas que a varredura não conseguiu ler"
-   },
-   {
-    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "avisa quem não é admin em vez de mostrar erro cru do banco"
-   },
-   {
-    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "avisa quando o titular não tem dado em campo livre"
-   },
-   {
-    "file": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-    "name": "descarta o resultado quando o identificador muda, para não aplicar prévia velha"
+    "name": "avisa que o pedido segue registrado e em aberto, sem chamar o banco"
    },
    {
     "file": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
@@ -233438,6 +233501,18 @@
    {
     "file": "src/pages/AdminPremiacoes.test.tsx",
     "name": "lista realmente vazia continua mostrando o estado vazio"
+   },
+   {
+    "file": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+    "name": "AdminSolicitacoesTitular: execucao desligada"
+   },
+   {
+    "file": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+    "name": "informa que a execucao esta desligada e que o pedido segue registrado"
+   },
+   {
+    "file": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+    "name": "nao executa mais a anonimizacao do titular"
    },
    {
     "file": "src/pages/AdminSupressaoEmails.test.tsx",
@@ -252213,6 +252288,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "tr_territory_conquest",
+    "when": "AFTER INSERT",
+    "table": "sales",
+    "function": "handle_territory_conquest",
+    "condition": "NEW.deal_status = 'completed'::public.deal_status",
+    "each": "row",
+    "src": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -253145,15 +253229,6 @@
     "table": "follow_up_settings",
     "function": "handle_template_versioning",
     "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "tr_territory_conquest",
-    "when": "AFTER INSERT",
-    "table": "sales",
-    "function": "handle_territory_conquest",
-    "condition": "(new.deal_status = 'completed'::deal_status)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -261420,11 +261495,13 @@
     "src": "supabase/schema.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE v_tipo text := jsonb_typeof(p_valor); v_res jsonb; v_k text; v_v jsonb; v_arr jsonb := '[]'::jsonb; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; IF v_tipo = 'object' THEN v_res := '{}'::jsonb; FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF jsonb_typeof(v_v) = 'string' AND lower(v_k) = ANY(p_chaves) AND ((v_v #>> '{}') = ANY(p_alvos) OR (regexp_replace(v_v #>> '{}', '\\D', '', 'g') <> '' AND regexp_replace(v_v #>> '{}', '\\D', '', 'g') = ANY(p_alvos))) THEN v_res := v_res || jsonb_build_object(v_k, p_nome); ELSE v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome)); END IF; END LOOP; RETURN v_res; END IF; IF v_ti …",
+    "body": "DECLARE v_tipo text; v_chave text; v_v jsonb; v_txt text; v_novo jsonb; v_dig text[]; BEGIN IF p_valor IS NULL THEN RETURN NULL; END IF; v_dig := ARRAY(SELECT regexp_replace(a, '\\D', '', 'g') FROM unnest(p_alvos) AS a WHERE a ~ '[0-9]' AND regexp_replace(a, '\\D', '', 'g') <> ''); v_tipo := jsonb_typeof(p_valor); IF v_tipo = 'object' THEN v_novo := p_valor; FOR v_chave, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP IF lower(v_chave) = ANY(p_chaves) AND jsonb_typeof(v_v) = 'string' THEN v_txt := v_v #>> '{}'; IF (v_txt = ANY(p_alvos)) OR (coalesce(array_length(v_dig, 1), 0) > 0 AND regexp_replace(v_txt, '\\D', '', 'g') <> '' AND regexp_replace(v_txt, '\\D', '', 'g') = ANY(v_dig)) THEN v …",
     "raises": [],
     "tables": [
      "jsonb_array_elements",
-     "jsonb_each"
+     "jsonb_each",
+     "unnest",
+     "v_novo"
     ]
    },
    "anonymize_jsonb_pii": {
@@ -261434,13 +261511,15 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_token text; v_nome text; v_chaves text[] := public.jsonb_pii_keys(); v_alvos text[]; v_total bigint := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n bigint; v_rec record; v_cond text; v_sets text; v_novos text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 …",
+    "body": "DECLARE v_rec record; v_alvos text[]; v_chaves text[]; v_nome text; v_total int := 0; v_tabelas jsonb := '{}'::jsonb; v_erros jsonb := '{}'::jsonb; v_n int; v_cond text; v_chaves_sql text; v_alvos_sql text; v_dig_sql text; v_like_sql text; v_sql text; BEGIN IF auth.role() <> 'service_role' AND NOT public.is_admin_or_manager(auth.uid()) THEN RAISE EXCEPTION 'forbidden: somente admin/manager ou service_role podem varrer PII em JSONB'; END IF; v_alvos := ARRAY( SELECT x FROM unnest(ARRAY[ NULLIF(lower(trim(p_subject_email)), ''), NULLIF(regexp_replace(coalesce(p_phone, ''), '\\D', '', 'g'), ''), NULLIF(trim(p_ip), ''), p_subject_id::text ]::text[]) AS x WHERE x IS NOT NULL AND length(x) > 0 ); I …",
     "raises": [
      "forbidden: somente admin/manager ou service_role podem varrer PII em JSONB",
      "pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)",
      "sem primary key de coluna unica: update por caminho nao aplicavel"
     ],
     "tables": [
+     "LATERAL",
+     "generate_series",
      "information_schema",
      "jsonb_folhas",
      "pg_attribute",
@@ -261617,7 +261696,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF NEW.territory_id IS NULL THEN RETURN NEW; END IF; PERFORM private.sincronizar_territorio(NEW.territory_id); RETURN NEW; END;",
+    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
     "raises": [],
     "tables": []
    },
@@ -264007,14 +264086,16 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare r record; v_id text; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao from public.evento_publicacao_falha f where f.motivo = 'sem_destino' and f.republicado_em is null and f.dados is not null and (p_tipo is null or f.tipo = p_tipo) and exists (select 1 from public.evento_destinos d where d.ativo and (f.tipo = any (d.tipos) or '*' = any (d.tipos))) order by f.id limit p_limite for update of f skip locked loop v_id := public.eventos_publicar(r.tipo, r.origem, r.dados, r.ids, r.chave_negocio, coalesce(r.versao, 1)); if v_id is n …",
+    "body": "declare r record; v_id text; v_dados jsonb; v_ids jsonb; v_n int := 0; begin if p_limite is null or p_limite < 1 then raise exception 'limite_invalido' using errcode = '22023'; end if; for r in select f.id, f.tipo, f.origem, f.dados, f.ids, f.chave_negocio, f.versao, o.dados as dados_da_outbox, o.ids as ids_da_outbox from public.evento_publicacao_falha f left join public.outbox o on o.chave_unica = f.chave_negocio and o.tipo = f.tipo where f.motivo = 'sem_destino' and f.republicado_em is null and (p_tipo is null or f.tipo = p_tipo) and coalesce(nullif(f.dados, '{}'::jsonb), nullif(o.dados, '{}'::jsonb)) is not null order by f.id limit p_limite for update of f skip locked loop v_dados := coal …",
     "raises": [
      "limite_invalido"
     ],
     "tables": [
      "evento_destinos",
      "evento_publicacao_falha",
-     "of"
+     "of",
+     "outbox",
+     "outbox_entregas"
     ]
    },
    "eventos_cron_valido": {
@@ -264600,7 +264681,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_s public.pedido_envio_parcial%ROWTYPE; v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), ''); BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_autorizar IS NULL THEN RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023'; END IF; SELECT * INTO v_s FROM public.pedido_envio_parcial WHERE id = p_id FOR UPDATE; IF v_s.id IS NULL OR v_s.status <> 'pendente' THEN RAISE EXCEPTION '[JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente.' USING ERRCODE = 'check_violation'; END IF; IF …",
+    "body": "DECLARE v_uid uuid := auth.uid(); v_s public.pedido_envio_parcial%ROWTYPE; v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), ''); v_num text; v_dp text; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; IF p_autorizar IS NULL THEN RAISE EXCEPTION 'decisao_invalida' USING ERRCODE = '22023'; END IF; SELECT * INTO v_s FROM public.pedido_envio_parcial WHERE id = p_id FOR UPDATE; IF v_s.id IS NULL OR v_s.status <> 'pendente' THEN RAISE EXCEPTION '[JA_DECIDIDO] Este pedido de envio parcial nao esta mais pendente.' USING ERRCODE = 'check_ …",
     "raises": [
      "not_authenticated",
      "not_authorized",
@@ -264610,9 +264691,13 @@
      "[MOTIVO_OBRIGATORIO] Diga por que recusou."
     ],
     "tables": [
+     "auth",
+     "jsonb_array_elements",
      "notifications",
      "orders",
      "pedido_envio_parcial",
+     "private",
+     "salespeople",
      "v_s"
     ]
    },
@@ -266917,7 +267002,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; if not exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) then insert into public.evento_publicacao_falha (tipo, chave_negocio, origem, motivo, versao, dados, ids) values (p_tipo, v_chave, p_origem, 'sem_destino', p_versao, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb)); raise warning ' …",
+    "body": "declare v_id text; v_chave text := nullif(btrim(coalesce(p_chave_unica, '')), ''); v_tem_destino boolean; begin if v_chave is null then raise exception 'chave_negocio_obrigatoria: %', p_tipo using errcode = '22023'; end if; if p_versao is null or p_versao < 1 then raise exception 'versao_invalida: % v%', p_tipo, p_versao using errcode = '22023'; end if; select exists ( select 1 from public.evento_destinos d where d.ativo and (p_tipo = any (d.tipos) or '*' = any (d.tipos)) ) into v_tem_destino; insert into public.outbox (tipo, versao, origem, dados, ids, chave_unica) values (p_tipo, p_versao, p_origem, coalesce(p_dados, '{}'::jsonb), coalesce(p_ids, '{}'::jsonb), v_chave) on conflict (tipo, c …",
     "raises": [
      "chave_negocio_obrigatoria: %",
      "versao_invalida: % v%"
@@ -266927,7 +267012,8 @@
      "evento_publicacao_falha",
      "outbox",
      "outbox_entregas",
-     "v_id"
+     "v_id",
+     "v_tem_destino"
     ]
    },
    "eventos_receber": {
@@ -268123,6 +268209,28 @@
      "jsonb_each_text",
      "v_id"
     ]
+   },
+   "jsonb_pii_com_separadores": {
+    "args": "p_alvo text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
+    "raises": [],
+    "tables": []
+   },
+   "varredura_de_pii_recusa_provar": {
+    "args": "",
+    "returns": "TABLE(pode_chamar boolean, anon_bloqueado boolean, servidor_ok boolean)",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "SELECT has_function_privilege('authenticated', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'), NOT has_function_privilege('anon', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'), has_function_privilege('service_role', 'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE');",
+    "raises": [],
+    "tables": []
    },
    "exige": {
     "args": "ok boolean, m text",
@@ -285007,7 +285115,6 @@
    "scripts/seed-race-cars.ts",
    "scripts/seed-real-people.ts",
    "scripts/supabase_snapshot/snapshot.py",
-   "src/components/admin/JsonbPiiScanPanel.test.tsx",
    "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
    "src/components/admin/PlatformDiagnosticsPanel.tsx",
    "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
@@ -285494,6 +285601,7 @@
    "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
    "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+   "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -286174,6 +286282,7 @@
    "validate_api_token",
    "validate_race_event",
    "validate_session",
+   "varredura_de_pii_recusa_provar",
    "ve_demonstracao",
    "venda_e_de_teste",
    "vendedor_e_de_teste",
@@ -301593,6 +301702,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "anonymize_data_subject",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_data_subject",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -307184,18 +307325,18 @@
    },
    {
     "kind": "grant",
-    "privs": "select, insert, update, delete, maintain",
-    "object": "order_items",
-    "objkind": "table",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
     "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
     "object": "orcamento_mudanca",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, maintain",
+    "object": "order_items",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -316545,6 +316686,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "jsonb_pii_keys",
     "objkind": "function",
     "roles": "authenticated",
@@ -319081,6 +319230,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "varredura_de_pii_recusa_provar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "ve_demonstracao",
     "objkind": "function",
     "roles": "authenticated",
@@ -319362,14 +319519,6 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "jsonb_pii_keys",
-    "objkind": "function",
-    "roles": "PUBLIC",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "execute",
-    "object": "jsonb_pii_reescrever",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -327979,23 +328128,17 @@
   },
   "src/components/admin/JsonbPiiScanPanel.test.tsx": {
    "path": "src/components/admin/JsonbPiiScanPanel.test.tsx",
-   "lines": 194,
+   "lines": 64,
    "is_test": true,
    "tests": [
     "JsonbPiiScanPanel",
-    "só libera a varredura depois de um identificador",
-    "a prévia mostra por tabela e deixa claro que nada foi alterado",
-    "não oferece aplicar sem prévia, e só aplica após confirmar",
-    "mostra as tabelas que a varredura não conseguiu ler",
-    "avisa quem não é admin em vez de mostrar erro cru do banco",
-    "avisa quando o titular não tem dado em campo livre",
-    "descarta o resultado quando o identificador muda, para não aplicar prévia velha"
-   ],
-   "uses_service_role": true
+    "nao oferece varredura: a execucao esta desligada",
+    "avisa que o pedido segue registrado e em aberto, sem chamar o banco"
+   ]
   },
   "src/components/admin/JsonbPiiScanPanel.tsx": {
    "path": "src/components/admin/JsonbPiiScanPanel.tsx",
-   "lines": 274,
+   "lines": 236,
    "exports": [
     "function JsonbPiiScanPanel"
    ],
@@ -384495,9 +384638,24 @@
     "invoke("
    ]
   },
+  "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx": {
+   "path": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+   "lines": 28,
+   "is_test": true,
+   "rule_comments": [
+    "* Regra do dono (29/12/2026): guardar tudo, para sempre. Ninguem troca nem",
+    "anonimiza dado de pessoa, nem administrador. A tela nao pode mais executar a"
+   ],
+   "doc": "Regra do dono (29/12/2026): guardar tudo, para sempre. Ninguem troca nem anonimiza dado de pessoa, nem administrador. A tela nao pode mais executar a anonimizacao; ela informa que a execucao esta desligada e que o pedido continua registrado, em aberto, com data e responsavel.",
+   "tests": [
+    "AdminSolicitacoesTitular: execucao desligada",
+    "informa que a execucao esta desligada e que o pedido segue registrado",
+    "nao executa mais a anonimizacao do titular"
+   ]
+  },
   "src/pages/AdminSolicitacoesTitular.tsx": {
    "path": "src/pages/AdminSolicitacoesTitular.tsx",
-   "lines": 508,
+   "lines": 493,
    "exports": [
     "default AdminSolicitacoesTitular"
    ],
@@ -419153,6 +419311,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql": {
+   "path": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
+   "lines": 20,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422146,10 +422309,26 @@
   }
  },
  "git": {
-  "sha": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
+  "sha": "21b124c5eb91b4746103179ab46c6380b3d4617f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "21b124c",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)",
+    "files": [
+     "docs/API.md",
+     "inventario/estado/rotas.json",
+     "src/components/admin/JsonbPiiScanPanel.test.tsx",
+     "src/components/admin/JsonbPiiScanPanel.tsx",
+     "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+     "src/pages/AdminSolicitacoesTitular.tsx",
+     "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "35a6985",
     "date": "2026-12-29",
@@ -422434,15 +422613,6 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035",
     "files": []
-   },
-   {
-    "sha": "1bb4336",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "chore(db): schema.sql sem as versoes que sairam para outra entrega",
-    "files": [
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -422473,6 +422643,14 @@
    [
     "supabase/tests/item_sem_valor_assertions.sql",
     3
+   ],
+   [
+    "docs/API.md",
+    2
+   ],
+   [
+    "inventario/estado/rotas.json",
+    2
    ],
    [
     ".release-please-manifest.json",
@@ -422511,19 +422689,11 @@
     2
    ],
    [
-    "src/contexts/AuthContext.contaDesativada.test.tsx",
+    "src/components/admin/JsonbPiiScanPanel.test.tsx",
     1
    ],
    [
-    "src/lib/quotes/emailDeAprovacao.ts",
-    1
-   ],
-   [
-    "docs/API.md",
-    1
-   ],
-   [
-    "inventario/estado/rotas.json",
+    "src/components/admin/JsonbPiiScanPanel.tsx",
     1
    ]
   ]

@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3503)",
-   "SQL (1125)",
+   "TypeScript (3504)",
+   "SQL (1126)",
    "Markdown (316)",
    "JavaScript (98)",
    "JSON (40)",
@@ -1356,7 +1356,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 1157
+   "linhas": 1159
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",

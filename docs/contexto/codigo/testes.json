@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 830,
+ "total": 831,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 667
+  "unit": 668
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 649
+   "arquivos": 650
   },
   {
    "padrao": "tests/",
@@ -485,11 +485,11 @@
   {
    "arquivo": "src/components/admin/JsonbPiiScanPanel.test.tsx",
    "tipo": "unit",
-   "linhas": 194,
+   "linhas": 64,
    "testa": [
     "src/components/admin/JsonbPiiScanPanel.tsx"
    ],
-   "casos": 7
+   "casos": 2
   },
   {
    "arquivo": "src/components/admin/PlatformDiagnosticsPanel.test.tsx",
@@ -5158,6 +5158,13 @@
    "testa": [
     "src/pages/AdminPremiacoes.tsx"
    ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
+   "tipo": "unit",
+   "linhas": 28,
+   "testa": [],
    "casos": 2
   },
   {

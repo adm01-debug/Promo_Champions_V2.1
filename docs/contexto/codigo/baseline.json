@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "35a6985c20155c0a34dffd43f9e6a22e681697d0",
+  "commit": "21b124c5eb91b4746103179ab46c6380b3d4617f",
   "branch": "main",
-  "data_commit": "2026-12-29T14:05:12-03:00",
+  "data_commit": "2026-12-29T18:53:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "21b124c",
+    "data": "2026-12-29",
+    "assunto": "[DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)"
+   },
    {
     "sha": "35a6985",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "6acfe90",
     "data": "2026-12-29",
     "assunto": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755"
-   },
-   {
-    "sha": "3405b65",
-    "data": "2026-12-29",
-    "assunto": "Junta a main: #1868, #1869 e arquivos gerados"
    }
   ],
-  "arquivos_mudados_7d": 579,
+  "arquivos_mudados_7d": 584,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 135
+    "mudancas": 137
    },
    {
     "pasta": "src/components/race",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 100
+    "mudancas": 101
    },
    {
     "pasta": "src/components/conversational",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "pasta": "src/hooks/race",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 100
+    "mudancas": 101
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 59
+    "mudancas": 60
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/API.md",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "package.json",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5188,
-  "arquivos_codigo": 3605,
-  "linhas_codigo": 590077,
+  "arquivos_total": 5190,
+  "arquivos_codigo": 3606,
+  "linhas_codigo": 589922,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 600,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1020,
+  "migrations": 1021,
   "cron_jobs": 80,
-  "testes": 830,
+  "testes": 831,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 316
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1618,
-   "linhas": 243838
+   "linhas": 243670
   },
   "src/config": {
    "arquivos": 7,
@@ -691,8 +691,8 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 254,
-   "linhas": 58978
+   "arquivos": 255,
+   "linhas": 58991
   },
   "src/routes": {
    "arquivos": 5,
@@ -851,7 +851,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 96
+  "arquivos_acima_500_linhas": 95
  },
  "todos": [
   {
