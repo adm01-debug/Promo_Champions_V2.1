@@ -81,8 +81,16 @@ begin
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
   end if;
 
-  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'comissao.percentual.definido') then
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
     return private.dp_tratar_evento(p_evento_id);
+  end if;
+
+  if e.tipo in ('acesso.revogar', 'acesso.provisionar') then
+    return private.acesso_tratar_evento(p_evento_id);
+  end if;
+
+  if e.tipo = 'cliente.respondeu' then
+    return private.cliente_respondeu_tratar(p_evento_id);
   end if;
 
   if private.pedido_retorno_origem(e.tipo) is not null then

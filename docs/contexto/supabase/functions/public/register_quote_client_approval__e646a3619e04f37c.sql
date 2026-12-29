@@ -8,6 +8,7 @@ DECLARE
   v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
   v_quote     public.quotes%ROWTYPE;
   v_ev        public.quote_client_approval_evidence%ROWTYPE;
+  v_ja_espera boolean;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
@@ -27,6 +28,7 @@ BEGIN
     RAISE EXCEPTION '[FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação' USING ERRCODE = '42501';
   END IF;
 
+  v_ja_espera := v_quote.aprovacao_em_espera IS NOT NULL AND v_quote.approval_evidence_id = p_evidence_id;
   IF v_quote.status = ANY (v_aprovados) THEN
     IF v_quote.approval_evidence_id = p_evidence_id THEN
       RETURN jsonb_build_object('quote_id', v_quote.id, 'status', v_quote.status,
@@ -52,15 +54,16 @@ BEGIN
          approved_by          = v_uid,
          approval_channel     = 'email',
          approval_evidence_id = p_evidence_id
-   WHERE id = p_quote_id;
+   WHERE id = p_quote_id
+  RETURNING * INTO v_quote;
 
   RETURN jsonb_build_object(
     'quote_id', p_quote_id,
-    'status', 'approved',
+    'status', CASE WHEN v_quote.aprovacao_em_espera IS NOT NULL THEN 'aguardando_valor' WHEN v_quote.status = 'sent' THEN 'aprovar_de_novo' ELSE 'approved' END,
     'evidence_id', p_evidence_id,
     'approved_by', v_uid,
     'override', v_ev.override_by IS NOT NULL,
-    'idempotent', false
+    'idempotent', v_ja_espera AND v_quote.aprovacao_em_espera IS NOT NULL
   );
 END;
 $function$

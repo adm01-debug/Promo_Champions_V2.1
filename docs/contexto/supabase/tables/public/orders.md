@@ -93,6 +93,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | private.pedido_cancelamento | pedido_cancelamento_order_id_fkey | order_id | RESTRICT |
+| private.pedido_teste_saida | pedido_teste_saida_order_id_fkey | order_id | RESTRICT |
 | public.alteracao_pedido | alteracao_pedido_order_id_fkey | order_id | RESTRICT |
 | public.commissions | commissions_pedido_id_fkey | pedido_id | SET NULL |
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |

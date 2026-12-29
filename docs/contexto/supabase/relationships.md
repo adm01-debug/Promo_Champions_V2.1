@@ -4,10 +4,13 @@
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
 | private.alteracao_pedido_aprovador_previsto | registrado_por | auth.users | id | SET NULL | NO ACTION |
+| private.colaborador_dp | auth_user_id | auth.users | id | SET NULL | NO ACTION |
+| private.colaborador_dp | confirmado_por | auth.users | id | SET NULL | NO ACTION |
 | private.pedido_cancelamento | decidido_por | auth.users | id | SET NULL | NO ACTION |
 | private.pedido_cancelamento | order_id | public.orders | id | RESTRICT | NO ACTION |
 | private.pedido_cancelamento | solicitado_por | auth.users | id | SET NULL | NO ACTION |
 | private.pedido_direcao | registrado_por | auth.users | id | SET NULL | NO ACTION |
+| private.pedido_teste_saida | order_id | public.orders | id | RESTRICT | NO ACTION |
 | private.progressive_goal_sales | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | private.vendedor_dp | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.ab_tests | cadence_ab_test_id | public.cadence_ab_tests | id | SET NULL | NO ACTION |
@@ -260,6 +263,7 @@
 | public.orcamento_mudanca | quote_id | public.quotes | id | CASCADE | NO ACTION |
 | public.orcamento_mudanca | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | public.orcamento_mudanca | task_id | public.tasks | id | SET NULL | NO ACTION |
+| public.order_items | gravacao_definida_por | auth.users | id | SET NULL | NO ACTION |
 | public.order_items | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.order_status_events | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.orders | client_id | public.clients | id | SET NULL | NO ACTION |
@@ -329,6 +333,7 @@
 | public.quotes | cadencia_id | public.cadences | id | SET NULL | NO ACTION |
 | public.quotes | client_id | public.clients | id | SET NULL | NO ACTION |
 | public.quotes | created_by | public.salespeople | id | SET NULL | NO ACTION |
+| public.quotes | lembrete_aprovacao_task_id | public.tasks | id | SET NULL | NO ACTION |
 | public.quotes | sale_id | public.sales | id | SET NULL | NO ACTION |
 | public.race_badges | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.race_badges | season_id | public.race_seasons | id | SET NULL | NO ACTION |

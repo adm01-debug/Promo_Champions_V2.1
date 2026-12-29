@@ -16,7 +16,7 @@ BEGIN
   IF v_status IS NULL OR v_status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
     RETURN jsonb_build_object('publicado', false, 'motivo', 'nao_formalizado');
   END IF;
-  IF private.pedido_e_de_teste(p_order_id) THEN
+  IF private.pedido_de_teste_retido(p_order_id) THEN
     RETURN jsonb_build_object('publicado', false, 'motivo', 'pedido_de_teste');
   END IF;
   -- Uma vez so por pedido, em qualquer versao.

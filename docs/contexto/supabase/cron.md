@@ -89,3 +89,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 318 | pedido-formalizado-pendentes-30min | `*/30 * * * *` | sim | postgres | postgres | `SELECT private.pedido_formalizado_tentar_pendentes();` |
 | 319 | acesso-dp-aplicar-15min | `7-59/15 * * * *` | sim | postgres | postgres | `SELECT private.acesso_aplicar();` |
 | 320 | eventos-republicar-sem-destino | `*/10 * * * *` | sim | postgres | postgres | `select public.eventos_republicar_sem_destino(null, 500)` |
+| 321 | lembrete-aprovacao-30min | `*/30 11-21 * * 1-5` | sim | postgres | postgres | `SELECT private.orcamento_lembrar_aprovacao();` |

@@ -62,7 +62,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_outbox_entregas_guarda | BEFORE | INSERT | ROW | enabled | private.tg_outbox_entregas_guarda |
 
 
 ## Grants

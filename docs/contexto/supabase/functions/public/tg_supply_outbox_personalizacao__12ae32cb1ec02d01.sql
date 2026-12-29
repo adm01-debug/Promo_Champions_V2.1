@@ -33,6 +33,14 @@ BEGIN
     v_novo := v_novo || jsonb_build_object('gifts_item_id', v_item.gifts_item_id);
   END IF;
 
+  IF private.item_quem_grava(v_item) IN ('fornecedor', 'interna', 'nenhuma') THEN
+    v_novo := v_novo || jsonb_build_object('gravacao_externa', private.item_quem_grava(v_item) = 'fornecedor');
+  ELSIF private.item_quem_grava(v_item) = 'misto' THEN
+    v_novo := v_novo || jsonb_build_object('gravacoes', (
+      SELECT jsonb_agg(jsonb_strip_nulls(jsonb_build_object('tecnica', p->'technique_name', 'local', p->'location_name', 'gravacao_externa', p->'gravacao_externa')))
+        FROM jsonb_array_elements(private.item_gravacoes(v_item)) p));
+  END IF;
+
   IF v_novo <> '{}'::jsonb THEN
     NEW.payload := COALESCE(NEW.payload, '{}'::jsonb) || v_novo;
   END IF;

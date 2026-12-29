@@ -67,7 +67,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| trg_evento_destinos_ligado | AFTER | INSERT OR UPDATE | ROW | enabled | private.tg_evento_destinos_ligado |
 
 
 ## Grants

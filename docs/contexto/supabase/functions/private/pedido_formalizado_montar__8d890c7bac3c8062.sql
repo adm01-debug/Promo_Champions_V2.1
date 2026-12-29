@@ -60,6 +60,8 @@ BEGIN
            'tamanho', i.tamanho,
            'ncm', CASE WHEN length(i.ncm) >= 8 THEN i.ncm END,
            'fornecimento', i.fornecimento,
+           -- true = tudo vem gravado do fornecedor; na mistura e no que nao foi informado, o campo nao vai
+           'gravacao_externa', i.gravacao_externa,
            'quantidade', i.quantity,
            'valor_unitario', i.unit_price,
            'valor_total', COALESCE(i.total_price, i.quantity * i.unit_price),

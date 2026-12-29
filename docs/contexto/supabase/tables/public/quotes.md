@@ -74,6 +74,10 @@
 | 53 | `dados_pedido` | `jsonb` | sim |  |  | Bloco do Gifts para o pedido: tipo, entregas, cliente (faturamento) e pagamento. Copiado para orders quando o pedido nasce. |
 | 54 | `gifts_situacao_em` | `timestamp with time zone` | sim |  |  | Hora, no Gifts, do ultimo aviso de situacao aplicado. Aviso mais velho que ela nao muda nada. |
 | 55 | `reaberto_em` | `timestamp with time zone` | sim |  |  | Quando o orcamento voltou a rascunho porque foi reaberto no Gifts. |
+| 56 | `lembrete_aprovacao_em` | `timestamp with time zone` | sim |  |  | Quando o vendedor foi lembrado de cobrar o e-mail de aprovacao do ultimo envio. |
+| 57 | `lembrete_aprovacao_task_id` | `uuid` | sim |  |  |  |
+| 58 | `aprovacao_em_espera` | `jsonb` | sim |  |  | O cliente aprovou, mas ha item sem valor confirmado: {status, desde, por, itens, retrato}. O pedido nasce quando o ultimo for confirmado, se o retrato do aprovado continuar igual. |
+| 59 | `provas_superadas` | `uuid[]` | não | `'{}'::uuid[]` |  | Provas de aprovacao que deixaram de valer porque o orcamento mudou enquanto esperava. |
 
 
 ## Constraints
@@ -85,6 +89,7 @@
 | quotes_cadencia_id_fkey | FOREIGN KEY | `FOREIGN KEY (cadencia_id) REFERENCES cadences(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_client_id_fkey | FOREIGN KEY | `FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_created_by_fkey | FOREIGN KEY | `FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| quotes_lembrete_aprovacao_task_id_fkey | FOREIGN KEY | `FOREIGN KEY (lembrete_aprovacao_task_id) REFERENCES tasks(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | quotes_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | quotes_prioridade_check | CHECK | `CHECK (prioridade IS NULL OR (prioridade = ANY (ARRAY['alta'::text, 'media'::text, 'baixa'::text])))` |  |  | sim |
 | quotes_sale_id_fkey | FOREIGN KEY | `FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
@@ -125,6 +130,7 @@
 | idx_quotes_status | btree | status | não | sim |  | `CREATE INDEX idx_quotes_status ON public.quotes USING btree (status)` |
 | idx_quotes_sync_status | btree | sync_status | não | sim |  | `CREATE INDEX idx_quotes_sync_status ON public.quotes USING btree (sync_status)` |
 | idx_quotes_valid_until | btree | valid_until | não | sim |  | `CREATE INDEX idx_quotes_valid_until ON public.quotes USING btree (valid_until)` |
+| quotes_lembrete_aprovacao_task_id_idx | btree | lembrete_aprovacao_task_id | não | sim | `(lembrete_aprovacao_task_id IS NOT NULL)` | `CREATE INDEX quotes_lembrete_aprovacao_task_id_idx ON public.quotes USING btree (lembrete_aprovacao_task_id) WHERE (lembrete_aprovacao_task_id IS NOT NULL)` |
 | quotes_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX quotes_pkey ON public.quotes USING btree (id)` |
 | ux_quotes_external_quote_id | btree | external_quote_id | sim | sim | `(external_quote_id IS NOT NULL)` | `CREATE UNIQUE INDEX ux_quotes_external_quote_id ON public.quotes USING btree (external_quote_id) WHERE (external_quote_id IS NOT NULL)` |
 | ux_quotes_quote_number_ativo | btree | quote_number | sim | sim | `((quote_number IS NOT NULL) AND (deleted_at IS NULL))` | `CREATE UNIQUE INDEX ux_quotes_quote_number_ativo ON public.quotes USING btree (quote_number) WHERE ((quote_number IS NOT NULL) AND (deleted_at IS NULL))` |
@@ -217,8 +223,10 @@
 | trg_convert_quote_to_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.convert_quote_to_order |
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
 | trg_quotes_a_mudanca_segura_o_vencimento | BEFORE | UPDATE | ROW | enabled | private.tg_mudanca_segura_o_vencimento |
+| trg_quotes_avisa_valor_pendente | AFTER | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_avisa_valor_pendente |
 | trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
 | trg_quotes_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_herda_marca_de_teste |
+| trg_quotes_item_sem_valor | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_item_sem_valor |
 | trg_quotes_moeda_da_integracao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_moeda_da_integracao |
 | trg_quotes_motivo_de_perda_da_lista | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_motivo_de_perda_da_lista |
 | trg_quotes_pedido_minimo | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_pedido_minimo |

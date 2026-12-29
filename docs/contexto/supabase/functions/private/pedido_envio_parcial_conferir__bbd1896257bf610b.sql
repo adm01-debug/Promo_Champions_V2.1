@@ -36,7 +36,7 @@ BEGIN
               WHERE a.order_id = p_order_id AND a.status = 'autorizado'
                 AND x->>'item_id' = i.id::text), 0) AS ja_autorizado
       FROM pedido p
-      LEFT JOIN public.order_items i ON i.id::text = p.item_id AND i.order_id = p_order_id
+      LEFT JOIN public.order_items i ON i.id::text = p.item_id AND i.order_id = p_order_id AND NOT i.eh_frete
      GROUP BY p.item_id, i.id, i.product_name, i.quantity
   LOOP
     IF v_linha.id IS NULL OR v_linha.vezes > 1
@@ -55,7 +55,7 @@ BEGIN
       'item_id', v_linha.id, 'produto', v_linha.product_name, 'quantidade', v_linha.quantidade::int);
   END LOOP;
 
-  SELECT COALESCE((SELECT sum(i.quantity) FROM public.order_items i WHERE i.order_id = p_order_id), 0)
+  SELECT COALESCE((SELECT sum(i.quantity) FROM public.order_items i WHERE i.order_id = p_order_id AND NOT i.eh_frete), 0)
        - COALESCE((SELECT sum((x->>'quantidade')::int)
                      FROM public.pedido_envio_parcial a, jsonb_array_elements(a.itens) x
                     WHERE a.order_id = p_order_id AND a.status = 'autorizado'), 0)

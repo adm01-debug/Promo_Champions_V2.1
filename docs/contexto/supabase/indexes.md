@@ -8,8 +8,13 @@ Uso e tamanho em `stats.md`.
 | private.acesso_dp | acesso_dp_pkey | btree | evento_id | sim | sim |  |
 | private.acesso_dp | acesso_dp_por_colaborador | btree | dp_colaborador_id, vale_de | não | sim |  |
 | private.alteracao_pedido_aprovador_previsto | alteracao_pedido_aprovador_previsto_pkey | btree | area, email | sim | sim |  |
+| private.colaborador_dp | colaborador_dp_auth_user_id_key | btree | auth_user_id | sim | sim |  |
+| private.colaborador_dp | colaborador_dp_pkey | btree | dp_colaborador_id | sim | sim |  |
+| private.colaborador_dp_trilha | colaborador_dp_trilha_pkey | btree | id | sim | sim |  |
+| private.colaborador_dp_trilha | colaborador_dp_trilha_por_pessoa | btree | dp_colaborador_id, feito_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
+| private.destino_ligado | destino_ligado_pkey | btree | destino | sim | sim |  |
 | private.marca_de_teste_aplicada | marca_de_teste_aplicada_pkey | btree | tabela, registro | sim | sim |  |
 | private.marca_de_teste_correcao | marca_de_teste_correcao_pkey | btree | transacao | sim | sim |  |
 | private.marca_de_teste_historico | idx_marca_de_teste_historico_cliente | btree | client_id, feito_em | não | sim |  |
@@ -18,6 +23,7 @@ Uso e tamanho em `stats.md`.
 | private.pedido_cancelamento | pedido_cancelamento_por_pedido | btree | order_id, solicitado_em | não | sim |  |
 | private.pedido_cancelamento | pedido_cancelamento_um_por_vez | btree | order_id | sim | sim | `(status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text]))` |
 | private.pedido_direcao | pedido_direcao_pkey | btree | email | sim | sim |  |
+| private.pedido_teste_saida | pedido_teste_saida_pkey | btree | order_id | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
 | private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
@@ -1001,6 +1007,7 @@ Uso e tamanho em `stats.md`.
 | public.quotes | idx_quotes_status | btree | status | não | sim |  |
 | public.quotes | idx_quotes_sync_status | btree | sync_status | não | sim |  |
 | public.quotes | idx_quotes_valid_until | btree | valid_until | não | sim |  |
+| public.quotes | quotes_lembrete_aprovacao_task_id_idx | btree | lembrete_aprovacao_task_id | não | sim | `(lembrete_aprovacao_task_id IS NOT NULL)` |
 | public.quotes | quotes_pkey | btree | id | sim | sim |  |
 | public.quotes | ux_quotes_external_quote_id | btree | external_quote_id | sim | sim | `(external_quote_id IS NOT NULL)` |
 | public.quotes | ux_quotes_quote_number_ativo | btree | quote_number | sim | sim | `((quote_number IS NOT NULL) AND (deleted_at IS NULL))` |

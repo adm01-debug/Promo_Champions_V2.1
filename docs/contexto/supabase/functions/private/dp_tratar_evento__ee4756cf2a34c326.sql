@@ -10,8 +10,6 @@ DECLARE
   v_regra text;
   v_completo boolean;
   v_abertura boolean;
-  v_mail text;
-  v_ids  uuid[];
   v_n    integer;
 BEGIN
   SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
@@ -52,24 +50,6 @@ BEGIN
       'vendedor_ligado', EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.dp_colaborador_id = v_dp));
   END IF;
 
-  -- colaborador.criado / colaborador.atualizado: liga pelo e-mail corporativo.
-  v_mail := lower(NULLIF(btrim(COALESCE(e.dados->>'email_corporativo', '')), ''));
-  SELECT array_agg(DISTINCT s.id) INTO v_ids
-    FROM public.salespeople s
-    LEFT JOIN auth.users u ON u.id = s.auth_user_id
-   WHERE v_mail IS NOT NULL AND (lower(s.email) = v_mail OR lower(u.email) = v_mail);
-  IF v_ids IS NULL THEN
-    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'nao_e_vendedor');
-  END IF;
-  IF cardinality(v_ids) > 1 THEN
-    RAISE EXCEPTION 'vendedor_ambiguo: % cadastros com o mesmo e-mail', cardinality(v_ids);
-  END IF;
-  INSERT INTO private.vendedor_dp (salesperson_id, dp_colaborador_id, evento_id, ocorrido_em)
-  VALUES (v_ids[1], v_dp, e.evento_id, COALESCE(e.ocorrido_em, now()))
-  ON CONFLICT (salesperson_id) DO UPDATE
-    SET dp_colaborador_id = EXCLUDED.dp_colaborador_id, evento_id = EXCLUDED.evento_id,
-        ocorrido_em = EXCLUDED.ocorrido_em, vinculado_em = now()
-    WHERE EXCLUDED.ocorrido_em > private.vendedor_dp.ocorrido_em;
-  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'vendedor_id', v_ids[1]);
+  RETURN private.colaborador_dp_receber(p_evento_id);
 END;
 $function$

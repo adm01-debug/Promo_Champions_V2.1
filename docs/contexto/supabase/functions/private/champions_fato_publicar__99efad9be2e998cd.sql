@@ -11,7 +11,7 @@ declare
 begin
   -- Fato de pedido de teste nao sai (nulo: nada foi publicado).
   if p_ids->>'champions_pedido_id' ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
-     and private.pedido_e_de_teste((p_ids->>'champions_pedido_id')::uuid) then
+     and private.pedido_de_teste_retido((p_ids->>'champions_pedido_id')::uuid) then
     return null;
   end if;
 

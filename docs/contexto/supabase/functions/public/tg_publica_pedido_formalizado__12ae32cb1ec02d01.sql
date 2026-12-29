@@ -9,6 +9,7 @@ BEGIN
   IF TG_OP = 'UPDATE' AND OLD.status IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
     RETURN NULL;
   END IF;
+  PERFORM private.quem_grava_conferir(NEW.id);
   PERFORM private.pedido_formalizado_publicar(NEW.id);
   RETURN NULL;
 EXCEPTION WHEN OTHERS THEN

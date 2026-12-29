@@ -7,7 +7,7 @@ AS $function$
 DECLARE
   v_dp text;
 BEGIN
-  IF private.pedido_e_de_teste(NEW.order_id) THEN
+  IF private.pedido_de_teste_retido(NEW.order_id) THEN
     PERFORM private.pedido_de_teste_avisar_gestao(NEW.order_id);
     RETURN NULL;
   END IF;
