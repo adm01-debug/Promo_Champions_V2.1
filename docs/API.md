@@ -918,8 +918,9 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `is_valid_status_transition` | 20261001213000_status_transitions_state_machine.sql | authenticated, service_role | — |
 | `is_webhook_host_allowed` | 20261117050000_webhook_ssrf_e_rate_limit.sql | authenticated, service_role | — |
 | `jsonb_folhas` | 20261208120000_jsonb_pii_varredura_automatica.sql | — | — |
+| `jsonb_pii_com_separadores` | 20270375000000_acertos_depois_da_ordem_trocada.sql | service_role | — |
 | `jsonb_pii_keys` | 20261208120000_jsonb_pii_varredura_automatica.sql | — | — |
-| `jsonb_pii_reescrever` | 20270371000000_varredura_de_pii_cabe_no_tempo.sql | — | — |
+| `jsonb_pii_reescrever` | 20270371000000_varredura_de_pii_cabe_no_tempo.sql | authenticated, service_role | — |
 | `log_audit` | 20250102000001_audit_log.sql | — | — |
 | `log_audit_event` | 20261001193100_audit_log_canonical.sql | authenticated, postgres, service_role | 1 arquivo(s) |
 | `log_data_access` | 20260104183000_security_enhancements.sql | — | — |
@@ -980,7 +981,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql | authenticated, service_role | — |
+| `private` | 20270375000000_acertos_depois_da_ordem_trocada.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |

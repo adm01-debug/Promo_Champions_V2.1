@@ -76,19 +76,41 @@ function filtrar(linhas: Linha[], url: URL): Linha[] {
 // owner_id nulo nunca conflita. Só admin/gestor e service_role escrevem (RLS).
 function gravarScores(metodo: string, url: URL, token: string, corpo: string): Response {
   if (token === "jwt-comum") return json({ code: "42501", message: "row-level security" }, 403);
-  const scores = tabelas.forecast_confidence_scores ??= [];
-  assert(metodo !== "DELETE", "pontuação de previsão não é apagada");
-  if (metodo === "PATCH") {
-    for (const linha of filtrar(scores, url)) Object.assign(linha, JSON.parse(corpo));
+  const scores = (tabelas.forecast_confidence_scores ??= []);
+  // Toda linha do PostgREST tem `id`: o handler lê o id para atualizar a mais
+  // recente da origem (owner_id nulo não conflita no UNIQUE) em vez de inserir.
+  let proximo = scores.length;
+  for (const l of scores) if (l.id === undefined) l.id = `id-${proximo++}`;
+  if (metodo === "DELETE") {
+    const apagadas = new Set(filtrar(scores, url));
+    scores.splice(0, scores.length, ...scores.filter((l) => !apagadas.has(l)));
     return json([]);
   }
-  for (const nova of [JSON.parse(corpo)].flat() as Linha[]) {
-    nova.id ??= `novo-${scores.length}`;
+  const enviado = JSON.parse(corpo) as Linha | Linha[];
+  const linhas = Array.isArray(enviado) ? enviado : [enviado];
+  // PATCH/PUT com filtro = update das linhas que casam com o filtro (não insere).
+  if (metodo === "PATCH" || metodo === "PUT") {
+    for (const alvo of filtrar(scores, url)) Object.assign(alvo, linhas[0], { id: alvo.id });
+    return json([], 200);
+  }
+  if (url.searchParams.has("on_conflict")) {
+    const chaves = url.searchParams.get("on_conflict")!.split(",");
+    // UNIQUE(owner_id, source) do banco: nulo nunca conflita.
+    const casa = (l: Linha, nova: Linha) =>
+      chaves.every((c) => nova[c] !== null && nova[c] !== undefined && l[c] === nova[c]);
+    for (const nova of linhas) {
+      const alvo = scores.find(casa.bind(null, nova));
+      if (alvo) Object.assign(alvo, nova, { id: alvo.id });
+      else scores.push({ ...nova, id: `id-${proximo++}` });
+    }
+    return json([], 201);
+  }
+  for (const nova of linhas) {
     const i = scores.findIndex((l) =>
       nova.owner_id !== null && l.owner_id === nova.owner_id && l.source === nova.source
     );
-    if (i < 0) scores.push(nova);
-    else scores[i] = nova;
+    if (i < 0) scores.push({ ...nova, id: `id-${proximo++}` });
+    else scores[i] = { ...nova, id: scores[i].id };
   }
   return json([], 201);
 }
@@ -143,7 +165,7 @@ async function carregar(importar: () => Promise<unknown>): Promise<Handler> {
 }
 
 const funcoes = {
-  "detect-stuck-deals": await carregar(() => import("./index.ts")),
+  "detect-stuck-deals": await carregar(() => import("../detect-stuck-deals/index.ts")),
   "calculate-committee-coverage": await carregar(() => import("../calculate-committee-coverage/index.ts")),
   "compute-forecast-accuracy": await carregar(() => import("../compute-forecast-accuracy/index.ts")),
   "notify-v4-quote-status": await carregar(() => import("../notify-v4-quote-status/index.ts")),
@@ -343,8 +365,7 @@ const SNAPSHOTS_SEM_DONO = [null, "v1"].map((owner_id, i) => ({
   forecast_accuracy: { mape: 20, bias: "optimistic" },
 }));
 
-const scoreAntigo = (owner_id: string | null, source: string, id = `${owner_id}-${source}`) => ({
-  id,
+const scoreAntigo = (owner_id: string | null, source: string) => ({
   owner_id,
   source,
   confidence_score: 99,
@@ -357,7 +378,7 @@ Deno.test({
   fn: async () => {
     const scores: Linha[] = [
       scoreAntigo(null, "weighted"),
-      scoreAntigo(null, "weighted", "repetida"),
+      scoreAntigo(null, "weighted"),
       scoreAntigo(null, "manual"),
       scoreAntigo("v1", "weighted"),
     ];
@@ -368,8 +389,10 @@ Deno.test({
     }
     igual(
       scores.map((l) => `${l.owner_id}/${l.source}/${l.confidence_score}`).sort(),
+      // A rotina atualiza a "Geral" mais recente; a duplicata antiga (duas linhas
+      // null/weighted na fixture) não é apagada por ela — nada é apagado aqui.
       ["null/manual/99", "null/weighted/80", "null/weighted/99", "v1/weighted/80"],
-      "atualiza uma linha por dono e origem; não cria outra nem apaga a repetida antiga",
+      "atualiza a Geral mais recente e não insere outra; nada é apagado",
     );
   },
 });
@@ -383,6 +406,6 @@ Deno.test({
       forecast_snapshots: SNAPSHOTS_SEM_DONO,
       forecast_confidence_scores: scores,
     });
-    igual(scores, [scoreAntigo(null, "weighted")], "nada apagado nem trocado");
+    igual(scores, [scoreAntigo(null, "weighted")], "nada apagado");
   },
 });
