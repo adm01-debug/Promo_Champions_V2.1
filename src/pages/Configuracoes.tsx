@@ -22,6 +22,7 @@ import { CustomFieldsManager } from '@/components/settings/CustomFieldsManager';
 import { FeatureFlagsAdmin } from '@/components/settings/FeatureFlagsAdmin';
 import { DemonstracaoCard } from '@/components/settings/DemonstracaoCard';
 import { ClientesDeTesteCard } from '@/components/settings/ClientesDeTesteCard';
+import { ColaboradoresDpCard } from '@/components/settings/ColaboradoresDpCard';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -52,6 +53,7 @@ import {
   Smartphone,
   Lock,
   ShieldAlert,
+  Users,
 } from 'lucide-react';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { useUserRoles } from '@/hooks/useUserRoles';
@@ -168,6 +170,15 @@ export default function Configuracoes() {
                     >
                       <Briefcase className="h-3.5 w-3.5 mr-2" />
                       Portfolio
+                    </TabsTrigger>
+                  )}
+                  {isAdmin && (
+                    <TabsTrigger
+                      value="colaboradores-dp"
+                      className="rounded-xl data-[state=active]:bg-primary data-[state=active]:text-primary-foreground text-[10px] font-black uppercase tracking-widest px-6 h-full transition-all duration-300"
+                    >
+                      <Users className="h-3.5 w-3.5 mr-2" />
+                      Pessoas do DP
                     </TabsTrigger>
                   )}
                   {isAdmin && (
@@ -408,6 +419,9 @@ export default function Configuracoes() {
                   <CircuitBreakerDashboard />
                 </TabsContent>
 
+                <TabsContent value="colaboradores-dp" className="mt-6">
+                  <ColaboradoresDpCard />
+                </TabsContent>
                 <TabsContent value="demonstracao" className="mt-6 space-y-6">
                   <DemonstracaoCard />
                   <ClientesDeTesteCard />

@@ -24,13 +24,14 @@ vi.mock('@/components/cadences/quote/EnrollQuoteCadenceDialog', () => ({
 }));
 
 type Props = ComponentProps<typeof QuoteCard>;
-const quote = {
+const parcial: Partial<Props['quote']> = {
   id: 'q1',
   title: 'Canecas',
   client_name: 'Empresa',
   total_value: 4000,
   created_at: '2026-12-27T12:00:00Z',
-} as Partial<Props['quote']> as Props['quote'];
+};
+const quote = parcial as Props['quote'];
 
 const mostra = (status: string) =>
   render(

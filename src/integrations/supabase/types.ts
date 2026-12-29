@@ -27268,6 +27268,47 @@ export type Database = {
           status: string
         }[]
       }
+      colaborador_dp_confirmar: {
+        Args: {
+          p_dp_colaborador_id: string
+          p_login_id?: string
+          p_vendedor_id?: string
+        }
+        Returns: string
+      }
+      colaborador_dp_desfazer: {
+        Args: { p_dp_colaborador_id: string; p_motivo: string }
+        Returns: undefined
+      }
+      colaborador_dp_listar: {
+        Args: never
+        Returns: {
+          ativo: boolean
+          cargo: string
+          confirmado_em: string
+          dp_colaborador_id: string
+          email_corporativo: string
+          login_id: string
+          login_nome: string
+          nome: string
+          situacao: string
+          sugestao_forca: string
+          sugestao_login_id: string
+          sugestao_nome: string
+          sugestao_vendedor_id: string
+          vendedor_id: string
+        }[]
+      }
+      colaborador_dp_sem_par: {
+        Args: never
+        Returns: {
+          email: string
+          login_id: string
+          nome: string
+          vendedor_ativo: boolean
+          vendedor_id: string
+        }[]
+      }
       comercial_alcada_definir: {
         Args: {
           p_motivo?: string
@@ -28820,6 +28861,10 @@ export type Database = {
         Returns: string
       }
       orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
+      orcamento_confirmar_itens: {
+        Args: { p_external_quote_id: string; p_itens: Json }
+        Returns: Json
+      }
       orcamento_situacao_do_gifts: {
         Args: {
           p_external_quote_id: string
@@ -28923,9 +28968,21 @@ export type Database = {
         Args: { p_itens: Json; p_motivo: string; p_order_id: string }
         Returns: string
       }
+      pedido_item_definir_gravacao: {
+        Args: { p_externa: boolean; p_item_id: string }
+        Returns: string
+      }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
         Returns: Json
+      }
+      pedido_quem_grava: {
+        Args: { p_order_id: string }
+        Returns: {
+          item_id: string
+          pode_definir: boolean
+          quem: string
+        }[]
       }
       pedido_setores_gravar: {
         Args: { p_dados: Json; p_order_id: string }
