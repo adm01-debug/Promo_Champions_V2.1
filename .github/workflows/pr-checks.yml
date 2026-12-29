@@ -589,13 +589,9 @@ jobs:
     # PR hoje deixaria toda PR vermelha. page-smoke é o único candidato sem
     # falha (34 testes anônimos passam; os outros 172 exigem sessão real e
     # não foram comprovados). Religar exige antes corrigir essas 12.
-    # environment: pr-preview — secrets ficam restritos a este job; fork PRs
-    # não acessam o ambiente (GitHub bloqueia deployments de fork por padrão).
-    # A execução exige configuração completa (URL, publishable key e conta
-    # E2E); configuração parcial falha imediatamente e, sem nenhum segredo,
-    # a suíte é marcada explicitamente como skipped.
+    # Banco: descartável, dentro do próprio executor (scripts/ci/banco-de-teste.sh).
+    # Nenhum segredo entra aqui.
     if: github.event_name == 'workflow_dispatch'
-    environment: pr-preview
     env:
       HUSKY: 0
 
@@ -613,78 +609,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Validar configuração E2E
-        id: skip
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: |
-          REQUIRED=(VITE_SUPABASE_URL VITE_SUPABASE_PUBLISHABLE_KEY E2E_TEST_EMAIL E2E_TEST_PASSWORD)
-          MISSING=()
-          PRESENT=0
-          for NAME in "${REQUIRED[@]}"; do
-            if [ -z "${!NAME}" ]; then
-              MISSING+=("$NAME")
-            else
-              PRESENT=$((PRESENT + 1))
-            fi
-          done
-
-          if [ "$PRESENT" -eq 0 ]; then
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::E2E SKIPPED: nenhum segredo de integração está configurado"
-          elif [ "${#MISSING[@]}" -gt 0 ]; then
-            echo "::error::Configuração E2E parcial. Secrets ausentes: ${MISSING[*]}"
-            exit 1
-          else
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Verificar validade das credenciais Supabase
-        id: precheck
-        if: steps.skip.outputs.run == 'true'
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        run: |
-          set +e
-          node scripts/e2e-precheck.mjs
-          CODE=$?
-          set -e
-          if [ "$CODE" -eq 0 ]; then
-            echo "valid=true" >> "$GITHUB_OUTPUT"
-          elif [ "$CODE" -eq 3 ]; then
-            echo "valid=skip" >> "$GITHUB_OUTPUT"
-          else
-            echo "::error::Credenciais E2E configuradas, mas inválidas. Corrija ou remova a configuração parcial; não é seguro aprovar o gate sem executar os cenários."
-            exit 1
-          fi
+      - name: Subir banco descartável
+        run: scripts/ci/banco-de-teste.sh
 
       - name: Install Playwright Browsers
-        if: steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
         run: npx playwright install --with-deps chromium webkit
 
       - name: Run E2E Tests
-        if: steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-          # Derivado da URL verificada pelo precheck (fallback: ref conhecido).
-          VITE_SUPABASE_PROJECT_ID: ${{ steps.precheck.outputs.project_ref || 'usyxfpqlsspldubptrdl' }}
-          E2E_TEST_EMAIL: ${{ secrets.E2E_TEST_EMAIL }}
-          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
-        # A suíte quote-to-sale NÃO roda aqui: ela é dona do grupo de
-        # concorrência `quote-to-sale` (workflow próprio, serializado repo-wide)
-        # porque grava vendas reais no banco compartilhado — rodá-la em
-        # paralelo aqui reprovaria o job `invariants` por vendas em voo.
+        # A suíte quote-to-sale tem o próprio workflow (quote-to-sale-e2e.yml).
         run: npx playwright test --project=chromium-desktop --project=page-smoke --project=mobile-ios-safari --project=mobile-android-chrome
 
       - name: Upload Playwright Report
-        if: always() && steps.skip.outputs.run == 'true' && steps.precheck.outputs.valid == 'true'
+        if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-report
@@ -754,7 +690,7 @@ jobs:
         run: npm run build
 
       - name: Run Lighthouse CI
-        uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # 13.8.0
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # 13.9.0
         with:
           uploadArtifacts: true
           configPath: .lighthouserc.json
