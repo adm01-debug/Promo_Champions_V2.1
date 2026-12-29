@@ -52,7 +52,7 @@ deve ser usado por quem integra. Esta seção é a parte revisada à mão e vale
 
 ### Superfície sem JWT
 
-`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **190** funções no repositório.
+`supabase/config.toml` declara **107** funções com `verify_jwt = false` para **191** funções no repositório.
 "Sem JWT no gateway" não significa "aberta": cada uma precisa de outro mecanismo no handler (segredo
 compartilhado, assinatura do provedor, service_role).
 
@@ -64,7 +64,7 @@ classificação de cada uma, está em `docs/qa/10-SUPERFICIE-PUBLICA-EDGE.md`.
 
 ## Edge functions
 
-Total: 190 functions.
+Total: 191 functions.
 
 ### Alertas / Monitoramento (17)
 
@@ -129,7 +129,7 @@ Total: 190 functions.
 | `winloss-webhook-replay-batch` | Bearer manual · verify_jwt | só POST | dead_letter_ids, delivery_ids, chunk_size, stop_on_error | JSON |
 | `winloss-webhook-timeline` | JWT do usuário · verify_jwt | GET | query: limit, requestId, subscriptionId, since | JSON |
 
-### Cadências / Workflows (11)
+### Cadências / Workflows (12)
 
 | Function | Auth exigida | Método | Payload (campos principais) | Resposta |
 |----------|--------------|--------|------------------------------|----------|
@@ -138,6 +138,7 @@ Total: 190 functions.
 | `process-cadence-tasks` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {ok} |
 | `process-scheduled-sends` | nenhuma detectada no handler · verify_jwt | só POST | — | JSON |
 | `schedule-optimal-send` | JWT do usuário (RLS) · verify_jwt | qualquer | sale_id, channel, payload, force_now | JSON {error, id, scheduled_for} |
+| `send-cadence-alert` | JWT do usuário (RLS) · verify_jwt | só POST | — | JSON |
 | `send-time-optimizer` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | sale_ids, recompute_all | JSON {error} |
 | `sequence-ab-promote` | JWT do usuário · verify_jwt | qualquer | — | JSON {error, ok} |
 | `sequence-enroll` | JWT do usuário · verify_jwt | qualquer | sequence_id, contacts | JSON {error, ok, enrolled, skipped_duplicates} |
@@ -595,8 +596,8 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `auto_set_forecast_category` | 20260416231940_a82b593c-b778-454c-b3ac-97ab40286cfd.sql | — | — |
 | `auto_victory_post` | 20260814190000_fix_broken_sales_triggers.sql | — | — |
 | `award_achievement_if_not_exists` | 20260513192607_6ac577a4-6ab2-4c3e-b5c7-656f81de14b1.sql | — | — |
-| `award_bonus_if_eligible` | 20270279000000_premio_percentual_reaplicado.sql | authenticated, service_role | 1 arquivo(s) |
-| `award_sale_xp` | 20261202004500_award_sale_xp_mantem_total_e_backfill.sql | authenticated, service_role | 1 arquivo(s) |
+| `award_bonus_if_eligible` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | authenticated, service_role | 1 arquivo(s) |
+| `award_sale_xp` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | authenticated, service_role | 1 arquivo(s) |
 | `award_salesperson_xp` | 20261019153000_lgpd_gamificacao_r2.sql | service_role | — |
 | `award_xp_on_quote_approved_via_cadence` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
 | `award_xp_on_quote_cadence_task_complete` | 20260420164159_cf92ebaa-ec97-47bc-8050-148172459663.sql | — | — |
@@ -726,7 +727,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `enforce_status_transition` | 20261001213000_status_transitions_state_machine.sql | — | — |
 | `enforce_telemetry_retention` | 20260712213509_3b994669-1c3f-47ef-90fa-a5e71a1093b2.sql | service_role | — |
 | `enqueue_v4_callback` | 20261219760000_v4_callback_no_contrato_do_gifts.sql | service_role | — |
-| `enqueue_webhook_event` | 20261208530000_webhook_outbox_generico.sql | service_role | — |
+| `enqueue_webhook_event` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | service_role | — |
 | `enrich_lead_data` | 20260513192406_ef2d75ae-77a0-44d8-be60-b4f1a6aba82b.sql | — | — |
 | `enroll_quote_in_cadence` | 20270314000000_vendedor_ve_o_que_e_dele.sql | authenticated, service_role | 1 arquivo(s) |
 | `ensure_single_default_filter` | 20260106183941_1d5b39a6-d3ee-48cb-9840-c9a068f5d84b.sql | — | — |
@@ -888,7 +889,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `increment_v4_callback_metric` | 20260706163053_2452df1f-1769-439c-87fd-46103e8bedbc.sql | service_role | — |
 | `incrementar_versao_cadencia` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
 | `incrementar_versao_cadencia_por_passo` | 20261230120000_cadencias_versao_historico_e_api_gifts.sql | — | — |
-| `indicadores_360_champions` | 20270295000000_porta_360_no_contrato.sql | anon, authenticated | — |
+| `indicadores_360_champions` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | anon, authenticated | — |
 | `initialize_totp` | 20261216120000_endurece_funcoes_totp_legadas.sql | — | — |
 | `internal_edge_job_timeout_ms` | 20270260000000_cron_auto_teste_de_integracoes.sql | service_role | — |
 | `is_admin_or_manager` | 20261005160000_restrict_role_helpers_to_self.sql | anon, authenticated | — |
@@ -956,7 +957,7 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `prazo_politica_avaliar` | 20261230140000_prazo_dias_uteis_e_pontualidade.sql | authenticated, service_role | — |
 | `prazo_politica_simular` | 20261230130000_politica_frete_e_prazo.sql | authenticated, service_role | 1 arquivo(s) |
 | `prazo_pontualidade_painel` | 20270268000000_painel_de_prazo_sem_venda_de_teste.sql | authenticated, service_role | 1 arquivo(s) |
-| `private` | 20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql | authenticated, service_role | — |
+| `private` | 20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql | authenticated, service_role | — |
 | `process_audit_log` | 20260519114133_a91a5ce9-d50c-49a6-b517-de49bed3abf9.sql | — | — |
 | `process_lead_intent_event` | 20270314000000_vendedor_ve_o_que_e_dele.sql | — | 1 arquivo(s) |
 | `process_performance_bet_event` | 20260512184157_4fb6807e-164e-43ef-92ea-00266e437054.sql | — | — |
