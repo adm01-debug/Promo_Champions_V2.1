@@ -12,8 +12,9 @@
 --    20270367000000 (o unico administrador nunca e bloqueado). ativo = true de novo devolve o acesso que o desligamento tirou, e
 --    so esse: quem o DP tirou do Champions e segue empregado so volta quando o DP devolver o Champions. E devolucao do
 --    Champions nao vale para quem segue desligado. Nos dois casos o administrador e avisado.
--- 4. Desligado sem par nao passa em silencio: o administrador e avisado, com a sugestao, e a pessoa fica no alto da
---    lista ate alguem resolver.
+-- 4. Desligado sem par, ou com o Champions retirado sem par, nao passa em silencio: o administrador e avisado, com a
+--    sugestao, e a pessoa fica no alto da lista ate alguem resolver.
+-- 5. Aviso que nao diz se a pessoa esta ativa mantem o que ja se sabia.
 -- Quem tem login e nao tem par continua entrando; aparece na lista.
 --
 -- Nenhum vinculo existe hoje, entao nada muda nos que ja estao no banco.
@@ -103,6 +104,27 @@ BEGIN
 END;
 $$;
 
+-- Perdeu o acesso no DP e ainda nao tem par: so gente resolve. Uma vez por pessoa e por motivo; quem nunca teve login aqui nao interessa.
+CREATE OR REPLACE FUNCTION private.colaborador_dp_avisar_sem_par(p_dp text, p_motivo text)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  s record;
+BEGIN
+  SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp);
+  IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN
+    INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+    SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical',
+           CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END,
+           'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Confirme o par para o acesso ser retirado.', '/configuracoes?tab=colaboradores-dp',
+           jsonb_build_object('dp_colaborador_id', p_dp, 'motivo', p_motivo) FROM public.user_roles r WHERE r.role::text = 'admin';
+  END IF;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION private.colaborador_dp_receber(p_evento_id uuid)
 RETURNS jsonb
 LANGUAGE plpgsql
@@ -115,12 +137,14 @@ DECLARE
   v_dp     text;
   v_quando timestamptz;
   v_ativo  boolean;
-  s        record;
 BEGIN
   SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
   v_dp := btrim(e.ids->>'dp_colaborador_id');
+  -- O mesmo de private.acesso_aplicar: dois avisos da mesma pessoa, um de cada vez.
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
   v_quando := LEAST(COALESCE((e.dados->>'atualizado_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp());
-  v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, COALESCE(e.dados->>'status', '') <> 'desligado');
+  v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, lower(NULLIF(btrim(COALESCE(e.dados->>'status', '')), '')) <> 'desligado',
+               (SELECT x.ativo FROM private.colaborador_dp x WHERE x.dp_colaborador_id = v_dp), true);
 
   INSERT INTO private.colaborador_dp AS x (dp_colaborador_id, nome, email_corporativo, cargo, ativo, atualizado_em, evento_id)
   VALUES (v_dp, left(NULLIF(btrim(COALESCE(e.dados->>'nome_social', e.dados->>'nome', '')), ''), 200), lower(NULLIF(btrim(COALESCE(e.dados->>'email_corporativo', '')), '')),
@@ -139,14 +163,9 @@ BEGIN
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'acesso', private.colaborador_dp_acesso(v_dp, CASE WHEN v_ativo THEN 'provisionar' ELSE 'revogar' END, CASE WHEN v_ativo THEN 'ativo no DP' ELSE 'desligado no DP' END));
   END IF;
   IF NOT v_ativo THEN
-    SELECT * INTO s FROM private.colaborador_dp_sugestao(v_dp);
-    -- Quem nunca teve login aqui nao interessa. Com sugestao, alguem precisa resolver.
-    IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = v_dp) THEN
-      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-      SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', 'Pessoa desligada no Departamento Pessoal ainda sem par aqui',
-             'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Confirme o par para o acesso ser retirado.', '/configuracoes?tab=colaboradores-dp',
-             jsonb_build_object('dp_colaborador_id', v_dp) FROM public.user_roles r WHERE r.role::text = 'admin';
-    END IF;
+    PERFORM private.colaborador_dp_avisar_sem_par(v_dp, 'desligado');
+  ELSIF private.acesso_retirada_em_vigor(v_dp, now()) IS NOT NULL THEN
+    PERFORM private.colaborador_dp_avisar_sem_par(v_dp, 'retirada');
   END IF;
   RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'par', 'aguardando');
 END;
@@ -167,13 +186,14 @@ BEGIN
   END IF;
   RETURN QUERY
   SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo,
-         CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' ELSE 'aguardando_par' END,
+         CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END,
          c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em
     FROM private.colaborador_dp c
     LEFT JOIN auth.users u ON u.id = c.auth_user_id
     LEFT JOIN LATERAL (SELECT s.id AS sp, s.name AS nome FROM private.vendedor_dp d JOIN public.salespeople s ON s.id = d.salesperson_id WHERE d.dp_colaborador_id = c.dp_colaborador_id ORDER BY s.id LIMIT 1) v ON true
     LEFT JOIN LATERAL (SELECT * FROM private.colaborador_dp_sugestao(c.dp_colaborador_id) WHERE c.confirmado_em IS NULL) g ON true
-   ORDER BY (c.confirmado_em IS NULL AND NOT c.ativo AND g.forca IS NOT NULL) DESC, (c.confirmado_em IS NULL) DESC, c.nome;
+    LEFT JOIN LATERAL (SELECT NOT c.ativo OR private.acesso_retirada_em_vigor(c.dp_colaborador_id, now()) IS NOT NULL AS fora) f ON true
+   ORDER BY (c.confirmado_em IS NULL AND f.fora AND g.forca IS NOT NULL) DESC, (c.confirmado_em IS NULL) DESC, c.nome;
 END;
 $$;
 
@@ -389,6 +409,9 @@ BEGIN
       v_fez := 'superado';
     ELSIF v_sp IS NULL AND v_uid IS NULL THEN
       v_fez := 'sem_conta';
+      IF a.acao = 'revogar' THEN
+        PERFORM private.colaborador_dp_avisar_sem_par(a.dp_colaborador_id, 'retirada');
+      END IF;
     ELSIF a.acao = 'revogar' AND EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = v_uid AND r.role::text = 'admin')
           AND NOT private.ha_outro_administrador(v_uid, p_agora) THEN
       v_fez := 'unico_administrador';
@@ -538,6 +561,7 @@ $function$;
 REVOKE ALL ON FUNCTION private.colaborador_dp_sugestao(text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.colaborador_dp_acesso(text, text, text, boolean) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.colaborador_dp_receber(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.colaborador_dp_avisar_sem_par(text, text) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.dp_tratar_evento(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION private.acesso_aplicar(timestamptz) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.eventos_tratador_do_sistema(uuid) FROM PUBLIC, anon, authenticated;
@@ -545,7 +569,7 @@ REVOKE ALL ON FUNCTION public.colaborador_dp_listar() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_sem_par() FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_confirmar(text, uuid, uuid) FROM PUBLIC, anon;
 REVOKE ALL ON FUNCTION public.colaborador_dp_desfazer(text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, text, text, boolean), private.colaborador_dp_receber(uuid),
+GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(text), private.colaborador_dp_acesso(text, text, text, boolean), private.colaborador_dp_receber(uuid), private.colaborador_dp_avisar_sem_par(text, text),
   private.acesso_aplicar(timestamptz), public.eventos_tratador_do_sistema(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_listar(), public.colaborador_dp_sem_par(), public.colaborador_dp_confirmar(text, uuid, uuid), public.colaborador_dp_desfazer(text, text) TO authenticated, service_role;
 

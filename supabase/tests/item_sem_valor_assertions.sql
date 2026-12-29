@@ -147,6 +147,59 @@ SELECT pg_temp.entra(3);
 UPDATE public.quotes SET items = jsonb_set(items, '{0,valor_situacao}', '"confirmado"') #- '{0,a_confirmar_motivo}' WHERE id = pg_temp.q(7);
 SELECT pg_temp.exige((SELECT private.orcamento_itens_a_confirmar(q) = '[]' FROM public.quotes q WHERE q.id = pg_temp.q(7)), 'a gestao confirma');
 
+-- 6c. enquanto espera, a aprovacao vale so para o que o cliente viu. 1 linha trocada; 2 quantidade e preco com o mesmo total; 3 desconto; 4 nada muda
+SELECT pg_temp.entra(NULL);
+CREATE FUNCTION pg_temp.k(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('d9610000-0000-4000-8000-00000000010' || n)::uuid $$;
+CREATE FUNCTION pg_temp.vk(n int) RETURNS text LANGUAGE sql AS $$
+  SELECT concat_ws('|', q.status, (q.aprovacao_em_espera IS NOT NULL)::text, (SELECT string_agg(i.product_name || 'x' || i.quantity || '@' || i.unit_price::int, ',' ORDER BY i.product_name) FROM public.order_items i JOIN public.orders o ON o.id = i.order_id WHERE o.quote_id = q.id))
+    FROM public.quotes q WHERE q.id = pg_temp.k(n) $$;
+INSERT INTO public.quotes (id, client_name, title, quote_number, total_value, subtotal, status, sent_at, created_by, external_quote_id, items)
+SELECT pg_temp.k(n), 'Empresa', 't', 'K-' || n, 1000, 1000, 'sent', now() - interval '1 day', pg_temp.u(1), 'gifts-k' || n,
+       jsonb_build_array(pg_temp.item(100 + n, 5), pg_temp.item(110 + n, 5, '{"valor_situacao": "a_confirmar"}')) FROM generate_series(1, 4) n;
+INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price, gifts_item_id)
+SELECT q.id, x->>'product_name', (x->>'quantity')::int, (x->>'unit_price')::numeric, (x->>'subtotal')::numeric, (x->>'gifts_item_id')::uuid FROM public.quotes q, jsonb_array_elements(q.items) x WHERE q.external_quote_id LIKE 'gifts-k%';
+INSERT INTO public.quote_client_approval_evidence (id, quote_id, source, sender_email, uploaded_by, message_id) SELECT pg_temp.k(n), pg_temp.k(n), 'fuxico', 'compras@empresa.com.br', NULL, '<k' || n || '@empresa>' FROM generate_series(1, 4) n;
+SELECT pg_temp.entra(1);
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO authenticated;
+SET LOCAL ROLE authenticated;
+DO $$ BEGIN PERFORM public.register_quote_client_approval(pg_temp.k(n), pg_temp.k(n)) FROM generate_series(1, 4) n; END $$;
+UPDATE public.quote_items SET product_name = 'Chaveiro', unit_price = 0.01 WHERE quote_id = pg_temp.k(1) AND product_name = 'Item 101';
+UPDATE public.quote_items SET quantity = 50, unit_price = 10 WHERE quote_id = pg_temp.k(2) AND product_name = 'Item 102';
+UPDATE public.quotes SET discount_percent = 40 WHERE id = pg_temp.k(3);
+UPDATE public.quotes SET description = 'nota', provas_superadas = ARRAY[pg_temp.k(1)] WHERE id = pg_temp.k(4);
+RESET ROLE;
+SELECT pg_temp.exige((SELECT bool_and(aprovacao_em_espera IS NOT NULL AND provas_superadas = '{}') FROM public.quotes WHERE external_quote_id LIKE 'gifts-k%'), 'ainda esperam, e ninguem escreve nas provas');
+SELECT pg_temp.entra(NULL);
+SELECT pg_temp.exige((SELECT string_agg((public.orcamento_confirmar_itens('gifts-k' || n, jsonb_build_array(jsonb_build_object('gifts_item_id', pg_temp.g(110 + n), 'valor_situacao', 'confirmado'))))->>'pedido_criado', ' ' ORDER BY n) FROM generate_series(1, 4) n) = 'false false false true', 'so o que nao mudou vira pedido');
+SELECT pg_temp.exige((SELECT string_agg(pg_temp.vk(n), ' ' ORDER BY n) FROM generate_series(1, 4) n) = 'sent|false sent|false sent|false approved|false|Item 104x100@5,Item 114x100@5', (SELECT string_agg(pg_temp.vk(n), ' ' ORDER BY n) FROM generate_series(1, 4) n));
+SELECT pg_temp.exige((SELECT count(*) = 3 FROM public.notifications WHERE type = 'orcamento_valor_mudou' AND user_id = pg_temp.u(1) AND metadata->>'quote_id' IN (SELECT id::text FROM public.quotes WHERE external_quote_id LIKE 'gifts-k%')), 'o vendedor fica sabendo, uma vez de cada');
+-- a prova antiga nao aprova o que mudou; a nova aprova
+SELECT pg_temp.entra(1);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.recusa($$SELECT public.register_quote_client_approval(pg_temp.k(2), pg_temp.k(2))$$, '[PROVA_DE_OUTRA_VERSAO]');
+SELECT pg_temp.recusa($$UPDATE public.quotes SET status = 'approved', approval_evidence_id = pg_temp.k(2), provas_superadas = '{}' WHERE id = pg_temp.k(2)$$, '[PROVA_DE_OUTRA_VERSAO]');
+RESET ROLE;
+INSERT INTO public.quote_client_approval_evidence (id, quote_id, source, sender_email, uploaded_by, message_id) VALUES (pg_temp.k(6), pg_temp.k(2), 'fuxico', 'compras@empresa.com.br', NULL, '<k6@empresa>');
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.exige(public.register_quote_client_approval(pg_temp.k(2), pg_temp.k(6))->>'status' = 'approved', 'aprovado de novo pelo cliente');
+RESET ROLE;
+SELECT pg_temp.exige(pg_temp.vk(2) = 'approved|false|Item 102x50@10,Item 112x100@5', 'nasce com o que ele aprovou agora: ' || pg_temp.vk(2));
+
+-- 6d. feito aqui: a gestao marca a cortesia e o pedido nasce sozinho; antes disso, registrar de novo so diz que espera
+SELECT pg_temp.entra(NULL);
+INSERT INTO public.quotes (id, client_name, title, quote_number, total_value, subtotal, status, sent_at, created_by, items) VALUES (pg_temp.k(5), 'Empresa', 't', 'K-5', 1000, 1000, 'sent', now() - interval '1 day', pg_temp.u(1),
+  '[{"product_name": "Caneta", "quantity": 100, "unit_price": 10}, {"product_name": "Brinde", "quantity": 1, "unit_price": 0}]');
+INSERT INTO public.quote_items (quote_id, product_name, quantity, unit_price, total_price) VALUES (pg_temp.k(5), 'Caneta', 100, 10, 1000), (pg_temp.k(5), 'Brinde', 1, 0, 0);
+INSERT INTO public.quote_client_approval_evidence (id, quote_id, source, sender_email, uploaded_by) VALUES (pg_temp.k(5), pg_temp.k(5), 'fuxico', 'compras@empresa.com.br', NULL);
+SELECT pg_temp.entra(1);
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.exige((SELECT string_agg(public.register_quote_client_approval(pg_temp.k(5), pg_temp.k(5))->>'status', ' ') FROM generate_series(1, 2)) = 'aguardando_valor aguardando_valor', 'espera, e registrar de novo tambem');
+RESET ROLE;
+SELECT pg_temp.exige((SELECT count(*) FROM public.notifications WHERE type = 'orcamento_aguarda_valor' AND metadata->>'quote_id' = pg_temp.k(5)::text) = 2, 'registrar de novo nao avisa de novo');
+SELECT pg_temp.entra(3);
+UPDATE public.quotes SET items = '[{"product_name": "Caneta", "quantity": 100, "unit_price": 10}, {"product_name": "Brinde", "quantity": 1, "unit_price": 0, "cortesia": true, "cortesia_motivo": "cliente bom"}]' WHERE id = pg_temp.k(5);
+SELECT pg_temp.exige(pg_temp.vk(5) = 'approved|false|Brindex1@0,Canetax100@10' AND (SELECT count(*) = 1 FROM public.orders WHERE quote_id = pg_temp.k(5)), 'cortesia marcada, pedido nasce: ' || pg_temp.vk(5));
+
 -- 7. segunda trava: item zerado direto no pedido
 SELECT pg_temp.entra(NULL);
 INSERT INTO public.orders (id, order_number, status, total, salesperson_id) VALUES (pg_temp.q(9), 'V-9', 'pending', 10, pg_temp.u(1));

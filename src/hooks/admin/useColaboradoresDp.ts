@@ -9,7 +9,7 @@ export interface ColaboradorDp {
   email_corporativo: string | null;
   cargo: string | null;
   ativo: boolean;
-  situacao: 'confirmado' | 'aguardando_par' | 'desligado_sem_par';
+  situacao: 'confirmado' | 'aguardando_par' | 'desligado_sem_par' | 'retirado_sem_par';
   login_id: string | null;
   vendedor_id: string | null;
   login_nome: string | null;

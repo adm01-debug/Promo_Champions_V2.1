@@ -29,6 +29,7 @@ const SITUACAO: Record<ColaboradorDp['situacao'], string> = {
   confirmado: 'Par confirmado',
   aguardando_par: 'Aguardando par',
   desligado_sem_par: 'Desligado e sem par',
+  retirado_sem_par: 'Acesso retirado e sem par',
 };
 
 const chaveDoLogin = (l: Pick<LoginSemPar, 'vendedor_id' | 'login_id'>) =>
@@ -64,7 +65,7 @@ function Pessoa({
     <li className="space-y-3 border-b border-border/40 pb-4 last:border-0 last:pb-0">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium">{nome}</span>
-        <Badge variant={p.situacao === 'desligado_sem_par' ? 'destructive' : 'outline'}>
+        <Badge variant={p.situacao.endsWith('_sem_par') ? 'destructive' : 'outline'}>
           {SITUACAO[p.situacao]}
         </Badge>
         {!p.ativo && p.situacao !== 'desligado_sem_par' && (
