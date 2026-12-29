@@ -9,12 +9,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const fonte = readFileSync(resolve(__dirname, 'AdminSolicitacoesTitular.tsx'), 'utf8');
+// O prettier quebra a frase em varias linhas de codigo; comparar o texto como
+// o usuario le, nao como o codigo esta formatado.
+const texto = fonte.replace(/\s+/g, ' ');
 
 describe('AdminSolicitacoesTitular: execucao desligada', () => {
   it('informa que a execucao esta desligada e que o pedido segue registrado', () => {
-    expect(fonte).toContain('Esta execução está desligada');
-    expect(fonte).toContain('continua registrado e em aberto');
-    expect(fonte).toContain('com data e responsável');
+    expect(texto).toContain(
+      'Esta execução está desligada. O pedido continua registrado e em aberto, com data e responsável.'
+    );
   });
 
   it('nao executa mais a anonimizacao do titular', () => {

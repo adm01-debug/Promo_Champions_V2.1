@@ -243,8 +243,8 @@ export function JsonbPiiScanPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Anonimizar campos livres?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta execução está desligada. O pedido continua registrado e em aberto,
-              com data e responsável.
+              Esta execução está desligada. O pedido continua registrado e em aberto, com
+              data e responsável.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

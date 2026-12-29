@@ -475,8 +475,8 @@ function AdminSolicitacoesTitular() {
           <AlertDialogHeader>
             <AlertDialogTitle>Anonimizar dados do titular?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta execução está desligada. O pedido continua registrado e em aberto,
-              com data e responsável.{' '}
+              Esta execução está desligada. O pedido continua registrado e em aberto, com
+              data e responsável.{' '}
               {erasureTarget?.subject_email && (
                 <>
                   Titular: <strong>{erasureTarget.subject_email}</strong>.
