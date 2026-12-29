@@ -52,6 +52,7 @@ import {
   useDataSubjectRequests,
   useUpdateDataSubjectRequest,
 } from '@/hooks/admin/useDataSubjectRequests';
+import { EXECUCAO_DESLIGADA, execucaoDesligada } from '@/hooks/admin/useJsonbPiiScan';
 import { JsonbPiiScanPanel } from '@/components/admin/JsonbPiiScanPanel';
 
 const PAGE_SIZE = 25;
@@ -166,7 +167,8 @@ function AdminSolicitacoesTitular() {
         `Anonimização de ${erasureTarget.subject_email} concluída e registrada.`
       );
     } catch (e) {
-      toast.error((e as Error).message);
+      if (execucaoDesligada(e)) toast.info(EXECUCAO_DESLIGADA);
+      else toast.error((e as Error).message);
     } finally {
       setErasureTarget(null);
     }
