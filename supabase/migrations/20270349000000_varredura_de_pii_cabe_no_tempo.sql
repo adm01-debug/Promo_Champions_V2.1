@@ -37,6 +37,30 @@
 -- (suite falhou em telefone_formatado_nao_anonimizado).
 -- Nao ha falso negativo: se o teste completo aceita a folha, ou o valor e
 -- igual ao alvo, ou os digitos do valor sao iguais aos digitos do alvo.
+--
+-- jsonb_pii_com_separadores cobre o caso corrente (telefone): o alvo chega so
+-- com digitos, mas no banco pode estar gravado "11 99999-8888". A comparacao
+-- pelos digitos (regexp_replace por linha) resolvia, mas custava 122s em
+-- audit_logs; as duas formas comuns do telefone brasileiro tem 7 digitos, e a
+-- chance de "9999888" aparecer literalmente no texto de um JSONB qualquer e
+-- baixa, entao a forma com separadores filtra quase tudo antes do regex.
+CREATE OR REPLACE FUNCTION public.jsonb_pii_com_separadores(p_alvo text)
+RETURNS text
+LANGUAGE sql
+IMMUTABLE
+AS $fn$
+  SELECT CASE
+    WHEN p_alvo ~ '^[0-9]{11}$' THEN
+      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4)
+    WHEN p_alvo ~ '^[0-9]{10}$' THEN
+      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4)
+    ELSE ''
+  END;
+$fn$;
+
+COMMENT ON FUNCTION public.jsonb_pii_com_separadores(text) IS
+  'F2720: forma com separadores do telefone brasileiro, para o pre-filtro da varredura de PII.';
+
 CREATE OR REPLACE FUNCTION public.jsonb_pii_tem_alvo(p_valor jsonb, p_alvos text[])
 RETURNS boolean
 LANGUAGE sql
@@ -52,6 +76,11 @@ AS $fn$
       OR (p_alvos[2] IS NOT NULL AND position(p_alvos[2] IN p_valor::text) > 0)
       OR (p_alvos[3] IS NOT NULL AND position(p_alvos[3] IN p_valor::text) > 0)
       OR (p_alvos[4] IS NOT NULL AND position(p_alvos[4] IN p_valor::text) > 0)
+      OR (p_alvos[1] IS NOT NULL AND position(p_alvos[1] IN p_valor::text) > 0)
+      OR (p_alvos[1] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[1]) IN p_valor::text) > 0)
+      OR (p_alvos[2] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[2]) IN p_valor::text) > 0)
+      OR (p_alvos[3] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[3]) IN p_valor::text) > 0)
+      OR (p_alvos[4] IS NOT NULL AND position(public.jsonb_pii_com_separadores(p_alvos[4]) IN p_valor::text) > 0)
       OR (p_alvos[1] IS NOT NULL AND regexp_replace(p_alvos[1], '\D', '', 'g') <> ''
           AND position(regexp_replace(p_alvos[1], '\D', '', 'g')
                        IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
@@ -150,17 +179,17 @@ BEGIN
       -- Pre-filtro: a linha so passa para o teste completo quando o
       -- identificador aparece cru no texto de alguma coluna JSONB. Nao ha
       -- falso negativo (ver comentario do cabecalho).
-      v_cond := (
+      v_cond := '(' || (
         SELECT string_agg(
           format('public.jsonb_pii_tem_alvo(t0.%1$I, %2$L::text[])', col, v_alvos),
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
-      );
+      ) || ')';
 
       -- Teste completo, UMA vez por coluna e linha sobrevivente, com o mesmo
       -- EXISTS por folha que jsonb_folhas ja expunha.
-      v_cond := v_cond || ' AND (' || (
+      v_cond := v_cond || ' AND ((' || (
         SELECT string_agg(
           format(
             'EXISTS (SELECT 1 FROM public.jsonb_folhas(t0.%1$I) f WHERE lower(f.chave) = ANY(%2$L) AND (f.valor = ANY(%3$L) OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%3$L))))',
@@ -169,7 +198,7 @@ BEGIN
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
-      ) || ')';
+      ) || '))';
 
       v_novos := (
         SELECT string_agg(
