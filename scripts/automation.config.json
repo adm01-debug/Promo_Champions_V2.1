@@ -255,6 +255,14 @@
       "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/contexto-testes.yml. O dispatcher não executa esta operação."
     },
     {
+      "id": "banco-de-teste",
+      "kind": "legacy",
+      "files": ["scripts/ci/banco-de-teste.sh"],
+      "manual": ["bash", "scripts/ci/banco-de-teste.sh"],
+      "triggers": ["manual"],
+      "reason": "Sobe o banco descartável dos testes de tela; chamado por .github/workflows/quote-to-sale-e2e.yml, pr-checks.yml e qa-exhaustive.yml. O dispatcher não executa esta operação."
+    },
+    {
       "id": "legacy-cfb6af160a6179d3",
       "kind": "legacy",
       "files": ["scripts/ci/check-claude-md-integrity.mjs"],
@@ -444,7 +452,7 @@
       "files": ["scripts/e2e-precheck.mjs"],
       "manual": ["node", "scripts/e2e-precheck.mjs"],
       "triggers": ["manual"],
-      "reason": "Legado mantido no fluxo existente; referências literais: .github/workflows/pr-checks.yml, .github/workflows/quote-to-sale-e2e.yml. O dispatcher não executa esta operação."
+      "reason": "Legado mantido no fluxo existente; referências literais: scripts/ci/banco-de-teste.sh. O dispatcher não executa esta operação."
     },
     {
       "id": "legacy-668ca0b28f465ac7",

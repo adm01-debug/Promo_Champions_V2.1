@@ -2,6 +2,10 @@
 
 ## `pr-preview`
 
+> Desde 27/12/2026 nenhum job usa este environment: os testes de tela sobem um banco descartável
+> no próprio executor (`scripts/ci/banco-de-teste.sh`) e não recebem segredo. O texto abaixo vale se
+> algum job voltar a declará-lo.
+
 **REGRA CRÍTICA: este environment NUNCA deve conter secrets reais.**
 
 O environment `pr-preview` é declarado nos jobs `e2e`, `e2e-quote-to-sale` e

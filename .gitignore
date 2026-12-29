@@ -75,3 +75,6 @@ supabase/.temp/
 # Worktrees isolados que o harness do Workflow cria por agente (um por etapa
 # executada em paralelo) — infraestrutura local, nunca conteudo de PR.
 .claude/worktrees/
+
+# Sessão que os testes de tela gravam ao entrar
+tests/e2e/.auth/

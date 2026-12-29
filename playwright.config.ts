@@ -27,6 +27,8 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
+    // A CSP de index.html só libera *.supabase.co; o banco descartável responde em 127.0.0.1.
+    bypassCSP: process.env.E2E_BANCO_DESCARTAVEL === '1',
   },
   projects: [
     // Projeto dedicado à conversão quote→sale.
