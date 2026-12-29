@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "21b124c5eb91b4746103179ab46c6380b3d4617f",
+  "commit": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
   "branch": "main",
-  "data_commit": "2026-12-29T18:53:57-03:00",
+  "data_commit": "2026-12-29T22:25:06Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d7e9106",
+    "data": "2026-12-29",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)"
+   },
    {
     "sha": "21b124c",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "f91b509",
     "data": "2026-12-29",
     "assunto": "Junta a main: #1918"
-   },
-   {
-    "sha": "6acfe90",
-    "data": "2026-12-29",
-    "assunto": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755"
    }
   ],
-  "arquivos_mudados_7d": 584,
+  "arquivos_mudados_7d": 580,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 101
+    "mudancas": 102
    },
    {
     "pasta": "src/components/conversational",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 56
+    "mudancas": 57
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 101
+    "mudancas": 102
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "arquivo": "docs/API.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 344
+    "commits": 343
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 32
+    "commits": 33
    },
    {
     "autor": "dependabot[bot]",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5190,
   "arquivos_codigo": 3606,
-  "linhas_codigo": 589922,
+  "linhas_codigo": 589095,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 30280
+   "linhas": 29453
   },
   "src/lib": {
    "arquivos": 181,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29866
+   "linhas": 29039
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

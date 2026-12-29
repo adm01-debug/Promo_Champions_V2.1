@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "21b124c5eb91b4746103179ab46c6380b3d4617f",
+  "sha": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 22:01 UTC",
+  "generated_at": "2026-12-29 23:17 UTC",
   "files_total": 5195,
   "code_files": 4732,
   "code_lines": 687378
@@ -422309,10 +422309,20 @@
   }
  },
  "git": {
-  "sha": "21b124c5eb91b4746103179ab46c6380b3d4617f",
+  "sha": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d7e9106",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "21b124c",
     "date": "2026-12-29",
@@ -422606,16 +422616,13 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1868 from adm01-debug/claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032",
     "files": []
-   },
-   {
-    "sha": "6a9d1c7",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "src/integrations/supabase/types.ts",
+    6
+   ],
    [
     "package-lock.json",
     6
@@ -422625,12 +422632,8 @@
     6
    ],
    [
-    "src/integrations/supabase/types.ts",
-    5
-   ],
-   [
     "supabase/schema.sql",
-    4
+    5
    ],
    [
     "deno.lock",
