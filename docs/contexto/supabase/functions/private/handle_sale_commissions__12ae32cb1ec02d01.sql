@@ -23,6 +23,9 @@ BEGIN
         (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
         OR
         (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
+        OR
+        -- Venda ja ganha que deixa de ser teste: a comissao nasce agora.
+        (TG_OP = 'UPDATE' AND OLD.eh_teste AND NOT NEW.eh_teste AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed'))
     ) THEN
         v_target_closer_id := COALESCE(NEW.closer_id, NEW.salesperson_id);
 

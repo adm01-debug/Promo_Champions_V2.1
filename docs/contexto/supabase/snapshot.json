@@ -128,6 +128,45 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "tabela",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "marca_de_teste_aplicada",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "registro",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "marca_de_teste_aplicada",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "marcado_em",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "marca_de_teste_aplicada",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "sale_id",
         "nullable": false,
         "position": 1,
@@ -16072,6 +16111,19 @@
         "schema": "public",
         "table": "commissions",
         "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Comissao de venda ou de conta de teste. Nao e aprovada nem paga, e fica fora de todo indicador de negocio.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "eh_teste",
+        "nullable": false,
+        "position": 25,
+        "schema": "public",
+        "table": "commissions",
+        "type": "boolean"
       },
       {
         "comment": "Coluna id da tabela public.committee_coverage_history. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
@@ -46585,6 +46637,19 @@
         "type": "deal_status"
       },
       {
+        "comment": "Venda de teste ou de demonstracao. Nao gera comissao, bonus, XP nem meta, e fica fora de todo indicador de negocio.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "eh_teste",
+        "nullable": false,
+        "position": 51,
+        "schema": "public",
+        "table": "sales",
+        "type": "boolean"
+      },
+      {
         "comment": "Identificador único da disputa.",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -65460,6 +65525,24 @@
         "ref_table": null,
         "schema": "private",
         "table": "comissao_percentual_dp",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tabela",
+          "registro"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (tabela, registro)",
+        "name": "marca_de_teste_aplicada_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "marca_de_teste_aplicada",
         "type": "PRIMARY KEY",
         "validated": true
       },
@@ -92745,9 +92828,13 @@
             {
               "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [
             "private.fn_provisiona_comissao_do_pedido",
@@ -93378,7 +93465,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "9c9f8f1544dfbd48",
+        "definition_sha": "d59d7f9c2609396c",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -93412,9 +93499,13 @@
             {
               "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.auto_create_commission",
@@ -93490,9 +93581,13 @@
             {
               "file": "supabase/migrations/20261230230000_comissao_provisoria_firme_em_15_dias.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.fn_comissao_motivo_de_nao_firmar"
@@ -93936,7 +94031,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "5388dba702572809",
+        "definition_sha": "f10ba200d24e06ad",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -94396,12 +94491,17 @@
             {
               "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
               "hits": 5
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.pedido_e_de_teste",
+            "private.tg_sales_herda_marca_de_teste",
             "public.tg_orders_herda_marca_de_teste",
             "public.tg_quotes_herda_marca_de_teste"
           ],
@@ -94472,9 +94572,13 @@
             {
               "file": "supabase/migrations/20270346000000_vendedor_de_verdade_e_pedido_de_teste.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.champions_fato_publicar",
@@ -94975,9 +95079,13 @@
             {
               "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.progressive_goal_from_sale"
@@ -95012,9 +95120,13 @@
             {
               "file": "supabase/migrations/20270320000000_arena_metas_progressivas_e_ultrapassagem.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -95027,7 +95139,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "1e2bbbd6db30c4af",
+        "definition_sha": "f6308616cc1fc5ea",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -95502,6 +95614,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_alteracao_pedido_prazo",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.commissions.trg_commissions_de_teste"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "10f49d7b9b012fff",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_commissions_de_teste",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -96026,6 +96175,80 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_quotes_validade_da_proposta",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_sales_herda_marca_de_teste"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6aa588cfcdb79713",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_sales_herda_marca_de_teste",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.trg_sales_marca_a_comissao"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "f4a909619a045807",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_sales_marca_a_comissao",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -96872,6 +97095,44 @@
         "security_definer": false,
         "strict": false,
         "volatility": "immutable"
+      },
+      {
+        "args": "p_sale_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_commissions_de_teste",
+            "public.enqueue_webhook_event"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b0475c312a0b2ef9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "venda_e_de_teste",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -98629,7 +98890,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8935711fdfd92a2d",
+        "definition_sha": "30b1664025c0fe53",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -98682,7 +98943,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "f25839f76c01f936",
+        "definition_sha": "b426fca8283d5c37",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -103272,7 +103533,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0ba551d48d6ce559",
+        "definition_sha": "6a527c1461518678",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -107334,7 +107595,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 115,
+          "code_total_files": 116,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -109419,7 +109680,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "e1aa5b4b26865f2e",
+        "definition_sha": "08ec0d47cace8859",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -109634,7 +109895,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 245,
+          "code_total_files": 246,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -109844,7 +110105,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 245,
+          "code_total_files": 246,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -116056,9 +116317,13 @@
             {
               "file": "supabase/migrations/20261201234500_winloss_webhook_outbox.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270347000000_venda_de_teste_fora_da_comissao_e_da_meta.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [
@@ -124663,6 +124928,21 @@
         "predicate": null,
         "schema": "private",
         "table": "comissao_percentual_dp"
+      },
+      {
+        "columns": [
+          "tabela",
+          "registro"
+        ],
+        "definition": "CREATE UNIQUE INDEX marca_de_teste_aplicada_pkey ON private.marca_de_teste_aplicada USING btree (tabela, registro)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "marca_de_teste_aplicada_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "marca_de_teste_aplicada"
       },
       {
         "columns": [
@@ -140375,6 +140655,21 @@
         "method": "gin",
         "name": "idx_sales_product_name_trgm",
         "predicate": null,
+        "schema": "public",
+        "table": "sales"
+      },
+      {
+        "columns": [
+          "salesperson_id",
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_sales_reais ON public.sales USING btree (salesperson_id, created_at) WHERE (NOT eh_teste)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_sales_reais",
+        "predicate": "(NOT eh_teste)",
         "schema": "public",
         "table": "sales"
       },
@@ -157477,6 +157772,11 @@
         "name": "20270346000000_vendedor_de_verdade_e_pedido_de_teste",
         "statements": null,
         "version": "20270346000000"
+      },
+      {
+        "name": "20270347000000_venda_de_teste_fora_da_comissao_e_da_meta",
+        "statements": null,
+        "version": "20270347000000"
       }
     ],
     "policies": [
@@ -171368,6 +171668,21 @@
         "schema": "private"
       },
       {
+        "comment": "Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "marca_de_teste_aplicada",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
         "comment": null,
         "from_extension": false,
         "is_partition": false,
@@ -179186,6 +179501,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER trg_commissions_de_teste BEFORE INSERT OR UPDATE OF status, eh_teste ON commissions FOR EACH ROW EXECUTE FUNCTION private.tg_commissions_de_teste()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_commissions_de_teste",
+        "level": "ROW",
+        "name": "trg_commissions_de_teste",
+        "schema": "public",
+        "status": "enabled",
+        "table": "commissions",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_enforce_status_transition BEFORE UPDATE OF status ON commissions FOR EACH ROW EXECUTE FUNCTION enforce_status_transition()",
         "events": "UPDATE",
         "function": "public.enforce_status_transition",
@@ -181309,7 +181635,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, deleted_at ON sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale()",
+        "definition": "CREATE TRIGGER trg_meta_progressiva_venda AFTER INSERT OR DELETE OR UPDATE OF status, amount, salesperson_id, closer_id, client_id, client_name, deleted_at, eh_teste ON sales FOR EACH ROW EXECUTE FUNCTION private.progressive_goal_from_sale()",
         "events": "INSERT OR DELETE OR UPDATE",
         "function": "private.progressive_goal_from_sale",
         "level": "ROW",
@@ -181358,6 +181684,28 @@
         "function": "private.registra_desfecho_da_venda",
         "level": "ROW",
         "name": "trg_registra_desfecho_da_venda",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_sales_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, salesperson_id, closer_id, client_name, eh_teste ON sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_herda_marca_de_teste()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_sales_herda_marca_de_teste",
+        "level": "ROW",
+        "name": "trg_sales_herda_marca_de_teste",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_sales_marca_a_comissao AFTER UPDATE ON sales FOR EACH ROW WHEN (old.eh_teste IS DISTINCT FROM new.eh_teste) EXECUTE FUNCTION private.tg_sales_marca_a_comissao()",
+        "events": "UPDATE",
+        "function": "private.tg_sales_marca_a_comissao",
+        "level": "ROW",
+        "name": "trg_sales_marca_a_comissao",
         "schema": "public",
         "status": "enabled",
         "table": "sales",
@@ -181419,7 +181767,7 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER trg_winloss_enqueue_from_sale AFTER INSERT OR UPDATE OF status ON sales FOR EACH ROW EXECUTE FUNCTION tg_winloss_enqueue_from_sale()",
+        "definition": "CREATE TRIGGER trg_winloss_enqueue_from_sale AFTER INSERT OR UPDATE OF status ON sales FOR EACH ROW WHEN (NOT new.eh_teste) EXECUTE FUNCTION tg_winloss_enqueue_from_sale()",
         "events": "INSERT OR UPDATE",
         "function": "public.tg_winloss_enqueue_from_sale",
         "level": "ROW",

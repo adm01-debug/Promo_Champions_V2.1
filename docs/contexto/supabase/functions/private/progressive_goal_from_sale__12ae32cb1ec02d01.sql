@@ -23,13 +23,14 @@ BEGIN
 
     -- Le o estado ATUAL da linha: outro gatilho pode ter atualizado a venda
     -- depois da imagem em NEW (ex.: atribuicao automatica de vendedor).
-    SELECT status, salesperson_id, amount, deleted_at, closed_at
+    SELECT status, salesperson_id, amount, deleted_at, closed_at, eh_teste
       INTO v_venda
       FROM public.sales
      WHERE id = v_sale_id;
 
     IF FOUND AND v_venda.status = ANY (v_ganhas)
-       AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL THEN
+       AND v_venda.deleted_at IS NULL AND v_venda.salesperson_id IS NOT NULL
+       AND NOT v_venda.eh_teste THEN
       v_vendedor := v_venda.salesperson_id;
       v_valor := GREATEST(v_venda.amount, 0);
     END IF;
@@ -45,7 +46,7 @@ BEGIN
         RETURN NULL;
       END IF;
       IF TG_OP = 'UPDATE' THEN
-        IF OLD.status = ANY (v_ganhas) AND OLD.salesperson_id IS NOT NULL THEN
+        IF OLD.status = ANY (v_ganhas) AND OLD.salesperson_id IS NOT NULL AND NOT OLD.eh_teste THEN
           RETURN NULL;
         END IF;
       END IF;

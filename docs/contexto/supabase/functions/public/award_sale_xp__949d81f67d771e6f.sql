@@ -21,7 +21,7 @@ BEGIN
     RAISE EXCEPTION 'Autenticação obrigatória' USING ERRCODE = '28000';
   END IF;
 
-  SELECT id, salesperson_id, amount, status, client_name
+  SELECT id, salesperson_id, amount, status, client_name, eh_teste
     INTO v_sale
     FROM public.sales
    WHERE id = p_sale_id;
@@ -36,6 +36,10 @@ BEGIN
   IF v_sale.status IS NULL
      OR NOT (v_sale.status = ANY (ARRAY['completed','won','closed'])) THEN
     RETURN jsonb_build_object('awarded', false, 'reason', 'sale_not_won');
+  END IF;
+
+  IF v_sale.eh_teste THEN
+    RETURN jsonb_build_object('awarded', false, 'reason', 'test_sale');
   END IF;
 
   IF v_sale.salesperson_id IS NULL THEN

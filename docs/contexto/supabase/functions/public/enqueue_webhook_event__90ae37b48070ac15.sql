@@ -9,6 +9,13 @@ BEGIN
     RETURN false;
   END IF;
 
+  -- Dado de teste nao sai para outro sistema.
+  IF (p_source_table = 'sales' AND private.venda_e_de_teste(p_source_id))
+     OR (p_source_table = 'quotes' AND EXISTS (SELECT 1 FROM public.quotes q WHERE q.id = p_source_id AND q.eh_teste))
+     OR (p_source_table = 'clients' AND EXISTS (SELECT 1 FROM public.clients c WHERE c.id = p_source_id AND c.eh_teste)) THEN
+    RETURN false;
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1
       FROM public.webhooks w

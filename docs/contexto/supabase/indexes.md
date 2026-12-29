@@ -6,6 +6,7 @@ Uso e tamanho em `stats.md`.
 |---|---|---|---|---|---|---|
 | private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
+| private.marca_de_teste_aplicada | marca_de_teste_aplicada_pkey | btree | tabela, registro | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
 | private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
@@ -1112,6 +1113,7 @@ Uso e tamanho em `stats.md`.
 | public.sales | idx_sales_pipeline_id | btree | pipeline_id | não | sim |  |
 | public.sales | idx_sales_product_id | btree | product_id | não | sim |  |
 | public.sales | idx_sales_product_name_trgm | gin | product_name | não | sim |  |
+| public.sales | idx_sales_reais | btree | salesperson_id, created_at | não | sim | `(NOT eh_teste)` |
 | public.sales | idx_sales_salesperson_status | btree | salesperson_id, status | não | sim |  |
 | public.sales | idx_sales_sdr_id | btree | sdr_id | não | sim |  |
 | public.sales | idx_sales_source | btree | source | não | sim |  |

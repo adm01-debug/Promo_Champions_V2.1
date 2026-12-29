@@ -42,6 +42,7 @@
 | 22 | `firme_em` | `timestamp with time zone` | sim |  |  | Quando a comissão deixou de ser provisória. NULL = ainda provisória. |
 | 23 | `confirmada_pelo_sistema` | `boolean` | não | `false` |  | true quando quem tornou a comissão firme foi o processo automático dos 15 dias, não uma pessoa. |
 | 24 | `alerta_financeiro_em` | `timestamp with time zone` | sim |  |  | Último aviso ao Financeiro de pedido sem compra nem NF (máximo 1 por semana). |
+| 25 | `eh_teste` | `boolean` | não | `false` |  | Comissao de venda ou de conta de teste. Nao e aprovada nem paga, e fica fora de todo indicador de negocio. |
 
 
 ## Constraints
@@ -103,6 +104,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
+| trg_commissions_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_commissions_de_teste |
 | trg_enforce_status_transition | BEFORE | UPDATE | ROW | enabled | public.enforce_status_transition |
 | trg_trava_percentual_comissao_fechada | BEFORE | UPDATE | ROW | enabled | private.fn_trava_percentual_comissao_fechada |
 | update_commissions_updated_at | BEFORE | UPDATE | ROW | enabled | public.update_updated_at_column |

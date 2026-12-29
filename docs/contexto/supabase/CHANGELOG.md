@@ -2,6 +2,18 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 00:50 UTC
+
+- **colunas** adicionado (5): `private.marca_de_teste_aplicada.marcado_em`, `private.marca_de_teste_aplicada.registro`, `private.marca_de_teste_aplicada.tabela`, `public.commissions.eh_teste`, `public.sales.eh_teste`
+- **constraints** adicionado (1): `private.marca_de_teste_aplicada.marca_de_teste_aplicada_pkey`
+- **functions** adicionado (4): `private.tg_commissions_de_teste()`, `private.tg_sales_herda_marca_de_teste()`, `private.tg_sales_marca_a_comissao()`, `private.venda_e_de_teste(p_sale_id uuid)`
+- **functions** alterado (17): `private.check_is_first_activation(p_client_id uuid, p_sale_id uuid)`, `private.fn_comissao_motivo_de_nao_firmar(p_comissao_id uuid)`, `private.fn_commission_rule_for(p_salesperson_id uuid, p_category text, p_amount numeric, p_month date)`, `private.fn_email_corporativo(p_email text)`, `private.handle_sale_commissions()`, `private.orcamento_e_de_teste(p_client_id uuid, p_vendedor uuid, p_client_name text)`, `private.pedido_e_de_teste(p_order_id uuid)`, `private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)`, `private.progressive_goal_from_sale()`, `public.award_bonus_if_eligible(_bonus_id uuid, _computed_amount numeric, _bonus_kind text)`, `public.award_sale_xp(p_sale_id uuid)`, `public.enqueue_webhook_event(p_event text, p_source_table text, p_source_id uuid, p_payload jsonb)`, `public.get_current_salesperson_id()`, `public.indicadores_360_champions(p_chave text)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.tg_winloss_enqueue_from_sale()`
+- **indexes** adicionado (2): `private.marca_de_teste_aplicada_pkey`, `public.idx_sales_reais`
+- **migrations** adicionado (1): `20270347000000_20270347000000_venda_de_teste_fora_da_comissao_e_da_meta`
+- **tabelas** adicionado (1): `private.marca_de_teste_aplicada`
+- **triggers** adicionado (3): `public.commissions.trg_commissions_de_teste`, `public.sales.trg_sales_herda_marca_de_teste`, `public.sales.trg_sales_marca_a_comissao`
+- **triggers** alterado (2): `public.sales.trg_meta_progressiva_venda`, `public.sales.trg_winloss_enqueue_from_sale`
+
 ## 2026-12-28 22:25 UTC
 
 - **colunas** adicionado (36): `public.evento_inbox.motivo`, `public.evento_inbox_sem_tratador.mais_antigo`, `public.evento_inbox_sem_tratador.mais_recente`, `public.evento_inbox_sem_tratador.origem`, `public.evento_inbox_sem_tratador.quantidade`, `public.evento_inbox_sem_tratador.tipo`, `public.order_items.eh_frete`, `public.order_items.fornecimento`, `public.order_items.gifts_produto_id`, `public.order_items.gifts_variante_id`, `public.order_items.ncm`, `public.order_items.tamanho`, `public.orders.cliente_cnpj`, `public.orders.cliente_inscricao_estadual`, `public.orders.cliente_razao_social`, `public.orders.condicao_pagamento`, `public.orders.entregas`, `public.orders.etapa`, `public.orders.etapa_em`, `public.orders.tipo_pedido`, `public.pedido_fato.criado_em`, `public.pedido_fato.detalhe`, `public.pedido_fato.etapa`, `public.pedido_fato.evento_id`, `public.pedido_fato.id`, `public.pedido_fato.ocorrido_em`, `public.pedido_fato.order_id`, `public.pedido_fato.order_item_id`, `public.pedido_fato.quantidade`, `public.pedido_fato.referencia`, `public.pedido_fato.tipo`, `public.pedido_fato.titulo`, `public.quote_items.color_name`, `public.quote_items.gifts_item_id`, `public.quotes.dados_pedido`, `public.salespeople.eh_teste`

@@ -78,7 +78,8 @@ BEGIN
   -- ---- 4. P01.F2.I04 meta do mes ----
   SELECT sum(g.goal_amount) INTO v_meta
     FROM public.sales_goals g
-   WHERE g.month = v_inicio_mes;
+   WHERE g.month = v_inicio_mes
+     AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.id = g.salesperson_id AND s.eh_teste);
   IF v_hoje >= c_estreia AND v_meta IS NOT NULL AND v_meta > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P01.F2.I04',
@@ -156,7 +157,8 @@ BEGIN
   SELECT count(*), COALESCE(sum(cm.commission_amount), 0)
     INTO v_n_pedidos, v_faturado
     FROM public.commissions cm
-   WHERE (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
+   WHERE cm.eh_teste = false
+     AND (cm.created_at AT TIME ZONE 'America/Sao_Paulo')::date BETWEEN GREATEST(v_inicio_mes, c_estreia) AND v_fim_mes;
   IF v_n_pedidos > 0 THEN
     v_itens := v_itens || jsonb_build_object(
       'codigo', 'P02.F6.I06',

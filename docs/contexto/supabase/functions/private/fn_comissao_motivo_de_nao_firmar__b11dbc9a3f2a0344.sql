@@ -15,6 +15,7 @@ BEGIN
     SELECT * INTO v_c FROM public.commissions WHERE id = p_comissao_id;
     IF v_c.id IS NULL THEN RETURN 'comissao_ausente'; END IF;
     IF v_c.firme_em IS NOT NULL THEN RETURN 'ja_firme'; END IF;
+    IF v_c.eh_teste THEN RETURN 'comissao_de_teste'; END IF;
 
     -- Trava de dado: sem pedido não houve formalização, logo não há provisão.
     IF v_c.pedido_id IS NULL THEN RETURN 'sem_pedido'; END IF;

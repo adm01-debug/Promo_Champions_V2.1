@@ -30,7 +30,7 @@ BEGIN
 
   -- Deriva salesperson_id do usuário autenticado (impossível forjar)
   SELECT id INTO _sp_id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1;
-  IF _sp_id IS NULL THEN
+  IF _sp_id IS NULL OR EXISTS (SELECT 1 FROM public.salespeople WHERE id = _sp_id AND eh_teste) THEN
     RETURN NULL;
   END IF;
 
@@ -55,7 +55,7 @@ BEGIN
     SELECT COALESCE(SUM(amount), 0) INTO _mtd_revenue
     FROM public.sales
     WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL;
+      AND deleted_at IS NULL AND NOT eh_teste;
     _eligible := _mtd_revenue >= _milestone;
 
   ELSIF jsonb_typeof(_trigger->'rank_top') = 'number' THEN
@@ -75,7 +75,7 @@ BEGIN
              RANK() OVER (ORDER BY SUM(COALESCE((to_jsonb(s)->>'total_amount')::numeric, (to_jsonb(s)->>'amount')::numeric)) DESC) AS pos
       FROM public.sales s
       WHERE status IN ('completed', 'won', 'closed')
-        AND deleted_at IS NULL
+        AND deleted_at IS NULL AND NOT eh_teste
         AND COALESCE(closed_at, updated_at) >= _period_start
         AND COALESCE(closed_at, updated_at) < (_period_start + interval '1 month')
       GROUP BY salesperson_id
@@ -93,7 +93,7 @@ BEGIN
 
   ELSIF (_trigger->'first_sale') = 'true'::jsonb THEN
     SELECT count(*) INTO _total_sales FROM public.sales
-    WHERE salesperson_id = _sp_id AND deleted_at IS NULL;
+    WHERE salesperson_id = _sp_id AND deleted_at IS NULL AND NOT eh_teste;
     _eligible := _total_sales >= 1;
 
   ELSE
@@ -127,7 +127,7 @@ BEGIN
     SELECT COALESCE(SUM(amount), 0) INTO _base_amount
     FROM public.sales
     WHERE salesperson_id = _sp_id AND created_at >= _period_start
-      AND deleted_at IS NULL;
+      AND deleted_at IS NULL AND NOT eh_teste;
     _pct := COALESCE(_bonus.bonus_amount, 0);
     _valor := round(_base_amount * _pct / 100.0, 2);
   ELSE

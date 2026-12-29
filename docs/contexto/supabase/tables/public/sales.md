@@ -68,6 +68,7 @@
 | 48 | `delete_reason` | `text` | sim |  |  | Motivo informado para marcar o negócio como excluído. |
 | 49 | `version` | `integer` | não | `1` |  | Número da versão do registro usado para controle de concorrência otimista. |
 | 50 | `deal_status` | `deal_status` | sim | ` CASE     WHEN (status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) THEN 'completed'::deal_status     WHEN (status = ANY (ARRAY['lost'::text, 'cancelled'::text])) THEN 'lost'::deal_status     WHEN (status = 'qualified'::text) THEN 'qualified'::deal_status     WHEN (status = 'proposal'::text) THEN 'proposal'::deal_status     WHEN (status = 'negotiation'::text) THEN 'negotiation'::deal_status     WHEN (status = ANY (ARRAY['pending'::text, 'lead'::text, 'prospecting'::text, 'open'::text, 'in_progress'::text])) THEN 'pending'::deal_status     ELSE NULL::deal_status END` | s | Status normalizado do negócio, derivado de status conforme a expressão da coluna. |
+| 51 | `eh_teste` | `boolean` | não | `false` |  | Venda de teste ou de demonstracao. Nao gera comissao, bonus, XP nem meta, e fica fora de todo indicador de negocio. |
 
 
 ## Constraints
@@ -171,6 +172,7 @@
 | idx_sales_pipeline_id | btree | pipeline_id | não | sim |  | `CREATE INDEX idx_sales_pipeline_id ON public.sales USING btree (pipeline_id)` |
 | idx_sales_product_id | btree | product_id | não | sim |  | `CREATE INDEX idx_sales_product_id ON public.sales USING btree (product_id)` |
 | idx_sales_product_name_trgm | gin | product_name | não | sim |  | `CREATE INDEX idx_sales_product_name_trgm ON public.sales USING gin (product_name gin_trgm_ops)` |
+| idx_sales_reais | btree | salesperson_id, created_at | não | sim | `(NOT eh_teste)` | `CREATE INDEX idx_sales_reais ON public.sales USING btree (salesperson_id, created_at) WHERE (NOT eh_teste)` |
 | idx_sales_salesperson_status | btree | salesperson_id, status | não | sim |  | `CREATE INDEX idx_sales_salesperson_status ON public.sales USING btree (salesperson_id, status)` |
 | idx_sales_sdr_id | btree | sdr_id | não | sim |  | `CREATE INDEX idx_sales_sdr_id ON public.sales USING btree (sdr_id)` |
 | idx_sales_source | btree | source | não | sim |  | `CREATE INDEX idx_sales_source ON public.sales USING btree (source)` |
@@ -358,6 +360,8 @@
 | trg_record_sale_stage_transition | AFTER | INSERT OR UPDATE | ROW | enabled | public.record_sale_stage_transition |
 | trg_refresh_ranking_apos_venda | AFTER | INSERT OR DELETE OR UPDATE | STATEMENT | enabled | private.refresh_ranking_after_sales_change |
 | trg_registra_desfecho_da_venda | AFTER | INSERT OR UPDATE | ROW | enabled | private.registra_desfecho_da_venda |
+| trg_sales_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_sales_herda_marca_de_teste |
+| trg_sales_marca_a_comissao | AFTER | UPDATE | ROW | enabled | private.tg_sales_marca_a_comissao |
 | trg_sales_motivo_de_perda_da_lista | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_sales_motivo_de_perda_da_lista |
 | trg_sales_stamp_closed_at | BEFORE | INSERT OR UPDATE | ROW | enabled | public.trg_sales_stamp_closed_at |
 | trg_ultrapassagem_ranking_ins | AFTER | INSERT | STATEMENT | enabled | private.notify_rank_overtake |
