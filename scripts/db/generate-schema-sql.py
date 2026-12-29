@@ -134,12 +134,14 @@ views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as de
 mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
 L1="\n-- ==========================================================\n-- %s\n-- ==========================================================\n"
 VIEWOPT=' WITH (security_invoker = true)'
-A(L1 % ('7. VIEWS (%d)' % len(views)))
+# 7.1 vem antes de 7: view comunica pode ler uma materialized view
+# (public.competitive_ranking le public.mv_competitive_ranking).
+A(L1 % ('7. MATERIALIZED VIEWS (%d)' % len(mvs)))
+for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
+A(L1 % ('7.1 VIEWS (%d)' % len(views)))
 for v in views:
     # security_invoker: a view roda com os direitos de quem consulta, nao do dono.
     A('CREATE OR REPLACE VIEW %s.%s%s AS\n%s;\n\n'%(v['sch'],v['nome'],VIEWOPT, v['def'].rstrip()))
-A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
-for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
 idx=q("select pg_get_indexdef(i.indexrelid) as def from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relname not in (select conname from pg_constraint) order by 1")
 A(L1 % ('7.2 INDEXES (%d)' % len(idx)))
 for i in idx: A('%s;\n'%i['def'])

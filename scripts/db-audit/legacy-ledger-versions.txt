@@ -240,6 +240,8 @@
 20260726202547
 20260726202805
 20261208540000
+# 20270262000000 (evento_sem_destino_fica_na_outbox): a unica funcao dela, eventos_publicar, foi substituida pela de
+# 20270299000000_barramento_kit_0207.sql, igual a de producao. Fato sem destino fica em evento_publicacao_falha.
 20270262000000
 20270263000000
 20270264000000
@@ -256,6 +258,9 @@
 20270278000000
 20270279000000
 20270280000000
+# 20270281000000 (funcoes_divergentes_reaplicadas): reaplicou duas funcoes que ja estao na main, iguais as de producao:
+# purge_old_telemetry em 20261230160000_auditoria_guardada_para_sempre.sql e decide_approval_request em
+# 20261230170000_alcada_desconto_parametrizada.sql.
 20270281000000
 20270283000000
 20270284000000
