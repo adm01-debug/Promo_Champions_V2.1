@@ -72,6 +72,8 @@
 | 51 | `data_evento` | `date` | sim |  |  | Data em que o cliente precisa receber o material (evento, entrada em estoque, data de uso). Base da folga de prazo. |
 | 52 | `eh_teste` | `boolean` | não | `false` |  | Orcamento de teste/demonstracao. Fica fora de todo indicador de negocio. |
 | 53 | `dados_pedido` | `jsonb` | sim |  |  | Bloco do Gifts para o pedido: tipo, entregas, cliente (faturamento) e pagamento. Copiado para orders quando o pedido nasce. |
+| 54 | `gifts_situacao_em` | `timestamp with time zone` | sim |  |  | Hora, no Gifts, do ultimo aviso de situacao aplicado. Aviso mais velho que ela nao muda nada. |
+| 55 | `reaberto_em` | `timestamp with time zone` | sim |  |  | Quando o orcamento voltou a rascunho porque foi reaberto no Gifts. |
 
 
 ## Constraints

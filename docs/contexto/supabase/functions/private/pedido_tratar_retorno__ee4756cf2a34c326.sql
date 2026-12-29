@@ -185,7 +185,10 @@ BEGIN
 
     IF e.tipo = 'credito.decidido' THEN
       PERFORM public.aplicar_decisao_credito(o.id, d->>'decisao', (d->>'limite_aprovado')::numeric,
-                                             (d->>'parcelas_max')::integer, d->>'motivo_codigo');
+                                             (d->>'parcelas_max')::integer, d->>'motivo_codigo',
+                                             p_sinal_percentual => (d->>'sinal_percentual')::numeric,
+                                             p_modo_fiscal => NULLIF(d->>'modo_fiscal', ''),
+                                             p_motivo_recusa => CASE WHEN d->>'motivo_codigo' IN ('credito', 'margem', 'outro') THEN d->>'motivo_codigo' END);
     END IF;
 
     v_nova := private.pedido_etapa_calcular(o.id);

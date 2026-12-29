@@ -1021,3 +1021,12 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270349000000 | [20270349000000_cliente_pediu_mudanca_no_orcamento](migrations/20270349000000_20270349000000_cliente_pediu_mudanca_no_orcamento.sql) | 0 |
 | 20270350000000 | [20270350000000_administrador_corrige_marca_de_teste](migrations/20270350000000_20270350000000_administrador_corrige_marca_de_teste.sql) | 0 |
 | 20270351000000 | [20270351000000_aprovador_previsto_antes_da_conta](migrations/20270351000000_20270351000000_aprovador_previsto_antes_da_conta.sql) | 0 |
+| 20270352000000 | [20270352000000_sinal_e_modo_fiscal_do_financeiro](migrations/20270352000000_20270352000000_sinal_e_modo_fiscal_do_financeiro.sql) | 0 |
+| 20270352100000 | [20270352100000_aviso_de_comissao_paga_chega_ao_administrador](migrations/20270352100000_20270352100000_aviso_de_comissao_paga_chega_ao_administrador.sql) | 0 |
+| 20270353000000 | [20270353000000_cancelamento_de_pedido_com_aprovacao](migrations/20270353000000_20270353000000_cancelamento_de_pedido_com_aprovacao.sql) | 0 |
+| 20270354000000 | [20270354000000_modo_fiscal_desconhecido_a_conferir](migrations/20270354000000_20270354000000_modo_fiscal_desconhecido_a_conferir.sql) | 0 |
+| 20270355000000 | [20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil](migrations/20270355000000_20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil.sql) | 0 |
+| 20270356000000 | [20270356000000_vendas_antigas_da_fila_viram_historico](migrations/20270356000000_20270356000000_vendas_antigas_da_fila_viram_historico.sql) | 0 |
+| 20270367000000 | [20270367000000_acesso_segue_o_departamento_pessoal](migrations/20270367000000_20270367000000_acesso_segue_o_departamento_pessoal.sql) | 0 |
+| 20270368000000 | [20270368000000_conquista_de_territorio_volta_a_cobrir_update](migrations/20270368000000_20270368000000_conquista_de_territorio_volta_a_cobrir_update.sql) | 0 |
+| 20270369000000 | [20270369000000_varredura_de_pii_cabe_no_tempo](migrations/20270369000000_20270369000000_varredura_de_pii_cabe_no_tempo.sql) | 0 |

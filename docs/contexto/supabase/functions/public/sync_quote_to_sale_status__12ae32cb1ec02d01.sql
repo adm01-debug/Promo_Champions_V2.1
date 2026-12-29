@@ -19,6 +19,8 @@ BEGIN
     RETURN NEW;
   END IF;
   v_pipeline_status := CASE
+    -- Reaberto no Gifts: o cartao fica na etapa em que estava, sem passar por Ativacao.
+    WHEN NEW.status = 'draft' AND TG_OP = 'UPDATE' AND NEW.reaberto_em IS DISTINCT FROM OLD.reaberto_em THEN v_current_sale_status
     WHEN NEW.status = 'draft'    THEN 'lead'
     WHEN NEW.status = 'sent'     THEN 'proposal'
     WHEN NEW.status = 'approved' THEN 'closed'

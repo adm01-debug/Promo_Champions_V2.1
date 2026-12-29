@@ -5,9 +5,14 @@ CREATE OR REPLACE FUNCTION private.tg_orders_guarda_formalizado()
  SET search_path TO ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NULL
-     OR OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered')
-     OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
+  IF auth.uid() IS NULL OR current_setting('champions.alteracao_pedido', true) = OLD.id::text THEN
+    RETURN NEW;
+  END IF;
+  IF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled' THEN
+    RAISE EXCEPTION '[CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  IF OLD.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN
     RETURN NEW;
   END IF;
   IF NEW.status = 'pending'

@@ -55,6 +55,14 @@
 | 34 | `condicao_pagamento` | `text` | sim |  |  | Condicao de pagamento como esta no aceite. |
 | 35 | `etapa` | `text` | sim |  |  | Etapa em que todos os itens ja chegaram, calculada dos avisos em pedido_fato. Nula: nenhum aviso ainda. |
 | 36 | `etapa_em` | `timestamp with time zone` | sim |  |  | Quando a etapa mudou pela ultima vez. |
+| 37 | `sinal_percentual` | `numeric(5,2)` | sim |  |  | Sinal exigido, de 0 a 100. Definido pelo Financeiro na analise de credito. |
+| 38 | `sinal_valor` | `numeric(12,2)` | sim |  |  | Valor do sinal, em reais, como o Financeiro calculou. |
+| 39 | `modo_fiscal` | `text` | sim |  |  | Como a nota sai: remessa_e_venda_apos_entrega ou venda_na_saida. Definido pelo Financeiro. |
+| 40 | `modo_fiscal_versao` | `integer` | sim |  |  | Versao do modo fiscal no Financeiro: 1 na aprovacao, mais 1 a cada mudanca. So sobe. |
+| 41 | `modo_fiscal_em` | `timestamp with time zone` | sim |  |  |  |
+| 42 | `modo_fiscal_motivo` | `text` | sim |  |  | Por que o modo fiscal mudou, nas palavras do Financeiro. Vazio enquanto vale o da aprovacao. |
+| 43 | `credit_refusal_reason` | `text` | sim |  |  | Por que o Financeiro reprovou: credito, margem ou outro. |
+| 44 | `modo_fiscal_a_conferir` | `text` | sim |  |  | Modo fiscal que o Financeiro mandou e o Champions nao conhece, como veio. Vazio quando modo_fiscal vale. |
 
 
 ## Constraints
@@ -62,13 +70,18 @@
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
 | orders_client_id_fkey | FOREIGN KEY | `FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| orders_credit_refusal_reason_check | CHECK | `CHECK (credit_refusal_reason = ANY (ARRAY['credito'::text, 'margem'::text, 'outro'::text]))` |  |  | sim |
 | orders_credit_status_check | CHECK | `CHECK (credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text]))` |  |  | sim |
 | orders_entregas_check | CHECK | `CHECK (jsonb_typeof(entregas) = 'array'::text)` |  |  | sim |
+| orders_modo_fiscal_check | CHECK | `CHECK (modo_fiscal = ANY (ARRAY['remessa_e_venda_apos_entrega'::text, 'venda_na_saida'::text]))` |  |  | sim |
+| orders_modo_fiscal_versao_check | CHECK | `CHECK (modo_fiscal_versao > 0)` |  |  | sim |
 | orders_order_number_key | UNIQUE | `UNIQUE (order_number)` |  |  | sim |
 | orders_pkey | PRIMARY KEY | `PRIMARY KEY (id)` |  |  | sim |
 | orders_prazo_avaliacao_id_fkey | FOREIGN KEY | `FOREIGN KEY (prazo_avaliacao_id) REFERENCES comercial_politica_avaliacao(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_quote_id_fkey | FOREIGN KEY | `FOREIGN KEY (quote_id) REFERENCES quotes(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | orders_salesperson_id_fkey | FOREIGN KEY | `FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
+| orders_sinal_percentual_check | CHECK | `CHECK (sinal_percentual >= 0::numeric AND sinal_percentual <= 100::numeric)` |  |  | sim |
+| orders_sinal_valor_check | CHECK | `CHECK (sinal_valor >= 0::numeric)` |  |  | sim |
 | orders_status_check | CHECK | `CHECK (status = ANY (ARRAY['pending'::text, 'confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text, 'cancelled'::text]))` |  |  | sim |
 | orders_tipo_pedido_check | CHECK | `CHECK (tipo_pedido = ANY (ARRAY['padrao'::text, 'evento'::text, 'urgente'::text, 'amostra'::text, 'reposicao'::text]))` |  |  | sim |
 | orders_total_non_negative | CHECK | `CHECK (total IS NULL OR total >= 0::numeric)` |  |  | sim |
@@ -79,6 +92,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| private.pedido_cancelamento | pedido_cancelamento_order_id_fkey | order_id | RESTRICT |
 | public.alteracao_pedido | alteracao_pedido_order_id_fkey | order_id | RESTRICT |
 | public.commissions | commissions_pedido_id_fkey | pedido_id | SET NULL |
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |
@@ -178,6 +192,7 @@
 | trg_orders_copia_vinculo_singu | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_copia_vinculo_singu |
 | trg_orders_guarda_formalizado | BEFORE | UPDATE | ROW | enabled | private.tg_orders_guarda_formalizado |
 | trg_orders_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_orders_herda_marca_de_teste |
+| trg_orders_so_o_financeiro_define | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_so_o_financeiro_define |
 | trg_provisao_comissao_na_formalizacao | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_provisao_comissao_na_formalizacao |
 | trg_publica_pedido_formalizado | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_pedido_formalizado |
 | trg_publica_status_do_pedido | AFTER | INSERT OR UPDATE | ROW | enabled | public.tg_publica_status_do_pedido |

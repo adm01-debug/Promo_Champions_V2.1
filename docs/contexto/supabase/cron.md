@@ -87,3 +87,4 @@ Horários em UTC. Execuções recentes em `cron-runs.md`.
 | 316 | conceder-badges-ranking-mensal | `17 4 1 * *` | sim | postgres | postgres | `SELECT private.conceder_badges_ranking_mensal();` |
 | 317 | alteracao-pedido-cobrar-30min | `*/30 11-21 * * 1-5` | sim | postgres | postgres | `SELECT private.alteracao_pedido_cobrar_atraso();` |
 | 318 | pedido-formalizado-pendentes-30min | `*/30 * * * *` | sim | postgres | postgres | `SELECT private.pedido_formalizado_tentar_pendentes();` |
+| 319 | acesso-dp-aplicar-15min | `7-59/15 * * * *` | sim | postgres | postgres | `SELECT private.acesso_aplicar();` |

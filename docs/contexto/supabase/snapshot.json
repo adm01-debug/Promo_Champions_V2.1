@@ -11,6 +11,162 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "dp_colaborador_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "acao",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vale_de",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": true,
+        "position": 5,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "ocorrido_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "recebido_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aplicado_em",
+        "nullable": true,
+        "position": 8,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": true,
+        "position": 9,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "auth_user_id",
+        "nullable": true,
+        "position": 10,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "resultado",
+        "nullable": true,
+        "position": 11,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "text"
+      },
+      {
+        "comment": "acesso: o DP mandou retirar ou devolver o Champions. cadastro: a pessoa foi desligada ou voltou. par: o administrador desfez um par errado.",
+        "default": "'acesso'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": false,
+        "position": 12,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "area",
         "nullable": false,
         "position": 1,
@@ -783,6 +939,227 @@
         "position": 36,
         "schema": "private",
         "table": "orders_visiveis",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "mensagem_cliente",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_por",
+        "nullable": true,
+        "position": 5,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "solicitado_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "material_comprado",
+        "nullable": false,
+        "position": 7,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": "Cancelado na hora por quem pediu: pedido ainda nao confirmado e sem pagamento.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "direto",
+        "nullable": false,
+        "position": 8,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "status",
+        "nullable": false,
+        "position": 9,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decidido_por",
+        "nullable": true,
+        "position": 10,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "decidido_em",
+        "nullable": true,
+        "position": 11,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "observacao",
+        "nullable": true,
+        "position": 12,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "fase",
+        "nullable": true,
+        "position": 13,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "destino_do_sinal",
+        "nullable": true,
+        "position": 14,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "email",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "pedido_direcao",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "registrado_por",
+        "nullable": true,
+        "position": 2,
+        "schema": "private",
+        "table": "pedido_direcao",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "registrado_em",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "pedido_direcao",
         "type": "timestamp with time zone"
       },
       {
@@ -38122,6 +38499,110 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": "Sinal exigido, de 0 a 100. Definido pelo Financeiro na analise de credito.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sinal_percentual",
+        "nullable": true,
+        "position": 37,
+        "schema": "public",
+        "table": "orders",
+        "type": "numeric(5,2)"
+      },
+      {
+        "comment": "Valor do sinal, em reais, como o Financeiro calculou.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sinal_valor",
+        "nullable": true,
+        "position": 38,
+        "schema": "public",
+        "table": "orders",
+        "type": "numeric(12,2)"
+      },
+      {
+        "comment": "Como a nota sai: remessa_e_venda_apos_entrega ou venda_na_saida. Definido pelo Financeiro.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "modo_fiscal",
+        "nullable": true,
+        "position": 39,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Versao do modo fiscal no Financeiro: 1 na aprovacao, mais 1 a cada mudanca. So sobe.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "modo_fiscal_versao",
+        "nullable": true,
+        "position": 40,
+        "schema": "public",
+        "table": "orders",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "modo_fiscal_em",
+        "nullable": true,
+        "position": 41,
+        "schema": "public",
+        "table": "orders",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Por que o modo fiscal mudou, nas palavras do Financeiro. Vazio enquanto vale o da aprovacao.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "modo_fiscal_motivo",
+        "nullable": true,
+        "position": 42,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Por que o Financeiro reprovou: credito, margem ou outro.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "credit_refusal_reason",
+        "nullable": true,
+        "position": 43,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
+        "comment": "Modo fiscal que o Financeiro mandou e o Champions nao conhece, como veio. Vazio quando modo_fiscal vale.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "modo_fiscal_a_conferir",
+        "nullable": true,
+        "position": 44,
+        "schema": "public",
+        "table": "orders",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -45714,6 +46195,32 @@
         "type": "jsonb"
       },
       {
+        "comment": "Hora, no Gifts, do ultimo aviso de situacao aplicado. Aviso mais velho que ela nao muda nada.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "gifts_situacao_em",
+        "nullable": true,
+        "position": 54,
+        "schema": "public",
+        "table": "quotes",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": "Quando o orcamento voltou a rascunho porque foi reaberto no Gifts.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "reaberto_em",
+        "nullable": true,
+        "position": 55,
+        "schema": "public",
+        "table": "quotes",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.quotes_inbound. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -50875,7 +51382,7 @@
         "type": "jsonb"
       },
       {
-        "comment": "pending | processing | delivered | dead | historico (venda anterior a 13/12/2026, guardada sem enviar ao Finance; ver 20261219640000).",
+        "comment": "pending | processing | delivered | dead | quarentena (espera decisao) | historico (venda antiga ou de teste, guardada sem enviar ao Financeiro).",
         "default": "'pending'::text",
         "generated": null,
         "identity": null,
@@ -69247,6 +69754,74 @@
     "constraints": [
       {
         "columns": [
+          "acao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (acao = ANY (ARRAY['revogar'::text, 'provisionar'::text]))",
+        "name": "acesso_dp_acao_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "origem"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (origem = ANY (ARRAY['acesso'::text, 'cadastro'::text, 'par'::text]))",
+        "name": "acesso_dp_origem_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id)",
+        "name": "acesso_dp_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "resultado"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (resultado = ANY (ARRAY['bloqueado'::text, 'liberado'::text, 'sem_conta'::text, 'superado'::text, 'unico_administrador'::text, 'retirada_vale'::text]))",
+        "name": "acesso_dp_resultado_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "acesso_dp",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "area"
         ],
         "deferrable": false,
@@ -69436,6 +70011,238 @@
         "schema": "private",
         "table": "marca_de_teste_historico",
         "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "decidido_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "pedido_cancelamento_decidido_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "destino_do_sinal"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (destino_do_sinal = ANY (ARRAY['devolver'::text, 'credito_cliente'::text]))",
+        "name": "pedido_cancelamento_destino_do_sinal_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "material_comprado",
+          "direto",
+          "status",
+          "destino_do_sinal"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status <> 'aprovado'::text OR COALESCE(destino_do_sinal =\nCASE\n    WHEN material_comprado = 'nao'::text OR direto AND material_comprado <> 'sim'::text THEN 'devolver'::text\n    ELSE 'credito_cliente'::text\nEND, false))",
+        "name": "pedido_cancelamento_destino_segue_a_compra",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "material_comprado"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (material_comprado = ANY (ARRAY['sim'::text, 'nao'::text, 'nao_confirmado'::text]))",
+        "name": "pedido_cancelamento_material_comprado_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "mensagem_cliente"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (length(mensagem_cliente) >= 3 AND length(mensagem_cliente) <= 2000)",
+        "name": "pedido_cancelamento_mensagem_cliente_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "motivo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (length(motivo) >= 5 AND length(motivo) <= 1000)",
+        "name": "pedido_cancelamento_motivo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT",
+        "name": "pedido_cancelamento_order_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "pedido_cancelamento_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "solicitado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "pedido_cancelamento_solicitado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "status"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text, 'recusado'::text, 'desistido'::text]))",
+        "name": "pedido_cancelamento_status_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_cancelamento",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "email"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (email = lower(btrim(email)) AND email ~~ '%_@_%._%'::text)",
+        "name": "pedido_direcao_email_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_direcao",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "email"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (email)",
+        "name": "pedido_direcao_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "pedido_direcao",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "registrado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "pedido_direcao_registrado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "private",
+        "table": "pedido_direcao",
+        "type": "FOREIGN KEY",
         "validated": true
       },
       {
@@ -70691,8 +71498,8 @@
       {
         "columns": [
           "status",
-          "prova_cliente_id",
-          "aprovada_em"
+          "aprovada_em",
+          "prova_cliente_id"
         ],
         "deferrable": false,
         "definition": "CHECK (status <> 'aplicada'::text OR prova_cliente_id IS NOT NULL AND aprovada_em IS NOT NULL)",
@@ -75050,8 +75857,8 @@
       },
       {
         "columns": [
-          "vigencia_fim",
-          "vigencia_inicio"
+          "vigencia_inicio",
+          "vigencia_fim"
         ],
         "deferrable": false,
         "definition": "CHECK (vigencia_fim IS NULL OR vigencia_fim >= vigencia_inicio)",
@@ -75384,8 +76191,8 @@
       },
       {
         "columns": [
-          "fim",
-          "inicio"
+          "inicio",
+          "fim"
         ],
         "deferrable": false,
         "definition": "CHECK (fim >= inicio)",
@@ -80031,8 +80838,8 @@
       },
       {
         "columns": [
-          "external_source",
-          "external_id"
+          "external_id",
+          "external_source"
         ],
         "deferrable": false,
         "definition": "UNIQUE (external_source, external_id)",
@@ -82249,8 +83056,8 @@
       },
       {
         "columns": [
-          "completed_at",
-          "started_at"
+          "started_at",
+          "completed_at"
         ],
         "deferrable": false,
         "definition": "CHECK (completed_at IS NULL OR completed_at >= started_at)",
@@ -83155,6 +83962,23 @@
       },
       {
         "columns": [
+          "credit_refusal_reason"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (credit_refusal_reason = ANY (ARRAY['credito'::text, 'margem'::text, 'outro'::text]))",
+        "name": "orders_credit_refusal_reason_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "credit_status"
         ],
         "deferrable": false,
@@ -83177,6 +84001,40 @@
         "deferrable": false,
         "definition": "CHECK (jsonb_typeof(entregas) = 'array'::text)",
         "name": "orders_entregas_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "modo_fiscal"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (modo_fiscal = ANY (ARRAY['remessa_e_venda_apos_entrega'::text, 'venda_na_saida'::text]))",
+        "name": "orders_modo_fiscal_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "modo_fiscal_versao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (modo_fiscal_versao > 0)",
+        "name": "orders_modo_fiscal_versao_check",
         "on_delete": null,
         "on_update": null,
         "ref_columns": [],
@@ -83276,6 +84134,40 @@
         "schema": "public",
         "table": "orders",
         "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "sinal_percentual"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (sinal_percentual >= 0::numeric AND sinal_percentual <= 100::numeric)",
+        "name": "orders_sinal_percentual_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "sinal_valor"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (sinal_valor >= 0::numeric)",
+        "name": "orders_sinal_valor_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "orders",
+        "type": "CHECK",
         "validated": true
       },
       {
@@ -86014,8 +86906,8 @@
       },
       {
         "columns": [
-          "storage_path",
-          "quote_id"
+          "quote_id",
+          "storage_path"
         ],
         "deferrable": false,
         "definition": "CHECK (storage_path IS NULL OR storage_path ~~ (quote_id::text || '/%'::text))",
@@ -88884,8 +89776,8 @@
       },
       {
         "columns": [
-          "order_id",
-          "event"
+          "event",
+          "order_id"
         ],
         "deferrable": false,
         "definition": "UNIQUE (order_id, event)",
@@ -91222,8 +92114,8 @@
       },
       {
         "columns": [
-          "moderate_days",
-          "mild_days"
+          "mild_days",
+          "moderate_days"
         ],
         "deferrable": false,
         "definition": "CHECK (moderate_days > mild_days)",
@@ -91240,8 +92132,8 @@
       },
       {
         "columns": [
-          "critical_days",
-          "moderate_days"
+          "moderate_days",
+          "critical_days"
         ],
         "deferrable": false,
         "definition": "CHECK (critical_days > moderate_days)",
@@ -95745,6 +96637,15 @@
           "jobname": "pedido-formalizado-pendentes-30min",
           "schedule": "*/30 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "SELECT private.acesso_aplicar();",
+          "database": "postgres",
+          "jobid": 319,
+          "jobname": "acesso-dp-aplicar-15min",
+          "schedule": "7-59/15 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -95806,6 +96707,129 @@
     ],
     "foreign_servers": [],
     "functions": [
+      {
+        "args": "p_agora timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+              "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [
+            "319:acesso-dp-aplicar-15min"
+          ],
+          "db": [
+            "private.acesso_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Aplica os avisos de acesso do Departamento Pessoal cuja data chegou.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "eaac719c7fc5e18c",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "acesso_aplicar",
+        "owner": "postgres",
+        "returns": "integer",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_dp text, p_agora timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "private.acesso_aplicar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b17fe56335e7c6f7",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "acesso_retirada_em_vigor",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "eea8287d304ee833",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "acesso_tratar_evento",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
       {
         "args": "p_salesperson_id uuid, p_xp_amount integer, p_source text",
         "callers": {
@@ -96757,6 +97781,7 @@
           "code_total_files": 6,
           "cron": [],
           "db": [
+            "private.pedido_cancelamento_efetivar",
             "private.pedido_formalizado_publicar",
             "public.tg_publica_status_do_pedido"
           ],
@@ -97178,6 +98203,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_uid uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "d9d1ce301ad0618a",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "conta_desativada",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_evento_id uuid",
         "callers": {
           "code": [
@@ -97192,9 +98252,13 @@
             {
               "file": "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -97221,6 +98285,44 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_user uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_decidir",
+            "public.pedido_cancelamento_listar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "a30bd654eefd2d2c",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "e_da_direcao",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "p_motivo text",
@@ -97691,7 +98793,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "945cd440006f8e31",
+        "definition_sha": "4e5d304bef3851ef",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -97927,6 +99029,47 @@
         "security_definer": false,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_uid uuid, p_agora timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "private.acesso_aplicar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "80469f478003818b",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "ha_outro_administrador",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -98470,6 +99613,122 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_modo text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270352000000_sinal_e_modo_fiscal_do_financeiro.sql",
+              "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270354000000_modo_fiscal_desconhecido_a_conferir.sql",
+              "hits": 6
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.aplicar_decisao_credito",
+            "public.aplicar_modo_fiscal"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "abbd7691f0e92474",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "modo_fiscal_nome",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_order_id uuid, p_valor text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270354000000_modo_fiscal_desconhecido_a_conferir.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.aplicar_decisao_credito"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "0a536425129140bf",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "modo_fiscal_pedir_conferencia",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_user uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_listar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "572bf774993ce451",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "nome_da_conta",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "",
         "callers": {
           "code": [
@@ -98623,6 +99882,202 @@
         "language": "sql",
         "leakproof": false,
         "name": "orcamento_e_de_teste",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_users uuid[], p_order_id uuid, p_titulo text, p_texto text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_cancelamento_chamar",
+            "private.pedido_cancelamento_efetivar",
+            "public.pedido_cancelamento_decidir"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "6c39c9d9bef7fef8",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_avisar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_previa",
+            "public.pedido_cancelamento_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "ccc8f129734f7506",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_caminho",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_decidir",
+            "public.pedido_cancelamento_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "a8b81a3c4291bbe9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_chamar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_por uuid, p_observacao text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_decidir",
+            "public.pedido_cancelamento_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "1fe0bf341b1789cb",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_efetivar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_salesperson_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270358000000_quem_grava_cada_item.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [
+            "public.pedido_cancelamento_listar",
+            "public.pedido_cancelamento_previa",
+            "public.pedido_cancelamento_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "1bf198b9d26465dc",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_ve",
         "owner": "postgres",
         "returns": "boolean",
         "schema": "private",
@@ -98830,6 +100285,7 @@
           "cron": [],
           "db": [
             "private.pedido_etapa_calcular",
+            "private.pedido_material_comprado",
             "private.pedido_tratar_retorno"
           ],
           "triggers": [],
@@ -98986,6 +100442,45 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.pedido_cancelamento_caminho",
+            "public.pedido_cancelamento_decidir",
+            "public.pedido_cancelamento_solicitar"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "900ddb23d402c5be",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_material_comprado",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb",
         "callers": {
           "code": [
@@ -99123,9 +100618,13 @@
             {
               "file": "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.pedido_tratar_retorno",
@@ -99204,9 +100703,13 @@
             {
               "file": "supabase/migrations/20270362000000_cliente_respondeu_para_a_cadencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -99219,7 +100722,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "02124b23a4bfa9dc",
+        "definition_sha": "3af18a95604cda90",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -100296,7 +101799,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "43946b868ada4f83",
+        "definition_sha": "456428ffd86257ae",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -100345,6 +101848,47 @@
         "returns": "trigger",
         "schema": "private",
         "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270352000000_sinal_e_modo_fiscal_do_financeiro.sql",
+              "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270354000000_modo_fiscal_desconhecido_a_conferir.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 2,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.trg_orders_so_o_financeiro_define"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "b27b4d202c7faea0",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_orders_so_o_financeiro_define",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": false,
         "strict": false,
         "volatility": "volatile"
       },
@@ -102307,12 +103851,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.",
+        "comment": "F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao. 'completo'=false quando alguma tabela falhou (varredura parcial).",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "8f73ba528138b8f4",
+        "definition_sha": "d8c487cb2695ed66",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -102328,7 +103872,7 @@
         "volatility": "volatile"
       },
       {
-        "args": "p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text",
+        "args": "p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text, p_sinal_percentual numeric, p_sinal_valor numeric, p_modo_fiscal text, p_modo_fiscal_versao integer, p_motivo_recusa text",
         "callers": {
           "code": [
             {
@@ -102361,7 +103905,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "c19c1ba032f38485",
+        "definition_sha": "12ebd367c8045f84",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -102373,6 +103917,41 @@
         "returns": "jsonb",
         "schema": "public",
         "security_definer": false,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/receive-credit-decision/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Mudanca do modo fiscal feita pelo Financeiro depois da aprovacao. Versao antiga nao muda nada; recusa com motivo quando nao cabe mais.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2b9329ba1d9fdbea",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "aplicar_modo_fiscal",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
         "strict": false,
         "volatility": "volatile"
       },
@@ -110505,9 +112084,13 @@
             {
               "file": "supabase/migrations/20270358000000_quem_grava_cada_item.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.tg_order_items_linha_do_gifts",
@@ -112104,10 +113687,11 @@
               "hits": 5
             }
           ],
-          "code_total_files": 119,
+          "code_total_files": 120,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
+            "private.pedido_cancelamento_ve",
             "private.tg_excecao_pedido_minimo_confere",
             "public.add_league_weekly_xp",
             "public.add_salesperson_xp",
@@ -113684,7 +115268,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 183,
+          "code_total_files": 184,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -113737,6 +115321,8 @@
             "public.hard_delete_record",
             "public.manual_xp_adjustment",
             "public.next_dialer_item",
+            "public.pedido_direcao_definir",
+            "public.pedido_direcao_listar",
             "public.search_call_library",
             "public.update_call_recording_diarization",
             "public.update_call_recording_transcript",
@@ -114409,7 +115995,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 249,
+          "code_total_files": 250,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -114620,7 +116206,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 249,
+          "code_total_files": 250,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -115374,7 +116960,7 @@
         "comment": "F2720: troca por p_nome toda folha string cuja chave esteja em p_chaves e cujo valor seja identificador de p_alvos.",
         "config": null,
         "definition": null,
-        "definition_sha": "5cac6e98daa54f27",
+        "definition_sha": "c643741e1f257019",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -115384,36 +116970,6 @@
         "name": "jsonb_pii_reescrever",
         "owner": "postgres",
         "returns": "jsonb",
-        "schema": "public",
-        "security_definer": false,
-        "strict": false,
-        "volatility": "immutable"
-      },
-      {
-        "args": "p_valor jsonb, p_alvos text[]",
-        "callers": {
-          "code": [],
-          "code_total_files": 0,
-          "cron": [],
-          "db": [
-            "public.anonymize_jsonb_pii"
-          ],
-          "triggers": [],
-          "views": []
-        },
-        "comment": "F2720: pre-filtro de custo baixo para a varredura de PII; nunca descarta linha que jsonb_folhas aceitaria.",
-        "config": null,
-        "definition": null,
-        "definition_sha": "c3534acba9f0f35b",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
-        "is_trigger_fn": false,
-        "kind": "function",
-        "language": "sql",
-        "leakproof": false,
-        "name": "jsonb_pii_tem_alvo",
-        "owner": "postgres",
-        "returns": "boolean",
         "schema": "public",
         "security_definer": false,
         "strict": false,
@@ -116440,6 +117996,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/functions/receive-quote-sync/index.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Aviso de situacao vindo do Gifts: reabre o orcamento enviado, vencido ou recusado e devolve o cartao ao funil. O resto nao muda nada.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "107849160e3d6cf6",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "orcamento_situacao_do_gifts",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_permitidos text[], _origem text, _em_iframe boolean",
         "callers": {
           "code": [
@@ -116514,6 +118105,251 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid, p_aprovar boolean, p_observacao text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Aprova ou recusa: gestao comercial antes da compra, direcao depois ou sem resposta de Compras. Aprovado, cancela o pedido e avisa os setores.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "e566b5f2f235a269",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_decidir",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Quem pediu, ou a gestao, desiste antes da decisao.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "f549344bc2fcbc0b",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_desistir",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Cancelamentos de um pedido, ou os abertos que a pessoa pode ver, com o que ela pode fazer em cada um.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "af1fc7c48108ccc5",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_listar",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, order_id uuid, numero text, motivo text, mensagem_cliente text, solicitado_por text, solicitado_em timestamp with time zone, material_comprado text, direto boolean, status text, decidido_por text, decidido_em timestamp with time zone, observacao text, destino_do_sinal text, posso_decidir boolean, posso_desistir boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "O caminho do cancelamento deste pedido agora: direto, gestao, direcao ou nao_cancela.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "4d65b59e1cc83111",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_previa",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid, p_motivo text, p_mensagem_cliente text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Pede o cancelamento, com motivo e o que o cliente escreveu. Nao confirmado e sem pagamento, cancela na hora.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "496c507f9cb0c4d7",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_cancelamento_solicitar",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_email text, p_ativo boolean",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Administrador inclui ou tira alguem da direcao, pelo e-mail.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2377feb87b583047",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_direcao_definir",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useCancelamentoPedido.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Quem e a direcao, e se ja tem conta. So administrador.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "930b874f895802b3",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_direcao_listar",
+        "owner": "postgres",
+        "returns": "TABLE(email text, nome text, tem_conta boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "p_id uuid",
@@ -116855,11 +118691,16 @@
             {
               "file": "supabase/migrations/20270353000000_cancelamento_de_pedido_com_aprovacao.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 11,
+          "code_total_files": 12,
           "cron": [],
           "db": [
+            "private.pedido_cancelamento_ve",
             "private.pedido_setores_pode",
             "private.tg_excecao_pedido_minimo_confere",
             "public.alteracao_pedido_cancelar",
@@ -116874,6 +118715,9 @@
             "public.comercial_desconto_solicitar",
             "public.comercial_parametro_orcamento_definir",
             "public.decide_approval_request",
+            "public.pedido_cancelamento_decidir",
+            "public.pedido_cancelamento_desistir",
+            "public.pedido_cancelamento_listar",
             "public.pedido_envio_parcial_decidir",
             "public.pedido_envio_parcial_fila",
             "public.pedido_envio_parcial_solicitar"
@@ -119797,7 +121641,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "f4609e70a1cd9846",
+        "definition_sha": "7e77413e9c8d8f30",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -129673,6 +131517,49 @@
     "indexes": [
       {
         "columns": [
+          "vale_de"
+        ],
+        "definition": "CREATE INDEX acesso_dp_a_aplicar ON private.acesso_dp USING btree (vale_de) WHERE (aplicado_em IS NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "acesso_dp_a_aplicar",
+        "predicate": "(aplicado_em IS NULL)",
+        "schema": "private",
+        "table": "acesso_dp"
+      },
+      {
+        "columns": [
+          "evento_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX acesso_dp_pkey ON private.acesso_dp USING btree (evento_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "acesso_dp_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "acesso_dp"
+      },
+      {
+        "columns": [
+          "dp_colaborador_id",
+          "vale_de"
+        ],
+        "definition": "CREATE INDEX acesso_dp_por_colaborador ON private.acesso_dp USING btree (dp_colaborador_id, vale_de DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "acesso_dp_por_colaborador",
+        "predicate": null,
+        "schema": "private",
+        "table": "acesso_dp"
+      },
+      {
+        "columns": [
           "area",
           "email"
         ],
@@ -129773,6 +131660,63 @@
         "predicate": null,
         "schema": "private",
         "table": "marca_de_teste_historico"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_cancelamento_pkey ON private.pedido_cancelamento USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_cancelamento_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "pedido_cancelamento"
+      },
+      {
+        "columns": [
+          "order_id",
+          "solicitado_em"
+        ],
+        "definition": "CREATE INDEX pedido_cancelamento_por_pedido ON private.pedido_cancelamento USING btree (order_id, solicitado_em DESC)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_cancelamento_por_pedido",
+        "predicate": null,
+        "schema": "private",
+        "table": "pedido_cancelamento"
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_cancelamento_um_por_vez ON private.pedido_cancelamento USING btree (order_id) WHERE (status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text]))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_cancelamento_um_por_vez",
+        "predicate": "(status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text]))",
+        "schema": "private",
+        "table": "pedido_cancelamento"
+      },
+      {
+        "columns": [
+          "email"
+        ],
+        "definition": "CREATE UNIQUE INDEX pedido_direcao_pkey ON private.pedido_direcao USING btree (email)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "pedido_direcao_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "pedido_direcao"
       },
       {
         "columns": [
@@ -151689,6 +153633,24 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "private.pedido_cancelamento.pedido_cancelamento_decidido_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "private.pedido_cancelamento.pedido_cancelamento_solicitado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "private.pedido_direcao.pedido_direcao_registrado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['encerrada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.alteracao_pedido.alteracao_pedido_encerrada_por_fkey",
         "severity": "BAIXA"
@@ -162693,6 +164655,51 @@
         "name": "20270351000000_aprovador_previsto_antes_da_conta",
         "statements": null,
         "version": "20270351000000"
+      },
+      {
+        "name": "20270352000000_sinal_e_modo_fiscal_do_financeiro",
+        "statements": null,
+        "version": "20270352000000"
+      },
+      {
+        "name": "20270352100000_aviso_de_comissao_paga_chega_ao_administrador",
+        "statements": null,
+        "version": "20270352100000"
+      },
+      {
+        "name": "20270353000000_cancelamento_de_pedido_com_aprovacao",
+        "statements": null,
+        "version": "20270353000000"
+      },
+      {
+        "name": "20270354000000_modo_fiscal_desconhecido_a_conferir",
+        "statements": null,
+        "version": "20270354000000"
+      },
+      {
+        "name": "20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil",
+        "statements": null,
+        "version": "20270355000000"
+      },
+      {
+        "name": "20270356000000_vendas_antigas_da_fila_viram_historico",
+        "statements": null,
+        "version": "20270356000000"
+      },
+      {
+        "name": "20270367000000_acesso_segue_o_departamento_pessoal",
+        "statements": null,
+        "version": "20270367000000"
+      },
+      {
+        "name": "20270368000000_conquista_de_territorio_volta_a_cobrir_update",
+        "statements": [],
+        "version": "20270368000000"
+      },
+      {
+        "name": "20270369000000_varredura_de_pii_cabe_no_tempo",
+        "statements": [],
+        "version": "20270369000000"
       }
     ],
     "policies": [
@@ -176677,6 +178684,21 @@
     ],
     "tables": [
       {
+        "comment": "Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "acesso_dp",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
         "comment": "Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.",
         "from_extension": false,
         "is_partition": false,
@@ -176742,6 +178764,36 @@
         "is_partition": false,
         "kind": "table",
         "name": "marca_de_teste_historico",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
+        "comment": "Pedidos de cancelamento e a decisao de cada um. O id e o champions_cancelamento_id que vai para os setores.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "pedido_cancelamento",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
+        "comment": "Quem e a direcao: decide cancelamento de pedido com material ja comprado. Uma pessoa basta.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "pedido_direcao",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,
@@ -185672,6 +187724,17 @@
         "function": "public.tg_orders_herda_marca_de_teste",
         "level": "ROW",
         "name": "trg_orders_herda_marca_de_teste",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_orders_so_o_financeiro_define BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, modo_fiscal_a_conferir, credit_refusal_reason ON orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.tg_orders_so_o_financeiro_define",
+        "level": "ROW",
+        "name": "trg_orders_so_o_financeiro_define",
         "schema": "public",
         "status": "enabled",
         "table": "orders",

@@ -22,7 +22,7 @@
 | 2 | `event` | `text` | não | `'venda.aprovada'::text` |  |  |
 | 3 | `order_id` | `uuid` | não |  |  |  |
 | 4 | `payload` | `jsonb` | não |  |  |  |
-| 5 | `status` | `text` | não | `'pending'::text` |  | pending \| processing \| delivered \| dead \| historico (venda anterior a 13/12/2026, guardada sem enviar ao Finance; ver 20261219640000). |
+| 5 | `status` | `text` | não | `'pending'::text` |  | pending \| processing \| delivered \| dead \| quarentena (espera decisao) \| historico (venda antiga ou de teste, guardada sem enviar ao Financeiro). |
 | 6 | `attempts` | `integer` | não | `0` |  |  |
 | 7 | `last_error` | `text` | sim |  |  |  |
 | 8 | `next_attempt_at` | `timestamp with time zone` | não | `now()` |  |  |

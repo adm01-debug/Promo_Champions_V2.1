@@ -11,6 +11,9 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | MÉDIA | rls_no_policies | public.indicadores_360_chaves | RLS ligado sem policies: inacessível via API (só service_role). |
 | MÉDIA | rls_no_policies | public.report_embed_rate | RLS ligado sem policies: inacessível via API (só service_role). |
 | BAIXA | fk_without_index | private.alteracao_pedido_aprovador_previsto.alteracao_pedido_aprovador_previsto_registrado_por_fkey | FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | private.pedido_cancelamento.pedido_cancelamento_decidido_por_fkey | FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | private.pedido_cancelamento.pedido_cancelamento_solicitado_por_fkey | FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | private.pedido_direcao.pedido_direcao_registrado_por_fkey | FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_encerrada_por_fkey | FK sem índice nas colunas ['encerrada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_prova_cliente_id_fkey | FK sem índice nas colunas ['prova_cliente_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_solicitado_por_fkey | FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |

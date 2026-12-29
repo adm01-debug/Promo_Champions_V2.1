@@ -1,6 +1,6 @@
 # CONTEXTO PARA AGENTES DE IA — ÍNDICE ÚNICO
 
-> Gerado automaticamente por indice.py · 2026-12-29 16:40 UTC · HEAD `533b743d3e` · Não edite à mão.
+> Gerado automaticamente por indice.py · 2026-12-29 17:05 UTC · HEAD `533b743d3e` · Não edite à mão.
 
 Um sistema, três fontes de verdade, três produtores independentes. **Leia este arquivo e vá direto à fonte certa.** Cada fato tem um dono: se duas fontes discordarem, vale o dono.
 
@@ -8,9 +8,9 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 
 | Preciso de… | Fonte (dona do fato) | Onde ler | Estado |
 |---|---|---|---|
-| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 17 min atrás (coleta 2026-12-29 16:23 UTC) |
-| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 77 min atrás (coleta 2026-12-29 15:22 UTC) |
-| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 18 min atrás (coleta 2026-12-29 16:21 UTC) |
+| Regras que não podem ser quebradas: RLS por operação, estados e transições, validações, fórmulas, prazos, erros de negócio, testes como especificação, inconsistências código×schema (NÃO VERIFICADO) e regras humanas (`manual/`) | **regras de negócio** | `docs/contexto/regras/07-REGRAS-DE-NEGOCIO.md` | ok · 42 min atrás (coleta 2026-12-29 16:23 UTC) |
+| Tabelas, colunas, RLS/políticas, funções, triggers, cron, storage, lints — **como está em produção agora** | **banco real** | `docs/contexto/supabase/README.md` | ok · 5 min atrás (coleta 2026-12-29 17:00 UTC) |
+| Rotas, telas, módulos, hooks, edge functions, grafo de dependências, testes, scripts, convenções | **código** | `docs/contexto/codigo/INDEX.md` | ok · 44 min atrás (coleta 2026-12-29 16:21 UTC) |
 
 ## Ordem de leitura antes de qualquer tarefa ou planejamento
 
@@ -57,11 +57,14 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/storage.md`
 - `docs/contexto/supabase/tables.md`
 - `docs/contexto/supabase/tables/_supabase_internal_triggers.md`
+- `docs/contexto/supabase/tables/private/acesso_dp.md`
 - `docs/contexto/supabase/tables/private/alteracao_pedido_aprovador_previsto.md`
 - `docs/contexto/supabase/tables/private/comissao_percentual_dp.md`
 - `docs/contexto/supabase/tables/private/marca_de_teste_aplicada.md`
 - `docs/contexto/supabase/tables/private/marca_de_teste_correcao.md`
 - `docs/contexto/supabase/tables/private/marca_de_teste_historico.md`
+- `docs/contexto/supabase/tables/private/pedido_cancelamento.md`
+- `docs/contexto/supabase/tables/private/pedido_direcao.md`
 - `docs/contexto/supabase/tables/private/progressive_goal_sales.md`
 - `docs/contexto/supabase/tables/private/territorios_antes_20270348.md`
 - `docs/contexto/supabase/tables/private/vendedor_dp.md`
@@ -105,10 +108,7 @@ Um sistema, três fontes de verdade, três produtores independentes. **Leia este
 - `docs/contexto/supabase/tables/public/cadence_ab_assignments.md`
 - `docs/contexto/supabase/tables/public/cadence_ab_tests.md`
 - `docs/contexto/supabase/tables/public/cadence_advanced_stats.md`
-- `docs/contexto/supabase/tables/public/cadence_alert_templates.md`
-- `docs/contexto/supabase/tables/public/cadence_enrollment_rules.md`
-- `docs/contexto/supabase/tables/public/cadence_funnel_rules.md`
-- … +408
+- … +411
 
 </details>
 

@@ -4,6 +4,10 @@
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
 | private.alteracao_pedido_aprovador_previsto | registrado_por | auth.users | id | SET NULL | NO ACTION |
+| private.pedido_cancelamento | decidido_por | auth.users | id | SET NULL | NO ACTION |
+| private.pedido_cancelamento | order_id | public.orders | id | RESTRICT | NO ACTION |
+| private.pedido_cancelamento | solicitado_por | auth.users | id | SET NULL | NO ACTION |
+| private.pedido_direcao | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | private.progressive_goal_sales | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | private.vendedor_dp | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.ab_tests | cadence_ab_test_id | public.cadence_ab_tests | id | SET NULL | NO ACTION |

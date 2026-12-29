@@ -4,6 +4,9 @@ Uso e tamanho em `stats.md`.
 
 | tabela | índice | método | colunas | único | válido | predicado |
 |---|---|---|---|---|---|---|
+| private.acesso_dp | acesso_dp_a_aplicar | btree | vale_de | não | sim | `(aplicado_em IS NULL)` |
+| private.acesso_dp | acesso_dp_pkey | btree | evento_id | sim | sim |  |
+| private.acesso_dp | acesso_dp_por_colaborador | btree | dp_colaborador_id, vale_de | não | sim |  |
 | private.alteracao_pedido_aprovador_previsto | alteracao_pedido_aprovador_previsto_pkey | btree | area, email | sim | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
@@ -11,6 +14,10 @@ Uso e tamanho em `stats.md`.
 | private.marca_de_teste_correcao | marca_de_teste_correcao_pkey | btree | transacao | sim | sim |  |
 | private.marca_de_teste_historico | idx_marca_de_teste_historico_cliente | btree | client_id, feito_em | não | sim |  |
 | private.marca_de_teste_historico | marca_de_teste_historico_pkey | btree | id | sim | sim |  |
+| private.pedido_cancelamento | pedido_cancelamento_pkey | btree | id | sim | sim |  |
+| private.pedido_cancelamento | pedido_cancelamento_por_pedido | btree | order_id, solicitado_em | não | sim |  |
+| private.pedido_cancelamento | pedido_cancelamento_um_por_vez | btree | order_id | sim | sim | `(status = ANY (ARRAY['aguardando_decisao'::text, 'aprovado'::text]))` |
+| private.pedido_direcao | pedido_direcao_pkey | btree | email | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
 | private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
