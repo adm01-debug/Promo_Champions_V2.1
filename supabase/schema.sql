@@ -12561,7 +12561,7 @@ BEGIN
               WHERE a.order_id = p_order_id AND a.status = 'autorizado'
                 AND x->>'item_id' = i.id::text), 0) AS ja_autorizado
       FROM pedido p
-      LEFT JOIN public.order_items i ON i.id::text = p.item_id AND i.order_id = p_order_id
+      LEFT JOIN public.order_items i ON i.id::text = p.item_id AND i.order_id = p_order_id AND NOT i.eh_frete
      GROUP BY p.item_id, i.id, i.product_name, i.quantity
   LOOP
     IF v_linha.id IS NULL OR v_linha.vezes > 1
@@ -12580,7 +12580,7 @@ BEGIN
       'item_id', v_linha.id, 'produto', v_linha.product_name, 'quantidade', v_linha.quantidade::int);
   END LOOP;
 
-  SELECT COALESCE((SELECT sum(i.quantity) FROM public.order_items i WHERE i.order_id = p_order_id), 0)
+  SELECT COALESCE((SELECT sum(i.quantity) FROM public.order_items i WHERE i.order_id = p_order_id AND NOT i.eh_frete), 0)
        - COALESCE((SELECT sum((x->>'quantidade')::int)
                      FROM public.pedido_envio_parcial a, jsonb_array_elements(a.itens) x
                     WHERE a.order_id = p_order_id AND a.status = 'autorizado'), 0)
@@ -30388,6 +30388,8 @@ DECLARE
   v_uid uuid := auth.uid();
   v_s   public.pedido_envio_parcial%ROWTYPE;
   v_obs text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+  v_num text;
+  v_dp  text;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
@@ -30417,6 +30419,26 @@ BEGIN
      SET status = CASE WHEN p_autorizar THEN 'autorizado' ELSE 'recusado' END,
          decidido_por = v_uid, decidido_em = now(), observacao = v_obs
    WHERE id = p_id;
+
+  -- A autorizacao sai para a Logistica com o que pode ser despachado. A recusa nao sai: o pedido de autorizacao
+  -- nunca foi avisado aos setores, e sem autorizacao ninguem despacha parte.
+  IF p_autorizar THEN
+    v_num := (SELECT o.order_number FROM public.orders o WHERE o.id = v_s.order_id);
+    -- Quem pediu vai com o id do DP, nunca com e-mail.
+    v_dp := COALESCE((SELECT v.dp_colaborador_id FROM private.vendedor_dp v JOIN public.salespeople s ON s.id = v.salesperson_id
+                       WHERE s.auth_user_id = v_s.solicitado_por LIMIT 1),
+                     (SELECT NULLIF(btrim(u.raw_app_meta_data->>'dp_colaborador_id'), '') FROM auth.users u WHERE u.id = v_s.solicitado_por));
+    PERFORM private.champions_fato_publicar(
+      'pedido.decisao_tomada', 'promo_champions',
+      jsonb_build_object('pedido_numero', v_num, 'assunto', 'envio_parcial', 'decisao', 'aprovada',
+        'tomada_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        'decisoes', jsonb_build_array(jsonb_build_object('area', 'comercial', 'aprovou', true,
+          'decidida_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'))),
+        'itens', (SELECT jsonb_agg(jsonb_build_object('champions_item_id', x->>'item_id', 'quantidade', (x->>'quantidade')::int))
+                    FROM jsonb_array_elements(v_s.itens) x)),
+      jsonb_strip_nulls(jsonb_build_object('champions_pedido_id', v_s.order_id::text, 'champions_decisao_id', p_id::text, 'dp_colaborador_id', v_dp)),
+      'pedido:' || v_s.order_id || ':decisao:' || p_id || ':tomada', 1);
+  END IF;
 
   IF v_s.solicitado_por IS NOT NULL THEN
     INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)

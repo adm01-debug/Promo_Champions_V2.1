@@ -50,6 +50,7 @@ export interface OrderItemRow {
   tecnica?: string | null;
   local_aplicacao?: string | null;
   quantidade_personalizada?: number | null;
+  eh_frete?: boolean;
 }
 
 export interface OrderEventRow {

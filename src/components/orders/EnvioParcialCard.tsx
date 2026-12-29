@@ -33,7 +33,8 @@ interface Props {
 }
 
 /** Vendedor pede para despachar só uma parte; quem autoriza é o Coordenador Comercial. */
-export function EnvioParcialCard({ pedidoId, statusDoPedido, itens }: Props) {
+export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Props) {
+  const itens = linhas.filter(i => !i.eh_frete);
   const { user } = useAuth();
   const [aberto, setAberto] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
