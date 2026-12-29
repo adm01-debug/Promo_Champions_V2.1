@@ -72,11 +72,12 @@ Deno.serve(withRequestId("notify-ranking-position", async (req, _ctx) => {
     const periodStart = toBusinessDate(monthStart);
 
     const [{ data: salespeople, error: spErr }, { data: sales, error: sErr }] = await Promise.all([
-      supabase.from("salespeople").select("id, name").eq("is_active", true).limit(500),
+      supabase.from("salespeople").select("id, name").eq("is_active", true).eq("eh_teste", false).limit(500),
       supabase
         .from("sales")
         .select("salesperson_id, amount")
         .in("status", [...WON_SALE_STATUSES])
+        .eq("eh_teste", false)
         .gte("created_at", monthStart.toISOString())
         .lte("created_at", monthEnd.toISOString())
         .limit(50000),
