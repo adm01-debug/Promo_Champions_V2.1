@@ -40,7 +40,6 @@ import {
 import {
   AlertDialog,
   AlertDialogAction,
-  AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
@@ -59,14 +58,14 @@ export function JsonbPiiScanPanel() {
 
   const scan = useJsonbPiiScan();
   const identificadores = { email, telefone, ip, subjectId };
-  const podeVarrer = temIdentificador(identificadores) && !scan.isPending;
+  const _podeVarrer = temIdentificador(identificadores) && !scan.isPending;
 
   const limparResultados = () => {
     setPrevia(null);
     setAplicado(null);
   };
 
-  const handlePrevia = async () => {
+  const _handlePrevia = async () => {
     limparResultados();
     try {
       const resultado = await scan.mutateAsync({ ...identificadores, dryRun: true });
@@ -79,7 +78,7 @@ export function JsonbPiiScanPanel() {
     }
   };
 
-  const handleAplicar = async () => {
+  const _handleAplicar = async () => {
     setConfirmando(false);
     try {
       const resultado = await scan.mutateAsync({ ...identificadores, dryRun: false });
@@ -162,18 +161,16 @@ export function JsonbPiiScanPanel() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={handlePrevia} disabled={!podeVarrer} variant="outline">
-            {scan.isPending ? 'Varrendo…' : 'Ver o que seria alterado'}
+          <Button
+            variant="outline"
+            onClick={() =>
+              toast.info(
+                'Esta execução está desligada. O pedido continua registrado e em aberto, com data e responsável.'
+              )
+            }
+          >
+            Anonimizar campos livres
           </Button>
-          {previa && previa.linhas_afetadas > 0 && (
-            <Button
-              variant="destructive"
-              onClick={() => setConfirmando(true)}
-              disabled={scan.isPending}
-            >
-              Anonimizar {previa.linhas_afetadas} registro(s)
-            </Button>
-          )}
           {!temIdentificador(identificadores) && (
             <span className="text-xs text-muted-foreground">
               Preencha um identificador para liberar a varredura.
@@ -246,22 +243,18 @@ export function JsonbPiiScanPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Anonimizar campos livres?</AlertDialogTitle>
             <AlertDialogDescription>
-              Isso troca o dado do titular por um apelido anônimo em{' '}
-              {previa?.linhas_afetadas ?? 0} registro(s), sem volta. A prévia acima mostra
-              exatamente onde.
+              Esta execução está desligada. O pedido continua registrado e em aberto,
+              com data e responsável.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={scan.isPending}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={e => {
                 e.preventDefault();
-                void handleAplicar();
+                setConfirmando(false);
               }}
-              disabled={scan.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {scan.isPending ? 'Anonimizando…' : 'Anonimizar agora'}
+              Entendi
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
