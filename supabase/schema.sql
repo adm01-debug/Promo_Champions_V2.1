@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (730)
+-- 3.1 FUNCOES ANTES DAS TABELAS (729)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -27593,20 +27593,6 @@ BEGIN
   
   RETURN QUERY SELECT true, false, 'Valid'::TEXT;
 END;
-$function$;
-
-CREATE OR REPLACE FUNCTION public.varredura_de_pii_recusa_provar()
- RETURNS TABLE(pode_chamar boolean, anon_bloqueado boolean, servidor_ok boolean)
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-  SELECT has_function_privilege('authenticated',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         NOT has_function_privilege('anon',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         has_function_privilege('service_role',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE');
 $function$;
 
 CREATE OR REPLACE FUNCTION public.ve_demonstracao()
@@ -37018,7 +37004,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (730)
+-- 8. FUNCOES (729)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -64449,20 +64435,6 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.varredura_de_pii_recusa_provar()
- RETURNS TABLE(pode_chamar boolean, anon_bloqueado boolean, servidor_ok boolean)
- LANGUAGE sql
- SECURITY DEFINER
- SET search_path TO 'pg_catalog', 'public'
-AS $function$
-  SELECT has_function_privilege('authenticated',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         NOT has_function_privilege('anon',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE'),
-         has_function_privilege('service_role',
-           'public.anonymize_jsonb_pii(text, uuid, text, text, boolean)', 'EXECUTE');
-$function$;
-
 CREATE OR REPLACE FUNCTION public.ve_demonstracao()
  RETURNS boolean
  LANGUAGE sql
@@ -67192,7 +67164,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (2018)
+-- 12. GRANTS (2016)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -68332,7 +68304,6 @@ GRANT EXECUTE ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_i
 GRANT EXECUTE ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.aplicar_decisao_credito(p_order_id uuid, p_decisao text, p_limite numeric, p_parcelas integer, p_parecer text, p_sinal_percentual numeric, p_sinal_valor numeric, p_modo_fiscal text, p_modo_fiscal_versao integer, p_motivo_recusa text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.aplicar_modo_fiscal(p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text) TO service_role;
@@ -69197,7 +69168,6 @@ GRANT EXECUTE ON FUNCTION public.validate_mood_value() TO service_role;
 GRANT EXECUTE ON FUNCTION public.validate_race_event() TO service_role;
 GRANT EXECUTE ON FUNCTION public.validate_session(session_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.validate_session(session_id uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.varredura_de_pii_recusa_provar() TO service_role;
 GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.ve_demonstracao() TO service_role;
 GRANT EXECUTE ON FUNCTION public.vendedor_e_de_teste(p_vendedor uuid) TO authenticated;
