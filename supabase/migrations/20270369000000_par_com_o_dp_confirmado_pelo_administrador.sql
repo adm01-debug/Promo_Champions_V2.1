@@ -379,7 +379,7 @@ BEGIN
 
     v_vale := private.acesso_retirada_em_vigor(a.dp_colaborador_id, p_agora);
     v_fora := EXISTS (SELECT 1 FROM private.colaborador_dp x WHERE x.dp_colaborador_id = a.dp_colaborador_id AND x.confirmado_em IS NOT NULL AND NOT x.ativo);
-    IF a.acao = 'revogar' AND CASE a.origem WHEN 'acesso' THEN v_vale IS DISTINCT FROM a.evento_id ELSE NOT v_fora END THEN
+    IF a.acao = 'revogar' AND ((a.origem = 'acesso' AND v_vale IS DISTINCT FROM a.evento_id) OR (a.origem <> 'acesso' AND NOT v_fora)) THEN
       v_fez := 'superado';
     ELSIF a.acao = 'provisionar' AND (v_vale IS NOT NULL OR v_fora) THEN
       -- Mais velha que a retirada: superada. Senao e duvida, ou uma retirada de outra origem, e o administrador e avisado.
@@ -428,6 +428,7 @@ BEGIN
   RETURN v_n;
 END;
 $$;
+
 -- Igual a que esta no ar, com colaborador.desligado.
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb

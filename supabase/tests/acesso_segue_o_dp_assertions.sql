@@ -103,6 +103,7 @@ SELECT pg_temp.exige((SELECT vale_de = date_trunc('day', now() AT TIME ZONE 'Ame
 SELECT pg_temp.exige(pg_temp.em('-150 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'superado' AND pg_temp.avisou('dp-8') = 0, 'devolucao mais velha que chega depois nao devolve');
 SELECT pg_temp.exige(pg_temp.em('-2 hours', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'retirada_vale' AND pg_temp.conta(8) LIKE 'bloqueada|%' AND pg_temp.avisou('dp-8') = 1, 'mesma hora: sem acesso, e o administrador sabe');
 SELECT pg_temp.exige(pg_temp.em('-1 hour', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'liberado' AND pg_temp.conta(8) LIKE 'entra|ativo|%', 'devolucao mais nova devolve, mesmo so com a data: ' || pg_temp.conta(8));
+SELECT pg_temp.exige(pg_temp.em('-55 minutes', 'acesso.revogar', 'dp-8', (now() - interval '55 minutes')::text) = 'bloqueado' AND pg_temp.em('-52 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'liberado', 'devolucao so com a data, dada depois de retirada com hora');
 -- marcada para o futuro: a devolucao dada antes de ela comecar nao a cancela; a que vale depois dela, sim
 SELECT pg_temp.exige(pg_temp.em('-50 minutes', 'acesso.revogar', 'dp-9', pg_temp.dia(20)) = 'espera_a_data' AND pg_temp.em('-40 minutes', 'acesso.provisionar', 'dp-9', pg_temp.dia(0)) = 'liberado', 'marcada, e devolucao antes');
 SELECT private.acesso_aplicar(now() + interval '21 days');
@@ -114,6 +115,7 @@ SELECT pg_temp.exige((SELECT banned_until IS NULL FROM auth.users WHERE id = pg_
 SELECT pg_temp.em('-20 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(2)), pg_temp.em('-10 minutes', 'acesso.revogar', 'dp-8', pg_temp.dia(0));
 SELECT private.acesso_aplicar(now() + interval '3 days');
 SELECT pg_temp.exige(pg_temp.conta(8) LIKE 'bloqueada|inativo|%', 'a volta marcada antes da retirada nao devolve: ' || pg_temp.conta(8));
+SELECT pg_temp.exige(pg_temp.em('-5 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(10)) = 'espera_a_data' AND pg_temp.em('-15 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'superado' AND pg_temp.conta(8) LIKE 'bloqueada|inativo|%', 'volta marcada nao conta antes do dia');
 -- relogio do DP adiantado nao faz a devolucao passar na frente da retirada seguinte
 SELECT pg_temp.em('2 hours', 'acesso.provisionar', 'dp-9', pg_temp.dia(0));
 SELECT pg_temp.exige(pg_temp.em('3 hours', 'acesso.revogar', 'dp-9', pg_temp.dia(0)) = 'bloqueado', 'a retirada seguinte vale');
