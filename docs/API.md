@@ -749,13 +749,13 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 | `eventos_destino_ativar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_destino_salvar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_finalizar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
-| `eventos_publicar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_publicar` | 20270367000000_evento_sem_destino_fica_na_outbox.sql | service_role | — |
 | `eventos_receber` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_reenfileirar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_reenviar_janela` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_reprocessar_entrada` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_reprocessar_sem_tratador` | 20270342000000_barramento_kit_0231.sql | service_role | — |
-| `eventos_republicar_sem_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
+| `eventos_republicar_sem_destino` | 20270367000000_evento_sem_destino_fica_na_outbox.sql | service_role | — |
 | `eventos_reservar_lote` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_rota_testar` | 20270342000000_barramento_kit_0231.sql | service_role | — |
 | `eventos_segredo_destino` | 20270342000000_barramento_kit_0231.sql | service_role | — |
@@ -1153,4 +1153,4 @@ encontrada em `src/`; EXECUTE grants conforme `GRANT EXECUTE` nas migrations.
 
 ### RPCs chamadas no front sem definição encontrada nas migrations
 
-Nenhuma.
+- `demonstracao_definir` — chamada em src/hooks/admin/useDemonstracao.ts
