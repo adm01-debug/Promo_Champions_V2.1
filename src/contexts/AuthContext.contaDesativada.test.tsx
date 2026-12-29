@@ -1,6 +1,7 @@
 import { render, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import { allowConsoleError } from '@/test/consoleGuard';
 
 type Ouvinte = (event: AuthChangeEvent, session: Session | null) => void;
 let ouvinte: Ouvinte = () => {};
@@ -61,6 +62,7 @@ describe('conta desativada', () => {
   });
 
   it('outra falha na consulta não derruba a sessão', async () => {
+    allowConsoleError('Error fetching salesperson profile');
     m.resposta = { data: null, error: { code: '57014', message: 'timeout' } };
     await entra();
     expect(m.signOut).not.toHaveBeenCalled();
