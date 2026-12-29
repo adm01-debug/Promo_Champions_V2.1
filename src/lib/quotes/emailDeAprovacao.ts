@@ -265,6 +265,7 @@ export type ErroAprovacaoCodigo =
   | 'APPROVAL_EVIDENCE_REQUIRED'
   | 'APPROVAL_EVIDENCE_MISMATCH'
   | 'FREE_EMAIL_NEEDS_OVERRIDE'
+  | 'PROVA_DE_OUTRA_VERSAO'
   | 'JUSTIFICATIVA_OBRIGATORIA'
   | 'EVIDENCE_NOT_FOUND'
   | 'NOT_FREE_EMAIL'
@@ -281,6 +282,8 @@ export const MENSAGENS_ERRO_APROVACAO: Record<ErroAprovacaoCodigo, string> = {
   APPROVAL_EVIDENCE_MISMATCH: 'Esta prova não é deste orçamento.',
   FREE_EMAIL_NEEDS_OVERRIDE:
     'E-mail gratuito não formaliza aprovação. Peça ao coordenador para liberar com justificativa.',
+  PROVA_DE_OUTRA_VERSAO:
+    'O orçamento mudou depois deste e-mail. Anexe a nova aprovação do cliente.',
   JUSTIFICATIVA_OBRIGATORIA: 'Escreva a justificativa (mínimo 10 caracteres).',
   EVIDENCE_NOT_FOUND: 'Prova não encontrada.',
   NOT_FREE_EMAIL: 'Este e-mail já é corporativo; não precisa liberação.',

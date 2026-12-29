@@ -115,14 +115,28 @@ SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 19);
 SELECT pg_temp.exige(pg_temp.acesso('acesso.provisionar', 'dp-ana') = 'retirada_vale' AND pg_temp.conta(2) = 'bloqueada|inativo|0' AND pg_temp.duvidas('dp-ana') = 2, 'devolver o Champions a quem segue desligado nao abre: ' || pg_temp.conta(2));
 SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 21);
 SELECT pg_temp.exige(pg_temp.conta(2) = 'entra|ativo|0', 'com os dois a favor, volta: ' || pg_temp.conta(2));
+-- aviso que nao diz se esta ativa mantem o que ja se sabia
+SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 22);
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana Lima", "cargo": "x"}', 22 + 1);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0', 'sem ativo e sem status, continua desligada: ' || pg_temp.conta(2));
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "status": "ferias"}', 24);
+SELECT pg_temp.exige(pg_temp.conta(2) = 'entra|ativo|0', 'situacao diferente de desligado conta como ativa');
 -- desligado com a mesma hora de uma atualizacao: vale o desligamento
-SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 23);
-SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 23);
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 26);
+SELECT pg_temp.dp('colaborador.desligado', 'dp-ana', '{"nome": "Ana L."}', 26);
 SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0', 'mesma hora: ' || pg_temp.conta(2));
-SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 25);
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ana', '{"nome": "Ana L.", "ativo": true}', 28);
 -- retirada que chegou antes do par vale quando o par e confirmado, e acompanha a pessoa se o par estava errado
 SELECT pg_temp.dp('colaborador.criado', 'dp-eva', '{"nome": "Caio", "ativo": true}');
 SELECT pg_temp.exige(pg_temp.acesso('acesso.revogar', 'dp-eva') = 'sem_conta', 'sem par ainda');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE type = 'dp_desligado_sem_par' AND user_id = pg_temp.u(1) AND metadata->>'dp_colaborador_id' = 'dp-eva'), 'retirada sem par: o administrador sabe, com a sugestao');
+SELECT pg_temp.exige(pg_temp.acesso('acesso.revogar', 'dp-ivo') = 'sem_conta' AND (SELECT count(*) = 0 FROM public.notifications WHERE metadata->>'dp_colaborador_id' = 'dp-ivo'), 'quem nunca apareceu aqui nao gera alarme');
+SELECT pg_temp.dp('colaborador.criado', 'dp-ivo', '{"nome": "Ivo", "email_corporativo": "par5@teste.local", "ativo": true}');
+SELECT pg_temp.dp('colaborador.atualizado', 'dp-ivo', '{"nome": "Ivo", "ativo": true}', 2);
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE type = 'dp_desligado_sem_par' AND user_id = pg_temp.u(1) AND metadata->>'dp_colaborador_id' = 'dp-ivo'), 'a ficha chegou depois da retirada: avisa uma vez');
+SELECT pg_temp.entra(1);
+SELECT pg_temp.exige((SELECT array_agg(dp_colaborador_id ORDER BY dp_colaborador_id) @> ARRAY['dp-eva', 'dp-ivo'] FROM (SELECT * FROM public.colaborador_dp_listar() LIMIT 2) l WHERE situacao = 'retirado_sem_par'), 'e os dois ficam no alto da lista');
+SELECT pg_temp.entra(NULL);
 SELECT pg_temp.entra(1);
 SELECT pg_temp.exige(public.colaborador_dp_confirmar('dp-eva', pg_temp.u(5)) = 'bloqueado' AND pg_temp.conta(5) = 'bloqueada|inativo|0', 'o par confirmado leva a retirada: ' || pg_temp.conta(5));
 SELECT public.colaborador_dp_desfazer('dp-eva', 'nao era o Caio');

@@ -1,7 +1,7 @@
 // confirm_quote_items: o Gifts avisa que Compras confirmou o valor de itens de um orçamento já aprovado.
 // Contrato: ECOSSISTEMA-COORDENACAO/INTEGRACAO/GIFTS-CHAMPIONS-ITEM-SEM-VALOR-E-QUEM-GRAVA.md. Não leva preço.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
-import { z } from "npm:zod@3.23.8";
+import { z } from "npm:zod@3";
 
 export const ACAO_CONFIRMAR = "confirm_quote_items";
 

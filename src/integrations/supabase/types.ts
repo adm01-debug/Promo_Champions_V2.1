@@ -16399,6 +16399,7 @@ export type Database = {
           notes: string | null
           pdf_url: string | null
           prioridade: string | null
+          provas_superadas: string[]
           quote_number: string | null
           reaberto_em: string | null
           rejected_at: string | null
@@ -16460,6 +16461,7 @@ export type Database = {
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
           reaberto_em?: string | null
           rejected_at?: string | null
@@ -16520,6 +16522,7 @@ export type Database = {
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
           reaberto_em?: string | null
           rejected_at?: string | null
