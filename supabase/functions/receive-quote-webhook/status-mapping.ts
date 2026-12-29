@@ -17,7 +17,8 @@
 export const QUOTE_STATUS_MAP = {
   draft: "draft",
   sent: "sent",
-  pending: "sent",
+  // Proposta pronta e ainda não enviada. Enviada é só `sent` (confirmado pelo Gifts em 27/12/2026).
+  pending: "draft",
   approved: "approved",
   accepted: "approved",
   rejected: "rejected",

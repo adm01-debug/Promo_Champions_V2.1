@@ -42,6 +42,9 @@ vi.mock('@/hooks/orders/useOrderTracking', () => ({
 vi.mock('@/components/orders/AlteracaoPedidoCard', () => ({
   AlteracaoPedidoCard: () => null,
 }));
+vi.mock('@/components/orders/CancelamentoPedidoCard', () => ({
+  CancelamentoPedidoCard: () => null,
+}));
 vi.mock('@/components/orders/OrderStatusTimeline', () => ({
   OrderStatusTimeline: () => null,
 }));
