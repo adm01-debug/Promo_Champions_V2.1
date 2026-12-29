@@ -295,11 +295,21 @@ export const WebhookContracts = {
             .refine((n) => Math.round(n) >= 1, {
               message: "item.quantity precisa arredondar para pelo menos 1",
             }),
-          unit_price: z.number().nonnegative({ message: "item.unit_price não pode ser negativo" }),
-          subtotal: z.number().nonnegative({ message: "item.subtotal não pode ser negativo" }).optional(),
+          // Item sem valor chega sem preço e marcado "a_confirmar": vale zero, e o pedido espera.
+          unit_price: z.number().nonnegative({ message: "item.unit_price não pode ser negativo" }).nullish()
+            .transform((v) => v ?? 0),
+          valor_situacao: z.string().trim().max(40).optional().nullable(),
+          a_confirmar_motivo: z.string().trim().max(60).optional().nullable(),
+          a_confirmar_texto: z.string().trim().max(300).optional().nullable(),
+          cortesia: z.boolean().optional().nullable(),
+          cortesia_motivo: z.string().trim().max(300).optional().nullable(),
+          subtotal: z.number().nonnegative({ message: "item.subtotal não pode ser negativo" }).nullish(),
           color_name: z.string().optional(),
           personalizations: z.array(z.record(z.unknown())).optional(),
         }).passthrough()
+          .refine((i) => !i.cortesia || (i.unit_price === 0 && (i.cortesia_motivo ?? "").length >= 3), {
+            message: "item.cortesia exige preço zero e cortesia_motivo",
+          })
       ).min(1, { message: "O orçamento deve conter pelo menos um item" }),
       created_at: z.string().optional(),
     }).refine(

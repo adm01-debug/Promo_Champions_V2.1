@@ -96,7 +96,7 @@ export default function OrderDetailPage() {
             </Card>
 
             <div className="space-y-6">
-              <OrderItemsCard items={data.items} pedidoId={id} />
+              <OrderItemsCard items={data.items} />
               <OrderSummaryCard
                 subtotal={Number(data.order.subtotal)}
                 shipping={Number(data.order.shipping)}

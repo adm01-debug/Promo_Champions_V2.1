@@ -1852,6 +1852,16 @@
   {
     "schema": "public",
     "tabela": "clients",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "clients",
     "nome": "Users can insert own clients",
     "permissiva": "PERMISSIVE",
     "comando": "INSERT",
@@ -2367,6 +2377,16 @@
     "comando": "SELECT",
     "roles": "public",
     "using": "(salesperson_id = get_current_salesperson_id())",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "commissions",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
     "with_check": ""
   },
   {
@@ -5502,6 +5522,16 @@
   {
     "schema": "storage",
     "tabela": "objects",
+    "nome": "Conta desativada fica sem arquivos",
+    "permissiva": "RESTRICTIVE",
+    "comando": "ALL",
+    "roles": "authenticated",
+    "using": "( SELECT conta_ativa() AS conta_ativa)",
+    "with_check": "( SELECT conta_ativa() AS conta_ativa)"
+  },
+  {
+    "schema": "storage",
+    "tabela": "objects",
     "nome": "Quote approval evidence: owner or management read",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -5711,6 +5741,16 @@
   },
   {
     "schema": "public",
+    "tabela": "orcamento_mudanca",
+    "nome": "Quem ve o orcamento ve a mudanca pedida",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM quotes q WHERE (q.id = orcamento_mudanca.quote_id)))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "order_items",
     "nome": "Admins and managers manage order_items",
     "permissiva": "PERMISSIVE",
@@ -5777,6 +5817,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((salesperson_id IS NOT NULL) AND (salesperson_id = get_current_salesperson_id()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "orders",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
     "with_check": ""
   },
   {
@@ -5937,6 +5987,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((solicitado_por = ( SELECT auth.uid() AS uid)) OR pode_aprovar_comercial() OR (EXISTS ( SELECT 1 FROM orders o WHERE ((o.id = pedido_envio_parcial.order_id) AND (o.salesperson_id = get_current_salesperson_id())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "pedido_fato",
+    "nome": "pedido_fato_le_quem_le_o_pedido",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(pode_aprovar_comercial() OR (EXISTS ( SELECT 1 FROM orders o WHERE (o.id = pedido_fato.order_id))))",
     "with_check": ""
   },
   {
@@ -6832,6 +6892,16 @@
   {
     "schema": "public",
     "tabela": "prospect_cadences",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT cadencia_e_de_teste(sale_id, quote_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "prospect_cadences",
     "nome": "Users can delete own prospect_cadences",
     "permissiva": "PERMISSIVE",
     "comando": "DELETE",
@@ -7267,6 +7337,16 @@
     "comando": "SELECT",
     "roles": "authenticated",
     "using": "((get_current_salesperson_id() IS NOT NULL) AND (created_by IS NOT NULL) AND (created_by = get_current_salesperson_id()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "quotes",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
     "with_check": ""
   },
   {
@@ -8012,6 +8092,16 @@
   {
     "schema": "public",
     "tabela": "sales",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "sales",
     "nome": "Users can enrich their own leads",
     "permissiva": "PERMISSIVE",
     "comando": "UPDATE",
@@ -8122,6 +8212,16 @@
   {
     "schema": "public",
     "tabela": "sales_goals",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT vendedor_e_de_teste(salesperson_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "sales_goals",
     "nome": "Users can read own goals or admins all",
     "permissiva": "PERMISSIVE",
     "comando": "SELECT",
@@ -8218,6 +8318,16 @@
     "roles": "authenticated",
     "using": "",
     "with_check": "is_admin_or_manager(auth.uid())"
+  },
+  {
+    "schema": "public",
+    "tabela": "salespeople",
+    "nome": "So dado real, salvo demonstracao ligada",
+    "permissiva": "RESTRICTIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((NOT eh_teste) OR (auth_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))",
+    "with_check": ""
   },
   {
     "schema": "public",

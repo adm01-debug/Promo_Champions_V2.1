@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (to_regclass('private.acesso_dp') IS NOT NULL)::int
--- Asserções da migration 20270360000000 (o acesso segue o aviso do Departamento Pessoal).
+-- Asserções da migration 20270367000000 (o acesso segue o aviso do Departamento Pessoal).
 --
 -- Transacional (BEGIN ... ROLLBACK): não deixa dado. Feito para Postgres DESCARTÁVEL
 -- (supabase/postgres + supabase/schema.sql, duas passadas).
@@ -81,6 +81,45 @@ SELECT pg_temp.exige((SELECT count(*) = 2 AND bool_and(resultado = 'sem_conta') 
 INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(7), 'admin');
 SELECT private.acesso_aplicar(now() + interval '3 minutes');
 SELECT pg_temp.exige(pg_temp.conta(3) = 'bloqueada|-|0|t' AND (SELECT resultado = 'bloqueado' AND aplicado_em IS NOT NULL FROM private.acesso_dp WHERE evento_id = pg_temp.e(8)), 'depois sai: ' || pg_temp.conta(3));
+
+-- 6b. vale o aviso mais novo, pela hora em que o DP o emitiu; na duvida, sem acesso e com aviso ao administrador
+CREATE FUNCTION pg_temp.em(p_quando interval, p_tipo text, p_dp text, p_inicio text) RETURNS text LANGUAGE plpgsql AS $$
+DECLARE v uuid := gen_random_uuid(); r jsonb;
+BEGIN
+  INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em)
+  VALUES (v, p_tipo, 'dp', jsonb_build_object('dp_colaborador_id', p_dp), jsonb_build_object('sistema', 'champions', 'vigencia', jsonb_build_object('inicio', p_inicio)), now() + p_quando);
+  r := public.eventos_tratador_do_sistema(v);
+  RETURN COALESCE((SELECT x.resultado FROM private.acesso_dp x WHERE x.evento_id = v), r->>'resultado');
+END $$;
+CREATE FUNCTION pg_temp.dia(p_dias int) RETURNS text LANGUAGE sql AS $$ SELECT ((now() AT TIME ZONE 'America/Sao_Paulo')::date + p_dias)::text $$;
+CREATE FUNCTION pg_temp.avisou(p_dp text) RETURNS bigint LANGUAGE sql AS $$ SELECT count(*) FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(7) AND metadata->>'resultado' = 'retirada_vale' AND metadata->>'dp_colaborador_id' = p_dp $$;
+INSERT INTO auth.users (id, email, email_confirmed_at) SELECT pg_temp.u(n), 'novo' || n || '@teste.local', now() FROM generate_series(8, 9) n;
+INSERT INTO public.user_roles (user_id, role) SELECT pg_temp.u(n), 'salesperson' FROM generate_series(8, 9) n;
+INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) SELECT pg_temp.u(n), 'V' || n, 'novo' || n || '@teste.local', pg_temp.u(n), true FROM generate_series(8, 9) n;
+INSERT INTO private.vendedor_dp (salesperson_id, dp_colaborador_id, evento_id, ocorrido_em) SELECT pg_temp.u(n), 'dp-' || n, pg_temp.e(90 + n), now() FROM generate_series(8, 9) n;
+SELECT pg_temp.em('-3 hours', 'acesso.provisionar', 'dp-8', (now() - interval '3 hours')::text);
+SELECT pg_temp.exige(pg_temp.em('-2 hours', 'acesso.revogar', 'dp-8', pg_temp.dia(0)) = 'bloqueado' AND pg_temp.conta(8) LIKE 'bloqueada|inativo|0|%', 'retirada so com a data ganha da devolucao dada antes, no mesmo dia: ' || pg_temp.conta(8));
+SELECT pg_temp.exige((SELECT vale_de = date_trunc('day', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo' FROM private.acesso_dp WHERE dp_colaborador_id = 'dp-8' AND acao = 'revogar'), 'so a data comeca a meia-noite daqui');
+SELECT pg_temp.exige(pg_temp.em('-150 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'superado' AND pg_temp.avisou('dp-8') = 0, 'devolucao mais velha que chega depois nao devolve');
+SELECT pg_temp.exige(pg_temp.em('-2 hours', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'retirada_vale' AND pg_temp.conta(8) LIKE 'bloqueada|%' AND pg_temp.avisou('dp-8') = 1, 'mesma hora: sem acesso, e o administrador sabe');
+SELECT pg_temp.exige(pg_temp.em('-1 hour', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'liberado' AND pg_temp.conta(8) LIKE 'entra|ativo|%', 'devolucao mais nova devolve, mesmo so com a data: ' || pg_temp.conta(8));
+SELECT pg_temp.exige(pg_temp.em('-55 minutes', 'acesso.revogar', 'dp-8', (now() - interval '55 minutes')::text) = 'bloqueado' AND pg_temp.em('-52 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'liberado', 'devolucao so com a data, dada depois de retirada com hora');
+-- marcada para o futuro: a devolucao dada antes de ela comecar nao a cancela; a que vale depois dela, sim
+SELECT pg_temp.exige(pg_temp.em('-50 minutes', 'acesso.revogar', 'dp-9', pg_temp.dia(20)) = 'espera_a_data' AND pg_temp.em('-40 minutes', 'acesso.provisionar', 'dp-9', pg_temp.dia(0)) = 'liberado', 'marcada, e devolucao antes');
+SELECT private.acesso_aplicar(now() + interval '21 days');
+SELECT pg_temp.exige((SELECT banned_until IS NOT NULL FROM auth.users WHERE id = pg_temp.u(9)) AND (SELECT count(*) = 1 FROM public.notifications WHERE type = 'acesso_dp' AND user_id = pg_temp.u(7) AND metadata->>'dp_colaborador_id' = 'dp-9' AND message LIKE '%devolucao mais nova%'), 'sai no dia marcado, e o administrador sabe da duvida');
+SELECT pg_temp.exige(pg_temp.em('-30 minutes', 'acesso.provisionar', 'dp-9', pg_temp.dia(30)) = 'espera_a_data', 'volta marcada');
+SELECT private.acesso_aplicar(now() + interval '31 days');
+SELECT pg_temp.exige((SELECT banned_until IS NULL FROM auth.users WHERE id = pg_temp.u(9)), 'volta no dia marcado');
+-- volta marcada e, antes do dia, retirada mais nova: nao volta
+SELECT pg_temp.em('-20 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(2)), pg_temp.em('-10 minutes', 'acesso.revogar', 'dp-8', pg_temp.dia(0));
+SELECT private.acesso_aplicar(now() + interval '3 days');
+SELECT pg_temp.exige(pg_temp.conta(8) LIKE 'bloqueada|inativo|%', 'a volta marcada antes da retirada nao devolve: ' || pg_temp.conta(8));
+SELECT pg_temp.exige(pg_temp.em('-5 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(10)) = 'espera_a_data' AND pg_temp.em('-15 minutes', 'acesso.provisionar', 'dp-8', pg_temp.dia(0)) = 'superado' AND pg_temp.conta(8) LIKE 'bloqueada|inativo|%', 'volta marcada nao conta antes do dia');
+-- relogio do DP adiantado nao faz a devolucao passar na frente da retirada seguinte
+SELECT pg_temp.em('2 hours', 'acesso.provisionar', 'dp-9', pg_temp.dia(0));
+SELECT pg_temp.exige(pg_temp.em('3 hours', 'acesso.revogar', 'dp-9', pg_temp.dia(0)) = 'bloqueado', 'a retirada seguinte vale');
+SELECT pg_temp.exige((SELECT bool_and(ocorrido_em <= clock_timestamp()) FROM private.acesso_dp), 'hora do futuro vira a hora da chegada');
 
 -- 7. aviso incompleto vira erro na caixa de entrada; a rotina existe uma vez; ninguem logado chama
 DO $$ BEGIN

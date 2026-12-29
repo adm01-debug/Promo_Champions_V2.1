@@ -13005,12 +13005,16 @@ export type Database = {
       order_items: {
         Row: {
           color_name: string | null
+          cortesia: boolean
           created_at: string
           eh_frete: boolean
           fornecimento: string | null
           gifts_item_id: string | null
           gifts_produto_id: string | null
           gifts_variante_id: string | null
+          gravacao_definida_em: string | null
+          gravacao_definida_por: string | null
+          gravacao_externa: boolean | null
           id: string
           local_aplicacao: string | null
           ncm: string | null
@@ -13028,12 +13032,16 @@ export type Database = {
         ComputedFields: never
         Insert: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          gravacao_definida_em?: string | null
+          gravacao_definida_por?: string | null
+          gravacao_externa?: boolean | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
@@ -13050,12 +13058,16 @@ export type Database = {
         }
         Update: {
           color_name?: string | null
+          cortesia?: boolean
           created_at?: string
           eh_frete?: boolean
           fornecimento?: string | null
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          gravacao_definida_em?: string | null
+          gravacao_definida_por?: string | null
+          gravacao_externa?: boolean | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
@@ -13140,6 +13152,7 @@ export type Database = {
           credit_limit_approved: number | null
           credit_max_installments: number | null
           credit_notes: string | null
+          credit_refusal_reason: string | null
           credit_status: string
           data_evento: string | null
           eh_teste: boolean
@@ -13149,6 +13162,11 @@ export type Database = {
           id: string
           inicio_contagem: string | null
           metadata: Json | null
+          modo_fiscal: string | null
+          modo_fiscal_a_conferir: string | null
+          modo_fiscal_em: string | null
+          modo_fiscal_motivo: string | null
+          modo_fiscal_versao: number | null
           notes: string | null
           order_number: string
           prazo_avaliacao_id: string | null
@@ -13157,6 +13175,8 @@ export type Database = {
           quote_id: string | null
           salesperson_id: string | null
           shipping: number
+          sinal_percentual: number | null
+          sinal_valor: number | null
           singu_contato_id: string | null
           singu_empresa_id: string | null
           status: string
@@ -13179,6 +13199,7 @@ export type Database = {
           credit_limit_approved?: number | null
           credit_max_installments?: number | null
           credit_notes?: string | null
+          credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
@@ -13188,6 +13209,11 @@ export type Database = {
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
+          modo_fiscal?: string | null
+          modo_fiscal_a_conferir?: string | null
+          modo_fiscal_em?: string | null
+          modo_fiscal_motivo?: string | null
+          modo_fiscal_versao?: number | null
           notes?: string | null
           order_number: string
           prazo_avaliacao_id?: string | null
@@ -13196,6 +13222,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          sinal_percentual?: number | null
+          sinal_valor?: number | null
           singu_contato_id?: string | null
           singu_empresa_id?: string | null
           status?: string
@@ -13217,6 +13245,7 @@ export type Database = {
           credit_limit_approved?: number | null
           credit_max_installments?: number | null
           credit_notes?: string | null
+          credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
           eh_teste?: boolean
@@ -13226,6 +13255,11 @@ export type Database = {
           id?: string
           inicio_contagem?: string | null
           metadata?: Json | null
+          modo_fiscal?: string | null
+          modo_fiscal_a_conferir?: string | null
+          modo_fiscal_em?: string | null
+          modo_fiscal_motivo?: string | null
+          modo_fiscal_versao?: number | null
           notes?: string | null
           order_number?: string
           prazo_avaliacao_id?: string | null
@@ -13234,6 +13268,8 @@ export type Database = {
           quote_id?: string | null
           salesperson_id?: string | null
           shipping?: number
+          sinal_percentual?: number | null
+          sinal_valor?: number | null
           singu_contato_id?: string | null
           singu_empresa_id?: string | null
           status?: string
@@ -16241,6 +16277,7 @@ export type Database = {
           approval_evidence_id: string | null
           approved_at: string | null
           approved_by: string | null
+          aprovacao_em_espera: Json | null
           billing_status: string | null
           cadencia_id: string | null
           client_email: string | null
@@ -16265,13 +16302,18 @@ export type Database = {
           external_quote_id: string | null
           external_reference: string | null
           external_seller_id: string | null
+          gifts_situacao_em: string | null
           id: string
           items: Json | null
           last_synced_at: string | null
+          lembrete_aprovacao_em: string | null
+          lembrete_aprovacao_task_id: string | null
           notes: string | null
           pdf_url: string | null
           prioridade: string | null
+          provas_superadas: string[]
           quote_number: string | null
+          reaberto_em: string | null
           rejected_at: string | null
           rejection_reason: string | null
           sale_id: string | null
@@ -16297,6 +16339,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -16321,13 +16364,18 @@ export type Database = {
           external_quote_id?: string | null
           external_reference?: string | null
           external_seller_id?: string | null
+          gifts_situacao_em?: string | null
           id?: string
           items?: Json | null
           last_synced_at?: string | null
+          lembrete_aprovacao_em?: string | null
+          lembrete_aprovacao_task_id?: string | null
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
+          reaberto_em?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           sale_id?: string | null
@@ -16352,6 +16400,7 @@ export type Database = {
           approval_evidence_id?: string | null
           approved_at?: string | null
           approved_by?: string | null
+          aprovacao_em_espera?: Json | null
           billing_status?: string | null
           cadencia_id?: string | null
           client_email?: string | null
@@ -16376,13 +16425,18 @@ export type Database = {
           external_quote_id?: string | null
           external_reference?: string | null
           external_seller_id?: string | null
+          gifts_situacao_em?: string | null
           id?: string
           items?: Json | null
           last_synced_at?: string | null
+          lembrete_aprovacao_em?: string | null
+          lembrete_aprovacao_task_id?: string | null
           notes?: string | null
           pdf_url?: string | null
           prioridade?: string | null
+          provas_superadas?: string[]
           quote_number?: string | null
+          reaberto_em?: string | null
           rejected_at?: string | null
           rejection_reason?: string | null
           sale_id?: string | null
@@ -26840,9 +26894,14 @@ export type Database = {
         Args: {
           p_decisao: string
           p_limite?: number
+          p_modo_fiscal?: string
+          p_modo_fiscal_versao?: number
+          p_motivo_recusa?: string
           p_order_id: string
           p_parcelas?: number
           p_parecer?: string
+          p_sinal_percentual?: number
+          p_sinal_valor?: number
         }
         Returns: Json
       }
@@ -27598,6 +27657,8 @@ export type Database = {
           retention_pct: number
         }[]
       }
+      conta_ativa: { Args: never; Returns: boolean }
+      conta_conferir: { Args: never; Returns: undefined }
       count_failed_login_attempts: {
         Args: { check_email: string; check_ip: string; window_minutes?: number }
         Returns: number
@@ -28860,9 +28921,13 @@ export type Database = {
         Args: { _error: string }
         Returns: string
       }
-      orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
       orcamento_confirmar_itens: {
         Args: { p_external_quote_id: string; p_itens: Json }
+        Returns: Json
+      }
+      orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
+      orcamento_registrar_mudanca: {
+        Args: { p_canal: string; p_quote_id: string; p_texto: string }
         Returns: Json
       }
       orcamento_situacao_do_gifts: {
@@ -28877,10 +28942,6 @@ export type Database = {
       origem_de_embed_permitida: {
         Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
         Returns: boolean
-      }
-      orcamento_registrar_mudanca: {
-        Args: { p_canal: string; p_quote_id: string; p_texto: string }
-        Returns: Json
       }
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }

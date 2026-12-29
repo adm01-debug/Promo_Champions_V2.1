@@ -948,7 +948,7 @@ export const VALIDACAO_FORA_DO_REGISTRO: Record<string, ValidacaoMedida> = {
   },
   "send-alert-notifications": {
     estado: "recusa_422",
-    evidencia: "index.ts:363",
+    evidencia: "index.ts:359",
     nota: "schema EntradaSendAlertNotifications; recipientEmail ausente no manual virou 422 em vez de throw -> 500",
   },
   "start-race-season": {

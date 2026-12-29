@@ -143,6 +143,7 @@ DECLARE
   v_chaves_sql text;
   v_alvos_sql  text;
   v_dig_sql    text;
+  v_like_sql   text;
   v_sql     text;
 BEGIN
   IF auth.role() <> 'service_role'
@@ -179,6 +180,28 @@ BEGIN
                      WHERE a ~ '[0-9]'
                        AND regexp_replace(a, '\D', '', 'g') <> ''
                   )) || '::text[]';
+  -- Padroes do pre-filtro de linha. Alem do alvo cru, entra o alvo na forma
+-- "quebrada" por separador, porque telefone gravado como "11 99999-8888" nao
+-- casa o padrao cru de 11999998888. Os cortes sao conservadores: casam de
+-- menos nunca (o teste exato decide), sobra apenas a linha que tem o telefone.
+  v_like_sql   := quote_literal(ARRAY(
+                    SELECT x
+                      FROM (
+                        SELECT '%' || a || '%' AS x FROM unnest(v_alvos) AS a
+                        UNION
+                        -- telefone formatado: qualquer agrupamento do numero cru,
+                        -- de 2 a 6 digitos por bloco, cobre "11 99999-8888",
+                        -- "(11) 99999-8888" e "11 9 9999 8888".
+                        SELECT '%' || string_agg(substr(d.n, g.i, tam_g.tam), ' ') || '%'
+                          FROM (SELECT regexp_replace(a, '\D', '', 'g') AS n
+                                  FROM unnest(v_alvos) AS a
+                                 WHERE a ~ '[0-9]'
+                                   AND length(regexp_replace(a, '\D', '', 'g')) >= 8) d
+                         CROSS JOIN generate_series(2, 6) AS tam_g(tam)
+                         CROSS JOIN LATERAL generate_series(1, length(d.n), tam_g.tam) AS g(i)
+                         GROUP BY d.n, g.i
+                      ) p
+                  )) || '::text[]';
 
   FOR v_rec IN
     SELECT c.table_name AS t,
@@ -206,25 +229,34 @@ BEGIN
       END IF;
 
       -- Teste completo. O valor cru e comparado primeiro; o regexp_replace do
-      -- valor so e pago quando o alvo tem digito (ver cabecalho).
+      -- valor so e pago quando o alvo tem digito.
+      --
+      -- O coalesce(col,'null') LIKE e pre-filtro de LINHA, nao de valor: diz
+      -- apenas se vale chamar jsonb_folhas nesta linha. Em jsonb puro (sem
+      -- ::text) o LIKE usa a comparacao de texto JSONB do proprio tipo e custa
+      -- 4,4s nas 4 colunas de audit_logs, contra 29s por coluna so de
+      -- jsonb_folhas. O filtro e conservador de proposito: casa se QUALQUER
+      -- alvo aparece no texto, e o teste exato abaixo continua decidindo o que
+      -- e PII. Alvo com digito so casa o pre-filtro pela forma crua quando esta
+      -- gravado cru; telefone formatado entra pela forma reduzida a digitos.
       v_cond := '(' || (
         SELECT string_agg(
           format(
-            'EXISTS (SELECT 1 FROM public.jsonb_folhas(t0.%1$I) f'
-            || ' WHERE lower(f.chave) = ANY(%2$s)'
-            || ' AND (f.valor = ANY(%3$s)'
+            '(coalesce(t1.%1$I, ''null''::jsonb)::text LIKE ANY(%2$s)'
+            || ' AND EXISTS (SELECT 1 FROM public.jsonb_folhas(t1.%1$I) f'
+            || ' WHERE lower(f.chave) = ANY(%3$s)'
+            || ' AND (f.valor = ANY(%4$s)'
             || ' OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''''
-            || ' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%4$s))))',
-            col, v_chaves_sql, v_alvos_sql, v_dig_sql
+            || ' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%5$s)))))',
+            col, v_like_sql, v_chaves_sql, v_alvos_sql, v_dig_sql
           ),
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
       ) || ')';
-
       IF p_dry_run THEN
         v_sql := 'SELECT count(*) FROM public.' || quote_ident(v_rec.t)
-                 || ' t0 WHERE ' || v_cond;
+                 || ' t1 WHERE ' || v_cond;
         EXECUTE v_sql INTO v_n;
       ELSE
         -- A reescrita roda no LATERAL apenas para as linhas que casaram. No
@@ -236,8 +268,9 @@ BEGIN
                  || ' FROM (SELECT t0.' || quote_ident(v_rec.pk) || ' AS pk'
                  || (SELECT string_agg(format(', n.%1$I', col), ' ')
                        FROM unnest(v_rec.cols) AS col)
-                 || ' FROM public.' || quote_ident(v_rec.t) || ' t0'
-                 || ' WHERE ' || v_cond || ', LATERAL (SELECT '
+                 || ' FROM (SELECT t1.' || quote_ident(v_rec.pk) || ' AS pk, t1.*'
+                 || ' FROM public.' || quote_ident(v_rec.t) || ' t1'
+                 || ' WHERE ' || v_cond || ') t0, LATERAL (SELECT '
                  || (SELECT string_agg(
                        format('public.jsonb_pii_reescrever(t0.%1$I, %2$s, %3$s, %4$L) AS %1$I',
                               col, v_chaves_sql, v_alvos_sql, v_nome),

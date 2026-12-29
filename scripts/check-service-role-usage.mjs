@@ -49,9 +49,7 @@ function listarArquivos(dir) {
       if (entry.name === 'node_modules') continue;
       const full = join(d, entry.name);
       if (entry.isDirectory()) walk(full);
-      // Teste nao e codigo de producao: o caminho que ele exercita ja e verificado no arquivo real.
-      else if (entry.name.endsWith('.ts') && !entry.name.endsWith('_test.ts'))
-        out.push(full);
+      else if (entry.name.endsWith('.ts')) out.push(full);
     }
   };
   walk(dir);
