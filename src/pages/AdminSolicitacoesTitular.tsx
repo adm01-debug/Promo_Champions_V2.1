@@ -158,7 +158,7 @@ function AdminSolicitacoesTitular() {
     }
   };
 
-  const handleAnonymize = async () => {
+  const _handleAnonymize = async () => {
     if (!erasureTarget) return;
     try {
       await anonymizeMutation.mutateAsync(erasureTarget);
@@ -396,11 +396,10 @@ function AdminSolicitacoesTitular() {
                         )}
                         {row.request_type === 'erasure' && (
                           <Button
-                            variant="destructive"
+                            variant="outline"
                             size="sm"
                             onClick={() => setErasureTarget(row)}
-                            disabled={anonymizeMutation.isPending}
-                            aria-label={`Anonimizar dados de ${row.subject_email}`}
+                            aria-label={`Ficha do pedido de ${row.subject_email}`}
                           >
                             <Eraser className="h-4 w-4 mr-2" />
                             Anonimizar
@@ -476,11 +475,13 @@ function AdminSolicitacoesTitular() {
           <AlertDialogHeader>
             <AlertDialogTitle>Anonimizar dados do titular?</AlertDialogTitle>
             <AlertDialogDescription>
-              Esta ação é irreversível: os dados pessoais de{' '}
-              <strong>{erasureTarget?.subject_email}</strong> (nome, e-mail, telefone, IP
-              e user-agent) serão substituídos por um tombstone hash em todas as tabelas,
-              e os consentimentos ativos serão revogados. A solicitação será marcada como
-              concluída com o resultado da anonimização.
+              Esta execução está desligada. O pedido continua registrado e em aberto,
+              com data e responsável.{' '}
+              {erasureTarget?.subject_email && (
+                <>
+                  Titular: <strong>{erasureTarget.subject_email}</strong>.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -490,12 +491,10 @@ function AdminSolicitacoesTitular() {
             <AlertDialogAction
               onClick={e => {
                 e.preventDefault();
-                void handleAnonymize();
+                setErasureTarget(null);
               }}
-              disabled={anonymizeMutation.isPending}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {anonymizeMutation.isPending ? 'Anonimizando…' : 'Anonimizar agora'}
+              Entendi
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
