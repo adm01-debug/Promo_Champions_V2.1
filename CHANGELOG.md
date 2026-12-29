@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.22.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.21.0...promo-champions-v2-v1.22.0) (2026-12-29)
+
+
+### Funcionalidades
+
+* **crm:** alerta da regra de desfecho chega ao vendedor responsavel ([#1845](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1845)) ([afc0f78](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/afc0f7861f1123f4f9bad7f4f7df75de679b08c4))
+* **eventos:** banco sobe para o kit 0.23.0 ([ec36d98](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/ec36d98e5b3ed64afe576d0949978c9f5695161f))
+* **eventos:** copia do kit promo-tarefas 0.23.0, com trava, e segredo de destino tambem pelo cofre ([2a4748e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2a4748e1703812dcb9c49f7f8d0d770eda09f684))
+* **eventos:** kit promo-tarefas 0.23.1, copia e banco ([5be8250](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5be8250eb61928b04aeae8b72973422e443d0d84))
+* main igual ao banco e regras do pedido ligadas de ponta a ponta ([#1857](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1857)) ([abd922b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/abd922b1473160ad6977b8b366c49ead7bdd3bf2))
+* **pedidos:** avisos dos outros setores mudam a etapa do pedido ([a8f97c3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a8f97c34409ebf5607cc3ef1530d507e5b317b6a))
+* **pedidos:** pedido formalizado sai completo para os setores ([d8902a6](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d8902a6875804b4fd6e74a9fbe2d05c374a05b9f))
+
+
+### Correções
+
+* **comissao:** venda de teste fora da comissao, do bonus, da meta e dos avisos externos ([19df633](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/19df6339d18e466e571ba2c6825a49d0c1eac126))
+* **comissao:** venda que deixa de ser teste paga fechador e SDR pela regra de sempre ([bf5b2fe](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/bf5b2fe5abe15b02009083fdb9771e2d1f6d0cbf))
+* **db:** funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) ([#1822](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1822)) ([a0a0eca](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/a0a0ecabb3c0a88e3d4fa1bbe034ede6dd60d427))
+* **edge:** rotinas diárias de engajamento e expansão voltam a rodar ([#1861](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1861)) ([f30cddf](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/f30cddfa1e13170315af27f64d57ed4b0fc2f24f))
+* **gamificacao:** rotina das ligas volta a fechar a semana ([56cc852](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/56cc852fe8584a076804424811c719523b50562d))
+* **hooks:** alerta de padrão crítico de ganho/perda passa a ser enviado ([#1826](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1826)) ([1d6d1a2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/1d6d1a2ad241a45d23c562336940142e3622c64a))
+* libera champions.gift.app.br no CORS das edge functions ([#1894](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1894)) ([9c7e97c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/9c7e97cfa07562572e915d77663b316230aaf623))
+* **pedidos:** filas levam o vendedor do pedido e pedido de teste nao sai ([5ef50f3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5ef50f3c927cd5057442afd540c88d01baa7c57e))
+* **pedidos:** linha do Gifts ate o item, soma conferida e data ruim sem perder o bloco ([e100e1c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/e100e1c62d04e6e0056257f984ebdac5ac81a4d9))
+* **pedidos:** orcamento em reais, encerramento avulso do DP e cobranca reativada ([678ab0f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/678ab0f302a18e0061409f79f309c387d3aa33a3))
+* **pedidos:** prefixo de teste so vale sem vendedor e pedido retido aparece para a gestao ([015fd5a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/015fd5aeb9dfc525777a344fbe057a098100b1cf))
+* **pedidos:** produto e frete do item vem sempre do orcamento ([6a16dfa](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6a16dfac7852db5c7835009aeee783ee25bc4e7c))
+* **pedidos:** remessa repetida conta uma vez e aviso sem pedido aparece para a gestao ([17be28f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/17be28fb67b3252813eccac3186fc62af7123089))
+* reatribuição automática pede confirmação e token de time só vê o próprio time ([#1839](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1839)) ([17a95e9](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/17a95e9a5d65ebfa149b71545dc7b0f7b23dbe29))
+
 ## [1.21.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.20.0...promo-champions-v2-v1.21.0) (2026-12-25)
 
 
