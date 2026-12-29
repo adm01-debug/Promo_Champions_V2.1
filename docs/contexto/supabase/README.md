@@ -28,9 +28,9 @@ Gerado automaticamente a cada 10 min pelo workflow `contexto` (job `banco`). **N
 | índices | 1552 |
 | tipos/enums | 25 |
 | extensões | 9 |
-| cron jobs | 84 |
+| cron jobs | 85 |
 | filas pgmq | 0 |
-| migrations | 1026 |
+| migrations | 1031 |
 | buckets | 7 |
 | edge functions | n/d |
 | webhooks | 0 |

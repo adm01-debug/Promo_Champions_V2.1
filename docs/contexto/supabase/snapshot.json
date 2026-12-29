@@ -96646,6 +96646,15 @@
           "jobname": "acesso-dp-aplicar-15min",
           "schedule": "7-59/15 * * * *",
           "username": "postgres"
+        },
+        {
+          "active": true,
+          "command": "select public.eventos_republicar_sem_destino(null, 500)",
+          "database": "postgres",
+          "jobid": 320,
+          "jobname": "eventos-republicar-sem-destino",
+          "schedule": "*/10 * * * *",
+          "username": "postgres"
         }
       ]
     },
@@ -103857,7 +103866,7 @@
         ],
         "definition": null,
         "definition_sha": "d8c487cb2695ed66",
-        "execute_api_roles": "authenticated, service_role",
+        "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
@@ -110006,12 +110015,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": null,
+        "comment": "Publica um fato na outbox. Grava sempre, mesmo sem destino ativo (o evento espera o destino em vez de sumir); o motivo fica em evento_publicacao_falha com dados/ids para eventos_republicar_sem_destino reenviar depois.",
         "config": [
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "6c9d5e1aefc2a993",
+        "definition_sha": "7a81e87973432f60",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -110235,7 +110244,9 @@
             }
           ],
           "code_total_files": 2,
-          "cron": [],
+          "cron": [
+            "320:eventos-republicar-sem-destino"
+          ],
           "db": [],
           "triggers": [],
           "views": []
@@ -110245,7 +110256,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "b665f3bc0bc4657f",
+        "definition_sha": "d39d8857027a1024",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -116887,12 +116898,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "F2720: forma com separadores do telefone brasileiro, para o pre-filtro da varredura de PII.",
+        "comment": "Sem uso. Criada direto no banco em 29/12/2026; registrada para o repositorio e o banco dizerem a mesma coisa.",
         "config": null,
         "definition": null,
         "definition_sha": "20093fcc82c82880",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "sql",
@@ -116961,8 +116972,8 @@
         "config": null,
         "definition": null,
         "definition_sha": "c643741e1f257019",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
         "language": "plpgsql",
@@ -164700,6 +164711,31 @@
         "name": "20270369000000_varredura_de_pii_cabe_no_tempo",
         "statements": [],
         "version": "20270369000000"
+      },
+      {
+        "name": "20270370000000_conquista_de_territorio_volta_a_cobrir_update",
+        "statements": [],
+        "version": "20270370000000"
+      },
+      {
+        "name": "20270371000000_varredura_de_pii_cabe_no_tempo",
+        "statements": [],
+        "version": "20270371000000"
+      },
+      {
+        "name": "20270372000000_evento_sem_destino_fica_na_outbox",
+        "statements": [],
+        "version": "20270372000000"
+      },
+      {
+        "name": "varredura_de_dado_pessoal_so_pelo_servidor",
+        "statements": [],
+        "version": "20270374000000"
+      },
+      {
+        "name": "acertos_depois_da_ordem_trocada",
+        "statements": [],
+        "version": "20270375000000"
       }
     ],
     "policies": [

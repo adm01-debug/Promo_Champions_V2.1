@@ -1030,3 +1030,8 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270367000000 | [20270367000000_acesso_segue_o_departamento_pessoal](migrations/20270367000000_20270367000000_acesso_segue_o_departamento_pessoal.sql) | 0 |
 | 20270368000000 | [20270368000000_conquista_de_territorio_volta_a_cobrir_update](migrations/20270368000000_20270368000000_conquista_de_territorio_volta_a_cobrir_update.sql) | 0 |
 | 20270369000000 | [20270369000000_varredura_de_pii_cabe_no_tempo](migrations/20270369000000_20270369000000_varredura_de_pii_cabe_no_tempo.sql) | 0 |
+| 20270370000000 | [20270370000000_conquista_de_territorio_volta_a_cobrir_update](migrations/20270370000000_20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql) | 0 |
+| 20270371000000 | [20270371000000_varredura_de_pii_cabe_no_tempo](migrations/20270371000000_20270371000000_varredura_de_pii_cabe_no_tempo.sql) | 0 |
+| 20270372000000 | [20270372000000_evento_sem_destino_fica_na_outbox](migrations/20270372000000_20270372000000_evento_sem_destino_fica_na_outbox.sql) | 0 |
+| 20270374000000 | [varredura_de_dado_pessoal_so_pelo_servidor](migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql) | 0 |
+| 20270375000000 | [acertos_depois_da_ordem_trocada](migrations/20270375000000_acertos_depois_da_ordem_trocada.sql) | 0 |

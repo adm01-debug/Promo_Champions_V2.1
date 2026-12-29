@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 18:12 UTC
+
+- **cron jobs** adicionado (1): `320:eventos-republicar-sem-destino`
+- **functions** alterado (5): `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.eventos_republicar_sem_destino(p_tipo text, p_limite integer)`, `public.jsonb_pii_com_separadores(p_alvo text)`, `public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)`
+- **migrations** adicionado (5): `20270370000000_20270370000000_conquista_de_territorio_volta_a_cobrir_update`, `20270371000000_20270371000000_varredura_de_pii_cabe_no_tempo`, `20270372000000_20270372000000_evento_sem_destino_fica_na_outbox`, `20270374000000_varredura_de_dado_pessoal_so_pelo_servidor`, `20270375000000_acertos_depois_da_ordem_trocada`
+
 ## 2026-12-29 17:00 UTC
 
 - **colunas** adicionado (39): `private.acesso_dp.acao`, `private.acesso_dp.aplicado_em`, `private.acesso_dp.auth_user_id`, `private.acesso_dp.dp_colaborador_id`, `private.acesso_dp.evento_id`, `private.acesso_dp.motivo`, `private.acesso_dp.ocorrido_em`, `private.acesso_dp.origem`, `private.acesso_dp.recebido_em`, `private.acesso_dp.resultado`, `private.acesso_dp.salesperson_id`, `private.acesso_dp.vale_de`, `private.pedido_cancelamento.decidido_em`, `private.pedido_cancelamento.decidido_por`, `private.pedido_cancelamento.destino_do_sinal`, `private.pedido_cancelamento.direto`, `private.pedido_cancelamento.fase`, `private.pedido_cancelamento.id`, `private.pedido_cancelamento.material_comprado`, `private.pedido_cancelamento.mensagem_cliente`, `private.pedido_cancelamento.motivo`, `private.pedido_cancelamento.observacao`, `private.pedido_cancelamento.order_id`, `private.pedido_cancelamento.solicitado_em`, `private.pedido_cancelamento.solicitado_por`, `private.pedido_cancelamento.status`, `private.pedido_direcao.email`, `private.pedido_direcao.registrado_em`, `private.pedido_direcao.registrado_por`, `public.orders.credit_refusal_reason`, `public.orders.modo_fiscal`, `public.orders.modo_fiscal_a_conferir`, `public.orders.modo_fiscal_em`, `public.orders.modo_fiscal_motivo`, `public.orders.modo_fiscal_versao`, `public.orders.sinal_percentual`, `public.orders.sinal_valor`, `public.quotes.gifts_situacao_em`, `public.quotes.reaberto_em`
