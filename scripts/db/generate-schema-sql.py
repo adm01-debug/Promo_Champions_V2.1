@@ -127,33 +127,29 @@ A("\n-- ==========================================================\n-- 4. TABELA
 for (sch,tbl),cc in tab.items(): A('CREATE TABLE IF NOT EXISTS %s.%s (\n    %s\n);\n'%(sch,tbl,',\n    '.join(cc)))
 A("\n-- ==========================================================\n-- 5. CONSTRAINTS (PK/UNIQUE/CHECK/EXCLUDE)\n-- ==========================================================\n")
 for (sch,tbl),itens in ct.items():
-    for c in itens: A('ALTER TABLE ONLY %s.%s DROP CONSTRAINT IF EXISTS %s;\nALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],sch,tbl,c['nome'],c['def']))
+    for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
-for c in cfk: A('ALTER TABLE ONLY %s.%s DROP CONSTRAINT IF EXISTS %s;\nALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['sch'],c['tbl'],c['nome'],c['def']))
+for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
 views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def, coalesce(array_to_string(c.reloptions,','),'') as opts from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='v' order by 1,2")
 mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
 L1="\n-- ==========================================================\n-- %s\n-- ==========================================================\n"
 VIEWOPT=' WITH (security_invoker = true)'
-# 7.1 vem antes de 7: view comunica pode ler uma materialized view
-# (public.competitive_ranking le public.mv_competitive_ranking).
-A(L1 % ('7. MATERIALIZED VIEWS (%d)' % len(mvs)))
-for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
-A(L1 % ('7.1 VIEWS (%d)' % len(views)))
+A(L1 % ('7. VIEWS (%d)' % len(views)))
 for v in views:
     # security_invoker: a view roda com os direitos de quem consulta, nao do dono.
-    # Apenas nas que ja tinham no banco: algumas views legadas rodam como dono.
-    vo = VIEWOPT if 'security_invoker=true' in (v['opts'] or '') else ''
-    A('CREATE OR REPLACE VIEW %s.%s%s AS\n%s;\n\n'%(v['sch'],v['nome'],vo, v['def'].rstrip()))
+    A('CREATE OR REPLACE VIEW %s.%s%s AS\n%s;\n\n'%(v['sch'],v['nome'],VIEWOPT, v['def'].rstrip()))
+A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
+for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
 idx=q("select pg_get_indexdef(i.indexrelid) as def from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relname not in (select conname from pg_constraint) order by 1")
 A(L1 % ('7.2 INDEXES (%d)' % len(idx)))
-for i in idx: A('%s;\n'%i['def'].replace('CREATE INDEX ','CREATE INDEX IF NOT EXISTS ',1).replace('CREATE UNIQUE INDEX ','CREATE UNIQUE INDEX IF NOT EXISTS ',1))
+for i in idx: A('%s;\n'%i['def'])
 
 fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
 A(L1 % ('8. FUNCOES (%d)' % len(fns)))
 for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
-trg=q("select tr.tgname as nome, n.nspname||'.'||t.relname as alvo, pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
+trg=q("select pg_get_triggerdef(tr.oid) as def from pg_trigger tr join pg_class t on t.oid=tr.tgrelid join pg_namespace n on n.oid=t.relnamespace where n.nspname in ('public','private') and not tr.tgisinternal order by 1")
 A(L1 % ('9. TRIGGERS (%d)' % len(trg)))
-for t in trg: A('DROP TRIGGER IF EXISTS "%s" ON %s;\n%s;\n'%(t['nome'],t['alvo'],t['def']))
+for t in trg: A('%s;\n'%t['def'])
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 rls=q("select n.nspname as sch, c.relname as tbl from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind in ('r') and c.relrowsecurity order by 1,2")
 A("\n-- ==========================================================\n-- 10. ROW LEVEL SECURITY\n-- ==========================================================\n")
@@ -164,7 +160,7 @@ A("\n-- ==========================================================\n-- 11. POLIC
 for p in pol:
     r=p['roles'].strip('{}')
     roles='public' if r in ('public','') else '"%s"'%'" , "'.join(x.strip().strip('"') for x in r.split(','))
-    pp=['DROP POLICY IF EXISTS "%s" ON %s.%s;'%(p['nome'],p['sch'],p['tbl']),'CREATE POLICY "%s" ON %s.%s'%(p['nome'],p['sch'],p['tbl']),'AS %s'%p['perm'].upper(),'FOR %s'%p['cmd'],'TO %s'%roles]
+    pp=['CREATE POLICY "%s" ON %s.%s'%(p['nome'],p['sch'],p['tbl']),'AS %s'%p['perm'].upper(),'FOR %s'%p['cmd'],'TO %s'%roles]
     if p['qual']: pp.append('USING (%s)'%p['qual'])
     if p['with_check']: pp.append('WITH CHECK (%s)'%p['with_check'])
     A('%s;\n'%' '.join(pp))
@@ -222,12 +218,7 @@ evt=q("select evtname as nome, evtevent as evento, pg_get_userbyid(evtowner) as 
 A("\n-- ==========================================================\n-- 16. EVENT TRIGGERS (%d)\n-- ==========================================================\n"%len(evt))
 for e in evt:
     st={'O':'ENABLE','D':'DISABLE','R':'ENABLE REPLICA','A':'ENABLE ALWAYS'}.get(e['st'] or 'O','ENABLE')
-    A('DROP EVENT TRIGGER IF EXISTS "%s";\nCREATE EVENT TRIGGER "%s" ON %s EXECUTE FUNCTION %s();\n'%(e['nome'],e['nome'],e['evento'],e['func']))
-    if e['dono']=='postgres' or (e['dono'] or '').startswith('supabase_'):
-        pass
-    else:
-        A('ALTER EVENT TRIGGER "%s" OWNER TO %s;\n'%(e['nome'],e['dono']))
-    A('ALTER EVENT TRIGGER "%s" %s;\n'%(e['nome'],st))
+    A('CREATE EVENT TRIGGER "%s" ON %s EXECUTE FUNCTION %s();\nALTER EVENT TRIGGER "%s" OWNER TO %s;\nALTER EVENT TRIGGER "%s" %s;\n'%(e['nome'],e['evento'],e['func'],e['nome'],e['dono'],e['nome'],st))
     if e['txt']: A('COMMENT ON EVENT TRIGGER "%s" IS %s;\n'%(e['nome'],esc(e['txt'])))
 
 texto=''.join(L)

@@ -4,10 +4,10 @@
   "resumo": {
     "urls": 198,
     "paginas_distintas": 186,
-    "itens_de_menu": 235,
+    "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1103,
+    "hooks_distintos": 1106,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 47,
+      "arquivos_lidos": 49,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -310,6 +310,10 @@
         {
           "nome": "useDecidirCancelamento",
           "arquivo": "src/hooks/orders/useCancelamentoPedido.ts"
+        },
+        {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         },
         {
           "nome": "useDesistirCancelamento",
@@ -368,6 +372,10 @@
           "arquivo": "src/hooks/usePermissions.ts"
         },
         {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
           "nome": "useQuoteApprovalEvidences",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
@@ -420,6 +428,8 @@
         "pedido_envio_parcial_decidir",
         "pedido_envio_parcial_fila",
         "pedido_envio_parcial_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava",
         "pedido_setores_gravar",
         "pedido_setores_ler",
         "record_failed_login_attempt",
@@ -6379,7 +6389,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 102,
+      "arquivos_lidos": 105,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -6404,6 +6414,10 @@
         {
           "nome": "useCircuitBreakerHistory",
           "arquivo": "src/hooks/useCircuitBreakerHistory.ts"
+        },
+        {
+          "nome": "useColaboradoresDp",
+          "arquivo": "src/hooks/admin/useColaboradoresDp.ts"
         },
         {
           "nome": "useCreateFeatureFlag",
@@ -6563,8 +6577,19 @@
         "admin_marca_de_teste_clientes",
         "admin_marca_de_teste_definir",
         "admin_marca_de_teste_historico",
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
         "bi_vendas_por_status",
         "check_2fa_failed_attempts",
+        "colaborador_dp_confirmar",
+        "colaborador_dp_desfazer",
+        "colaborador_dp_listar",
+        "colaborador_dp_sem_par",
         "disable_sms",
         "disable_totp",
         "fn_commission_rates_for_salespeople",
@@ -11789,20 +11814,38 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 13,
+      "arquivos_lidos": 16,
       "hooks": [
         {
           "nome": "useBackNavigation",
           "arquivo": "src/hooks/useBackNavigation.ts"
         },
         {
+          "nome": "useDefinirQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
+        },
+        {
           "nome": "useOrder",
           "arquivo": "src/hooks/orders/useOrder.ts"
+        },
+        {
+          "nome": "useQuemGrava",
+          "arquivo": "src/hooks/orders/useQuemGrava.ts"
         }
       ],
       "buckets": [],
       "edges": [],
-      "rpcs": [],
+      "rpcs": [
+        "alteracao_pedido_aprovador_definir",
+        "alteracao_pedido_aprovadores",
+        "alteracao_pedido_cancelar",
+        "alteracao_pedido_confirmar_cliente",
+        "alteracao_pedido_decidir",
+        "alteracao_pedido_listar",
+        "alteracao_pedido_solicitar",
+        "pedido_item_definir_gravacao",
+        "pedido_quem_grava"
+      ],
       "tabelas": [
         "order_items",
         "order_status_events",
@@ -12282,7 +12325,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 54,
+      "arquivos_lidos": 55,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12608,6 +12651,11 @@
         {
           "rotulo": "Pipeline",
           "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Pipeline",
+          "perfil": "gestao",
           "grupo": null
         },
         {
@@ -19178,6 +19226,12 @@
         "/relatorios/cohort"
       ]
     },
+    "useColaboradoresDp": {
+      "arquivo": "src/hooks/admin/useColaboradoresDp.ts",
+      "urls": [
+        "/configuracoes"
+      ]
+    },
     "useCollectibleBadges": {
       "arquivo": "src/hooks/gamification/useCollectibleBadges.ts",
       "urls": [
@@ -20116,6 +20170,13 @@
       "arquivo": "src/hooks/orders/useCancelamentoPedido.ts",
       "urls": [
         "/alteracoes-de-pedido"
+      ]
+    },
+    "useDefinirQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
       ]
     },
     "useDeleteAccount": {
@@ -22400,6 +22461,13 @@
       "arquivo": "src/hooks/customer-success/useRenewalsQbr.ts",
       "urls": [
         "/customer-success-360"
+      ]
+    },
+    "useQuemGrava": {
+      "arquivo": "src/hooks/orders/useQuemGrava.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id",
+        "/meus-pedidos/:id"
       ]
     },
     "useQuestionAnalysis": {

@@ -39,6 +39,7 @@ vi.mock('@/services/knownDeviceService', () => ({
   knownDeviceService: { registrarAcessoAtual: vi.fn() },
 }));
 
+import { allowConsoleError } from '@/test/consoleGuard';
 import { AuthProvider } from './AuthContext';
 
 const entra = async () => {
@@ -62,6 +63,7 @@ describe('conta desativada', () => {
 
   it('outra falha na consulta não derruba a sessão', async () => {
     m.resposta = { data: null, error: { code: '57014', message: 'timeout' } };
+    allowConsoleError('Error fetching salesperson profile');
     await entra();
     expect(m.signOut).not.toHaveBeenCalled();
     expect(m.toast).not.toHaveBeenCalled();
