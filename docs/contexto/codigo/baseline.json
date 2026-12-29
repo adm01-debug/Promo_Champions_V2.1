@@ -2,11 +2,41 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "24a91e476371d278d80fd7b3ac3074e6271436cf",
+  "commit": "6a9d1c758a9cd8de9427173866e4114949da7397",
   "branch": "main",
-  "data_commit": "2026-12-28T07:52:35-03:00",
+  "data_commit": "2026-12-28T18:20:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6a9d1c7",
+    "data": "2026-12-28",
+    "assunto": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035"
+   },
+   {
+    "sha": "a506d68",
+    "data": "2026-12-28",
+    "assunto": "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605"
+   },
+   {
+    "sha": "0bbfc15",
+    "data": "2026-12-28",
+    "assunto": "ci(testes): sessao dos testes de tela fica fora do repositorio"
+   },
+   {
+    "sha": "e3962fb",
+    "data": "2026-12-28",
+    "assunto": "Merge remote-tracking branch 'origin/main' into claude/infra-testes-em-banco-descartavel-261227-1035"
+   },
+   {
+    "sha": "e28564b",
+    "data": "2026-12-28",
+    "assunto": "ci(testes): pastas de arquivos criadas uma vez so"
+   },
+   {
+    "sha": "01c758c",
+    "data": "2026-12-28",
+    "assunto": "ci(testes): banco descartavel ganha os baldes de arquivos"
+   },
    {
     "sha": "24a91e4",
     "data": "2026-12-28",
@@ -38,6 +68,16 @@
     "assunto": "ci: pedido novo de migracao ou publicacao nao cancela o que ja esta na fila (#1879)"
    },
    {
+    "sha": "a195bb8",
+    "data": "2026-12-27",
+    "assunto": "ci(testes): banco descartavel ganha as pastas de arquivos"
+   },
+   {
+    "sha": "5c1f289",
+    "data": "2026-12-27",
+    "assunto": "chore(db): lista de versoes antigas aponta o arquivo equivalente"
+   },
+   {
     "sha": "58d9421",
     "data": "2026-12-27",
     "assunto": "[DDL] feat(pedidos): pedido completo para os setores, etapas de volta e vendedor de verdade (#1870)"
@@ -53,9 +93,19 @@
     "assunto": "feat(crm): alerta da regra de desfecho chega ao vendedor responsavel (#1845)"
    },
    {
+    "sha": "639beeb",
+    "data": "2026-12-27",
+    "assunto": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local"
+   },
+   {
     "sha": "f30cddf",
     "data": "2026-12-27",
     "assunto": "fix(edge): rotinas diárias de engajamento e expansão voltam a rodar (#1861)"
+   },
+   {
+    "sha": "bb5543c",
+    "data": "2026-12-27",
+    "assunto": "ci(testes): testes de tela rodam em banco descartavel, nunca na base oficial"
    },
    {
     "sha": "17a95e9",
@@ -81,59 +131,9 @@
     "sha": "67e8cbe",
     "data": "2026-12-26",
     "assunto": "docs: relatório da auditoria front-end de 2026-12-25 (#1827)"
-   },
-   {
-    "sha": "1d6d1a2",
-    "data": "2026-12-26",
-    "assunto": "fix(hooks): alerta de padrão crítico de ganho/perda passa a ser enviado (#1826)"
-   },
-   {
-    "sha": "a0a0eca",
-    "data": "2026-12-26",
-    "assunto": "fix(db): funções internas deixam de ser executáveis por usuário logado (DDL — não mergear sem o dono) (#1822)"
-   },
-   {
-    "sha": "1622539",
-    "data": "2026-12-26",
-    "assunto": "fix(ui): deixa claro que a lista de países é só cadastro (#1838)"
-   },
-   {
-    "sha": "ecacf5c",
-    "data": "2026-12-26",
-    "assunto": "fix(crm): avisos de churn, orçamento e renovação chegam ao vendedor (#1835)"
-   },
-   {
-    "sha": "c3a1d54",
-    "data": "2026-12-26",
-    "assunto": "test(sql): suite de invariantes das 31 tabelas com dado e sem cobertura (#1837)"
-   },
-   {
-    "sha": "d6db250",
-    "data": "2026-12-26",
-    "assunto": "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)"
-   },
-   {
-    "sha": "6fa4147",
-    "data": "2026-12-26",
-    "assunto": "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)"
-   },
-   {
-    "sha": "521cd01",
-    "data": "2026-12-26",
-    "assunto": "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)"
-   },
-   {
-    "sha": "411a6ba",
-    "data": "2026-12-26",
-    "assunto": "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)"
-   },
-   {
-    "sha": "ae81e47",
-    "data": "2026-12-26",
-    "assunto": "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)"
    }
   ],
-  "arquivos_mudados_7d": 720,
+  "arquivos_mudados_7d": 593,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,11 +207,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 30
+    "mudancas": 33
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 32
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -219,15 +219,15 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 21
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
-    "mudancas": 11
+    "mudancas": 12
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -250,6 +250,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
+   },
+   {
     "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
@@ -259,10 +263,6 @@
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "scripts/automation.config.json",
     "mudancas": 6
    },
    {
@@ -301,22 +301,26 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 248
+    "commits": 257
+   },
+   {
+    "autor": "dependabot[bot]",
+    "commits": 28
    },
    {
     "autor": "github-actions[bot]",
     "commits": 27
    },
    {
-    "autor": "dependabot[bot]",
-    "commits": 25
+    "autor": "Copilot App",
+    "commits": 1
    }
   ]
  },
  "contagens": {
-  "arquivos_total": 5107,
+  "arquivos_total": 5108,
   "arquivos_codigo": 3567,
-  "linhas_codigo": 585807,
+  "linhas_codigo": 585821,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,7 +334,7 @@
   "cron_jobs": 78,
   "testes": 796,
   "workflows": 35,
-  "scripts": 90,
+  "scripts": 91,
   "docs_md": 316
  },
  "por_pasta": {
@@ -352,7 +356,7 @@
   },
   "playwright.config.ts": {
    "arquivos": 1,
-   "linhas": 99
+   "linhas": 101
   },
   "postcss.config.js": {
    "arquivos": 1,
@@ -724,7 +728,7 @@
   },
   "tests/e2e": {
    "arquivos": 56,
-   "linhas": 8521
+   "linhas": 8533
   },
   "tests/migrations": {
    "arquivos": 3,

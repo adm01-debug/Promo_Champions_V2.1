@@ -9,7 +9,7 @@
    "JavaScript (98)",
    "JSON (40)",
    "YAML (37)",
-   "Shell (7)",
+   "Shell (8)",
    "Python (6)"
   ],
   "linguagem_principal": "TypeScript",
@@ -887,7 +887,6 @@
     "scripts/ci/check-workflow-pins-resolvem.mjs",
     "scripts/db/check-schema-sql-fresh.mjs",
     "scripts/deno-test-suite.mjs",
-    "scripts/e2e-precheck.mjs",
     "scripts/flaky-report.mjs"
    ],
    "npm_scripts": [
@@ -910,8 +909,6 @@
     "typecheck:baseline"
    ],
    "secrets": [
-    "E2E_TEST_EMAIL",
-    "E2E_TEST_PASSWORD",
     "GITHUB_TOKEN",
     "SLACK_CI_WEBHOOK_URL",
     "SUPABASE_ACCESS_TOKEN",
@@ -1136,8 +1133,7 @@
     "contents: read"
    ],
    "scripts_usados": [
-    "scripts/check-bundle-budget.mjs",
-    "scripts/e2e-precheck.mjs"
+    "scripts/check-bundle-budget.mjs"
    ],
    "npm_scripts": [
     "build",
@@ -1148,11 +1144,7 @@
     "lint:complexity"
    ],
    "secrets": [
-    "E2E_TEST_EMAIL",
-    "E2E_TEST_PASSWORD",
-    "SLACK_CI_WEBHOOK_URL",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
+    "SLACK_CI_WEBHOOK_URL"
    ],
    "actions": [
     "actions/checkout",
@@ -1171,7 +1163,6 @@
    "branches": [],
    "jobs": [
     "unit-tests",
-    "invariants",
     "e2e-quote-to-sale"
    ],
    "permissoes": [
@@ -1179,19 +1170,12 @@
     "actions: write"
    ],
    "scripts_usados": [
-    "scripts/e2e-precheck.mjs",
     "scripts/verify-quote-to-sale-invariants.ts"
    ],
    "npm_scripts": [
     "ci"
    ],
-   "secrets": [
-    "E2E_TEST_EMAIL",
-    "E2E_TEST_PASSWORD",
-    "VITE_SUPABASE_PROJECT_ID",
-    "VITE_SUPABASE_PUBLISHABLE_KEY",
-    "VITE_SUPABASE_URL"
-   ],
+   "secrets": [],
    "actions": [
     "actions/checkout",
     "actions/setup-node",
@@ -1307,7 +1291,7 @@
   {
    "arquivo": ".github/ENVIRONMENTS.md",
    "titulo": "GitHub Environments — Modelo de Segurança",
-   "linhas": 73
+   "linhas": 77
   },
   {
    "arquivo": ".github/pull_request_template.md",
@@ -1877,8 +1861,6 @@
    "AWS_BACKUP_SECRET_ACCESS_KEY",
    "BACKUP_ENCRYPTION_KEY",
    "DESIGN_SYNC_WEBHOOK_SECRET",
-   "E2E_TEST_EMAIL",
-   "E2E_TEST_PASSWORD",
    "GITHUB_TOKEN",
    "N8N_ALERT_WEBHOOK_SECRET",
    "N8N_ALERT_WEBHOOK_URL",
@@ -1889,7 +1871,6 @@
    "SUPABASE_ACCESS_TOKEN",
    "SUPABASE_DB_URL",
    "SUPABASE_SERVICE_ROLE_KEY",
-   "VITE_SUPABASE_PROJECT_ID",
    "VITE_SUPABASE_PUBLISHABLE_KEY",
    "VITE_SUPABASE_URL"
   ]

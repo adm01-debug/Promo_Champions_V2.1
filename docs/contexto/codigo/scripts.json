@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 90,
+ "total": 91,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -282,6 +282,15 @@
    "orfao": false
   },
   {
+   "arquivo": "scripts/ci/banco-de-teste.sh",
+   "descricao": "Sobe um Supabase descartável dentro do executor, com o esquema de supabase/schema.sql e uma conta de teste, e escreve em $GITHUB_ENV o endereço e o login que os testes usam.",
+   "linhas": 86,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [],
+   "orfao": false
+  },
+  {
    "arquivo": "scripts/ci/check-claude-md-integrity.mjs",
    "descricao": "* GA02: garante que as instrucoes para agentes nao foram apagadas ou esvaziadas por outra sessao.",
    "linhas": 124,
@@ -458,11 +467,7 @@
     "VITE_SUPABASE_URL"
    ],
    "npm_scripts": [],
-   "workflows": [
-    "pr-checks.yml",
-    "qa-exhaustive.yml",
-    "quote-to-sale-e2e.yml"
-   ],
+   "workflows": [],
    "orfao": false
   },
   {

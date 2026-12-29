@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "24a91e476371d278d80fd7b3ac3074e6271436cf",
+  "sha": "6a9d1c758a9cd8de9427173866e4114949da7397",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-28 11:12 UTC",
-  "files_total": 5112,
+  "generated_at": "2026-12-29 00:02 UTC",
+  "files_total": 5113,
   "code_files": 4650,
-  "code_lines": 672585
+  "code_lines": 672599
  },
  "version": "1.3.2",
- "facts_hash": "cce9b8d60cea951d",
+ "facts_hash": "519dcac4e7b079c1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -139668,7 +139668,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1299,
+   "lines": 1301,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -142107,7 +142107,7 @@
   {
    "module": "tests",
    "files": 61,
-   "lines": 9472,
+   "lines": 9484,
    "tables": [
     "accounts",
     "audit_logs",
@@ -142147,6 +142147,7 @@
     "node:url"
    ],
    "imports_modules": [
+    "src/config",
     "src/hooks"
    ],
    "file_list": [
@@ -150379,6 +150380,9 @@
     "src/lib/swUpdater.ts",
     "src/lib/webVitals.ts",
     "src/pages/Vendedores.tsx"
+   ],
+   "E2E_BANCO_DESCARTAVEL": [
+    "playwright.config.ts"
    ],
    "E2E_ESCRITA_PRODUCAO": [
     "tests/e2e/pages-ligacoes-escrita.spec.ts"
@@ -311842,12 +311846,13 @@
   },
   "playwright.config.ts": {
    "path": "playwright.config.ts",
-   "lines": 99,
+   "lines": 101,
    "exports": [
     "default defineConfig"
    ],
    "env": [
     "CI",
+    "E2E_BANCO_DESCARTAVEL",
     "PLAYWRIGHT_BASE_URL",
     "PW_RUN_ID"
    ],
@@ -407012,7 +407017,7 @@
   },
   "tests/e2e/global-setup.ts": {
    "path": "tests/e2e/global-setup.ts",
-   "lines": 78,
+   "lines": 90,
    "is_test": true,
    "exports": [
     "function globalSetup",
@@ -407028,7 +407033,11 @@
     "VITE_SUPABASE_URL"
    ],
    "errors": [
-    "[e2e global-setup] Falha ao autenticar ${email}: ${error?.message ?? "
+    "[e2e global-setup] Falha ao autenticar ${email}: ${error?.message ?? ",
+    "[e2e global-setup] VITE_SUPABASE_URL aponta para a base oficial. "
+   ],
+   "rule_comments": [
+    "Estes testes criam e apagam orçamento, pedido, venda e comissão: com login, nunca na base oficial."
    ]
   },
   "tests/e2e/mobile-auth-smoke.spec.ts": {
@@ -409113,10 +409122,58 @@
   }
  },
  "git": {
-  "sha": "24a91e476371d278d80fd7b3ac3074e6271436cf",
+  "sha": "6a9d1c758a9cd8de9427173866e4114949da7397",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6a9d1c7",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #1869 from adm01-debug/claude/infra-testes-em-banco-descartavel-261227-1035",
+    "files": []
+   },
+   {
+    "sha": "a506d68",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "Merge pull request #1883 from adm01-debug/claude/chore-equivalente-das-versoes-antigas-261227-1605",
+    "files": []
+   },
+   {
+    "sha": "0bbfc15",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "ci(testes): sessao dos testes de tela fica fora do repositorio",
+    "files": [
+     ".gitignore"
+    ]
+   },
+   {
+    "sha": "e3962fb",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "Merge remote-tracking branch 'origin/main' into claude/infra-testes-em-banco-descartavel-261227-1035",
+    "files": []
+   },
+   {
+    "sha": "e28564b",
+    "date": "2026-12-28",
+    "author": "adm01-debug",
+    "subject": "ci(testes): pastas de arquivos criadas uma vez so",
+    "files": [
+     "scripts/ci/banco-de-teste.sh"
+    ]
+   },
+   {
+    "sha": "01c758c",
+    "date": "2026-12-28",
+    "author": "Copilot App",
+    "subject": "ci(testes): banco descartavel ganha os baldes de arquivos",
+    "files": [
+     "scripts/ci/banco-de-teste.sh"
+    ]
+   },
    {
     "sha": "24a91e4",
     "date": "2026-12-28",
@@ -409175,6 +409232,24 @@
      ".github/workflows/apply-migration.yml",
      ".github/workflows/auto-apply-migrations.yml",
      ".github/workflows/deploy.yml"
+    ]
+   },
+   {
+    "sha": "a195bb8",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "ci(testes): banco descartavel ganha as pastas de arquivos",
+    "files": [
+     "scripts/ci/banco-de-teste.sh"
+    ]
+   },
+   {
+    "sha": "5c1f289",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "chore(db): lista de versoes antigas aponta o arquivo equivalente",
+    "files": [
+     "scripts/db-audit/legacy-ledger-versions.txt"
     ]
    },
    {
@@ -409277,6 +409352,16 @@
     ]
    },
    {
+    "sha": "639beeb",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local",
+    "files": [
+     "scripts/automation.config.json",
+     "scripts/ci/banco-de-teste.sh"
+    ]
+   },
+   {
     "sha": "f30cddf",
     "date": "2026-12-27",
     "author": "adm01-debug",
@@ -409288,6 +409373,21 @@
      "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
      "supabase/functions/expansion-detector/index.ts",
      "supabase/functions/send-time-optimizer/index.ts"
+    ]
+   },
+   {
+    "sha": "bb5543c",
+    "date": "2026-12-27",
+    "author": "adm01-debug",
+    "subject": "ci(testes): testes de tela rodam em banco descartavel, nunca na base oficial",
+    "files": [
+     ".github/ENVIRONMENTS.md",
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/qa-exhaustive.yml",
+     ".github/workflows/quote-to-sale-e2e.yml",
+     "playwright.config.ts",
+     "scripts/ci/banco-de-teste.sh",
+     "tests/e2e/global-setup.ts"
     ]
    },
    {
@@ -409585,144 +409685,19 @@
      "supabase/tests/integridade_comercial_assertions.sql",
      "supabase/tests/integridade_tabelas_com_dados_assertions.sql"
     ]
-   },
-   {
-    "sha": "d6db250",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "feat(crm): cadastro de renovações e agendas de QBR no customer success (#1834)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/customer-success/CS360Tabs.tsx",
-     "src/components/customer-success/CsAccountOwnerFields.tsx",
-     "src/components/customer-success/CustomerSuccess360Hub.tsx",
-     "src/components/customer-success/QbrSchedulePanel.tsx",
-     "src/components/customer-success/RenewalsPanel.tsx",
-     "src/components/customer-success/RenewalsQbrPanels.test.tsx",
-     "src/hooks/customer-success/useRenewalsQbr.test.tsx",
-     "src/hooks/customer-success/useRenewalsQbr.ts",
-     "src/pages/ClientHealthScore.tsx"
-    ]
-   },
-   {
-    "sha": "6fa4147",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix: e-mail de alertas respeita a frequência e o horário preferido (#1832)",
-    "files": [
-     "src/lib/notifications/janelaDeEnvioDeAlertas.test.ts",
-     "supabase/functions/send-alert-notifications/index.ts",
-     "supabase/functions/send-alert-notifications/janela-de-envio.ts"
-    ]
-   },
-   {
-    "sha": "521cd01",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix: alimenta o painel multichannel e não afirma risco de churn sem avaliação (#1833)",
-    "files": [
-     "src/components/lead-scoring/LeadChurnAlertsPanel.tsx",
-     "src/components/lead-scoring/LeadNeuralDossier.tsx",
-     "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-     "src/components/lead-scoring/LeadScoringDashboard.tsx",
-     "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
-     "src/hooks/useChannelStats.test.tsx",
-     "src/hooks/useMultichannel.ts",
-     "supabase/functions/_shared/channel-interactions.ts",
-     "supabase/functions/_shared/channel-interactions_test.ts",
-     "supabase/functions/mfa-sms-code/index.ts",
-     "supabase/functions/send-multichannel-message/authz_test.ts",
-     "supabase/functions/send-multichannel-message/index.ts",
-     "supabase/functions/whatsapp-inbound-webhook/index.ts"
-    ]
-   },
-   {
-    "sha": "411a6ba",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(ui): alçada temporária volta a aparecer como em vigor (#1821)",
-    "files": [
-     "src/hooks/comercial/useAlcadaDesconto.ts",
-     "src/pages/admin/AlcadaDesconto.test.tsx",
-     "src/pages/admin/AlcadaDesconto.tsx"
-    ]
-   },
-   {
-    "sha": "ae81e47",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(ui): tarefas e ajuste de XP gravam o ID de login do vendedor (#1824)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/admin/task-console/SquadManager.tsx",
-     "src/components/admin/task-console/TaskAssignmentDialog.tsx",
-     "src/components/admin/task-console/XpAdjustmentPanel.tsx",
-     "src/hooks/sales/useSalespeopleMin.test.tsx",
-     "src/hooks/sales/useSalespeopleMin.ts"
-    ]
-   },
-   {
-    "sha": "8ec6a07",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(bi): taxa de recompra compara a mesma base com o mês anterior (#1819)",
-    "files": [
-     "src/hooks/sales/useSalesInsights.test.tsx",
-     "src/hooks/sales/useSalesInsights.ts"
-    ]
-   },
-   {
-    "sha": "78a0dd0",
-    "date": "2026-12-26",
-    "author": "adm01-debug",
-    "subject": "fix(teste): snapshot de policies acompanha as 2 policies de service_role ja em producao (#1836)",
-    "files": [
-     "docs/estado/policies-snapshot.json"
-    ]
-   },
-   {
-    "sha": "e0de903",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "docs(bitrix): retira tabela fantasma e bitrix_id da documentacao, registra o porque do enum (#1817)",
-    "files": [
-     "docs/DATA_DICTIONARY.md",
-     "docs/FUNCIONALIDADES_SISTEMA.md",
-     "docs/RLS_MATRIX.md",
-     "docs/estado/BITRIX-ENUM.md"
-    ]
-   },
-   {
-    "sha": "69f6d15",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "chore(types): sincroniza types.ts e schema.sql com o banco (sem bitrix24) (#1816)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "12f3395",
-    "date": "2026-12-25",
-    "author": "adm01-debug",
-    "subject": "fix(premiacao): reaplica premio percentual em reais (etapa 074) (#1796)",
-    "files": [
-     "supabase/migrations/20270279000000_premio_percentual_reaplicado.sql"
-    ]
    }
   ],
   "hot_files": [
    [
-    "inventario/estado/rotas.json",
+    "scripts/ci/banco-de-teste.sh",
     5
    ],
    [
     "supabase/schema.sql",
-    5
+    4
    ],
    [
-    "src/integrations/supabase/types.ts",
+    "inventario/estado/rotas.json",
     3
    ],
    [
@@ -409738,7 +409713,15 @@
     2
    ],
    [
+    ".github/workflows/pr-checks.yml",
+    2
+   ],
+   [
     ".github/workflows/apply-migration.yml",
+    2
+   ],
+   [
+    "scripts/db-audit/legacy-ledger-versions.txt",
     2
    ],
    [
@@ -409747,6 +409730,14 @@
    ],
    [
     "docs/contratos/comissao-do-dp.md",
+    2
+   ],
+   [
+    "scripts/automation.config.json",
+    2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -409774,23 +409765,7 @@
     2
    ],
    [
-    "src/pages/admin/AlcadaDesconto.tsx",
-    2
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
-    2
-   ],
-   [
-    "inventario/estado/banco.json",
-    1
-   ],
-   [
-    "inventario/estado/edges.json",
-    1
-   ],
-   [
-    ".github/workflows/pr-checks.yml",
+    ".gitignore",
     1
    ]
   ]
