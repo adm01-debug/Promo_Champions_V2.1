@@ -1,7 +1,6 @@
 import { render, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
-import { allowConsoleError } from '@/test/consoleGuard';
 
 type Ouvinte = (event: AuthChangeEvent, session: Session | null) => void;
 let ouvinte: Ouvinte = () => {};
@@ -40,6 +39,7 @@ vi.mock('@/services/knownDeviceService', () => ({
   knownDeviceService: { registrarAcessoAtual: vi.fn() },
 }));
 
+import { allowConsoleError } from '@/test/consoleGuard';
 import { AuthProvider } from './AuthContext';
 
 const entra = async () => {
@@ -62,8 +62,8 @@ describe('conta desativada', () => {
   });
 
   it('outra falha na consulta não derruba a sessão', async () => {
-    allowConsoleError('Error fetching salesperson profile');
     m.resposta = { data: null, error: { code: '57014', message: 'timeout' } };
+    allowConsoleError('Error fetching salesperson profile');
     await entra();
     expect(m.signOut).not.toHaveBeenCalled();
     expect(m.toast).not.toHaveBeenCalled();

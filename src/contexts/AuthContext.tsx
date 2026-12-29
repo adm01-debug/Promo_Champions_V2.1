@@ -11,7 +11,8 @@ import {
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useIdleTimeout } from '@/hooks/useIdleTimeout';
-import { toast as avisar, useToast } from '@/hooks/use-toast';
+import { toast as avisar } from '@/hooks/use-toast';
+import { useToast } from '@/hooks/use-toast';
 import { useCheckIPStatus } from '@/hooks/useSecurityMonitoring';
 import { MENSAGEM_IP_BLOQUEADO } from '@/lib/security/ipGate';
 import { knownDeviceService } from '@/services/knownDeviceService';
