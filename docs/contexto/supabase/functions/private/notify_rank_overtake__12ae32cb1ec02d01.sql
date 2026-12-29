@@ -41,13 +41,13 @@ BEGIN
              COALESCE(sum(s.amount) FILTER (WHERE s.id <> ALL (v_novas_ganhas)), 0) AS total_antes,
              count(s.id) FILTER (WHERE s.id <> ALL (v_novas_ganhas)) AS negocios_antes
         FROM public.salespeople p
-        LEFT JOIN public.sales s
+        LEFT JOIN private.sales_reais s
           ON s.salesperson_id = p.id
          AND s.status = ANY (v_ganhas)
          AND s.deleted_at IS NULL
          AND COALESCE(s.closed_at, s.updated_at) >= v_inicio
          AND COALESCE(s.closed_at, s.updated_at) < v_fim
-       WHERE p.is_active
+       WHERE p.is_active AND NOT p.eh_teste
        GROUP BY p.id
     ),
     posicoes AS (

@@ -82,7 +82,7 @@ BEGIN
     INTO v_target
     FROM public.salespeople AS s
     LEFT JOIN public.client_portfolio AS cp ON cp.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY MAX(cp.assigned_at) NULLS FIRST, s.id
@@ -92,7 +92,7 @@ BEGIN
     INTO v_target
     FROM public.salespeople AS s
     LEFT JOIN public.client_portfolio AS cp ON cp.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY COUNT(cp.id) FILTER (WHERE cp.status = 'active') ASC, s.id
@@ -101,11 +101,11 @@ BEGIN
     SELECT s.id
     INTO v_target
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status IN ('completed', 'won', 'closed')
       AND sa.created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
       AND s.role IN ('closer', 'hybrid')
     GROUP BY s.id
     ORDER BY COALESCE(SUM(sa.amount), 0) DESC, s.id
@@ -120,7 +120,7 @@ BEGIN
   PERFORM 1
   FROM public.salespeople
   WHERE id = v_target
-    AND is_active IS TRUE
+    AND is_active IS TRUE AND NOT eh_teste
     AND role IN ('closer', 'hybrid');
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Vendedor de destino inválido ou inativo'

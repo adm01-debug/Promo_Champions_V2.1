@@ -38,7 +38,7 @@ BEGIN
         SELECT pos INTO v_seller_rank
         FROM (
             SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) as pos
-            FROM public.sales
+            FROM private.sales_reais
             WHERE deal_status = 'completed'::deal_status
               AND created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
             GROUP BY salesperson_id
@@ -52,7 +52,7 @@ BEGIN
             FROM public.salespeople sp
             LEFT JOIN (
                 SELECT salesperson_id, RANK() OVER (ORDER BY SUM(amount) DESC) as pos
-                FROM public.sales
+                FROM private.sales_reais
                 WHERE deal_status = 'completed'::deal_status
                   AND created_at >= date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'
                 GROUP BY salesperson_id

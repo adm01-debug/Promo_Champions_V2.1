@@ -1,14 +1,14 @@
 CREATE OR REPLACE FUNCTION public.get_industry_top_products(_company_ids uuid[], _days integer DEFAULT 90, _limit integer DEFAULT 5)
  RETURNS TABLE(product_id uuid, product_name text, total_sales bigint, growth_rate numeric)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
     RETURN QUERY
     WITH cur AS (
         SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_now
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         JOIN public.quote_items qi ON q.id = qi.quote_id
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (_days || ' days')::INTERVAL
@@ -17,7 +17,7 @@ BEGIN
     ),
     prev AS (
         SELECT qi.product_id, COUNT(qi.id)::BIGINT AS sales_prev
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         JOIN public.quote_items qi ON q.id = qi.quote_id
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (2 * _days || ' days')::INTERVAL

@@ -1,6 +1,368 @@
 # Views
 
 
+## private.orders_visiveis (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.orders |
+| populada | n/a |
+| comentário | Pedidos que quem consulta pode ver. Ver private.sales_visiveis. |
+
+
+```sql
+SELECT id,
+    user_id,
+    order_number,
+    status,
+    subtotal,
+    shipping,
+    total,
+    cancellation_reason,
+    created_at,
+    updated_at,
+    quote_id,
+    client_id,
+    salesperson_id,
+    notes,
+    metadata,
+    credit_status,
+    credit_limit_approved,
+    credit_max_installments,
+    credit_notes,
+    credit_decided_at,
+    prazo_prometido,
+    inicio_contagem,
+    prioridade_producao,
+    prazo_avaliacao_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    tipo_pedido,
+    entregas,
+    cliente_razao_social,
+    cliente_cnpj,
+    cliente_inscricao_estadual,
+    condicao_pagamento,
+    etapa,
+    etapa_em
+   FROM orders
+  WHERE NOT eh_teste OR ( SELECT ve_demonstracao() AS ve_demonstracao);
+```
+
+## private.prospect_cadences_visiveis (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.prospect_cadences |
+| populada | n/a |
+| comentário | Cadencias cuja venda e cujo orcamento quem consulta pode ver. Ver private.sales_visiveis. |
+
+
+```sql
+SELECT id,
+    sale_id,
+    cadence_id,
+    salesperson_id,
+    status,
+    started_at,
+    current_step,
+    next_action_date,
+    completed_at,
+    created_at,
+    updated_at,
+    enrolled_via_rule_id,
+    enrollment_source,
+    paused_reason,
+    paused_at,
+    quote_id,
+    funnel_stage,
+    prioridade
+   FROM prospect_cadences pc
+  WHERE ( SELECT ve_demonstracao() AS ve_demonstracao) OR NOT cadencia_e_de_teste(sale_id, quote_id);
+```
+
+## private.quotes_reais (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.quotes |
+| populada | n/a |
+| comentário | Orcamentos sem marca de teste, com a chave ligada ou nao. |
+
+
+```sql
+SELECT id,
+    sale_id,
+    client_name,
+    title,
+    description,
+    total_value,
+    status,
+    external_reference,
+    valid_until,
+    sent_at,
+    approved_at,
+    rejected_at,
+    rejection_reason,
+    created_by,
+    notes,
+    created_at,
+    updated_at,
+    quote_number,
+    subtotal,
+    discount_percent,
+    discount_amount,
+    client_email,
+    client_phone,
+    seller_name,
+    items,
+    source,
+    synced_from_external,
+    external_quote_id,
+    last_synced_at,
+    sync_status,
+    pdf_url,
+    currency,
+    exchange_rate,
+    billing_status,
+    contract_start_date,
+    contract_end_date,
+    subscription_type,
+    external_seller_id,
+    client_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    prioridade,
+    approved_by,
+    approval_channel,
+    approval_evidence_id,
+    cadencia_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    dados_pedido
+   FROM quotes
+  WHERE NOT eh_teste;
+```
+
+## private.quotes_visiveis (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.quotes |
+| populada | n/a |
+| comentário | Orcamentos que quem consulta pode ver. Ver private.sales_visiveis. |
+
+
+```sql
+SELECT id,
+    sale_id,
+    client_name,
+    title,
+    description,
+    total_value,
+    status,
+    external_reference,
+    valid_until,
+    sent_at,
+    approved_at,
+    rejected_at,
+    rejection_reason,
+    created_by,
+    notes,
+    created_at,
+    updated_at,
+    quote_number,
+    subtotal,
+    discount_percent,
+    discount_amount,
+    client_email,
+    client_phone,
+    seller_name,
+    items,
+    source,
+    synced_from_external,
+    external_quote_id,
+    last_synced_at,
+    sync_status,
+    pdf_url,
+    currency,
+    exchange_rate,
+    billing_status,
+    contract_start_date,
+    contract_end_date,
+    subscription_type,
+    external_seller_id,
+    client_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    prioridade,
+    approved_by,
+    approval_channel,
+    approval_evidence_id,
+    cadencia_id,
+    singu_empresa_id,
+    singu_contato_id,
+    data_evento,
+    eh_teste,
+    dados_pedido
+   FROM quotes
+  WHERE NOT eh_teste OR ( SELECT ve_demonstracao() AS ve_demonstracao);
+```
+
+## private.sales_reais (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.sales |
+| populada | n/a |
+| comentário | Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui. |
+
+
+```sql
+SELECT id,
+    client_name,
+    product_name,
+    amount,
+    status,
+    category,
+    created_at,
+    updated_at,
+    salesperson_id,
+    source,
+    pipeline_id,
+    forecast_category,
+    account_id,
+    broadcast_sent_at,
+    script_variant,
+    client_id,
+    product_id,
+    sku,
+    stock_reduced,
+    enrichment_data,
+    enrichment_status,
+    lost_to_competitor_id,
+    competitor_price_at_deal,
+    territory_id,
+    ai_prediction_score,
+    ai_prediction_reasoning,
+    whatsapp_last_interaction,
+    whatsapp_status,
+    sdr_id,
+    closer_id,
+    is_first_sale,
+    unit_cost,
+    total_cost,
+    cost_source,
+    cost_synced_at,
+    margin_amount,
+    markup_pct,
+    stage,
+    segment,
+    notes,
+    loss_reason,
+    competitor_name,
+    closed_at,
+    external_deal_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    deal_status,
+    eh_teste
+   FROM sales
+  WHERE NOT eh_teste;
+```
+
+## private.sales_visiveis (view)
+
+| campo | valor |
+|---|---|
+| owner | postgres |
+| security_invoker | não |
+| opções |  |
+| depende de | public.sales |
+| populada | n/a |
+| comentário | Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui. |
+
+
+```sql
+SELECT id,
+    client_name,
+    product_name,
+    amount,
+    status,
+    category,
+    created_at,
+    updated_at,
+    salesperson_id,
+    source,
+    pipeline_id,
+    forecast_category,
+    account_id,
+    broadcast_sent_at,
+    script_variant,
+    client_id,
+    product_id,
+    sku,
+    stock_reduced,
+    enrichment_data,
+    enrichment_status,
+    lost_to_competitor_id,
+    competitor_price_at_deal,
+    territory_id,
+    ai_prediction_score,
+    ai_prediction_reasoning,
+    whatsapp_last_interaction,
+    whatsapp_status,
+    sdr_id,
+    closer_id,
+    is_first_sale,
+    unit_cost,
+    total_cost,
+    cost_source,
+    cost_synced_at,
+    margin_amount,
+    markup_pct,
+    stage,
+    segment,
+    notes,
+    loss_reason,
+    competitor_name,
+    closed_at,
+    external_deal_id,
+    deleted_at,
+    deleted_by,
+    delete_reason,
+    version,
+    deal_status,
+    eh_teste
+   FROM sales
+  WHERE NOT eh_teste OR ( SELECT ve_demonstracao() AS ve_demonstracao);
+```
+
 ## public.activities_active (view)
 
 | campo | valor |
@@ -310,15 +672,26 @@ WITH base AS (
 
 
 ```sql
-SELECT id,
-    name,
-    avatar_url,
-    role,
-    total_sales,
-    deals_count,
-    leads_count,
-    rank
-   FROM mv_competitive_ranking;
+SELECT mv_competitive_ranking.id,
+    mv_competitive_ranking.name,
+    mv_competitive_ranking.avatar_url,
+    mv_competitive_ranking.role,
+    mv_competitive_ranking.total_sales,
+    mv_competitive_ranking.deals_count,
+    mv_competitive_ranking.leads_count,
+    mv_competitive_ranking.rank
+   FROM mv_competitive_ranking
+  WHERE NOT ( SELECT ve_demonstracao() AS ve_demonstracao)
+UNION ALL
+ SELECT ranking_com_demonstracao.id,
+    ranking_com_demonstracao.name,
+    ranking_com_demonstracao.avatar_url,
+    ranking_com_demonstracao.role,
+    ranking_com_demonstracao.total_sales,
+    ranking_com_demonstracao.deals_count,
+    ranking_com_demonstracao.leads_count,
+    ranking_com_demonstracao.rank
+   FROM ranking_com_demonstracao() ranking_com_demonstracao(id, name, avatar_url, role, total_sales, deals_count, leads_count, rank);
 ```
 
 ## public.contact_best_send_window (view)
@@ -667,7 +1040,7 @@ SELECT id,
 | owner | postgres |
 | security_invoker | n/a |
 | opções |  |
-| depende de | public.achievements, public.sales, public.salespeople |
+| depende de | private.sales_reais, public.salespeople |
 | populada | sim |
 | comentário |  |
 
@@ -677,13 +1050,13 @@ WITH monthly_sales AS (
          SELECT sales.salesperson_id,
             sum(sales.amount) AS total_sales,
             count(*) AS deals_count
-           FROM sales
+           FROM private.sales_reais sales
           WHERE (sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) AND COALESCE(sales.closed_at, sales.updated_at) < ((date_trunc('month'::text, (now() AT TIME ZONE 'America/Sao_Paulo'::text)) AT TIME ZONE 'America/Sao_Paulo'::text) + '1 mon'::interval)
           GROUP BY sales.salesperson_id
         ), monthly_leads AS (
          SELECT sales.salesperson_id,
             count(*) AS leads_count
-           FROM sales
+           FROM private.sales_reais sales
           WHERE sales.status <> ALL (ARRAY['completed'::text, 'won'::text, 'closed'::text, 'lost'::text, 'cancelled'::text])
           GROUP BY sales.salesperson_id
         )
@@ -698,7 +1071,7 @@ WITH monthly_sales AS (
    FROM salespeople s
      LEFT JOIN monthly_sales ms ON s.id = ms.salesperson_id
      LEFT JOIN monthly_leads ml ON s.id = ml.salesperson_id
-  WHERE s.is_active = true;
+  WHERE s.is_active = true AND NOT s.eh_teste;
 ```
 
 ## public.race_leaderboard_view (view)
@@ -708,7 +1081,7 @@ WITH monthly_sales AS (
 | owner | postgres |
 | security_invoker | não |
 | opções |  |
-| depende de | public.activities, public.race_cars, public.race_scoring_rules, public.race_seasons, public.sales, public.salespeople |
+| depende de | private.sales_visiveis, public.activities, public.race_cars, public.race_scoring_rules, public.race_seasons, public.salespeople |
 | populada | n/a |
 | comentário | Placar da corrida por temporada ativa. Venda ganha = deal_status 'completed' (cobre completed/won/closed). Antes filtrava status IN ('won','completed'), o que descartava 86 vendas 'closed' / R$ 442.388,11. |
 
@@ -741,7 +1114,7 @@ WITH season_metrics AS (
            FROM race_seasons rs
              CROSS JOIN race_cars rc
              JOIN salespeople sp ON sp.id = rc.salesperson_id
-             LEFT JOIN sales s ON s.salesperson_id = rc.salesperson_id AND s.created_at::date >= rs.start_date AND s.created_at::date <= rs.end_date
+             LEFT JOIN private.sales_visiveis s ON s.salesperson_id = rc.salesperson_id AND s.created_at::date >= rs.start_date AND s.created_at::date <= rs.end_date
           WHERE rs.status = 'active'::text AND (sp.role::text = rs.role_type OR sp.role::text = 'hybrid'::text)
           GROUP BY rs.id, rs.role_type, rs.start_date, rs.end_date, rs.goal_amount, rc.id, rc.salesperson_id, sp.name, sp.avatar_url, rc.car_number, rc.primary_color, rc.secondary_color, rc.car_style, rc.nickname
         ), scored AS (

@@ -70,17 +70,17 @@ BEGIN
       -- Pre-filtro: a linha so passa para o teste completo quando o
       -- identificador aparece cru no texto de alguma coluna JSONB. Nao ha
       -- falso negativo (ver comentario do cabecalho).
-      v_cond := (
+      v_cond := '(' || (
         SELECT string_agg(
           format('public.jsonb_pii_tem_alvo(t0.%1$I, %2$L::text[])', col, v_alvos),
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
-      );
+      ) || ')';
 
       -- Teste completo, UMA vez por coluna e linha sobrevivente, com o mesmo
       -- EXISTS por folha que jsonb_folhas ja expunha.
-      v_cond := v_cond || ' AND (' || (
+      v_cond := v_cond || ' AND ((' || (
         SELECT string_agg(
           format(
             'EXISTS (SELECT 1 FROM public.jsonb_folhas(t0.%1$I) f WHERE lower(f.chave) = ANY(%2$L) AND (f.valor = ANY(%3$L) OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%3$L))))',
@@ -89,7 +89,7 @@ BEGIN
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
-      ) || ')';
+      ) || '))';
 
       v_novos := (
         SELECT string_agg(

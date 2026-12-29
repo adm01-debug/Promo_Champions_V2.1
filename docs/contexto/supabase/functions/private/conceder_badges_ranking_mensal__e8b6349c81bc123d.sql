@@ -25,7 +25,7 @@ BEGIN
   FOR r IN
     SELECT s.salesperson_id,
            rank() OVER (ORDER BY sum(s.amount) DESC, count(*) DESC) AS posicao
-      FROM public.sales s
+      FROM private.sales_reais s
       JOIN public.salespeople p ON p.id = s.salesperson_id AND p.is_active
      WHERE s.status IN ('completed', 'won', 'closed')
        AND s.deleted_at IS NULL

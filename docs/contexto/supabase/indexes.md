@@ -4,9 +4,13 @@ Uso e tamanho em `stats.md`.
 
 | tabela | índice | método | colunas | único | válido | predicado |
 |---|---|---|---|---|---|---|
+| private.alteracao_pedido_aprovador_previsto | alteracao_pedido_aprovador_previsto_pkey | btree | area, email | sim | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
 | private.marca_de_teste_aplicada | marca_de_teste_aplicada_pkey | btree | tabela, registro | sim | sim |  |
+| private.marca_de_teste_correcao | marca_de_teste_correcao_pkey | btree | transacao | sim | sim |  |
+| private.marca_de_teste_historico | idx_marca_de_teste_historico_cliente | btree | client_id, feito_em | não | sim |  |
+| private.marca_de_teste_historico | marca_de_teste_historico_pkey | btree | id | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
 | private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
@@ -786,6 +790,9 @@ Uso e tamanho em `stats.md`.
 | public.onboarding_journeys | onboarding_journeys_pkey | btree | id | sim | sim |  |
 | public.onboarding_steps | idx_onboarding_steps_journey | btree | journey_id, order_index | não | sim |  |
 | public.onboarding_steps | onboarding_steps_pkey | btree | id | sim | sim |  |
+| public.orcamento_mudanca | idx_orcamento_mudanca_aberta | btree | quote_id | não | sim | `(resolvida_em IS NULL)` |
+| public.orcamento_mudanca | idx_orcamento_mudanca_quote | btree | quote_id, registrado_em | não | sim |  |
+| public.orcamento_mudanca | orcamento_mudanca_pkey | btree | id | sim | sim |  |
 | public.order_items | idx_order_items_order | btree | order_id | não | sim |  |
 | public.order_items | order_items_pkey | btree | id | sim | sim |  |
 | public.order_status_events | idx_order_status_events_order | btree | order_id, created_at | não | sim |  |

@@ -22,9 +22,9 @@ BEGIN
       COUNT(DISTINCT ci.deal_id)::INT AS replied,
       COUNT(DISTINCT s.id) FILTER (WHERE s.deal_status = 'completed')::INT AS converted
     FROM public.cadence_ab_assignments a
-    JOIN public.prospect_cadences pc ON pc.id = a.prospect_cadence_id
+    JOIN private.prospect_cadences_visiveis pc ON pc.id = a.prospect_cadence_id
     LEFT JOIN public.channel_interactions ci ON ci.deal_id = pc.sale_id AND ci.direction = 'inbound' AND ci.created_at >= pc.started_at
-    LEFT JOIN public.sales s ON s.id = pc.sale_id
+    LEFT JOIN private.sales_visiveis s ON s.id = pc.sale_id
     WHERE a.ab_test_id = _ab_test_id
     GROUP BY a.variant
   )

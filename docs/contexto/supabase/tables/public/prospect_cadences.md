@@ -8,10 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 5 |
+| policies | 6 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
+| usada por views | private.prospect_cadences_visiveis |
 
 
 ## Colunas
@@ -88,6 +89,16 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `((quote_id IS NOT NULL) AND (EXISTS ( SELECT 1    FROM (quotes q      JOIN salespeople sp ON ((sp.id = COALESCE(prospect_cadences.salesperson_id, sp.id))))   WHERE ((q.id = prospect_cadences.quote_id) AND ((q.created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))))))` |
+| WITH CHECK |  |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT cadencia_e_de_teste(sale_id, quote_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
 | WITH CHECK |  |
 
 ### `Users can delete own prospect_cadences`

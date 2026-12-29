@@ -20,7 +20,7 @@ BEGIN
     COUNT(*)::integer,
     COALESCE(SUM(s.amount), 0)::numeric,
     COALESCE(SUM(s.amount * w.w), 0)::numeric
-  FROM public.sales s
+  FROM private.sales_visiveis s
   LEFT JOIN weights w ON w.c = s.forecast_category
   WHERE s.created_at >= now() - (_horizon_days || ' days')::interval
     AND s.forecast_category IS NOT NULL

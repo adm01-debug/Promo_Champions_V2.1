@@ -8,7 +8,7 @@ AS $function$
     SELECT
       s.salesperson_id,
       date_trunc('month', MIN(s.created_at) AT TIME ZONE 'America/Sao_Paulo')::date AS cohort_month
-    FROM public.sales s
+    FROM private.sales_visiveis s
     WHERE s.status IN ('completed', 'won', 'closed') AND s.salesperson_id IS NOT NULL
     GROUP BY s.salesperson_id
   ),
@@ -24,7 +24,7 @@ AS $function$
       (EXTRACT(YEAR FROM AGE(date_trunc('month', s.created_at AT TIME ZONE 'America/Sao_Paulo'), fw.cohort_month))::int * 12 +
        EXTRACT(MONTH FROM AGE(date_trunc('month', s.created_at AT TIME ZONE 'America/Sao_Paulo'), fw.cohort_month))::int) AS month_offset
     FROM first_won fw
-    JOIN public.sales s
+    JOIN private.sales_visiveis s
       ON s.salesperson_id = fw.salesperson_id
      AND s.status IN ('completed', 'won', 'closed')
      AND s.created_at >= fw.cohort_month

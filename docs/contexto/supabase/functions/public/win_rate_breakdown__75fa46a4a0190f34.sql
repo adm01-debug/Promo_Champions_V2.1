@@ -25,7 +25,7 @@ BEGIN
         ELSE 0 END,
       COALESCE(AVG(amount) FILTER (WHERE status IN ('completed','won','closed')), 0)::numeric,
       COALESCE(SUM(amount) FILTER (WHERE status IN ('completed','won','closed')), 0)::numeric
-    FROM public.sales
+    FROM private.sales_visiveis
     WHERE created_at >= now() - ($1 || ' days')::interval
       AND (public.is_admin_or_manager(auth.uid()) OR salesperson_id = public.get_current_salesperson_id())
     GROUP BY %I

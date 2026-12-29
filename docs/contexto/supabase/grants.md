@@ -225,7 +225,7 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.committee_extraction_runs | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.competitive_chat_messages | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.competitive_chat_messages | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
-| public.competitive_ranking | authenticated | DELETE, INSERT, SELECT, UPDATE |
+| public.competitive_ranking | authenticated | SELECT |
 | public.competitive_ranking | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.competitive_seasons | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.competitive_seasons | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
@@ -509,6 +509,8 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.onboarding_journeys | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.onboarding_steps | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.onboarding_steps | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.orcamento_mudanca | authenticated | SELECT |
+| public.orcamento_mudanca | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.order_items | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.order_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.order_status_events | authenticated | DELETE, INSERT, SELECT, UPDATE |

@@ -33,8 +33,8 @@ BEGIN
                      FROM public.alteracao_pedido_decisao d WHERE d.alteracao_id = a.id), '[]'::jsonb),
          a.prazo_em, a.status = 'em_aprovacao' AND now() > a.prazo_em
     FROM public.alteracao_pedido a
-    JOIN public.orders o ON o.id = a.order_id
-    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    JOIN private.orders_visiveis o ON o.id = a.order_id
+    LEFT JOIN private.quotes_visiveis q ON q.id = o.quote_id
     LEFT JOIN public.clients c ON c.id = o.client_id
     LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
    WHERE (p_order_id IS NULL OR a.order_id = p_order_id)

@@ -5,7 +5,7 @@ CREATE OR REPLACE FUNCTION public.tg_quotes_herda_marca_de_teste()
  SET search_path TO ''
 AS $function$
 BEGIN
-  IF auth.uid() IS NOT NULL THEN
+  IF auth.uid() IS NOT NULL AND NOT private.marca_de_teste_em_correcao() THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
   -- Marca que veio da regra acompanha o cadastro: passou para vendedor e cliente de verdade, sai.

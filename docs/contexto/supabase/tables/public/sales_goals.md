@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -76,6 +76,16 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING | `is_admin_or_manager(auth.uid())` |
+| WITH CHECK |  |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT vendedor_e_de_teste(salesperson_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
 | WITH CHECK |  |
 
 ### `Users can read own goals or admins all`

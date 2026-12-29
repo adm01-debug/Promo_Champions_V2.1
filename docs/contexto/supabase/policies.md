@@ -190,6 +190,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.client_renewals | Client renewals scoped visibility | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (client_id IN ( SELECT client_portfolio.client_id    FROM client_portfolio   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))))` |  |
 | public.clients | Admins and managers can insert clients | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.clients | Admins and managers can update clients | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
+| public.clients | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.clients | Users can insert own clients | INSERT | PERMISSIVE | public |  | `(auth.uid() = user_id)` |
 | public.clients | Users can read assigned clients | SELECT | PERMISSIVE | authenticated | `((id IN ( SELECT client_portfolio.client_id    FROM client_portfolio   WHERE (client_portfolio.salesperson_id = get_current_salesperson_id()))) OR is_admin_or_manager(auth.uid()))` |  |
 | public.clients | Users can update own clients | UPDATE | PERMISSIVE | public | `(auth.uid() = user_id)` |  |
@@ -242,6 +243,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.commission_rules | Salespeople view own rules | SELECT | PERMISSIVE | public | `((is_active = true) AND ((salesperson_id = get_current_salesperson_id()) OR (salesperson_id IS NULL)))` |  |
 | public.commissions | Admins/Managers manage all commissions | ALL | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.commissions | Salespeople view own commissions | SELECT | PERMISSIVE | public | `(salesperson_id = get_current_salesperson_id())` |  |
+| public.commissions | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.committee_coverage_history | admin manager write coverage history | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
 | public.committee_coverage_history | auth read coverage history | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.committee_extraction_runs | admin manager write extraction runs | ALL | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |
@@ -554,6 +556,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.onboarding_journeys | cs_oj_select | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (owner_salesperson_id = get_current_salesperson_id()) OR (EXISTS ( SELECT 1    FROM accounts a   WHERE ((a.id = onboarding_journeys.account_id) AND (a.owner_id = get_current_salesperson_id())))))` |  |
 | public.onboarding_steps | cs_os_modify | ALL | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM onboarding_journeys j   WHERE ((j.id = onboarding_steps.journey_id) AND (is_admin_or_manager(auth.uid()) OR (j.owner_salesperson_id = get_current_salesperson_id())))))` | `(EXISTS ( SELECT 1    FROM onboarding_journeys j   WHERE ((j.id = onboarding_steps.journey_id) AND (is_admin_or_manager(auth.uid()) OR (j.owner_salesperson_id = get_current_salesperson_id())))))` |
 | public.onboarding_steps | cs_os_select | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM onboarding_journeys j   WHERE ((j.id = onboarding_steps.journey_id) AND (is_admin_or_manager(auth.uid()) OR (j.owner_salesperson_id = get_current_salesperson_id())))))` |  |
+| public.orcamento_mudanca | Quem ve o orcamento ve a mudanca pedida | SELECT | PERMISSIVE | authenticated | `(EXISTS ( SELECT 1    FROM quotes q   WHERE (q.id = orcamento_mudanca.quote_id)))` |  |
 | public.order_items | Admins and managers manage order_items | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.order_items | Users insert own order items | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND (o.user_id = auth.uid()))))` |
 | public.order_items | Users view own order items | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_items.order_id) AND ((o.user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))))` |  |
@@ -561,6 +564,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.order_status_events | Users view own order events | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM orders o   WHERE ((o.id = order_status_events.order_id) AND ((o.user_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))))` |  |
 | public.orders | Admins and managers manage orders | ALL | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` | `is_admin_or_manager(auth.uid())` |
 | public.orders | Salespeople view assigned orders | SELECT | PERMISSIVE | authenticated | `((salesperson_id IS NOT NULL) AND (salesperson_id = get_current_salesperson_id()))` |  |
+| public.orders | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.orders | Users insert own orders | INSERT | PERMISSIVE | public |  | `(auth.uid() = user_id)` |
 | public.orders | Users view own orders | SELECT | PERMISSIVE | authenticated | `(auth.uid() = user_id)` |  |
 | public.outbound_messages | Owners can insert their outbound messages | INSERT | PERMISSIVE | authenticated |  | `((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |
@@ -667,6 +671,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.progressive_goals | Users can insert own goals | INSERT | PERMISSIVE | authenticated |  | `(salesperson_id = get_current_salesperson_id())` |
 | public.progressive_goals | Users can view own goals or admin | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.prospect_cadences | Salespeople view own quote cadences | SELECT | PERMISSIVE | authenticated | `((quote_id IS NOT NULL) AND (EXISTS ( SELECT 1    FROM (quotes q      JOIN salespeople sp ON ((sp.id = COALESCE(prospect_cadences.salesperson_id, sp.id))))   WHERE ((q.id = prospect_cadences.quote_id) AND ((q.created_by = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))))))` |  |
+| public.prospect_cadences | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT cadencia_e_de_teste(sale_id, quote_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.prospect_cadences | Users can delete own prospect_cadences | DELETE | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.prospect_cadences | Users can insert own prospect_cadences | INSERT | PERMISSIVE | authenticated |  | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | public.prospect_cadences | Users can read own prospect_cadences | SELECT | PERMISSIVE | authenticated | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
@@ -711,6 +716,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.quotes | Closers can read quotes | SELECT | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id()))` |  |
 | public.quotes | Closers can update quotes | UPDATE | PERMISSIVE | public | `(is_admin_or_manager(auth.uid()) OR (created_by = get_current_salesperson_id()))` |  |
 | public.quotes | Salespeople can view own quotes | SELECT | PERMISSIVE | authenticated | `((get_current_salesperson_id() IS NOT NULL) AND (created_by IS NOT NULL) AND (created_by = get_current_salesperson_id()))` |  |
+| public.quotes | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.quotes | admin_delete_quotes | DELETE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.quotes_inbound | Admins e managers podem ler quotes_inbound | SELECT | PERMISSIVE | authenticated | `(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role))` |  |
 | public.quotes_inbound | Vendedores podem ver seus próprios orçamentos inbound | SELECT | PERMISSIVE | authenticated | `(seller_email = ( SELECT salespeople.email    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.is_active = true))  LIMIT 1))` |  |
@@ -785,6 +791,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.sales | Salespeople can insert their own sales | INSERT | PERMISSIVE | public |  | `(EXISTS ( SELECT 1    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))` |
 | public.sales | Salespeople can update their own sales | UPDATE | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))` | `(EXISTS ( SELECT 1    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))` |
 | public.sales | Salespeople can view their own sales | SELECT | PERMISSIVE | public | `(EXISTS ( SELECT 1    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))` |  |
+| public.sales | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.sales | Users can enrich their own leads | UPDATE | PERMISSIVE | public | `(auth.uid() = salesperson_id)` | `(auth.uid() = salesperson_id)` |
 | public.sales | Users can insert own sales | INSERT | PERMISSIVE | public |  | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |
 | public.sales | Users can read own sales or admins all | SELECT | PERMISSIVE | public | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
@@ -796,6 +803,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.sales_goals | Admins can delete goals | DELETE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
 | public.sales_goals | Admins can insert goals | INSERT | PERMISSIVE | public |  | `is_admin_or_manager(auth.uid())` |
 | public.sales_goals | Admins can update goals | UPDATE | PERMISSIVE | public | `is_admin_or_manager(auth.uid())` |  |
+| public.sales_goals | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT vendedor_e_de_teste(salesperson_id)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.sales_goals | Users can read own goals or admins all | SELECT | PERMISSIVE | public | `((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.sales_outbox | sales_outbox_admin_read | SELECT | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.sales_streaks | Admins can update sales_streaks | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
@@ -806,6 +814,7 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.sales_territories | Auth users can read territories | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.salespeople | Admin can update any salesperson | UPDATE | PERMISSIVE | authenticated | `is_admin_or_manager(auth.uid())` |  |
 | public.salespeople | Admins can insert salespeople | INSERT | PERMISSIVE | authenticated |  | `is_admin_or_manager(auth.uid())` |
+| public.salespeople | So dado real, salvo demonstracao ligada | SELECT | RESTRICTIVE | authenticated | `((NOT eh_teste) OR (auth_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |  |
 | public.salespeople | Users can delete own salesperson record | DELETE | PERMISSIVE | authenticated | `(auth_user_id = auth.uid())` |  |
 | public.salespeople | Users can read own full salesperson data | SELECT | PERMISSIVE | authenticated | `((auth_user_id = auth.uid()) OR is_admin_or_manager(auth.uid()))` |  |
 | public.salesperson_badges | Authenticated can view earned badges | SELECT | PERMISSIVE | authenticated | `true` |  |

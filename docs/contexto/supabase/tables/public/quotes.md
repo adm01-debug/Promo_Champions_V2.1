@@ -8,11 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 6 |
+| policies | 7 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_quote_conversion_history, public.v_quote_to_sale_invariants |
+| usada por views | private.quotes_reais, private.quotes_visiveis, public.v_quote_conversion_history, public.v_quote_to_sale_invariants |
 
 
 ## Colunas
@@ -96,6 +96,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | public.approval_requests | approval_requests_quote_id_fkey | quote_id | SET NULL |
+| public.orcamento_mudanca | orcamento_mudanca_quote_id_fkey | quote_id | CASCADE |
 | public.orders | orders_quote_id_fkey | quote_id | SET NULL |
 | public.prospect_cadences | prospect_cadences_quote_id_fkey | quote_id | CASCADE |
 | public.quote_client_approval_evidence | quote_client_approval_evidence_quote_id_fkey | quote_id | CASCADE |
@@ -179,6 +180,16 @@
 | USING | `((get_current_salesperson_id() IS NOT NULL) AND (created_by IS NOT NULL) AND (created_by = get_current_salesperson_id()))` |
 | WITH CHECK |  |
 
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
+| WITH CHECK |  |
+
 ### `admin_delete_quotes`
 
 | campo | valor |
@@ -198,10 +209,12 @@
 | bump_version | BEFORE | UPDATE | ROW | enabled | public.bump_row_version |
 | quotes_trava_desconto_acima_da_alcada | BEFORE | INSERT OR UPDATE | ROW | enabled | public.quotes_trava_desconto_acima_da_alcada |
 | tr_sync_quote_to_sale | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_quote_to_sale_status |
+| trg_a_mudanca_resolvida_no_envio | AFTER | UPDATE | ROW | enabled | private.tg_mudanca_resolvida_no_envio |
 | trg_auto_enroll_quote_cadence | AFTER | INSERT OR UPDATE | ROW | enabled | public.auto_enroll_quote_cadence |
 | trg_award_xp_on_quote_approved_via_cadence | AFTER | UPDATE | ROW | enabled | private.award_xp_on_quote_approved_via_cadence |
 | trg_convert_quote_to_order | AFTER | INSERT OR UPDATE | ROW | enabled | public.convert_quote_to_order |
 | trg_enqueue_v4_callback | AFTER | UPDATE | ROW | enabled | public.enqueue_v4_callback |
+| trg_quotes_a_mudanca_segura_o_vencimento | BEFORE | UPDATE | ROW | enabled | private.tg_mudanca_segura_o_vencimento |
 | trg_quotes_guard_client_approval | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_guard_client_approval |
 | trg_quotes_herda_marca_de_teste | BEFORE | INSERT OR UPDATE | ROW | enabled | public.tg_quotes_herda_marca_de_teste |
 | trg_quotes_moeda_da_integracao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_quotes_moeda_da_integracao |

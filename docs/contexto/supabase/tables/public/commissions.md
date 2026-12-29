@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 2 |
+| policies | 3 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -96,6 +96,16 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING | `(salesperson_id = get_current_salesperson_id())` |
+| WITH CHECK |  |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
 | WITH CHECK |  |
 
 

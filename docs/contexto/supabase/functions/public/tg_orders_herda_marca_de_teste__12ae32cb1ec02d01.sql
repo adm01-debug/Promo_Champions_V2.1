@@ -7,7 +7,7 @@ AS $function$
 DECLARE
   q public.quotes%ROWTYPE;
 BEGIN
-  IF auth.uid() IS NOT NULL THEN
+  IF auth.uid() IS NOT NULL AND NOT private.marca_de_teste_em_correcao() THEN
     NEW.eh_teste := CASE WHEN TG_OP = 'UPDATE' THEN OLD.eh_teste ELSE false END;
   END IF;
   IF TG_OP = 'UPDATE' AND OLD.eh_teste THEN

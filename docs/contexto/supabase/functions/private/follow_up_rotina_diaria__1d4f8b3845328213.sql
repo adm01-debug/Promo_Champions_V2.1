@@ -33,7 +33,7 @@ BEGIN
                WHERE a.sale_id = s.id
                ORDER BY a.created_at DESC
                LIMIT 1) AS tarefa_parado
-        FROM public.sales s
+        FROM private.sales_reais s
         JOIN public.lead_scores ls ON ls.sale_id = s.id AND ls.score >= 80
         JOIN public.salespeople sp ON sp.id = s.salesperson_id AND sp.is_active
        CROSS JOIN LATERAL (SELECT s.updated_at + interval '360 hours' AS em) congelou
@@ -93,7 +93,7 @@ BEGIN
       -- sem despejar o atraso acumulado.
       SELECT DISTINCT ON (s.id)
              s.id AS sale_id, s.client_name, sp.auth_user_id AS user_id, m.dia
-        FROM public.sales s
+        FROM private.sales_reais s
         JOIN public.salespeople sp
           ON sp.id = s.salesperson_id AND sp.is_active AND sp.auth_user_id IS NOT NULL
        CROSS JOIN marcos m

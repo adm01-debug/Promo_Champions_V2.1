@@ -32,9 +32,11 @@ BEGIN
          ROUND(GREATEST(EXTRACT(EPOCH FROM (r.expires_at - now())) / 3600.0, 0), 2) AS horas_restantes,
          r.resolved_at
   FROM public.approval_requests r
-  LEFT JOIN public.quotes q ON q.id = r.quote_id
+  LEFT JOIN private.quotes_visiveis q ON q.id = r.quote_id
   LEFT JOIN public.salespeople s ON s.id = q.created_by
   WHERE r.quote_id IS NOT NULL
+    -- pedido de desconto de orcamento que a pessoa nao pode ver fica fora da fila
+    AND (q.id IS NOT NULL OR NOT EXISTS (SELECT 1 FROM public.quotes t WHERE t.id = r.quote_id))
     AND (p_status IS NULL OR p_status = 'all' OR r.status = p_status)
   ORDER BY (r.status = 'pending') DESC, r.created_at DESC
   LIMIT 200;

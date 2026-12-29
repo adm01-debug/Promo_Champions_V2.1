@@ -8,7 +8,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -200,6 +200,16 @@
 | roles | authenticated |
 | USING |  |
 | WITH CHECK | `is_admin_or_manager(auth.uid())` |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT eh_teste) OR (auth_user_id = ( SELECT auth.uid() AS uid)) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
+| WITH CHECK |  |
 
 ### `Users can delete own salesperson record`
 

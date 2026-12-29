@@ -23,6 +23,7 @@ BEGIN
   SELECT salesperson_id INTO _winner_id
   FROM public.race_leaderboard_view
   WHERE season_id = _season_id
+    AND GREATEST(COALESCE(score, 0), COALESCE(total_sales, 0)) > 0
   ORDER BY progress DESC NULLS LAST, score DESC NULLS LAST, total_sales DESC NULLS LAST
   LIMIT 1;
 
@@ -35,13 +36,7 @@ BEGIN
     LIMIT 5
   ) t;
 
-  -- Atualiza temporada
-  UPDATE public.race_seasons
-  SET status = 'finished',
-      winner_id = _winner_id,
-      updated_at = now()
-  WHERE id = _season_id;
-
+  -- O evento entra antes de a temporada fechar: a trava de race_events so aceita temporada ativa.
   -- Insere evento de campeão do mês
   IF _winner_id IS NOT NULL THEN
     INSERT INTO public.race_events (season_id, salesperson_id, event_type, metadata)
@@ -56,6 +51,13 @@ BEGIN
       )
     );
   END IF;
+
+  -- Atualiza temporada
+  UPDATE public.race_seasons
+  SET status = 'finished',
+      winner_id = _winner_id,
+      updated_at = now()
+  WHERE id = _season_id;
 
   RETURN jsonb_build_object(
     'season_id', _season_id,

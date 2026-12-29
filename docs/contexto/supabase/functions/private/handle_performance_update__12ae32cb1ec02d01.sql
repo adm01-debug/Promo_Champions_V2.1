@@ -17,7 +17,7 @@ BEGIN
         -- Calculate current progress for this specific bet
         IF v_bet.bet_type = 'deals' THEN
             SELECT COUNT(*) INTO v_bet.current_value 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
@@ -25,7 +25,7 @@ BEGIN
               
         ELSIF v_bet.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at

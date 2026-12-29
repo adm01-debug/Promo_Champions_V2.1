@@ -14,6 +14,9 @@ BEGIN
     JOIN auth.users u ON u.id = a.user_id
     LEFT JOIN public.salespeople s ON s.auth_user_id = a.user_id
    WHERE a.ativo
-   ORDER BY a.area, u.email;
+  UNION ALL
+  SELECT p.area, NULL::uuid, p.email, NULL::text
+    FROM private.alteracao_pedido_aprovador_previsto p
+   ORDER BY 1, 3;
 END;
 $function$

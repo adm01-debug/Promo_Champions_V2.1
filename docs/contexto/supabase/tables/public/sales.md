@@ -8,11 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 13 |
+| policies | 14 |
 | realtime (publication) | sim |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.bi_abc_janelas, public.bi_abc_vendas, public.client_purchase_seasonality, public.coaching_impact_metrics, public.engagement_score_leaderboard, public.follow_up_audit_view, public.mv_competitive_ranking, public.race_leaderboard_view, public.revenue_forecast_view, public.sales_with_markup, public.v_quote_to_sale_invariants |
+| usada por views | private.sales_reais, private.sales_visiveis, public.bi_abc_janelas, public.bi_abc_vendas, public.client_purchase_seasonality, public.coaching_impact_metrics, public.engagement_score_leaderboard, public.follow_up_audit_view, public.revenue_forecast_view, public.sales_with_markup, public.v_quote_to_sale_invariants |
 
 
 ## Colunas
@@ -276,6 +276,16 @@
 | tipo | PERMISSIVE |
 | roles | public |
 | USING | `(EXISTS ( SELECT 1    FROM salespeople   WHERE ((salespeople.auth_user_id = auth.uid()) AND (salespeople.id = sales.salesperson_id))))` |
+| WITH CHECK |  |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
 | WITH CHECK |  |
 
 ### `Users can enrich their own leads`

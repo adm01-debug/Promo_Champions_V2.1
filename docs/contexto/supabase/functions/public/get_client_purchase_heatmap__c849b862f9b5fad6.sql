@@ -21,7 +21,7 @@ BEGIN
     COUNT(*)::bigint AS deal_count,
     COALESCE(SUM(s.amount), 0)::numeric AS revenue,
     COUNT(*) FILTER (WHERE s.status IN ('completed', 'won', 'closed'))::bigint AS won_count
-  FROM public.sales s
+  FROM private.sales_visiveis s
   JOIN public.clients c ON c.name = s.client_name
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE s.created_at >= _start
@@ -29,7 +29,7 @@ BEGIN
     AND (
       _is_privileged
       OR EXISTS (
-        SELECT 1 FROM public.sales s2
+        SELECT 1 FROM private.sales_visiveis s2
         WHERE s2.client_name = c.name AND s2.salesperson_id = _sp_id
       )
     )

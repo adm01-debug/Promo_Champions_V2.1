@@ -18,6 +18,8 @@ DECLARE
     v_review_reason TEXT;
     v_sdr_review_reason TEXT;
     v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda';
+    -- O administrador so tira a marca: a comissao que ja existe fica com o valor que tinha.
+    v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao();
 BEGIN
     IF (
         (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed'))
@@ -104,6 +106,7 @@ BEGIN
          WHERE sale_id = NEW.id
            AND salesperson_id = v_target_closer_id
            AND status IN ('pending', 'approved')
+           AND NOT v_em_correcao
            AND (base_amount IS DISTINCT FROM NEW.amount
                 OR percentage IS DISTINCT FROM v_rule_percentage
                 OR rule_id IS DISTINCT FROM v_rule_id
@@ -164,6 +167,7 @@ BEGIN
              WHERE sale_id = NEW.id
                AND salesperson_id = NEW.sdr_id
                AND status IN ('pending', 'approved')
+               AND NOT v_em_correcao
                AND (base_amount IS DISTINCT FROM NEW.amount
                     OR percentage IS DISTINCT FROM v_sdr_rule_percentage
                     OR rule_id IS DISTINCT FROM v_sdr_rule_id

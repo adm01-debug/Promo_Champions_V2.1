@@ -8,11 +8,11 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 4 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
-| usada por views | public.v_quote_to_sale_invariants, public.vw_pedidos_reais |
+| usada por views | private.orders_visiveis, public.v_quote_to_sale_invariants, public.vw_pedidos_reais |
 
 
 ## Colunas
@@ -128,6 +128,16 @@
 | tipo | PERMISSIVE |
 | roles | authenticated |
 | USING | `((salesperson_id IS NOT NULL) AND (salesperson_id = get_current_salesperson_id()))` |
+| WITH CHECK |  |
+
+### `So dado real, salvo demonstracao ligada`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | RESTRICTIVE |
+| roles | authenticated |
+| USING | `((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao))` |
 | WITH CHECK |  |
 
 ### `Users insert own orders`

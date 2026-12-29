@@ -14,11 +14,11 @@ BEGIN
     SET current_value = (
         CASE 
             WHEN b.bet_type = 'deals' THEN (
-                SELECT COUNT(*) FROM public.sales 
+                SELECT COUNT(*) FROM private.sales_reais 
                 WHERE salesperson_id = v_salesperson_id AND deal_status = 'completed' AND created_at >= b.starts_at AND created_at <= b.ends_at
             )
             WHEN b.bet_type = 'revenue' THEN (
-                SELECT COALESCE(SUM(amount), 0) FROM public.sales 
+                SELECT COALESCE(SUM(amount), 0) FROM private.sales_reais 
                 WHERE salesperson_id = v_salesperson_id AND deal_status = 'completed' AND created_at >= b.starts_at AND created_at <= b.ends_at
             )
             WHEN b.bet_type = 'calls' THEN (

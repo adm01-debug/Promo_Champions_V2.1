@@ -19,7 +19,7 @@ BEGIN
            p.id AS policy_id,
            p.max_hours,
            p.warning_hours
-    FROM public.sales s
+    FROM private.sales_reais s
     LEFT JOIN LATERAL (
       SELECT h.stage, h.entered_at
       FROM public.deal_stage_history h

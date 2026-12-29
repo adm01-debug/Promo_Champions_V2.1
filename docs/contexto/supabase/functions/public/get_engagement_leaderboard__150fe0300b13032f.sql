@@ -16,7 +16,7 @@ AS $function$
     e.recency_days,
     s.salesperson_id
   FROM public.email_engagement_scores e
-  JOIN public.sales s ON s.id = e.sale_id
+  JOIN private.sales_visiveis s ON s.id = e.sale_id
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE 
     public.has_role(auth.uid(), 'admin')

@@ -15,7 +15,7 @@ AS $function$
   ),
   volume_por_cliente AS (
     SELECT q.client_id, SUM(qi.quantity)::numeric AS unidades
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     JOIN public.quote_items qi ON qi.quote_id = q.id
     JOIN empresas e ON e.id = q.client_id
     CROSS JOIN parametros p
@@ -27,7 +27,7 @@ AS $function$
     SELECT
       COUNT(*) FILTER (WHERE q.sale_id IS NOT NULL)::numeric
         * 100 / NULLIF(COUNT(*), 0) AS pct
-    FROM public.quotes q
+    FROM private.quotes_visiveis q
     JOIN empresas e ON e.id = q.client_id
     CROSS JOIN parametros p
     WHERE q.created_at >= p.inicio
@@ -35,7 +35,7 @@ AS $function$
   ),
   pedidos_por_cliente AS (
     SELECT o.client_id, COUNT(*)::numeric / (SELECT meses FROM parametros) AS por_mes
-    FROM public.orders o
+    FROM private.orders_visiveis o
     JOIN empresas e ON e.id = o.client_id
     CROSS JOIN parametros p
     WHERE o.created_at >= p.inicio
@@ -44,7 +44,7 @@ AS $function$
   satisfacao AS (
     SELECT AVG(n.score)::numeric AS media
     FROM public.nps_surveys n
-    JOIN public.sales s ON s.id = n.sale_id
+    JOIN private.sales_visiveis s ON s.id = n.sale_id
     JOIN empresas e ON e.id = s.client_id
     CROSS JOIN parametros p
     WHERE n.score IS NOT NULL

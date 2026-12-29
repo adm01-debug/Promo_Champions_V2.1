@@ -12,8 +12,8 @@ BEGIN
   SELECT e.id, e.order_id, o.order_number, COALESCE(q.client_name, c.name), s.name, e.itens, e.motivo,
          e.status, e.solicitado_em, e.decidido_em, e.observacao, e.solicitado_por = auth.uid()
     FROM public.pedido_envio_parcial e
-    JOIN public.orders o ON o.id = e.order_id
-    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    JOIN private.orders_visiveis o ON o.id = e.order_id
+    LEFT JOIN private.quotes_visiveis q ON q.id = o.quote_id
     LEFT JOIN public.clients c ON c.id = o.client_id
     LEFT JOIN public.salespeople s ON s.id = o.salesperson_id
    ORDER BY (e.status = 'pendente') DESC, e.solicitado_em DESC

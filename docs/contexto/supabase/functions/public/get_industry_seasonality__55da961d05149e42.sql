@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION public.get_industry_seasonality(_company_ids uuid[], _months integer DEFAULT 24)
  RETURNS TABLE(year double precision, month double precision, avg_quotes_per_company numeric, avg_revenue_per_company numeric, companies_active bigint)
  LANGUAGE plpgsql
- SECURITY DEFINER
+ STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 BEGIN
@@ -13,7 +13,7 @@ BEGIN
             q.client_id,
             COUNT(q.id) as q_count,
             SUM(q.total_value) as total_rev
-        FROM public.quotes q
+        FROM private.quotes_visiveis q
         WHERE q.client_id = ANY(_company_ids)
         AND q.created_at >= NOW() - (_months || ' months')::INTERVAL
         GROUP BY 1, 2, 3

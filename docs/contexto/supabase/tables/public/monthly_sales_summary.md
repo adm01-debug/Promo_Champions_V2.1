@@ -24,6 +24,10 @@
 | 4 | `won_deals` | `integer` | sim | `0` |  | Coluna won_deals da tabela public.monthly_sales_summary. Tipo PostgreSQL: integer. Aceita NULL. Valor padrão: 0. |
 | 5 | `updated_at` | `timestamp with time zone` | sim | `now()` |  | Coluna updated_at da tabela public.monthly_sales_summary. Tipo PostgreSQL: timestamp with time zone. Aceita NULL. Valor padrão: now(). |
 | 6 | `lost_deals` | `integer` | não | `0` |  | Coluna lost_deals da tabela public.monthly_sales_summary. Tipo PostgreSQL: integer. Não aceita NULL. Valor padrão: 0. |
+| 7 | `demo_revenue` | `numeric` | não | `0` |  | Receita de venda de demonstracao no mes. Nao esta em revenue. |
+| 8 | `demo_deals` | `integer` | não | `0` |  | Vendas de demonstracao no mes. Nao estao em deals. |
+| 9 | `demo_won_deals` | `integer` | não | `0` |  | Vendas de demonstracao ganhas no mes. Nao estao em won_deals. |
+| 10 | `demo_lost_deals` | `integer` | não | `0` |  | Vendas de demonstracao perdidas no mes. Nao estao em lost_deals. |
 
 
 ## Constraints

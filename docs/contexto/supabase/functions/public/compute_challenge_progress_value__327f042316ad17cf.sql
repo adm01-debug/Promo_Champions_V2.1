@@ -11,13 +11,13 @@ BEGIN
   IF p_challenge_type = 'sales' THEN
     -- WON canônico: ('completed','won','closed')
     SELECT count(*) INTO v_val
-      FROM public.sales s
+      FROM private.sales_reais s
      WHERE s.salesperson_id = p_salesperson_id
        AND s.status = ANY (ARRAY['completed','won','closed'])
        AND s.created_at::date BETWEEN p_start AND p_end;
   ELSIF p_challenge_type = 'proposals' THEN
     SELECT count(*) INTO v_val
-      FROM public.quotes q
+      FROM private.quotes_reais q
      WHERE q.created_by = p_salesperson_id
        AND q.created_at::date BETWEEN p_start AND p_end;
   ELSIF p_challenge_type = 'follow_up' THEN

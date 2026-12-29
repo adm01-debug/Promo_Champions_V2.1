@@ -15,11 +15,11 @@ DECLARE
 BEGIN
     FOR territory_rec IN
         SELECT DISTINCT COALESCE(product_name, category, 'Outros') as t_name
-          FROM public.sales
+          FROM private.sales_reais
          WHERE deal_status = 'completed'::public.deal_status
     LOOP
         SELECT salesperson_id, SUM(amount) INTO top_owner_id, top_revenue
-        FROM public.sales
+        FROM private.sales_reais
         WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
           AND deal_status = 'completed'::public.deal_status
           AND salesperson_id IS NOT NULL
@@ -28,7 +28,7 @@ BEGIN
         LIMIT 1;
 
         SELECT SUM(amount), COUNT(*) INTO total_revenue_val, total_deals_val
-        FROM public.sales
+        FROM private.sales_reais
         WHERE COALESCE(product_name, category, 'Outros') = territory_rec.t_name
           AND deal_status = 'completed'::public.deal_status;
 

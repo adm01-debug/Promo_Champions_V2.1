@@ -7,10 +7,10 @@
 | public.app_role | enum | admin, manager, salesperson, coordenador_comercial | public.role_permissions.role, public.user_roles.role |
 | public.cadence_type | enum | prospecting, quote_followup | public.cadences.cadence_type |
 | public.cs_survey_type | enum | csat, ces | public.csat_ces_surveys.survey_type |
-| public.deal_status | enum | pending, qualified, proposal, negotiation, completed, lost | public.sales.deal_status |
+| public.deal_status | enum | pending, qualified, proposal, negotiation, completed, lost | private.sales_reais.deal_status, private.sales_visiveis.deal_status, public.sales.deal_status |
 | public.expansion_opp_status | enum | identified, qualified, proposed, won, lost | public.expansion_opportunities.status |
 | public.expansion_type | enum | upsell, cross_sell, expansion | public.expansion_opportunities.type, public.expansion_playbooks.expansion_type |
-| public.forecast_category | enum | commit, best_case, pipeline, omitted, closed | public.pipeline_inspections.forecast_category_at_inspection, public.sales.forecast_category |
+| public.forecast_category | enum | commit, best_case, pipeline, omitted, closed | private.sales_reais.forecast_category, private.sales_visiveis.forecast_category, public.pipeline_inspections.forecast_category_at_inspection, public.sales.forecast_category |
 | public.integration_health_status | enum | success, failure, degraded, pending | public.integration_health_checks.status |
 | public.integration_kind | enum | database, n8n, mcp, webhook, other | public.integration_connections.kind |
 | public.integration_source | enum | db, env, secret | public.integration_connections.source |

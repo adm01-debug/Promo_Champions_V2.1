@@ -56,6 +56,7 @@
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
 | public.client_churn_alerts_state | client_churn_alerts_state_last_task_id_fkey | last_task_id | SET NULL |
+| public.orcamento_mudanca | orcamento_mudanca_task_id_fkey | task_id | SET NULL |
 
 
 ## Índices

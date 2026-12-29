@@ -25,7 +25,7 @@ BEGIN
       SELECT
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
-      FROM public.sales
+      FROM private.sales_visiveis
       WHERE status = 'completed'
       GROUP BY client_name
     ),
@@ -35,7 +35,7 @@ BEGIN
         date_trunc(%L, s.created_at) AS active_period,
         s.client_name
       FROM cohorts c
-      JOIN public.sales s ON s.client_name = c.client_name
+      JOIN private.sales_visiveis s ON s.client_name = c.client_name
       WHERE s.status = 'completed'
     ),
     cohort_size AS (

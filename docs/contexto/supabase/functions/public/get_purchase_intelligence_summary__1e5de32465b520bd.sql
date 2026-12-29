@@ -28,7 +28,7 @@ BEGIN
   -- access check
   IF NOT _is_privileged THEN
     IF NOT EXISTS (
-      SELECT 1 FROM public.sales WHERE client_name = _client_name AND salesperson_id = _sp_id
+      SELECT 1 FROM private.sales_visiveis WHERE client_name = _client_name AND salesperson_id = _sp_id
     ) THEN
       RETURN jsonb_build_object('error', 'forbidden');
     END IF;
@@ -40,14 +40,14 @@ BEGIN
     COALESCE(AVG(amount), 0)::numeric,
     MAX(created_at)
   INTO _total_purchases, _total_revenue, _avg_ticket, _last_date
-  FROM public.sales
+  FROM private.sales_visiveis
   WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed');
 
   -- avg cycle (days between consecutive won purchases)
   WITH ordered AS (
     SELECT created_at,
            LAG(created_at) OVER (ORDER BY created_at) AS prev_dt
-    FROM public.sales
+    FROM private.sales_visiveis
     WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed')
   )
   SELECT COALESCE(AVG(EXTRACT(EPOCH FROM (created_at - prev_dt)) / 86400.0), 0)
@@ -64,7 +64,7 @@ BEGIN
       COALESCE(SUM(amount) FILTER (WHERE salesperson_id IS DISTINCT FROM _sp_id), 0) / _total_revenue * 100
     ELSE 0 END
   INTO _share_me, _share_others
-  FROM public.sales
+  FROM private.sales_visiveis
   WHERE client_name = _client_name AND status IN ('completed', 'won', 'closed');
 
   -- top internal competitor (other salesperson with most revenue)
@@ -75,7 +75,7 @@ BEGIN
     'deal_count', COUNT(*)::int
   )
   INTO _top_competitor
-  FROM public.sales s
+  FROM private.sales_visiveis s
   LEFT JOIN public.salespeople sp ON sp.id = s.salesperson_id
   WHERE s.client_name = _client_name
     AND s.status IN ('completed', 'won', 'closed')

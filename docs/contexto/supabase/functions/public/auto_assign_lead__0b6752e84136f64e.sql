@@ -40,6 +40,10 @@ BEGIN
     RAISE EXCEPTION 'Venda não encontrada' USING ERRCODE = 'P0002';
   END IF;
 
+  IF v_sale.eh_teste THEN
+    RAISE EXCEPTION 'Venda de teste não é distribuída' USING ERRCODE = 'P0001';
+  END IF;
+
   IF v_sale.salesperson_id IS NOT NULL THEN
     SELECT *
     INTO v_existing
@@ -119,7 +123,7 @@ BEGIN
     INTO v_chosen
     FROM public.salespeople AS s
     LEFT JOIN public.lead_assignments AS la ON la.salesperson_id = s.id
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY MAX(la.assigned_at) NULLS FIRST, s.id
     LIMIT 1;
@@ -127,10 +131,10 @@ BEGIN
     SELECT s.id
     INTO v_chosen
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status NOT IN ('completed', 'won', 'closed', 'lost', 'cancelled')
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY COUNT(sa.id) ASC, s.id
     LIMIT 1;
@@ -138,10 +142,10 @@ BEGIN
     SELECT s.id
     INTO v_chosen
     FROM public.salespeople AS s
-    LEFT JOIN public.sales AS sa
+    LEFT JOIN private.sales_reais AS sa
       ON sa.salesperson_id = s.id
       AND sa.status IN ('completed', 'won', 'closed')
-    WHERE s.is_active IS TRUE
+    WHERE s.is_active IS TRUE AND NOT s.eh_teste
     GROUP BY s.id
     ORDER BY COALESCE(SUM(sa.amount), 0) DESC, s.id
     LIMIT 1;

@@ -18,7 +18,7 @@ BEGIN
         -- Calculate progress based on bet type
         IF bet_record.bet_type = 'deals' THEN
             SELECT COUNT(*) INTO progress_val 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
@@ -26,7 +26,7 @@ BEGIN
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
-            FROM public.sales 
+            FROM private.sales_reais 
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at

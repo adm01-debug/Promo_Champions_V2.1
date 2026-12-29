@@ -16,13 +16,17 @@ BEGIN
         RETURN;
     END IF;
 
-    INSERT INTO public.monthly_sales_summary (month, revenue, deals, won_deals, lost_deals, updated_at)
+    INSERT INTO public.monthly_sales_summary (month, revenue, deals, won_deals, lost_deals, demo_revenue, demo_deals, demo_won_deals, demo_lost_deals, updated_at)
     SELECT
         to_char(created_at, 'YYYY-MM') as month,
-        SUM(CASE WHEN deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed') THEN amount ELSE 0 END)::NUMERIC as revenue,
-        COUNT(*)::INT as deals,
-        COUNT(CASE WHEN deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed') THEN 1 END)::INT as won_deals,
-        COUNT(CASE WHEN deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled') THEN 1 END)::INT as lost_deals,
+        COALESCE(SUM(amount) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed'))), 0)::NUMERIC as revenue,
+        COUNT(*) FILTER (WHERE NOT eh_teste)::INT as deals,
+        COUNT(*) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed')))::INT as won_deals,
+        COUNT(*) FILTER (WHERE NOT eh_teste AND (deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled')))::INT as lost_deals,
+        COALESCE(SUM(amount) FILTER (WHERE eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed'))), 0)::NUMERIC as demo_revenue,
+        COUNT(*) FILTER (WHERE eh_teste)::INT as demo_deals,
+        COUNT(*) FILTER (WHERE eh_teste AND (deal_status::text IN ('won', 'completed', 'closed') OR status IN ('won', 'completed', 'closed')))::INT as demo_won_deals,
+        COUNT(*) FILTER (WHERE eh_teste AND (deal_status::text IN ('lost', 'cancelled') OR status IN ('lost', 'cancelled')))::INT as demo_lost_deals,
         now()
     FROM public.sales
     WHERE to_char(created_at, 'YYYY-MM') = p_month
@@ -32,6 +36,10 @@ BEGIN
         deals = EXCLUDED.deals,
         won_deals = EXCLUDED.won_deals,
         lost_deals = EXCLUDED.lost_deals,
+        demo_revenue = EXCLUDED.demo_revenue,
+        demo_deals = EXCLUDED.demo_deals,
+        demo_won_deals = EXCLUDED.demo_won_deals,
+        demo_lost_deals = EXCLUDED.demo_lost_deals,
         updated_at = EXCLUDED.updated_at;
 END;
 $function$

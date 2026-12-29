@@ -20,7 +20,7 @@ BEGIN
       COUNT(*) FILTER (WHERE pc.status = 'completed')::INT AS completed,
       COUNT(*) FILTER (WHERE pc.status = 'cancelled')::INT AS cancelled,
       COUNT(*) FILTER (WHERE pc.paused_reason LIKE 'response_detected%')::INT AS auto_paused
-    FROM public.prospect_cadences pc
+    FROM private.prospect_cadences_visiveis pc
     WHERE pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
   ),
@@ -31,7 +31,7 @@ BEGIN
       COUNT(ct.*) FILTER (WHERE ct.status = 'completed')::INT AS completed_t,
       COUNT(ct.*) FILTER (WHERE ct.status = 'skipped')::INT AS skipped_t
     FROM public.cadence_tasks ct
-    JOIN public.prospect_cadences pc ON pc.id = ct.prospect_cadence_id
+    JOIN private.prospect_cadences_visiveis pc ON pc.id = ct.prospect_cadence_id
     WHERE pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id
   ),
@@ -39,7 +39,7 @@ BEGIN
     SELECT
       pc.cadence_id,
       COUNT(DISTINCT pc.sale_id)::INT AS replied
-    FROM public.prospect_cadences pc
+    FROM private.prospect_cadences_visiveis pc
     JOIN public.channel_interactions ci ON ci.deal_id = pc.sale_id
     WHERE ci.direction = 'inbound'
       AND ci.created_at >= pc.started_at
@@ -50,8 +50,8 @@ BEGIN
     SELECT
       pc.cadence_id,
       COUNT(DISTINCT pc.sale_id)::INT AS converted
-    FROM public.prospect_cadences pc
-    JOIN public.sales s ON s.id = pc.sale_id
+    FROM private.prospect_cadences_visiveis pc
+    JOIN private.sales_visiveis s ON s.id = pc.sale_id
     WHERE s.deal_status = 'completed'
       AND pc.created_at >= now() - (_days || ' days')::INTERVAL
     GROUP BY pc.cadence_id

@@ -16,7 +16,7 @@ BEGIN
 
   -- Primeira venda de verdade: quem ja tinha venda ganha antes do marco nao leva.
   IF NOT EXISTS (
-    SELECT 1 FROM public.sales s
+    SELECT 1 FROM private.sales_reais s
      WHERE s.salesperson_id = NEW.salesperson_id
        AND s.id <> NEW.id
        AND s.deleted_at IS NULL
@@ -28,7 +28,7 @@ BEGIN
 
   v_mes := date_trunc('month', NEW.closed_at AT TIME ZONE 'America/Sao_Paulo');
   SELECT count(*) INTO v_total
-    FROM public.sales s
+    FROM private.sales_reais s
    WHERE s.salesperson_id = NEW.salesperson_id
      AND s.deleted_at IS NULL
      AND s.status IN ('completed', 'won', 'closed')

@@ -18,7 +18,7 @@ BEGIN
 
   FOR _r IN
     SELECT id, status, updated_at, salesperson_id
-    FROM public.sales
+    FROM private.sales_reais
     WHERE status NOT IN ('completed','won','closed','lost','cancelled')
   LOOP
     _flags := '[]'::jsonb;

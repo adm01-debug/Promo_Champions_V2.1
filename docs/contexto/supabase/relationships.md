@@ -3,6 +3,7 @@
 
 | de | colunas | para | colunas | on delete | on update |
 |---|---|---|---|---|---|
+| private.alteracao_pedido_aprovador_previsto | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | private.progressive_goal_sales | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | private.vendedor_dp | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | public.ab_tests | cadence_ab_test_id | public.cadence_ab_tests | id | SET NULL | NO ACTION |
@@ -252,6 +253,9 @@
 | public.onboarding_journeys | account_id | public.accounts | id | CASCADE | NO ACTION |
 | public.onboarding_journeys | owner_salesperson_id | public.salespeople | id | SET NULL | NO ACTION |
 | public.onboarding_steps | journey_id | public.onboarding_journeys | id | CASCADE | NO ACTION |
+| public.orcamento_mudanca | quote_id | public.quotes | id | CASCADE | NO ACTION |
+| public.orcamento_mudanca | registrado_por | auth.users | id | SET NULL | NO ACTION |
+| public.orcamento_mudanca | task_id | public.tasks | id | SET NULL | NO ACTION |
 | public.order_items | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.order_status_events | order_id | public.orders | id | CASCADE | NO ACTION |
 | public.orders | client_id | public.clients | id | SET NULL | NO ACTION |
