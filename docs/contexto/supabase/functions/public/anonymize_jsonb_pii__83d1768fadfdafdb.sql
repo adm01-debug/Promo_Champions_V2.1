@@ -5,17 +5,16 @@ CREATE OR REPLACE FUNCTION public.anonymize_jsonb_pii(p_subject_email text DEFAU
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_token   text;
-  v_nome    text;
-  v_chaves  text[] := public.jsonb_pii_keys();
+  v_rec     record;
   v_alvos   text[];
-  v_total   bigint := 0;
+  v_chaves  text[] := public.jsonb_pii_keys();
+  v_nome    text;
+  v_token   text;
+  v_total   int := 0;
   v_tabelas jsonb := '{}'::jsonb;
   v_erros   jsonb := '{}'::jsonb;
-  v_n       bigint;
-  v_rec     record;
+  v_n       int;
   v_cond    text;
-  v_sets    text;
   v_novos   text;
   v_sql     text;
 BEGIN
@@ -68,23 +67,29 @@ BEGIN
         RAISE EXCEPTION 'sem primary key de coluna unica: update por caminho nao aplicavel';
       END IF;
 
-      -- A linha entra se alguma coluna jsonb tiver, em qualquer profundidade,
-      -- uma chave identificadora cujo valor seja um identificador do titular.
+      -- Pre-filtro: a linha so passa para o teste completo quando o
+      -- identificador aparece cru no texto de alguma coluna JSONB. Nao ha
+      -- falso negativo (ver comentario do cabecalho).
       v_cond := (
         SELECT string_agg(
-          format(
-            'EXISTS (SELECT 1 FROM public.jsonb_folhas(%1$I) f WHERE lower(f.chave) = ANY(%2$L) AND (f.valor = ANY(%3$L) OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%3$L))))',
-            col, v_chaves, v_alvos
-          ),
+          format('public.jsonb_pii_tem_alvo(t0.%1$I, %2$L::text[])', col, v_alvos),
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
       );
 
-      v_sets := (
-        SELECT string_agg(format('%1$I = n.%1$I', col), ', ')
+      -- Teste completo, UMA vez por coluna e linha sobrevivente, com o mesmo
+      -- EXISTS por folha que jsonb_folhas ja expunha.
+      v_cond := v_cond || ' AND (' || (
+        SELECT string_agg(
+          format(
+            'EXISTS (SELECT 1 FROM public.jsonb_folhas(t0.%1$I) f WHERE lower(f.chave) = ANY(%2$L) AND (f.valor = ANY(%3$L) OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%3$L))))',
+            col, v_chaves, v_alvos
+          ),
+          ' OR '
+        )
         FROM unnest(v_rec.cols) AS col
-      );
+      ) || ')';
 
       v_novos := (
         SELECT string_agg(
@@ -96,11 +101,12 @@ BEGIN
       );
 
       IF p_dry_run THEN
-        v_sql := 'SELECT count(*) FROM public.' || quote_ident(v_rec.t)
-                 || ' WHERE ' || v_cond;
+        v_sql := 'SELECT count(*) FROM public.' || quote_ident(v_rec.t) || ' t0 WHERE ' || v_cond;
         EXECUTE v_sql INTO v_n;
       ELSE
-        v_sql := 'UPDATE public.' || quote_ident(v_rec.t) || ' t SET ' || v_sets
+        v_sql := 'UPDATE public.' || quote_ident(v_rec.t) || ' t SET '
+                 || (SELECT string_agg(format('%1$I = n.%1$I', col), ', ')
+                       FROM unnest(v_rec.cols) AS col)
                  || ' FROM (SELECT ' || quote_ident(v_rec.pk) || ', ' || v_novos
                  || ' FROM public.' || quote_ident(v_rec.t) || ' t0 WHERE ' || v_cond || ') n'
                  || ' WHERE t.' || quote_ident(v_rec.pk) || ' = n.' || quote_ident(v_rec.pk);

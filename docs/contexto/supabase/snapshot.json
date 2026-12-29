@@ -94121,7 +94121,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "060c1d7e80a8bcd1",
+        "definition_sha": "7367a78859730d20",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -97873,7 +97873,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "cf5ec2a85389d381",
+        "definition_sha": "a0a6d57a948510bd",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -110836,6 +110836,36 @@
         "name": "jsonb_pii_reescrever",
         "owner": "postgres",
         "returns": "jsonb",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
+        "args": "p_valor jsonb, p_alvos text[]",
+        "callers": {
+          "code": [],
+          "code_total_files": 0,
+          "cron": [],
+          "db": [
+            "public.anonymize_jsonb_pii"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "F2720: pre-filtro de custo baixo para a varredura de PII; nunca descarta linha que jsonb_folhas aceitaria.",
+        "config": null,
+        "definition": null,
+        "definition_sha": "03ffe520f585ee3c",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "jsonb_pii_tem_alvo",
+        "owner": "postgres",
+        "returns": "boolean",
         "schema": "public",
         "security_definer": false,
         "strict": false,
@@ -181479,8 +181509,8 @@
         "timing": "AFTER"
       },
       {
-        "definition": "CREATE TRIGGER tr_territory_conquest AFTER INSERT ON sales FOR EACH ROW WHEN (new.deal_status = 'completed'::deal_status) EXECUTE FUNCTION private.handle_territory_conquest()",
-        "events": "INSERT",
+        "definition": "CREATE TRIGGER tr_territory_conquest AFTER INSERT OR UPDATE OF status, amount, salesperson_id ON sales FOR EACH ROW EXECUTE FUNCTION private.handle_territory_conquest()",
+        "events": "INSERT OR UPDATE",
         "function": "private.handle_territory_conquest",
         "level": "ROW",
         "name": "tr_territory_conquest",

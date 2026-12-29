@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-29 14:39 UTC
+
+- **functions** adicionado (1): `public.jsonb_pii_tem_alvo(p_valor jsonb, p_alvos text[])`
+- **functions** alterado (2): `private.handle_territory_conquest()`, `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`
+- **triggers** alterado (1): `public.sales.tr_territory_conquest`
+
 ## 2026-12-29 12:55 UTC
 
 - **functions** alterado (3): `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
