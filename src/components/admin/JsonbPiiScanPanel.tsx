@@ -10,8 +10,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
-  useJsonbPiiScan,
-  mensagemDeErro,
   temIdentificador,
   porTabelaOrdenado,
   errosOrdenados,
@@ -56,7 +54,6 @@ export function JsonbPiiScanPanel() {
   const [aplicado, setAplicado] = useState<JsonbPiiScanResult | null>(null);
   const [confirmando, setConfirmando] = useState(false);
 
-  const scan = useJsonbPiiScan();
   const identificadores = { email, telefone, ip, subjectId };
 
   const limparResultados = () => {
