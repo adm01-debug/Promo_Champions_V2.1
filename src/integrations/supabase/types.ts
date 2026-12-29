@@ -28818,6 +28818,7 @@ export type Database = {
           valor: string
         }[]
       }
+      jsonb_pii_com_separadores: { Args: { p_alvo: string }; Returns: string }
       jsonb_pii_keys: { Args: Record<PropertyKey, never>; Returns: string[] }
       jsonb_pii_reescrever: {
         Args: {

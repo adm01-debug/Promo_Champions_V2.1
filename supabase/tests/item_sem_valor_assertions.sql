@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (to_regprocedure('public.orcamento_confirmar_itens(text, jsonb)') IS NOT NULL)::int
--- Asserções da migration 20270368000000 (item sem valor, ou não confirmado, não vira pedido).
+-- Asserções da migration 20270372000000 (item sem valor, ou não confirmado, não vira pedido).
 --
 -- Transacional (BEGIN ... ROLLBACK): não deixa dado. Feito para Postgres DESCARTÁVEL
 -- (supabase/postgres + supabase/schema.sql, duas passadas).

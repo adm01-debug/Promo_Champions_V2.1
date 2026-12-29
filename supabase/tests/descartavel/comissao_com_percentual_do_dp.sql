@@ -23,7 +23,7 @@ END $$;
 
 INSERT INTO auth.users (id, email) VALUES ('a0000000-0000-4000-8000-0000000000d1', 'vend.dp@teste.local'), ('a0000000-0000-4000-8000-0000000000d9', 'adm.dp@teste.local');
 INSERT INTO public.user_roles (user_id, role) VALUES ('a0000000-0000-4000-8000-0000000000d9', 'admin') ON CONFLICT DO NOTHING;
--- desde 20270369000000 o e-mail igual so sugere: quem liga e o administrador
+-- desde 20270373000000 o e-mail igual so sugere: quem liga e o administrador
 CREATE FUNCTION pg_temp.liga(p_dp text, p_vendedor uuid, p_desfaz text DEFAULT NULL) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
   PERFORM set_config('request.jwt.claims', '{"sub": "a0000000-0000-4000-8000-0000000000d9", "role": "authenticated"}', true), set_config('request.jwt.claim.sub', 'a0000000-0000-4000-8000-0000000000d9', true);

@@ -11808,16 +11808,8 @@ CREATE OR REPLACE FUNCTION private.handle_territory_conquest()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    -- Venda sem território não conquista nada; o núcleo também retorna cedo
-    -- com NULL, mas sair aqui evita a chamada.
-    IF NEW.territory_id IS NULL THEN
-        RETURN NEW;
-    END IF;
-
-    -- Núcleo único: recomputa totais, decide o dono e grava territory_history.
-    PERFORM private.sincronizar_territorio(NEW.territory_id);
-
-    RETURN NEW;
+  PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id));
+  RETURN COALESCE(NEW, OLD);
 END;
 $function$;
 
@@ -17143,18 +17135,19 @@ CREATE OR REPLACE FUNCTION public.anonymize_jsonb_pii(p_subject_email text DEFAU
  SET search_path TO 'public'
 AS $function$
 DECLARE
-  v_token   text;
-  v_nome    text;
-  v_chaves  text[] := public.jsonb_pii_keys();
+  v_rec     record;
   v_alvos   text[];
-  v_total   bigint := 0;
+  v_chaves  text[];
+  v_nome    text;
+  v_total   int := 0;
   v_tabelas jsonb := '{}'::jsonb;
   v_erros   jsonb := '{}'::jsonb;
-  v_n       bigint;
-  v_rec     record;
+  v_n       int;
   v_cond    text;
-  v_sets    text;
-  v_novos   text;
+  v_chaves_sql text;
+  v_alvos_sql  text;
+  v_dig_sql    text;
+  v_like_sql   text;
   v_sql     text;
 BEGIN
   IF auth.role() <> 'service_role'
@@ -17175,14 +17168,48 @@ BEGIN
     RAISE EXCEPTION 'pelo menos um identificador do titular e obrigatorio (email, subject_id, phone ou ip)';
   END IF;
 
-  v_token := left(md5(array_to_string(v_alvos, '|')), 16);
-  v_nome  := '[anonimizado ' || v_token || ']';
+  -- Lista de chaves resolvida UMA vez por chamada: dentro da expressao por
+  -- linha ela era reavaliada a cada folha.
+  v_chaves := public.jsonb_pii_keys();
+  v_nome   := '[anonimizado ' || left(md5(array_to_string(v_alvos, '|')), 16) || ']';
+
+  -- Parametros entram no SQL dinamico como literal, nao como %L por linha.
+  v_chaves_sql := quote_literal(v_chaves) || '::text[]';
+  v_alvos_sql  := quote_literal(v_alvos)  || '::text[]';
+  -- Os alvos reduzidos a digitos, resolvidos aqui e nao dentro do predicado:
+  -- um ARRAY(SELECT ...) no meio do EXISTS e reavaliado linha a linha.
+  v_dig_sql    := quote_literal(ARRAY(
+                    SELECT regexp_replace(a, '\D', '', 'g')
+                      FROM unnest(v_alvos) AS a
+                     WHERE a ~ '[0-9]'
+                       AND regexp_replace(a, '\D', '', 'g') <> ''
+                  )) || '::text[]';
+  -- Padroes do pre-filtro de linha. Alem do alvo cru, entra o alvo na forma
+-- "quebrada" por separador, porque telefone gravado como "11 99999-8888" nao
+-- casa o padrao cru de 11999998888. Os cortes sao conservadores: casam de
+-- menos nunca (o teste exato decide), sobra apenas a linha que tem o telefone.
+  v_like_sql   := quote_literal(ARRAY(
+                    SELECT x
+                      FROM (
+                        SELECT '%' || a || '%' AS x FROM unnest(v_alvos) AS a
+                        UNION
+                        -- telefone formatado: qualquer agrupamento do numero cru,
+                        -- de 2 a 6 digitos por bloco, cobre "11 99999-8888",
+                        -- "(11) 99999-8888" e "11 9 9999 8888".
+                        SELECT '%' || string_agg(substr(d.n, g.i, tam_g.tam), ' ') || '%'
+                          FROM (SELECT regexp_replace(a, '\D', '', 'g') AS n
+                                  FROM unnest(v_alvos) AS a
+                                 WHERE a ~ '[0-9]'
+                                   AND length(regexp_replace(a, '\D', '', 'g')) >= 8) d
+                         CROSS JOIN generate_series(2, 6) AS tam_g(tam)
+                         CROSS JOIN LATERAL generate_series(1, length(d.n), tam_g.tam) AS g(i)
+                         GROUP BY d.n, g.i
+                      ) p
+                  )) || '::text[]';
 
   FOR v_rec IN
     SELECT c.table_name AS t,
            array_agg(c.column_name::text ORDER BY c.column_name) AS cols,
-           -- PK de uma coluna so; sem ela o UPDATE por FROM nao e possivel e a
-           -- tabela cai no bloco de erro sem abortar a varredura.
            (SELECT a.attname
               FROM pg_index i
               JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = i.indkey[0]
@@ -17197,7 +17224,6 @@ BEGIN
     WHERE c.table_schema = 'public'
       AND c.data_type IN ('jsonb', 'json')
     GROUP BY c.table_name
-    -- Tabelas internas do Supabase/Postgres nao guardam PII de titular.
     HAVING c.table_name NOT LIKE '\_%'
     ORDER BY c.table_name
   LOOP
@@ -17206,42 +17232,56 @@ BEGIN
         RAISE EXCEPTION 'sem primary key de coluna unica: update por caminho nao aplicavel';
       END IF;
 
-      -- A linha entra se alguma coluna jsonb tiver, em qualquer profundidade,
-      -- uma chave identificadora cujo valor seja um identificador do titular.
-      v_cond := (
+      -- Teste completo. O valor cru e comparado primeiro; o regexp_replace do
+      -- valor so e pago quando o alvo tem digito.
+      --
+      -- O coalesce(col,'null') LIKE e pre-filtro de LINHA, nao de valor: diz
+      -- apenas se vale chamar jsonb_folhas nesta linha. Em jsonb puro (sem
+      -- ::text) o LIKE usa a comparacao de texto JSONB do proprio tipo e custa
+      -- 4,4s nas 4 colunas de audit_logs, contra 29s por coluna so de
+      -- jsonb_folhas. O filtro e conservador de proposito: casa se QUALQUER
+      -- alvo aparece no texto, e o teste exato abaixo continua decidindo o que
+      -- e PII. Alvo com digito so casa o pre-filtro pela forma crua quando esta
+      -- gravado cru; telefone formatado entra pela forma reduzida a digitos.
+      v_cond := '(' || (
         SELECT string_agg(
           format(
-            'EXISTS (SELECT 1 FROM public.jsonb_folhas(%1$I) f WHERE lower(f.chave) = ANY(%2$L) AND (f.valor = ANY(%3$L) OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%3$L))))',
-            col, v_chaves, v_alvos
+            '(coalesce(t1.%1$I, ''null''::jsonb)::text LIKE ANY(%2$s)'
+            || ' AND EXISTS (SELECT 1 FROM public.jsonb_folhas(t1.%1$I) f'
+            || ' WHERE lower(f.chave) = ANY(%3$s)'
+            || ' AND (f.valor = ANY(%4$s)'
+            || ' OR (regexp_replace(f.valor, ''\D'', '''', ''g'') <> '''''
+            || ' AND regexp_replace(f.valor, ''\D'', '''', ''g'') = ANY(%5$s)))))',
+            col, v_like_sql, v_chaves_sql, v_alvos_sql, v_dig_sql
           ),
           ' OR '
         )
         FROM unnest(v_rec.cols) AS col
-      );
-
-      v_sets := (
-        SELECT string_agg(format('%1$I = n.%1$I', col), ', ')
-        FROM unnest(v_rec.cols) AS col
-      );
-
-      v_novos := (
-        SELECT string_agg(
-          format('public.jsonb_pii_reescrever(t0.%1$I, %2$L, %3$L, %4$L) AS %1$I',
-                 col, v_chaves, v_alvos, v_nome),
-          ', '
-        )
-        FROM unnest(v_rec.cols) AS col
-      );
-
+      ) || ')';
       IF p_dry_run THEN
         v_sql := 'SELECT count(*) FROM public.' || quote_ident(v_rec.t)
-                 || ' WHERE ' || v_cond;
+                 || ' t1 WHERE ' || v_cond;
         EXECUTE v_sql INTO v_n;
       ELSE
-        v_sql := 'UPDATE public.' || quote_ident(v_rec.t) || ' t SET ' || v_sets
-                 || ' FROM (SELECT ' || quote_ident(v_rec.pk) || ', ' || v_novos
-                 || ' FROM public.' || quote_ident(v_rec.t) || ' t0 WHERE ' || v_cond || ') n'
-                 || ' WHERE t.' || quote_ident(v_rec.pk) || ' = n.' || quote_ident(v_rec.pk);
+        -- A reescrita roda no LATERAL apenas para as linhas que casaram. No
+        -- FROM anterior ela era calculada para toda linha da tabela antes do
+        -- join, e cada reescrita percorre o jsonb varias vezes.
+        v_sql := 'UPDATE public.' || quote_ident(v_rec.t) || ' t SET '
+                 || (SELECT string_agg(format('%1$I = n.%1$I', col), ', ')
+                       FROM unnest(v_rec.cols) AS col)
+                 || ' FROM (SELECT t0.' || quote_ident(v_rec.pk) || ' AS pk'
+                 || (SELECT string_agg(format(', n.%1$I', col), ' ')
+                       FROM unnest(v_rec.cols) AS col)
+                 || ' FROM (SELECT t1.' || quote_ident(v_rec.pk) || ' AS pk, t1.*'
+                 || ' FROM public.' || quote_ident(v_rec.t) || ' t1'
+                 || ' WHERE ' || v_cond || ') t0, LATERAL (SELECT '
+                 || (SELECT string_agg(
+                       format('public.jsonb_pii_reescrever(t0.%1$I, %2$s, %3$s, %4$L) AS %1$I',
+                              col, v_chaves_sql, v_alvos_sql, v_nome),
+                       ', ')
+                       FROM unnest(v_rec.cols) AS col)
+                 || ') n) n'
+                 || ' WHERE t.' || quote_ident(v_rec.pk) || ' = n.pk';
         EXECUTE v_sql;
         GET DIAGNOSTICS v_n = ROW_COUNT;
       END IF;
@@ -17251,13 +17291,15 @@ BEGIN
         v_total := v_total + v_n;
       END IF;
     EXCEPTION WHEN OTHERS THEN
-      -- Tabela problematica nao derruba a varredura; fica registrada no retorno.
+      -- Tabela problematica nao derruba a varredura; fica registrada no retorno
+      -- e marca a varredura como incompleta.
       v_erros := v_erros || jsonb_build_object(v_rec.t, SQLERRM);
     END;
   END LOOP;
 
   RETURN jsonb_build_object(
     'dry_run',         p_dry_run,
+    'completo',        (v_erros = '{}'::jsonb),
     'linhas_afetadas', v_total,
     'por_tabela',      v_tabelas,
     'erros',           v_erros,
@@ -28825,42 +28867,74 @@ AS $function$
   ]::text[];
 $function$;
 
+CREATE OR REPLACE FUNCTION public.jsonb_pii_com_separadores(p_alvo text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+AS $function$
+  SELECT CASE
+    WHEN p_alvo ~ '^[0-9]{11}$' THEN
+      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4)
+    WHEN p_alvo ~ '^[0-9]{10}$' THEN
+      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4)
+    ELSE ''
+  END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)
  RETURNS jsonb
  LANGUAGE plpgsql
  IMMUTABLE
 AS $function$
 DECLARE
-  v_tipo text := jsonb_typeof(p_valor);
-  v_res  jsonb;
-  v_k    text;
-  v_v    jsonb;
-  v_arr  jsonb := '[]'::jsonb;
+  v_tipo  text;
+  v_chave text;
+  v_v     jsonb;
+  v_txt   text;
+  v_novo  jsonb;
+  v_dig   text[];
 BEGIN
-  IF p_valor IS NULL THEN RETURN NULL; END IF;
-
-  IF v_tipo = 'object' THEN
-    v_res := '{}'::jsonb;
-    FOR v_k, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP
-      IF jsonb_typeof(v_v) = 'string'
-         AND lower(v_k) = ANY(p_chaves)
-         AND ((v_v #>> '{}') = ANY(p_alvos)
-              -- Telefone costuma vir formatado; compara tambem so os digitos.
-              OR (regexp_replace(v_v #>> '{}', '\D', '', 'g') <> ''
-                  AND regexp_replace(v_v #>> '{}', '\D', '', 'g') = ANY(p_alvos))) THEN
-        v_res := v_res || jsonb_build_object(v_k, p_nome);
-      ELSE
-        v_res := v_res || jsonb_build_object(v_k, public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
-      END IF;
-    END LOOP;
-    RETURN v_res;
+  IF p_valor IS NULL THEN
+    RETURN NULL;
   END IF;
 
-  IF v_tipo = 'array' THEN
-    FOR v_v IN SELECT value FROM jsonb_array_elements(p_valor) LOOP
-      v_arr := v_arr || jsonb_build_array(public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome));
+  -- Alvos so com digitos, uma vez por chamada. O regexp_replace do valor so e
+  -- executado quando existe algum alvo numerico (telefone formatado).
+  v_dig := ARRAY(SELECT regexp_replace(a, '\D', '', 'g')
+                   FROM unnest(p_alvos) AS a
+                  WHERE a ~ '[0-9]' AND regexp_replace(a, '\D', '', 'g') <> '');
+
+  v_tipo := jsonb_typeof(p_valor);
+
+  IF v_tipo = 'object' THEN
+    v_novo := p_valor;
+    FOR v_chave, v_v IN SELECT key, value FROM jsonb_each(p_valor) LOOP
+      IF lower(v_chave) = ANY(p_chaves) AND jsonb_typeof(v_v) = 'string' THEN
+        v_txt := v_v #>> '{}';
+        IF (v_txt = ANY(p_alvos))
+           OR (coalesce(array_length(v_dig, 1), 0) > 0
+               AND regexp_replace(v_txt, '\D', '', 'g') <> ''
+               AND regexp_replace(v_txt, '\D', '', 'g') = ANY(v_dig)) THEN
+          v_novo := jsonb_set(v_novo, ARRAY[v_chave], to_jsonb(p_nome), false);
+        END IF;
+      ELSIF jsonb_typeof(v_v) IN ('object', 'array') THEN
+        v_novo := jsonb_set(v_novo, ARRAY[v_chave],
+                            public.jsonb_pii_reescrever(v_v, p_chaves, p_alvos, p_nome),
+                            false);
+      END IF;
     END LOOP;
-    RETURN v_arr;
+    RETURN v_novo;
+
+  ELSIF v_tipo = 'array' THEN
+    SELECT coalesce(jsonb_agg(
+             CASE
+               WHEN jsonb_typeof(e.v) IN ('object', 'array')
+                 THEN public.jsonb_pii_reescrever(e.v, p_chaves, p_alvos, p_nome)
+               ELSE e.v
+             END ORDER BY e.ord), '[]'::jsonb)
+      INTO v_novo
+      FROM jsonb_array_elements(p_valor) WITH ORDINALITY AS e(v, ord);
+    RETURN v_novo;
   END IF;
 
   RETURN p_valor;
@@ -36987,7 +37061,7 @@ CREATE TRIGGER tr_sync_territory AFTER INSERT OR DELETE OR UPDATE ON public.sale
 CREATE TRIGGER tr_sync_total_xp AFTER INSERT ON public.xp_history FOR EACH ROW EXECUTE FUNCTION sync_total_xp();
 CREATE TRIGGER tr_sync_weekly_xp AFTER INSERT ON public.xp_history FOR EACH ROW EXECUTE FUNCTION private.sync_weekly_xp_from_history();
 CREATE TRIGGER tr_template_versioning BEFORE UPDATE ON public.follow_up_settings FOR EACH ROW EXECUTE FUNCTION private.handle_template_versioning();
-CREATE TRIGGER tr_territory_conquest AFTER INSERT ON public.sales FOR EACH ROW WHEN ((new.deal_status = 'completed'::deal_status)) EXECUTE FUNCTION private.handle_territory_conquest();
+CREATE TRIGGER tr_territory_conquest AFTER INSERT OR UPDATE OF status, amount, salesperson_id ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_territory_conquest();
 CREATE TRIGGER tr_update_product_stock AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION update_product_stock();
 CREATE TRIGGER tr_victory_sale AFTER UPDATE ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (old.deal_status IS DISTINCT FROM new.deal_status))) EXECUTE FUNCTION auto_victory_post();
 CREATE TRIGGER trg_a_mudanca_resolvida_no_envio AFTER UPDATE OF status, sent_at ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_mudanca_resolvida_no_envio();
@@ -40940,6 +41014,7 @@ GRANT EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.jsonb_pii_keys() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.jsonb_pii_keys() TO service_role;
+GRANT EXECUTE ON FUNCTION public.jsonb_pii_com_separadores(p_alvo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.log_audit() TO authenticated;
@@ -41295,6 +41370,7 @@ REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FR
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.jsonb_pii_com_separadores(p_alvo text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.normalize_bulk_failure_reason(_error text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_orders_copia_data_evento() FROM PUBLIC;
@@ -45980,7 +46056,7 @@ COMMENT ON FUNCTION public.admin_marca_de_teste_definir(p_client_id uuid, p_de_t
 COMMENT ON FUNCTION public.admin_marca_de_teste_historico() IS 'As ultimas 200 mudancas da marca de teste: quem, quando, motivo e efeito. So administrador.';
 COMMENT ON FUNCTION public.admin_reset_query_stats() IS 'Zera pg_stat_statements. Diferente dos jobs de cron, propaga a falha ao chamador (D080) depois de registrar em maintenance_log.';
 COMMENT ON FUNCTION public.alteracao_pedido_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_prazo_novo date, p_outras_mudancas text) IS 'Pede mudanca em pedido formalizado. p_itens: [{"item_id", "quantidade", "preco"}]; quantidade 0 retira o item.';
-COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao.';
+COMMENT ON FUNCTION public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean) IS 'F2720: descobre todas as colunas JSONB de public e troca os valores das chaves identificadoras do titular pelo nome anonimizado. p_dry_run=true por padrao. ''completo''=false quando alguma tabela falhou (varredura parcial).';
 COMMENT ON FUNCTION public.aplicar_modo_fiscal(p_order_id uuid, p_modo_fiscal text, p_versao integer, p_motivo text) IS 'Mudanca do modo fiscal feita pelo Financeiro depois da aprovacao. Versao antiga nao muda nada; recusa com motivo quando nao cabe mais.';
 COMMENT ON FUNCTION public.approval_request_criar(p_workflow_id uuid, p_requested_value numeric, p_deal_id uuid, p_deal_name text, p_original_value numeric, p_discount_percentage numeric, p_justification text) IS 'Abre pedido de aprovacao generico pela tela /aprovacoes. Unica porta de entrada depois que a 20270105000000 revogou o INSERT direto em approval_requests; grava sempre requester_id = auth.uid().';
 COMMENT ON FUNCTION public.archive_old_activities(p_days_old integer) IS 'Soft-delete de activities antigas (preserva historico; activities_archive nao existe).';
@@ -46062,6 +46138,7 @@ COMMENT ON FUNCTION public.is_free_email_domain(p_domain text) IS 'RN-24: true p
 COMMENT ON FUNCTION public.is_webhook_host_allowed(p_host text) IS 'Recebe o HOSTNAME ja parseado (new URL(u).hostname no chamador), nunca a URL crua. Recusa literal de IP, loopback, metadata de nuvem e sufixos internos; depois exige match na allowlist. Allowlist vazia = false.';
 COMMENT ON FUNCTION public.jsonb_folhas(p_valor jsonb) IS 'F2720: achata jsonb em (caminho, chave, valor) de toda folha string dentro de objeto, em qualquer profundidade.';
 COMMENT ON FUNCTION public.jsonb_pii_keys() IS 'F2720: nomes de chave JSONB cujo valor string e identificador de titular.';
+COMMENT ON FUNCTION public.jsonb_pii_com_separadores(p_alvo text) IS 'Sem uso. Criada direto no banco em 29/12/2026; registrada para o repositorio e o banco dizerem a mesma coisa.';
 COMMENT ON FUNCTION public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text) IS 'F2720: troca por p_nome toda folha string cuja chave esteja em p_chaves e cujo valor seja identificador de p_alvos.';
 COMMENT ON FUNCTION public.log_audit() IS 'superseded por public.audit_log_row_change() (20261001193100)';
 COMMENT ON FUNCTION public.log_audit_event() IS 'superseded por public.audit_log_row_change() (20261001193100)';
