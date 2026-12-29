@@ -3963,7 +3963,8 @@ CREATE TABLE IF NOT EXISTS public.quotes (
     "reaberto_em" timestamp with time zone,
     "lembrete_aprovacao_em" timestamp with time zone,
     "lembrete_aprovacao_task_id" uuid,
-    "aprovacao_em_espera" jsonb
+    "aprovacao_em_espera" jsonb,
+    "provas_superadas" uuid[] default '{}'::uuid[] not null
 );
 CREATE TABLE IF NOT EXISTS public.quotes_inbound (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -9211,7 +9212,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (726)
+-- 8. FUNCOES (728)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -9256,6 +9257,9 @@ BEGIN
       v_fez := 'superado';
     ELSIF v_sp IS NULL AND v_uid IS NULL THEN
       v_fez := 'sem_conta';
+      IF a.acao = 'revogar' THEN
+        PERFORM private.colaborador_dp_avisar_sem_par(a.dp_colaborador_id, 'retirada');
+      END IF;
     ELSIF a.acao = 'revogar' AND EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = v_uid AND r.role::text = 'admin')
           AND NOT private.ha_outro_administrador(v_uid, p_agora) THEN
       v_fez := 'unico_administrador';
@@ -10331,6 +10335,26 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.colaborador_dp_avisar_sem_par(p_dp text, p_motivo text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  s record;
+BEGIN
+  SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp);
+  IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN
+    INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+    SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical',
+           CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END,
+           'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Confirme o par para o acesso ser retirado.', '/configuracoes?tab=colaboradores-dp',
+           jsonb_build_object('dp_colaborador_id', p_dp, 'motivo', p_motivo) FROM public.user_roles r WHERE r.role::text = 'admin';
+  END IF;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.colaborador_dp_receber(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -10343,12 +10367,14 @@ DECLARE
   v_dp     text;
   v_quando timestamptz;
   v_ativo  boolean;
-  s        record;
 BEGIN
   SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
   v_dp := btrim(e.ids->>'dp_colaborador_id');
+  -- O mesmo de private.acesso_aplicar: dois avisos da mesma pessoa, um de cada vez.
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
   v_quando := LEAST(COALESCE((e.dados->>'atualizado_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp());
-  v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, COALESCE(e.dados->>'status', '') <> 'desligado');
+  v_ativo := e.tipo <> 'colaborador.desligado' AND COALESCE((e.dados->>'ativo')::boolean, lower(NULLIF(btrim(COALESCE(e.dados->>'status', '')), '')) <> 'desligado',
+               (SELECT x.ativo FROM private.colaborador_dp x WHERE x.dp_colaborador_id = v_dp), true);
 
   INSERT INTO private.colaborador_dp AS x (dp_colaborador_id, nome, email_corporativo, cargo, ativo, atualizado_em, evento_id)
   VALUES (v_dp, left(NULLIF(btrim(COALESCE(e.dados->>'nome_social', e.dados->>'nome', '')), ''), 200), lower(NULLIF(btrim(COALESCE(e.dados->>'email_corporativo', '')), '')),
@@ -10367,14 +10393,9 @@ BEGIN
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'acesso', private.colaborador_dp_acesso(v_dp, CASE WHEN v_ativo THEN 'provisionar' ELSE 'revogar' END, CASE WHEN v_ativo THEN 'ativo no DP' ELSE 'desligado no DP' END));
   END IF;
   IF NOT v_ativo THEN
-    SELECT * INTO s FROM private.colaborador_dp_sugestao(v_dp);
-    -- Quem nunca teve login aqui nao interessa. Com sugestao, alguem precisa resolver.
-    IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = v_dp) THEN
-      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-      SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', 'Pessoa desligada no Departamento Pessoal ainda sem par aqui',
-             'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Confirme o par para o acesso ser retirado.', '/configuracoes?tab=colaboradores-dp',
-             jsonb_build_object('dp_colaborador_id', v_dp) FROM public.user_roles r WHERE r.role::text = 'admin';
-    END IF;
+    PERFORM private.colaborador_dp_avisar_sem_par(v_dp, 'desligado');
+  ELSIF private.acesso_retirada_em_vigor(v_dp, now()) IS NOT NULL THEN
+    PERFORM private.colaborador_dp_avisar_sem_par(v_dp, 'retirada');
   END IF;
   RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'par', 'aguardando');
 END;
@@ -12296,6 +12317,25 @@ BEGIN
   END LOOP;
   RETURN v_n;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.orcamento_retrato(q quotes)
+ RETURNS text
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+  WITH linhas AS (
+    SELECT jsonb_agg(l.x ORDER BY l.x) AS x
+      FROM (SELECT jsonb_build_array(i.product_name, i.quantity, i.unit_price, i.gifts_item_id, i.color_name, i.sku, COALESCE(i.discount_amount, 0)) AS x FROM public.quote_items i WHERE i.quote_id = q.id) l
+  ), itens AS (
+    SELECT jsonb_agg(l.x ORDER BY l.x) AS x
+      FROM (SELECT jsonb_build_array(i.x->>'product_name', trim_scale(CASE WHEN i.x->>'quantity' ~ '^[0-9]+(\.[0-9]+)?$' THEN (i.x->>'quantity')::numeric END),
+                     trim_scale(CASE WHEN i.x->>'unit_price' ~ '^[0-9]+(\.[0-9]+)?$' THEN (i.x->>'unit_price')::numeric ELSE 0 END), i.x->>'gifts_item_id', i.x->>'color_name', i.x->>'product_sku') AS x
+              FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object') l
+  )
+  SELECT md5(jsonb_build_array(q.total_value, q.subtotal, trim_scale(COALESCE(q.discount_percent, 0)), COALESCE(q.discount_amount, 0), q.currency, q.exchange_rate, linhas.x,
+                               CASE WHEN q.external_quote_id IS NOT NULL OR linhas.x IS NULL THEN itens.x END)::text) FROM linhas, itens
 $function$;
 
 CREATE OR REPLACE FUNCTION private.pedido_cancelamento_avisar(p_users uuid[], p_order_id uuid, p_titulo text, p_texto text)
@@ -14282,6 +14322,10 @@ BEGIN
     IF NEW.unit_price <= 0 AND NOT NEW.cortesia THEN
       v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id);
       NEW.cortesia := COALESCE(jsonb_array_length(v_cand) = 1 AND v_cand->0->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(v_cand->0) IS NULL, false);
+      -- Orcamento feito aqui: a mesma regra de private.orcamento_itens_a_confirmar, que olha so o nome.
+      NEW.cortesia := NEW.cortesia OR EXISTS (SELECT 1 FROM public.orders o JOIN public.quotes q ON q.id = o.quote_id AND q.external_quote_id IS NULL,
+             jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x)
+        WHERE o.id = NEW.order_id AND i.x->>'product_name' = NEW.product_name AND i.x->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(i.x || '{"unit_price": 0}') IS NULL);
     END IF;
   END IF;
   IF COALESCE(NEW.unit_price, 0) <= 0 AND NOT NEW.eh_frete AND NOT NEW.cortesia THEN
@@ -14467,13 +14511,17 @@ DECLARE
   v_itens text;
 BEGIN
   IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN
+    -- Feito aqui e nada mais falta (a gestao marcou a cortesia): a aprovacao se completa. No do Gifts, quem completa e a porta dele.
+    IF NEW.aprovacao_em_espera IS NOT NULL AND NEW.external_quote_id IS NULL AND NEW.status = 'sent' AND private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN
+      UPDATE public.quotes SET status = NEW.aprovacao_em_espera->>'status', approved_at = now(), approved_by = NULLIF(NEW.aprovacao_em_espera->>'por', '')::uuid WHERE id = NEW.id;
+    END IF;
     RETURN NULL;
   END IF;
   IF NEW.aprovacao_em_espera IS NULL THEN
-    IF NEW.total_value IS DISTINCT FROM OLD.total_value AND v_vend IS NOT NULL THEN
+    IF NEW.status = 'sent' AND v_vend IS NOT NULL THEN
       INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-      VALUES (v_vend, 'orcamento_valor_mudou', 'sales', 'high', 'O valor mudou: o cliente precisa aprovar de novo',
-              NEW.client_name || ', orcamento ' || v_nome || '. A aprovacao anterior era de outro valor.', '/orcamentos', jsonb_build_object('quote_id', NEW.id));
+      VALUES (v_vend, 'orcamento_valor_mudou', 'sales', 'high', 'O orcamento mudou: o cliente precisa aprovar de novo',
+              NEW.client_name || ', orcamento ' || v_nome || '. A aprovacao anterior era de outro valor ou de outros itens.', '/orcamentos', jsonb_build_object('quote_id', NEW.id));
     END IF;
     RETURN NULL;
   END IF;
@@ -14505,6 +14553,7 @@ AS $function$
 DECLARE
   c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
   v_espera jsonb;
+  v_caiu   boolean := false;
 BEGIN
   -- Cortesia e decisao da gestao. O Gifts chega sem usuario logado.
   IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS (
@@ -14520,27 +14569,52 @@ BEGIN
     RAISE EXCEPTION '[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.' USING ERRCODE = '42501';
   END IF;
 
-  IF TG_OP = 'UPDATE' THEN
-    NEW.aprovacao_em_espera := OLD.aprovacao_em_espera;
-    IF OLD.aprovacao_em_espera IS NOT NULL THEN
-      IF NEW.total_value IS DISTINCT FROM OLD.total_value THEN
-        -- O cliente aprovou outro valor.
-        NEW.aprovacao_em_espera := NULL;
-        NEW.approval_evidence_id := NULL;
-      ELSIF NEW.status = 'expired' AND auth.uid() IS NULL THEN
-        NEW.status := OLD.status;
-      ELSIF NEW.status <> ALL (c_aprovados || ARRAY['sent']) THEN
-        NEW.aprovacao_em_espera := NULL;
+  NEW.provas_superadas := CASE WHEN TG_OP = 'UPDATE' THEN OLD.provas_superadas ELSE '{}' END;
+  NEW.aprovacao_em_espera := CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END;
+  IF NEW.aprovacao_em_espera IS NOT NULL THEN
+    IF NEW.total_value IS DISTINCT FROM OLD.total_value THEN
+      v_caiu := true;
+    ELSIF NEW.status = 'expired' AND auth.uid() IS NULL THEN
+      NEW.status := OLD.status;
+    ELSIF NEW.status = ANY (c_aprovados) AND NEW.approval_evidence_id IS NOT DISTINCT FROM OLD.approval_evidence_id THEN
+      -- A mesma aprovacao tenta se completar: so vale se o orcamento ainda for o que o cliente viu.
+      v_caiu := OLD.aprovacao_em_espera->>'retrato' IS DISTINCT FROM private.orcamento_retrato(NEW);
+      IF NOT v_caiu THEN
+        IF private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN
+          NEW.aprovacao_em_espera := NULL;
+        ELSE
+          NEW.status := 'sent';
+          NEW.approved_at := NULL;
+          NEW.approved_by := NULL;
+        END IF;
+        RETURN NEW;
       END IF;
+    ELSIF NEW.status <> ALL (c_aprovados || ARRAY['sent']) THEN
+      NEW.aprovacao_em_espera := NULL;
     END IF;
-    IF NOT (NEW.status = ANY (c_aprovados)) OR OLD.status = ANY (c_aprovados) THEN
-      RETURN NEW;
-    END IF;
-  ELSE
+  END IF;
+  IF v_caiu THEN
     NEW.aprovacao_em_espera := NULL;
-    IF NOT (NEW.status = ANY (c_aprovados)) THEN
+    NEW.provas_superadas := array_append(OLD.provas_superadas, OLD.approval_evidence_id);
+    -- Aprovacao nova, com outra prova, chegando junto: segue adiante e e conferida como qualquer outra.
+    IF NEW.approval_evidence_id IS NOT DISTINCT FROM OLD.approval_evidence_id THEN
+      NEW.approval_evidence_id := NULL;
+      IF NEW.status = ANY (c_aprovados) THEN
+        NEW.status := 'sent';
+        NEW.approved_at := NULL;
+        NEW.approved_by := NULL;
+      END IF;
       RETURN NEW;
     END IF;
+  END IF;
+  IF NOT (NEW.status = ANY (c_aprovados)) OR (TG_OP = 'UPDATE' AND OLD.status = ANY (c_aprovados)) THEN
+    RETURN NEW;
+  END IF;
+
+  IF cardinality(NEW.provas_superadas) > 0 AND EXISTS (
+       SELECT 1 FROM public.quote_client_approval_evidence n JOIN public.quote_client_approval_evidence v ON v.id = ANY (NEW.provas_superadas)
+        WHERE n.id = NEW.approval_evidence_id AND (v.id = n.id OR v.file_sha256 = n.file_sha256 OR v.message_id = n.message_id)) THEN
+    RAISE EXCEPTION '[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente.' USING ERRCODE = 'check_violation';
   END IF;
 
   v_espera := private.orcamento_itens_a_confirmar(NEW);
@@ -14549,7 +14623,7 @@ BEGIN
     RETURN NEW;
   END IF;
   -- A prova do cliente fica ligada ao orcamento; a aprovacao so conta quando se completar.
-  NEW.aprovacao_em_espera := jsonb_build_object('status', NEW.status, 'desde', now(), 'por', auth.uid(), 'itens', v_espera);
+  NEW.aprovacao_em_espera := jsonb_build_object('status', NEW.status, 'desde', now(), 'por', auth.uid(), 'itens', v_espera, 'retrato', private.orcamento_retrato(NEW));
   NEW.status := 'sent';
   NEW.approved_at := NULL;
   NEW.approved_by := NULL;
@@ -20796,13 +20870,14 @@ BEGIN
   END IF;
   RETURN QUERY
   SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo,
-         CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' ELSE 'aguardando_par' END,
+         CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END,
          c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em
     FROM private.colaborador_dp c
     LEFT JOIN auth.users u ON u.id = c.auth_user_id
     LEFT JOIN LATERAL (SELECT s.id AS sp, s.name AS nome FROM private.vendedor_dp d JOIN public.salespeople s ON s.id = d.salesperson_id WHERE d.dp_colaborador_id = c.dp_colaborador_id ORDER BY s.id LIMIT 1) v ON true
     LEFT JOIN LATERAL (SELECT * FROM private.colaborador_dp_sugestao(c.dp_colaborador_id) WHERE c.confirmado_em IS NULL) g ON true
-   ORDER BY (c.confirmado_em IS NULL AND NOT c.ativo AND g.forca IS NOT NULL) DESC, (c.confirmado_em IS NULL) DESC, c.nome;
+    LEFT JOIN LATERAL (SELECT NOT c.ativo OR private.acesso_retirada_em_vigor(c.dp_colaborador_id, now()) IS NOT NULL AS fora) f ON true
+   ORDER BY (c.confirmado_em IS NULL AND f.fora AND g.forca IS NOT NULL) DESC, (c.confirmado_em IS NULL) DESC, c.nome;
 END;
 $function$;
 
@@ -32237,6 +32312,7 @@ DECLARE
   v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted'];
   v_quote     public.quotes%ROWTYPE;
   v_ev        public.quote_client_approval_evidence%ROWTYPE;
+  v_ja_espera boolean;
 BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
@@ -32256,9 +32332,7 @@ BEGIN
     RAISE EXCEPTION '[FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação' USING ERRCODE = '42501';
   END IF;
 
-  IF v_quote.aprovacao_em_espera IS NOT NULL AND v_quote.approval_evidence_id = p_evidence_id THEN
-    RETURN jsonb_build_object('quote_id', v_quote.id, 'status', 'aguardando_valor', 'evidence_id', p_evidence_id, 'idempotent', true);
-  END IF;
+  v_ja_espera := v_quote.aprovacao_em_espera IS NOT NULL AND v_quote.approval_evidence_id = p_evidence_id;
   IF v_quote.status = ANY (v_aprovados) THEN
     IF v_quote.approval_evidence_id = p_evidence_id THEN
       RETURN jsonb_build_object('quote_id', v_quote.id, 'status', v_quote.status,
@@ -32289,11 +32363,11 @@ BEGIN
 
   RETURN jsonb_build_object(
     'quote_id', p_quote_id,
-    'status', CASE WHEN v_quote.aprovacao_em_espera IS NOT NULL THEN 'aguardando_valor' ELSE 'approved' END,
+    'status', CASE WHEN v_quote.aprovacao_em_espera IS NOT NULL THEN 'aguardando_valor' WHEN v_quote.status = 'sent' THEN 'aprovar_de_novo' ELSE 'approved' END,
     'evidence_id', p_evidence_id,
     'approved_by', v_uid,
     'override', v_ev.override_by IS NOT NULL,
-    'idempotent', false
+    'idempotent', v_ja_espera AND v_quote.aprovacao_em_espera IS NOT NULL
   );
 END;
 $function$;
@@ -37040,7 +37114,7 @@ CREATE TRIGGER trg_quotes_guard_client_approval BEFORE INSERT OR UPDATE OF statu
 CREATE TRIGGER trg_quotes_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, created_by, client_name, eh_teste ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_herda_marca_de_teste();
 CREATE TRIGGER trg_quotes_inbound_ordering_guard BEFORE INSERT OR UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION fn_quotes_inbound_ordering_guard();
 CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbound FOR EACH ROW EXECUTE FUNCTION set_quotes_inbound_updated_at();
-CREATE TRIGGER trg_quotes_item_sem_valor BEFORE INSERT OR UPDATE OF status, items, total_value, aprovacao_em_espera, external_quote_id ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_item_sem_valor();
+CREATE TRIGGER trg_quotes_item_sem_valor BEFORE INSERT OR UPDATE OF status, items, total_value, aprovacao_em_espera, external_quote_id, provas_superadas ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_item_sem_valor();
 CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao();
 CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF status, rejection_reason ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista();
 CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value, currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo();
@@ -39155,7 +39229,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (1995)
+-- 12. GRANTS (1997)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -40172,6 +40246,7 @@ GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO authenticated;
 GRANT EXECUTE ON FUNCTION private.check_quote_expirations() TO service_role;
 GRANT EXECUTE ON FUNCTION private.cliente_respondeu_tratar(p_evento_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_acesso(p_dp text, p_acao text, p_motivo text, p_sempre boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION private.colaborador_dp_avisar_sem_par(p_dp text, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_receber(p_evento_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(p_dp text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO authenticated;
@@ -40224,6 +40299,7 @@ GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO authentic
 GRANT EXECUTE ON FUNCTION private.notify_critical_winloss_pattern() TO service_role;
 GRANT EXECUTE ON FUNCTION private.orcamento_itens_a_confirmar(q quotes) TO service_role;
 GRANT EXECUTE ON FUNCTION private.orcamento_lembrar_aprovacao(p_agora timestamp with time zone) TO service_role;
+GRANT EXECUTE ON FUNCTION private.orcamento_retrato(q quotes) TO service_role;
 GRANT EXECUTE ON FUNCTION private.pedido_de_teste_retido(p_order_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.pedido_formalizado_montar(p_order_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.pode_definir_quem_grava(p_salesperson_id uuid) TO service_role;
@@ -41205,7 +41281,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4793)
+-- 14. COMENTARIOS (4794)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
@@ -44368,7 +44444,7 @@ COMMENT ON COLUMN public.quotes.approval_channel IS 'RN-24: canal que formalizou
 COMMENT ON COLUMN public.quotes.approval_evidence_id IS 'RN-24: prova (quote_client_approval_evidence) que sustenta a aprovação.';
 COMMENT ON COLUMN public.quotes.approved_at IS 'Data e hora em que o orçamento foi aprovado.';
 COMMENT ON COLUMN public.quotes.approved_by IS 'RN-24: auth.uid() de quem registrou a aprovação do cliente.';
-COMMENT ON COLUMN public.quotes.aprovacao_em_espera IS 'O cliente aprovou, mas ha item sem valor confirmado: {status, desde, itens}. O pedido nasce quando o ultimo for confirmado.';
+COMMENT ON COLUMN public.quotes.aprovacao_em_espera IS 'O cliente aprovou, mas ha item sem valor confirmado: {status, desde, por, itens, retrato}. O pedido nasce quando o ultimo for confirmado, se o retrato do aprovado continuar igual.';
 COMMENT ON COLUMN public.quotes.billing_status IS 'Estado de cobrança associado ao orçamento, conforme utilizado pela aplicação.';
 COMMENT ON COLUMN public.quotes.cadencia_id IS 'Cadência de follow-up escolhida para este orçamento. Vazio = aplica a cadência padrão e abre tarefa ao vendedor.';
 COMMENT ON COLUMN public.quotes.client_email IS 'E-mail do cliente registrado no orçamento.';
@@ -44401,6 +44477,7 @@ COMMENT ON COLUMN public.quotes.lembrete_aprovacao_em IS 'Quando o vendedor foi 
 COMMENT ON COLUMN public.quotes.notes IS 'Observações adicionais sobre o orçamento.';
 COMMENT ON COLUMN public.quotes.pdf_url IS 'URL do arquivo PDF do orçamento, quando disponível.';
 COMMENT ON COLUMN public.quotes.prioridade IS 'RB-043/RB-035: prioridade do pedido de orçamento (alta, media, baixa). NULL = media.';
+COMMENT ON COLUMN public.quotes.provas_superadas IS 'Provas de aprovacao que deixaram de valer porque o orcamento mudou enquanto esperava.';
 COMMENT ON COLUMN public.quotes.quote_number IS 'Número ou código legível do orçamento, quando atribuído.';
 COMMENT ON COLUMN public.quotes.reaberto_em IS 'Quando o orcamento voltou a rascunho porque foi reaberto no Gifts.';
 COMMENT ON COLUMN public.quotes.rejected_at IS 'Data e hora em que o orçamento foi rejeitado.';
