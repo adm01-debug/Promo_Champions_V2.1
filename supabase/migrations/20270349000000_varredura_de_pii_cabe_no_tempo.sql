@@ -38,61 +38,51 @@
 -- Nao ha falso negativo: se o teste completo aceita a folha, ou o valor e
 -- igual ao alvo, ou os digitos do valor sao iguais aos digitos do alvo.
 --
--- jsonb_pii_com_separadores cobre o caso corrente (telefone): o alvo chega so
--- com digitos, mas no banco pode estar gravado "11 99999-8888". A comparacao
--- pelos digitos (regexp_replace por linha) resolvia, mas custava 122s em
--- audit_logs; as duas formas comuns do telefone brasileiro tem 7 digitos, e a
--- chance de "9999888" aparecer literalmente no texto de um JSONB qualquer e
--- baixa, entao a forma com separadores filtra quase tudo antes do regex.
-CREATE OR REPLACE FUNCTION public.jsonb_pii_com_separadores(p_alvo text)
-RETURNS text
-LANGUAGE sql
-IMMUTABLE
-AS $fn$
-  SELECT CASE
-    WHEN p_alvo ~ '^[0-9]{11}$' THEN
-      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4)
-    WHEN p_alvo ~ '^[0-9]{10}$' THEN
-      substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4)
-    ELSE ''
-  END;
-$fn$;
-
-COMMENT ON FUNCTION public.jsonb_pii_com_separadores(text) IS
-  'F2720: forma com separadores do telefone brasileiro, para o pre-filtro da varredura de PII.';
-
 CREATE OR REPLACE FUNCTION public.jsonb_pii_tem_alvo(p_valor jsonb, p_alvos text[])
 RETURNS boolean
 LANGUAGE sql
 IMMUTABLE
 AS $fn$
-  -- Pre-filtro de custo baixo para a varredura de PII (F2720).
+  -- Pre-filtro de custo baixo para a varredura de PII (F2720): descarta a linha
+  -- sem chamar jsonb_folhas quando o alvo nem aparece no texto do jsonb.
   --
-  -- O valor e convertido para texto UMA vez (subconsulta com alias), nao uma
-  -- vez por comparacao -- a primeira versao repetia p_valor::text em cada OR e
-  -- custava 80s por alvo em audit_logs (132k linhas x 4 colunas JSONB).
+  -- MEDIDO em producao (audit_logs, 132.890 linhas, 4 colunas JSONB), custo de
+  -- filtrar as 4 colunas de uma vez:
+  --   EXISTS + jsonb_folhas por coluna -> >120s (estoura o statement_timeout);
+  --   unnest(p_alvos) dentro da funcao  -> 20s+ por coluna;
+  --   LIKE '%'||a||'%'                  -> 20s+ por coluna;
+  --   posicao fixa com IS NOT NULL      -> 5s. E esta.
+  -- O array e indexado por numero fixo e nao e percorrido por unnest: em
+  -- funcao IMMUTABLE chamada por linha, o corpo com unnest() e reavaliado
+  -- linha a linha, e o custo do filtro passa a dominar a varredura.
   --
-  -- GUARDA: position('' IN x) devolve 1 em PostgreSQL -- alvo vazio casaria
-  -- com TODA linha. Por isso o padrao so entra na lista quando nao e vazio.
+  -- GUARDA: position('' IN x) devolve 1 em PostgreSQL -- alvo vazio casaria com
+  -- TODA linha. Os alvos 2..4 so entram quando IS NOT NULL (alvo nao informado
+  -- e NULL no array), e o filtro por digitos exige ao menos um digito no alvo.
   --
-  -- Duas formas de comparacao, porque o dado pode estar gravado assim ou assado:
+  -- Duas formas, porque o dado pode estar gravado assim ou assado:
   --   (a) substring literal (e-mail, uuid, ip);
   --   (b) substring dos SO digitos (telefone "11 99999-8888" contem 11999998888).
-  -- Sem (b) o pre-filtro descartaria telefone formatado; foi o que sucedeu na
-  -- primeira versao (suite falhou em telefone_formatado_nao_anonimizado).
-  SELECT v.t IS NOT NULL AND EXISTS (
-    SELECT 1
-      FROM (SELECT p_valor::text AS t) AS v
-      CROSS JOIN LATERAL (
-        SELECT unnest(ARRAY[p_alvos[1], p_alvos[2], p_alvos[3], p_alvos[4]]) AS a
-      ) AS x
-     WHERE x.a IS NOT NULL AND x.a <> ''
-       AND (position(x.a IN v.t) > 0
-            OR (regexp_replace(x.a, '\D', '', 'g') <> ''
-                AND position(regexp_replace(x.a, '\D', '', 'g')
-                             IN regexp_replace(v.t, '\D', '', 'g')) > 0)
-            OR (public.jsonb_pii_com_separadores(x.a) <> ''
-                AND position(public.jsonb_pii_com_separadores(x.a) IN v.t) > 0))
+  -- A forma (b) e obrigatoria: o teste completo casa telefone comparando
+  -- somente digitos, e sem ela o pre-filtro descartaria telefone formatado --
+  -- exatamente o que sucedeu na primeira versao deste conserto.
+  SELECT p_valor IS NOT NULL AND (
+         position(p_alvos[1] IN p_valor::text) > 0
+      OR (p_alvos[2] IS NOT NULL AND position(p_alvos[2] IN p_valor::text) > 0)
+      OR (p_alvos[3] IS NOT NULL AND position(p_alvos[3] IN p_valor::text) > 0)
+      OR (p_alvos[4] IS NOT NULL AND position(p_alvos[4] IN p_valor::text) > 0)
+      OR (coalesce(p_alvos[1], '') ~ '[0-9]'
+          AND position(regexp_replace(p_alvos[1], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (coalesce(p_alvos[2], '') ~ '[0-9]'
+          AND position(regexp_replace(p_alvos[2], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (coalesce(p_alvos[3], '') ~ '[0-9]'
+          AND position(regexp_replace(p_alvos[3], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
+      OR (coalesce(p_alvos[4], '') ~ '[0-9]'
+          AND position(regexp_replace(p_alvos[4], '\D', '', 'g')
+                       IN regexp_replace(p_valor::text, '\D', '', 'g')) > 0)
   );
 $fn$;
 
