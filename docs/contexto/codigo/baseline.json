@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a625c1e532bd4c92e465e447c19c4e951bf84129",
+  "commit": "b7eefbe3a18e2b95ccdcaf4fa655eb44e0036bb7",
   "branch": "main",
-  "data_commit": "2026-12-29T13:05:53Z",
+  "data_commit": "2026-12-29T13:23:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b7eefbe",
+    "data": "2026-12-29",
+    "assunto": "chore(main): release 1.22.0 (#1813)"
+   },
    {
     "sha": "a625c1e",
     "data": "2026-12-29",
@@ -126,11 +131,6 @@
     "sha": "a195bb8",
     "data": "2026-12-27",
     "assunto": "ci(testes): banco descartavel ganha as pastas de arquivos"
-   },
-   {
-    "sha": "187ab50",
-    "data": "2026-12-27",
-    "assunto": "Merge: traz a main (58d94211c)"
    }
   ],
   "arquivos_mudados_7d": 458,
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 19
+    "mudancas": 18
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
@@ -234,16 +234,16 @@
     "mudancas": 12
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 9
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 9
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 9
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 8
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -305,11 +305,11 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 30
+    "commits": 31
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 26
+    "commits": 25
    },
    {
     "autor": "Copilot App",

@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "a625c1e532bd4c92e465e447c19c4e951bf84129",
+  "sha": "b7eefbe3a18e2b95ccdcaf4fa655eb44e0036bb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 13:22 UTC",
+  "generated_at": "2026-12-29 13:41 UTC",
   "files_total": 5116,
   "code_files": 4653,
   "code_lines": 673843
@@ -409553,10 +409553,22 @@
   }
  },
  "git": {
-  "sha": "a625c1e532bd4c92e465e447c19c4e951bf84129",
+  "sha": "b7eefbe3a18e2b95ccdcaf4fa655eb44e0036bb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b7eefbe",
+    "date": "2026-12-29",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.22.0 (#1813)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "a625c1e",
     "date": "2026-12-29",
@@ -409895,21 +409907,15 @@
      "supabase/functions/send-cadence-alert/alerta_test.ts",
      "supabase/functions/send-cadence-alert/index.ts"
     ]
-   },
-   {
-    "sha": "639beeb",
-    "date": "2026-12-27",
-    "author": "adm01-debug",
-    "subject": "ci(testes): preparo do banco descartavel le a configuracao nova do Supabase local",
-    "files": [
-     "scripts/automation.config.json",
-     "scripts/ci/banco-de-teste.sh"
-    ]
    }
   ],
   "hot_files": [
    [
     "package.json",
+    6
+   ],
+   [
+    "package-lock.json",
     5
    ],
    [
@@ -409921,15 +409927,11 @@
     4
    ],
    [
-    "package-lock.json",
-    4
+    "src/integrations/supabase/types.ts",
+    3
    ],
    [
     "scripts/ci/banco-de-teste.sh",
-    4
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     3
    ],
    [
@@ -409953,8 +409955,12 @@
     2
    ],
    [
-    "scripts/automation.config.json",
-    2
+    ".release-please-manifest.json",
+    1
+   ],
+   [
+    "CHANGELOG.md",
+    1
    ],
    [
     "supabase/migrations/20270347100000_rotina_das_ligas_volta_a_fechar_a_semana.sql",
@@ -409982,10 +409988,6 @@
    ],
    [
     ".github/workflows/release-please.yml",
-    1
-   ],
-   [
-    "docs/RUNBOOK.md",
     1
    ]
   ]

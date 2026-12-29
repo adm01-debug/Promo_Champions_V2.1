@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.22.0 (#1813)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)",
    "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)",
    "chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)",
-   "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)",
-   "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
+   "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
