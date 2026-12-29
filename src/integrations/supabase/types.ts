@@ -26846,6 +26846,15 @@ export type Database = {
         }
         Returns: Json
       }
+      aplicar_modo_fiscal: {
+        Args: {
+          p_modo_fiscal: string
+          p_motivo: string
+          p_order_id: string
+          p_versao: number
+        }
+        Returns: Json
+      }
       append_agent_step: {
         Args: {
           _executed_by?: string
@@ -28811,6 +28820,15 @@ export type Database = {
         Returns: string
       }
       orcamento_preparar_envio: { Args: { p_quote_id: string }; Returns: Json }
+      orcamento_situacao_do_gifts: {
+        Args: {
+          p_external_quote_id: string
+          p_ocorrido_em: string
+          p_old_status: string
+          p_status: string
+        }
+        Returns: Json
+      }
       origem_de_embed_permitida: {
         Args: { _em_iframe: boolean; _origem: string; _permitidos: string[] }
         Returns: boolean
@@ -28822,6 +28840,59 @@ export type Database = {
       override_quote_approval_free_email: {
         Args: { p_evidence_id: string; p_justificativa: string }
         Returns: Json
+      }
+      pedido_cancelamento_decidir: {
+        Args: { p_aprovar: boolean; p_id: string; p_observacao?: string }
+        Returns: string
+      }
+      pedido_cancelamento_desistir: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      pedido_cancelamento_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          decidido_em: string
+          decidido_por: string
+          destino_do_sinal: string
+          direto: boolean
+          id: string
+          material_comprado: string
+          mensagem_cliente: string
+          motivo: string
+          numero: string
+          observacao: string
+          order_id: string
+          posso_decidir: boolean
+          posso_desistir: boolean
+          solicitado_em: string
+          solicitado_por: string
+          status: string
+        }[]
+      }
+      pedido_cancelamento_previa: {
+        Args: { p_order_id: string }
+        Returns: string
+      }
+      pedido_cancelamento_solicitar: {
+        Args: {
+          p_mensagem_cliente: string
+          p_motivo: string
+          p_order_id: string
+        }
+        Returns: string
+      }
+      pedido_direcao_definir: {
+        Args: { p_ativo: boolean; p_email: string }
+        Returns: undefined
+      }
+      pedido_direcao_listar: {
+        Args: never
+        Returns: {
+          email: string
+          nome: string
+          tem_conta: boolean
+        }[]
       }
       pedido_envio_parcial_cancelar: {
         Args: { p_id: string }

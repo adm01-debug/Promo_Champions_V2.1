@@ -38,7 +38,10 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 const authState: { salesperson: { id: string } | null } = { salesperson: { id: 'sp-1' } };
-vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => authState }));
+vi.mock('@/contexts/AuthContext', () => ({
+  useAuth: () => authState,
+  useOptionalAuth: () => authState,
+}));
 
 const {
   useContactFrequencyRules,
