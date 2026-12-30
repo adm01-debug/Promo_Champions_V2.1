@@ -57,12 +57,17 @@
 
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 const MIGRATIONS_DIR = 'supabase/migrations';
 // Mantido em sincronia com o filtro do job `Repo vs supabase_migrations`
 // (.github/workflows/migrations-drift.yml), que j? usa este arquivo.
 const LEDGER_DE_VERSOES_LEGADAS = 'scripts/db-audit/legacy-ledger-versions.txt';
+// Versões já registradas em produção cujo ARQUIVO só chegou ao repositório
+// depois, com número menor que a maior versão aplicada (as 5 da #1923 e as 2
+// da #1929). Aceitas pela regra 4 só quando versão E sha256 batem.
+const LISTA_DE_VERSOES_JA_APLICADAS = 'scripts/db-audit/versoes-ja-aplicadas.json';
 const NAME_PATTERN = /^\d{8,14}_.*\.sql$/;
 const CREATE_TABLE = /\bCREATE\s+TABLE\b/i;
 const ENABLE_RLS = /\bENABLE\s+ROW\s+LEVEL\s+SECURITY\b/i;
@@ -230,6 +235,41 @@ export function findDestructiveWithoutScope(strippedSql) {
 const errors = [];
 const warnings = [];
 
+// Regra 4-bis: versão menor que a maior da base só passa quando a versão E o
+// sha256 do arquivo constam de scripts/db-audit/versoes-ja-aplicadas.json. A
+// lista do ledger legado (legacy-ledger-versions.txt) aceita só pela versão —
+// qualquer SQL com aquele número passava. Aqui o conteúdo também é conferido,
+// e versão fora da lista reprova.
+//
+// `entradas` é [{ versao, sha256, motivo }]; `arquivos` é [{ path, versao, sha256 }].
+// Devolve uma mensagem por recusa.
+export function versoesJaAplicadasForaDeLista(entradas, arquivos, maxBaseVersion) {
+  const porVersao = new Map();
+  for (const entrada of entradas) {
+    if (!entrada || typeof entrada.versao !== 'string' || typeof entrada.sha256 !== 'string') {
+      continue;
+    }
+    porVersao.set(entrada.versao, entrada.sha256.toLowerCase());
+  }
+  const recusas = [];
+  for (const { path, versao, sha256 } of arquivos) {
+    if (BigInt(versao) > BigInt(maxBaseVersion)) continue;
+    const esperado = porVersao.get(versao);
+    if (esperado === undefined) {
+      recusas.push(
+        `${path}: versão '${versao}' é menor que a maior versão da base ('${maxBaseVersion}') e não consta de ${LISTA_DE_VERSOES_JA_APLICADAS}`,
+      );
+      continue;
+    }
+    if (esperado !== sha256.toLowerCase()) {
+      recusas.push(
+        `${path}: versão '${versao}' está em ${LISTA_DE_VERSOES_JA_APLICADAS} mas o conteúdo é diferente do registrado (sha256 ${sha256.toLowerCase()} ≠ ${esperado}) — versão já aplicada não aceita SQL novo`,
+      );
+    }
+  }
+  return recusas;
+}
+
 function fail(msg) {
   errors.push(msg);
 }
@@ -358,6 +398,16 @@ if (baseRef) {
       );
     }
 
+    let versoesJaAplicadas = [];
+    try {
+      const cru = JSON.parse(readFileSync(LISTA_DE_VERSOES_JA_APLICADAS, 'utf8'));
+      versoesJaAplicadas = Array.isArray(cru) ? cru : [];
+    } catch {
+      warnings.push(
+        `n?o foi poss?vel ler ${LISTA_DE_VERSOES_JA_APLICADAS} ? vers?es menores que a maior da base ser?o recusadas`,
+      );
+    }
+
     // Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff
     // (qualquer status — M, A, R —, não só nas migrations). O padrão evita
     // casar outro caminho que só contenha "supabase/schema.sql" como trecho.
@@ -401,16 +451,20 @@ if (baseRef) {
 
       const version = versionOf(name);
       versoesAdicionadas.set(version, name);
-      if (BigInt(version) <= maxBaseVersion && !versoesLegadas.has(version)) {
-        fail(
-          `${target}: versão '${version}' não é estritamente maior que a maior versão da base ('${maxBaseVersion}')`,
-        );
-      }
-
       const content = readFileSync(target, 'utf8');
       // Strip comments before structural checks to avoid false positives from
       // commented-out DDL (e.g. "-- CREATE TABLE example").
       const strippedContent = structuralView(stripComments(content));
+      if (BigInt(version) <= maxBaseVersion && !versoesLegadas.has(version)) {
+        const sha256 = createHash('sha256').update(content, 'utf8').digest('hex');
+        for (const recusa of versoesJaAplicadasForaDeLista(
+          versoesJaAplicadas,
+          [{ path: target, versao: version, sha256 }],
+          maxBaseVersion.toString(),
+        )) {
+          fail(recusa);
+        }
+      }
       if (CREATE_TABLE.test(strippedContent) && !ENABLE_RLS.test(strippedContent)) {
         fail(
           `${target}: CREATE TABLE sem 'ENABLE ROW LEVEL SECURITY' no mesmo arquivo`,
