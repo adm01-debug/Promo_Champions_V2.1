@@ -74,6 +74,24 @@ async function buscarOutbox(ids: string[]): Promise<OutboxRow[]> {
   return (data ?? []) as OutboxRow[];
 }
 
+/**
+ * Conta o estado do envio de credito de TODOS os pedidos que tiveram evento,
+ * nao so dos que ainda estao na fila. Antes disto "entregue" e "falhou" ficavam
+ * zerados assim que o pedido saia de "aguardando_credito".
+ */
+export function contarCreditOutbox(
+  outbox: OutboxRow[]
+): Pick<CreditAnalysisTotals, 'inFlight' | 'delivered' | 'failed'> {
+  const totais = { inFlight: 0, delivered: 0, failed: 0 };
+  for (const row of ultimoPorPedido(outbox).values()) {
+    if (row.status === 'dead') totais.failed += 1;
+    else if (row.status === 'delivered') totais.delivered += 1;
+    else totais.inFlight += 1;
+  }
+  return totais;
+}
+
+
 export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
   // Totais contam TODOS os pedidos que tiveram evento de credito, nao so os que
   // ainda estao na fila: senao "entregue" e "falhou" nunca saem de zero.
@@ -96,27 +114,14 @@ export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
   const ids = rows.map(row => row.id);
   const outbox = await buscarOutbox(todosOsIds);
   const latest = ultimoPorPedido(outbox.filter(r => ids.includes(r.order_id)));
-  const ultimoDeCada = ultimoPorPedido(outbox);
 
   const totals: CreditAnalysisTotals = {
     awaiting: rows.length,
-    inFlight: 0,
-    delivered: 0,
-    failed: 0,
-  };
-  for (const row of ultimoDeCada.values()) {
-    if (row.status === 'dead') totals.failed += 1;
-    else if (row.status === 'delivered') totals.delivered += 1;
-    else totals.inFlight += 1;
-  }
 
   const enriched = rows.map(row => {
     const client = Array.isArray(row.clients) ? row.clients[0] : row.clients;
     const item = latest.get(row.id);
     const status = (item?.status as CreditOutboxStatus | undefined) ?? null;
-    if (status === 'dead') totals.failed += 1;
-    else if (status === 'delivered') totals.delivered += 1;
-    else if (status) totals.inFlight += 1;
 
     return {
       id: row.id,
