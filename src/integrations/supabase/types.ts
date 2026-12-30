@@ -12817,6 +12817,7 @@ export type Database = {
           prioridade_producao: string | null
           quote_id: string | null
           salesperson_id: string | null
+          sem_evento: boolean
           shipping: number
           sinal_percentual: number | null
           sinal_valor: number | null
@@ -12864,6 +12865,7 @@ export type Database = {
           prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
+          sem_evento?: boolean
           shipping?: number
           sinal_percentual?: number | null
           sinal_valor?: number | null
@@ -12910,6 +12912,7 @@ export type Database = {
           prioridade_producao?: string | null
           quote_id?: string | null
           salesperson_id?: string | null
+          sem_evento?: boolean
           shipping?: number
           sinal_percentual?: number | null
           sinal_valor?: number | null
