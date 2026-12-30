@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "cf9ac1ce856f8efa3cc0c67a3bf34be0e6f09b7d",
+  "commit": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
   "branch": "main",
-  "data_commit": "2026-12-29T23:32:49-03:00",
+  "data_commit": "2026-12-30T03:41:42Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "63131d8",
+    "data": "2026-12-30",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)"
+   },
    {
     "sha": "cf9ac1c",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "84bca55",
     "data": "2026-12-29",
     "assunto": "feat(contas): acesso segue o DP, par confirmado e item sem valor (367 a 369)"
-   },
-   {
-    "sha": "9fe6541",
-    "data": "2026-12-29",
-    "assunto": "chore(db): retrato das policies com a dos arquivos da versao 357"
    }
   ],
-  "arquivos_mudados_7d": 594,
+  "arquivos_mudados_7d": 591,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 105
+    "mudancas": 106
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 342
+    "commits": 341
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 34
+    "commits": 35
    },
    {
     "autor": "dependabot[bot]",

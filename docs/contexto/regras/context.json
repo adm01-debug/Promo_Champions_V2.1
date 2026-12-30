@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "cf9ac1ce856f8efa3cc0c67a3bf34be0e6f09b7d",
+  "sha": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 02:46 UTC",
+  "generated_at": "2026-12-30 04:16 UTC",
   "files_total": 5209,
   "code_files": 4745,
   "code_lines": 688738
@@ -422617,10 +422617,19 @@
   }
  },
  "git": {
-  "sha": "cf9ac1ce856f8efa3cc0c67a3bf34be0e6f09b7d",
+  "sha": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "63131d8",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "cf9ac1c",
     "date": "2026-12-29",
@@ -422934,19 +422943,12 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755",
     "files": []
-   },
-   {
-    "sha": "3405b65",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta a main: #1868, #1869 e arquivos gerados",
-    "files": []
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    8
    ],
    [
     "package-lock.json",
