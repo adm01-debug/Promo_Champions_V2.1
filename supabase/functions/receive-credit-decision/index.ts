@@ -14,7 +14,7 @@ import { withRequestId } from "../_shared/request-id.ts";
 import { comRegistroDeEntradaWebhook } from "../_shared/webhook-inbound-log.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { errorEnvelope, jsonResponse } from "../_shared/http-envelope.ts";
-import { validateWebhookPayload, validationFailureResponse } from "../_shared/webhook-validator.ts";
+import { validateWebhookPayload } from "../_shared/webhook-validator.ts";
 import {
   CREDIT_DECISION_EVENT,
   CreditDecisionPayloadSchema,
