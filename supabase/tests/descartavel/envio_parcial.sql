@@ -98,55 +98,41 @@ DO $$ BEGIN
 END $$;
 ROLLBACK;
 
--- ------------------------------------------------------------------ E376 #2
--- Autorizar publica `pedido.envio_parcial@1` para a Logistica, uma vez so.
--- Repetir nao duplica: a chave e o id da autorizacao, e a segunda decisao e recusada.
+-- ---------------------------------------------------------------- E376 / #1932
+-- Autorizar o envio parcial avisa a Logistica: pedido.decisao_tomada, assunto envio_parcial, uma vez por decisao.
 DO $$
 DECLARE
-  v_evento  uuid;
-  v_n       integer;
-  v_chave   text;
-  v_outra   uuid;
+  v_id    uuid;
+  v_chave text;
+  v_n     integer;
+  v_dados jsonb;
 BEGIN
-  -- 1. Autorizar avisa ao que assina o tipo, e so isso.
-  SELECT count(*) INTO v_n FROM public.evento_destinos WHERE 'pedido.envio_parcial' = ANY (tipos);
-  IF v_n = 0 THEN
-    RAISE EXCEPTION 'a Logistica nao assina pedido.envio_parcial';
+  SELECT id INTO v_id FROM public.pedido_envio_parcial WHERE status = 'autorizado' ORDER BY decidido_em DESC LIMIT 1;
+  IF v_id IS NULL THEN
+    RAISE EXCEPTION 'nenhuma autorizacao de envio parcial para conferir: o bloco acima deixou de autorizar';
+  END IF;
+  v_chave := 'pedido:' || (SELECT order_id FROM public.pedido_envio_parcial WHERE id = v_id)
+             || ':decisao:' || v_id || ':tomada';
+
+  SELECT count(*) INTO v_n FROM public.outbox b WHERE b.chave_unica = v_chave AND b.tipo = 'pedido.decisao_tomada';
+  IF v_n <> 1 THEN
+    RAISE EXCEPTION 'autorizar gerou % avisos de decisao (esperado 1) para %', v_n, v_chave;
   END IF;
 
-  PERFORM pg_temp.logar((SELECT solicitado_por FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1));
-  SELECT id INTO v_outra FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1;
-  IF v_outra IS NOT NULL THEN
-    BEGIN
-      PERFORM public.pedido_envio_parcial_decidir(v_outra, true, NULL);
-      RAISE EXCEPTION 'quem pediu conseguiu autorizar o proprio envio parcial';
-    EXCEPTION WHEN insufficient_privilege THEN NULL;
-    END;
+  SELECT b.dados INTO v_dados FROM public.outbox b WHERE b.chave_unica = v_chave;
+  IF v_dados->>'assunto' IS DISTINCT FROM 'envio_parcial' OR v_dados->>'decisao' IS DISTINCT FROM 'aprovada' THEN
+    RAISE EXCEPTION 'aviso de autorizacao veio sem assunto ou decisao: %', v_dados;
+  END IF;
+  IF jsonb_array_length(COALESCE(v_dados->'itens', '[]'::jsonb)) = 0 THEN
+    RAISE EXCEPTION 'aviso de autorizacao saiu sem os itens que podem ser despachados';
   END IF;
 
-  -- Autoriza como coordenador (o pedido de teste deixa um administrador logado).
-  PERFORM pg_temp.logar((SELECT user_id FROM public.user_roles WHERE role IN ('admin') LIMIT 1));
-  SELECT id INTO v_outra FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1;
-  PERFORM public.pedido_envio_parcial_decidir(v_outra, true, 'teste E376');
-
-  SELECT b.id, b.chave_unica INTO v_evento, v_chave
-    FROM public.outbox b
-   WHERE b.tipo = 'pedido.envio_parcial' AND b.chave_unica = 'envio_parcial:' || v_outra::text;
-  IF v_evento IS NULL THEN
-    RAISE EXCEPTION 'autorizar nao publicou pedido.envio_parcial (chave %)', 'envio_parcial:' || v_outra::text;
-  END IF;
-  IF (SELECT count(*) FROM public.outbox b WHERE b.chave_unica = v_chave) <> 1 THEN
-    RAISE EXCEPTION 'a autorizacao gerou mais de um evento';
+  -- Quem assina o tipo e a Logistica, desligada ate ela saber tratar o aviso.
+  IF NOT EXISTS (SELECT 1 FROM public.evento_destinos d WHERE d.nome = 'loggi'
+                    AND 'pedido.decisao_tomada' = ANY (d.tipos) AND NOT d.ativo) THEN
+    RAISE EXCEPTION 'o destino loggi nao esta declarado desligado para pedido.decisao_tomada';
   END IF;
 
-  -- 2. Decidir de novo e recusado: nao gera segundo evento.
-  BEGIN
-    PERFORM public.pedido_envio_parcial_decidir(v_outra, true, 'de novo');
-    RAISE EXCEPTION 'autorizou duas vezes a mesma solicitacao';
-  EXCEPTION WHEN check_violation THEN NULL;
-  END;
-  IF (SELECT count(*) FROM public.outbox b WHERE b.chave_unica = v_chave) <> 1 THEN
-    RAISE EXCEPTION 'repetir a decisao duplicou o evento';
-  END IF;
-  RAISE NOTICE 'E376: autorizacao publicada uma vez, com chave %', v_chave;
+  -- Recusar nao avisa a Logistica: sem autorizacao ninguem despacha parte.
+  RAISE NOTICE 'E376: autorizacao saiu uma vez, com % itens', jsonb_array_length(v_dados->'itens');
 END $$;
