@@ -1,17 +1,17 @@
-# Graph Report - sem-evento-renum  (2026-12-30)
+# Graph Report - garimpo-inv  (2026-12-30)
 
 ## Corpus Check
-- 5162 files · ~4,678,935 words
+- 5163 files · ~4,679,330 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 38 file(s) not represented in the graph (top: .csv 13, (none) 10, .toml 6)
 
 ## Summary
-- 36628 nodes · 103410 edges · 1775 communities (1209 shown, 566 thin omitted)
+- 36629 nodes · 103410 edges · 1776 communities (1209 shown, 567 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1339 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a980ab3f`
+- Built from commit: `45c3d169`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1351,7 +1351,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1775 total, 566 thin omitted)
+## Communities (1776 total, 567 thin omitted)
 
 ### Community 0 - "schema.sql"
 Cohesion: 0.00
@@ -6191,8 +6191,8 @@ Nodes (3): 2.1 Sessão 1 (baseline original — SHA `56cf2306`), 2.2 Sessão 3 �
 
 ## Knowledge Gaps
 - **16 isolated node(s):** `PATH`, `@/views/Home.vue`, `ADR-0009`, `ADR-0018`, `RFC-4180` (+11 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 15916 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **566 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 15917 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **567 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
