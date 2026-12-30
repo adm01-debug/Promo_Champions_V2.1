@@ -7,6 +7,7 @@ import {
   findDestructiveWithoutScope,
   hasUtf8Bom,
   migrationsDasPrsAbertas,
+  versoesJaAplicadasForaDeLista,
 } from './check-migrations.mjs';
 
 test('não acusa DELETE FROM com WHERE', () => {
@@ -233,5 +234,81 @@ test('regra 9 (rede): erro do GraphQL vira erro, não resultado vazio', async ()
   await assert.rejects(
     () => migrationsDasPrsAbertas('dono/repo', 'tok', fakeFetch),
     /sem permissão/,
+  );
+});
+
+// Regra 4-bis: versão menor que a maior da base só passa com versão E sha256
+// na lista scripts/db-audit/versoes-ja-aplicadas.json.
+const LISTA = [
+  {
+    versao: '20270370000000',
+    sha256: 'eca00a12638d74df6922fdaf1eddae7a6b06f20bbf9bd80db76aa6beca33bece',
+    motivo: 'aplicada em producao antes do arquivo entrar no repo',
+  },
+];
+
+test('versão já aplicada com o mesmo conteúdo passa', () => {
+  assert.deepEqual(
+    versoesJaAplicadasForaDeLista(
+      LISTA,
+      [
+        {
+          path: 'supabase/migrations/20270370000000_x.sql',
+          versao: '20270370000000',
+          sha256: 'eca00a12638d74df6922fdaf1eddae7a6b06f20bbf9bd80db76aa6beca33bece',
+        },
+      ],
+      '20270379000000',
+    ),
+    [],
+  );
+});
+
+test('versão já aplicada com conteúdo diferente reprova', () => {
+  const recusas = versoesJaAplicadasForaDeLista(
+    LISTA,
+    [
+      {
+        path: 'supabase/migrations/20270370000000_x.sql',
+        versao: '20270370000000',
+        sha256: '0000000000000000000000000000000000000000000000000000000000000000',
+      },
+    ],
+    '20270379000000',
+  );
+  assert.equal(recusas.length, 1);
+  assert.match(recusas[0], /conteúdo é diferente do registrado/);
+});
+
+test('versão fora da lista reprova mesmo sendo menor que a maior da base', () => {
+  const recusas = versoesJaAplicadasForaDeLista(
+    LISTA,
+    [
+      {
+        path: 'supabase/migrations/20270371000000_y.sql',
+        versao: '20270371000000',
+        sha256: 'eca00a12638d74df6922fdaf1eddae7a6b06f20bbf9bd80db76aa6beca33bece',
+      },
+    ],
+    '20270379000000',
+  );
+  assert.equal(recusas.length, 1);
+  assert.match(recusas[0], /não consta de/);
+});
+
+test('versão maior que a maior da base não passa por esta regra', () => {
+  assert.deepEqual(
+    versoesJaAplicadasForaDeLista(
+      [],
+      [
+        {
+          path: 'supabase/migrations/20270380000000_z.sql',
+          versao: '20270380000000',
+          sha256: 'eca00a12638d74df6922fdaf1eddae7a6b06f20bbf9bd80db76aa6beca33bece',
+        },
+      ],
+      '20270379000000',
+    ),
+    [],
   );
 });
