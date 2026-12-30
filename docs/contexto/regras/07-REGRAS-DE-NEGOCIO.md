@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `51d6d5404d` · branch `main` · 2026-12-30 01:21 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `cf9ac1ce85` · branch `main` · 2026-12-30 02:46 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1024,8 +1024,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tg_sales_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda. | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Invalid XP amount | `supabase/schema.sql` |
-| `add_salesperson_xp` | Not authorized | `supabase/schema.sql` |
-| `add_salesperson_xp` | Invalid XP amount (must be 1-10000) | `supabase/schema.sql` |
 | `admin_edge_cron_status` | forbidden | `supabase/schema.sql` |
 | `admin_get_cron_job_stats` | FORBIDDEN | `supabase/schema.sql` |
 | `admin_marca_de_teste_clientes` | [SO_ADMINISTRADOR] Só o administrador vê os clientes de teste. | `supabase/schema.sql` |
@@ -1229,6 +1227,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
 | `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
+| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
+| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
 | … +247 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições

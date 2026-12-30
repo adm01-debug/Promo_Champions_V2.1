@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "51d6d5404d6a3607af36d61862b7c974f714d447",
+  "commit": "cf9ac1ce856f8efa3cc0c67a3bf34be0e6f09b7d",
   "branch": "main",
-  "data_commit": "2026-12-30T00:42:09Z",
+  "data_commit": "2026-12-29T23:32:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "cf9ac1c",
+    "data": "2026-12-29",
+    "assunto": "fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)"
+   },
    {
     "sha": "51d6d54",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "9fe6541",
     "data": "2026-12-29",
     "assunto": "chore(db): retrato das policies com a dos arquivos da versao 357"
-   },
-   {
-    "sha": "b563662",
-    "data": "2026-12-29",
-    "assunto": "Junta a #1916 atualizada"
    }
   ],
-  "arquivos_mudados_7d": 588,
+  "arquivos_mudados_7d": 594,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 104
+    "mudancas": 105
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5198,
+  "arquivos_total": 5204,
   "arquivos_codigo": 3606,
   "linhas_codigo": 589226,
   "rotas": 189,
@@ -330,7 +330,7 @@
   "hooks": 600,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1028,
+  "migrations": 1031,
   "cron_jobs": 81,
   "testes": 831,
   "workflows": 35,
