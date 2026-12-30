@@ -88,6 +88,8 @@ function AdminCreditAnalysisContent() {
 
   const orders = data?.orders ?? [];
   const totals = data?.totals;
+  // Nenhum numero aqui pode ser inventado: sem dado, mostra-se ausencia, nao zero.
+  const semTotal = isLoading || isError;
 
   return (
     <>
@@ -109,7 +111,7 @@ function AdminCreditAnalysisContent() {
           </Button>
         </div>
 
-        <CreditKpis totals={totals} awaitingFallback={orders.length} />
+        <CreditKpis totals={totals} awaitingFallback={orders.length} semDado={semTotal} />
 
         <CreditQueue
           isLoading={isLoading}
@@ -134,34 +136,38 @@ function AdminCreditAnalysisContent() {
 function CreditKpis({
   totals,
   awaitingFallback,
+  semDado,
 }: {
   totals: CreditAnalysisTotals | undefined;
   awaitingFallback: number;
+  semDado: boolean;
 }) {
+  // Contagem que nao carregou aparece como "-", nunca como 0.
+  const numero = (v: number | undefined) => (semDado || v === undefined ? '-' : v);
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Kpi
         icon={Clock}
         label="Aguardando análise"
-        value={totals?.awaiting ?? awaitingFallback}
+        value={semDado ? '-' : (totals?.awaiting ?? awaitingFallback)}
         tone="bg-amber-500/10 text-amber-600"
       />
       <Kpi
         icon={Send}
         label="Envio em andamento"
-        value={totals?.inFlight ?? 0}
+        value={numero(totals?.inFlight)}
         tone="bg-blue-500/10 text-blue-600"
       />
       <Kpi
         icon={CheckCircle2}
         label="Solicitação entregue"
-        value={totals?.delivered ?? 0}
+        value={numero(totals?.delivered)}
         tone="bg-emerald-500/10 text-emerald-600"
       />
       <Kpi
         icon={AlertTriangle}
         label="Envio falhou"
-        value={totals?.failed ?? 0}
+        value={numero(totals?.failed)}
         tone="bg-red-500/10 text-red-600"
       />
     </div>
