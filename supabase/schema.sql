@@ -12572,6 +12572,8 @@ DECLARE
   v_produtos numeric;
   v_frete   numeric;
   v_falta   text[] := '{}';
+  -- O pedido so chega ao setor quando o Financeiro ja definiu o que e exigido e como sai a nota.
+  v_pendente_de_confirmacao boolean;
 BEGIN
   SELECT * INTO o FROM public.orders WHERE id = p_order_id;
   IF NOT FOUND THEN
@@ -12586,6 +12588,11 @@ BEGIN
   SELECT v.dp_colaborador_id INTO v_dp FROM private.vendedor_dp v WHERE v.salesperson_id = o.salesperson_id;
   SELECT min(e.created_at) INTO v_quando
     FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'confirmed';
+  -- Credito aprovado e o Financeiro pode ter dito "sem sinal": o que conta e ele ter decidido.
+  v_pendente_de_confirmacao := o.credit_status = 'aprovado' AND o.credit_decided_at IS NULL;
+  IF v_pendente_de_confirmacao THEN
+    v_falta := v_falta || 'condicoes_do_financeiro'::text;
+  END IF;
 
   -- Regra do dono (14/12/2026, DD-20): venda fechada e sempre por e-mail.
   v_meio := CASE ev.source WHEN 'manual_upload' THEN 'email_anexado' WHEN 'fuxico' THEN 'email_resposta' END;
@@ -12702,7 +12709,13 @@ BEGIN
         'razao_social', v_empresa, 'cnpj', v_cnpj,
         'inscricao_estadual', NULLIF(btrim(o.cliente_inscricao_estadual), '')),
       'pagamento', CASE WHEN NULLIF(btrim(o.condicao_pagamento), '') IS NOT NULL
-                        THEN jsonb_build_object('condicao', btrim(o.condicao_pagamento)) END,
+                          OR o.sinal_valor IS NOT NULL OR o.sinal_percentual IS NOT NULL
+                          OR o.modo_fiscal IS NOT NULL
+                        THEN jsonb_strip_nulls(jsonb_build_object(
+                          'condicao', NULLIF(btrim(o.condicao_pagamento), ''),
+                          'sinal_percentual', o.sinal_percentual,
+                          'sinal_valor', o.sinal_valor,
+                          'modo_fiscal', o.modo_fiscal)) END,
       'prazo', jsonb_build_object(
         'entrega_prometida_ate', o.prazo_prometido,
         'data_evento', o.data_evento,
@@ -30733,6 +30746,7 @@ BEGIN
     'enviado_em', v_enviado,
     'faltas', p->'faltas',
     'tipo', p->'dados'->>'tipo',
+    'pagamento', COALESCE(p->'dados'->'pagamento', '{}'::jsonb),
     'razao_social', p->'dados'->'cliente'->>'razao_social',
     'cnpj', p->'dados'->'cliente'->>'cnpj',
     'inscricao_estadual', o.cliente_inscricao_estadual,

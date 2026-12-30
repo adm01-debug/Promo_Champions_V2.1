@@ -8,17 +8,19 @@ completa ou, a cada 30 minutos, quando o dado chega de outro sistema.
 
 ## De onde vem cada dado
 
-| No aviso                                                              | Guardado em                                                                 | Quem fornece                                               |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `singu_empresa_id`, `singu_contato_id`                                | `orders`                                                                    | Gifts, no orçamento                                        |
-| `dp_colaborador_id`                                                   | `private.vendedor_dp`                                                       | DP, em `colaborador.criado`/`atualizado`                   |
-| `meio`, `email_corporativo`                                           | `quote_client_approval_evidence`                                            | e-mail de aceite                                           |
-| `cliente` (faturamento)                                               | `orders.cliente_razao_social`, `cliente_cnpj`, `cliente_inscricao_estadual` | Gifts, cadastro do cliente ou vendedor                     |
-| `entregas`                                                            | `orders.entregas`                                                           | Gifts ou vendedor                                          |
-| `tipo`                                                                | `orders.tipo_pedido`                                                        | Gifts ou vendedor; vazio, sai de data do evento e urgência |
-| `prazo`                                                               | `orders.prazo_prometido`, `prioridade_producao`, `data_evento`              | avaliação de prazo                                         |
-| `pagamento.condicao`                                                  | `orders.condicao_pagamento`                                                 | Gifts ou vendedor (opcional)                               |
-| `itens[]`: produto, variante, tamanho, NCM, `fornecimento`, gravações | `order_items`                                                               | Gifts, no item; `fornecimento` também pelo vendedor        |
+| No aviso                                                                       | Guardado em                                                                 | Quem fornece                                               |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `singu_empresa_id`, `singu_contato_id`                                         | `orders`                                                                    | Gifts, no orçamento                                        |
+| `dp_colaborador_id`                                                            | `private.vendedor_dp`                                                       | DP, em `colaborador.criado`/`atualizado`                   |
+| `meio`, `email_corporativo`                                                    | `quote_client_approval_evidence`                                            | e-mail de aceite                                           |
+| `cliente` (faturamento)                                                        | `orders.cliente_razao_social`, `cliente_cnpj`, `cliente_inscricao_estadual` | Gifts, cadastro do cliente ou vendedor                     |
+| `entregas`                                                                     | `orders.entregas`                                                           | Gifts ou vendedor                                          |
+| `tipo`                                                                         | `orders.tipo_pedido`                                                        | Gifts ou vendedor; vazio, sai de data do evento e urgência |
+| `prazo`                                                                        | `orders.prazo_prometido`, `prioridade_producao`, `data_evento`              | avaliação de prazo                                         |
+| `pagamento.condicao`                                                           | `orders.condicao_pagamento`                                                 | Gifts ou vendedor (opcional)                               |
+| `pagamento.sinal_percentual`, `pagamento.sinal_valor`, `pagamento.modo_fiscal` | `orders.sinal_percentual`, `sinal_valor`, `modo_fiscal`                     | Financeiro, na aprova??o do cr?dito; campo vazio n?o vai   |
+| falta `condicoes_do_financeiro`                                                | `orders.credit_status`, `credit_decided_at`                                 | some quando o Financeiro decide o cr?dito                  |
+| `itens[]`: produto, variante, tamanho, NCM, `fornecimento`, gravações          | `order_items`                                                               | Gifts, no item; `fornecimento` também pelo vendedor        |
 
 A linha de frete do Gifts (`gifts_tipo: "frete"`) vira `valor_frete`; não vai como item.
 
