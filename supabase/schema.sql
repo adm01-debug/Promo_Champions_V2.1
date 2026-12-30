@@ -9524,19 +9524,10 @@ BEGIN
       COALESCE(NEW.closed_at, NEW.created_at)::date
     ) AS r;
 
+  -- E264: sem regra especifica vale o percentual vigente do DP, e a reserva de 5%
+  -- tambem nao entra no lugar dele (a funcao devolve o padrao configurado, 4%).
   IF v_rule_percentage IS NULL THEN
-    -- Sem regra configurada: vale a taxa cadastrada no vendedor.
-    SELECT s.commission_rate INTO v_rule_percentage
-      FROM public.salespeople s
-     WHERE s.id = NEW.salesperson_id
-       AND s.commission_rate IS NOT NULL
-       AND s.commission_rate > 0;
     v_rule_id := NULL;
-  END IF;
-
-  -- Ultimo recurso: vendedor sem taxa cadastrada.
-  IF v_rule_percentage IS NULL THEN
-    v_rule_percentage := 5.00;
   END IF;
 
   v_commission_amount := ROUND(NEW.amount * v_rule_percentage / 100, 2);
@@ -11087,8 +11078,6 @@ DECLARE
     v_data          date;
     v_rule_id       uuid;
     v_percentual    numeric;
-    v_taxa          numeric;
-    v_reserva       boolean := FALSE;
     v_is_activation boolean;
     v_motivo        text;
     v_comissao_id   uuid;
@@ -11132,23 +11121,7 @@ BEGIN
     SELECT r.rule_id, r.percentage INTO v_rule_id, v_percentual
       FROM private.fn_commission_rule_for(v_closer, v_venda.category, v_base, v_data) AS r;
 
-    IF v_percentual IS NULL THEN
-        SELECT s.commission_rate INTO v_taxa
-          FROM public.salespeople s
-         WHERE s.id = v_closer AND s.commission_rate > 0;
-        v_percentual := v_taxa;
-    END IF;
-
-    IF v_percentual IS NULL THEN
-        v_percentual := 5.0;
-        v_reserva := TRUE;
-    END IF;
-
-    IF v_reserva THEN
-        v_motivo := 'Sem regra de comissao ativa que case com este pedido'
-            || COALESCE(' (categoria "' || v_venda.category || '")', ' (venda sem categoria)')
-            || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-    END IF;
+    -- E264: sem regra especifica, o percentual e o vigente do DP (ja resolvido acima).
 
     INSERT INTO public.commissions (
         sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
@@ -11175,15 +11148,7 @@ BEGIN
         v_sdr := v_venda.sdr_id;
         SELECT r.rule_id, r.percentage INTO v_sdr_rule, v_sdr_pct
           FROM private.fn_commission_rule_for(v_sdr, v_venda.category, v_base, v_data) AS r;
-        IF v_sdr_pct IS NULL THEN
-            SELECT s.commission_rate INTO v_taxa
-              FROM public.salespeople s
-             WHERE s.id = v_sdr AND s.commission_rate > 0;
-            v_sdr_pct := v_taxa;
-        END IF;
-        IF v_sdr_pct IS NULL THEN
-            v_sdr_pct := 5.0;
-        END IF;
+        -- E264: mesma ordem para o SDR (percentual vigente do DP).
 
         INSERT INTO public.commissions (
             sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
@@ -11612,8 +11577,6 @@ DECLARE
     v_closer_commission NUMERIC := 0;
     v_rule_percentage NUMERIC;
     v_rule_id UUID;
-    v_taxa_do_vendedor NUMERIC;
-    v_taxa_de_reserva BOOLEAN := FALSE;
     v_sdr_rule_percentage NUMERIC;
     v_sdr_rule_id UUID;
     v_target_closer_id UUID;
@@ -11660,28 +11623,8 @@ BEGIN
           COALESCE(NEW.closed_at, NEW.created_at)::date
         ) AS r;
 
-        -- R001: sem regra configurada, vale a taxa cadastrada no vendedor.
-        IF v_rule_percentage IS NULL THEN
-            SELECT s.commission_rate INTO v_taxa_do_vendedor
-              FROM public.salespeople s
-             WHERE s.id = v_target_closer_id
-               AND s.commission_rate IS NOT NULL
-               AND s.commission_rate > 0;
-            v_rule_percentage := v_taxa_do_vendedor;
-        END IF;
-
-        IF v_rule_percentage IS NULL THEN
-            v_rule_percentage := 5.0;
-            v_taxa_de_reserva := TRUE;
-        END IF;
-
-        -- Etapa 100: so o percentual de reserva de 5% vai sinalizado para o
-        -- gestor. R001: regra cadastrada ou taxa do vendedor nao pede revisao.
-        IF v_taxa_de_reserva THEN
-            v_review_reason := v_reason_prefix
-                || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-        END IF;
+        -- E264: sem regra configurada, vale o percentual vigente do DP.
+        -- A funcao ja devolve o padrao configurado quando o DP nao mandou nada.
 
         v_closer_commission := (NEW.amount * v_rule_percentage / 100);
 
@@ -11717,36 +11660,13 @@ BEGIN
 
         -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
         IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
-            v_taxa_do_vendedor := NULL;
-            v_taxa_de_reserva := FALSE;
-
             SELECT r.rule_id, r.percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
             FROM private.fn_commission_rule_for(
               NEW.sdr_id, NEW.category, NEW.amount,
               COALESCE(NEW.closed_at, NEW.created_at)::date
             ) AS r;
 
-            -- R001: mesma ordem para o SDR.
-            IF v_sdr_rule_percentage IS NULL THEN
-                SELECT s.commission_rate INTO v_taxa_do_vendedor
-                  FROM public.salespeople s
-                 WHERE s.id = NEW.sdr_id
-                   AND s.commission_rate IS NOT NULL
-                   AND s.commission_rate > 0;
-                v_sdr_rule_percentage := v_taxa_do_vendedor;
-            END IF;
-
-            IF v_sdr_rule_percentage IS NULL THEN
-                v_sdr_rule_percentage := 5.0;
-                v_taxa_de_reserva := TRUE;
-            END IF;
-
-            IF v_taxa_de_reserva THEN
-                v_sdr_review_reason := v_reason_prefix
-                    || ' para o SDR'
-                    || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                    || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-            END IF;
+            -- E264: mesma ordem para o SDR (percentual vigente do DP), sem reserva de 5%.
 
             v_sdr_commission := (NEW.amount * v_sdr_rule_percentage / 100);
 
@@ -46101,7 +46021,7 @@ COMMENT ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, p_agor
 COMMENT ON FUNCTION private.fn_email_corporativo(p_email text) IS 'true quando o e-mail é de domínio da empresa do cliente. Provedor gratuito não conta como formalização corporativa.';
 COMMENT ON FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid) IS 'Cria (ou carimba) a provisão de comissão no momento da formalização do pedido. Idempotente.';
 COMMENT ON FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone) IS 'Rotina diária do Follow-up: avisa nos cadence_days e cria (ou promove) tarefa para Classe A congelado. Só pg_cron.';
-COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
+COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) com o percentual resolvido por private.fn_commission_rule_for: regra especifica, ou o percentual vigente do DP, ou o padrao configurado (E264).';
 COMMENT ON FUNCTION private.orcamento_lembrar_aprovacao(p_agora timestamp with time zone) IS 'Lembra o vendedor de cobrar o e-mail de aprovacao 24 horas depois do envio, em horario comercial.';
 COMMENT ON FUNCTION private.pedido_teste_abrir_saida(p_order_number text, p_horas integer, p_quem text, p_motivo text) IS 'So o coordenador, por migration conferida. Abre a saida de um pedido de teste por ate 24 horas.';
 COMMENT ON FUNCTION private.registra_desfecho_da_venda() IS 'Registra em deal_outcomes o desfecho (won/lost) da venda a partir de sales.deal_status, cobrindo cartao unico, lote do kanban e integracoes. Dispara tambem em loss_reason porque o motivo e gravado depois da transicao.';
