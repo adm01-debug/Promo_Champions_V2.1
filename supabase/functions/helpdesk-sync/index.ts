@@ -1,6 +1,6 @@
 import { getCorsHeaders } from "../_shared/cors.ts";
 import { withRequestId } from '../_shared/request-id.ts';
-import { createClient } from "npm:@supabase/supabase-js@2.49.4";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.49.4";
 import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
@@ -9,12 +9,12 @@ import {
   emailsDosTickets,
   paginar,
   paginarPorCursor,
+  provedoresConfigurados,
+  type Provider,
   resolverVinculo,
   TAMANHO_DA_PAGINA,
   type TicketBruto,
 } from "./vinculo.ts";
-
-type Provider = "zendesk" | "intercom" | "freshdesk";
 
 function requireArray(value: unknown, label: string): Record<string, unknown>[] {
   if (!Array.isArray(value)) {
@@ -24,7 +24,7 @@ function requireArray(value: unknown, label: string): Record<string, unknown>[] 
 }
 
 interface SyncRequest {
-  provider: Provider;
+  provider?: Provider;
   account_id?: string;
   account_email_domain?: string;
 }
@@ -117,6 +117,111 @@ async function fetchFreshdesk(domain: string, apiKey: string) {
   return { tickets, truncado, paginas };
 }
 
+async function sincronizar(
+  supabase: SupabaseClient,
+  provider: Provider,
+  account_id: string | undefined,
+  corsHeaders: Record<string, string>,
+): Promise<Response> {
+  let coletado: { tickets: TicketBruto[]; truncado: boolean; paginas: number } = {
+    tickets: [],
+    truncado: false,
+    paginas: 0,
+  };
+  if (provider === "zendesk") {
+    const domain = Deno.env.get("ZENDESK_DOMAIN");
+    const email = Deno.env.get("ZENDESK_EMAIL");
+    const token = Deno.env.get("ZENDESK_API_TOKEN");
+    if (!domain || !email || !token) throw new Error("Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)");
+    coletado = await fetchZendesk(domain, email, token);
+  } else if (provider === "intercom") {
+    const token = Deno.env.get("INTERCOM_ACCESS_TOKEN");
+    if (!token) throw new Error("Intercom não configurado (INTERCOM_ACCESS_TOKEN)");
+    coletado = await fetchIntercom(token);
+  } else if (provider === "freshdesk") {
+    const domain = Deno.env.get("FRESHDESK_DOMAIN");
+    const apiKey = Deno.env.get("FRESHDESK_API_KEY");
+    if (!domain || !apiKey) throw new Error("Freshdesk não configurado (FRESHDESK_DOMAIN/API_KEY)");
+    coletado = await fetchFreshdesk(domain, apiKey);
+  }
+
+  const tickets = coletado.tickets;
+
+  // Vinculo ticket -> conta pelo e-mail de quem abriu. Antes daqui havia um
+  // fallback `.limit(1)` que mandava TODO ticket para a primeira conta do
+  // banco, sem erro: dado corrompido em silencio. Ver vinculo.ts.
+  const emails = emailsDosTickets(tickets);
+  const mapaEmailConta = new Map<string, string>();
+  if (!account_id && emails.length > 0) {
+    // `chunkedIn` e não `.in(...)` direto: dez páginas de cem tickets dão até
+    // mil e-mails distintos, e `?email=in.(...)` com essa lista estoura o
+    // limite de ~8KB de URL do PostgREST (o edge runtime derruba a conexão).
+    let contatos: Array<{ email: string | null; account_id: string | null }> = [];
+    try {
+      contatos = await chunkedIn<{ email: string | null; account_id: string | null }>(
+        emails,
+        // O parametro se chama `chunk` porque o lint de chunkedIn
+        // (_shared/chunked_in_lint_test.ts:60) reconhece o uso correto por
+        // esse nome.
+        (chunk) => supabase.from("account_contacts").select("email, account_id").in("email", chunk),
+        { label: "helpdesk-sync account_contacts" },
+      );
+    } catch (contatosError) {
+      console.error("helpdesk-sync account_contacts lookup failed:", contatosError);
+      // A mensagem do erro fica so no log do servidor: devolve-la no corpo
+      // expoe nome de tabela, coluna e texto do Postgres para quem chama
+      // (CodeQL js/stack-trace-exposure) — e o repo e publico.
+      return new Response(
+        JSON.stringify({ error: "account_lookup_failed" }),
+        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    for (const c of contatos) {
+      const chave = (c.email ?? "").trim().toLowerCase();
+      if (chave && c.account_id && !mapaEmailConta.has(chave)) {
+        mapaEmailConta.set(chave, c.account_id);
+      }
+    }
+  }
+
+  const { linhas, sem_conta } = resolverVinculo(tickets, mapaEmailConta, provider, account_id ?? null);
+
+  let upserted = 0;
+  if (linhas.length > 0) {
+    const { data: gravadas, error: upsertError } = await supabase
+      .from("support_tickets")
+      .upsert(linhas, { onConflict: "source,external_id" })
+      .select("id");
+    // O erro do upsert era engolido: `upserted` virava 0 e a resposta seguia
+    // `ok: true`. Com o indice unico parcial, o onConflict nem inferia o
+    // indice (42P10) e o sync nao gravava nada "com sucesso".
+    if (upsertError) {
+      console.error("helpdesk-sync upsert failed:", upsertError);
+      return new Response(
+        // Sem `detail`: ver o comentario do account_lookup_failed acima. O
+        // `fetched` fica, porque e contagem, nao texto do banco.
+        JSON.stringify({ error: "upsert_failed", fetched: tickets.length }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    upserted = (gravadas ?? []).length;
+  }
+
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      provider,
+      fetched: tickets.length,
+      upserted,
+      sem_conta: sem_conta.length,
+      emails_sem_conta: [...new Set(sem_conta.map(s => s.requester_email).filter(Boolean))].slice(0, 20),
+      paginas: coletado.paginas,
+      truncado: coletado.truncado,
+    }),
+    { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
+}
+
 Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -166,7 +271,7 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
 
     const body = (await req.json().catch(() => ({}))) as SyncRequest;
     const { provider, account_id } = body;
-    if (!provider) return new Response(JSON.stringify({ error: "provider required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!provider && !authorizedByCron) return new Response(JSON.stringify({ error: "provider required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     // `account_id` vira a conta de TODOS os tickets da chamada; valor torto
     // gravaria o lote inteiro no lugar errado, então é recusado antes de bater
     // no provedor externo.
@@ -175,102 +280,24 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
       return new Response(JSON.stringify({ error: "account_id_invalido" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    let coletado: { tickets: TicketBruto[]; truncado: boolean; paginas: number } = {
-      tickets: [],
-      truncado: false,
-      paginas: 0,
-    };
-    if (provider === "zendesk") {
-      const domain = Deno.env.get("ZENDESK_DOMAIN");
-      const email = Deno.env.get("ZENDESK_EMAIL");
-      const token = Deno.env.get("ZENDESK_API_TOKEN");
-      if (!domain || !email || !token) throw new Error("Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)");
-      coletado = await fetchZendesk(domain, email, token);
-    } else if (provider === "intercom") {
-      const token = Deno.env.get("INTERCOM_ACCESS_TOKEN");
-      if (!token) throw new Error("Intercom não configurado (INTERCOM_ACCESS_TOKEN)");
-      coletado = await fetchIntercom(token);
-    } else if (provider === "freshdesk") {
-      const domain = Deno.env.get("FRESHDESK_DOMAIN");
-      const apiKey = Deno.env.get("FRESHDESK_API_KEY");
-      if (!domain || !apiKey) throw new Error("Freshdesk não configurado (FRESHDESK_DOMAIN/API_KEY)");
-      coletado = await fetchFreshdesk(domain, apiKey);
+    if (provider) return await sincronizar(supabase, provider, account_id, corsHeaders);
+
+    // Rotina diaria: chega sem provedor e sincroniza todos os que tem credencial.
+    const configurados = provedoresConfigurados((nome) => Deno.env.get(nome));
+    const resultados = [];
+    for (const p of configurados) {
+      const r = await sincronizar(supabase, p, undefined, corsHeaders).catch((err) => {
+        console.error(`helpdesk-sync ${p} falhou:`, err);
+        return new Response(JSON.stringify({ error: "internal_error" }), { status: 500 });
+      });
+      resultados.push({ provider: p, status: r.status, ...(await r.json()) });
     }
-
-    const tickets = coletado.tickets;
-
-    // Vinculo ticket -> conta pelo e-mail de quem abriu. Antes daqui havia um
-    // fallback `.limit(1)` que mandava TODO ticket para a primeira conta do
-    // banco, sem erro: dado corrompido em silencio. Ver vinculo.ts.
-    const emails = emailsDosTickets(tickets);
-    const mapaEmailConta = new Map<string, string>();
-    if (!account_id && emails.length > 0) {
-      // `chunkedIn` e não `.in(...)` direto: dez páginas de cem tickets dão até
-      // mil e-mails distintos, e `?email=in.(...)` com essa lista estoura o
-      // limite de ~8KB de URL do PostgREST (o edge runtime derruba a conexão).
-      let contatos: Array<{ email: string | null; account_id: string | null }> = [];
-      try {
-        contatos = await chunkedIn<{ email: string | null; account_id: string | null }>(
-          emails,
-          // O parametro se chama `chunk` porque o lint de chunkedIn
-          // (_shared/chunked_in_lint_test.ts:60) reconhece o uso correto por
-          // esse nome.
-          (chunk) => supabase.from("account_contacts").select("email, account_id").in("email", chunk),
-          { label: "helpdesk-sync account_contacts" },
-        );
-      } catch (contatosError) {
-        console.error("helpdesk-sync account_contacts lookup failed:", contatosError);
-        // A mensagem do erro fica so no log do servidor: devolve-la no corpo
-        // expoe nome de tabela, coluna e texto do Postgres para quem chama
-        // (CodeQL js/stack-trace-exposure) — e o repo e publico.
-        return new Response(
-          JSON.stringify({ error: "account_lookup_failed" }),
-          { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-      for (const c of contatos) {
-        const chave = (c.email ?? "").trim().toLowerCase();
-        if (chave && c.account_id && !mapaEmailConta.has(chave)) {
-          mapaEmailConta.set(chave, c.account_id);
-        }
-      }
-    }
-
-    const { linhas, sem_conta } = resolverVinculo(tickets, mapaEmailConta, provider, account_id ?? null);
-
-    let upserted = 0;
-    if (linhas.length > 0) {
-      const { data: gravadas, error: upsertError } = await supabase
-        .from("support_tickets")
-        .upsert(linhas, { onConflict: "source,external_id" })
-        .select("id");
-      // O erro do upsert era engolido: `upserted` virava 0 e a resposta seguia
-      // `ok: true`. Com o indice unico parcial, o onConflict nem inferia o
-      // indice (42P10) e o sync nao gravava nada "com sucesso".
-      if (upsertError) {
-        console.error("helpdesk-sync upsert failed:", upsertError);
-        return new Response(
-          // Sem `detail`: ver o comentario do account_lookup_failed acima. O
-          // `fetched` fica, porque e contagem, nao texto do banco.
-          JSON.stringify({ error: "upsert_failed", fetched: tickets.length }),
-          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-        );
-      }
-      upserted = (gravadas ?? []).length;
-    }
-
     return new Response(
-      JSON.stringify({
-        ok: true,
-        provider,
-        fetched: tickets.length,
-        upserted,
-        sem_conta: sem_conta.length,
-        emails_sem_conta: [...new Set(sem_conta.map(s => s.requester_email).filter(Boolean))].slice(0, 20),
-        paginas: coletado.paginas,
-        truncado: coletado.truncado,
-      }),
-      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      JSON.stringify({ ok: resultados.every((r) => r.status === 200), configurados, resultados }),
+      {
+        status: resultados.some((r) => r.status !== 200) ? 502 : 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      },
     );
   } catch (err) {
     console.error('helpdesk-sync error:', err);

@@ -42,7 +42,7 @@ import { ABTestPanel } from '@/components/sequences/ABTestPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 export default function SequencesPage() {
-  const { data: sequences, isLoading } = useSequences();
+  const { data: sequences, isLoading, isError, refetch } = useSequences();
   const create = useCreateSequence();
   const update = useUpdateSequence();
   const del = useDeleteSequence();
@@ -226,6 +226,15 @@ export default function SequencesPage() {
               <Skeleton key={i} className="h-32" />
             ))}
           </div>
+        ) : isError && !sequences ? (
+          <Card role="alert" className="p-12 text-center space-y-3">
+            <p className="text-sm text-destructive">
+              Não foi possível carregar as sequências.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </Card>
         ) : (sequences?.length ?? 0) === 0 ? (
           <Card className="p-12 text-center">
             <Workflow className="h-12 w-12 mx-auto text-muted-foreground/40 mb-3" />

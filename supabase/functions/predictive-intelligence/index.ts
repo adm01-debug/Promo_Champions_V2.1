@@ -1,6 +1,10 @@
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { errorEnvelope } from '../_shared/http-envelope.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaPredictiveIntelligence,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
 import {
@@ -101,9 +105,14 @@ Deno.serve(
       // `lead_scores` escopa o agregado (admin e gestor veem tudo).
       const supabase = caller.client;
 
-      const body = await req.json().catch(() => ({}));
-      const horizonDays = Number(body.horizon_days ?? 90);
-      const includeAI = body.include_ai !== false;
+      const entrada = await lerEntradaInterna(
+        req,
+        EntradaPredictiveIntelligence,
+        { requestId: ctx.requestId, corsHeaders }
+      );
+      if (!entrada.ok) return entrada.resposta;
+      const horizonDays = entrada.dados.horizon_days ?? 90;
+      const includeAI = entrada.dados.include_ai !== false;
 
       const horizonDate = new Date();
       horizonDate.setDate(horizonDate.getDate() + horizonDays);
