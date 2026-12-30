@@ -1,4 +1,4 @@
--- Volta da 20270372500000_item_sem_valor_nao_vira_pedido.
+-- Volta da 20270379600000_item_sem_valor_nao_vira_pedido.
 -- Restaura os corpos de funcao que estavam em producao antes dela, extraidos do
 -- supabase/schema.sql da main (retrato do banco). Nenhuma tabela criada por ela e
 -- derrubada aqui: as colunas (quotes.aprovacao_em_espera, quotes.provas_superadas,

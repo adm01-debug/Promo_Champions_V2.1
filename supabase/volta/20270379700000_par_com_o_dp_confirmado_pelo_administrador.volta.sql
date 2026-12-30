@@ -1,4 +1,4 @@
--- Volta da 20270372600000_par_com_o_dp_confirmado_pelo_administrador.
+-- Volta da 20270379700000_par_com_o_dp_confirmado_pelo_administrador.
 -- Restaura os corpos de funcao que estavam em producao antes dela, extraidos do
 -- supabase/schema.sql da main (retrato do banco). Nenhuma tabela criada por ela e
 -- derrubada aqui: as colunas (quotes.aprovacao_em_espera, quotes.provas_superadas,

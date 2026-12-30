@@ -1,4 +1,4 @@
--- Volta da 20270372400000_acertos_depois_da_ordem_trocada.
+-- Volta da 20270379500000_acertos_depois_da_ordem_trocada.
 -- A migration reescreve duas funcoes com o corpo que ja estava em producao (conferido:
 -- identico ao supabase/schema.sql da main). A volta repete esse mesmo corpo, para a
 -- conferencia voltar ao estado anterior de forma explicita.
