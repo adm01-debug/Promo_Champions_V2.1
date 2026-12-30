@@ -980,7 +980,7 @@
    "hooks_exportados": [
     "useCreditAnalysis"
    ],
-   "linhas": 127,
+   "linhas": 153,
    "dominio": "hooks/admin",
    "tabelas": [
     "credit_outbox",
@@ -996,7 +996,7 @@
    "usado_por_arquivos": [
     "src/pages/admin/AdminCreditAnalysisPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/admin/useDataSubjectRequests.ts",

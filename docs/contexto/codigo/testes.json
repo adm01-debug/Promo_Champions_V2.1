@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 836,
+ "total": 837,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 672
+  "unit": 673
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 654
+   "arquivos": 655
   },
   {
    "padrao": "tests/",
@@ -2723,6 +2723,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/hooks/admin/useCreditAnalysis.test.ts",
+   "tipo": "unit",
+   "linhas": 39,
+   "testa": [
+    "src/hooks/admin/useCreditAnalysis.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/admin/useDeletedRecords.test.tsx",
    "tipo": "unit",
    "linhas": 151,
@@ -5091,7 +5100,7 @@
   {
    "arquivo": "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
    "tipo": "unit",
-   "linhas": 131,
+   "linhas": 142,
    "testa": [
     "src/pages/admin/AdminCreditAnalysisPage.tsx"
    ],
@@ -7081,6 +7090,7 @@
   "src/hooks/admin/rankingApiCatalog.ts": 1,
   "src/hooks/admin/useApprovalWorkflows.ts": 1,
   "src/hooks/admin/useColaboradoresDp.ts": 1,
+  "src/hooks/admin/useCreditAnalysis.ts": 1,
   "src/hooks/admin/useDeletedRecords.ts": 2,
   "src/hooks/admin/useDemonstracao.ts": 1,
   "src/hooks/admin/useExternalSellerMap.ts": 1,
@@ -7630,7 +7640,6 @@
    "src/hooks/admin/useAdminStats.ts",
    "src/hooks/admin/useAuditLogs.ts",
    "src/hooks/admin/useConnectionMetrics.ts",
-   "src/hooks/admin/useCreditAnalysis.ts",
    "src/hooks/admin/useDataSubjectRequests.ts",
    "src/hooks/admin/useFilasTravadas.ts",
    "src/hooks/admin/useIntegrationConnections.ts",

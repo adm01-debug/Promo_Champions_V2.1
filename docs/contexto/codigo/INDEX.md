@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `9c3480f276e2ad18dce1c46f9146e970f5db8915` (2026-12-30T10:01:56-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dbba1face803ccbc2de96cbb0ede497d8e76c6bb` (2026-12-30T13:58:50-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3520), SQL (1140), Markdown (317), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
+- linguagens: TypeScript (3521), SQL (1140), Markdown (317), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,9 +34,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 5222 |
-| arquivos_codigo | 3622 |
-| linhas_codigo | 593711 |
+| arquivos_total | 5223 |
+| arquivos_codigo | 3623 |
+| linhas_codigo | 593839 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 470 |
 | migrations | 1031 |
 | cron_jobs | 81 |
-| testes | 836 |
+| testes | 837 |
 | workflows | 35 |
 | scripts | 91 |
 | docs_md | 317 |
@@ -58,7 +58,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - componentes: src/components (1256), src/pages (193), src/contexts (7)
 - hooks: src/hooks (580), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (103), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (654), tests/ (61), outro (24)
+- testes: co-localizado (*.test) (655), tests/ (61), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/ci (5), scripts/inventario (5)
@@ -683,8 +683,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37662 nós · 105757 arestas · 1758 comunidades · grafo do commit `9c3480f2`
-- comunidades maiores: Card (976), react (945), schema.sql (617), Badge (609), public.salespeople (550), public (528), Parcial (501) (495), public.sales (477), Índice (394), getCorsHeaders (388), date-fns (339), @tanstack/react-query (338)
+- 37667 nós · 105768 arestas · 1771 comunidades · grafo do commit `dbba1fac`
+- comunidades maiores: Card (1219), Button (988), schema.sql (615), Badge (579), lucide-react (577), public (503), Parcial (501) (496), public.salespeople (456), @tanstack/react-query (420), getCorsHeaders (371), public.sales (370), Parcial (325) (323)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -693,14 +693,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - inventario/estado/rotas.json (61)
 - src/integrations/supabase/types.ts (46)
 - docs/API.md (34)
-- package.json (34)
-- package-lock.json (32)
+- package.json (33)
+- package-lock.json (31)
 - deno.lock (18)
 - .github/workflows/pr-checks.yml (12)
 - scripts/db-audit/legacy-ledger-versions.txt (12)
-- CHANGELOG.md (11)
 - docs/estado/policies-snapshot.json (11)
 - src/pages/AcompanhamentoPedidoDetalhe.tsx (11)
+- CHANGELOG.md (10)
 - scripts/run-sql-tests.sh (10)
 - supabase/functions/_shared/webhook-validator.ts (10)
 - supabase/functions/receive-quote-webhook/index.ts (9)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `dbba1fa` fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)
 - 2026-12-30 `9c3480f` fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)
 - 2026-12-30 `2f7c9db` feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)
 - 2026-12-30 `80cfa0b` test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `560be12` [DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)
 - 2026-12-29 `d7e9106` chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)
 - 2026-12-29 `21b124c` [DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)
-- 2026-12-29 `35a6985` Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

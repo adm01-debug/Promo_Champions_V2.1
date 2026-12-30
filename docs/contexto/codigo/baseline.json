@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
+  "commit": "dbba1face803ccbc2de96cbb0ede497d8e76c6bb",
   "branch": "main",
-  "data_commit": "2026-12-30T10:01:56-03:00",
+  "data_commit": "2026-12-30T13:58:50-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "dbba1fa",
+    "data": "2026-12-30",
+    "assunto": "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)"
+   },
    {
     "sha": "9c3480f",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "7ea38fb",
     "data": "2026-12-29",
     "assunto": "Junta a main: versoes de dependencia e arquivos gerados"
-   },
-   {
-    "sha": "b7eefbe",
-    "data": "2026-12-29",
-    "assunto": "chore(main): release 1.22.0 (#1813)"
    }
   ],
-  "arquivos_mudados_7d": 629,
+  "arquivos_mudados_7d": 593,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -188,11 +188,11 @@
     "mudancas": 58
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 54
+    "pasta": "src/pages/admin",
+    "mudancas": 57
    },
    {
-    "pasta": "src/pages/admin",
+    "pasta": "src/integrations/supabase",
     "mudancas": 54
    }
   ],
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 34
+    "mudancas": 33
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "deno.lock",
@@ -234,16 +234,16 @@
     "mudancas": 12
    },
    {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 11
-   },
-   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 11
    },
    {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 11
+   },
+   {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 10
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5222,
-  "arquivos_codigo": 3622,
-  "linhas_codigo": 593711,
+  "arquivos_total": 5223,
+  "arquivos_codigo": 3623,
+  "linhas_codigo": 593839,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,7 +332,7 @@
   "tabelas": 470,
   "migrations": 1031,
   "cron_jobs": 81,
-  "testes": 836,
+  "testes": 837,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 317
@@ -675,8 +675,8 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 792,
-   "linhas": 94704
+   "arquivos": 793,
+   "linhas": 94769
   },
   "src/integrations": {
    "arquivos": 5,
@@ -692,7 +692,7 @@
   },
   "src/pages": {
    "arquivos": 256,
-   "linhas": 59066
+   "linhas": 59129
   },
   "src/routes": {
    "arquivos": 5,

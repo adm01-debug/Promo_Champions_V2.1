@@ -14249,8 +14249,8 @@
   {
    "modulo": "hooks/admin",
    "arquivos": 24,
-   "testes": 8,
-   "linhas": 3618,
+   "testes": 9,
+   "linhas": 3644,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -24033,7 +24033,7 @@
    "modulo": "pages/admin",
    "arquivos": 25,
    "testes": 12,
-   "linhas": 7869,
+   "linhas": 7921,
    "itens_menu": [
     "Admin Race Circuito 🏎️",
     "Alcada de desconto",

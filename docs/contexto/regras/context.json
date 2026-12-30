@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
+  "sha": "dbba1face803ccbc2de96cbb0ede497d8e76c6bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 13:08 UTC",
-  "files_total": 5227,
-  "code_files": 4762,
-  "code_lines": 693328
+  "generated_at": "2026-12-30 17:04 UTC",
+  "files_total": 5228,
+  "code_files": 4763,
+  "code_lines": 693456
  },
  "version": "1.3.2",
- "facts_hash": "46b0511052dd1db6",
+ "facts_hash": "99b34e3220d86525",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -470,7 +470,7 @@
   "package_manager": "npm",
   "languages": {
    ".tsx": 1846,
-   ".ts": 1673,
+   ".ts": 1674,
    ".sql": 1140,
    ".mjs": 92,
    ".js": 6,
@@ -146284,8 +146284,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 792,
-   "lines": 94704,
+   "files": 793,
+   "lines": 94769,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -147028,7 +147028,7 @@
   {
    "module": "src/pages",
    "files": 256,
-   "lines": 59066,
+   "lines": 59129,
    "tables": [
     "achievements",
     "activities",
@@ -227554,6 +227554,22 @@
    {
     "file": "src/hooks/admin/useApprovalWorkflows.test.tsx",
     "name": "propaga erro da RPC (ex.: already_decided, not_authorized) sem sucesso falso"
+   },
+   {
+    "file": "src/hooks/admin/useCreditAnalysis.test.ts",
+    "name": "contarCreditOutbox (E442)"
+   },
+   {
+    "file": "src/hooks/admin/useCreditAnalysis.test.ts",
+    "name": "conta entregues, falhas e em andamento de pedidos que ja sairam da fila"
+   },
+   {
+    "file": "src/hooks/admin/useCreditAnalysis.test.ts",
+    "name": "usa o evento mais recente de cada pedido"
+   },
+   {
+    "file": "src/hooks/admin/useCreditAnalysis.test.ts",
+    "name": "sem nenhum evento devolve tudo zerado"
    },
    {
     "file": "src/hooks/admin/useDeletedRecords.test.tsx",
@@ -361743,37 +361759,53 @@
     "useRollbackRateSeries"
    ]
   },
+  "src/hooks/admin/useCreditAnalysis.test.ts": {
+   "path": "src/hooks/admin/useCreditAnalysis.test.ts",
+   "lines": 39,
+   "is_test": true,
+   "tests": [
+    "contarCreditOutbox (E442)",
+    "conta entregues, falhas e em andamento de pedidos que ja sairam da fila",
+    "usa o evento mais recente de cada pedido",
+    "sem nenhum evento devolve tudo zerado"
+   ]
+  },
   "src/hooks/admin/useCreditAnalysis.ts": {
    "path": "src/hooks/admin/useCreditAnalysis.ts",
-   "lines": 127,
+   "lines": 153,
    "exports": [
     "type CreditOutboxStatus",
     "interface PendingCreditOrder",
     "interface CreditAnalysisTotals",
     "interface CreditAnalysis",
+    "function contarCreditOutbox",
     "function fetchCreditAnalysis",
     "function useCreditAnalysis"
    ],
    "tables": [
     {
+     "table": "credit_outbox",
+     "op": "select"
+    },
+    {
      "table": "orders",
      "op": "select"
     },
     {
-     "table": "credit_outbox",
+     "table": "orders",
      "op": "select"
     }
    ],
    "table_cols": {
+    "credit_outbox": [
+     "order_id"
+    ],
     "orders": [
      "created_at",
      "credit_status",
      "id",
      "order_number",
      "total"
-    ],
-    "credit_outbox": [
-     "order_id"
     ]
    },
    "enums": [
@@ -389944,8 +389976,11 @@
   },
   "src/pages/admin/AdminCreditAnalysisPage.test.tsx": {
    "path": "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
-   "lines": 131,
+   "lines": 142,
    "is_test": true,
+   "rule_comments": [
+    "\"orders\" com apenas \"id\" e a lista de pedidos que ja tiveram credito."
+   ],
    "tests": [
     "AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761)",
     "lista pedido aguardando crédito com cliente, CNPJ e valor",
@@ -389957,7 +389992,7 @@
   },
   "src/pages/admin/AdminCreditAnalysisPage.tsx": {
    "path": "src/pages/admin/AdminCreditAnalysisPage.tsx",
-   "lines": 339,
+   "lines": 345,
    "exports": [
     "function AdminCreditAnalysisPage"
    ],
@@ -390443,7 +390478,7 @@
   },
   "src/pages/admin/WebhooksDeadLettersAdmin.tsx": {
    "path": "src/pages/admin/WebhooksDeadLettersAdmin.tsx",
-   "lines": 253,
+   "lines": 299,
    "exports": [
     "function WebhooksDeadLettersAdmin"
    ],
@@ -425070,10 +425105,23 @@
   }
  },
  "git": {
-  "sha": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
+  "sha": "dbba1face803ccbc2de96cbb0ede497d8e76c6bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "dbba1fa",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)",
+    "files": [
+     "src/hooks/admin/useCreditAnalysis.test.ts",
+     "src/hooks/admin/useCreditAnalysis.ts",
+     "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
+     "src/pages/admin/AdminCreditAnalysisPage.tsx",
+     "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+    ]
+   },
    {
     "sha": "9c3480f",
     "date": "2026-12-30",
@@ -425438,24 +425486,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "02cfb75",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(contas): aprovacao vale para o que o cliente viu, e retirada sem par avisa",
-    "files": [
-     "src/components/settings/ColaboradoresDpCard.tsx",
-     "src/hooks/admin/useColaboradoresDp.ts",
-     "src/hooks/useQuoteApprovalEvidence.ts",
-     "src/integrations/supabase/types.ts",
-     "src/lib/quotes/emailDeAprovacao.ts",
-     "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
-     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
-     "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
-     "supabase/tests/item_sem_valor_assertions.sql",
-     "supabase/tests/par_com_o_dp_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -425488,10 +425518,6 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "deno.lock",
     3
    ],
@@ -425508,12 +425534,28 @@
     2
    ],
    [
-    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
+    "src/integrations/supabase/types.ts",
     2
    ],
    [
-    "supabase/tests/item_sem_valor_assertions.sql",
-    2
+    "src/hooks/admin/useCreditAnalysis.test.ts",
+    1
+   ],
+   [
+    "src/hooks/admin/useCreditAnalysis.ts",
+    1
+   ],
+   [
+    "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminCreditAnalysisPage.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/WebhooksDeadLettersAdmin.tsx",
+    1
    ],
    [
     "supabase/tests/descartavel/envio_parcial.sql",
@@ -425525,18 +425567,6 @@
    ],
    [
     ".prettierignore",
-    1
-   ],
-   [
-    "docs/inventario-branches-prs.md",
-    1
-   ],
-   [
-    "scripts/db/generate-schema-sql.py",
-    1
-   ],
-   [
-    "scripts/run-sql-tests.sh",
     1
    ]
   ]
