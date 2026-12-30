@@ -39,7 +39,9 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
     cnpj: texto(dados.cnpj),
     inscricao_estadual: texto(dados.inscricao_estadual),
     condicao_pagamento: texto(dados.condicao_pagamento),
+    data_evento: texto(dados.data_evento),
   });
+  const [semEvento, setSemEvento] = useState(dados.sem_evento);
   const [entregas, setEntregas] = useState<Entrega[]>(
     dados.entregas.length > 0 ? dados.entregas : [{}]
   );
@@ -51,6 +53,11 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
   const cepRuim = entregas.some(e => texto(e.cep) !== '' && !isValidCEP(texto(e.cep)));
   const muda = (campo: keyof typeof form) => (valor: string) =>
     setForm(f => ({ ...f, [campo]: valor }));
+  // A data vence a marca: com data, o pedido tem evento.
+  const mudaData = (valor: string) => {
+    muda('data_evento')(valor);
+    if (valor !== '') setSemEvento(false);
+  };
   const mudaEntrega = (n: number, novo: Partial<Entrega>) =>
     setEntregas(es => es.map((e, i) => (i === n ? { ...e, ...novo } : e)));
   const mudaQuantidade = (n: number, itemId: string, valor: string) => {
@@ -66,6 +73,8 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
     gravar.mutate(
       {
         ...form,
+        data_evento: form.data_evento || null,
+        sem_evento: form.data_evento !== '' ? false : semEvento,
         entregas: entregas.filter(e =>
           CAMPOS_DO_ENDERECO.some(([c]) => texto(e[c]).trim() !== '')
         ),
@@ -100,6 +109,35 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
           valor={form.condicao_pagamento}
           aoMudar={muda('condicao_pagamento')}
         />
+        <div className="space-y-1">
+          <Label htmlFor="setores-data-evento">Data do evento do cliente</Label>
+          <Input
+            id="setores-data-evento"
+            type="date"
+            value={form.data_evento}
+            disabled={semEvento}
+            onChange={e => mudaData(e.target.value)}
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="setores-sem-evento">Cliente sem evento</Label>
+          <label
+            htmlFor="setores-sem-evento"
+            className="flex h-10 items-center gap-2 text-sm"
+          >
+            <input
+              id="setores-sem-evento"
+              type="checkbox"
+              className="h-4 w-4"
+              checked={semEvento}
+              onChange={e => {
+                setSemEvento(e.target.checked);
+                if (e.target.checked) mudaData('');
+              }}
+            />
+            Sem data: segue como pedido comum
+          </label>
+        </div>
         <Campo
           id="setores-razao"
           rotulo="Razão social de faturamento"
