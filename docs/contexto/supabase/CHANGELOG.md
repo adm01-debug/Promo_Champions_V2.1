@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 21:11 UTC
+
+- **colunas** adicionado (2): `public.order_items.grade_tamanhos`, `public.order_items.pessoas`
+- **functions** alterado (9): `private.cnpj_limpo(p text)`, `private.entregas_limpas(p jsonb)`, `private.pedido_formalizado_montar(p_order_id uuid)`, `private.pedido_formalizado_publicar(p_order_id uuid)`, `private.pedido_setores_pode(p_order_id uuid)`, `public.eventos_destino_ativar(p_nome text, p_ativo boolean)`, `public.eventos_rota_testar(p_origem text, p_destino text)`, `public.pedido_setores_gravar(p_order_id uuid, p_dados jsonb)`, `public.pedido_setores_ler(p_order_id uuid)`
+- **migrations** adicionado (2): `20270386000000_20270386000000_nomes_e_tamanhos_do_kit_no_pedido`, `20270387000000_20270387000000_destino_finance_do_pedido_formalizado`
+
 ## 2026-12-30 19:11 UTC
 
 - **functions** alterado (6): `private.cnpj_limpo(p text)`, `private.entregas_limpas(p jsonb)`, `private.pedido_formalizado_montar(p_order_id uuid)`, `private.pedido_formalizado_publicar(p_order_id uuid)`, `private.pedido_setores_pode(p_order_id uuid)`, `public.pedido_setores_ler(p_order_id uuid)`

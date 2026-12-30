@@ -42,6 +42,8 @@
 | 22 | `gravacao_definida_por` | `uuid` | sim |  |  | Quem definiu na tela. Vazio = veio do orcamento. |
 | 23 | `gravacao_definida_em` | `timestamp with time zone` | sim |  |  |  |
 | 24 | `cortesia` | `boolean` | não | `false` |  | Brinde dado de graca de proposito. Vem do orcamento. |
+| 25 | `pessoas` | `jsonb` | sim |  |  | Nomes do kit personalizado deste item: [{"nome","modelo","tamanho"}]. Vazio quando o item nao tem lista. |
+| 26 | `grade_tamanhos` | `text` | sim |  |  | Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou "8 ao 12 anos"). |
 
 
 ## Constraints

@@ -1050,3 +1050,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270382000000 | [20270382000000_reset_da_liga_aceita_o_papel_do_servidor](migrations/20270382000000_20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql) | 0 |
 | 20270383000000 | [20270383000000_data_do_evento_ou_sem_evento_no_pedido](migrations/20270383000000_20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql) | 0 |
 | 20270385000000 | [20270385000000_data_do_evento_ou_sem_evento_no_pedido](migrations/20270385000000_20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql) | 0 |
+| 20270386000000 | [20270386000000_nomes_e_tamanhos_do_kit_no_pedido](migrations/20270386000000_20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql) | 0 |
+| 20270387000000 | [20270387000000_destino_finance_do_pedido_formalizado](migrations/20270387000000_20270387000000_destino_finance_do_pedido_formalizado.sql) | 0 |

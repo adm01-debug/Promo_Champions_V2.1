@@ -23,8 +23,6 @@ BEGIN
     'enviado_em', v_enviado,
     'faltas', p->'faltas',
     'tipo', p->'dados'->>'tipo',
-    'data_evento', o.data_evento,
-    'sem_evento', o.sem_evento,
     'pagamento', COALESCE(p->'dados'->'pagamento', '{}'::jsonb),
     'razao_social', p->'dados'->'cliente'->>'razao_social',
     'cnpj', p->'dados'->'cliente'->>'cnpj',
@@ -32,7 +30,8 @@ BEGIN
     'condicao_pagamento', o.condicao_pagamento,
     'entregas', COALESCE(p->'dados'->'entregas', '[]'::jsonb),
     'itens', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'nome', i.product_name, 'quantidade', i.quantity,
-                                                          'fornecimento', i.fornecimento, 'tem_produto', i.gifts_produto_id IS NOT NULL)
+                                                          'fornecimento', i.fornecimento, 'tem_produto', i.gifts_produto_id IS NOT NULL,
+                                                          'pessoas', COALESCE(i.pessoas, '[]'::jsonb), 'grade_tamanhos', i.grade_tamanhos)
                                         ORDER BY i.created_at, i.id)
                          FROM public.order_items i WHERE i.order_id = o.id AND NOT i.eh_frete), '[]'::jsonb));
 END;

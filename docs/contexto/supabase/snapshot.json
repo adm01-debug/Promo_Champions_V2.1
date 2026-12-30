@@ -38382,6 +38382,32 @@
         "type": "boolean"
       },
       {
+        "comment": "Nomes do kit personalizado deste item: [{\"nome\",\"modelo\",\"tamanho\"}]. Vazio quando o item nao tem lista.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "pessoas",
+        "nullable": true,
+        "position": 25,
+        "schema": "public",
+        "table": "order_items",
+        "type": "jsonb"
+      },
+      {
+        "comment": "Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou \"8 ao 12 anos\").",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "grade_tamanhos",
+        "nullable": true,
+        "position": 26,
+        "schema": "public",
+        "table": "order_items",
+        "type": "text"
+      },
+      {
         "comment": "Coluna id da tabela public.order_status_events. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -98920,9 +98946,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.entregas_limpas",
@@ -99527,9 +99557,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.pedido_formalizado_montar",
@@ -101769,9 +101803,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.pedido_formalizado_publicar",
@@ -101785,7 +101823,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "5dc777b95b6e69ba",
+        "definition_sha": "f82a7cef8272f889",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -101819,9 +101857,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.pedido_formalizado_tentar_pendentes",
@@ -102113,9 +102155,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar",
@@ -111927,9 +111973,13 @@
             {
               "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -112393,9 +112443,13 @@
             {
               "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -120758,7 +120812,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "adde3e8e44acb538",
+        "definition_sha": "fa2e31ecc2e4d6f0",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -120788,9 +120842,13 @@
             {
               "file": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar"
@@ -120803,7 +120861,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "429fb101ed1f84a7",
+        "definition_sha": "763231af9d86cc81",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167162,6 +167220,16 @@
         "name": "20270385000000_data_do_evento_ou_sem_evento_no_pedido",
         "statements": null,
         "version": "20270385000000"
+      },
+      {
+        "name": "20270386000000_nomes_e_tamanhos_do_kit_no_pedido",
+        "statements": null,
+        "version": "20270386000000"
+      },
+      {
+        "name": "20270387000000_destino_finance_do_pedido_formalizado",
+        "statements": null,
+        "version": "20270387000000"
       }
     ],
     "policies": [

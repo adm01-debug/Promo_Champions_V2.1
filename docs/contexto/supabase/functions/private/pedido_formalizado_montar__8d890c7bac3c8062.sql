@@ -65,6 +65,8 @@ BEGIN
            'sku', NULLIF(btrim(i.sku), ''),
            'cor', NULLIF(btrim(i.color_name), ''),
            'tamanho', i.tamanho,
+           'grade_tamanhos', i.grade_tamanhos,
+           'pessoas', COALESCE(i.pessoas, '[]'::jsonb),
            'ncm', CASE WHEN length(i.ncm) >= 8 THEN i.ncm END,
            'fornecimento', i.fornecimento,
            -- true = tudo vem gravado do fornecedor; na mistura e no que nao foi informado, o campo nao vai
@@ -113,9 +115,7 @@ BEGIN
   IF v_empresa IS NULL THEN v_falta := v_falta || 'razao_social'::text; END IF;
   IF v_cnpj IS NULL THEN v_falta := v_falta || 'cnpj'::text; END IF;
   IF o.prazo_prometido IS NULL THEN v_falta := v_falta || 'prazo'::text; END IF;
-  -- Regra do dono (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento":
-  -- e ela que abre a conta do prazo e chega a logistica.
-  IF o.data_evento IS NULL AND NOT o.sem_evento THEN v_falta := v_falta || 'data_evento'::text; END IF;
+  IF v_tipo = 'evento' AND o.data_evento IS NULL THEN v_falta := v_falta || 'data_evento'::text; END IF;
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
