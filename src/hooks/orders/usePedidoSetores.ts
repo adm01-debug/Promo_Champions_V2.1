@@ -56,6 +56,8 @@ export type PedidoSetores = {
   cnpj: string | null;
   inscricao_estadual: string | null;
   condicao_pagamento: string | null;
+  data_evento: string | null;
+  sem_evento: boolean;
   entregas: Entrega[];
   itens: {
     id: string;
@@ -72,6 +74,8 @@ export type DadosParaGravar = {
   cnpj: string;
   inscricao_estadual: string;
   condicao_pagamento: string;
+  data_evento: string | null;
+  sem_evento: boolean;
   entregas: Entrega[];
   itens: { id: string; fornecimento: string }[];
 };
