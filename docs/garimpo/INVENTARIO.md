@@ -22,7 +22,7 @@ Comparação blob-a-blob de cada PR contra `origin/main` (merge-base + `git cat-
 | G008 | #1891 | idem #1889 | A | idem | fechar, tag |
 | G009 | #1892 | `20270360000000_acesso_segue_o_departamento_pessoal.sql` | B | mesma coisa na main em `20270367000000_acesso_segue_o_departamento_pessoal.sql` | fechar, tag |
 | G010 | #1895 | `20270360` (par 20270367) + `20270361000000_item_sem_valor_nao_vira_pedido.sql` | B | par na main em `20270368000000_item_sem_valor_nao_vira_pedido.sql` | fechar, tag |
-| G011 | #1896 | `VendedorDaVendaDialog.tsx` + teste | C | arquivo ausente na main | **resgatado na #1949** |
+| G011 | #1896 | `VendedorDaVendaDialog.tsx` + teste | **C** | resgatado na #1949 (head `2bb24626d`): o componente volta em `src/components/pipeline/VendedorDaVendaDialog.tsx` com 4 testes verdes; `git cat-file -e origin/main:src/components/pipeline/VendedorDaVendaDialog.tsx` confirma que ainda nao esta | mergear a #1949 |
 | G012 | #1912 | `20270360`, `20270361`, `20270364` (`par_com_o_dp_confirmado_pelo_administrador`) | B | par na main em `20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql` | fechar, tag |
 | G013 | #1913 | idem #1912 | B | idem | fechar, tag |
 | G014 | #1914 | idem #1912 | B | idem | fechar, tag |
@@ -75,112 +75,112 @@ As 33 restantes, com o par quando o arquivo entrou na main com outro número:
 | G1923 | #1923 | [DDL] fix(db): repõe a ordem do banco do Cham | par na main | C |  20270368000000_conquista_de_territorio_v → 20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql; 20270369000000_varredura_de_pii_cabe_no_ → 20270371000000_varredura_de_pii_cabe_no_tempo.sql | resgatar |
 | G1925 | #1925 | [DDL] fix(seguranca): varredura de dado pesso | par na main | C |  varredura_so_pelo_servidor_assertions.sq → 20261201200000_credita_xp_de_venda_no_servidor.sql (parecido) | resgatar |
 | G1930 | #1930 | fix(banco): numera as migrations 371 a 373 co | par na main | C |  20270389500000_acertos_depois_da_ordem_t → 20270375000000_acertos_depois_da_ordem_trocada.sql; 20270389600000_item_sem_valor_nao_vira_p → 20270368000000_item_sem_valor_nao_vira_pedido.sql | resgatar |
-| G8930 | #1930 | fix(banco): numera as migrations 371 a 373 como 721 a 7 | C | ver detalhe na seção F1b | resgatar |
-| G8929 | #1929 | [DDL] fix(banco): traz a 374 e a 376, que estao no banc | C | ver detalhe na seção F1b | resgatar |
-| G8925 | #1925 | [DDL] fix(seguranca): varredura de dado pessoal só roda | C | ver detalhe na seção F1b | resgatar |
-| G8923 | #1923 | [DDL] fix(db): repõe a ordem do banco do Champions e le | C | ver detalhe na seção F1b | resgatar |
-| G8917 | #1917 | [DDL] feat(vendas): versões 357 a 366 em uma entrega (a | C | ver detalhe na seção F1b | resgatar |
-| G8893 | #1893 | feat(edge): contratos de entrada nas funções, e regras  | C | ver detalhe na seção F1b | resgatar |
-| G8888 | #1888 | [DDL] feat(contas): situação da conta é conferida a cad | C | ver detalhe na seção F1b | resgatar |
-| G8882 | #1882 | [INTEGRAÇÃO] Lote único: tudo que falta na main — 80 ar | C | ver detalhe na seção F1b | resgatar |
-| G8875 | #1875 | feat(clientes): administrador corrige a marca de teste, | C | ver detalhe na seção F1b | resgatar |
-| G8867 | #1867 | feat(crm): limite de ligações e regras de follow-up por | C | ver detalhe na seção F1b | resgatar |
-| G8860 | #1860 | [DDL] fix(pedidos): regras do pedido: orçamento em reai | C | ver detalhe na seção F1b | resgatar |
-| G8859 | #1859 | chore: integra a PR 1857 sobre o schema regenerado (tel | C | ver detalhe na seção F1b | resgatar |
-| G8855 | #1855 | fix(ui): telas ligadas na varredura mostram erro em vez | C | ver detalhe na seção F1b | resgatar |
-| G8853 | #1853 | [DDL] feat(pedidos): alterar pedido formalizado exige q | C | ver detalhe na seção F1b | resgatar |
-| G8852 | #1852 | feat(comercial): aviso de margem segue o desconto conce | C | ver detalhe na seção F1b | resgatar |
-| G8851 | #1851 | [DDL] feat(orcamentos): validade de 7 dias corridos e p | C | ver detalhe na seção F1b | resgatar |
-| G8850 | #1850 | [DDL] feat(pedidos): envio parcial pedido pelo vendedor | C | ver detalhe na seção F1b | resgatar |
-| G8849 | #1849 | [DDL] feat(crm): sete motivos de perda, cobrados no ban | C | ver detalhe na seção F1b | resgatar |
-| G8848 | #1848 | chore(db): snapshot de policies acompanha as 5 migratio | C | ver detalhe na seção F1b | resgatar |
-| G8847 | #1847 | feat(crm): limite de ligacoes e regras de follow-up por | C | ver detalhe na seção F1b | resgatar |
-| G8846 | #1846 | chore(types): sincroniza types.ts com o banco oficial | C | ver detalhe na seção F1b | resgatar |
-| G8844 | #1844 | feat(crm): follow-up avisa o vendedor e reativa o clien | C | ver detalhe na seção F1b | resgatar |
-| G8843 | #1843 | feat(gamification): arena alimenta metas progressivas e | C | ver detalhe na seção F1b | resgatar |
-| G8842 | #1842 | feat(gamification): badges colecionaveis e progressao d | C | ver detalhe na seção F1b | resgatar |
-| G8841 | #1841 | test(sql): fato sem destino nao some, agora provado na  | C | ver detalhe na seção F1b | resgatar |
-| G8831 | #1831 | fix: rotinas agendadas e botões de admin deixam de resp | C | ver detalhe na seção F1b | resgatar |
-| G8830 | #1830 | fix(db): vendedor passa a ver o follow-up, o whatsapp e | C | ver detalhe na seção F1b | resgatar |
-| G8829 | #1829 | fix(db): preço de concorrente, humor do dia e token de  | C | ver detalhe na seção F1b | resgatar |
-| G8828 | #1828 | fix: validação de entrada nos 13 endpoints abertos que  | C | ver detalhe na seção F1b | resgatar |
-| G8825 | #1825 | fix(db): XP de ajuste manual e de tarefa chega ao placa | C | ver detalhe na seção F1b | resgatar |
-| G8823 | #1823 | feat: contratos Zod versionados e formato único de erro | C | ver detalhe na seção F1b | resgatar |
-| G8820 | #1820 | fix(db): vendedor deixa de gravar o próprio combo e XP  | C | ver detalhe na seção F1b | resgatar |
-| G8818 | #1818 | chore(types): sincroniza types.ts com o banco oficial | C | ver detalhe na seção F1b | resgatar |
-| G8814 | #1814 | fix(ci): ledger cobre as versoes aplicadas por SQL dire | C | ver detalhe na seção F1b | resgatar |
-| G8812 | #1812 | chore(types): sincroniza types.ts com o banco oficial | C | ver detalhe na seção F1b | resgatar |
-| G8810 | #1810 | feat(db): comissão de 4% para todos até o percentual do | C | ver detalhe na seção F1b | resgatar |
-| G8807 | #1807 | fix(sentry): nenhum dado de pessoa sai no envio de erro | C | ver detalhe na seção F1b | resgatar |
-| G8797 | #1797 | fix(icp): tipo ICPData perde bitrix_id, que nao existe  | C | ver detalhe na seção F1b | resgatar |
-| G8795 | #1795 | chore(db): a mesma migration tira bitrix24 dos 3 CHECKs | C | ver detalhe na seção F1b | resgatar |
-| G8794 | #1794 | chore(db): tira bitrix24 do enum e dos CHECKs de origem | C | ver detalhe na seção F1b | resgatar |
-| G8793 | #1793 | fix(edge): remove bitrix_id da allowlist do external-db | C | ver detalhe na seção F1b | resgatar |
-| G8780 | #1780 | chore(db): tira o valor bitrix24 do enum integration_ki | C | ver detalhe na seção F1b | resgatar |
-| G8776 | #1776 | chore(db): restos do bitrix24 saem do banco e do codigo | C | ver detalhe na seção F1b | resgatar |
-| G8775 | #1775 | resgate: Merge remote-tracking branch 'origin/main' int | C | ver detalhe na seção F1b | resgatar |
-| G8774 | #1774 | resgate: Merge remote-tracking branch 'origin/main' int | C | ver detalhe na seção F1b | resgatar |
-| G8773 | #1773 | resgate: Merge remote-tracking branch 'origin/main' int | C | ver detalhe na seção F1b | resgatar |
-| G8772 | #1772 | resgate: Merge remote-tracking branch 'origin/main' int | C | ver detalhe na seção F1b | resgatar |
-| G8758 | #1758 | fix(db): sales_outbox aceita quarentena e historico tam | C | ver detalhe na seção F1b | resgatar |
-| G8751 | #1751 | fix(eventos): fato sem destino ativo fica na outbox em  | C | ver detalhe na seção F1b | resgatar |
-| G8747 | #1747 | chore(main): release 1.18.0 | C | ver detalhe na seção F1b | resgatar |
-| G8745 | #1745 | chore(db): versiona na main o despachante de eventos e  | C | ver detalhe na seção F1b | resgatar |
-| G8742 | #1742 | fix(ci): asserção do bucket winloss lê o ledger pelo no | C | ver detalhe na seção F1b | resgatar |
-| G8735 | #1735 | fix(db): botao Encerrar alcada passa a encerrar de verd | C | ver detalhe na seção F1b | resgatar |
-| G8734 | #1734 | feat(db): cadencia reagenda tentativa de verdade (resga | C | ver detalhe na seção F1b | resgatar |
-| G8732 | #1732 | fix(db): liga semanal de /arena ganha alimentador de XP | C | ver detalhe na seção F1b | resgatar |
-| G8731 | #1731 | fix(clientes): liga os produtores de cliente/renovacao  | C | ver detalhe na seção F1b | resgatar |
-| G8730 | #1730 | feat(analytics): cadastro de orcamento por origem de le | C | ver detalhe na seção F1b | resgatar |
-| G8729 | #1729 | feat(analytics): agregador de uso de produto alimenta o | C | ver detalhe na seção F1b | resgatar |
-| G8728 | #1728 | feat(pricing): Radar de Concorrencia ganha o cadastro d | C | ver detalhe na seção F1b | resgatar |
-| G8727 | #1727 | feat(win-loss): registra o desfecho da venda em deal_ou | C | ver detalhe na seção F1b | resgatar |
-| G8726 | #1726 | feat(barramento): pedido avisa a etapa no barramento (r | C | ver detalhe na seção F1b | resgatar |
-| G8725 | #1725 | feat(infra): cron do eventos-despachante (resgate da #1 | C | ver detalhe na seção F1b | resgatar |
-| G8724 | #1724 | fix(db): religa o aviso de venda fechada sem trigger (r | C | ver detalhe na seção F1b | resgatar |
-| G8720 | #1720 | chore(types): sincroniza types.ts e schema.sql com o ba | C | ver detalhe na seção F1b | resgatar |
-| G8719 | #1719 | chore(main): release 1.18.0 | C | ver detalhe na seção F1b | resgatar |
-| G8718 | #1718 | chore(types): sincroniza types.ts com o banco oficial ( | C | ver detalhe na seção F1b | resgatar |
-| G8717 | #1717 | chore(types): sincroniza types.ts com o banco oficial | C | ver detalhe na seção F1b | resgatar |
-| G8705 | #1705 | Pedido passa a avisar a etapa no barramento (champions. | C | ver detalhe na seção F1b | resgatar |
-| G8703 | #1703 | chore(deps): bump @simplewebauthn/server from 14.2.0 to | C | ver detalhe na seção F1b | resgatar |
-| G8697 | #1697 | chore(deps-dev): bump the build-tools group with 3 upda | C | ver detalhe na seção F1b | resgatar |
-| G8682 | #1682 | feat(win-loss): registra o desfecho da venda em deal_ou | C | ver detalhe na seção F1b | resgatar |
-| G8681 | #1681 | Radar de Concorrência ganha o cadastro de preço que nun | C | ver detalhe na seção F1b | resgatar |
-| G8680 | #1680 | Resumo de uso de produto ganha o agregador que faltava  | C | ver detalhe na seção F1b | resgatar |
-| G8679 | #1679 | feat(analytics): cadastro de orçamento por origem dá pr | C | ver detalhe na seção F1b | resgatar |
-| G8678 | #1678 | Cliente/renovação: liga os três produtores que faltavam | C | ver detalhe na seção F1b | resgatar |
-| G8675 | #1675 | fix(db): a liga semanal de /arena era um ranking de zer | C | ver detalhe na seção F1b | resgatar |
-| G8673 | #1673 | [SUBSTITUÍDA PELA #1675] fix(db): a liga semanal de /ar | C | ver detalhe na seção F1b | resgatar |
-| G8666 | #1666 | feat(segurança): o aviso de e-mail de login em disposit | C | ver detalhe na seção F1b | resgatar |
-| G8665 | #1665 | Quem fecha venda volta a avisar a equipe: o trigger do  | C | ver detalhe na seção F1b | resgatar |
-| G8658 | #1658 | Suíte E2E quote-to-sale volta a semear e limpar orçamen | C | ver detalhe na seção F1b | resgatar |
-| G8626 | #1626 | feat(db): a regra "tentar de novo em N horas" da cadênc | C | ver detalhe na seção F1b | resgatar |
-| G8616 | #1616 | ci(db): gate do schema.sql isenta migration que não mud | C | ver detalhe na seção F1b | resgatar |
-| G8612 | #1612 | fix(db): botão Encerrar alçada passa a encerrar de verd | C | ver detalhe na seção F1b | resgatar |
-| G8610 | #1610 | chore(db): agenda o cron de 1 min do eventos-despachant | C | ver detalhe na seção F1b | resgatar |
-| G8608 | #1608 | chore(ui): Bitrix24 despacha o rótulo de sync que a edg | C | ver detalhe na seção F1b | resgatar |
-| G8606 | #1606 | fix(ci): gate de migrations acusa colisão de versão ent | C | ver detalhe na seção F1b | resgatar |
-| G8590 | #1590 | chore(main): release 1.18.0 | C | ver detalhe na seção F1b | resgatar |
-| G8584 | #1584 | fix(db): assercao de ACL do lockout volta a refletir o  | C | ver detalhe na seção F1b | resgatar |
-| G8583 | #1583 | fix(db): reverte grant de lockout para anon, que reabri | C | ver detalhe na seção F1b | resgatar |
-| G8582 | #1582 | chore(types): sincroniza types.ts com o banco oficial | C | ver detalhe na seção F1b | resgatar |
-| G8579 | #1579 | fix(tests): devolve prova de aprovacao e JWT completo a | C | ver detalhe na seção F1b | resgatar |
-| G8573 | #1573 | feat(crm): calendário de feriados ganha tela e fecha a  | C | ver detalhe na seção F1b | resgatar |
-| G8568 | #1568 | feat(crm): liga a página completa do Bitrix24, que exis | C | ver detalhe na seção F1b | resgatar |
-| G8567 | #1567 | fix(db): reconcilia o ledger de migrations aplicadas no | C | ver detalhe na seção F1b | resgatar |
-| G8566 | #1566 | fix(db): funcao de trigger deixa de ser chamavel por an | C | ver detalhe na seção F1b | resgatar |
-| G8564 | #1564 | fix(db): purge diário de relatórios de CSP volta a roda | C | ver detalhe na seção F1b | resgatar |
-| G8563 | #1563 | fix(test): destrava o CI alinhando 3 suítes com as regr | C | ver detalhe na seção F1b | resgatar |
-| G8562 | #1562 | fix(db): lockout de login volta a funcionar e fecha a e | C | ver detalhe na seção F1b | resgatar |
-| G8560 | #1560 | fix(ci): passa --yes ao publicar secrets, que travava o | C | ver detalhe na seção F1b | resgatar |
-| G8552 | #1552 | fix(ui): devolve a folga do ratchet de complexidade con | C | ver detalhe na seção F1b | resgatar |
-| G8551 | #1551 | fix: limpa o lint herdado da main e conserta o gerador  | C | ver detalhe na seção F1b | resgatar |
-| G8549 | #1549 | fix(lint): limpa warnings herdados de complexidade e fo | C | ver detalhe na seção F1b | resgatar |
-| G8548 | #1548 | fix(db): schema.sql completo e regenerado a partir do b | C | ver detalhe na seção F1b | resgatar |
-| G8547 | #1547 | fix(ui): devolve a folga do ratchet de complexidade con | C | ver detalhe na seção F1b | resgatar |
-| G8546 | #1546 | fix(schema): restaura o bloco de indices no gerador do  | C | ver detalhe na seção F1b | resgatar |
-| G8545 | #1545 | chore: atualiza #1537 com a main e regenera rotas.json | C | ver detalhe na seção F1b | resgatar |
+| G8930 |  #1930   fix(banco): numera as migrations 371 a 373 como 721 a 7  | C | **C** |as 3 migrations ja estao na main como `20270375000000_acertos_depois_da_ordem_trocada.sql` (item 1 e 2) e `20270368000000_item_sem_valor_nao_vira_pedido.sql`/`20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql`; a main tem as 3, mas **nao tem** `supabase/volta/*` para elas (convencao das 6 voltas vivas na main). Desfecho: reabrir com as 3 voltas da #1930, sem reaplicar as migrations|ramo intacto|
+| G8929 |  #1929   [DDL] fix(banco): traz a 374 e a 376, que estao no banc  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8925 |  #1925   [DDL] fix(seguranca): varredura de dado pessoal só roda  | C | **A** |o assunto esta em `20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql` + `20270376000000_varredura_de_pii_fecha_para_anon.sql`; o teste `varredura_so_pelo_servidor_assertions.sql` foi absorvido por `supabase/tests/jsonb_pii_varredura_assertions.sql`|fechar, tag|
+| G8923 |  #1923   [DDL] fix(db): repõe a ordem do banco do Champions e le  | C | **C** |as 5 migrations estao na main com outro numero (`20270368000000`->`20270370000000` conquista, `20270369000000`->`20270371000000` varredura, `20270370000000`->`20270377000000` envio parcial, `20270371000000`->`20270375000000` acertos, `20270372000000`->`20270368000000`, `20270373000000`->`20270369000000`); falta so a conferencia `envio_parcial_sai_para_logistica_assertions.sql` (hoje so existe `supabase/tests/descartavel/envio_parcial.sql`)|volta na #1930 / conferencia a parte|
+| G8917 |  #1917   [DDL] feat(vendas): versões 357 a 366 em uma entrega (a  | C | **A** |as 4 migrations estao na main com outro numero: `20270360000000_acesso_segue...`->`20270367000000`, `20270361000000_item_sem_valor...`->`20270368000000`, `20270364000000_par_com_o_dp...`->`20270369000000`, `20270366000000_rotina_das_ligas...`->`20270347100000` (cada uma com o teste em `supabase/tests/`)|fechar, tag|
+| G8893 |  #1893   feat(edge): contratos de entrada nas funções, e regras   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8888 |  #1888   [DDL] feat(contas): situação da conta é conferida a cad  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8882 |  #1882   [INTEGRAÇÃO] Lote único: tudo que falta na main — 80 ar  | C | **C** |lote grande: as migrations estao na main (`20270372000000_evento_sem_destino_fica_na_outbox.sql` etc.); **falta** `varredura_so_pelo_servidor_assertions.sql` (coberto por `jsonb_pii_varredura_assertions.sql`) e `evento_sem_destino_fica_na_outbox_assertions.sql` (sem equivalente)|separar a conferencia|
+| G8875 |  #1875   feat(clientes): administrador corrige a marca de teste,  | C | **C** |o `authz_test.ts` do multicanal ja esta na main; a `20270340000000_barramento_kit_0230.sql` **nao esta e nao tem par**: a main subiu direto para a 0.23.1 (`20270342000000_barramento_kit_0231.sql`) e, nessa passagem, perdeu a guarda `to_regprocedure(v)` que barra funcao ausente antes de avaliar permissao (hoje `has_function_privilege` recebe `v` direto em `.github`-nao: `supabase/migrations/20270342000000_barramento_kit_0231.sql:1205`). E ganho de robustez da conferencia, nao de produto|resgatar so a guarda|
+| G8867 |  #1867   feat(crm): limite de ligações e regras de follow-up por  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8860 |  #1860   [DDL] fix(pedidos): regras do pedido: orçamento em reai  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8859 |  #1859   chore: integra a PR 1857 sobre o schema regenerado (tel  | C | **A** |o unico arquivo ausente e a `barramento_kit_0230.sql`, substituida pela `0231` (ver G8875); o resto do diff da PR (`.promo-tarefas.lock`, `rotas.json`, `package.json`, `check-promo-tarefas.mjs`, `run-sql-tests.sh`) ja esta na main|fechar, tag|
+| G8855 |  #1855   fix(ui): telas ligadas na varredura mostram erro em vez  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8853 |  #1853   [DDL] feat(pedidos): alterar pedido formalizado exige q  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8852 |  #1852   feat(comercial): aviso de margem segue o desconto conce  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8851 |  #1851   [DDL] feat(orcamentos): validade de 7 dias corridos e p  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8850 |  #1850   [DDL] feat(pedidos): envio parcial pedido pelo vendedor  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8849 |  #1849   [DDL] feat(crm): sete motivos de perda, cobrados no ban  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8848 |  #1848   chore(db): snapshot de policies acompanha as 5 migratio  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8847 |  #1847   feat(crm): limite de ligacoes e regras de follow-up por  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8846 |  #1846   chore(types): sincroniza types.ts com o banco oficial  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8844 |  #1844   feat(crm): follow-up avisa o vendedor e reativa o clien  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8843 |  #1843   feat(gamification): arena alimenta metas progressivas e  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8842 |  #1842   feat(gamification): badges colecionaveis e progressao d  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8841 |  #1841   test(sql): fato sem destino nao some, agora provado na   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8831 |  #1831   fix: rotinas agendadas e botões de admin deixam de resp  | C | **A** |o teste `cron-e-botoes-auth_test.ts` foi virou `src/lib/integracoes/autotestCronAuth.guard.test.ts` + `supabase/functions/_shared/cron-request-auth_test.ts` + `operational-cron-auth_contract_test.ts`, todos na main|fechar, tag|
+| G8830 |  #1830   fix(db): vendedor passa a ver o follow-up, o whatsapp e  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8829 |  #1829   fix(db): preço de concorrente, humor do dia e token de   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8828 |  #1828   fix: validação de entrada nos 13 endpoints abertos que   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8825 |  #1825   fix(db): XP de ajuste manual e de tarefa chega ao placa  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8823 |  #1823   feat: contratos Zod versionados e formato único de erro  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8820 |  #1820   fix(db): vendedor deixa de gravar o próprio combo e XP   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8818 |  #1818   chore(types): sincroniza types.ts com o banco oficial  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8814 |  #1814   fix(ci): ledger cobre as versoes aplicadas por SQL dire  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8812 |  #1812   chore(types): sincroniza types.ts com o banco oficial  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8810 |  #1810   feat(db): comissão de 4% para todos até o percentual do  | C | **A** |a comissao unica de 4% esta em `20270337000000_comissao_unica_de_4_por_cento.sql`|fechar, tag|
+| G8807 |  #1807   fix(sentry): nenhum dado de pessoa sai no envio de erro  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8797 |  #1797   fix(icp): tipo ICPData perde bitrix_id, que nao existe   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8795 |  #1795   chore(db): a mesma migration tira bitrix24 dos 3 CHECKs  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8794 |  #1794   chore(db): tira bitrix24 do enum e dos CHECKs de origem  | C | **A** |`20270278000000_integration_kind_sem_bitrix.sql` tira o `bitrix24` do enum `integration_kind`; a `20270292000000` era so o mesmo assunto com outro numero|fechar, tag|
+| G8793 |  #1793   fix(edge): remove bitrix_id da allowlist do external-db  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8780 |  #1780   chore(db): tira o valor bitrix24 do enum integration_ki  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8776 |  #1776   chore(db): restos do bitrix24 saem do banco e do codigo  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8775 |  #1775   resgate: Merge remote-tracking branch 'origin/main' int  | C | **A** |`20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql` + `supabase/tests/apagar_orcamento_leva_prova_e_cadencia_assertions.sql`|fechar, tag|
+| G8774 |  #1774   resgate: Merge remote-tracking branch 'origin/main' int  | C | **A** |`20270244000000_liga_semanal_ganha_alimentador.sql`|fechar, tag|
+| G8773 |  #1773   resgate: Merge remote-tracking branch 'origin/main' int  | C | **A** |`20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql`|fechar, tag|
+| G8772 |  #1772   resgate: Merge remote-tracking branch 'origin/main' int  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8758 |  #1758   fix(db): sales_outbox aceita quarentena e historico tam  | C | **A** |`20270264000000_sales_outbox_constraint_quarentena_e_historico.sql` (a main tem duas copias identicas: `20270264` e `20270297`, md5 igual - limpeza pendente, ver ACOES)|fechar, tag|
+| G8751 |  #1751   fix(eventos): fato sem destino ativo fica na outbox em   | C | **C** |a migration esta em `20270372000000_evento_sem_destino_fica_na_outbox.sql`; falta a conferencia `evento_sem_destino_fica_na_outbox_assertions.sql`, que nao tem equivalente|separar a conferencia|
+| G8747 |  #1747   chore(main): release 1.18.0  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8745 |  #1745   chore(db): versiona na main o despachante de eventos e   | C | **A** |`20270248000000_religa_aviso_de_venda_fechada.sql` + `20270249000000_cron_eventos_despachante.sql`|fechar, tag|
+| G8742 |  #1742   fix(ci): asserção do bucket winloss lê o ledger pelo no  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8735 |  #1735   fix(db): botao Encerrar alcada passa a encerrar de verd  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8734 |  #1734   feat(db): cadencia reagenda tentativa de verdade (resga  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8732 |  #1732   fix(db): liga semanal de /arena ganha alimentador de XP  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8731 |  #1731   fix(clientes): liga os produtores de cliente/renovacao   | C | **A** |`20270246000000_espelha_atividade_na_conta.sql`|fechar, tag|
+| G8730 |  #1730   feat(analytics): cadastro de orcamento por origem de le  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8729 |  #1729   feat(analytics): agregador de uso de produto alimenta o  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8728 |  #1728   feat(pricing): Radar de Concorrencia ganha o cadastro d  | C | **A** |`20270247000000_preco_de_concorrente_ganha_quem_escreve.sql`|fechar, tag|
+| G8727 |  #1727   feat(win-loss): registra o desfecho da venda em deal_ou  | C | **A** |`20270250000000_registra_desfecho_da_venda.sql`|fechar, tag|
+| G8726 |  #1726   feat(barramento): pedido avisa a etapa no barramento (r  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8725 |  #1725   feat(infra): cron do eventos-despachante (resgate da #1  | C | **A** |`20270249000000_cron_eventos_despachante.sql`|fechar, tag|
+| G8724 |  #1724   fix(db): religa o aviso de venda fechada sem trigger (r  | C | **A** |`20270248000000_religa_aviso_de_venda_fechada.sql`|fechar, tag|
+| G8720 |  #1720   chore(types): sincroniza types.ts e schema.sql com o ba  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8719 |  #1719   chore(main): release 1.18.0  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8718 |  #1718   chore(types): sincroniza types.ts com o banco oficial (  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8717 |  #1717   chore(types): sincroniza types.ts com o banco oficial  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8705 |  #1705   Pedido passa a avisar a etapa no barramento (champions.  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8703 |  #1703   chore(deps): bump @simplewebauthn/server from 14.2.0 to  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8697 |  #1697   chore(deps-dev): bump the build-tools group with 3 upda  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8682 |  #1682   feat(win-loss): registra o desfecho da venda em deal_ou  | C | **A** |`20270250000000_registra_desfecho_da_venda.sql`|fechar, tag|
+| G8681 |  #1681   Radar de Concorrência ganha o cadastro de preço que nun  | C | **A** |`20270247000000_preco_de_concorrente_ganha_quem_escreve.sql`|fechar, tag|
+| G8680 |  #1680   Resumo de uso de produto ganha o agregador que faltava   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8679 |  #1679   feat(analytics): cadastro de orçamento por origem dá pr  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8678 |  #1678   Cliente/renovação: liga os três produtores que faltavam  | C | **A** |`20270246000000_espelha_atividade_na_conta.sql`|fechar, tag|
+| G8675 |  #1675   fix(db): a liga semanal de /arena era um ranking de zer  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8673 |  #1673   [SUBSTITUÍDA PELA #1675] fix(db): a liga semanal de /ar  | C | **A** |substituida pela #1675; o conteudo esta em `20270244000000_liga_semanal_ganha_alimentador.sql` + `20270260000000_cron_auto_teste_de_integracoes.sql`|fechar, tag|
+| G8666 |  #1666   feat(segurança): o aviso de e-mail de login em disposit  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8665 |  #1665   Quem fecha venda volta a avisar a equipe: o trigger do   | C | **A** |`20270248000000_religa_aviso_de_venda_fechada.sql`|fechar, tag|
+| G8658 |  #1658   Suíte E2E quote-to-sale volta a semear e limpar orçamen  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8626 |  #1626   feat(db): a regra "tentar de novo em N horas" da cadênc  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8616 |  #1616   ci(db): gate do schema.sql isenta migration que não mud  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8612 |  #1612   fix(db): botão Encerrar alçada passa a encerrar de verd  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8610 |  #1610   chore(db): agenda o cron de 1 min do eventos-despachant  | C | **A** |`20270249000000_cron_eventos_despachante.sql`|fechar, tag|
+| G8608 |  #1608   chore(ui): Bitrix24 despacha o rótulo de sync que a edg  | C | **A** |Bitrix24 **nao faz parte do ecossistema** (ordem do dono) e nao existe nenhuma `functions/bitrix24-*` nem `Bitrix24Tab` na main; nao se resgata|fechar, tag|
+| G8606 |  #1606   fix(ci): gate de migrations acusa colisão de versão ent  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8590 |  #1590   chore(main): release 1.18.0  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8584 |  #1584   fix(db): assercao de ACL do lockout volta a refletir o   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8583 |  #1583   fix(db): reverte grant de lockout para anon, que reabri  | C | **A** |o pedido era *revogar* o grant de lockout para anon; a main tem `20270106000000_revoga_anon_consulta_de_lockout.sql` + `20270114000000_lockout_por_email_do_jwt.sql` + `20270252000000_corrige_guarda_de_jwt_no_lockout_anonimo.sql`. A `20270118000000_restaura_grant_lockout_para_anon.sql` faz o **oposto** (reaplica o grant), por decisao posterior - resgatar a #1583 desfaria isso|fechar, tag|
+| G8582 |  #1582   chore(types): sincroniza types.ts com o banco oficial  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8579 |  #1579   fix(tests): devolve prova de aprovacao e JWT completo a  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8573 |  #1573   feat(crm): calendário de feriados ganha tela e fecha a   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8568 |  #1568   feat(crm): liga a página completa do Bitrix24, que exis  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8567 |  #1567   fix(db): reconcilia o ledger de migrations aplicadas no  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8566 |  #1566   fix(db): funcao de trigger deixa de ser chamavel por an  | C | **A** |`20270116000000_fecha_funcoes_de_trigger_para_anon.sql`|fechar, tag|
+| G8564 |  #1564   fix(db): purge diário de relatórios de CSP volta a roda  | C | **A** |`20270115000000_corrige_purge_de_csp_no_cron.sql`|fechar, tag|
+| G8563 |  #1563   fix(test): destrava o CI alinhando 3 suítes com as regr  | C | **A** |`20270117000000_restaura_execute_record_successful_login.sql`|fechar, tag|
+| G8562 |  #1562   fix(db): lockout de login volta a funcionar e fecha a e  | C | **A** |`20270114000000_lockout_por_email_do_jwt.sql`; a conferencia `approval_quorum_assertions.sql` virou `supabase/tests/quorum_aprovacao_assertions.sql`|fechar, tag|
+| G8560 |  #1560   fix(ci): passa --yes ao publicar secrets, que travava o  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8552 |  #1552   fix(ui): devolve a folga do ratchet de complexidade con  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8551 |  #1551   fix: limpa o lint herdado da main e conserta o gerador   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8549 |  #1549   fix(lint): limpa warnings herdados de complexidade e fo  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8548 |  #1548   fix(db): schema.sql completo e regenerado a partir do b  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8547 |  #1547   fix(ui): devolve a folga do ratchet de complexidade con  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8546 |  #1546   fix(schema): restaura o bloco de indices no gerador do   | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
+| G8545 |  #1545   chore: atualiza #1537 com a main e regenera rotas.json  | C | **A** |diff da PR inteiro contra a main = 0 arquivos novos (`git diff --name-status <merge-base> <head>` -> nenhum arquivo ausente)|fechar, tag|
 | G91001 | #1001 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91002 | #1002 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91003 | #1003 | - | A | nenhum blob ausente na main | fechar, tag |
