@@ -1,12 +1,23 @@
+<<<<<<< HEAD
 # Graph Report - kit-rebase  (2026-12-30)
 
 ## Corpus Check
 - 5164 files · ~4,680,879 words
+=======
+# Graph Report - p17-finance  (2026-12-30)
+
+## Corpus Check
+- 5163 files · ~4,679,074 words
+>>>>>>> 861bb4894 (feat(eventos): destino do Finance para pedido formalizado nasce desligado)
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 38 file(s) not represented in the graph (top: .csv 13, (none) 10, .toml 6)
 
 ## Summary
+<<<<<<< HEAD
 - 36633 nodes · 103438 edges · 1719 communities (1158 shown, 561 thin omitted)
+=======
+- 36629 nodes · 103410 edges · 1776 communities (1209 shown, 567 thin omitted)
+>>>>>>> 861bb4894 (feat(eventos): destino do Finance para pedido formalizado nasce desligado)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1339 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
@@ -1296,7 +1307,11 @@
 ## Import Cycles
 - None detected.
 
+<<<<<<< HEAD
 ## Communities (1719 total, 561 thin omitted)
+=======
+## Communities (1776 total, 567 thin omitted)
+>>>>>>> 861bb4894 (feat(eventos): destino do Finance para pedido formalizado nasce desligado)
 
 ### Community 0 - "Card"
 Cohesion: 0.01
@@ -5933,7 +5948,11 @@ Nodes (3): 2.1 Sessão 1 (baseline original — SHA `56cf2306`), 2.2 Sessão 3 �
 ## Knowledge Gaps
 - **16 isolated node(s):** `PATH`, `@/views/Home.vue`, `ADR-0009`, `ADR-0018`, `RFC-4180` (+11 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 15917 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+<<<<<<< HEAD
 - **561 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+=======
+- **567 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+>>>>>>> 861bb4894 (feat(eventos): destino do Finance para pedido formalizado nasce desligado)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
