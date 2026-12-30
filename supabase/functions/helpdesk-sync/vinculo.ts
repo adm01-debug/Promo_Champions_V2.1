@@ -171,3 +171,16 @@ export async function paginarPorCursor<T>(
 
   return { itens, truncado: true, paginas: pagina };
 }
+
+export type Provider = "zendesk" | "intercom" | "freshdesk";
+
+const CREDENCIAIS: Record<Provider, string[]> = {
+  zendesk: ["ZENDESK_DOMAIN", "ZENDESK_EMAIL", "ZENDESK_API_TOKEN"],
+  intercom: ["INTERCOM_ACCESS_TOKEN"],
+  freshdesk: ["FRESHDESK_DOMAIN", "FRESHDESK_API_KEY"],
+};
+
+/** Provedores com todas as credenciais. A rotina diaria sincroniza estes; sem nenhum, nao ha o que fazer. */
+export function provedoresConfigurados(ler: (nome: string) => string | undefined): Provider[] {
+  return (Object.keys(CREDENCIAIS) as Provider[]).filter((p) => CREDENCIAIS[p].every((nome) => ler(nome)));
+}
