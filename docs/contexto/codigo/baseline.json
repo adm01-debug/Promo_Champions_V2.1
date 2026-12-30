@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
+  "commit": "2376ac0f412422922207bad1c01fba6776c1c99b",
   "branch": "main",
-  "data_commit": "2026-12-30T03:41:42Z",
+  "data_commit": "2026-12-30T06:12:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2376ac0",
+    "data": "2026-12-30",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1936)"
+   },
    {
     "sha": "63131d8",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "883fc9f",
     "data": "2026-12-29",
     "assunto": "fix(types): funcoes novas ficam em public, e nao em graphql_public"
-   },
-   {
-    "sha": "84bca55",
-    "data": "2026-12-29",
-    "assunto": "feat(contas): acesso segue o DP, par confirmado e item sem valor (367 a 369)"
    }
   ],
   "arquivos_mudados_7d": 591,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 341
+    "commits": 340
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 35
+    "commits": 36
    },
    {
     "autor": "dependabot[bot]",

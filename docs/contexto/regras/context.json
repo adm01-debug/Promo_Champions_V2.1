@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
+  "sha": "2376ac0f412422922207bad1c01fba6776c1c99b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 04:16 UTC",
+  "generated_at": "2026-12-30 09:13 UTC",
   "files_total": 5209,
   "code_files": 4745,
   "code_lines": 688738
@@ -422617,10 +422617,20 @@
   }
  },
  "git": {
-  "sha": "63131d8ec7f48056e75188729c2d8ca88d48e4a9",
+  "sha": "2376ac0f412422922207bad1c01fba6776c1c99b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2376ac0",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#1936)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "63131d8",
     "date": "2026-12-30",
@@ -422936,13 +422946,6 @@
     "author": "adm01-debug",
     "subject": "Junta a main: #1918",
     "files": []
-   },
-   {
-    "sha": "6acfe90",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1918 from adm01-debug/claude/fix-rotina-das-ligas-261228-1755",
-    "files": []
    }
   ],
   "hot_files": [
@@ -423019,11 +423022,11 @@
     2
    ],
    [
-    "supabase/migrations/20270380000000_xp_da_cadencia_grava_historico.sql",
+    "graphify-out/GRAPH_REPORT.md",
     1
    ],
    [
-    "supabase/migrations/20270381000000_registra_xp_da_cadencia_sem_historico.sql",
+    "graphify-out/manifest.json",
     1
    ]
   ]
