@@ -1,4 +1,4 @@
--- types-drift: pre-migration - colunas novas em order_items (pessoas, grade_tamanhos) ainda nao existem no banco de producao.
+-- types-drift: pre-migration
 -- Nomes e tamanhos do kit personalizado dentro do pedido.
 --
 -- Antes: o pedido levava ao estoque so tecnica, local, cores e quantidade. Nome ou
@@ -6,6 +6,14 @@
 -- Agora: cada item do pedido aceita a lista de pessoas (nome, modelo e tamanho) e a
 -- grade de tamanhos acordada com o cliente; os dois seguem no pedido.formalizado.
 -- Lista vazia de nome e descartada; nada e inventado.
+--
+-- Saia com o numero 20270384, antes da 20270385. As duas recriam as mesmas tres
+-- funcoes inteiras, e rodar esta por ultimo apagava a regra da data do evento
+-- (data_evento/sem_evento) que a 20270385 grava. Renumerada: o conteudo dela e
+-- exatamente o aplicado desde a 20270385, mais os nomes e tamanhos do kit.
+--
+-- types-drift: pre-migration - colunas novas em order_items (pessoas, grade_tamanhos).
+
 
 alter table public.order_items add column if not exists pessoas jsonb;
 alter table public.order_items add column if not exists grade_tamanhos text;
