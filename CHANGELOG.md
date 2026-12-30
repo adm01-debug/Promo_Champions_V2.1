@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
+
+
+### Correções
+
+* **xp:** cadencia grava historico e reset da liga aceita o papel do servidor ([#1932](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1932)) ([cf9ac1c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/cf9ac1ce856f8efa3cc0c67a3bf34be0e6f09b7d))
+
 ## [1.22.1](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.0...promo-champions-v2-v1.22.1) (2026-12-29)
 
 
