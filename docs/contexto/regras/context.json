@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "45c3d169ec4213529acfd8b22e8f042ddb497702",
+  "sha": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 20:13 UTC",
-  "files_total": 5231,
-  "code_files": 4766,
-  "code_lines": 693898
+  "generated_at": "2026-12-30 20:42 UTC",
+  "files_total": 5236,
+  "code_files": 4768,
+  "code_lines": 694531
  },
  "version": "1.3.2",
- "facts_hash": "0a914a94e0869327",
+ "facts_hash": "bb8511cb59128045",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1847,
    ".ts": 1674,
-   ".sql": 1142,
+   ".sql": 1144,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -26515,6 +26515,20 @@
      {
       "name": "cortesia",
       "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "pessoas",
+      "type": "jsonb",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "grade_tamanhos",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -65650,7 +65664,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; q public.quotes%ROWTYPE; ev public.quote_client_approval_evidence%ROWTYPE; v_empresa text; v_cnpj text; v_dp text; v_meio text; v_tipo text; v_quando timestamptz; v_itens jsonb; v_entregas jsonb; v_n integer; v_sem_produto integer; v_sem_fornec integer; v_linha_torta integer; v_produtos numeric; v_frete numeric; v_falta text[] := '{}'; v_pendente_de_confirmacao boolean; BEGIN SELECT * INTO o FROM public.orders WHERE id = p_order_id; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO q FROM public.quotes WHERE id = o.quote_id; SELECT * INTO ev FROM public.quote_client_approval_evidence WHERE id = q.approval_evidence_id; SELECT COALESCE(NULLIF(btrim(o.cliente …",
@@ -65728,7 +65742,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; p jsonb; v_enviado timestamptz; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id; p := private.pedido_formalizado_montar(p_order_id); SELECT b.ocorrido_em INTO v_enviado FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado'; RETURN jsonb_build_object( 'formalizado', o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'), 'cancelado', o.status = 'cancelled', 'enviado_em', v_enviado, 'faltas', p->'faltas', 'tipo', p->'dado …",
@@ -65747,7 +65761,7 @@
     "args": "p_order_id uuid, p_dados jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); v_data_evento date; v_sem_evento boolean; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id:: …",
@@ -87294,6 +87308,7 @@
    "supabase/migrations/20270381000000_registra_xp_da_cadencia_sem_historico.sql",
    "supabase/migrations/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql",
    "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+   "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87400,6 +87415,7 @@
    "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
+   "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -123403,56 +123419,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_ler",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_secrets_missing",
     "src": "supabase/schema.sql"
@@ -124021,6 +123987,56 @@
     "function": "process_weekly_league_reset",
     "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
     "src": "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_ler",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
    }
   ],
   "seed": [
@@ -124296,6 +124312,8 @@
    "column:order_items.cortesia": "Brinde dado de graca de proposito. Vem do orcamento.",
    "table:private.colaborador_dp": "Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.",
    "column:orders.sem_evento": "Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica.",
+   "column:order_items.pessoas": "Nomes do kit personalizado deste item: [{\"nome\",\"modelo\",\"tamanho\"}]. Vazio quando o item nao tem lista.",
+   "column:order_items.grade_tamanhos": "Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou \"8 ao 12 anos\").",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -147870,8 +147888,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1032,
-   "lines": 110738,
+   "files": 1033,
+   "lines": 111061,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148080,8 +148098,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 4,
-   "lines": 149,
+   "files": 5,
+   "lines": 459,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148091,7 +148109,8 @@
     "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
     "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
     "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
-    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql"
+    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
+    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
    ]
   },
   {
@@ -266687,7 +266706,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; q public.quotes%ROWTYPE; ev public.quote_client_approval_evidence%ROWTYPE; v_empresa text; v_cnpj text; v_dp text; v_meio text; v_tipo text; v_quando timestamptz; v_itens jsonb; v_entregas jsonb; v_n integer; v_sem_produto integer; v_sem_fornec integer; v_linha_torta integer; v_produtos numeric; v_frete numeric; v_falta text[] := '{}'; v_pendente_de_confirmacao boolean; BEGIN SELECT * INTO o FROM public.orders WHERE id = p_order_id; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO q FROM public.quotes WHERE id = o.quote_id; SELECT * INTO ev FROM public.quote_client_approval_evidence WHERE id = q.approval_evidence_id; SELECT COALESCE(NULLIF(btrim(o.cliente …",
@@ -266765,7 +266784,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; p jsonb; v_enviado timestamptz; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id; p := private.pedido_formalizado_montar(p_order_id); SELECT b.ocorrido_em INTO v_enviado FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado'; RETURN jsonb_build_object( 'formalizado', o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'), 'cancelado', o.status = 'cancelled', 'enviado_em', v_enviado, 'faltas', p->'faltas', 'tipo', p->'dado …",
@@ -266784,7 +266803,7 @@
     "args": "p_order_id uuid, p_dados jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); v_data_evento date; v_sem_evento boolean; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id:: …",
@@ -272852,56 +272871,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_setores_ler",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "post_internal_edge_job",
     "msg": "internal_edge_job_secrets_missing",
     "src": "supabase/schema.sql"
@@ -273470,6 +273439,56 @@
     "function": "process_weekly_league_reset",
     "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
     "src": "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_ler",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
    }
   ],
   "db_generated": [
@@ -422201,6 +422220,10 @@
    "path": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
    "lines": 317
   },
+  "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql": {
+   "path": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+   "lines": 323
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422959,6 +422982,10 @@
   "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql": {
    "path": "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
    "lines": 5
+  },
+  "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql": {
+   "path": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+   "lines": 310
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -425215,10 +425242,34 @@
   }
  },
  "git": {
-  "sha": "45c3d169ec4213529acfd8b22e8f042ddb497702",
+  "sha": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "23f674f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+     "supabase/schema.sql",
+     "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+    ]
+   },
+   {
+    "sha": "2d4aa3f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "chore(garimpo): inventario da onda 3 — o que existe fora da main e o veredito de cada item (#1953)",
+    "files": [
+     "docs/garimpo/ACOES.md",
+     "docs/garimpo/F3-apagados-sem-veredito.md",
+     "docs/garimpo/INVENTARIO.md"
+    ]
+   },
    {
     "sha": "45c3d16",
     "date": "2026-12-30",
@@ -425585,39 +425636,20 @@
      "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
      "supabase/tests/item_sem_valor_assertions.sql"
     ]
-   },
-   {
-    "sha": "7ea38fb",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta a main: versoes de dependencia e arquivos gerados",
-    "files": []
-   },
-   {
-    "sha": "b7eefbe",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.22.0 (#1813)",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    13
+    14
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    5
+    6
    ],
    [
     "graphify-out/manifest.json",
-    5
+    6
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -425625,22 +425657,22 @@
    ],
    [
     "package-lock.json",
-    4
-   ],
-   [
-    "package.json",
-    4
-   ],
-   [
-    ".release-please-manifest.json",
     3
    ],
    [
-    "CHANGELOG.md",
+    "package.json",
     3
    ],
    [
     "docs/contratos/pedido-completo.md",
+    2
+   ],
+   [
+    ".release-please-manifest.json",
+    2
+   ],
+   [
+    "CHANGELOG.md",
     2
    ],
    [
@@ -425650,6 +425682,26 @@
    [
     "inventario/estado/rotas.json",
     2
+   ],
+   [
+    "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    1
+   ],
+   [
+    "docs/garimpo/ACOES.md",
+    1
+   ],
+   [
+    "docs/garimpo/F3-apagados-sem-veredito.md",
+    1
+   ],
+   [
+    "docs/garimpo/INVENTARIO.md",
+    1
    ],
    [
     "scripts/db-audit/legacy-ledger-versions.txt",
@@ -425665,26 +425717,6 @@
    ],
    [
     "src/components/orders/DadosDosSetoresCard.tsx",
-    1
-   ],
-   [
-    "src/components/orders/DadosDosSetoresForm.test.tsx",
-    1
-   ],
-   [
-    "src/components/orders/DadosDosSetoresForm.tsx",
-    1
-   ],
-   [
-    "src/hooks/orders/usePedidoSetores.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
-    1
-   ],
-   [
-    "src/hooks/admin/useCreditAnalysis.test.ts",
     1
    ]
   ]

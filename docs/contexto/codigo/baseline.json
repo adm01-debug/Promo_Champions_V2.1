@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "45c3d169ec4213529acfd8b22e8f042ddb497702",
+  "commit": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
   "branch": "main",
-  "data_commit": "2026-12-30T19:22:37Z",
+  "data_commit": "2026-12-30T17:41:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "23f674f",
+    "data": "2026-12-30",
+    "assunto": "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)"
+   },
+   {
+    "sha": "2d4aa3f",
+    "data": "2026-12-30",
+    "assunto": "chore(garimpo): inventario da onda 3 — o que existe fora da main e o veredito de cada item (#1953)"
+   },
    {
     "sha": "45c3d16",
     "data": "2026-12-30",
@@ -121,19 +131,9 @@
     "sha": "79da094",
     "data": "2026-12-29",
     "assunto": "Junta a main com o lote de dezessete versoes"
-   },
-   {
-    "sha": "9a0ab7a",
-    "data": "2026-12-29",
-    "assunto": "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715"
-   },
-   {
-    "sha": "39a89d7",
-    "data": "2026-12-29",
-    "assunto": "Junta o commit final do lote de dezessete versoes"
    }
   ],
-  "arquivos_mudados_7d": 596,
+  "arquivos_mudados_7d": 601,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 27
+    "mudancas": 26
    },
    {
     "arquivo": "deno.lock",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 12
+    "mudancas": 11
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5226,
+  "arquivos_total": 5231,
   "arquivos_codigo": 3624,
   "linhas_codigo": 593962,
   "rotas": 189,
@@ -330,12 +330,12 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1032,
+  "migrations": 1033,
   "cron_jobs": 81,
   "testes": 838,
   "workflows": 35,
   "scripts": 91,
-  "docs_md": 317
+  "docs_md": 320
  },
  "por_pasta": {
   "commitlint.config.js": {

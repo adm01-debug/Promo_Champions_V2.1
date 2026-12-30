@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1032,
+ "migrations": 1033,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -31398,6 +31398,13 @@
      "default": null,
      "ref": null
     },
+    "grade_tamanhos": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "gravacao_definida_em": {
      "tipo": "timestamptz",
      "nn": false,
@@ -31448,6 +31455,13 @@
      "ref": "orders"
     },
     "personalizacao": {
+     "tipo": "jsonb",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "pessoas": {
      "tipo": "jsonb",
      "nn": false,
      "pk": false,
