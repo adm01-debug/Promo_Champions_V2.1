@@ -1,6 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
+import {
+  EntradaAnalyzeWinLoss,
+  lerEntradaInterna,
+} from '../_shared/entrada-interna.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { enforceRateLimit, rateLimitUserKey } from '../_shared/rate-limit.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
@@ -162,7 +166,7 @@ export async function decideCaller(
 }
 
 Deno.serve(
-  withRequestId('analyze-win-loss', async (req, _ctx) => {
+  withRequestId('analyze-win-loss', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
@@ -185,17 +189,12 @@ Deno.serve(
       if (erro === 'unauthorized') throw new UnauthorizedError('invalid_or_expired_token');
 
       // Mode: explain — returns AI explanation for a single insight, no DB writes.
-      let body: {
-        mode?: string;
-        insight_id?: string;
-        title?: string;
-        description?: string;
-      } = {};
-      try {
-        body = await req.json();
-      } catch {
-        /* no body */
-      }
+      const entrada = await lerEntradaInterna(req, EntradaAnalyzeWinLoss, {
+        requestId: ctx.requestId,
+        corsHeaders,
+      });
+      if (!entrada.ok) return entrada.resposta;
+      const body = entrada.dados;
 
       if (body.mode === 'explain') {
         if (!LOVABLE_API_KEY) {

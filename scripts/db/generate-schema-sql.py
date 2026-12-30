@@ -72,6 +72,17 @@ for e in enums: A("DO $$ BEGIN\n  CREATE TYPE %s.%s AS ENUM (%s);\nEXCEPTION WHE
 seqs=q("select n.nspname as sch, c.relname as nome, s.seqstart as st, s.seqincrement as inc, s.seqmin as mn, s.seqmax as mx, s.seqcache as cache, s.seqcycle as cyc from pg_sequence s join pg_class c on c.oid=s.seqrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') order by 1,2")
 A("\n-- ==========================================================\n-- 3. SEQUENCES\n-- ==========================================================\n")
 for s in seqs: A("CREATE SEQUENCE IF NOT EXISTS %s.%s AS bigint INCREMENT BY %s MINVALUE %s MAXVALUE %s START WITH %s CACHE %s%s;\n" % (s['sch'],s['nome'],s['inc'],s['mn'],s['mx'],s['st'],s['cache'],' CYCLE' if s['cyc'] else ''))
+# 3.1. FUNCOES, antes das tabelas. Colunas `generated always as (...)` chamam
+# funcao no proprio CREATE TABLE (public.quote_client_approval_evidence usa
+# is_free_email_domain em is_free_email). Com a secao 8 no fim do arquivo o
+# CREATE TABLE falhava com "function does not exist" e levava junto os ~40
+# ALTER TABLE daquela tabela, deixando o banco reconstruido sem ela. A secao 8
+# continua repetindo todas as funcoes no fim, porque corpo de funcao pode
+# referenciar outra funcao -- e `check_function_bodies = false` ja desliga a
+# validacao.
+fns=q("select pg_get_functiondef(p.oid) as def from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','private') order by 1")
+A("\n-- ==========================================================\n-- 3.1 FUNCOES ANTES DAS TABELAS (%d)\n-- ==========================================================\n"%len(fns))
+for f in fns: A(f['def'].rstrip().rstrip(';')+';\n\n')
 # colunas com format_type exato (preserva vector(768), numeric(p,s), varchar(n))
 cols=q("""select n.nspname as sch, c.relname as tbl, a.attname as col,
   format_type(a.atttypid, a.atttypmod) as tipo,
@@ -119,11 +130,14 @@ for (sch,tbl),itens in ct.items():
     for c in itens: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(sch,tbl,c['nome'],c['def']))
 A("\n-- ==========================================================\n-- 6. FOREIGN KEYS\n-- ==========================================================\n")
 for c in cfk: A('ALTER TABLE ONLY %s.%s ADD CONSTRAINT %s %s;\n'%(c['sch'],c['tbl'],c['nome'],c['def']))
-views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='v' order by 1,2")
+views=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def, coalesce(array_to_string(c.reloptions,','),'') as opts from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='v' order by 1,2")
 mvs=q("select n.nspname as sch, c.relname as nome, pg_get_viewdef(c.oid) as def from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relkind='m' order by 1,2")
 L1="\n-- ==========================================================\n-- %s\n-- ==========================================================\n"
+VIEWOPT=' WITH (security_invoker = true)'
 A(L1 % ('7. VIEWS (%d)' % len(views)))
-for v in views: A('CREATE OR REPLACE VIEW %s.%s AS\n%s;\n\n'%(v['sch'],v['nome'],v['def'].rstrip()))
+for v in views:
+    # security_invoker: a view roda com os direitos de quem consulta, nao do dono.
+    A('CREATE OR REPLACE VIEW %s.%s%s AS\n%s;\n\n'%(v['sch'],v['nome'],VIEWOPT, v['def'].rstrip()))
 A(L1 % ('7.1 MATERIALIZED VIEWS (%d)' % len(mvs)))
 for m in mvs: A('CREATE MATERIALIZED VIEW IF NOT EXISTS %s.%s AS\n%s;\n\n'%(m['sch'],m['nome'],m['def'].strip().rstrip(';')))
 idx=q("select pg_get_indexdef(i.indexrelid) as def from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','private') and c.relname not in (select conname from pg_constraint) order by 1")
@@ -199,6 +213,14 @@ for d in q("select n.nspname as sch, pg_get_userbyid(d.defaclrole) as dono, d.de
 A("\n-- ==========================================================\n-- 15. ALTER DEFAULT PRIVILEGES (%d)\n-- ==========================================================\n"%len(dm))
 for d in dm: A(d+'\n')
 
+# 16. EVENT TRIGGERS (disparam em DDL, nao em tabela: ficam fora de pg_trigger)
+evt=q("select evtname as nome, evtevent as evento, pg_get_userbyid(evtowner) as dono, evtenabled as st, e.evtfoid::regproc as func, obj_description(e.oid,'pg_event_trigger') as txt from pg_event_trigger e order by evtname")
+A("\n-- ==========================================================\n-- 16. EVENT TRIGGERS (%d)\n-- ==========================================================\n"%len(evt))
+for e in evt:
+    st={'O':'ENABLE','D':'DISABLE','R':'ENABLE REPLICA','A':'ENABLE ALWAYS'}.get(e['st'] or 'O','ENABLE')
+    A('CREATE EVENT TRIGGER "%s" ON %s EXECUTE FUNCTION %s();\nALTER EVENT TRIGGER "%s" OWNER TO %s;\nALTER EVENT TRIGGER "%s" %s;\n'%(e['nome'],e['evento'],e['func'],e['nome'],e['dono'],e['nome'],st))
+    if e['txt']: A('COMMENT ON EVENT TRIGGER "%s" IS %s;\n'%(e['nome'],esc(e['txt'])))
+
 texto=''.join(L)
 open(OUT,'w',encoding='utf-8').write(texto)
-print("gerado:",len(texto),"bytes,",texto.count(chr(10)),"linhas | ext=%d enums=%d tab=%d cons=%d fk=%d idx=%d fn=%d views=%d mv=%d trg=%d rls=%d pol=%d grants=%d revoke=%d cmt=%d dacl=%d"%(len(ext),len(enums),len(tab),sum(len(v) for v in ct.values()),len(cfk),len(idx),len(fns),len(views),len(mvs),len(trg),len(rls),len(pol),len(grants),len(rl),len(cm),len(dm)))
+print("gerado:",len(texto),"bytes,",texto.count(chr(10)),"linhas | evt=%d ext=%d enums=%d tab=%d cons=%d fk=%d idx=%d fn=%d views=%d mv=%d trg=%d rls=%d pol=%d grants=%d revoke=%d cmt=%d dacl=%d"%(len(evt),len(ext),len(enums),len(tab),sum(len(v) for v in ct.values()),len(cfk),len(idx),len(fns),len(views),len(mvs),len(trg),len(rls),len(pol),len(grants),len(rl),len(cm),len(dm)))
