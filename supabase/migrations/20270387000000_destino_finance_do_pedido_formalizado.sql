@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Destino do Financeiro para `pedido.formalizado`, cadastrado DESLIGADO (E270, roteiro 20).
 --
 -- Causa: o aviso de pedido formalizado nao tem para onde ir no Finance; o destino nem existe.
