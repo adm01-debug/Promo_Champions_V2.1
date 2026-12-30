@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e2df2ec702306f334c89777e83a0f65c548bfcb7",
+  "sha": "45c3d169ec4213529acfd8b22e8f042ddb497702",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 19:04 UTC",
+  "generated_at": "2026-12-30 20:13 UTC",
   "files_total": 5231,
   "code_files": 4766,
   "code_lines": 693898
  },
  "version": "1.3.2",
- "facts_hash": "143584ba1c9982ad",
+ "facts_hash": "0a914a94e0869327",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26209,13 +26209,6 @@
       "src": "supabase/schema.sql"
      },
      {
-      "name": "sem_evento",
-      "type": "boolean default false not null",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
       "name": "tipo_pedido",
       "type": "text",
       "fk": "",
@@ -26323,6 +26316,13 @@
      {
       "name": "modo_fiscal_a_conferir",
       "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sem_evento",
+      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -425215,10 +425215,20 @@
   }
  },
  "git": {
-  "sha": "e2df2ec702306f334c89777e83a0f65c548bfcb7",
+  "sha": "45c3d169ec4213529acfd8b22e8f042ddb497702",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "45c3d16",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "e2df2ec",
     "date": "2026-12-30",
@@ -425593,16 +425603,6 @@
      "CHANGELOG.md",
      "package-lock.json",
      "package.json"
-    ]
-   },
-   {
-    "sha": "a625c1e",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
     ]
    }
   ],

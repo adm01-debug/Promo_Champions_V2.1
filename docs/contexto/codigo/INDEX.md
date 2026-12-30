@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e2df2ec702306f334c89777e83a0f65c548bfcb7` (2026-12-30T16:01:00-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `45c3d169ec4213529acfd8b22e8f042ddb497702` (2026-12-30T19:22:37Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5226 |
 | arquivos_codigo | 3624 |
-| linhas_codigo | 593959 |
+| linhas_codigo | 593962 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -683,18 +683,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36663 nós · 103308 arestas · 1785 comunidades · grafo do commit `e2df2ec7`
+- 36663 nós · 103308 arestas · 1785 comunidades · grafo do commit `45c3d169`
 - comunidades maiores: schema.sql (1311), Card (885), cn (707), public (638), Parcial (501) (495), Badge (477), react (455), public.sales (444), @tanstack/react-query (441), getCorsHeaders (399), Índice (394), lucide-react (388)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (112)
+- supabase/schema.sql (113)
 - inventario/estado/rotas.json (61)
-- src/integrations/supabase/types.ts (48)
+- src/integrations/supabase/types.ts (49)
 - docs/API.md (34)
-- package.json (30)
-- package-lock.json (28)
+- package.json (29)
+- package-lock.json (27)
 - deno.lock (18)
 - scripts/db-audit/legacy-ledger-versions.txt (13)
 - .github/workflows/pr-checks.yml (12)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `45c3d16` chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)
 - 2026-12-30 `e2df2ec` fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)
 - 2026-12-30 `a980ab3` chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)
 - 2026-12-30 `0c92f2e` feat: pedido so formaliza com a data do evento ou com a marca "sem evento" (E732) (#1943)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `2376ac0` chore: atualiza o grafo do Graphify [auto] (#1936)
 - 2026-12-30 `63131d8` chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)
 - 2026-12-29 `cf9ac1c` fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)
-- 2026-12-30 `51d6d54` chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
