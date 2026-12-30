@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a0d4af87d2` · branch `main` · 2026-12-30 22:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f80f56b56c` · branch `main` · 2026-12-30 22:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3860,6 +3860,7 @@ _nenhum item encontrado_
 | `WINDOW_DAYS` | `90` | `src/components/email/RecoveryRateCard.tsx` |
 | `NOME_DO_FILTRO_MAX` | `60` | `src/components/filters/nomeDoFiltro.ts` |
 | `MAX` | `25` | `src/components/lead-routing/CapacityDashboard.tsx` |
+| `CAMPO` | `'h-9'` | `src/components/orders/NomesETamanhosDoItem.tsx` |
 | `DEFAULT_FPS_THRESHOLD` | `45` | `src/components/performance/PerformanceMonitor.tsx` |
 | `DEFAULT_RENDER_THRESHOLD` | `32` | `src/components/performance/PerformanceMonitor.tsx` |
 | `ALERTS_LIMIT` | `10` | `src/components/pricing/MarginAlertsCard.tsx` |
@@ -4126,8 +4127,7 @@ _nenhum item encontrado_
 | `MAX_TRANSCRIPT_LENGTH` | `20` | `supabase/functions/analyze-call/index.ts` |
 | `WINDOW_SECONDS` | `30` | `supabase/functions/analyze-sentiment-timeline/index.ts` |
 | `REASSIGNMENT_BATCH_SIZE` | `20` | `supabase/functions/auto-reassign-inactive/index.ts` |
-| `MAX_ATTEMPTS` | `5` | `supabase/functions/check-v4-callback-alerts/index.ts` |
-| … +168 linhas — lista completa em `context.json` | | |
+| … +169 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -5164,7 +5164,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5262 testes em 709 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5264 testes em 710 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5468,7 +5468,7 @@ _nenhum item encontrado_
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
 | `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
-| … +409 linhas — lista completa em `context.json` | | |
+| … +410 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

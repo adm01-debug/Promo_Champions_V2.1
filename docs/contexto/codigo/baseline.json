@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a0d4af87d2600d81a597aa340b64a72e121b4ccd",
+  "commit": "f80f56b56ca36f9c8c98ca477ec972194fee71ae",
   "branch": "main",
-  "data_commit": "2026-12-30T21:21:55Z",
+  "data_commit": "2026-12-30T19:22:01-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f80f56b",
+    "data": "2026-12-30",
+    "assunto": "Nomes e tamanhos do kit personalizado no pedido (#1944)"
+   },
    {
     "sha": "a0d4af8",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "21b124c",
     "data": "2026-12-29",
     "assunto": "[DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)"
-   },
-   {
-    "sha": "35a6985",
-    "data": "2026-12-29",
-    "assunto": "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2"
    }
   ],
-  "arquivos_mudados_7d": 602,
+  "arquivos_mudados_7d": 604,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "pasta": "src/hooks/race",
@@ -188,11 +188,11 @@
     "mudancas": 57
    },
    {
-    "pasta": "src/pages/admin",
-    "mudancas": 55
+    "pasta": "src/hooks/sales",
+    "mudancas": 54
    },
    {
-    "pasta": "src/hooks/sales",
+    "pasta": "src/pages/admin",
     "mudancas": 54
    }
   ],
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -286,15 +286,15 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/config.toml",
-    "mudancas": 7
-   },
-   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 7
    },
    {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "docs/contratos/pedido-completo.md",
     "mudancas": 6
    }
   ],
@@ -318,21 +318,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5233,
-  "arquivos_codigo": 3624,
-  "linhas_codigo": 593968,
+  "arquivos_total": 5235,
+  "arquivos_codigo": 3626,
+  "linhas_codigo": 594186,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 208,
-  "componentes": 1458,
+  "componentes": 1459,
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
   "migrations": 1034,
   "cron_jobs": 81,
-  "testes": 838,
+  "testes": 839,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1622,
-   "linhas": 244125
+   "arquivos": 1624,
+   "linhas": 244329
   },
   "src/config": {
    "arquivos": 7,
@@ -676,7 +676,7 @@
   },
   "src/hooks": {
    "arquivos": 793,
-   "linhas": 94773
+   "linhas": 94787
   },
   "src/integrations": {
    "arquivos": 5,

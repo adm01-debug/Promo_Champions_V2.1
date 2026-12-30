@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1458,
+ "total": 1459,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -11286,7 +11286,7 @@
     "DadosDosSetoresCard"
    ],
    "export_default": null,
-   "linhas": 122,
+   "linhas": 132,
    "dominio": "components/orders",
    "hooks_locais": [
     "usePedidoSetores"
@@ -11302,7 +11302,7 @@
     "DadosDosSetoresForm"
    ],
    "export_default": null,
-   "linhas": 284,
+   "linhas": 315,
    "dominio": "components/orders",
    "hooks_locais": [
     "useGravarPedidoSetores"
@@ -11359,6 +11359,20 @@
    "hooks_locais": [
     "usePedidoFatos"
    ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/orders/NomesETamanhosDoItem.tsx",
+   "exports": [
+    "NomesETamanhosDoItem"
+   ],
+   "export_default": null,
+   "linhas": 113,
+   "dominio": "components/orders",
+   "hooks_locais": [],
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
@@ -18097,7 +18111,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 670,
+   "usado_por": 671,
    "orfao": false
   },
   {
@@ -18271,7 +18285,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 255,
+   "usado_por": 256,
    "orfao": false
   },
   {
@@ -18285,7 +18299,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 205,
+   "usado_por": 206,
    "orfao": false
   },
   {

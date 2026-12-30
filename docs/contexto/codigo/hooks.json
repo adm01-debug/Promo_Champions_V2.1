@@ -6727,7 +6727,7 @@
     "useGravarPedidoSetores",
     "usePedidoSetores"
    ],
-   "linhas": 119,
+   "linhas": 133,
    "dominio": "hooks/orders",
    "tabelas": [],
    "rpcs": [
@@ -6741,12 +6741,13 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/orders/DadosDosSetoresCard.tsx",
-    "src/components/orders/DadosDosSetoresForm.tsx"
+    "src/components/orders/DadosDosSetoresForm.tsx",
+    "src/components/orders/NomesETamanhosDoItem.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/orders/usePurchaseHistory.ts",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a0d4af87d2600d81a597aa340b64a72e121b4ccd` (2026-12-30T21:21:55Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f80f56b56ca36f9c8c98ca477ec972194fee71ae` (2026-12-30T19:22:01-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3522), SQL (1146), Markdown (320), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
+- linguagens: TypeScript (3524), SQL (1146), Markdown (320), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,31 +34,31 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 5233 |
-| arquivos_codigo | 3624 |
-| linhas_codigo | 593968 |
+| arquivos_total | 5235 |
+| arquivos_codigo | 3626 |
+| linhas_codigo | 594186 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
 | itens_menu | 185 |
 | modulos | 208 |
-| componentes | 1458 |
+| componentes | 1459 |
 | hooks | 601 |
 | edge_functions | 191 |
 | tabelas | 470 |
 | migrations | 1034 |
 | cron_jobs | 81 |
-| testes | 838 |
+| testes | 839 |
 | workflows | 35 |
 | scripts | 91 |
 | docs_md | 320 |
 
 ## Onde ficam as coisas
 - telas: src/pages (184)
-- componentes: src/components (1256), src/pages (193), src/contexts (7)
+- componentes: src/components (1257), src/pages (193), src/contexts (7)
 - hooks: src/hooks (580), src/components (13), src/contexts (6)
 - servicos_logica: src/lib (103), src/services (6), src/config (4)
-- testes: co-localizado (*.test) (656), tests/ (61), outro (24)
+- testes: co-localizado (*.test) (657), tests/ (61), outro (24)
 - edge_functions: supabase/functions
 - migrations: supabase/migrations
 - scripts: scripts/graphify (9), scripts/ci (5), scripts/inventario (5)
@@ -104,7 +104,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | components/multichannel | 0 | 0 | 11 | 21 | 5 | 10 |
 | components/navigation | 0 | 0 | 9 | 475 | 40 | 200 |
 | components/nlq | 0 | 0 | 5 | 1 | 1 | 0 |
-| components/orders | 0 | 0 | 17 | 37 | 2 | 14 |
+| components/orders | 0 | 0 | 18 | 37 | 2 | 14 |
 | components/pipeline | 0 | 0 | 33 | 84 | 6 | 39 |
 | components/pipeline-pulse | 0 | 0 | 7 | 2 | 1 | 1 |
 | components/playbooks | 0 | 0 | 6 | 8 | 0 | 3 |
@@ -683,14 +683,14 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36690 nós · 103381 arestas · 1750 comunidades · grafo do commit `a0d4af87`
-- comunidades maiores: schema.sql (1350), react (1049), Card (989), Button (943), public (667), Parcial (501) (495), public.quotes (493), public.sales (457), public.salespeople (434), Índice (394), PageTransition (377), @tanstack/react-query (361)
+- 36695 nós · 103408 arestas · 1743 comunidades · grafo do commit `f80f56b5`
+- comunidades maiores: schema.sql (1317), Card (1309), Button (876), public.sales (725), public (606), Badge (505), Parcial (501) (495), getCorsHeaders (430), SelectContent (425), public.orders (415), @tanstack/react-query (412), public.quotes (396)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/schema.sql (115)
-- inventario/estado/rotas.json (60)
+- inventario/estado/rotas.json (61)
 - src/integrations/supabase/types.ts (50)
 - docs/API.md (33)
 - package.json (26)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `f80f56b` Nomes e tamanhos do kit personalizado no pedido (#1944)
 - 2026-12-30 `a0d4af8` chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)
 - 2026-12-30 `77956b2` feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)
 - 2026-12-30 `ca0d671` chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `2f7c9db` feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)
 - 2026-12-30 `80cfa0b` test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)
 - 2026-12-30 `8295fba` chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)
-- 2026-12-30 `dc12be2` chore(main): release 1.22.2 (#1933)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
