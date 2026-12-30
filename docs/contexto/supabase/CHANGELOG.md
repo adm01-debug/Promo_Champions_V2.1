@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 19:11 UTC
+
+- **functions** alterado (6): `private.cnpj_limpo(p text)`, `private.entregas_limpas(p jsonb)`, `private.pedido_formalizado_montar(p_order_id uuid)`, `private.pedido_formalizado_publicar(p_order_id uuid)`, `private.pedido_setores_pode(p_order_id uuid)`, `public.pedido_setores_ler(p_order_id uuid)`
+- **migrations** adicionado (1): `20270385000000_20270385000000_data_do_evento_ou_sem_evento_no_pedido`
+
 ## 2026-12-30 18:15 UTC
 
 - **colunas** adicionado (1): `public.orders.sem_evento`

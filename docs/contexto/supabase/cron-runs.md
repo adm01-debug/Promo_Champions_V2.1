@@ -54,18 +54,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.05 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 17:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 13 · capture-rollback-snapshot-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.07 | 1 row |
-| 2026-12-30 18:05:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.07 | 1 row |
+| 2026-12-30 19:05:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 14 · purge-rollback-snapshots-daily
@@ -88,99 +88,99 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 18:20:00 | succeeded | 0.16 | 1 row |
 | 2026-12-30 17:20:00 | succeeded | 0.18 | 1 row |
 | 2026-12-30 16:20:00 | succeeded | 0.11 | 1 row |
-| 2026-12-30 15:20:00 | succeeded | 0.15 | 1 row |
 
 
 ## 17 · detect-stalled-cron-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:00:00 | succeeded | 0.14 | 1 row |
-| 2026-12-30 17:45:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.10 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.18 | 1 row |
+| 2026-12-30 18:45:00 | succeeded | 0.09 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.10 | 1 row |
 
 
 ## 29 · auto-task-queue-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.06 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 17:00:00 | succeeded | 0.17 | 1 row |
-| 2026-12-30 16:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 30 · detect-client-churn-alerts-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 18:15:00 | succeeded | 0.08 | 1 row |
 | 2026-12-30 17:15:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 16:15:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 15:15:00 | succeeded | 0.03 | 1 row |
 
 
 ## 36 · notify-v4-quote-status-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:11:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:06:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:01:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:06:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:01:00 | succeeded | 0.02 | 1 row |
 
 
 ## 37 · check-v4-callback-alerts-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:12:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 18:07:00 | succeeded | 0.01 | 1 row |
-| 2026-12-30 18:02:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:07:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:02:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:57:00 | succeeded | 0.03 | 1 row |
 
 
 ## 38 · cron-failure-alerter-10min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:50:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.08 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.08 | 1 row |
+| 2026-12-30 18:50:00 | succeeded | 0.03 | 1 row |
 
 
 ## 39 · process-call-recording-ingest-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:13:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.02 | 1 row |
 
 
 ## 40 · edge-retry-threshold-alert-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:02:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:47:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:32:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:02:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:47:00 | succeeded | 0.08 | 1 row |
+| 2026-12-30 18:32:00 | succeeded | 0.04 | 1 row |
 
 
 ## 41 · wal-health-alert-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:13:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:08:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:03:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:08:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:03:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 18:58:00 | succeeded | 0.03 | 1 row |
 
 
 ## 42 · winloss-webhook-health-monitor-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:03:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 17:48:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:33:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:03:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 18:48:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 18:33:00 | succeeded | 0.03 | 1 row |
 
 
 ## 44 · webvitals-regression-alert-daily
@@ -228,27 +228,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:09:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 18:04:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:04:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:59:00 | succeeded | 0.02 | 1 row |
 
 
 ## 78 · process-cadence-tasks-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.07 | 1 row |
+| 2026-12-30 19:05:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 79 · process-scheduled-sends-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:04:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:49:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 17:34:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:04:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:49:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:34:00 | succeeded | 0.04 | 1 row |
 
 
 ## 80 · check-quote-expiration-daily
@@ -264,9 +264,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:05:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:50:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:35:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 18:50:00 | succeeded | 0.09 | 1 row |
+| 2026-12-30 18:35:00 | succeeded | 0.05 | 1 row |
 
 
 ## 82 · sdr-consecutive-alerts-daily
@@ -300,9 +300,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:12:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 18:07:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 18:02:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:07:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:02:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:57:00 | succeeded | 0.04 | 1 row |
 
 
 ## 86 · auto-reassign-inactive-daily
@@ -318,18 +318,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 17:00:00 | succeeded | 0.18 | 1 row |
-| 2026-12-30 16:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 88 · scheduled-reports-runner-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:10:00 | succeeded | 0.06 | 1 row |
 | 2026-12-30 18:10:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 17:10:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 16:10:00 | succeeded | 0.05 | 1 row |
 
 
 ## 95 · semantic-reindex-daily
@@ -345,27 +345,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:13:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.01 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.01 | 1 row |
 
 
 ## 126 · credit-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:13:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.02 | 1 row |
 
 
 ## 127 · winloss-webhook-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:11:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:06:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:56:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:06:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:56:00 | succeeded | 0.04 | 1 row |
 
 
 ## 250 · deal-risk-digest-daily
@@ -381,9 +381,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:01:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:46:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 17:31:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:01:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 18:46:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 18:31:00 | succeeded | 0.04 | 1 row |
 
 
 ## 253 · qbr-scheduler-daily
@@ -433,9 +433,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:10:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 18:10:00 | succeeded | 0.04 | 1 row |
 | 2026-12-30 17:10:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 16:10:00 | succeeded | 0.04 | 1 row |
 
 
 ## 261 · engagement-score-recompute-daily
@@ -487,27 +487,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 18:15:00 | succeeded | 0.10 | 1 row |
 | 2026-12-30 17:15:00 | succeeded | 0.03 | 1 row |
 | 2026-12-30 16:15:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 15:15:00 | succeeded | 0.05 | 1 row |
 
 
 ## 268 · slo-burn-rate-check-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:00:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:45:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.08 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.09 | 1 row |
+| 2026-12-30 18:45:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.08 | 1 row |
 
 
 ## 270 · webhook-outbox-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:12:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 18:07:00 | succeeded | 0.07 | 1 row |
-| 2026-12-30 17:57:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:07:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:57:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 18:52:00 | succeeded | 0.04 | 1 row |
 
 
 ## 271 · expansion-detector-daily
@@ -586,9 +586,9 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 18:15:00 | succeeded | 0.17 | 1 row |
 | 2026-12-30 17:15:00 | succeeded | 0.06 | 1 row |
 | 2026-12-30 16:15:00 | succeeded | 0.07 | 1 row |
-| 2026-12-30 15:15:00 | succeeded | 0.05 | 1 row |
 
 
 ## 289 · winloss-webhook-dispatcher-5min
@@ -604,27 +604,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.08 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.11 | 1 row |
-| 2026-12-30 18:10:00 | succeeded | 0.12 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.11 | 1 row |
+| 2026-12-30 19:08:00 | succeeded | 0.07 | 1 row |
+| 2026-12-30 19:06:00 | succeeded | 0.11 | 1 row |
 
 
 ## 292 · webhook-deliveries-reenvio
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 18:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:05:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 293 · error-log-alerter-10min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.08 | 1 row |
-| 2026-12-30 17:50:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.08 | 1 row |
+| 2026-12-30 18:50:00 | succeeded | 0.03 | 1 row |
 
 
 ## 294 · csp-reports-purge-diario
@@ -639,18 +639,18 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 18:09:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:04:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:04:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:59:00 | succeeded | 0.03 | 1 row |
 
 
 ## 305 · sales-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:13:00 | succeeded | 0.01 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.01 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.03 | 1 row |
 
 
 ## 306 · comissao_provisoria_vira_firme
@@ -675,27 +675,27 @@
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 18:05:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.07 | 1 row |
+| 2026-12-30 19:05:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.07 | 1 row |
 
 
 ## 312 · eventos-despachante-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:14:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:13:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 18:12:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 19:11:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:09:00 | succeeded | 0.02 | 1 row |
 
 
 ## 314 · expire-pending-approval-requests
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:00:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 17:45:00 | succeeded | 0.02 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 18:45:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.02 | 1 row |
 
 
 ## 315 · follow-up-rotina-diaria
@@ -716,42 +716,42 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.06 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.02 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.07 | 1 row |
-| 2026-12-30 17:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 318 · pedido-formalizado-pendentes-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.06 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:00:00 | succeeded | 0.05 | 1 row |
 
 
 ## 319 · acesso-dp-aplicar-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:07:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:52:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 17:37:00 | succeeded | 0.03 | 1 row |
+| 2026-12-30 19:07:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 18:52:00 | succeeded | 0.02 | 1 row |
+| 2026-12-30 18:37:00 | succeeded | 0.03 | 1 row |
 
 
 ## 320 · eventos-republicar-sem-destino
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2026-12-30 18:10:00 | succeeded | 0.06 | 1 row |
-| 2026-12-30 18:00:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 17:50:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:10:00 | succeeded | 0.05 | 1 row |
+| 2026-12-30 19:00:00 | succeeded | 0.04 | 1 row |
+| 2026-12-30 18:50:00 | succeeded | 0.04 | 1 row |
 
 
 ## 321 · lembrete-aprovacao-30min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2026-12-30 19:00:00 | succeeded | 0.16 | 1 row |
+| 2026-12-30 18:30:00 | succeeded | 0.10 | 1 row |
 | 2026-12-30 18:00:00 | succeeded | 0.16 | 1 row |
-| 2026-12-30 17:30:00 | succeeded | 0.13 | 1 row |
-| 2026-12-30 17:00:00 | succeeded | 0.13 | 1 row |
