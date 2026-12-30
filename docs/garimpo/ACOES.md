@@ -30,3 +30,38 @@ Fonte: `INVENTARIO.md` (mesma pasta). Prova do inventário: `garimpo_confere.py`
 
 - Devolver os lotes 1–4 e 8 (até 6 arquivos por PR, sem banco).
 - 2, 5, 6 e 7 vão em PR de banco/CI, com liberação do dono.
+
+## Fechado na rodada de 31/12 (F1b + F3b) - o que mudou
+
+Os 7 itens acima foram **reverificados por assunto** contra a main de hoje; 5 dos 7 estavam mal classificados:
+
+| Item | Antes | Agora | Prova |
+|---|---|---|---|
+| 1. bitrix24-sync | C pendente | **A** encerrado | Bitrix24 fora do ecossistema por ordem do dono; nenhuma `functions/bitrix24-*` na main |
+| 2. workflows edge-functions-* | C (CI) | **A** coberto | `pr-checks.yml` valida as functions; `deploy.yml` faz o bundle |
+| 5. comissao unica de 4% | C (dinheiro) | **A** ja na main | `20270337000000_comissao_unica_de_4_por_cento.sql` |
+| 6. enum sem bitrix | C | **A** ja na main | `20270278000000_integration_kind_sem_bitrix.sql` |
+| 7. barramento kit 0230 | C | **C** so a guarda | ver abaixo |
+| 3. csvImport (#1293) | C | **C** confirmado | segue sem par na main - resgatar |
+| 4. crons de renovacao (#944/#946/#1080/#1266) | C | **C** confirmado | conferir agendamento com outro nome |
+
+## Falta conserto - ordens de banco (achadas nesta rodada)
+
+1. **3 migrations na main sem `supabase/volta/`** - `20270375000000_acertos_depois_da_ordem_trocada.sql`,
+   `20270368000000_item_sem_valor_nao_vira_pedido.sql`, `20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql`.
+   As 6 migrations vizinhas (`20270380` a `20270387`) tem a volta. As 3 voltas prontas estao na **#1930**
+   (`supabase/volta/20270389500000_*.volta.sql` etc.) - reabrir a #1930 so com as voltas renumera
+   para o numero real. E o unico trabalho de banco que o garimpo ainda exige.
+2. **Guarda perdida na passagem 0.23.0 -> 0.23.1 do barramento** - `20270342000000_barramento_kit_0231.sql:1205`
+   chama `has_function_privilege('authenticated', v, ...)` com texto direto; a `0230` (PR #1875) tinha
+   `to_regprocedure(v)` antes, para funcao ausente barrar a conferencia em vez de estourar. Trazer de volta.
+3. **Duas copias identicas de migration** - `20270264000000_` e `20270297000000_sales_outbox_constraint_quarentena_e_historico.sql`
+   tem md5 igual (`a5946c2dc17656289a4cd3c3b5a4092e`). Decidir qual fica; a outra vira so comentario de referencia.
+
+## Sem substituto hoje (resgatar se o dono quiser a funcao de volta)
+
+24 componentes/hooks apagados sem equivalente: Bitrix24Tab, PullToRefresh, NotificationList, InAppAlert,
+OnboardingFlow (x2), DashboardSkeletons, EducationalTooltips, TrackSky, ComboExplosion, PerformancePanel,
+QueryPerformancePanel, CircuitBreakerTrendChart, HudAlert, SalesTestButton, ErrorMonitoring, TimesPerformance,
+AnimacoesDemo, RetryTestStatusPage, Client360PredictiveCards, DeleteCadenceDialog, WinProbabilityCalibratorPanel,
+useSalesAssistantHelpers. Detalhe em `F3-apagados-sem-veredito.md` (grupo `G50-E`).
