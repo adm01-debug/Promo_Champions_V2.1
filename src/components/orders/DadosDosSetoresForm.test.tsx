@@ -34,7 +34,10 @@ const abrir = (d: PedidoSetores) =>
 describe('DadosDosSetoresForm: data do evento', () => {
   it('manda a data quando o vendedor a informa', async () => {
     abrir(dados());
-    await userEvent.type(screen.getByLabelText('Data do evento do cliente'), '2027-02-10');
+    await userEvent.type(
+      screen.getByLabelText('Data do evento do cliente'),
+      '2027-02-10'
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(gravar.mutate).toHaveBeenCalledWith(
       expect.objectContaining({ data_evento: '2027-02-10', sem_evento: false }),
@@ -56,7 +59,10 @@ describe('DadosDosSetoresForm: data do evento', () => {
     abrir(dados({ sem_evento: true }));
     // com a marca ligada, o campo da data fica desligado: primeiro se desmarca
     await userEvent.click(screen.getByLabelText('Cliente sem evento'));
-    await userEvent.type(screen.getByLabelText('Data do evento do cliente'), '2027-03-01');
+    await userEvent.type(
+      screen.getByLabelText('Data do evento do cliente'),
+      '2027-03-01'
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
     expect(gravar.mutate).toHaveBeenCalledWith(
       expect.objectContaining({ data_evento: '2027-03-01', sem_evento: false }),

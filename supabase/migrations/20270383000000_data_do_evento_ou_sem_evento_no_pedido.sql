@@ -1,3 +1,4 @@
+-- types-drift: pre-migration -- a coluna sem_evento so existe em producao depois do DEPLOY.
 -- E732 (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento".
 -- A data chega ao estoque (pedido.formalizado -> dados.data_evento) e e logistica.
 
