@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1459,
+ "total": 1460,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -11854,7 +11854,7 @@
     "PipelineBoard"
    ],
    "export_default": null,
-   "linhas": 412,
+   "linhas": 415,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useActiveCadencesBySaleIds",
@@ -12016,6 +12016,24 @@
    "dominio": "components/pipeline",
    "hooks_locais": [],
    "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+   "exports": [
+    "VendedorDaVendaDialog"
+   ],
+   "export_default": null,
+   "linhas": 131,
+   "dominio": "components/pipeline",
+   "hooks_locais": [
+    "useSalespeopleList"
+   ],
+   "tabelas": [
+    "sales"
+   ],
    "edges": [],
    "usado_por": 1,
    "orfao": false
@@ -18111,7 +18129,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 671,
+   "usado_por": 672,
    "orfao": false
   },
   {
@@ -18214,7 +18232,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 160,
+   "usado_por": 161,
    "orfao": false
   },
   {
@@ -18299,7 +18317,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 206,
+   "usado_por": 207,
    "orfao": false
   },
   {
@@ -18439,7 +18457,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 185,
+   "usado_por": 186,
    "orfao": false
   },
   {

@@ -179,7 +179,7 @@
    "hooks_exportados": [
     "useBoardDrag"
    ],
-   "linhas": 58,
+   "linhas": 65,
    "dominio": "components/pipeline",
    "tabelas": [],
    "rpcs": [],
@@ -190,7 +190,7 @@
    "usado_por_arquivos": [
     "src/components/pipeline/useBoardInteractions.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/components/pipeline/useBoardForecast.ts",
@@ -217,7 +217,7 @@
    "hooks_exportados": [
     "useBoardInteractions"
    ],
-   "linhas": 45,
+   "linhas": 56,
    "dominio": "components/pipeline",
    "tabelas": [],
    "rpcs": [],
@@ -9360,10 +9360,11 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 5,
+   "usado_por": 6,
    "usado_por_arquivos": [
     "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
     "src/components/pipeline/QuickActionsMenu.tsx",
+    "src/components/pipeline/VendedorDaVendaDialog.tsx",
     "src/components/sdr/MQLQualificationForm.tsx",
     "src/pages/AdminPremiacoes.tsx",
     "src/pages/AutomationBuilder.tsx"
@@ -10624,7 +10625,7 @@
     "useBulkSelection",
     "useBulkTransitionSales"
    ],
-   "linhas": 148,
+   "linhas": 158,
    "dominio": "hooks",
    "tabelas": [],
    "rpcs": [],
@@ -12645,7 +12646,7 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 15,
+   "usado_por": 16,
    "usado_por_arquivos": [
     "src/components/pipeline/BulkSelectionControls.tsx",
     "src/components/pipeline/BulkStageBar.tsx",
@@ -12654,6 +12655,7 @@
     "src/components/pipeline/PipelineBoard.tsx",
     "src/components/pipeline/PipelineColumn.tsx",
     "src/components/pipeline/QuickActionsMenu.tsx",
+    "src/components/pipeline/VendedorDaVendaDialog.tsx",
     "src/components/pipeline/forecast.ts",
     "src/components/pipeline/useBoardDeals.ts",
     "src/components/pipeline/useBoardDrag.ts",
@@ -12663,7 +12665,7 @@
     "src/hooks/useBulkTransitionSales.ts",
     "src/pages/Pipeline.tsx"
    ],
-   "coberto_por_testes": 6
+   "coberto_por_testes": 7
   },
   {
    "arquivo": "src/hooks/usePipelineCoverage.ts",

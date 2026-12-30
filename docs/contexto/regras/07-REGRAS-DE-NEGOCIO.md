@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f80f56b56c` · branch `main` · 2026-12-30 22:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `377b9fcddd` · branch `main` · 2026-12-30 22:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -4986,6 +4986,8 @@ _nenhum item encontrado_
 |  className= | `src/components/pipeline/InactivityPanel.tsx` |
 | Erro ao encaminhar lead | `src/components/pipeline/QuickActionsMenu.tsx` |
 | Erro ao executar macro | `src/components/pipeline/QuickActionsMenu.tsx` |
+|  className= | `src/components/pipeline/VendedorDaVendaDialog.tsx` |
+| NAO_GRAVOU | `src/components/pipeline/VendedorDaVendaDialog.tsx` |
 | >             Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{ | `src/components/predictive/PredictiveScenarioPlanner.tsx` |
 |  className= | `src/components/pricing/CompetitorPriceEntryDialog.tsx` |
 |  className= | `src/components/products/ProductStockHistoryDialog.tsx` |
@@ -5043,9 +5045,7 @@ _nenhum item encontrado_
 | Erro ao salvar regras de frequência: ${e instanceof Error ? e.message : String(e)} | `src/components/sales/cadence/ContactFrequencyRules.tsx` |
 | Erro ao salvar qualificação:  | `src/components/sdr/MQLQualificationForm.tsx` |
 | Handoff necessário | `src/components/sdr/MQLQualificationForm.tsx` |
-| Nenhum lead selecionado | `src/components/sdr/MQLQualificationForm.tsx` |
-| Preencha os campos obrigatórios | `src/components/sdr/MQLQualificationForm.tsx` |
-| … +990 linhas — lista completa em `context.json` | |
+| … +992 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5164,7 +5164,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5264 testes em 710 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5270 testes em 711 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5466,9 +5466,9 @@ _nenhum item encontrado_
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 6 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
+| `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
-| `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
-| … +410 linhas — lista completa em `context.json` | | |
+| … +411 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5862,6 +5862,8 @@ _nenhum item encontrado_
 | Date + historico do negocio. A timeline so consulta o banco quando | `src/components/pipeline/DealCard.tsx` |
 | * Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */ | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
 | falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que | `src/components/pipeline/MotivoDePerdaDialog.tsx` |
+| A RLS filtra a linha sem devolver erro: zero linhas é falta de permissão, ou outra pessoa definiu antes. | `src/components/pipeline/VendedorDaVendaDialog.tsx` |
+| * Venda sem vendedor não pode ser ganha: a tela pergunta quem vendeu antes de mudar a etapa. */ | `src/components/pipeline/VendedorDaVendaDialog.tsx` |
 | * Este módulo é a regra de negócio do registro: vocabulário dos motivos, | `src/components/pipeline/motivoDePerda.ts` |
 | validação, e a montagem da atualização. Puro, para ter teste próprio. | `src/components/pipeline/motivoDePerda.ts` |
 | concorrente que levou o negócio e a observação continuam opcionais. | `src/components/pipeline/motivoDePerda.ts` |
@@ -6081,6 +6083,4 @@ _nenhum item encontrado_
 | Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra. | `src/hooks/orders/useAlteracaoPedido.ts` |
 | (decisão do dono, 15/12/2026). Quantidade, permissão e fase do pedido são | `src/hooks/orders/useEnvioParcial.ts` |
 | * Lista somente pedidos existentes e autorizados pelas políticas RLS. | `src/hooks/orders/useOrderTracking.ts` |
-| `limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do | `src/hooks/orders/useOrderTracking.ts` |
-| * Quem grava cada item. Quem não pode saber recebe a lista vazia. */ | `src/hooks/orders/useQuemGrava.ts` |
-| … +734 linhas — lista completa em `context.json` | |
+| … +736 linhas — lista completa em `context.json` | |

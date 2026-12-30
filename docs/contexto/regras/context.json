@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f80f56b56ca36f9c8c98ca477ec972194fee71ae",
+  "sha": "377b9fcddd69c886ae49214f5aacc7432aa381b4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 22:28 UTC",
-  "files_total": 5240,
-  "code_files": 4772,
-  "code_lines": 694813
+  "generated_at": "2026-12-30 22:32 UTC",
+  "files_total": 5242,
+  "code_files": 4774,
+  "code_lines": 695097
  },
  "version": "1.3.2",
- "facts_hash": "d990dac80388f95f",
+ "facts_hash": "e8c612be41db8a3d",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1849,
+   ".tsx": 1851,
    ".ts": 1674,
    ".sql": 1146,
    ".mjs": 92,
@@ -133356,7 +133356,7 @@
      "transition_sale_status",
      "update_own_sale"
     ],
-    "deps_count": 103
+    "deps_count": 104
    },
    {
     "path": "/produtos",
@@ -140760,7 +140760,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1624,
+  "components_count": 1626,
   "hooks": [
    {
     "name": "useContacts",
@@ -145989,8 +145989,8 @@
   },
   {
    "module": "src/components",
-   "files": 1624,
-   "lines": 244328,
+   "files": 1626,
+   "lines": 244602,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146339,7 +146339,7 @@
   {
    "module": "src/hooks",
    "files": 793,
-   "lines": 94787,
+   "lines": 94797,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -151840,6 +151840,7 @@
      "src/components/intelligence/PerformanceTrends.tsx",
      "src/components/lead-routing/CapacityDashboard.tsx",
      "src/components/molecules/GlobalSearch.tsx",
+     "src/components/pipeline/VendedorDaVendaDialog.tsx",
      "src/components/sdr/RecentProspects.tsx",
      "src/components/sdr/SDRConversionEvolution.tsx",
      "src/components/sdr/SDRConversionRanking.tsx",
@@ -152015,6 +152016,7 @@
     "update": [
      "scripts/seed-fake-data.ts",
      "src/components/pipeline/QuickActionsMenu.tsx",
+     "src/components/pipeline/VendedorDaVendaDialog.tsx",
      "src/components/sdr/MQLQualificationForm.tsx",
      "src/hooks/useRegistrarPerda.ts",
      "src/hooks/useStagnantTasks.ts",
@@ -155485,7 +155487,8 @@
     "territory_id",
     "title",
     "updated_at",
-    "value"
+    "value",
+    "version"
    ],
    "sales_battles": [
     "id",
@@ -163296,6 +163299,14 @@
     "msg": "Erro ao executar macro"
    },
    {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    "msg": " className="
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    "msg": "NAO_GRAVOU"
+   },
+   {
     "file": "src/components/predictive/PredictiveScenarioPlanner.tsx",
     "msg": ">\n            Não foi possível carregar a receita ganha dos últimos {SCENARIO_BASELINE_DAYS}{"
    },
@@ -168258,6 +168269,14 @@
    {
     "file": "src/components/pipeline/MotivoDePerdaDialog.tsx",
     "text": "falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    "text": "A RLS filtra a linha sem devolver erro: zero linhas é falta de permissão, ou outra pessoa definiu antes."
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    "text": "* Venda sem vendedor não pode ser ganha: a tela pergunta quem vendeu antes de mudar a etapa. */"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.ts",
@@ -223942,6 +223961,30 @@
    {
     "file": "src/components/pipeline/PipelineBoard.test.tsx",
     "name": "leva o usuário ao painel de regras de automação"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "venda sem vendedor"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "grava o vendedor e segue na versão nova da venda"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "se o banco não gravou, avisa e não ganha a venda"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "arrastar para ganha"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "sem vendedor: pergunta, não move e não comemora"
+   },
+   {
+    "file": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    "name": "com vendedor, ou para outra etapa, move como sempre"
    },
    {
     "file": "src/components/pipeline/motivoDePerda.test.ts",
@@ -343473,7 +343516,7 @@
   },
   "src/components/pipeline/PipelineBoard.tsx": {
    "path": "src/components/pipeline/PipelineBoard.tsx",
-   "lines": 412,
+   "lines": 415,
    "exports": [
     "const PipelineBoard"
    ]
@@ -343746,6 +343789,47 @@
     "return Math.floor((Date.now() - new Date(dateStr).getTime()) / (1000 * 60 * 60 * 24));"
    ]
   },
+  "src/components/pipeline/VendedorDaVendaDialog.test.tsx": {
+   "path": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+   "lines": 122,
+   "is_test": true,
+   "tests": [
+    "venda sem vendedor",
+    "grava o vendedor e segue na versão nova da venda",
+    "se o banco não gravou, avisa e não ganha a venda",
+    "arrastar para ganha",
+    "sem vendedor: pergunta, não move e não comemora",
+    "com vendedor, ou para outra etapa, move como sempre"
+   ]
+  },
+  "src/components/pipeline/VendedorDaVendaDialog.tsx": {
+   "path": "src/components/pipeline/VendedorDaVendaDialog.tsx",
+   "lines": 131,
+   "exports": [
+    "const VendedorDaVendaDialog"
+   ],
+   "tables": [
+    {
+     "table": "sales",
+     "op": "select,update"
+    }
+   ],
+   "table_cols": {
+    "sales": [
+     "id",
+     "salesperson_id",
+     "version"
+    ]
+   },
+   "errors": [
+    " className=",
+    "NAO_GRAVOU"
+   ],
+   "rule_comments": [
+    "A RLS filtra a linha sem devolver erro: zero linhas é falta de permissão, ou outra pessoa definiu antes.",
+    "* Venda sem vendedor não pode ser ganha: a tela pergunta quem vendeu antes de mudar a etapa. */"
+   ]
+  },
   "src/components/pipeline/celebracao.ts": {
    "path": "src/components/pipeline/celebracao.ts",
    "lines": 28,
@@ -343858,7 +343942,7 @@
   },
   "src/components/pipeline/useBoardDrag.ts": {
    "path": "src/components/pipeline/useBoardDrag.ts",
-   "lines": 58,
+   "lines": 65,
    "exports": [
     "const useBoardDrag"
    ],
@@ -343881,7 +343965,7 @@
   },
   "src/components/pipeline/useBoardInteractions.ts": {
    "path": "src/components/pipeline/useBoardInteractions.ts",
-   "lines": 45,
+   "lines": 56,
    "exports": [
     "const useBoardInteractions"
    ],
@@ -353666,7 +353750,7 @@
   },
   "src/hooks/useBulkTransitionSales.ts": {
    "path": "src/hooks/useBulkTransitionSales.ts",
-   "lines": 148,
+   "lines": 158,
    "exports": [
     "interface BulkTransitionResult",
     "const useBulkTransitionSales",
@@ -425289,10 +425373,25 @@
   }
  },
  "git": {
-  "sha": "f80f56b56ca36f9c8c98ca477ec972194fee71ae",
+  "sha": "377b9fcddd69c886ae49214f5aacc7432aa381b4",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "377b9fc",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(funil): venda sem vendedor pergunta quem vendeu (resgate da #1896) (#1949)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/pipeline/PipelineBoard.tsx",
+     "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+     "src/components/pipeline/VendedorDaVendaDialog.tsx",
+     "src/components/pipeline/useBoardDrag.ts",
+     "src/components/pipeline/useBoardInteractions.ts",
+     "src/hooks/useBulkTransitionSales.ts"
+    ]
+   },
    {
     "sha": "f80f56b",
     "date": "2026-12-30",
@@ -425688,13 +425787,6 @@
     "author": "adm01-debug",
     "subject": "Junta a main com o lote de dezessete versoes",
     "files": []
-   },
-   {
-    "sha": "9a0ab7a",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715",
-    "files": []
    }
   ],
   "hot_files": [
@@ -425716,7 +425808,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    3
+    4
    ],
    [
     "package-lock.json",
@@ -425755,27 +425847,27 @@
     2
    ],
    [
-    "src/components/orders/DadosDosSetoresCard.test.tsx",
+    "src/components/pipeline/PipelineBoard.tsx",
     1
    ],
    [
-    "src/components/orders/NomesETamanhosDoItem.test.tsx",
+    "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
     1
    ],
    [
-    "src/components/orders/NomesETamanhosDoItem.tsx",
+    "src/components/pipeline/VendedorDaVendaDialog.tsx",
     1
    ],
    [
-    "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+    "src/components/pipeline/useBoardDrag.ts",
     1
    ],
    [
-    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
+    "src/components/pipeline/useBoardInteractions.ts",
     1
    ],
    [
-    "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+    "src/hooks/useBulkTransitionSales.ts",
     1
    ]
   ]

@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 839,
+ "total": 840,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 675
+  "unit": 676
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 657
+   "arquivos": 658
   },
   {
    "padrao": "tests/",
@@ -1846,6 +1846,17 @@
     "src/hooks/usePipeline.ts"
    ],
    "casos": 7
+  },
+  {
+   "arquivo": "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+   "tipo": "unit",
+   "linhas": 122,
+   "testa": [
+    "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    "src/components/pipeline/useBoardDrag.ts",
+    "src/hooks/usePipeline.ts"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/playbooks/PlaybookFormDialog.test.tsx",
@@ -7009,7 +7020,9 @@
   "src/components/pipeline/InactivityPanel.tsx": 1,
   "src/components/pipeline/MotivoDePerdaDialog.tsx": 1,
   "src/components/pipeline/PipelineBoard.tsx": 1,
+  "src/components/pipeline/VendedorDaVendaDialog.tsx": 1,
   "src/components/pipeline/motivoDePerda.ts": 3,
+  "src/components/pipeline/useBoardDrag.ts": 1,
   "src/components/playbooks/PlaybookFormDialog.tsx": 1,
   "src/components/playbooks/PlaybookItemRow.tsx": 1,
   "src/components/playbooks/PlaybooksManager.tsx": 1,
@@ -7275,7 +7288,7 @@
   "src/hooks/useNPSSurveys.ts": 1,
   "src/hooks/useNotificationPreferences.ts": 1,
   "src/hooks/usePermissions.ts": 1,
-  "src/hooks/usePipeline.ts": 6,
+  "src/hooks/usePipeline.ts": 7,
   "src/hooks/usePipelineCoverage.ts": 1,
   "src/hooks/usePlaybooks.ts": 1,
   "src/hooks/usePortfolioSettings.ts": 1,
@@ -7643,7 +7656,6 @@
    "src/components/customer-success/cs360HubUtils.ts",
    "src/components/gamification/XPToast.tsx",
    "src/components/pipeline/useBoardDeals.ts",
-   "src/components/pipeline/useBoardDrag.ts",
    "src/components/pipeline/useBoardForecast.ts",
    "src/components/pipeline/useBoardInteractions.ts",
    "src/components/pipeline/useBoardSensors.ts",
