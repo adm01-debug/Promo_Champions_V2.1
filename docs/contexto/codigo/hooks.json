@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 600,
+ "total": 601,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -552,7 +552,7 @@
     "useUpdateActivity",
     "useUpdateActivityGoals"
    ],
-   "linhas": 528,
+   "linhas": 529,
    "dominio": "hooks/activities",
    "tabelas": [
     "activities",
@@ -2474,7 +2474,7 @@
     "useCompleteCadenceTask",
     "useSkipCadenceTask"
    ],
-   "linhas": 77,
+   "linhas": 78,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks"
@@ -5053,7 +5053,7 @@
     "useInitiateCall",
     "useTwilioCredentialsCheck"
    ],
-   "linhas": 83,
+   "linhas": 84,
    "dominio": "hooks/dialer",
    "tabelas": [
     "channel_credentials",
@@ -9078,11 +9078,39 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "usado_por_arquivos": [
-    "src/components/sales/cadence/ContactFrequencyRules.tsx"
+    "src/components/sales/cadence/ContactFrequencyRules.tsx",
+    "src/hooks/sales/useLimiteDeLigacoes.ts"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
+  },
+  {
+   "arquivo": "src/hooks/sales/useLimiteDeLigacoes.ts",
+   "hooks_exportados": [
+    "useLimiteDeLigacoes"
+   ],
+   "linhas": 109,
+   "dominio": "hooks/sales",
+   "tabelas": [
+    "activities",
+    "cadence_tasks",
+    "call_logs",
+    "twilio_call_sessions"
+   ],
+   "rpcs": [],
+   "edges": [],
+   "hooks_internos": [
+    "useContactFrequencyRules",
+    "useQuery"
+   ],
+   "canais_realtime": [],
+   "usado_por": 2,
+   "usado_por_arquivos": [
+    "src/components/cadences/TodaysCadenceTasks.tsx",
+    "src/components/shared/AvisoLimiteLigacoes.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalesAssistant.ts",
@@ -9542,10 +9570,11 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 2,
+   "usado_por": 3,
    "usado_por_arquivos": [
     "src/components/sales/CreateSaleDialog.tsx",
-    "src/components/sales/territorioDaVenda.ts"
+    "src/components/sales/territorioDaVenda.ts",
+    "src/components/settings/FollowUpTerritoryRules.tsx"
    ],
    "coberto_por_testes": 0
   },

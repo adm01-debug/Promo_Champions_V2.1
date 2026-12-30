@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2869,
- "arestas": 11744,
+ "nos": 2881,
+ "arestas": 11790,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -10,15 +10,15 @@
   },
   {
    "arquivo": "src/components/ui/button.tsx",
-   "importado_por": 669
+   "importado_por": 670
   },
   {
    "arquivo": "src/integrations/supabase/client.ts",
-   "importado_por": 658
+   "importado_por": 659
   },
   {
    "arquivo": "src/components/ui/badge.tsx",
-   "importado_por": 635
+   "importado_por": 636
   },
   {
    "arquivo": "src/lib/utils.ts",
@@ -30,7 +30,7 @@
   },
   {
    "arquivo": "src/components/ui/input.tsx",
-   "importado_por": 256
+   "importado_por": 255
   },
   {
    "arquivo": "src/lib/money.ts",
@@ -125,6 +125,10 @@
    "importado_por": 48
   },
   {
+   "arquivo": "supabase/functions/_shared/http-envelope.ts",
+   "importado_por": 48
+  },
+  {
    "arquivo": "src/utils/dateHelpers.ts",
    "importado_por": 47
   },
@@ -134,10 +138,6 @@
   },
   {
    "arquivo": "supabase/functions/_shared/chunked-in.ts",
-   "importado_por": 44
-  },
-  {
-   "arquivo": "supabase/functions/_shared/http-envelope.ts",
    "importado_por": 44
   },
   {
@@ -161,8 +161,8 @@
    "importado_por": 35
   },
   {
-   "arquivo": "src/components/shared/DeleteConfirmDialog.tsx",
-   "importado_por": 34
+   "arquivo": "src/lib/supabase/chunkedIn.ts",
+   "importado_por": 35
   }
  ],
  "ciclos": {
@@ -196,6 +196,7 @@
   "supabase/functions/check-lead-sla/embed_fk_test.ts",
   "supabase/functions/customer-success-hub/fator-suporte_test.ts",
   "supabase/functions/customer-success-hub/recommended-action_test.ts",
+  "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
   "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
   "supabase/functions/detect-winloss-at-risk/_dump_scenarios.ts",
   "supabase/functions/detect-winloss-at-risk/_testHelpers_test.ts",
@@ -220,6 +221,7 @@
   "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
   "supabase/functions/enrich-lead/contract_test.ts",
   "supabase/functions/execute-workflow/contracts_test.ts",
+  "supabase/functions/helpdesk-sync/rotina_test.ts",
   "supabase/functions/helpdesk-sync/vinculo_test.ts",
   "supabase/functions/inbound-email-webhook/contract_test.ts",
   "supabase/functions/inbound-email-webhook/supressao_contato_test.ts",
@@ -319,7 +321,7 @@
   {
    "modulo": "hooks/sales",
    "depende_de": 15,
-   "importado_por": 24
+   "importado_por": 25
   },
   {
    "modulo": "constants",
@@ -348,8 +350,8 @@
   },
   {
    "modulo": "components/shared",
-   "depende_de": 3,
-   "importado_por": 20
+   "depende_de": 4,
+   "importado_por": 21
   },
   {
    "modulo": "components/analytics",

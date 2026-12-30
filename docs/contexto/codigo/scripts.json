@@ -386,7 +386,7 @@
   {
    "arquivo": "scripts/db/generate-schema-sql.py",
    "descricao": "Regenera supabase/schema.sql a partir do banco vivo (etapa 037).",
-   "linhas": 204,
+   "linhas": 226,
    "env": [],
    "npm_scripts": [
     "schema:regen"
@@ -832,7 +832,7 @@
   {
    "arquivo": "scripts/run-sql-tests.sh",
    "descricao": "Executor das suites SQL de RLS/contrato (supabase/tests/). Modos:",
-   "linhas": 375,
+   "linhas": 382,
    "env": [],
    "npm_scripts": [
     "test:sql"

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2376ac0f412422922207bad1c01fba6776c1c99b",
+  "sha": "56e17d040fb154207103aa99b78e17b75ff1d190",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 09:13 UTC",
-  "files_total": 5209,
-  "code_files": 4745,
-  "code_lines": 688738
+  "generated_at": "2026-12-30 09:58 UTC",
+  "files_total": 5227,
+  "code_files": 4762,
+  "code_lines": 693289
  },
  "version": "1.3.2",
- "facts_hash": "4ba95ebf74fe6733",
+ "facts_hash": "72fcc22181996612",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -117,7 +117,7 @@
    "test:e2e": "playwright test",
    "test:e2e:ui": "playwright test --ui",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 134",
    "lint:fix": "eslint . --fix",
    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
    "format:check": "prettier --check \"src/**/*.{ts,tsx,css,json}\"",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1841,
-   ".ts": 1662,
-   ".sql": 1139,
+   ".tsx": 1846,
+   ".ts": 1673,
+   ".sql": 1140,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87308,6 +87308,7 @@
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
+   "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
    "supabase/tests/cliente_respondeu_assertions.sql",
    "supabase/tests/combo_liga_escrita_direta_assertions.sql",
    "supabase/tests/comissao_reabertura_venda_assertions.sql",
@@ -130183,6 +130184,8 @@
      "activities",
      "activity_goals",
      "blocked_ips",
+     "cadence_tasks",
+     "call_logs",
      "clients",
      "ip_whitelist",
      "known_devices",
@@ -130193,6 +130196,7 @@
      "salespeople",
      "salesperson_xp",
      "teams",
+     "twilio_call_sessions",
      "xp_history"
     ],
     "invokes_transitive": [
@@ -130210,7 +130214,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 77
+    "deps_count": 80
    },
    {
     "path": "",
@@ -130383,7 +130387,9 @@
     "component": "PowerDialer.test",
     "tables_transitive": [
      "account_contacts",
+     "activities",
      "blocked_ips",
+     "cadence_tasks",
      "call_logs",
      "channel_credentials",
      "dialer_queue_items",
@@ -130411,7 +130417,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 37
+    "deps_count": 40
    },
    {
     "path": "",
@@ -131001,6 +131007,53 @@
      "verify_mfa_code"
     ],
     "deps_count": 44
+   },
+   {
+    "path": "",
+    "file": "src/pages/SequencesPage.test.tsx",
+    "component": "SequencesPage.test",
+    "tables_transitive": [
+     "blocked_ips",
+     "clients",
+     "contact_best_send_window",
+     "contact_engagement_score",
+     "engagement_score_history",
+     "engagement_score_leaderboard",
+     "inbound_reply_events",
+     "ip_whitelist",
+     "known_devices",
+     "login_attempts",
+     "outbound_messages",
+     "rate_limit_logs",
+     "sales",
+     "salespeople",
+     "scheduled_sends",
+     "send_time_profiles",
+     "sequence_enrollments",
+     "sequence_step_variants",
+     "sequence_steps",
+     "sequence_variant_performance",
+     "sequences"
+    ],
+    "invokes_transitive": [
+     "engagement-score-recompute",
+     "ip-gate",
+     "registrar-dispositivo-login",
+     "schedule-optimal-send",
+     "send-time-optimizer",
+     "sequence-ab-promote",
+     "sequence-enroll",
+     "sequence-runner"
+    ],
+    "rpc_transitive": [
+     "declare_step_winner",
+     "get_global_send_time_stats",
+     "is_ip_blocked",
+     "is_ip_whitelisted",
+     "record_failed_login_attempt",
+     "record_successful_login_attempt"
+    ],
+    "deps_count": 68
    },
    {
     "path": "",
@@ -131601,15 +131654,20 @@
      "activity_audit_logs",
      "activity_goals",
      "blocked_ips",
+     "cadence_tasks",
+     "call_logs",
      "clients",
      "ip_whitelist",
      "known_devices",
      "login_attempts",
      "rate_limit_logs",
+     "sales",
      "sales_goals",
      "salespeople",
+     "salesperson_preferences",
      "sdr_alert_configs",
-     "teams"
+     "teams",
+     "twilio_call_sessions"
     ],
     "invokes_transitive": [
      "ip-gate",
@@ -131626,7 +131684,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 81
+    "deps_count": 86
    },
    {
     "path": "/auth",
@@ -131811,6 +131869,7 @@
     "file": "src/pages/Cadencias.tsx",
     "component": "Cadencias",
     "tables_transitive": [
+     "activities",
      "blocked_ips",
      "cadence_ab_assignments",
      "cadence_ab_tests",
@@ -131823,6 +131882,7 @@
      "cadence_tasks",
      "cadence_versions",
      "cadences",
+     "call_logs",
      "channel_interactions",
      "error_logs",
      "intent_audit_logs",
@@ -131837,6 +131897,7 @@
      "salespeople",
      "salesperson_preferences",
      "tabela",
+     "twilio_call_sessions",
      "user_roles"
     ],
     "invokes_transitive": [
@@ -131861,7 +131922,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 100
+    "deps_count": 102
    },
    {
     "path": "/calendario",
@@ -132050,6 +132111,7 @@
      "tasks",
      "team_custom_fields",
      "teams",
+     "territories",
      "user_2fa",
      "user_2fa_backup_codes",
      "user_mfa_settings",
@@ -132100,7 +132162,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 130
+    "deps_count": 132
    },
    {
     "path": "/conversational-intelligence",
@@ -132529,7 +132591,9 @@
     "component": "PowerDialer",
     "tables_transitive": [
      "account_contacts",
+     "activities",
      "blocked_ips",
+     "cadence_tasks",
      "call_logs",
      "channel_credentials",
      "dialer_queue_items",
@@ -132540,6 +132604,7 @@
      "rate_limit_logs",
      "sales",
      "salespeople",
+     "salesperson_preferences",
      "twilio_call_sessions",
      "user_roles"
     ],
@@ -132560,7 +132625,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 38
+    "deps_count": 44
    },
    {
     "path": "/engagement/email-scoring",
@@ -132851,6 +132916,8 @@
      "activities",
      "activity_goals",
      "blocked_ips",
+     "cadence_tasks",
+     "call_logs",
      "clients",
      "ip_whitelist",
      "known_devices",
@@ -132859,8 +132926,10 @@
      "sales",
      "sales_goals",
      "salespeople",
+     "salesperson_preferences",
      "salesperson_xp",
      "teams",
+     "twilio_call_sessions",
      "xp_history"
     ],
     "invokes_transitive": [
@@ -132878,7 +132947,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 81
+    "deps_count": 85
    },
    {
     "path": "/metricas-categoria",
@@ -133431,6 +133500,7 @@
      "activity_goals",
      "audit_logs",
      "blocked_ips",
+     "cadence_tasks",
      "call_logs",
      "channel_credentials",
      "clients",
@@ -133448,6 +133518,7 @@
      "sales",
      "sales_goals",
      "salespeople",
+     "salesperson_preferences",
      "salesperson_xp",
      "sdr_alert_history",
      "sdr_performance_settings",
@@ -133482,7 +133553,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 122
+    "deps_count": 126
    },
    {
     "path": "/tarefas",
@@ -133572,6 +133643,7 @@
      "cadence_steps",
      "cadence_tasks",
      "cadences",
+     "call_logs",
      "circuit_breaker_events",
      "clients",
      "ip_whitelist",
@@ -133587,6 +133659,7 @@
      "saved_filters",
      "teams",
      "territories",
+     "twilio_call_sessions",
      "user_app_settings",
      "user_roles",
      "whatsapp_conversations"
@@ -133617,7 +133690,7 @@
      "record_successful_login_attempt",
      "update_own_sale"
     ],
-    "deps_count": 102
+    "deps_count": 106
    },
    {
     "path": "/vendedor/:id",
@@ -134205,8 +134278,7 @@
     "name": "analyze-stage-conversion",
     "file": "supabase/functions/analyze-stage-conversion/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -134263,8 +134335,7 @@
     "name": "auto-enroll-cadence",
     "file": "supabase/functions/auto-enroll-cadence/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -134381,8 +134452,7 @@
     "invokes": [],
     "doc": "",
     "errors": [
-     ",\n            p_priority: ",
-     "Missing required field: sale_id"
+     ",\n            p_priority: "
     ],
     "side_effects": [
      "notify_sales_email",
@@ -134771,8 +134841,7 @@
     "name": "create-stagnant-tasks",
     "file": "supabase/functions/create-stagnant-tasks/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -135169,8 +135238,7 @@
     "name": "detect-winloss-at-risk",
     "file": "supabase/functions/detect-winloss-at-risk/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -135466,8 +135534,7 @@
     "name": "email-engagement-scorer",
     "file": "supabase/functions/email-engagement-scorer/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -135516,8 +135583,7 @@
     "name": "engagement-score-recompute",
     "file": "supabase/functions/engagement-score-recompute/index.ts",
     "methods": [
-     "OPTIONS",
-     "POST"
+     "OPTIONS"
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
@@ -135740,8 +135806,7 @@
      "AI não retornou tool_call",
      "LOVABLE_API_KEY ausente",
      "Recording não encontrado: ${recErr?.message}",
-     "Transcript ausente — transcreva primeiro",
-     "recording_id obrigatório"
+     "Transcript ausente — transcreva primeiro"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -137735,8 +137800,7 @@
     "doc": "",
     "errors": [
      "Failed to fetch preferences: ${prefError.message}",
-     "Failed to read email_logs: ${error.message}",
-     "recipientEmail is required for manual trigger"
+     "Failed to read email_logs: ${error.message}"
     ],
     "side_effects": [
      "notify_at_risk_goals",
@@ -138061,7 +138125,8 @@
      "sequence_step_assignments",
      "sequence_step_executions",
      "sequence_step_variants",
-     "sequence_steps"
+     "sequence_steps",
+     "territories"
     ],
     "env": [
      "SUPABASE_SERVICE_ROLE_KEY",
@@ -140647,7 +140712,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1618,
+  "components_count": 1621,
   "hooks": [
    {
     "name": "useContacts",
@@ -143626,6 +143691,10 @@
     "file": "src/hooks/sales/useContactFrequencyRules.ts"
    },
    {
+    "name": "useLimiteDeLigacoes",
+    "file": "src/hooks/sales/useLimiteDeLigacoes.ts"
+   },
+   {
     "name": "useSalesAssistant",
     "file": "src/hooks/sales/useSalesAssistant.ts"
    },
@@ -145534,7 +145603,7 @@
   {
    "module": "(raiz)",
    "files": 9,
-   "lines": 1301,
+   "lines": 1303,
    "tables": [],
    "exports": [
     "eslint.config.js: tseslint",
@@ -145618,7 +145687,7 @@
   {
    "module": "scripts",
    "files": 118,
-   "lines": 29211,
+   "lines": 29233,
    "tables": [
     "a",
     "achievements",
@@ -145872,8 +145941,8 @@
   },
   {
    "module": "src/components",
-   "files": 1618,
-   "lines": 243669,
+   "files": 1621,
+   "lines": 244008,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146221,8 +146290,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 790,
-   "lines": 94489,
+   "files": 792,
+   "lines": 94704,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -146789,8 +146858,8 @@
   },
   {
    "module": "src/lib",
-   "files": 181,
-   "lines": 19455,
+   "files": 182,
+   "lines": 19464,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -146946,6 +147015,7 @@
     "src/lib/staleAssetRecovery.test.ts",
     "src/lib/staleAssetRecovery.ts",
     "src/lib/swUpdater.ts",
+    "src/lib/territorio.ts",
     "src/lib/usageAnalytics.test.ts",
     "src/lib/usageAnalytics.ts",
     "src/lib/utils.ts",
@@ -146958,14 +147028,13 @@
     "src/lib/winRate.ts",
     "src/lib/xpLevels.test.ts",
     "src/lib/xpLevels.ts",
-    "src/lib/xpLevelsUnificado.test.ts",
-    "src/lib/zappWeb.test.ts"
+    "src/lib/xpLevelsUnificado.test.ts"
    ]
   },
   {
    "module": "src/pages",
-   "files": 255,
-   "lines": 58991,
+   "files": 256,
+   "lines": 59066,
    "tables": [
     "achievements",
     "activities",
@@ -147409,8 +147478,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 489,
-   "lines": 93472,
+   "files": 498,
+   "lines": 97297,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -147636,16 +147705,18 @@
     "channel-interactions.ts: OutboundInteraction, InboundInteraction, recordOutboundInteraction, recordInboundInteraction",
     "chunked-in.ts: PostgrestLike, ChunkedInOptions, chunkedIn",
     "circuit-breaker.ts: CircuitState, EdgeCircuitConfig, CircuitBreakerOpenError, withEdgeCircuitBreaker, getEdgeCircuitState, resetEdgeCircuit",
+    "contract-registry.ts: CABECALHO_VERSAO_DE_CONTRATO, EstadoDeVersao, VersaoDeContrato, ContratoDeEntrada, ContratoQuoteSyncV1, ContratoCatalogSyncV1",
     "cors.ts: allowedOriginPatterns, matchOrigin, getCorsHeaders, corsHeaders",
     "cron-job-auth.ts: isAuthorizedCronJob",
     "cron-request-auth.ts: isAuthorizedCronRequest",
     "csp-report.ts: CspViolation, normalizeCspReport, fingerprint",
     "deal-probability-calc.ts: STAGE_PROBABILITIES, DealProbabilityInput, StageHistoryEntry, DealProbabilityResult, computeDealProbability",
+    "entrada-interna.ts: OpcoesDeEntrada, ResultadoDeEntrada, lerEntradaInterna, EntradaAnalyzeStageConversion, EntradaAnalyzeWinLoss, EntradaAutoEnrollCadence",
     "error-log-aggregate.ts: ErrorLogRow, ErrorGroup, AlertSelectionOptions, DEFAULT_ALWAYS_ALERT, isAlwaysAlertSeverity, fingerprintOf",
     "fetch-with-timeout.ts: fetchWithTimeout, FetchWithTraceOptions, fetchWithTrace",
     "file-signature.ts: FileSignature, detectFileSignature, SignatureCheck, checkFileSignature, checkAudioSignature",
     "html-escape.ts: escapeHtml",
-    "http-envelope.ts: EnvelopeOptions, jsonResponse, ErrorCode, errorEnvelope",
+    "http-envelope.ts: EnvelopeOptions, jsonResponse, ErrorCode, errorEnvelope, ValidationFieldError, ValidationEnvelopeOptions",
     "integration-probes.ts: isSafeExternalUrl, IntegrationKind, ConnectionRow, ProbeOutcome, runConnectionProbe",
     "internal-service-auth.ts: isExpectedServiceRoleAuthorization, isExpectedSharedSecret, isInternalServiceRequest",
     "metrics-exporter.ts: OperationalMetric, MetricsExportResult, exportOperationalMetrics",
@@ -147663,9 +147734,7 @@
     "retry-policy.ts: MAX_RETRIES, isPermanentError, backoffMs, RetryableDraft, RetryDecision, decideRetry",
     "retry.ts: RetryConfig, RetryError, withRetry",
     "sale-statuses.ts: WON_SALE_STATUSES, LOST_SALE_STATUSES, OPEN_SALE_STATUSES, OPEN_SALE_STATUSES_QUERY, DECIDED_SALE_STATUSES, isWonSaleStatus",
-    "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials",
-    "security-headers.ts: htmlSecurityHeaders",
-    "segredo-destino-eventos.ts: segredoDoDestino"
+    "secret-refs.ts: resolveSecretRefs, resolveChannelCredentials"
    ],
    "docs": [
     "ai-gateway.ts: Ponto único de configuração dos endpoints de IA (OpenAI-compatíveis). Chat (texto e imagem) usa o DeepSeek, com o env DEEPSEEK_API_KEY. Embeddings e transcrição de áudio seguem no OpenRouter (OPENROUTER_API_KEY): o DeepSeek não oferece embeddings nem aceita `input_audio` no chat.",
@@ -147710,6 +147779,11 @@
     "supabase/functions/_shared/chunked-in_smoke_test.ts",
     "supabase/functions/_shared/chunked_in_lint_test.ts",
     "supabase/functions/_shared/circuit-breaker.ts",
+    "supabase/functions/_shared/contract-registry.ts",
+    "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "supabase/functions/_shared/contratos-de-entrada_paridade_contract_test.ts",
+    "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
     "supabase/functions/_shared/cors.ts",
     "supabase/functions/_shared/cors_lint_test.ts",
     "supabase/functions/_shared/cors_test.ts",
@@ -147722,6 +147796,8 @@
     "supabase/functions/_shared/deal-probability-calc_test.ts",
     "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
     "supabase/functions/_shared/edge_tables_lint_test.ts",
+    "supabase/functions/_shared/entrada-interna.ts",
+    "supabase/functions/_shared/entrada-interna_contract_test.ts",
     "supabase/functions/_shared/error-log-aggregate.ts",
     "supabase/functions/_shared/error-log-aggregate_test.ts",
     "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -147761,14 +147837,7 @@
     "supabase/functions/_shared/retry-policy.test.ts",
     "supabase/functions/_shared/retry-policy.ts",
     "supabase/functions/_shared/retry.test.ts",
-    "supabase/functions/_shared/retry.ts",
-    "supabase/functions/_shared/retry_test.ts",
-    "supabase/functions/_shared/sale-statuses.ts",
-    "supabase/functions/_shared/sale_status_won_lint_test.ts",
-    "supabase/functions/_shared/secret-refs.ts",
-    "supabase/functions/_shared/security-headers.ts",
-    "supabase/functions/_shared/segredo-destino-eventos.ts",
-    "supabase/functions/_shared/segredo-destino-eventos_test.ts"
+    "supabase/functions/_shared/retry.ts"
    ]
   },
   {
@@ -147891,8 +147960,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 94,
-   "lines": 10928,
+   "files": 95,
+   "lines": 10992,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147917,6 +147986,7 @@
     "supabase/tests/cancelamento_de_pedido_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
+    "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
     "supabase/tests/cliente_respondeu_assertions.sql",
     "supabase/tests/combo_liga_escrita_direta_assertions.sql",
     "supabase/tests/comissao_reabertura_venda_assertions.sql",
@@ -147977,8 +148047,7 @@
     "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
     "supabase/tests/sync_quote_status_oficial_assertions.sql",
-    "supabase/tests/sync_weekly_xp_assertions.sql",
-    "supabase/tests/telas_so_dado_real_assertions.sql"
+    "supabase/tests/sync_weekly_xp_assertions.sql"
    ]
   },
   {
@@ -148336,6 +148405,7 @@
      "src/hooks/dashboard/useROIDashboard.ts",
      "src/hooks/deal-intelligence/useAtRiskDeals.ts",
      "src/hooks/follow-up/useFollowUpData.ts",
+     "src/hooks/sales/useLimiteDeLigacoes.ts",
      "src/hooks/sales/useSalespersonCoaching.ts",
      "src/hooks/useCompetencyData.ts",
      "src/hooks/useDealProbability.ts",
@@ -148723,6 +148793,7 @@
      "src/hooks/cadences/useCadenceTaskMutations.ts",
      "src/hooks/cadences/useCadenceTasksByEnrollment.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
+     "src/hooks/sales/useLimiteDeLigacoes.ts",
      "supabase/functions/process-cadence-tasks/index.ts",
      "supabase/functions/send-cadence-alert/alerta.ts"
     ],
@@ -148839,6 +148910,7 @@
     ],
     "select": [
      "src/hooks/dialer/usePowerDialer.ts",
+     "src/hooks/sales/useLimiteDeLigacoes.ts",
      "supabase/functions/twilio-call-status/index.ts"
     ]
    },
@@ -152820,7 +152892,11 @@
     "select": [
      "src/hooks/sales/useTerritoryOptions.ts",
      "src/hooks/useTerritories.ts",
+     "supabase/functions/sequence-runner/index.ts",
      "supabase/functions/territory-optimization/index.ts"
+    ],
+    "ref": [
+     "supabase/functions/sequence-runner/territory-rules_test.ts"
     ]
    },
    "territory_history": {
@@ -152863,6 +152939,7 @@
    "twilio_call_sessions": {
     "select": [
      "src/hooks/dialer/useClickToCall.ts",
+     "src/hooks/sales/useLimiteDeLigacoes.ts",
      "supabase/functions/twilio-call-status/index.ts",
      "supabase/functions/twilio-click-to-call/index.ts"
     ],
@@ -153718,6 +153795,7 @@
    ],
    "call_logs": [
     "call_sid",
+    "created_at",
     "id",
     "sale_id"
    ],
@@ -154507,6 +154585,7 @@
     "id",
     "priority",
     "salesperson_id",
+    "territory",
     "whatsapp_template_id"
    ],
    "forecast_accuracy": [
@@ -155352,6 +155431,7 @@
     "source",
     "stage",
     "status",
+    "territory_id",
     "title",
     "updated_at",
     "value"
@@ -155772,7 +155852,10 @@
     "id"
    ],
    "twilio_call_sessions": [
-    "call_sid"
+    "call_sid",
+    "created_at",
+    "sale_id",
+    "status"
    ],
    "user_2fa": [
     "created_at",
@@ -159640,6 +159723,228 @@
     "chain": []
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoQuoteSyncV1",
+    "kind": "object",
+    "body": "{ event: textoObrigatorio(120, \"event\"), correlation_key: textoObrigatorio(128, \"correlation_key\"), payload: z.object({ quote_id: z.string().uuid({ message: \"payload.quote_id deve ser UUID\" }), quote_number: textoOpcional(200), status: textoOpcional(120), client_name: textoOpcional(300), total: z.unknown().transform((v) => typeof v === \"number\" && Number.isFinite(v) ? v : null ), seller_email: textoOpcional(320), updated_at: textoOpcional(64), }).passthrough(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoCatalogSyncV1",
+    "kind": "object",
+    "body": "{ event: textoObrigatorio(120, \"event\"), payload: z.object({ products: z.array( z.object({ sku: textoObrigatorio(120, \"sku\"), name: z.string().max(500, { message: \"name excede 500 caracteres\" }).optional().nullable(), sale_price: z.number().min(0, { message: \"sale_price deve ser no mínimo 0\" }) .optional().nullable(), stock_quantity: z.number().int({ message: \"stock_quantity deve ser inteiro\" }) .min(0, { message: \"stock_quantity deve ser no mínimo 0\" }) .optional().nullable(), description: z.string().optional().nullable(), category_name: z.string().optional().nullable(), is_deleted: z.boolean().optional().nullable(), order_count: z.number().optional().nullable(), }).passthrough(), ).max(2000, { message: \"payload.products excede o limite de 2000 itens\" }), }).passthrough(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoPodeFecharV1",
+    "kind": "object",
+    "body": "{ evento: textoObrigatorio(80, \"evento\"), telefone: textoObrigatorio(40, \"telefone\"), texto: z.string().max(8192, { message: \"texto excede 8192 caracteres\" }).optional().nullable(), nome: z.string().max(200, { message: \"nome excede 200 caracteres\" }).optional().nullable(), externalId: z.string().max(200, { message: \"externalId excede 200 caracteres\" }) .optional().nullable(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoWhatsappInboundV1",
+    "kind": "object",
+    "body": "{ providerMessageId: textoObrigatorio(200, \"data.key.id\"), fromPhone: z.string().trim() .min(6, { message: \"data.key.remoteJid deve ter pelo menos 6 caracteres\" }) .max(40, { message: \"data.key.remoteJid excede 40 caracteres\" }), text: z.string().max(4096, { message: \"data.message excede 4096 caracteres\" }).nullable(), messageType: z.string().max(60).optional().nullable(), messageTimestamp: z.number().int().nullable().optional(), pushName: z.string().max(200).optional().nullable(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoStatusMultichannelV1",
+    "kind": "object",
+    "body": "{ providerMessageId: textoObrigatorio(200, \"providerMessageId\"), status: textoObrigatorio(60, \"status\"), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoTwilioCallStatusV1",
+    "kind": "object",
+    "body": "{ CallSid: textoObrigatorio(64, \"CallSid\"), CallStatus: z.string().max(32).optional().nullable(), CallDuration: z.string().max(16).optional().nullable(), RecordingUrl: z.string().max(1000).optional().nullable(), RecordingSid: z.string().max(64).optional().nullable(), Price: z.string().max(32).optional().nullable(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoWebVitalsV1",
+    "kind": "object",
+    "body": "{ route: z.string().trim() .min(1, { message: \"route é obrigatório\" }) .max(200, { message: \"route excede 200 caracteres\" }) .refine((r) => r.startsWith(\"/\"), { message: \"route deve começar com /\" }), metric: z.enum([\"LCP\", \"INP\", \"CLS\", \"FCP\", \"TTFB\"], { errorMap: () => ({ message: \"metric deve ser LCP, INP, CLS, FCP ou TTFB\" }), }), value: z.number().finite({ message: \"value deve ser número\" }) .min(0, { message: \"value deve ser no mínimo 0\" }) .max(600000, { message: \"value deve ser no máximo 600000\" }), rating: z.enum([\"good\", \"needs-improvement\", \"poor\"], { errorMap: () => ({ message: \"rating deve ser good, needs-improvement ou poor\" }), }), navigation_type: z.unknown().transform((v) => typeof v === \"string\" && [\"navigate\", \"reload\", \"back-forward\", \"prerender\"].includes(v) ? v : null …",
+    "refines": [
+     "route deve começar com /"
+    ],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoTwilioTwimlV1",
+    "kind": "object",
+    "body": "{ Called: z.string().max(40).optional().nullable(), To: z.string().max(40).optional().nullable(), Caller: z.string().max(40).optional().nullable(), From: z.string().max(40).optional().nullable(), CallSid: z.string().max(64).optional().nullable(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoHelpdeskSyncV1",
+    "kind": "object",
+    "body": "{ provider: z.enum([\"zendesk\", \"intercom\", \"freshdesk\"], { errorMap: () => ({ message: \"provider deve ser zendesk, intercom ou freshdesk\" }), }), account_id: z.string().uuid({ message: \"account_id deve ser UUID\" }).optional(), account_email_domain: z.string().max(253).optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoExternalDbBridgeV1",
+    "kind": "object",
+    "body": "{ operation: z.enum([\"select\", \"rpc\", \"insert\", \"update\"], { errorMap: () => ({ message: \"operation deve ser select, rpc, insert ou update\" }), }), table: z.string().min(1).max(64).optional(), rpcName: z.string().min(1).max(120).optional(), columns: z.union([z.string(), z.array(z.string())]).optional(), filters: z.array( z.object({ type: z.enum([ \"eq\", \"neq\", \"gt\", \"gte\", \"lt\", \"lte\", \"like\", \"ilike\", \"in\", \"order\", ]), column: z.string().min(1).max(64), value: z.unknown(), }).passthrough(), ).optional(), data: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).optional(), limit: z.number().int().min(1).max(1000).optional(), offset: z.number().int().min(0).optional(), countMode: z.enum([\"none\", \"exact\", \"planned\", \"estimated\"]).optional(), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "ContratoPushSubscribeV1",
+    "kind": "discriminatedUnion",
+    "body": "\"action\", [ z.object({ action: z.literal(\"subscribe\"), user_id: z.string().uuid({ message: \"user_id deve ser UUID\" }), subscription: z.object({ endpoint: textoObrigatorio(2000, \"subscription.endpoint\"), keys: z.object({ p256dh: textoObrigatorio(500, \"subscription.keys.p256dh\"), auth: textoObrigatorio(500, \"subscription.keys.auth\"), }), }), }).passthrough(), z.object({ action: z.literal(\"unsubscribe\"), user_id: z.string().uuid({ message: \"user_id deve ser UUID\" }), }).passthrough(), z.object({ action: z.literal(\"get-vapid-key\") }).passthrough(), ]",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "CamposCorrelacaoV2",
+    "kind": "object",
+    "body": "{ correlacao_id: z.string().uuid({ message: \"correlacao_id deve ser UUID (v2)\" }), origem: textoObrigatorio(80, \"origem\"), }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "uuid",
+    "kind": "string",
+    "body": "",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "idsDeVenda",
+    "kind": "array",
+    "body": "uuid, { invalid_type_error: \"Precisa ser uma lista de UUIDs\" }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaAnalyzeStageConversion",
+    "kind": "object",
+    "body": "{ days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(7, \"Mínimo de 7 dias\") .max(365, \"Máximo de 365 dias\") .optional(), owner_id: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaAnalyzeWinLoss",
+    "kind": "object",
+    "body": "{ mode: z.enum([\"explain\"], { invalid_type_error: \"Modo desconhecido\", }).optional(), insight_id: uuid.optional(), title: z.string().max(500, \"No máximo 500 caracteres\").optional(), description: z.string().max(8192, \"No máximo 8192 caracteres\").optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [
+     "insight_id é obrigatório no modo explain"
+    ],
+    "chain": [
+     "refine"
+    ]
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaAutoEnrollCadence",
+    "kind": "object",
+    "body": "{ sale_ids: idsDeVenda.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaCreateStagnantTasks",
+    "kind": "object",
+    "body": "{ action: z.enum([\"create\", \"analyze\"]).optional(), threshold_days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo de 1 dia\") .max(365, \"Máximo de 365 dias\") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaDetectWinlossAtRisk",
+    "kind": "object",
+    "body": "{ threshold: z .number({ invalid_type_error: \"Precisa ser número\" }) .min(0, \"Mínimo 0\") .max(100, \"Máximo 100\") .optional(), limit: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo 1\") .max(100, \"Máximo 100\") .optional(), // O front manda force:true no botão \"atualizar\" // (src/hooks/win-loss/useAtRiskFromPatterns.ts:86); o handler ignora, mas // recusar o campo quebraria a tela. force: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaEmailEngagementScorer",
+    "kind": "object",
+    "body": "{ sale_ids: idsDeVenda.optional(), recompute_all: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaEngagementScoreRecompute",
+    "kind": "object",
+    "body": "{ ownerId: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaGenerateExecutiveBriefing",
+    "kind": "object",
+    "body": "{ auto: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), force: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaPredictiveIntelligence",
+    "kind": "object",
+    "body": "{ horizon_days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo de 1 dia\") .max(730, \"Máximo de 730 dias\") .optional(), include_ai: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaBehavioralAnalysis",
+    "kind": "object",
+    "body": "{ // Opcional no payload do front (src/hooks/useBehavioralAnalysis.ts:28-34). interactionId: z.string().min(1, \"Não pode ser vazio\").max(200, \"No máximo 200 caracteres\").optional(), text: z .string({ required_error: \"Obrigatório\" }) .min(100, \"Precisa de ao menos 100 caracteres\") .max(32768, \"No máximo 32768 caracteres\"), contactName: z.string().max(200, \"No máximo 200 caracteres\").optional(), channel: z.string().max(60, \"No máximo 60 caracteres\").optional(), dealId: uuid.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaBroadcastSaleNotification",
+    "kind": "object",
+    "body": "{ sale_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaExtractCoachingActions",
+    "kind": "object",
+    "body": "{ recording_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "name": "EntradaSendAlertNotifications",
+    "kind": "object",
+    "body": "{ recipientEmail: z .string() .email(\"Precisa ser um e-mail válido\") .max(320, \"No máximo 320 caracteres\") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+    "refines": [],
+    "chain": []
+   },
+   {
     "file": "supabase/functions/_shared/notification-categories.ts",
     "name": "notificationCategorySchema",
     "kind": "enum",
@@ -161689,6 +161994,11 @@
     "values": "CLOSED | OPEN | HALF_OPEN"
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "EstadoDeVersao",
+    "values": "atual | descontinuada"
+   },
+   {
     "file": "supabase/functions/_shared/error-log-aggregate.ts",
     "name": "DEFAULT_ALWAYS_ALERT",
     "values": "\"critical\", \"fatal\""
@@ -161701,7 +162011,7 @@
    {
     "file": "supabase/functions/_shared/http-envelope.ts",
     "name": "ErrorCode",
-    "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
+    "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | VALIDATION_ERROR | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
    },
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
@@ -161862,6 +162172,11 @@
     "file": "supabase/functions/execute-workflow/actions.ts",
     "name": "PRIORIDADES_DE_NOTIFICACAO",
     "values": "\"low\", \"medium\", \"high\", \"critical\""
+   },
+   {
+    "file": "supabase/functions/helpdesk-sync/vinculo.ts",
+    "name": "Provider",
+    "values": "zendesk | intercom | freshdesk"
    },
    {
     "file": "supabase/functions/mine-win-loss-patterns/substituir.ts",
@@ -163293,6 +163608,10 @@
     "msg": ";\nimport { useSessionManagement } from "
    },
    {
+    "file": "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/settings/AIAssistantSettings.tsx",
     "msg": "API não configurada"
    },
@@ -163363,6 +163682,10 @@
    {
     "file": "src/components/settings/SecurityAlertSettings.tsx",
     "msg": "Valores inválidos"
+   },
+   {
+    "file": "src/components/shared/AvisoLimiteLigacoes.tsx",
+    "msg": ";\nimport { useLimiteDeLigacoes } from "
    },
    {
     "file": "src/components/shared/GlobalErrorBoundary.tsx",
@@ -165557,6 +165880,10 @@
     "msg": "Erro ao iniciar fila"
    },
    {
+    "file": "src/pages/SequencesPage.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/pages/VendedorDashboard.tsx",
     "msg": "Vendedor não encontrado"
    },
@@ -165781,6 +166108,10 @@
     "msg": "Encontradas ${offenses.length} chamada(s) \\"
    },
    {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "msg": "${nome}: schema_externo.arquivo não existe: ${externo.arquivo}"
+   },
+   {
     "file": "supabase/functions/_shared/cors_lint_test.ts",
     "msg": "${endpoint} não aplica CORS dinâmico a todos os tipos de resposta"
    },
@@ -165795,6 +166126,10 @@
    {
     "file": "supabase/functions/_shared/edge_tables_lint_test.ts",
     "msg": "types.ts devolveu só ${contrato.size} relações — o gate não teria o que comparar"
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna_contract_test.ts",
+    "msg": "${nome}: payload válido foi recusado em ${\n          corpo.error.fields.map((f) => f.field).join("
    },
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
@@ -166077,10 +166412,6 @@
     "msg": ",\n            p_priority: "
    },
    {
-    "file": "supabase/functions/broadcast-sale-notification/index.ts",
-    "msg": "Missing required field: sale_id"
-   },
-   {
     "file": "supabase/functions/campaign-health-alert/index.ts",
     "msg": ", async (req, ctx) => {\n  const log = ctx.log;\n  const responseCorsHeaders = getCorsHeaders(req);\n  if (req.method === "
    },
@@ -166123,6 +166454,14 @@
    {
     "file": "supabase/functions/detect-critical-moments/index.ts",
     "msg": "LOVABLE_API_KEY ausente"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "msg": ": await carregar(() => import("
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "msg": "] as const) {\n  Deno.test({\n    ...opcoes,\n    name: "
    },
    {
     "file": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
@@ -166249,10 +166588,6 @@
     "msg": "Transcript ausente — transcreva primeiro"
    },
    {
-    "file": "supabase/functions/extract-coaching-actions/index.ts",
-    "msg": "recording_id obrigatório"
-   },
-   {
     "file": "supabase/functions/extract-deal-stakeholders/index.ts",
     "msg": "AI gateway: ${aiRes.status}"
    },
@@ -166319,6 +166654,10 @@
    {
     "file": "supabase/functions/helpdesk-sync/index.ts",
     "msg": "unauthorized"
+   },
+   {
+    "file": "supabase/functions/helpdesk-sync/rotina_test.ts",
+    "msg": "invalid JWT"
    },
    {
     "file": "supabase/functions/inbound-email-webhook/index.ts",
@@ -166619,10 +166958,6 @@
    {
     "file": "supabase/functions/send-alert-notifications/index.ts",
     "msg": "Failed to read email_logs: ${error.message}"
-   },
-   {
-    "file": "supabase/functions/send-alert-notifications/index.ts",
-    "msg": "recipientEmail is required for manual trigger"
    },
    {
     "file": "supabase/functions/send-cadence-alert/alerta.ts",
@@ -168017,6 +168352,10 @@
     "text": "public.mark_entity_for_reindex autoriza (os demais recebem 'forbidden')."
    },
    {
+    "file": "src/components/settings/FollowUpTerritoryRules.tsx",
+    "text": "* Valor dos Selects quando a regra não restringe aquele campo. */"
+   },
+   {
     "file": "src/components/settings/PermissionMatrix.tsx",
     "text": "* O curinga do admin não pode ser revogado por esta tela."
    },
@@ -168859,6 +169198,14 @@
    {
     "file": "src/hooks/sales/useCommissionRate.ts",
     "text": "Fica de fora do mapa para quem consome tratar como \"sem regra\"."
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.ts",
+    "text": "* Aplica o \"Máximo de ligações por dia\" (por lead) das Regras de Contato do"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.ts",
+    "text": "vendedor logado. Só informa: nada é bloqueado. Zero significa sem limite."
    },
    {
     "file": "src/hooks/sales/useSalesRealtime.ts",
@@ -169721,6 +170068,70 @@
     "text": "* Rule: dentro de `supabase/functions/**`, chamadas `.in('coluna', arrayDinamico)`"
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "checagem manual campo a campo (_shared/validation.ts), sem schema;"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "// Regra de camada (`.dependency-cruiser.cjs`, shared-not-to-function): _shared"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "NÃO pode importar de uma função específica. Contrato que já mora na pasta da"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "* Contrato que mora fora deste arquivo (regra shared-not-to-function). */"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "afrouxa a regra, só a torna declarada e testável. Os limites citados nos"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "event <=120 obrigatório e payload.products array de no máximo MAX_PRODUCTS"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "(index.ts:43-50, 65, 96) e os campos de `subscription` têm limite de tamanho"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "text": "* Recusa de versão na MESMA forma das demais falhas de validação (CT-01), para"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "text": "declarado nem motivo escrito. O gate `scripts/lint-input-validation.ts` já"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "text": "export sumiu (a regra shared-not-to-function impede importar e conferir de"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "text": "_shared não pode importar de função específica (shared-not-to-function),"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "text": "validação\" passa a ter um número conferível em vez de ser promessa."
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "text": "Quem está na lista de exceção e passou a caber na janela padrão deve"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "text": "A recusa sai na mesma forma das demais falhas de validação."
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "text": "Publicar uma v2 NÃO pode mover o emissor que nunca pediu versão: enquanto a"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "text": "contrato de teste, para a regra já estar travada quando a primeira for."
+   },
+   {
     "file": "supabase/functions/_shared/cors.ts",
     "text": "Testes in-process e runtimes sem permissão de ambiente mantêm o"
    },
@@ -169749,6 +170160,22 @@
     "text": "[\"']FORBIDDEN[\"']/);"
    },
    {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "text": "CT-03 — Validação de entrada dos endpoints internos abertos."
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "text": "// Toda recusa sai no envelope único de validação (422) de `http-envelope.ts`,"
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna.ts",
+    "text": "* behavioral-analysis: text mínimo de 100 vinha como 200 `skipped`. */"
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna_contract_test.ts",
+    "text": "- corpo ausente ou vazio continua passando (o cron não pode quebrar);"
+   },
+   {
     "file": "supabase/functions/_shared/file-signature.ts",
     "text": "Validação de \"magic bytes\" (assinatura binária) para uploads."
    },
@@ -169763,6 +170190,10 @@
    {
     "file": "supabase/functions/_shared/fuzz_test.ts",
     "text": "missing required page"
+   },
+   {
+    "file": "supabase/functions/_shared/http-envelope.ts",
+    "text": "CT-01 — Formato único de falha de validação (422)"
    },
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
@@ -169953,6 +170384,10 @@
     "text": "Com `to` presente a precedência não pode inverter: no contrato genérico"
    },
    {
+    "file": "supabase/functions/_shared/webhook-validator.ts",
+    "text": "* CT-01 — Resposta única de falha de validação (422)."
+   },
+   {
     "file": "supabase/functions/_shared/winloss-contract.ts",
     "text": "* Score mínimo para um deal entrar na lista de at-risk (lente win-loss"
    },
@@ -170091,6 +170526,10 @@
    {
     "file": "supabase/functions/ai-copilot/index.ts",
     "text": "Contract validation"
+   },
+   {
+    "file": "supabase/functions/ai-copilot/index.ts",
+    "text": "CT-01: toda falha de validação sai no envelope único 422."
    },
    {
     "file": "supabase/functions/ai-email-composer/index.ts",
@@ -170506,6 +170945,10 @@
    },
    {
     "file": "supabase/functions/execute-workflow/index.ts",
+    "text": "CT-01: toda falha de validação sai no envelope único 422."
+   },
+   {
+    "file": "supabase/functions/execute-workflow/index.ts",
     "text": "params não pode escolher quem recebe. A venda é lida com `callerClient`"
    },
    {
@@ -170586,6 +171029,10 @@
    },
    {
     "file": "supabase/functions/inbound-email-webhook/index.ts",
+    "text": "CT-01: toda falha de validação sai no envelope único 422."
+   },
+   {
+    "file": "supabase/functions/inbound-email-webhook/index.ts",
     "text": "Marca APENAS a execução enviada mais recente — senão uma"
    },
    {
@@ -170599,6 +171046,10 @@
    {
     "file": "supabase/functions/lead-scoring/index.ts",
     "text": "Contract validation"
+   },
+   {
+    "file": "supabase/functions/lead-scoring/index.ts",
+    "text": "CT-01: toda falha de validação sai no envelope único 422."
    },
    {
     "file": "supabase/functions/lead-scoring/index.ts",
@@ -170827,6 +171278,10 @@
    {
     "file": "supabase/functions/receive-catalog-sync/index.ts",
     "text": "o lote inteiro com 500. Recusa na validação, com o SKU apontado."
+   },
+   {
+    "file": "supabase/functions/receive-design-sync/index.ts",
+    "text": "CT-01: toda falha de validação sai no envelope único 422."
    },
    {
     "file": "supabase/functions/receive-design-sync/mapping.ts",
@@ -171134,7 +171589,11 @@
    },
    {
     "file": "supabase/functions/sequence-runner/index.ts",
-    "text": "Regra de follow-up do vendedor dono da sequência. A regra guarda o id em"
+    "text": "Território do contato: o do negócio (o próprio lead, ou o negócio ligado"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/index.ts",
+    "text": "A regra guarda o id em follow_up_templates, mas send-multichannel-message"
    },
    {
     "file": "supabase/functions/sequence-runner/index.ts",
@@ -171146,15 +171605,31 @@
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules.ts",
-    "text": "* auth.users(id) do dono da sequência; null = regra só de território. */"
+    "text": "// O território do contato é o do negócio (sales.territory_id → territories.name);"
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules.ts",
-    "text": "* Para cada vendedor, o template da regra de maior prioridade (empate: a mais"
+    "text": "o da regra é o nome gravado em follow_up_territory_rules.territory."
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules.ts",
-    "text": "* Precedência do template de WhatsApp: a regra do vendedor vence o template do"
+    "text": "* Template da regra que vale para este envio, ou null. Vence a maior prioridade;"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "* Regra sem vendedor e sem território é ignorada: a tela não a cria, e ela só"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "surge quando o usuário de uma regra por vendedor é apagado (FK SET NULL) —"
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "não pode virar regra para a empresa inteira."
+   },
+   {
+    "file": "supabase/functions/sequence-runner/territory-rules.ts",
+    "text": "* Precedência do template de WhatsApp: a regra de follow-up vence o template do"
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules.ts",
@@ -171162,7 +171637,7 @@
    },
    {
     "file": "supabase/functions/sequence-runner/territory-rules_test.ts",
-    "text": "Regra só de território: salesperson_id nulo, sem nada no schema que"
+    "text": "Sobra de um vendedor apagado (FK SET NULL): não pode valer para todos."
    },
    {
     "file": "supabase/functions/start-race-season/index.ts",
@@ -195628,6 +196103,11 @@
     "value": "10"
    },
    {
+    "file": "src/components/settings/FollowUpTerritoryRules.tsx",
+    "name": "QUALQUER",
+    "value": "'none'"
+   },
+   {
     "file": "src/components/ui/sidebar.tsx",
     "name": "SIDEBAR_COOKIE_MAX_AGE",
     "value": "60"
@@ -196548,6 +197028,41 @@
     "value": "200"
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "name": "CABECALHO_VERSAO_DE_CONTRATO",
+    "value": "\"x-contract-version\""
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "name": "UUID_A",
+    "value": "\"11111111-1111-4111-8111-111111111111\""
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "name": "UUID_B",
+    "value": "\"22222222-2222-4222-8222-222222222222\""
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "name": "JANELA_4XX",
+    "value": "2"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "name": "JANELA_422",
+    "value": "2"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "name": "UUID_A",
+    "value": "\"11111111-1111-4111-8111-111111111111\""
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "name": "UUID_B",
+    "value": "\"22222222-2222-4222-8222-222222222222\""
+   },
+   {
     "file": "supabase/functions/_shared/cors_lint_test.ts",
     "name": "CANONICAL_FILE",
     "value": "\"_shared/cors.ts\""
@@ -196566,6 +197081,11 @@
     "file": "supabase/functions/_shared/deal-probability-calc_test.ts",
     "name": "DAY_MS",
     "value": "1000"
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna_contract_test.ts",
+    "name": "TEXTO_LONGO",
+    "value": "\"a\""
    },
    {
     "file": "supabase/functions/_shared/http-envelope.ts",
@@ -196798,6 +197318,26 @@
     "value": "'slack:deal-risk-digest'"
    },
    {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "ANON",
+    "value": "\"chave-anon-de-teste\""
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "SERVICO",
+    "value": "\"chave-servico-de-teste\""
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "SEGREDO",
+    "value": "\"segredo-cron-de-teste\""
+   },
+   {
     "file": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
     "name": "BASE",
     "value": "\"http://supabase.teste\""
@@ -196951,6 +197491,16 @@
     "file": "supabase/functions/geocode-proxy/index.ts",
     "name": "MISS_TTL_MS",
     "value": "14"
+   },
+   {
+    "file": "supabase/functions/helpdesk-sync/rotina_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
+    "file": "supabase/functions/helpdesk-sync/rotina_test.ts",
+    "name": "SEGREDO",
+    "value": "\"segredo-cron-de-teste\""
    },
    {
     "file": "supabase/functions/helpdesk-sync/vinculo.ts",
@@ -204236,6 +204786,18 @@
     "kind": "escreve"
    },
    {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.ts",
+    "field": "status",
+    "value": "failed",
+    "kind": "filtra"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.ts",
+    "field": "status",
+    "value": "completed",
+    "kind": "filtra"
+   },
+   {
     "file": "src/hooks/sales/useSalesAssistant.ts",
     "field": "role",
     "value": "user",
@@ -206396,6 +206958,534 @@
     "kind": "compara"
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "field": "estado",
+    "value": "descontinuada",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "field": "status",
+    "value": "enviado",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "field": "status",
+    "value": "delivered",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "field": "estado",
+    "value": "descontinuada",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "field": "estado",
+    "value": "sem_recusa",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "field": "estado",
+    "value": "recusa_fora_do_padrao",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "field": "estado",
+    "value": "recusa_400",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "field": "estado",
+    "value": "descontinuada",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+    "field": "estado",
+    "value": "atual",
+    "kind": "compara"
+   },
+   {
     "file": "supabase/functions/_shared/csp-report.ts",
     "field": "type",
     "value": "csp-violation",
@@ -206436,6 +207526,12 @@
     "field": "status",
     "value": "completed",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/entrada-interna_contract_test.ts",
+    "field": "estado",
+    "value": "recusa_422",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/_shared/integration-probes.ts",
@@ -208002,6 +209098,30 @@
     "field": "status",
     "value": "new",
     "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "field": "status",
+    "value": "proposal",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "field": "status",
+    "value": "won",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "field": "status",
+    "value": "lead",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
@@ -214024,10 +215144,28 @@
     "body": "return formatBRL(value, { decimals: 2 });"
    },
    {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "name": "valorEm",
+    "params": "payload: Record<string, unknown>, caminho: string",
+    "body": "const partes = caminho.split(\".\"); return (navegar(payload, partes.slice(0, -1)) as Record<string, unknown>)[ partes[partes.length - 1] ];"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "name": "valorVazio",
+    "params": "atual: unknown",
+    "body": "if (typeof atual === \"string\") return \"\"; if (Array.isArray(atual)) return []; if (atual !== null && typeof atual === \"object\") return {}; return null;"
+   },
+   {
     "file": "supabase/functions/_shared/fuzz_test.ts",
     "name": "generateMalformedData",
     "params": "schema: z.ZodObject<z.ZodRawShape>",
     "body": "const base: Record<string, unknown> = {}; // Start empty const malformed: unknown[] = [ null, undefined, {}, 'not-an-object', 12345, true, { extra_unknown_field: 'should be stripped or ignored depending on zod config' }, ]; // For each key in schema, try missing it, wrong type, or empty const shape = schema.shape; for (const key in shape) { // Missing field const missing = { ...base }; delete missing[key]; malformed.push(missing); // Wrong types malformed.push({ ...base, [key]: 123 }); malformed …"
+   },
+   {
+    "file": "supabase/functions/_shared/http-envelope.ts",
+    "name": "validationErrorEnvelope",
+    "params": "fields: ValidationFieldError[], opts: ValidationEnvelopeOptions,",
+    "body": "const message = opts.message ?? (opts.contractVersion ? `Payload não atende ao contrato v${opts.contractVersion}` : \"Payload não atende ao contrato\"); const body = JSON.stringify({ ok: false, error: { code: \"VALIDATION_ERROR\", message, fields, }, ...(opts.contractVersion !== undefined ? { contract_version: opts.contractVersion } : {}), // Espelho da forma anterior (`createValidationErrorResponse`): quem já lia // `details` continua lendo. Novos consumidores devem usar `error.fields`. details: fi …"
    },
    {
     "file": "supabase/functions/_shared/notification-categories.ts",
@@ -214104,8 +215242,14 @@
    {
     "file": "supabase/functions/_shared/webhook-validator.ts",
     "name": "createValidationErrorResponse",
-    "params": "error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>",
-    "body": "return new Response( JSON.stringify({ error, code: \"VALIDATION_ERROR\", details, contract_version: contractVersion, timestamp: new Date().toISOString() }), { status: 422, headers: { ...corsHeaders, \"Content-Type\": \"application/json\" } } );"
+    "params": "error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>, requestI",
+    "body": "return validationErrorEnvelope( details.map((d) => ({ field: d.field, message: d.message, code: d.code ?? \"invalid\" })), { requestId: requestId ?? crypto.randomUUID(), contractVersion, message: error, extraHeaders: corsHeaders, } );"
+   },
+   {
+    "file": "supabase/functions/_shared/webhook-validator.ts",
+    "name": "validationFailureResponse",
+    "params": "result: WebhookValidationResult<unknown>, opts: { requestId: string; corsHeaders?: Record<string, string> }",
+    "body": "if (result.statusCode === 500) { return errorEnvelope(\"INTERNAL_ERROR\", result.error ?? \"validation_error\", { requestId: opts.requestId, }); } const fields = (result.details ?? []).map((d) => ({ field: d.field, message: d.message, code: d.code ?? \"invalid\", })); // Sem detalhe por campo (corpo não é objeto): o campo reprovado é a raiz. const campos = fields.length > 0 ? fields : [{ field: \"_root\", message: result.error ?? \"Payload inválido\", code: \"invalid_body\", }]; return validationErrorEnvelo …"
    },
    {
     "file": "supabase/functions/_shared/promo-tarefas/assinatura.ts",
@@ -214154,6 +215298,18 @@
     "name": "computeLevel",
     "params": "daysSince: number, expectedInterval: number | null",
     "body": "if (!expectedInterval || expectedInterval <= 0) { if (daysSince >= ABSOLUTE_THRESHOLDS.critical) return 'critical'; if (daysSince >= ABSOLUTE_THRESHOLDS.high) return 'high'; if (daysSince >= ABSOLUTE_THRESHOLDS.medium) return 'medium'; return 'low'; } const ratio = daysSince / expectedInterval; if (ratio >= RATIO_THRESHOLDS.critical) return 'critical'; if (ratio >= RATIO_THRESHOLDS.high) return 'high'; if (ratio >= RATIO_THRESHOLDS.medium) return 'medium'; return 'low';"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "gravarScores",
+    "params": "metodo: string, url: URL, token: string, corpo: string",
+    "body": "if (token === \"jwt-comum\") return json({ code: \"42501\", message: \"row-level security\" }, 403); const scores = (tabelas.forecast_confidence_scores ??= []); // Toda linha do PostgREST tem `id`: o handler lê o id para atualizar a mais // recente da origem (owner_id nulo não conflita no UNIQUE) em vez de inserir. let proximo = scores.length; for (const l of scores) if (l.id === undefined) l.id = `id-${proximo++}`; if (metodo === \"DELETE\") { const apagadas = new Set(filtrar(scores, url)); scores.spli …"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "name": "scoreAntigo",
+    "params": "owner_id: string | null, source: string",
+    "body": "owner_id, source, confidence_score: 99, computed_at: \"2026-01-01T00:00:00.000Z\","
    },
    {
     "file": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
@@ -221895,6 +223051,14 @@
    },
    {
     "file": "src/components/dialer/CurrentCallCard.test.tsx",
+    "name": "avisa, sem esconder o card, quando o lead atingiu o limite de ligações"
+   },
+   {
+    "file": "src/components/dialer/CurrentCallCard.test.tsx",
+    "name": "não avisa abaixo do limite"
+   },
+   {
+    "file": "src/components/dialer/CurrentCallCard.test.tsx",
     "name": "mostra aviso de falha em vez do traço de "
    },
    {
@@ -224091,6 +225255,10 @@
    },
    {
     "file": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
+    "name": "não oferece a prioridade humana como chave que funciona"
+   },
+   {
+    "file": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
     "name": "marca os valores como padrão quando nada foi salvo"
    },
    {
@@ -224330,6 +225498,14 @@
     "name": "mostra estado vazio e de erro"
    },
    {
+    "file": "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
+    "name": "SequenceEnrollmentsDrawer"
+   },
+   {
+    "file": "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
+    "name": "mostra erro, e não "
+   },
+   {
     "file": "src/components/sequences/SequenceStepCard.test.tsx",
     "name": "SequenceStepCard — nome acessível dos botões de ícone"
    },
@@ -224460,6 +225636,26 @@
    {
     "file": "src/components/settings/FollowUpSettings.test.tsx",
     "name": "ligar grava a opção e descarta dias que não são positivos"
+   },
+   {
+    "file": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+    "name": "FollowUpTerritoryRules"
+   },
+   {
+    "file": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+    "name": "grava o território cadastrado com vendedor "
+   },
+   {
+    "file": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+    "name": "não deixa criar regra sem vendedor nem território"
+   },
+   {
+    "file": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+    "name": "marca como sem efeito a regra de um território que não existe"
+   },
+   {
+    "file": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+    "name": "avisa quando não há template cadastrado"
    },
    {
     "file": "src/components/tasks/CreateTaskDialog.test.tsx",
@@ -228904,6 +230100,22 @@
    {
     "file": "src/hooks/sales/useContactFrequencyRules.test.tsx",
     "name": "não consulta nem salva sem perfil de vendedor"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+    "name": "useLimiteDeLigacoes"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+    "name": "soma discagens, atividades e tarefas sem contar duas vezes o resultado da discagem"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+    "name": "limite zero não consulta ligações"
+   },
+   {
+    "file": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+    "name": "sinaliza erro quando a contagem falha"
    },
    {
     "file": "src/hooks/sales/useSalesAssistant.test.tsx",
@@ -234234,6 +235446,18 @@
     "name": "nao conta venda excluida: a consulta de sales filtra deleted_at"
    },
    {
+    "file": "src/pages/SequencesPage.test.tsx",
+    "name": "SequencesPage"
+   },
+   {
+    "file": "src/pages/SequencesPage.test.tsx",
+    "name": "mostra o estado vazio quando não há sequências"
+   },
+   {
+    "file": "src/pages/SequencesPage.test.tsx",
+    "name": "mostra erro com nova tentativa em vez de lista vazia"
+   },
+   {
     "file": "src/pages/TeamActivityFeed.test.tsx",
     "name": "TeamActivityFeed"
    },
@@ -234604,6 +235828,10 @@
    {
     "file": "src/pages/admin/AdminExperimentosPage.test.tsx",
     "name": "lista experimentos com variantes e pesos"
+   },
+   {
+    "file": "src/pages/admin/AdminExperimentosPage.test.tsx",
+    "name": "mostra erro, e não "
    },
    {
     "file": "src/pages/admin/AdminExperimentosPage.test.tsx",
@@ -239874,6 +241102,14 @@
     "call": "notify"
    },
    {
+    "file": "supabase/functions/_shared/contract-registry.ts",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+    "call": "fcm."
+   },
+   {
     "file": "supabase/functions/_shared/gate_de_autenticacao_contract_test.ts",
     "call": "notify"
    },
@@ -239932,6 +241168,18 @@
    {
     "file": "supabase/functions/deal-risk-digest/index.ts",
     "call": "slack.ok"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "call": "notify"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "call": "notify_sales_email"
+   },
+   {
+    "file": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+    "call": "notify_sales_in_app"
    },
    {
     "file": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
@@ -277049,6 +278297,7 @@
       "filtra:src/hooks/cadences/useCadenceReport.ts",
       "filtra:src/hooks/cadences/useQuoteCadences.ts",
       "filtra:src/hooks/gamification/useGamifiedProfile.ts",
+      "filtra:src/hooks/sales/useLimiteDeLigacoes.ts",
       "filtra:src/hooks/tasks/useTaskQueries.ts",
       "filtra:src/hooks/useDealTimeline.ts",
       "filtra:supabase/functions/_shared/sale-statuses.ts",
@@ -277135,6 +278384,7 @@
       "compara:src/components/cadences/TodaysCadenceTasks.tsx",
       "compara:src/hooks/useMFA.ts",
       "compara:supabase/functions/mfa-sms-code/index.ts",
+      "escreve:supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
       "escreve:supabase/functions/mfa-sms-code/index.ts"
      ],
      "skipped": [
@@ -277167,6 +278417,7 @@
      "won": [
       "compara:src/components/competitive/PerformanceBets.tsx",
       "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
+      "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
       "filtra:supabase/functions/_shared/sale_status_won_lint_test.ts",
@@ -277246,6 +278497,7 @@
       "escreve:supabase/functions/scheduled-reports-runner/index.ts",
       "escreve:supabase/functions/sdr-consecutive-alerts/index.ts",
       "escreve:supabase/functions/send-transactional-email/index.ts",
+      "filtra:src/hooks/sales/useLimiteDeLigacoes.ts",
       "filtra:supabase/functions/_shared/channel-interactions.ts"
      ],
      "stalled": [
@@ -277300,6 +278552,7 @@
       "escreve:src/hooks/suppliers/useSupplierOrders.ts",
       "escreve:src/lib/orderTracking/trackingState.ts",
       "escreve:supabase/functions/_shared/channel-interactions.ts",
+      "escreve:supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
       "escreve:supabase/functions/sales-dispatch/index.ts",
       "filtra:src/hooks/admin/useFilasTravadas.ts"
      ],
@@ -277378,6 +278631,7 @@
       "compara:src/components/sdr/RecentProspects.tsx",
       "compara:src/components/sdr/TopSDRsRanking.tsx",
       "escreve:src/lib/winloss/atRiskFixtures.ts",
+      "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/reasons_codes_test.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/scoring_test.ts"
@@ -277392,6 +278646,7 @@
       "compara:src/hooks/useNextBestAction.ts",
       "escreve:src/lib/winloss/atRiskFixtures.ts",
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
+      "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/action_validation_test.ts",
       "escreve:supabase/functions/detect-winloss-at-risk/debug_breakdown_test.ts",
@@ -278208,6 +279463,7 @@
       "escreve:supabase/functions/_shared/auth-client_conta_test.ts",
       "escreve:supabase/functions/_shared/request-id-fuzz_test.ts",
       "escreve:supabase/functions/auto-reassign-inactive/acesso_test.ts",
+      "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
       "escreve:supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
       "escreve:supabase/functions/send-quote-to-client/anexo_test.ts"
@@ -278503,6 +279759,33 @@
      "new": [
       "escreve:src/hooks/cadences/useCadenceQueries.ts",
       "escreve:supabase/functions/send-cadence-alert/alerta_test.ts"
+     ]
+    },
+    "estado": {
+     "atual": [
+      "compara:supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+      "escreve:supabase/functions/_shared/contract-registry.ts",
+      "escreve:supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts"
+     ],
+     "recusa_400": [
+      "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+      "escreve:supabase/functions/_shared/contract-registry.ts"
+     ],
+     "recusa_422": [
+      "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+      "compara:supabase/functions/_shared/entrada-interna_contract_test.ts",
+      "escreve:supabase/functions/_shared/contract-registry.ts"
+     ],
+     "descontinuada": [
+      "compara:supabase/functions/_shared/contract-registry.ts",
+      "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+      "escreve:supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts"
+     ],
+     "sem_recusa": [
+      "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts"
+     ],
+     "recusa_fora_do_padrao": [
+      "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts"
      ]
     },
     "resolution_status": {
@@ -285266,6 +286549,7 @@
    "supabase/functions/_shared/canonical-hardening_contract_test.ts",
    "supabase/functions/_shared/channel-interactions.ts",
    "supabase/functions/_shared/circuit-breaker.ts",
+   "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/edge-runtime-regressions_contract_test.ts",
@@ -285322,6 +286606,7 @@
    "supabase/functions/demand-forecast/index.ts",
    "supabase/functions/detect-client-churn-alerts/index.ts",
    "supabase/functions/detect-coaching-opportunities/index.ts",
+   "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
    "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
    "supabase/functions/detect-stuck-deals/index.ts",
    "supabase/functions/dispatch-webhook/authz_test.ts",
@@ -285343,6 +286628,7 @@
    "supabase/functions/generate-loss-coaching/index.ts",
    "supabase/functions/generate-urgent-client-tasks/index.ts",
    "supabase/functions/helpdesk-sync/index.ts",
+   "supabase/functions/helpdesk-sync/rotina_test.ts",
    "supabase/functions/inbound-email-webhook/index.ts",
    "supabase/functions/ip-gate/index.ts",
    "supabase/functions/lead-scoring/index.ts",
@@ -323098,6 +324384,37 @@
    },
    {
     "kind": "status",
+    "msg": "valor `recusa_400` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+     "escreve:supabase/functions/_shared/contract-registry.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `recusa_422` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+     "compara:supabase/functions/_shared/entrada-interna_contract_test.ts",
+     "escreve:supabase/functions/_shared/contract-registry.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `sem_recusa` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `recusa_fora_do_padrao` para `estado` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:supabase/functions/analyze-objection-handling/index.ts"
@@ -324001,7 +325318,7 @@
  "code_files": {
   ".dependency-cruiser.cjs": {
    "path": ".dependency-cruiser.cjs",
-   "lines": 121,
+   "lines": 123,
    "doc": "Onda P — dependency-cruiser guard-rail. Detecta ciclos, imports test→prod e violações de camada. `type-only` e `dynamic-import` são excluídos de ciclos/layer rules pois não geram hazard de runtime (TS apaga tipos; dynamic-import quebra o ciclo em tempo de execução via lazy loading)."
   },
   "commitlint.config.js": {
@@ -326334,7 +327651,7 @@
   },
   "scripts/db/generate-schema-sql.py": {
    "path": "scripts/db/generate-schema-sql.py",
-   "lines": 204,
+   "lines": 226,
    "exports": [
     "def q",
     "def esc"
@@ -327822,7 +329139,7 @@
   },
   "src/components/activities/ActivityLogForm.tsx": {
    "path": "src/components/activities/ActivityLogForm.tsx",
-   "lines": 787,
+   "lines": 792,
    "exports": [
     "function ActivityLogForm"
    ],
@@ -332383,12 +333700,13 @@
   },
   "src/components/cadences/TodaysCadenceTasks.test.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.test.tsx",
-   "lines": 182,
+   "lines": 188,
    "is_test": true,
    "errors": [
     ", {\n      body: { task_id: "
    ],
    "rule_comments": [
+    "exige AuthProvider. O limite de ligacoes nao e o objeto deste teste.",
     "Regra configurada na tela: \"Tentar em 4h (Max 3)\"."
    ],
    "tests": [
@@ -332402,7 +333720,7 @@
   },
   "src/components/cadences/TodaysCadenceTasks.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.tsx",
-   "lines": 594,
+   "lines": 621,
    "exports": [
     "function TodaysCadenceTasks"
    ],
@@ -338409,17 +339727,23 @@
   },
   "src/components/dialer/CurrentCallCard.test.tsx": {
    "path": "src/components/dialer/CurrentCallCard.test.tsx",
-   "lines": 78,
+   "lines": 102,
    "is_test": true,
+   "errors": [
+    ")).toBeNull();\n  });\n\n  it(",
+    ")).toHaveTextContent("
+   ],
    "tests": [
     "CurrentCallCard",
     "mostra o nome do cliente quando a leitura responde normalmente",
+    "avisa, sem esconder o card, quando o lead atingiu o limite de ligações",
+    "não avisa abaixo do limite",
     "mostra aviso de falha em vez do traço de "
    ]
   },
   "src/components/dialer/CurrentCallCard.tsx": {
    "path": "src/components/dialer/CurrentCallCard.tsx",
-   "lines": 145,
+   "lines": 148,
    "exports": [
     "const CurrentCallCard"
    ],
@@ -346690,7 +348014,7 @@
   },
   "src/components/sales/territorioDaVenda.ts": {
    "path": "src/components/sales/territorioDaVenda.ts",
-   "lines": 47,
+   "lines": 46,
    "exports": [
     "const SEM_TERRITORIO",
     "function sugerirTerritorio",
@@ -346982,11 +348306,12 @@
   },
   "src/components/sales/cadence/ContactFrequencyRules.test.tsx": {
    "path": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
-   "lines": 131,
+   "lines": 138,
    "is_test": true,
    "tests": [
     "ContactFrequencyRules",
     "avisa que as regras são aplicadas automaticamente no envio",
+    "não oferece a prioridade humana como chave que funciona",
     "marca os valores como padrão quando nada foi salvo",
     "mostra as regras salvas no banco",
     "salva de verdade e só então confirma",
@@ -346997,7 +348322,7 @@
   },
   "src/components/sales/cadence/ContactFrequencyRules.tsx": {
    "path": "src/components/sales/cadence/ContactFrequencyRules.tsx",
-   "lines": 227,
+   "lines": 229,
    "exports": [
     "function ContactFrequencyRules"
    ],
@@ -348547,11 +349872,26 @@
     "function SequenceBuilder"
    ]
   },
+  "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx": {
+   "path": "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
+   "lines": 24,
+   "is_test": true,
+   "errors": [
+    ")).textContent).toContain(\n      "
+   ],
+   "tests": [
+    "SequenceEnrollmentsDrawer",
+    "mostra erro, e não "
+   ]
+  },
   "src/components/sequences/SequenceEnrollmentsDrawer.tsx": {
    "path": "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
-   "lines": 121,
+   "lines": 136,
    "exports": [
     "function SequenceEnrollmentsDrawer"
+   ],
+   "errors": [
+    " className="
    ]
   },
   "src/components/sequences/SequenceStepCard.test.tsx": {
@@ -348988,9 +350328,21 @@
     "Erro ao atualizar configurações: "
    ]
   },
+  "src/components/settings/FollowUpTerritoryRules.test.tsx": {
+   "path": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+   "lines": 130,
+   "is_test": true,
+   "tests": [
+    "FollowUpTerritoryRules",
+    "grava o território cadastrado com vendedor ",
+    "não deixa criar regra sem vendedor nem território",
+    "marca como sem efeito a regra de um território que não existe",
+    "avisa quando não há template cadastrado"
+   ]
+  },
   "src/components/settings/FollowUpTerritoryRules.tsx": {
    "path": "src/components/settings/FollowUpTerritoryRules.tsx",
-   "lines": 301,
+   "lines": 361,
    "exports": [
     "function FollowUpTerritoryRules"
    ],
@@ -349038,6 +350390,15 @@
    "errors": [
     "Acesso negado.",
     "Erro ao adicionar regra: "
+   ],
+   "params": [
+    {
+     "name": "QUALQUER",
+     "value": "'none'"
+    }
+   ],
+   "rule_comments": [
+    "* Valor dos Selects quando a regra não restringe aquele campo. */"
    ]
   },
   "src/components/settings/PermissionComparisonTable.tsx": {
@@ -349266,6 +350627,18 @@
    "lines": 36,
    "exports": [
     "function VolumeControl"
+   ]
+  },
+  "src/components/shared/AvisoLimiteLigacoes.tsx": {
+   "path": "src/components/shared/AvisoLimiteLigacoes.tsx",
+   "lines": 37,
+   "exports": [
+    "function AvisoLimiteLigacoes",
+    "function ErroLimiteLigacoes",
+    "function AvisoLimiteDoLead"
+   ],
+   "errors": [
+    ";\nimport { useLimiteDeLigacoes } from "
    ]
   },
   "src/components/shared/DeleteConfirmDialog.tsx": {
@@ -359789,7 +361162,7 @@
   },
   "src/hooks/activities/useActivities.ts": {
    "path": "src/hooks/activities/useActivities.ts",
-   "lines": 528,
+   "lines": 529,
    "exports": [
     "type ActivityType",
     "type ActivityOutcome",
@@ -363599,7 +364972,7 @@
   },
   "src/hooks/cadences/useCadenceTaskMutations.ts": {
    "path": "src/hooks/cadences/useCadenceTaskMutations.ts",
-   "lines": 77,
+   "lines": 78,
    "exports": [
     "function useCompleteCadenceTask",
     "function useSkipCadenceTask"
@@ -368308,7 +369681,7 @@
   },
   "src/hooks/dialer/useClickToCall.ts": {
    "path": "src/hooks/dialer/useClickToCall.ts",
-   "lines": 83,
+   "lines": 84,
    "exports": [
     "const useTwilioCredentialsCheck",
     "const useInitiateCall",
@@ -375460,6 +376833,83 @@
     "useContactFrequencyRules"
    ]
   },
+  "src/hooks/sales/useLimiteDeLigacoes.test.tsx": {
+   "path": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+   "lines": 103,
+   "is_test": true,
+   "tests": [
+    "useLimiteDeLigacoes",
+    "soma discagens, atividades e tarefas sem contar duas vezes o resultado da discagem",
+    "limite zero não consulta ligações",
+    "sinaliza erro quando a contagem falha"
+   ]
+  },
+  "src/hooks/sales/useLimiteDeLigacoes.ts": {
+   "path": "src/hooks/sales/useLimiteDeLigacoes.ts",
+   "lines": 109,
+   "exports": [
+    "function useLimiteDeLigacoes"
+   ],
+   "tables": [
+    {
+     "table": "twilio_call_sessions",
+     "op": "select"
+    },
+    {
+     "table": "call_logs",
+     "op": "select"
+    },
+    {
+     "table": "activities",
+     "op": "select"
+    },
+    {
+     "table": "cadence_tasks",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "twilio_call_sessions": [
+     "created_at",
+     "sale_id",
+     "status"
+    ],
+    "call_logs": [
+     "call_sid",
+     "created_at",
+     "sale_id"
+    ],
+    "activities": [
+     "activity_type",
+     "created_at",
+     "deleted_at",
+     "sale_id"
+    ],
+    "cadence_tasks": [
+     "completed_at",
+     "status"
+    ]
+   },
+   "status_values": [
+    {
+     "field": "status",
+     "value": "failed",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "completed",
+     "kind": "filtra"
+    }
+   ],
+   "rule_comments": [
+    "* Aplica o \"Máximo de ligações por dia\" (por lead) das Regras de Contato do",
+    "vendedor logado. Só informa: nada é bloqueado. Zero significa sem limite."
+   ],
+   "hooks": [
+    "useLimiteDeLigacoes"
+   ]
+  },
   "src/hooks/sales/useSalesAssistant.test.tsx": {
    "path": "src/hooks/sales/useSalesAssistant.test.tsx",
    "lines": 107,
@@ -381311,6 +382761,14 @@
     }
    ],
    "doc": "Service Worker updater: força verificação de nova versão e limpa caches antigos ao abrir o app, sem exigir hard refresh do usuário. Em dev / preview do Lovable, o SW é destrutivamente desregistrado (kill switch) para evitar que um SW antigo sirva bundles obsoletos e cause tela branca."
+  },
+  "src/lib/territorio.ts": {
+   "path": "src/lib/territorio.ts",
+   "lines": 9,
+   "exports": [
+    "function normalizarTerritorio"
+   ],
+   "doc": "Compara nomes de território sem depender de caixa, acento ou espaços."
   },
   "src/lib/usageAnalytics.test.ts": {
    "path": "src/lib/usageAnalytics.test.ts",
@@ -387682,11 +389140,27 @@
     "function SendTimeOptimizationPage"
    ]
   },
+  "src/pages/SequencesPage.test.tsx": {
+   "path": "src/pages/SequencesPage.test.tsx",
+   "lines": 56,
+   "is_test": true,
+   "errors": [
+    ").textContent).toContain(\n      "
+   ],
+   "tests": [
+    "SequencesPage",
+    "mostra o estado vazio quando não há sequências",
+    "mostra erro com nova tentativa em vez de lista vazia"
+   ]
+  },
   "src/pages/SequencesPage.tsx": {
    "path": "src/pages/SequencesPage.tsx",
-   "lines": 286,
+   "lines": 295,
    "exports": [
     "function SequencesPage"
+   ],
+   "errors": [
+    " className="
    ]
   },
   "src/pages/SmartSearch.tsx": {
@@ -388527,11 +390001,12 @@
   },
   "src/pages/admin/AdminExperimentosPage.test.tsx": {
    "path": "src/pages/admin/AdminExperimentosPage.test.tsx",
-   "lines": 173,
+   "lines": 181,
    "is_test": true,
    "tests": [
     "AdminExperimentosPage",
     "lista experimentos com variantes e pesos",
+    "mostra erro, e não ",
     "estado vazio",
     "estado de erro com nova tentativa",
     "relatório compara distribuição real com os pesos",
@@ -388541,7 +390016,7 @@
   },
   "src/pages/admin/AdminExperimentosPage.tsx": {
    "path": "src/pages/admin/AdminExperimentosPage.tsx",
-   "lines": 448,
+   "lines": 450,
    "exports": [
     "function AdminExperimentosPage"
    ],
@@ -392273,6 +393748,684 @@
    "doc": "REL-02 — Edge Function circuit breaker helper. Purpose: wrap dependent calls (external APIs, DB RPCs) so a failing dependency does not cascade. Records state transitions to the `circuit_breaker_events` table via service_role (fire-and-forget). In-memory registry is per-isolate: this is intentional — …",
    "uses_service_role": true
   },
+  "supabase/functions/_shared/contract-registry.ts": {
+   "path": "supabase/functions/_shared/contract-registry.ts",
+   "lines": 980,
+   "exports": [
+    "const CABECALHO_VERSAO_DE_CONTRATO",
+    "type EstadoDeVersao",
+    "interface VersaoDeContrato",
+    "interface ContratoDeEntrada",
+    "const ContratoQuoteSyncV1",
+    "const ContratoCatalogSyncV1",
+    "const ContratoPodeFecharV1",
+    "const ContratoWhatsappInboundV1",
+    "const ContratoStatusMultichannelV1",
+    "const ContratoTwilioCallStatusV1",
+    "const ContratoWebVitalsV1",
+    "const ContratoTwilioTwimlV1",
+    "const ContratoHelpdeskSyncV1",
+    "const ContratoExternalDbBridgeV1",
+    "const ContratoPushSubscribeV1",
+    "const CamposCorrelacaoV2",
+    "const ContratoQuoteSyncV2",
+    "const ContratoCatalogSyncV2",
+    "const CONTRATOS_DE_ENTRADA",
+    "const SEM_CONTRATO_DE_PAYLOAD",
+    "interface ContratoResolvido",
+    "interface VersaoRecusada",
+    "function resolverVersaoDeContrato",
+    "function versaoFoiRecusada",
+    "function versaoPedidaNoRequest",
+    "function respostaDeVersaoRecusada",
+    "type EstadoDeValidacao",
+    "interface ValidacaoMedida",
+    "const VALIDACAO_FORA_DO_REGISTRO"
+   ],
+   "zod": [
+    {
+     "name": "ContratoQuoteSyncV1",
+     "kind": "object",
+     "body": "{ event: textoObrigatorio(120, \"event\"), correlation_key: textoObrigatorio(128, \"correlation_key\"), payload: z.object({ quote_id: z.string().uuid({ message: \"payload.quote_id deve ser UUID\" }), quote_number: textoOpcional(200), status: textoOpcional(120), client_name: textoOpcional(300), total: z.unknown().transform((v) => typeof v === \"number\" && Number.isFinite(v) ? v : null ), seller_email: textoOpcional(320), updated_at: textoOpcional(64), }).passthrough(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoCatalogSyncV1",
+     "kind": "object",
+     "body": "{ event: textoObrigatorio(120, \"event\"), payload: z.object({ products: z.array( z.object({ sku: textoObrigatorio(120, \"sku\"), name: z.string().max(500, { message: \"name excede 500 caracteres\" }).optional().nullable(), sale_price: z.number().min(0, { message: \"sale_price deve ser no mínimo 0\" }) .optional().nullable(), stock_quantity: z.number().int({ message: \"stock_quantity deve ser inteiro\" }) .min(0, { message: \"stock_quantity deve ser no mínimo 0\" }) .optional().nullable(), description: z.string().optional().nullable(), category_name: z.string().optional().nullable(), is_deleted: z.boolean().optional().nullable(), order_count: z.number().optional().nullable(), }).passthrough(), ).max(2000, { message: \"payload.products excede o limite de 2000 itens\" }), }).passthrough(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoPodeFecharV1",
+     "kind": "object",
+     "body": "{ evento: textoObrigatorio(80, \"evento\"), telefone: textoObrigatorio(40, \"telefone\"), texto: z.string().max(8192, { message: \"texto excede 8192 caracteres\" }).optional().nullable(), nome: z.string().max(200, { message: \"nome excede 200 caracteres\" }).optional().nullable(), externalId: z.string().max(200, { message: \"externalId excede 200 caracteres\" }) .optional().nullable(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoWhatsappInboundV1",
+     "kind": "object",
+     "body": "{ providerMessageId: textoObrigatorio(200, \"data.key.id\"), fromPhone: z.string().trim() .min(6, { message: \"data.key.remoteJid deve ter pelo menos 6 caracteres\" }) .max(40, { message: \"data.key.remoteJid excede 40 caracteres\" }), text: z.string().max(4096, { message: \"data.message excede 4096 caracteres\" }).nullable(), messageType: z.string().max(60).optional().nullable(), messageTimestamp: z.number().int().nullable().optional(), pushName: z.string().max(200).optional().nullable(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoStatusMultichannelV1",
+     "kind": "object",
+     "body": "{ providerMessageId: textoObrigatorio(200, \"providerMessageId\"), status: textoObrigatorio(60, \"status\"), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoTwilioCallStatusV1",
+     "kind": "object",
+     "body": "{ CallSid: textoObrigatorio(64, \"CallSid\"), CallStatus: z.string().max(32).optional().nullable(), CallDuration: z.string().max(16).optional().nullable(), RecordingUrl: z.string().max(1000).optional().nullable(), RecordingSid: z.string().max(64).optional().nullable(), Price: z.string().max(32).optional().nullable(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoWebVitalsV1",
+     "kind": "object",
+     "body": "{ route: z.string().trim() .min(1, { message: \"route é obrigatório\" }) .max(200, { message: \"route excede 200 caracteres\" }) .refine((r) => r.startsWith(\"/\"), { message: \"route deve começar com /\" }), metric: z.enum([\"LCP\", \"INP\", \"CLS\", \"FCP\", \"TTFB\"], { errorMap: () => ({ message: \"metric deve ser LCP, INP, CLS, FCP ou TTFB\" }), }), value: z.number().finite({ message: \"value deve ser número\" }) .min(0, { message: \"value deve ser no mínimo 0\" }) .max(600000, { message: \"value deve ser no máximo 600000\" }), rating: z.enum([\"good\", \"needs-improvement\", \"poor\"], { errorMap: () => ({ message: \"rating deve ser good, needs-improvement ou poor\" }), }), navigation_type: z.unknown().transform((v) => typeof v === \"string\" && [\"navigate\", \"reload\", \"back-forward\", \"prerender\"].includes(v) ? v : null …",
+     "refines": [
+      "route deve começar com /"
+     ],
+     "chain": []
+    },
+    {
+     "name": "ContratoTwilioTwimlV1",
+     "kind": "object",
+     "body": "{ Called: z.string().max(40).optional().nullable(), To: z.string().max(40).optional().nullable(), Caller: z.string().max(40).optional().nullable(), From: z.string().max(40).optional().nullable(), CallSid: z.string().max(64).optional().nullable(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoHelpdeskSyncV1",
+     "kind": "object",
+     "body": "{ provider: z.enum([\"zendesk\", \"intercom\", \"freshdesk\"], { errorMap: () => ({ message: \"provider deve ser zendesk, intercom ou freshdesk\" }), }), account_id: z.string().uuid({ message: \"account_id deve ser UUID\" }).optional(), account_email_domain: z.string().max(253).optional(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoExternalDbBridgeV1",
+     "kind": "object",
+     "body": "{ operation: z.enum([\"select\", \"rpc\", \"insert\", \"update\"], { errorMap: () => ({ message: \"operation deve ser select, rpc, insert ou update\" }), }), table: z.string().min(1).max(64).optional(), rpcName: z.string().min(1).max(120).optional(), columns: z.union([z.string(), z.array(z.string())]).optional(), filters: z.array( z.object({ type: z.enum([ \"eq\", \"neq\", \"gt\", \"gte\", \"lt\", \"lte\", \"like\", \"ilike\", \"in\", \"order\", ]), column: z.string().min(1).max(64), value: z.unknown(), }).passthrough(), ).optional(), data: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).optional(), limit: z.number().int().min(1).max(1000).optional(), offset: z.number().int().min(0).optional(), countMode: z.enum([\"none\", \"exact\", \"planned\", \"estimated\"]).optional(), }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "ContratoPushSubscribeV1",
+     "kind": "discriminatedUnion",
+     "body": "\"action\", [ z.object({ action: z.literal(\"subscribe\"), user_id: z.string().uuid({ message: \"user_id deve ser UUID\" }), subscription: z.object({ endpoint: textoObrigatorio(2000, \"subscription.endpoint\"), keys: z.object({ p256dh: textoObrigatorio(500, \"subscription.keys.p256dh\"), auth: textoObrigatorio(500, \"subscription.keys.auth\"), }), }), }).passthrough(), z.object({ action: z.literal(\"unsubscribe\"), user_id: z.string().uuid({ message: \"user_id deve ser UUID\" }), }).passthrough(), z.object({ action: z.literal(\"get-vapid-key\") }).passthrough(), ]",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "CamposCorrelacaoV2",
+     "kind": "object",
+     "body": "{ correlacao_id: z.string().uuid({ message: \"correlacao_id deve ser UUID (v2)\" }), origem: textoObrigatorio(80, \"origem\"), }",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "enums": [
+    {
+     "name": "EstadoDeVersao",
+     "values": "atual | descontinuada"
+    }
+   ],
+   "params": [
+    {
+     "name": "CABECALHO_VERSAO_DE_CONTRATO",
+     "value": "\"x-contract-version\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "descontinuada",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "checagem manual campo a campo (_shared/validation.ts), sem schema;",
+    "// Regra de camada (`.dependency-cruiser.cjs`, shared-not-to-function): _shared",
+    "NÃO pode importar de uma função específica. Contrato que já mora na pasta da",
+    "* Contrato que mora fora deste arquivo (regra shared-not-to-function). */",
+    "afrouxa a regra, só a torna declarada e testável. Os limites citados nos",
+    "event <=120 obrigatório e payload.products array de no máximo MAX_PRODUCTS",
+    "(index.ts:43-50, 65, 96) e os campos de `subscription` têm limite de tamanho",
+    "* Recusa de versão na MESMA forma das demais falhas de validação (CT-01), para"
+   ],
+   "doc": "CT-01 — Registro dos contratos de entrada das edge functions. Por que existe: antes disto cada endpoint declarava (ou não) o formato que aceita dentro do próprio `index.ts`. Não havia como responder \"este endpoint tem contrato?\" sem abrir arquivo por arquivo, nem como um emissor dizer qual versão do …",
+   "side_effects": [
+    "notify"
+   ]
+  },
+  "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts": {
+   "path": "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+   "lines": 410,
+   "params": [
+    {
+     "name": "UUID_A",
+     "value": "\"11111111-1111-4111-8111-111111111111\""
+    },
+    {
+     "name": "UUID_B",
+     "value": "\"22222222-2222-4222-8222-222222222222\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "enviado",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "delivered",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "CT-01 — Teste de contrato: payload válido passa, payload inválido reprova sempre na MESMA forma de resposta (422). Cada endpoint registrado em contract-registry.ts ganha, de uma vez: 1. um payload válido, que precisa passar; 2. três mutações por campo obrigatório — campo ausente, tipo errado e valor …",
+   "calc_fns": [
+    {
+     "name": "valorEm",
+     "params": "payload: Record<string, unknown>, caminho: string",
+     "body": "const partes = caminho.split(\".\"); return (navegar(payload, partes.slice(0, -1)) as Record<string, unknown>)[ partes[partes.length - 1] ];"
+    },
+    {
+     "name": "valorVazio",
+     "params": "atual: unknown",
+     "body": "if (typeof atual === \"string\") return \"\"; if (Array.isArray(atual)) return []; if (atual !== null && typeof atual === \"object\") return {}; return null;"
+    }
+   ],
+   "side_effects": [
+    "fcm."
+   ]
+  },
+  "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts": {
+   "path": "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+   "lines": 510,
+   "errors": [
+    "${nome}: schema_externo.arquivo não existe: ${externo.arquivo}"
+   ],
+   "params": [
+    {
+     "name": "JANELA_4XX",
+     "value": "2"
+    },
+    {
+     "name": "JANELA_422",
+     "value": "2"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "estado",
+     "value": "descontinuada",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "sem_recusa",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_fora_do_padrao",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_400",
+     "kind": "compara"
+    },
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "declarado nem motivo escrito. O gate `scripts/lint-input-validation.ts` já",
+    "export sumiu (a regra shared-not-to-function impede importar e conferir de",
+    "_shared não pode importar de função específica (shared-not-to-function),",
+    "validação\" passa a ter um número conferível em vez de ser promessa.",
+    "Quem está na lista de exceção e passou a caber na janela padrão deve"
+   ],
+   "doc": "CT-01 — Gate de cobertura do registro de contratos de entrada. O que este teste impede: endpoint que recebe tráfego de fora (parceiro, provedor ou o próprio navegador), lê corpo e vai para produção sem contrato declarado nem motivo escrito. O gate `scripts/lint-input-validation.ts` já cobre \"grava n …",
+   "uses_service_role": true
+  },
+  "supabase/functions/_shared/contratos-de-entrada_paridade_contract_test.ts": {
+   "path": "supabase/functions/_shared/contratos-de-entrada_paridade_contract_test.ts",
+   "lines": 215,
+   "doc": "Paridade entre o schema declarado e o que o handler realmente lê (CT-06). Os outros testes de contrato provam que payload inválido é recusado. Este prova outra coisa: que o schema descreve o handler. Dois jeitos de divergir, e os dois já apareceram ao medir: 1. O handler lê um campo que o schema não …"
+  },
+  "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts": {
+   "path": "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+   "lines": 204,
+   "params": [
+    {
+     "name": "UUID_A",
+     "value": "\"11111111-1111-4111-8111-111111111111\""
+    },
+    {
+     "name": "UUID_B",
+     "value": "\"22222222-2222-4222-8222-222222222222\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "estado",
+     "value": "descontinuada",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "escreve"
+    },
+    {
+     "field": "estado",
+     "value": "atual",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "A recusa sai na mesma forma das demais falhas de validação.",
+    "Publicar uma v2 NÃO pode mover o emissor que nunca pediu versão: enquanto a",
+    "contrato de teste, para a regra já estar travada quando a primeira for."
+   ],
+   "doc": "CT-01 — Teste de contrato: versionamento v1/v2 e compatibilidade retroativa. A pergunta que este arquivo responde: publicar a v2 de um webhook quebra quem ainda fala v1? A resposta tem de continuar sendo \"não\" enquanto a v1 estiver marcada como `atual` no registro. Cobre: - emissor que não manda `x- …"
+  },
   "supabase/functions/_shared/cors.ts": {
    "path": "supabase/functions/_shared/cors.ts",
    "lines": 127,
@@ -392473,6 +394626,169 @@
     "types.ts devolveu só ${contrato.size} relações — o gate não teria o que comparar"
    ]
   },
+  "supabase/functions/_shared/entrada-interna.ts": {
+   "path": "supabase/functions/_shared/entrada-interna.ts",
+   "lines": 325,
+   "exports": [
+    "interface OpcoesDeEntrada",
+    "type ResultadoDeEntrada",
+    "function lerEntradaInterna",
+    "const EntradaAnalyzeStageConversion",
+    "const EntradaAnalyzeWinLoss",
+    "const EntradaAutoEnrollCadence",
+    "const EntradaCreateStagnantTasks",
+    "const EntradaDetectWinlossAtRisk",
+    "const EntradaEmailEngagementScorer",
+    "const EntradaEngagementScoreRecompute",
+    "const EntradaGenerateExecutiveBriefing",
+    "const EntradaPredictiveIntelligence",
+    "const EntradaBehavioralAnalysis",
+    "const EntradaBroadcastSaleNotification",
+    "const EntradaExtractCoachingActions",
+    "const EntradaSendAlertNotifications"
+   ],
+   "zod": [
+    {
+     "name": "uuid",
+     "kind": "string",
+     "body": "",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "idsDeVenda",
+     "kind": "array",
+     "body": "uuid, { invalid_type_error: \"Precisa ser uma lista de UUIDs\" }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaAnalyzeStageConversion",
+     "kind": "object",
+     "body": "{ days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(7, \"Mínimo de 7 dias\") .max(365, \"Máximo de 365 dias\") .optional(), owner_id: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaAnalyzeWinLoss",
+     "kind": "object",
+     "body": "{ mode: z.enum([\"explain\"], { invalid_type_error: \"Modo desconhecido\", }).optional(), insight_id: uuid.optional(), title: z.string().max(500, \"No máximo 500 caracteres\").optional(), description: z.string().max(8192, \"No máximo 8192 caracteres\").optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [
+      "insight_id é obrigatório no modo explain"
+     ],
+     "chain": [
+      "refine"
+     ]
+    },
+    {
+     "name": "EntradaAutoEnrollCadence",
+     "kind": "object",
+     "body": "{ sale_ids: idsDeVenda.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaCreateStagnantTasks",
+     "kind": "object",
+     "body": "{ action: z.enum([\"create\", \"analyze\"]).optional(), threshold_days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo de 1 dia\") .max(365, \"Máximo de 365 dias\") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaDetectWinlossAtRisk",
+     "kind": "object",
+     "body": "{ threshold: z .number({ invalid_type_error: \"Precisa ser número\" }) .min(0, \"Mínimo 0\") .max(100, \"Máximo 100\") .optional(), limit: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo 1\") .max(100, \"Máximo 100\") .optional(), // O front manda force:true no botão \"atualizar\" // (src/hooks/win-loss/useAtRiskFromPatterns.ts:86); o handler ignora, mas // recusar o campo quebraria a tela. force: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaEmailEngagementScorer",
+     "kind": "object",
+     "body": "{ sale_ids: idsDeVenda.optional(), recompute_all: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaEngagementScoreRecompute",
+     "kind": "object",
+     "body": "{ ownerId: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaGenerateExecutiveBriefing",
+     "kind": "object",
+     "body": "{ auto: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), force: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaPredictiveIntelligence",
+     "kind": "object",
+     "body": "{ horizon_days: z .number({ invalid_type_error: \"Precisa ser número\" }) .int(\"Precisa ser inteiro\") .min(1, \"Mínimo de 1 dia\") .max(730, \"Máximo de 730 dias\") .optional(), include_ai: z .boolean({ invalid_type_error: \"Precisa ser true ou false\" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaBehavioralAnalysis",
+     "kind": "object",
+     "body": "{ // Opcional no payload do front (src/hooks/useBehavioralAnalysis.ts:28-34). interactionId: z.string().min(1, \"Não pode ser vazio\").max(200, \"No máximo 200 caracteres\").optional(), text: z .string({ required_error: \"Obrigatório\" }) .min(100, \"Precisa de ao menos 100 caracteres\") .max(32768, \"No máximo 32768 caracteres\"), contactName: z.string().max(200, \"No máximo 200 caracteres\").optional(), channel: z.string().max(60, \"No máximo 60 caracteres\").optional(), dealId: uuid.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaBroadcastSaleNotification",
+     "kind": "object",
+     "body": "{ sale_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaExtractCoachingActions",
+     "kind": "object",
+     "body": "{ recording_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    },
+    {
+     "name": "EntradaSendAlertNotifications",
+     "kind": "object",
+     "body": "{ recipientEmail: z .string() .email(\"Precisa ser um e-mail válido\") .max(320, \"No máximo 320 caracteres\") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }",
+     "refines": [],
+     "chain": []
+    }
+   ],
+   "rule_comments": [
+    "CT-03 — Validação de entrada dos endpoints internos abertos.",
+    "// Toda recusa sai no envelope único de validação (422) de `http-envelope.ts`,",
+    "* behavioral-analysis: text mínimo de 100 vinha como 200 `skipped`. */"
+   ],
+   "doc": "CT-03 — Validação de entrada dos endpoints internos abertos. Os endpoints deste módulo não recebem parceiro externo: são chamados pelo cron e pela própria UI. Por isso **corpo ausente ou vazio continua válido** (cai nos defaults de sempre) e só um corpo PRESENTE e malformado é recusado. Quebrar o cr …"
+  },
+  "supabase/functions/_shared/entrada-interna_contract_test.ts": {
+   "path": "supabase/functions/_shared/entrada-interna_contract_test.ts",
+   "lines": 378,
+   "errors": [
+    "${nome}: payload válido foi recusado em ${\n          corpo.error.fields.map((f) => f.field).join("
+   ],
+   "params": [
+    {
+     "name": "TEXTO_LONGO",
+     "value": "\"a\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "estado",
+     "value": "recusa_422",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "- corpo ausente ou vazio continua passando (o cron não pode quebrar);"
+   ],
+   "doc": "CT-03 — Contrato de entrada dos endpoints internos abertos. Cada caso abaixo foi escrito a partir do handler real (arquivo:linha na tabela), não da intenção: `valido` é um corpo que a UI ou o cron mandam hoje, e `obrigatorios` são os campos cuja ausência precisa reprovar. O que estes testes garantem …"
+  },
   "supabase/functions/_shared/error-log-aggregate.ts": {
    "path": "supabase/functions/_shared/error-log-aggregate.ts",
    "lines": 105,
@@ -392589,17 +394905,20 @@
   },
   "supabase/functions/_shared/http-envelope.ts": {
    "path": "supabase/functions/_shared/http-envelope.ts",
-   "lines": 75,
+   "lines": 148,
    "exports": [
     "interface EnvelopeOptions",
     "function jsonResponse",
     "type ErrorCode",
-    "function errorEnvelope"
+    "function errorEnvelope",
+    "interface ValidationFieldError",
+    "interface ValidationEnvelopeOptions",
+    "function validationErrorEnvelope"
    ],
    "enums": [
     {
      "name": "ErrorCode",
-     "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
+     "values": "BAD_REQUEST | UNAUTHORIZED | FORBIDDEN | NOT_FOUND | CONFLICT | VALIDATION_ERROR | RATE_LIMITED | UPSTREAM_ERROR | INTERNAL_ERROR"
     }
    ],
    "params": [
@@ -392608,7 +394927,17 @@
      "value": "\"X-Request-Id\""
     }
    ],
+   "rule_comments": [
+    "CT-01 — Formato único de falha de validação (422)"
+   ],
    "doc": "OBS-04 — Envelope HTTP padronizado para edge functions. Todas as respostas de edge functions DEVEM usar `jsonResponse` (sucesso) ou `errorEnvelope` (falha) para garantir: - Header `X-Request-Id` presente em 100% das respostas. - Corpo JSON com `request_id` correlacionável a logs estruturados. - Enve …",
+   "calc_fns": [
+    {
+     "name": "validationErrorEnvelope",
+     "params": "fields: ValidationFieldError[], opts: ValidationEnvelopeOptions,",
+     "body": "const message = opts.message ?? (opts.contractVersion ? `Payload não atende ao contrato v${opts.contractVersion}` : \"Payload não atende ao contrato\"); const body = JSON.stringify({ ok: false, error: { code: \"VALIDATION_ERROR\", message, fields, }, ...(opts.contractVersion !== undefined ? { contract_version: opts.contractVersion } : {}), // Espelho da forma anterior (`createValidationErrorResponse`): quem já lia // `details` continua lendo. Novos consumidores devem usar `error.fields`. details: fi …"
+    }
+   ],
    "percents": [
     "// - Header `X-Request-Id` presente em 100% das respostas."
    ]
@@ -393981,20 +396310,29 @@
   },
   "supabase/functions/_shared/webhook-validator.ts": {
    "path": "supabase/functions/_shared/webhook-validator.ts",
-   "lines": 308,
+   "lines": 356,
    "exports": [
     "interface WebhookValidationError",
     "interface WebhookValidationResult",
     "function createValidationErrorResponse",
+    "function validationFailureResponse",
     "function validateWebhookPayload",
     "const WebhookContracts",
     "const EnterpriseWebhookSchemas"
    ],
+   "rule_comments": [
+    "* CT-01 — Resposta única de falha de validação (422)."
+   ],
    "calc_fns": [
     {
      "name": "createValidationErrorResponse",
-     "params": "error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>",
-     "body": "return new Response( JSON.stringify({ error, code: \"VALIDATION_ERROR\", details, contract_version: contractVersion, timestamp: new Date().toISOString() }), { status: 422, headers: { ...corsHeaders, \"Content-Type\": \"application/json\" } } );"
+     "params": "error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>, requestI",
+     "body": "return validationErrorEnvelope( details.map((d) => ({ field: d.field, message: d.message, code: d.code ?? \"invalid\" })), { requestId: requestId ?? crypto.randomUUID(), contractVersion, message: error, extraHeaders: corsHeaders, } );"
+    },
+    {
+     "name": "validationFailureResponse",
+     "params": "result: WebhookValidationResult<unknown>, opts: { requestId: string; corsHeaders?: Record<string, string> }",
+     "body": "if (result.statusCode === 500) { return errorEnvelope(\"INTERNAL_ERROR\", result.error ?? \"validation_error\", { requestId: opts.requestId, }); } const fields = (result.details ?? []).map((d) => ({ field: d.field, message: d.message, code: d.code ?? \"invalid\", })); // Sem detalhe por campo (corpo não é objeto): o campo reprovado é a raiz. const campos = fields.length > 0 ? fields : [{ field: \"_root\", message: result.error ?? \"Payload inválido\", code: \"invalid_body\", }]; return validationErrorEnvelo …"
     }
    ]
   },
@@ -395804,7 +398142,7 @@
   },
   "supabase/functions/ai-copilot/index.ts": {
    "path": "supabase/functions/ai-copilot/index.ts",
-   "lines": 303,
+   "lines": 299,
    "tables": [
     {
      "table": "salespeople",
@@ -395885,7 +398223,8 @@
    ],
    "rule_comments": [
     "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos",
-    "Contract validation"
+    "Contract validation",
+    "CT-01: toda falha de validação sai no envelope único 422."
    ],
    "pagination": [
     "3",
@@ -396611,7 +398950,7 @@
   },
   "supabase/functions/analyze-stage-conversion/index.ts": {
    "path": "supabase/functions/analyze-stage-conversion/index.ts",
-   "lines": 362,
+   "lines": 371,
    "tables": [
     {
      "table": "deal_stage_history",
@@ -396739,7 +399078,7 @@
   },
   "supabase/functions/analyze-win-loss/index.ts": {
    "path": "supabase/functions/analyze-win-loss/index.ts",
-   "lines": 342,
+   "lines": 341,
    "exports": [
     "interface AdminSecretReader",
     "function decideCaller"
@@ -396861,7 +399200,7 @@
   },
   "supabase/functions/auto-enroll-cadence/index.ts": {
    "path": "supabase/functions/auto-enroll-cadence/index.ts",
-   "lines": 253,
+   "lines": 259,
    "tables": [
     {
      "table": "sales",
@@ -397131,7 +399470,7 @@
   },
   "supabase/functions/behavioral-analysis/index.ts": {
    "path": "supabase/functions/behavioral-analysis/index.ts",
-   "lines": 180,
+   "lines": 181,
    "tables": [
     {
      "table": "automation_runs",
@@ -397174,7 +399513,7 @@
   },
   "supabase/functions/broadcast-sale-notification/index.ts": {
    "path": "supabase/functions/broadcast-sale-notification/index.ts",
-   "lines": 267,
+   "lines": 274,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -397237,8 +399576,7 @@
     "RESEND_API_KEY"
    ],
    "errors": [
-    ",\n            p_priority: ",
-    "Missing required field: sale_id"
+    ",\n            p_priority: "
    ],
    "status_values": [
     {
@@ -398407,7 +400745,7 @@
   },
   "supabase/functions/create-stagnant-tasks/index.ts": {
    "path": "supabase/functions/create-stagnant-tasks/index.ts",
-   "lines": 246,
+   "lines": 242,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -399761,6 +402099,73 @@
     "80"
    ]
   },
+  "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts": {
+   "path": "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+   "lines": 412,
+   "errors": [
+    ": await carregar(() => import(",
+    "] as const) {\n  Deno.test({\n    ...opcoes,\n    name: "
+   ],
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    },
+    {
+     "name": "ANON",
+     "value": "\"chave-anon-de-teste\""
+    },
+    {
+     "name": "SERVICO",
+     "value": "\"chave-servico-de-teste\""
+    },
+    {
+     "name": "SEGREDO",
+     "value": "\"segredo-cron-de-teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "proposal",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "won",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "lead",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Rotinas do pg_cron e botões de admin que respondiam 401 sempre. Sobe o handler real de cada function (Deno.serve interceptado) com um Supabase falso no lugar do fetch: sem rede, sem secrets. O pg_cron chama com Bearer anon + X-Cron-Secret e corpo { scheduled_at } (public.post_internal_edge_job). O b …",
+   "calc_fns": [
+    {
+     "name": "gravarScores",
+     "params": "metodo: string, url: URL, token: string, corpo: string",
+     "body": "if (token === \"jwt-comum\") return json({ code: \"42501\", message: \"row-level security\" }, 403); const scores = (tabelas.forecast_confidence_scores ??= []); // Toda linha do PostgREST tem `id`: o handler lê o id para atualizar a mais // recente da origem (owner_id nulo não conflita no UNIQUE) em vez de inserir. let proximo = scores.length; for (const l of scores) if (l.id === undefined) l.id = `id-${proximo++}`; if (metodo === \"DELETE\") { const apagadas = new Set(filtrar(scores, url)); scores.spli …"
+    },
+    {
+     "name": "scoreAntigo",
+     "params": "owner_id: string | null, source: string",
+     "body": "owner_id, source, confidence_score: 99, computed_at: \"2026-01-01T00:00:00.000Z\","
+    }
+   ],
+   "side_effects": [
+    "notify",
+    "notify_sales_email",
+    "notify_sales_in_app"
+   ],
+   "uses_service_role": true
+  },
   "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts": {
    "path": "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
    "lines": 389,
@@ -400084,7 +402489,7 @@
   },
   "supabase/functions/detect-winloss-at-risk/index.ts": {
    "path": "supabase/functions/detect-winloss-at-risk/index.ts",
-   "lines": 116,
+   "lines": 112,
    "tables": [
     {
      "table": "win_loss_patterns",
@@ -401064,7 +403469,7 @@
   },
   "supabase/functions/email-engagement-scorer/index.ts": {
    "path": "supabase/functions/email-engagement-scorer/index.ts",
-   "lines": 194,
+   "lines": 200,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -401131,7 +403536,7 @@
   },
   "supabase/functions/engagement-score-recompute/index.ts": {
    "path": "supabase/functions/engagement-score-recompute/index.ts",
-   "lines": 97,
+   "lines": 99,
    "tables": [
     {
      "table": "_internal_secrets",
@@ -401353,7 +403758,7 @@
   },
   "supabase/functions/execute-workflow/index.ts": {
    "path": "supabase/functions/execute-workflow/index.ts",
-   "lines": 335,
+   "lines": 333,
    "tables": [
     {
      "table": "automation_workflows",
@@ -401558,6 +403963,7 @@
    ],
    "rule_comments": [
     "Contract validation",
+    "CT-01: toda falha de validação sai no envelope único 422.",
     "params não pode escolher quem recebe. A venda é lida com `callerClient`",
     "afetadas, uma venda que o chamador não pode alterar voltava com"
    ],
@@ -401836,7 +404242,7 @@
   },
   "supabase/functions/extract-coaching-actions/index.ts": {
    "path": "supabase/functions/extract-coaching-actions/index.ts",
-   "lines": 260,
+   "lines": 270,
    "tables": [
     {
      "table": "call_recordings",
@@ -401884,8 +404290,7 @@
     "AI não retornou tool_call",
     "LOVABLE_API_KEY ausente",
     "Recording não encontrado: ${recErr?.message}",
-    "Transcript ausente — transcreva primeiro",
-    "recording_id obrigatório"
+    "Transcript ausente — transcreva primeiro"
    ],
    "status_values": [
     {
@@ -402423,7 +404828,7 @@
   },
   "supabase/functions/generate-executive-briefing/index.ts": {
    "path": "supabase/functions/generate-executive-briefing/index.ts",
-   "lines": 321,
+   "lines": 331,
    "tables": [
     {
      "table": "executive_briefings",
@@ -402935,12 +405340,8 @@
   },
   "supabase/functions/helpdesk-sync/index.ts": {
    "path": "supabase/functions/helpdesk-sync/index.ts",
-   "lines": 283,
+   "lines": 310,
    "tables": [
-    {
-     "table": "_internal_secrets",
-     "op": "select"
-    },
     {
      "table": "account_contacts",
      "op": "select"
@@ -402948,19 +405349,23 @@
     {
      "table": "support_tickets",
      "op": "select,upsert"
+    },
+    {
+     "table": "_internal_secrets",
+     "op": "select"
     }
    ],
    "table_cols": {
-    "_internal_secrets": [
-     "key",
-     "value"
-    ],
     "account_contacts": [
      "account_id",
      "email"
     ],
     "support_tickets": [
      "id"
+    ],
+    "_internal_secrets": [
+     "key",
+     "value"
     ]
    },
    "rpc": [
@@ -403015,9 +405420,28 @@
    ],
    "uses_service_role": true
   },
+  "supabase/functions/helpdesk-sync/rotina_test.ts": {
+   "path": "supabase/functions/helpdesk-sync/rotina_test.ts",
+   "lines": 81,
+   "errors": [
+    "invalid JWT"
+   ],
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    },
+    {
+     "name": "SEGREDO",
+     "value": "\"segredo-cron-de-teste\""
+    }
+   ],
+   "doc": "A rotina diaria chama a function sem dizer o provedor (public.post_internal_edge_job so manda scheduled_at). Ate 28/12/2026 isso devolvia 400 todo dia. Sobe o handler real com um Supabase falso no lugar do fetch.",
+   "uses_service_role": true
+  },
   "supabase/functions/helpdesk-sync/vinculo.ts": {
    "path": "supabase/functions/helpdesk-sync/vinculo.ts",
-   "lines": 174,
+   "lines": 187,
    "exports": [
     "interface TicketBruto",
     "interface LinhaDeTicket",
@@ -403029,7 +405453,9 @@
     "const MAX_PAGINAS",
     "interface ResultadoPaginado",
     "function paginar",
-    "function paginarPorCursor"
+    "function paginarPorCursor",
+    "type Provider",
+    "function provedoresConfigurados"
    ],
    "tables": [
     {
@@ -403042,6 +405468,12 @@
      "id"
     ]
    },
+   "enums": [
+    {
+     "name": "Provider",
+     "values": "zendesk | intercom | freshdesk"
+    }
+   ],
    "params": [
     {
      "name": "TAMANHO_DA_PAGINA",
@@ -403082,7 +405514,7 @@
   },
   "supabase/functions/inbound-email-webhook/index.ts": {
    "path": "supabase/functions/inbound-email-webhook/index.ts",
-   "lines": 439,
+   "lines": 438,
    "tables": [
     {
      "table": "clients",
@@ -403166,6 +405598,7 @@
     }
    ],
    "rule_comments": [
+    "CT-01: toda falha de validação sai no envelope único 422.",
     "Marca APENAS a execução enviada mais recente — senão uma"
    ],
    "pagination": [
@@ -403194,7 +405627,7 @@
   },
   "supabase/functions/lead-scoring/index.ts": {
    "path": "supabase/functions/lead-scoring/index.ts",
-   "lines": 248,
+   "lines": 246,
    "tables": [
     {
      "table": "sales",
@@ -403245,6 +405678,7 @@
    ],
    "rule_comments": [
     "Contract validation",
+    "CT-01: toda falha de validação sai no envelope único 422.",
     "PostgREST `?id=in.(...)` has a URL length limit (~8KB gateway cap);"
    ],
    "calc_fns": [
@@ -405215,7 +407649,7 @@
   },
   "supabase/functions/predictive-intelligence/index.ts": {
    "path": "supabase/functions/predictive-intelligence/index.ts",
-   "lines": 364,
+   "lines": 373,
    "tables": [
     {
      "table": "sales",
@@ -407010,7 +409444,7 @@
   },
   "supabase/functions/receive-design-sync/index.ts": {
    "path": "supabase/functions/receive-design-sync/index.ts",
-   "lines": 183,
+   "lines": 182,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -407056,6 +409490,9 @@
      "value": "processed",
      "kind": "escreve"
     }
+   ],
+   "rule_comments": [
+    "CT-01: toda falha de validação sai no envelope único 422."
    ],
    "doc": "receive-design-sync Recebe os design.created / design.updated emitidos pelo Promo Design. Envelope identico ao fluxo PromoGifts do receive-quote-sync (decisao de arquitetura: um unico formato de webhook no CRM, para nao duplicar validador e dedupe): headers: x-webhook-signature: sha256=<hex>, x-webh …",
    "uses_service_role": true
@@ -410023,7 +412460,7 @@
   },
   "supabase/functions/send-alert-notifications/index.ts": {
    "path": "supabase/functions/send-alert-notifications/index.ts",
-   "lines": 579,
+   "lines": 595,
    "tables": [
     {
      "table": "sales",
@@ -410115,8 +412552,7 @@
    ],
    "errors": [
     "Failed to fetch preferences: ${prefError.message}",
-    "Failed to read email_logs: ${error.message}",
-    "recipientEmail is required for manual trigger"
+    "Failed to read email_logs: ${error.message}"
    ],
    "status_values": [
     {
@@ -411078,7 +413514,7 @@
   },
   "supabase/functions/sequence-runner/index.ts": {
    "path": "supabase/functions/sequence-runner/index.ts",
-   "lines": 949,
+   "lines": 969,
    "tables": [
     {
      "table": "sequence_enrollments",
@@ -411130,6 +413566,14 @@
     },
     {
      "table": "clients",
+     "op": "select"
+    },
+    {
+     "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "territories",
      "op": "select"
     },
     {
@@ -411185,14 +413629,16 @@
     "sales": [
      "client_id",
      "client_name",
-     "id"
+     "id",
+     "territory_id"
     ],
     "account_contacts": [
      "email",
      "id",
      "job_title",
      "name",
-     "phone"
+     "phone",
+     "sale_id"
     ],
     "salespeople": [
      "auth_user_id",
@@ -411202,12 +413648,17 @@
      "created_at",
      "priority",
      "salesperson_id",
+     "territory",
      "whatsapp_template_id"
     ],
     "sequence_step_variants": [
      "body",
      "id",
      "subject"
+    ],
+    "territories": [
+     "id",
+     "name"
     ],
     "follow_up_templates": [
      "id",
@@ -411276,7 +413727,8 @@
     "* Reserva otimista: somente quem trocar o next_action_at vencido pela lease",
     "* Atualiza apenas a inscrição ainda detida pela lease deste runner. */",
     "── Pre-fetch all required data in parallel before the loop ──────────────",
-    "Regra de follow-up do vendedor dono da sequência. A regra guarda o id em",
+    "Território do contato: o do negócio (o próprio lead, ou o negócio ligado",
+    "A regra guarda o id em follow_up_templates, mas send-multichannel-message",
     "A regra do gestor é específica de WhatsApp; SMS mantém o template",
     "a regra do gestor realmente trocou o template do envio."
    ],
@@ -411303,26 +413755,34 @@
   },
   "supabase/functions/sequence-runner/territory-rules.ts": {
    "path": "supabase/functions/sequence-runner/territory-rules.ts",
-   "lines": 70,
+   "lines": 81,
    "exports": [
     "interface FollowUpTerritoryRule",
-    "function pickRuleTemplateIdByOwner",
+    "function pickRuleTemplateId",
     "function resolveWhatsappTemplate"
    ],
    "rule_comments": [
-    "* auth.users(id) do dono da sequência; null = regra só de território. */",
-    "* Para cada vendedor, o template da regra de maior prioridade (empate: a mais",
-    "* Precedência do template de WhatsApp: a regra do vendedor vence o template do",
+    "// O território do contato é o do negócio (sales.territory_id → territories.name);",
+    "o da regra é o nome gravado em follow_up_territory_rules.territory.",
+    "* Template da regra que vale para este envio, ou null. Vence a maior prioridade;",
+    "* Regra sem vendedor e sem território é ignorada: a tela não a cria, e ela só",
+    "surge quando o usuário de uma regra por vendedor é apagado (FK SET NULL) —",
+    "não pode virar regra para a empresa inteira.",
+    "* Precedência do template de WhatsApp: a regra de follow-up vence o template do",
     "passo da sequência; sem regra, o passo continua valendo."
    ],
-   "doc": "Regras de follow-up por vendedor (Configurações → Regras de Follow-up, src/components/settings/FollowUpTerritoryRules.tsx). O gestor cadastra um template de WhatsApp por vendedor e a tela confirma a gravação, mas até aqui nenhum envio consultava a tabela: o runner usava sempre o template do passo da …"
+   "doc": "Regras de follow-up por vendedor e por território (Configurações → Regras de Follow-up, src/components/settings/FollowUpTerritoryRules.tsx). Estas funções isolam a decisão de precedência para que ela possa ser testada sem banco. O território do contato é o do negócio (sales.territory_id → territorie …"
   },
   "supabase/functions/sequence-runner/territory-rules_test.ts": {
    "path": "supabase/functions/sequence-runner/territory-rules_test.ts",
-   "lines": 149,
+   "lines": 210,
    "tables": [
     {
      "table": "follow_up_territory_rules",
+     "op": "ref"
+    },
+    {
+     "table": "territories",
      "op": "ref"
     }
    ],
@@ -411340,7 +413800,7 @@
     }
    ],
    "rule_comments": [
-    "Regra só de território: salesperson_id nulo, sem nada no schema que"
+    "Sobra de um vendedor apagado (FK SET NULL): não pode valer para todos."
    ],
    "doc": "FP-03: a aba Configurações → Regras de Follow-up gravava template por vendedor e confirmava com toast, mas o sequence-runner nunca lia a tabela — o envio usava sempre o template do passo. Estes testes fixam a precedência."
   },
@@ -419782,6 +422242,11 @@
     "WHERE created_at >= now() - interval '5 minutes';"
    ]
   },
+  "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql": {
+   "path": "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
+   "lines": 64,
+   "is_test": true
+  },
   "supabase/tests/cliente_respondeu_assertions.sql": {
    "path": "supabase/tests/cliente_respondeu_assertions.sql",
    "lines": 82,
@@ -422617,10 +425082,91 @@
   }
  },
  "git": {
-  "sha": "2376ac0f412422922207bad1c01fba6776c1c99b",
+  "sha": "56e17d040fb154207103aa99b78e17b75ff1d190",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "56e17d0",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)",
+    "files": [
+     ".dependency-cruiser.cjs",
+     ".prettierignore",
+     "docs/API.md",
+     "docs/contratos/pedido-completo.md",
+     "docs/inventario-branches-prs.md",
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "inventario/estado/rotas.json",
+     "package.json",
+     "scripts/db/generate-schema-sql.py",
+     "scripts/run-sql-tests.sh",
+     "scripts/service-role-baseline.json",
+     "sql-coverage-matrix.md",
+     "src/components/activities/ActivityLogForm.tsx",
+     "src/components/cadences/ContactRulesDialog.tsx",
+     "src/components/cadences/TodaysCadenceTasks.test.tsx",
+     "src/components/cadences/TodaysCadenceTasks.tsx",
+     "src/components/dialer/CurrentCallCard.test.tsx",
+     "src/components/dialer/CurrentCallCard.tsx",
+     "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
+     "src/components/sales/cadence/ContactFrequencyRules.tsx",
+     "src/components/sales/territorioDaVenda.ts",
+     "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
+     "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
+     "src/components/settings/FollowUpTerritoryRules.test.tsx",
+     "src/components/settings/FollowUpTerritoryRules.tsx",
+     "src/components/shared/AvisoLimiteLigacoes.tsx",
+     "src/hooks/activities/useActivities.ts",
+     "src/hooks/cadences/useCadenceTaskMutations.ts",
+     "src/hooks/dialer/useClickToCall.ts",
+     "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+     "src/hooks/sales/useLimiteDeLigacoes.ts",
+     "src/lib/territorio.ts",
+     "src/pages/SequencesPage.test.tsx",
+     "src/pages/SequencesPage.tsx",
+     "src/pages/admin/AdminExperimentosPage.test.tsx",
+     "src/pages/admin/AdminExperimentosPage.tsx",
+     "supabase/functions/_shared/contract-registry.ts",
+     "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
+     "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
+     "supabase/functions/_shared/contratos-de-entrada_paridade_contract_test.ts",
+     "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
+     "supabase/functions/_shared/entrada-interna.ts",
+     "supabase/functions/_shared/entrada-interna_contract_test.ts",
+     "supabase/functions/_shared/http-envelope.ts",
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/ai-copilot/index.ts",
+     "supabase/functions/analyze-stage-conversion/index.ts",
+     "supabase/functions/analyze-win-loss/index.ts",
+     "supabase/functions/auto-enroll-cadence/index.ts",
+     "supabase/functions/behavioral-analysis/index.ts",
+     "supabase/functions/broadcast-sale-notification/index.ts",
+     "supabase/functions/create-stagnant-tasks/index.ts",
+     "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
+     "supabase/functions/detect-winloss-at-risk/index.ts",
+     "supabase/functions/email-engagement-scorer/index.ts",
+     "supabase/functions/engagement-score-recompute/index.ts",
+     "supabase/functions/execute-workflow/index.ts",
+     "supabase/functions/extract-coaching-actions/index.ts",
+     "supabase/functions/generate-executive-briefing/index.ts",
+     "supabase/functions/helpdesk-sync/index.ts",
+     "supabase/functions/helpdesk-sync/rotina_test.ts",
+     "supabase/functions/helpdesk-sync/vinculo.ts",
+     "supabase/functions/inbound-email-webhook/index.ts",
+     "supabase/functions/lead-scoring/index.ts",
+     "supabase/functions/predictive-intelligence/index.ts",
+     "supabase/functions/receive-design-sync/index.ts",
+     "supabase/functions/send-alert-notifications/index.ts",
+     "supabase/functions/sequence-runner/index.ts",
+     "supabase/functions/sequence-runner/integrity_test.ts",
+     "supabase/functions/sequence-runner/territory-rules.ts",
+     "supabase/functions/sequence-runner/territory-rules_test.ts",
+     "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql"
+    ]
+   },
    {
     "sha": "2376ac0",
     "date": "2026-12-30",
@@ -422939,13 +425485,6 @@
     "files": [
      "docs/estado/policies-snapshot.json"
     ]
-   },
-   {
-    "sha": "f91b509",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta a main: #1918",
-    "files": []
    }
   ],
   "hot_files": [
@@ -422954,11 +425493,11 @@
     8
    ],
    [
-    "package-lock.json",
-    6
+    "package.json",
+    7
    ],
    [
-    "package.json",
+    "package-lock.json",
     6
    ],
    [
@@ -422970,6 +425509,14 @@
     4
    ],
    [
+    "docs/API.md",
+    3
+   ],
+   [
+    "inventario/estado/rotas.json",
+    3
+   ],
+   [
     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
     3
    ],
@@ -422978,11 +425525,15 @@
     3
    ],
    [
-    "docs/API.md",
+    "graphify-out/GRAPH_REPORT.md",
     2
    ],
    [
-    "inventario/estado/rotas.json",
+    "graphify-out/manifest.json",
+    2
+   ],
+   [
+    "supabase/functions/_shared/webhook-validator.ts",
     2
    ],
    [
@@ -423016,18 +425567,6 @@
    [
     "supabase/tests/par_com_o_dp_assertions.sql",
     2
-   ],
-   [
-    "docs/estado/policies-snapshot.json",
-    2
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "graphify-out/manifest.json",
-    1
    ]
   ]
  }

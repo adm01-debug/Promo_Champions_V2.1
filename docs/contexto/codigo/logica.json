@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 124,
+ "total": 125,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 102,
+  "lib": 103,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -18,7 +18,7 @@
     "esc",
     "q"
    ],
-   "linhas": 204,
+   "linhas": 226,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 655,
+   "usado_por": 656,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -1177,7 +1177,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 21,
+   "usado_por": 22,
    "usado_por_modulos": [
     "components/activities",
     "components/bi",
@@ -1192,6 +1192,7 @@
     "hooks/email",
     "hooks/gamification",
     "hooks/notifications",
+    "hooks/sales",
     "hooks/win-loss",
     "pages/admin",
     "services",
@@ -3043,7 +3044,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 33,
+   "usado_por": 34,
    "usado_por_modulos": [
     "components/analytics",
     "components/sales",
@@ -3267,6 +3268,30 @@
    "papeis": [],
    "usado_por": 1,
    "usado_por_modulos": [],
+   "coberto_por_testes": 0,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/lib/territorio.ts",
+   "camada": "lib",
+   "exports": [
+    "normalizarTerritorio"
+   ],
+   "export_default": null,
+   "linhas": 9,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "components/sales",
+    "components/settings"
+   ],
    "coberto_por_testes": 0,
    "orfao": false
   },

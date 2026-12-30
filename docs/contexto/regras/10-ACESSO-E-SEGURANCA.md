@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2376ac0f41` · branch `main` · 2026-12-30 09:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `56e17d040f` · branch `main` · 2026-12-30 09:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 557 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 560 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -364,6 +364,7 @@
 - `supabase/functions/_shared/canonical-hardening_contract_test.ts`
 - `supabase/functions/_shared/channel-interactions.ts`
 - `supabase/functions/_shared/circuit-breaker.ts`
+- `supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts`
 - `supabase/functions/_shared/cron-job-auth.ts`
 - `supabase/functions/_shared/cron-request-auth.ts`
 - `supabase/functions/_shared/edge-runtime-regressions_contract_test.ts`
@@ -420,6 +421,7 @@
 - `supabase/functions/demand-forecast/index.ts`
 - `supabase/functions/detect-client-churn-alerts/index.ts`
 - `supabase/functions/detect-coaching-opportunities/index.ts`
+- `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts`
 - `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts`
 - `supabase/functions/detect-stuck-deals/index.ts`
 - `supabase/functions/dispatch-webhook/authz_test.ts`
@@ -441,6 +443,7 @@
 - `supabase/functions/generate-loss-coaching/index.ts`
 - `supabase/functions/generate-urgent-client-tasks/index.ts`
 - `supabase/functions/helpdesk-sync/index.ts`
+- `supabase/functions/helpdesk-sync/rotina_test.ts`
 - `supabase/functions/inbound-email-webhook/index.ts`
 - `supabase/functions/ip-gate/index.ts`
 - `supabase/functions/lead-scoring/index.ts`
@@ -469,10 +472,7 @@
 - `supabase/functions/receive-design-sync/index.ts`
 - `supabase/functions/receive-quote-sync/index.ts`
 - `supabase/functions/receive-quote-sync/reaberto_test.ts`
-- `supabase/functions/receive-quote-webhook/index.ts`
-- `supabase/functions/registrar-dispositivo-login/index.ts`
-- `supabase/functions/renewal-automation/index.ts`
-- … +407 (lista completa em `context.json`)
+- … +410 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2376ac0f41` · branch `main` · 2026-12-30 09:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `56e17d040f` · branch `main` · 2026-12-30 09:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `private.territorios_antes_20270348` | Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar. | 6 colunas | migration |
 | `private.vendedor_dp` | Vendedor do Champions = colaborador do DP. So os eventos do DP gravam. | 5 colunas | migration |
-| … +546 linhas — lista completa em `context.json` | | | |
+| … +548 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -428,6 +428,10 @@
 | status | valor `invalid` para `state` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/RaceSpectator.tsx` |
 | status | valor `lighting` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
 | status | valor `go` para `phase` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/race/StartLights.tsx` |
+| status | valor `recusa_400` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts`<br>`escreve:supabase/functions/_shared/contract-registry.ts` |
+| status | valor `recusa_422` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts`<br>`compara:supabase/functions/_shared/entrada-interna_contract_test.ts`<br>`escreve:supabase/functions/_shared/contract-registry.ts` |
+| status | valor `sem_recusa` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts` |
+| status | valor `recusa_fora_do_padrao` para `estado` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts` |
 | status | valor `unresolved` para `resolution_status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/analyze-objection-handling/index.ts` |
 | status | valor `injected` para `lovable_browser_auth_status` usado no código não existe em nenhum enum do banco/TS | `compara:tests/a11y/routes.ts` |
 | coluna | coluna `deal_name` usada no código não existe no schema de `sales` |  |

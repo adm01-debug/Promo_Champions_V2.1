@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2376ac0f41` · branch `main` · 2026-12-30 09:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `56e17d040f` · branch `main` · 2026-12-30 09:58 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1674,7 +1674,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `closed` | compara | `supabase/migrations/20260105000004_performance_indexes.sql` |
 | `status` | `closed_lost` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
 | `status` | `closed_won` | compara | `src/components/assistant/DealPreviewCard.tsx`<br>`src/components/assistant/dealRiskCalculator.ts` |
-| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +63 |
+| `status` | `completed` | compara, escreve, filtra | `src/components/assistant/AssistantTodayTasks.tsx`<br>`src/components/cadences/ABTestDialog.tsx`<br>`src/components/cadences/ProspectCadenceControls.tsx`<br>`src/components/cadences/quote/QuoteCadenceCard.tsx`<br>`src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx`<br>… +64 |
 | `status` | `confirmed` | compara | `src/components/orders/AlteracaoPedidoCard.tsx`<br>`src/components/orders/orderHelpers.ts` |
 | `status` | `correlation_key_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `critical` | compara | `src/components/sdr/PredictiveSuccessMap.tsx`<br>`src/pages/AccountBasedSelling.tsx` |
@@ -1682,14 +1682,14 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `dead` | compara | `src/components/admin/filasTravadas.ts`<br>`src/components/webhooks/FilaDeEventos.tsx`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/useWebhookOutbox.ts`<br>`src/pages/admin/AdminCreditAnalysisPage.tsx` |
 | `status` | `dead_letter` | filtra | `src/components/admin/connections/DeadLetterIngestPanel.tsx` |
 | `status` | `dedupe_failed` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
-| `status` | `delivered` | compara, escreve, filtra | `src/components/customer-success/cs360HubUtils.ts`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +8 |
+| `status` | `delivered` | compara, escreve, filtra | `src/components/customer-success/cs360HubUtils.ts`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/orders/orderHelpers.ts`<br>`src/hooks/admin/useCreditAnalysis.ts`<br>`src/hooks/admin/useFilasTravadas.ts`<br>… +9 |
 | `status` | `desistido` | compara | `src/components/orders/CancelamentoResumo.tsx` |
 | `status` | `dismissed` | compara, escreve | `src/components/conversational/CoachingActionsList.tsx`<br>`src/components/conversational/CriticalMomentsList.tsx`<br>`src/pages/MomentosCriticos.tsx` |
 | `status` | `done` | escreve | `src/hooks/dialer/usePowerDialer.ts` |
 | `status` | `draft` | compara, escreve | `src/components/cadences/ABTestDialog.tsx`<br>`src/components/quotes/ExcecaoDePedidoMinimo.tsx`<br>`src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx`<br>`src/hooks/cadences/useABTests.ts`<br>… +6 |
 | `status` | `duplicate_ignored` | escreve | `supabase/functions/_shared/webhook-inbound-log.ts`<br>`supabase/functions/_shared/webhook-inbound-log_test.ts`<br>`supabase/functions/receive-credit-decision/index.ts`<br>`supabase/functions/receive-design-sync/index.ts`<br>`supabase/functions/receive-quote-sync/index.ts`<br>… +1 |
 | `status` | `em_aprovacao` | compara | `src/components/orders/AlteracaoPedidoCard.tsx`<br>`src/components/orders/AlteracaoPedidoResumo.tsx` |
-| `status` | `enviado` | compara, escreve | `src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/hooks/useMFA.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
+| `status` | `enviado` | compara, escreve | `src/components/cadences/TodaysCadenceTasks.tsx`<br>`src/hooks/useMFA.ts`<br>`supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts`<br>`supabase/functions/mfa-sms-code/index.ts` |
 | `status` | `erro` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `error` | compara, escreve | `src/components/admin/BackendAutomationMonitor.tsx`<br>`src/components/admin/QuoteSyncLogsPanel.tsx`<br>`src/components/dashboard/DevKpiDebugPanel.tsx`<br>`src/components/dashboard/IntegrationStatusPanel.tsx`<br>`src/hooks/useQueryPerformance.ts`<br>… +5 |
 | `status` | `etapa_inexistente` | escreve | `supabase/functions/_shared/deal-probability-calc_test.ts` |
@@ -1700,7 +1700,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `expired` | compara, escreve | `src/components/security/PasswordResetApproval.tsx`<br>`src/hooks/admin/useApprovalWorkflows.ts`<br>`supabase/functions/check-quote-expiration/index.ts`<br>`supabase/functions/send-password-reset/index.ts` |
 | `status` | `external_quote_id_required` | escreve | `supabase/functions/receive-quote-sync/index.ts` |
 | `status` | `fail` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts` |
-| `status` | `failed` | compara, escreve, filtra | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ReportSchedulesPanel.tsx`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>… +22 |
+| `status` | `failed` | compara, escreve, filtra | `src/components/conversational/TranscribeButton.tsx`<br>`src/components/engagement/SendTime/ScheduledSendsPanel.tsx`<br>`src/components/multichannel/multichannelHelpers.ts`<br>`src/components/reporting/ReportSchedulesPanel.tsx`<br>`src/components/reporting/ScheduledReportRunsDrawer.tsx`<br>… +23 |
 | `status` | `finished` | compara, escreve, filtra | `src/components/race/admin/SeasonsManagerTable.tsx`<br>`src/hooks/race/useChampionsHistory.ts`<br>`src/hooks/race/useGhostCar.ts`<br>`src/hooks/race/useMonthlyChampion.ts`<br>`src/hooks/race/useMyCareer.ts`<br>… +2 |
 | `status` | `fired` | compara | `src/hooks/win-loss/useWebhookAlertHistory.ts` |
 | `status` | `fulfilled` | compara | `supabase/functions/process-call-recording-ingest/index.ts`<br>`supabase/functions/send-push-notification/index.ts` |
@@ -1719,7 +1719,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `inactive` | compara, filtra | `src/components/portfolio/PortfolioCloserGrid.tsx`<br>`src/hooks/crm/useClientPortfolio.ts`<br>`supabase/functions/auto-reassign-inactive/index.ts` |
 | `status` | `inativo` | compara | `src/components/admin/AdminSystemStatus.tsx` |
 | `status` | `initiated` | escreve | `supabase/functions/twilio-click-to-call/index.ts` |
-| … +229 linhas — lista completa em `context.json` | | | |
+| … +235 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -2021,11 +2021,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CampaignAlertType | opt_out_rate \| stalled \| failure_rate | `supabase/functions/_shared/campaign-health.ts` |
 | CampaignAlertSeverity | info \| warning \| critical | `supabase/functions/_shared/campaign-health.ts` |
 | CircuitState | CLOSED \| OPEN \| HALF_OPEN | `supabase/functions/_shared/circuit-breaker.ts` |
+| EstadoDeVersao | atual \| descontinuada | `supabase/functions/_shared/contract-registry.ts` |
 | DEFAULT_ALWAYS_ALERT | "critical", "fatal" | `supabase/functions/_shared/error-log-aggregate.ts` |
 | FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
-| ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
-| IntegrationKind | database \| n8n \| mcp \| webhook \| other | `supabase/functions/_shared/integration-probes.ts` |
-| … +50 linhas — lista completa em `context.json` | | |
+| ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| VALIDATION_ERROR \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
+| … +52 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2133,6 +2133,116 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 - **passwordSchema** (`src/pages/ResetPassword.tsx`, z.string):
   ```ts
   
+  ```
+- **ContratoQuoteSyncV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { event: textoObrigatorio(120, "event"), correlation_key: textoObrigatorio(128, "correlation_key"), payload: z.object({ quote_id: z.string().uuid({ message: "payload.quote_id deve ser UUID" }), quote_number: textoOpcional(200), status: textoOpcional(120), client_name: textoOpcional(300), total: z.unknown().transform((v) => typeof v === "number" && Number.isFinite(v) ? v : null ), seller_email: textoOpcional(320), updated_at: textoOpcional(64), }).passthrough(), }
+  ```
+- **ContratoCatalogSyncV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { event: textoObrigatorio(120, "event"), payload: z.object({ products: z.array( z.object({ sku: textoObrigatorio(120, "sku"), name: z.string().max(500, { message: "name excede 500 caracteres" }).optional().nullable(), sale_price: z.number().min(0, { message: "sale_price deve ser no mínimo 0" }) .optional().nullable(), stock_quantity: z.number().int({ message: "stock_quantity deve ser inteiro" }) .min(0, { message: "stock_quantity deve ser no mínimo 0" }) .optional().nullable(), description: z.string().optional().nullable(), category_name: z.string().optional().nullable(), is_deleted: z.boolean().optional().nullable(), order_count: z.number().optional().nullable(), }).passthrough(), ).max(2000, { message: "payload.products excede o limite de 2000 itens" }), }).passthrough(), }
+  ```
+- **ContratoPodeFecharV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { evento: textoObrigatorio(80, "evento"), telefone: textoObrigatorio(40, "telefone"), texto: z.string().max(8192, { message: "texto excede 8192 caracteres" }).optional().nullable(), nome: z.string().max(200, { message: "nome excede 200 caracteres" }).optional().nullable(), externalId: z.string().max(200, { message: "externalId excede 200 caracteres" }) .optional().nullable(), }
+  ```
+- **ContratoWhatsappInboundV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { providerMessageId: textoObrigatorio(200, "data.key.id"), fromPhone: z.string().trim() .min(6, { message: "data.key.remoteJid deve ter pelo menos 6 caracteres" }) .max(40, { message: "data.key.remoteJid excede 40 caracteres" }), text: z.string().max(4096, { message: "data.message excede 4096 caracteres" }).nullable(), messageType: z.string().max(60).optional().nullable(), messageTimestamp: z.number().int().nullable().optional(), pushName: z.string().max(200).optional().nullable(), }
+  ```
+- **ContratoStatusMultichannelV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { providerMessageId: textoObrigatorio(200, "providerMessageId"), status: textoObrigatorio(60, "status"), }
+  ```
+- **ContratoTwilioCallStatusV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { CallSid: textoObrigatorio(64, "CallSid"), CallStatus: z.string().max(32).optional().nullable(), CallDuration: z.string().max(16).optional().nullable(), RecordingUrl: z.string().max(1000).optional().nullable(), RecordingSid: z.string().max(64).optional().nullable(), Price: z.string().max(32).optional().nullable(), }
+  ```
+- **ContratoWebVitalsV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { route: z.string().trim() .min(1, { message: "route é obrigatório" }) .max(200, { message: "route excede 200 caracteres" }) .refine((r) => r.startsWith("/"), { message: "route deve começar com /" }), metric: z.enum(["LCP", "INP", "CLS", "FCP", "TTFB"], { errorMap: () => ({ message: "metric deve ser LCP, INP, CLS, FCP ou TTFB" }), }), value: z.number().finite({ message: "value deve ser número" }) .min(0, { message: "value deve ser no mínimo 0" }) .max(600000, { message: "value deve ser no máximo 600000" }), rating: z.enum(["good", "needs-improvement", "poor"], { errorMap: () => ({ message: "rating deve ser good, needs-improvement ou poor" }), }), navigation_type: z.unknown().transform((v) => typeof v === "string" && ["navigate", "reload", "back-forward", "prerender"].includes(v) ? v : null …
+  ```
+  - Regras cruzadas (refine): “route deve começar com /”
+- **ContratoTwilioTwimlV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { Called: z.string().max(40).optional().nullable(), To: z.string().max(40).optional().nullable(), Caller: z.string().max(40).optional().nullable(), From: z.string().max(40).optional().nullable(), CallSid: z.string().max(64).optional().nullable(), }
+  ```
+- **ContratoHelpdeskSyncV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { provider: z.enum(["zendesk", "intercom", "freshdesk"], { errorMap: () => ({ message: "provider deve ser zendesk, intercom ou freshdesk" }), }), account_id: z.string().uuid({ message: "account_id deve ser UUID" }).optional(), account_email_domain: z.string().max(253).optional(), }
+  ```
+- **ContratoExternalDbBridgeV1** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { operation: z.enum(["select", "rpc", "insert", "update"], { errorMap: () => ({ message: "operation deve ser select, rpc, insert ou update" }), }), table: z.string().min(1).max(64).optional(), rpcName: z.string().min(1).max(120).optional(), columns: z.union([z.string(), z.array(z.string())]).optional(), filters: z.array( z.object({ type: z.enum([ "eq", "neq", "gt", "gte", "lt", "lte", "like", "ilike", "in", "order", ]), column: z.string().min(1).max(64), value: z.unknown(), }).passthrough(), ).optional(), data: z.union([z.record(z.unknown()), z.array(z.record(z.unknown()))]).optional(), limit: z.number().int().min(1).max(1000).optional(), offset: z.number().int().min(0).optional(), countMode: z.enum(["none", "exact", "planned", "estimated"]).optional(), }
+  ```
+- **ContratoPushSubscribeV1** (`supabase/functions/_shared/contract-registry.ts`, z.discriminatedUnion):
+  ```ts
+  "action", [ z.object({ action: z.literal("subscribe"), user_id: z.string().uuid({ message: "user_id deve ser UUID" }), subscription: z.object({ endpoint: textoObrigatorio(2000, "subscription.endpoint"), keys: z.object({ p256dh: textoObrigatorio(500, "subscription.keys.p256dh"), auth: textoObrigatorio(500, "subscription.keys.auth"), }), }), }).passthrough(), z.object({ action: z.literal("unsubscribe"), user_id: z.string().uuid({ message: "user_id deve ser UUID" }), }).passthrough(), z.object({ action: z.literal("get-vapid-key") }).passthrough(), ]
+  ```
+- **CamposCorrelacaoV2** (`supabase/functions/_shared/contract-registry.ts`, z.object):
+  ```ts
+  { correlacao_id: z.string().uuid({ message: "correlacao_id deve ser UUID (v2)" }), origem: textoObrigatorio(80, "origem"), }
+  ```
+- **uuid** (`supabase/functions/_shared/entrada-interna.ts`, z.string):
+  ```ts
+  
+  ```
+- **idsDeVenda** (`supabase/functions/_shared/entrada-interna.ts`, z.array):
+  ```ts
+  uuid, { invalid_type_error: "Precisa ser uma lista de UUIDs" }
+  ```
+- **EntradaAnalyzeStageConversion** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { days: z .number({ invalid_type_error: "Precisa ser número" }) .int("Precisa ser inteiro") .min(7, "Mínimo de 7 dias") .max(365, "Máximo de 365 dias") .optional(), owner_id: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaAnalyzeWinLoss** (`supabase/functions/_shared/entrada-interna.ts`, z.object, encadeia refine):
+  ```ts
+  { mode: z.enum(["explain"], { invalid_type_error: "Modo desconhecido", }).optional(), insight_id: uuid.optional(), title: z.string().max(500, "No máximo 500 caracteres").optional(), description: z.string().max(8192, "No máximo 8192 caracteres").optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+  - Regras cruzadas (refine): “insight_id é obrigatório no modo explain”
+- **EntradaAutoEnrollCadence** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { sale_ids: idsDeVenda.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaCreateStagnantTasks** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { action: z.enum(["create", "analyze"]).optional(), threshold_days: z .number({ invalid_type_error: "Precisa ser número" }) .int("Precisa ser inteiro") .min(1, "Mínimo de 1 dia") .max(365, "Máximo de 365 dias") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaDetectWinlossAtRisk** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { threshold: z .number({ invalid_type_error: "Precisa ser número" }) .min(0, "Mínimo 0") .max(100, "Máximo 100") .optional(), limit: z .number({ invalid_type_error: "Precisa ser número" }) .int("Precisa ser inteiro") .min(1, "Mínimo 1") .max(100, "Máximo 100") .optional(), // O front manda force:true no botão "atualizar" // (src/hooks/win-loss/useAtRiskFromPatterns.ts:86); o handler ignora, mas // recusar o campo quebraria a tela. force: z .boolean({ invalid_type_error: "Precisa ser true ou false" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaEmailEngagementScorer** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { sale_ids: idsDeVenda.optional(), recompute_all: z .boolean({ invalid_type_error: "Precisa ser true ou false" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaEngagementScoreRecompute** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { ownerId: uuid.nullish(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaGenerateExecutiveBriefing** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { auto: z .boolean({ invalid_type_error: "Precisa ser true ou false" }) .optional(), force: z .boolean({ invalid_type_error: "Precisa ser true ou false" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaPredictiveIntelligence** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { horizon_days: z .number({ invalid_type_error: "Precisa ser número" }) .int("Precisa ser inteiro") .min(1, "Mínimo de 1 dia") .max(730, "Máximo de 730 dias") .optional(), include_ai: z .boolean({ invalid_type_error: "Precisa ser true ou false" }) .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaBehavioralAnalysis** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { // Opcional no payload do front (src/hooks/useBehavioralAnalysis.ts:28-34). interactionId: z.string().min(1, "Não pode ser vazio").max(200, "No máximo 200 caracteres").optional(), text: z .string({ required_error: "Obrigatório" }) .min(100, "Precisa de ao menos 100 caracteres") .max(32768, "No máximo 32768 caracteres"), contactName: z.string().max(200, "No máximo 200 caracteres").optional(), channel: z.string().max(60, "No máximo 60 caracteres").optional(), dealId: uuid.optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaBroadcastSaleNotification** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { sale_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaExtractCoachingActions** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { recording_id: uuid, // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
+  ```
+- **EntradaSendAlertNotifications** (`supabase/functions/_shared/entrada-interna.ts`, z.object):
+  ```ts
+  { recipientEmail: z .string() .email("Precisa ser um e-mail válido") .max(320, "No máximo 320 caracteres") .optional(), // envelope do pg_cron; ver envelopeDoCron scheduled_at: envelopeDoCron.scheduled_at, }
   ```
 - **notificationCategorySchema** (`supabase/functions/_shared/notification-categories.ts`, z.enum):
   ```ts
@@ -3195,9 +3305,21 @@ _nenhum item encontrado_
   ```
   return formatBRL(value, { decimals: 2 });
   ```
+- **valorEm(payload: Record<string, unknown>, caminho: string)** — `supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts`
+  ```
+  const partes = caminho.split("."); return (navegar(payload, partes.slice(0, -1)) as Record<string, unknown>)[ partes[partes.length - 1] ];
+  ```
+- **valorVazio(atual: unknown)** — `supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts`
+  ```
+  if (typeof atual === "string") return ""; if (Array.isArray(atual)) return []; if (atual !== null && typeof atual === "object") return {}; return null;
+  ```
 - **generateMalformedData(schema: z.ZodObject<z.ZodRawShape>)** — `supabase/functions/_shared/fuzz_test.ts`
   ```
   const base: Record<string, unknown> = {}; // Start empty const malformed: unknown[] = [ null, undefined, {}, 'not-an-object', 12345, true, { extra_unknown_field: 'should be stripped or ignored depending on zod config' }, ]; // For each key in schema, try missing it, wrong type, or empty const shape = schema.shape; for (const key in shape) { // Missing field const missing = { ...base }; delete missing[key]; malformed.push(missing); // Wrong types malformed.push({ ...base, [key]: 123 }); malformed …
+  ```
+- **validationErrorEnvelope(fields: ValidationFieldError[], opts: ValidationEnvelopeOptions,)** — `supabase/functions/_shared/http-envelope.ts`
+  ```
+  const message = opts.message ?? (opts.contractVersion ? `Payload não atende ao contrato v${opts.contractVersion}` : "Payload não atende ao contrato"); const body = JSON.stringify({ ok: false, error: { code: "VALIDATION_ERROR", message, fields, }, ...(opts.contractVersion !== undefined ? { contract_version: opts.contractVersion } : {}), // Espelho da forma anterior (`createValidationErrorResponse`): quem já lia // `details` continua lendo. Novos consumidores devem usar `error.fields`. details: fi …
   ```
 - **validateNotificationBatch(rows: unknown[])** — `supabase/functions/_shared/notification-categories.ts`
   ```
@@ -3247,9 +3369,13 @@ _nenhum item encontrado_
   ```
   return ENROLLMENT_AFFECTING.has(eventType);
   ```
-- **createValidationErrorResponse(error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>)** — `supabase/functions/_shared/webhook-validator.ts`
+- **createValidationErrorResponse(error: string, details: WebhookValidationError[], contractVersion: string, corsHeaders: Record<string, string>, requestI)** — `supabase/functions/_shared/webhook-validator.ts`
   ```
-  return new Response( JSON.stringify({ error, code: "VALIDATION_ERROR", details, contract_version: contractVersion, timestamp: new Date().toISOString() }), { status: 422, headers: { ...corsHeaders, "Content-Type": "application/json" } } );
+  return validationErrorEnvelope( details.map((d) => ({ field: d.field, message: d.message, code: d.code ?? "invalid" })), { requestId: requestId ?? crypto.randomUUID(), contractVersion, message: error, extraHeaders: corsHeaders, } );
+  ```
+- **validationFailureResponse(result: WebhookValidationResult<unknown>, opts: { requestId: string; corsHeaders?: Record<string, string> })** — `supabase/functions/_shared/webhook-validator.ts`
+  ```
+  if (result.statusCode === 500) { return errorEnvelope("INTERNAL_ERROR", result.error ?? "validation_error", { requestId: opts.requestId, }); } const fields = (result.details ?? []).map((d) => ({ field: d.field, message: d.message, code: d.code ?? "invalid", })); // Sem detalhe por campo (corpo não é objeto): o campo reprovado é a raiz. const campos = fields.length > 0 ? fields : [{ field: "_root", message: result.error ?? "Payload inválido", code: "invalid_body", }]; return validationErrorEnvelo …
   ```
 - **iguaisEmTempoConstante(a: string, b: string)** — `supabase/functions/_shared/promo-tarefas/assinatura.ts`
   ```
@@ -3282,6 +3408,14 @@ _nenhum item encontrado_
 - **computeLevel(daysSince: number, expectedInterval: number | null)** — `supabase/functions/detect-client-churn-alerts/index.ts`
   ```
   if (!expectedInterval || expectedInterval <= 0) { if (daysSince >= ABSOLUTE_THRESHOLDS.critical) return 'critical'; if (daysSince >= ABSOLUTE_THRESHOLDS.high) return 'high'; if (daysSince >= ABSOLUTE_THRESHOLDS.medium) return 'medium'; return 'low'; } const ratio = daysSince / expectedInterval; if (ratio >= RATIO_THRESHOLDS.critical) return 'critical'; if (ratio >= RATIO_THRESHOLDS.high) return 'high'; if (ratio >= RATIO_THRESHOLDS.medium) return 'medium'; return 'low';
+  ```
+- **gravarScores(metodo: string, url: URL, token: string, corpo: string)** — `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts`
+  ```
+  if (token === "jwt-comum") return json({ code: "42501", message: "row-level security" }, 403); const scores = (tabelas.forecast_confidence_scores ??= []); // Toda linha do PostgREST tem `id`: o handler lê o id para atualizar a mais // recente da origem (owner_id nulo não conflita no UNIQUE) em vez de inserir. let proximo = scores.length; for (const l of scores) if (l.id === undefined) l.id = `id-${proximo++}`; if (metodo === "DELETE") { const apagadas = new Set(filtrar(scores, url)); scores.spli …
+  ```
+- **scoreAntigo(owner_id: string | null, source: string)** — `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts`
+  ```
+  owner_id, source, confidence_score: 99, computed_at: "2026-01-01T00:00:00.000Z",
   ```
 - **gravarScores(metodo: string, url: URL, token: string, corpo: string)** — `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts`
   ```
@@ -3756,6 +3890,7 @@ _nenhum item encontrado_
 | `TODAS` | `'todas'` | `src/components/security/SecurityEventsPanel.tsx` |
 | `POR_VEZ` | `10` | `src/components/settings/ClientesDeTesteCard.tsx` |
 | `MOTIVO_MINIMO` | `10` | `src/components/settings/ClientesDeTesteCard.tsx` |
+| `QUALQUER` | `'none'` | `src/components/settings/FollowUpTerritoryRules.tsx` |
 | `SIDEBAR_COOKIE_MAX_AGE` | `60` | `src/components/ui/sidebar.tsx` |
 | `SIDEBAR_WIDTH` | `'16rem'` | `src/components/ui/sidebar.tsx` |
 | `SIDEBAR_WIDTH_MOBILE` | `'18rem'` | `src/components/ui/sidebar.tsx` |
@@ -3940,10 +4075,18 @@ _nenhum item encontrado_
 | `SEGREDO` | `"s"` | `supabase/functions/_shared/calendario-horas-uteis_test.ts` |
 | `EMPRESA` | `"6f1c2a7e-1d2b-4c3d-9e8f-0a1b2c3d4e5f"` | `supabase/functions/_shared/calendario-horas-uteis_test.ts` |
 | `PREVIEW_LENGTH` | `200` | `supabase/functions/_shared/channel-interactions.ts` |
+| `CABECALHO_VERSAO_DE_CONTRATO` | `"x-contract-version"` | `supabase/functions/_shared/contract-registry.ts` |
+| `UUID_A` | `"11111111-1111-4111-8111-111111111111"` | `supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts` |
+| `UUID_B` | `"22222222-2222-4222-8222-222222222222"` | `supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts` |
+| `JANELA_4XX` | `2` | `supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts` |
+| `JANELA_422` | `2` | `supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts` |
+| `UUID_A` | `"11111111-1111-4111-8111-111111111111"` | `supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts` |
+| `UUID_B` | `"22222222-2222-4222-8222-222222222222"` | `supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts` |
 | `CANONICAL_FILE` | `"_shared/cors.ts"` | `supabase/functions/_shared/cors_lint_test.ts` |
 | `MAX_TEXT` | `500` | `supabase/functions/_shared/csp-report.ts` |
 | `MS_PER_DAY` | `1000` | `supabase/functions/_shared/deal-probability-calc.ts` |
 | `DAY_MS` | `1000` | `supabase/functions/_shared/deal-probability-calc_test.ts` |
+| `TEXTO_LONGO` | `"a"` | `supabase/functions/_shared/entrada-interna_contract_test.ts` |
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/http-envelope.ts` |
 | `PROJETO` | `"https://usyxfpqlsspldubptrdl.supabase.co"` | `supabase/functions/_shared/quote-pdf-url_test.ts` |
 | `REQ_ID_HEADER` | `"X-Request-Id"` | `supabase/functions/_shared/request-id.ts` |
@@ -3983,16 +4126,7 @@ _nenhum item encontrado_
 | `WINDOW_SECONDS` | `30` | `supabase/functions/analyze-sentiment-timeline/index.ts` |
 | `REASSIGNMENT_BATCH_SIZE` | `20` | `supabase/functions/auto-reassign-inactive/index.ts` |
 | `MAX_ATTEMPTS` | `5` | `supabase/functions/check-v4-callback-alerts/index.ts` |
-| `BATCH_SIZE` | `25` | `supabase/functions/credit-dispatch/index.ts` |
-| `MAX_BODY_BYTES` | `8` | `supabase/functions/csp-report/index.ts` |
-| `MAX_VIOLATIONS_PER_REQUEST` | `20` | `supabase/functions/csp-report/index.ts` |
-| `DIGEST_TYPE` | `'deal_risk_digest'` | `supabase/functions/deal-risk-digest/index.ts` |
-| `HEALTH_THRESHOLD` | `50` | `supabase/functions/deal-risk-digest/index.ts` |
-| `TOP_N` | `5` | `supabase/functions/deal-risk-digest/index.ts` |
-| `SLACK_CIRCUIT` | `'slack:deal-risk-digest'` | `supabase/functions/deal-risk-digest/index.ts` |
-| `BASE` | `"http://supabase.teste"` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
-| `ANON` | `"chave-anon-de-teste"` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
-| … +153 linhas — lista completa em `context.json` | | |
+| … +168 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -4910,7 +5044,7 @@ _nenhum item encontrado_
 | Handoff necessário | `src/components/sdr/MQLQualificationForm.tsx` |
 | Nenhum lead selecionado | `src/components/sdr/MQLQualificationForm.tsx` |
 | Preencha os campos obrigatórios | `src/components/sdr/MQLQualificationForm.tsx` |
-| … +985 linhas — lista completa em `context.json` | |
+| … +990 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5029,7 +5163,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5236 testes em 703 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5254 testes em 707 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5201,6 +5335,7 @@ _nenhum item encontrado_
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
 | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx` | 9 | AvaliacaoDaAlcadaDoDesconto · pede a avaliacao ao banco quando o dialogo abre com desconto · nao chama a RPC com o dialogo fechado · nao chama a RPC sem desconto nem com percentual invalido … |
 | `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 9 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga · EmbedTokenManagerDialog — origem obrigatória (etapa 030) … |
+| `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 9 | ContactFrequencyRules · avisa que as regras são aplicadas automaticamente no envio · não oferece a prioridade humana como chave que funciona · marca os valores como padrão quando nada foi salvo … |
 | `src/components/sequences/sendTimeHelpers.test.ts` | 9 | formatWindow · formata dia da semana e hora com dois digitos · usa interrogacao para dia fora da faixa · normalizeScore … |
 | `src/components/settings/ClientesDeTesteCard.test.tsx` | 9 | clientes marcados como teste · quem não é administrador não vê nem consulta · mostra antes o que vai mudar · exige motivo, grava e fecha … |
 | `src/config/deployEnv.test.ts` | 9 | projectRefFromUrl · extrai o ref de uma URL de projeto Supabase · devolve null para o que não é projeto Supabase · isNonProductionBuildOnProductionDb … |
@@ -5231,7 +5366,6 @@ _nenhum item encontrado_
 | `src/components/orders/EnvioParcialCard.test.tsx` | 8 | EnvioParcialCard · só desconta do saldo o que foi autorizado · envia os itens escolhidos com o motivo · não deixa enviar quantidade acima do saldo … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
 | `src/components/quotes/RegistrarAprovacaoDialog.test.tsx` | 8 | RegistrarAprovacaoDialog · sem prova mostra o estado vazio e não oferece confirmação · com prova corporativa o vendedor confirma a aprovação · e-mail gratuito fica bloqueado e o vendedor não vê a liberação … |
-| `src/components/sales/cadence/ContactFrequencyRules.test.tsx` | 8 | ContactFrequencyRules · avisa que as regras são aplicadas automaticamente no envio · marca os valores como padrão quando nada foi salvo · mostra as regras salvas no banco … |
 | `src/components/security/MinhaAtividadeSeguranca.test.tsx` | 8 | MinhaAtividadeSeguranca · mostra sessões com resumo do navegador e IP · avisa quando não há atividade em cada aba · mostra acessos a dados e tentativas de MFA com resultado … |
 | `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
 | `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
@@ -5256,6 +5390,7 @@ _nenhum item encontrado_
 | `src/pages/GamifiedProfilePage.test.tsx` | 8 | GamifiedProfilePage · busca perfil, XP e conquistas pelo id de vendedor, nunca pelo id de login · mostra o perfil do vendedor quando o id resolve · mostra os ultimos lancamentos de XP do vendedor logado na barra lateral … |
 | `src/pages/Index.test.tsx` | 8 | Dashboard Integration Tests · recalculates KPIs when period is changed · shows skeleton states while loading · handles data fetch failure and recovery … |
 | `src/pages/semFraseInventada.test.ts` | 8 | ClosingTimePage · nao afirma percentual fixo de gargalo · nao tem mais o array de benchmark de industria · usa o modulo medido … |
+| `src/pages/admin/AdminExperimentosPage.test.tsx` | 8 | AdminExperimentosPage · lista experimentos com variantes e pesos · mostra erro, e não  · estado vazio … |
 | `src/pages/admin/AdminRegrasDePrecoPage.test.tsx` | 8 | AdminRegrasDePrecoPage · lista as regras de escalonamento vindas do banco · mostra estado vazio quando não há regras · mostra erro com nova tentativa quando a leitura falha … |
 | `supabase/functions/_shared/promo-tarefas/contrato.receptor.test.ts` | 8 | lerModoContrato: so aceita avisar e exigir; qualquer outra coisa e off · off: nada muda — corpo fora do contrato ainda entra (como antes da etapa) · avisar: entra, mas o defeito fica no log em vez de sumir · exigir: 422 com o motivo, e a caixa de entrada nao e tocada … |
 | `tests/e2e/pages-ligacoes-orfaos.spec.ts` | 8 | Ligações da varredura de código sem uso · login consulta o portão de IP (#1498) · Sequências:  · Aviso gamificado aparece ao resgatar desafio diário (#1500) … |
@@ -5305,7 +5440,6 @@ _nenhum item encontrado_
 | `src/pages/RaceSpectator.test.tsx` | 7 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela · RaceSpectator — diz o que esta acontecendo (etapa 114) · sem sessao, pista vazia NAO afirma que nao ha piloto … |
 | `src/pages/admin/AdminCalendarioFeriadosPage.test.tsx` | 7 | AdminCalendarioFeriadosPage · lista os feriados do ano separando nacional de UF · avisa quando o ano não tem feriado cadastrado · importa os 13 feriados nacionais pela RPC com a origem do calendário base … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
-| `src/pages/admin/AdminExperimentosPage.test.tsx` | 7 | AdminExperimentosPage · lista experimentos com variantes e pesos · estado vazio · estado de erro com nova tentativa … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/activities/alertasSDR.test.tsx` | 6 | limiares de alerta do SDR saem da tela e chegam no painel · a tela de alertas carrega o limiar salvo em vez do literal de fábrica · salvar atualiza a linha existente pelo id, sem duplicar a métrica · falha de leitura não mostra limiar de fábrica como se fosse o salvo … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
@@ -5333,7 +5467,7 @@ _nenhum item encontrado_
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
 | `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
-| … +403 linhas — lista completa em `context.json` | | |
+| … +407 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5528,6 +5662,8 @@ _nenhum item encontrado_
 | `invoke(` | `src/services/clientService.ts` |
 | `invoke(` | `src/services/knownDeviceService.ts` |
 | `notify` | `supabase/functions/_shared/canonical-hardening_contract_test.ts` |
+| `notify` | `supabase/functions/_shared/contract-registry.ts` |
+| `fcm.` | `supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts` |
 | `notify` | `supabase/functions/_shared/gate_de_autenticacao_contract_test.ts` |
 | `notify` | `supabase/functions/_shared/operational-cron-auth_contract_test.ts` |
 | `notify` | `supabase/functions/access-denied-alerts/index.ts` |
@@ -5543,6 +5679,9 @@ _nenhum item encontrado_
 | `slack.attempted` | `supabase/functions/deal-risk-digest/index.ts` |
 | `slack.error` | `supabase/functions/deal-risk-digest/index.ts` |
 | `slack.ok` | `supabase/functions/deal-risk-digest/index.ts` |
+| `notify` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` |
+| `notify_sales_email` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` |
+| `notify_sales_in_app` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` |
 | `notify` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
 | `notify_sales_email` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
 | `notify_sales_in_app` | `supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts` |
@@ -5759,6 +5898,7 @@ _nenhum item encontrado_
 | * Convite para criar a primeira passkey, exibido só depois do login e apenas | `src/components/security/PasskeyOnboardingPrompt.tsx` |
 | Permission Denied Warning */} | `src/components/security/PushNotificationSettings.tsx` |
 | public.mark_entity_for_reindex autoriza (os demais recebem 'forbidden'). | `src/components/semantic/ReindexEntityButton.tsx` |
+| * Valor dos Selects quando a regra não restringe aquele campo. */ | `src/components/settings/FollowUpTerritoryRules.tsx` |
 | * O curinga do admin não pode ser revogado por esta tela. | `src/components/settings/PermissionMatrix.tsx` |
 | * `src/hooks/usePermissions.ts` lê a permissão `*` como acesso total; sem esta | `src/components/settings/PermissionMatrix.tsx` |
 | Writes agregados em até 2 queries (evita N+1 por permissão). | `src/components/settings/PermissionMatrix.tsx` |
@@ -5942,5 +6082,4 @@ _nenhum item encontrado_
 | * Lista somente pedidos existentes e autorizados pelas políticas RLS. | `src/hooks/orders/useOrderTracking.ts` |
 | `limit(100)`. É o que dá ao detalhe (`AcompanhamentoPedidoDetalhe`) o nome do | `src/hooks/orders/useOrderTracking.ts` |
 | * Quem grava cada item. Quem não pode saber recebe a lista vazia. */ | `src/hooks/orders/useQuemGrava.ts` |
-| aborte o lote inteiro. Não é um atalho para contornar a validação. | `src/hooks/pipeline/moverEmMassaComContingencia.ts` |
-| … +699 linhas — lista completa em `context.json` | |
+| … +734 linhas — lista completa em `context.json` | |

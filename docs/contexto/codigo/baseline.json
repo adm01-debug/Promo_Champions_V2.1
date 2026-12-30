@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2376ac0f412422922207bad1c01fba6776c1c99b",
+  "commit": "56e17d040fb154207103aa99b78e17b75ff1d190",
   "branch": "main",
-  "data_commit": "2026-12-30T06:12:39-03:00",
+  "data_commit": "2026-12-30T06:57:55-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "56e17d0",
+    "data": "2026-12-30",
+    "assunto": "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)"
+   },
    {
     "sha": "2376ac0",
     "data": "2026-12-30",
@@ -126,18 +131,13 @@
     "sha": "bbbd329",
     "data": "2026-12-29",
     "assunto": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
-   },
-   {
-    "sha": "883fc9f",
-    "data": "2026-12-29",
-    "assunto": "fix(types): funcoes novas ficam em public, e nao em graphql_public"
    }
   ],
-  "arquivos_mudados_7d": 591,
+  "arquivos_mudados_7d": 644,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 195
+    "mudancas": 204
    },
    {
     "pasta": "src/components/admin",
@@ -177,6 +177,10 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
+    "mudancas": 61
+   },
+   {
+    "pasta": "src/hooks/sales",
     "mudancas": 60
    },
    {
@@ -184,16 +188,12 @@
     "mudancas": 58
    },
    {
-    "pasta": "src/hooks/sales",
-    "mudancas": 58
-   },
-   {
     "pasta": "src/integrations/supabase",
     "mudancas": 56
    },
    {
-    "pasta": "src/components/deal-intelligence",
-    "mudancas": 53
+    "pasta": "src/pages/admin",
+    "mudancas": 54
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 60
+    "mudancas": 61
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -211,11 +211,11 @@
    },
    {
     "arquivo": "docs/API.md",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 33
    },
    {
     "arquivo": "package-lock.json",
@@ -247,14 +247,14 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "src/components/quotes/QuoteCard.tsx",
-    "mudancas": 9
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 10
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
     "mudancas": 9
    },
    {
@@ -263,6 +263,10 @@
    },
    {
     "arquivo": "scripts/automation.config.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "scripts/service-role-baseline.json",
     "mudancas": 8
    },
    {
@@ -282,15 +286,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/service-role-baseline.json",
-    "mudancas": 7
+    "arquivo": "supabase/functions/analyze-win-loss/index.ts",
+    "mudancas": 8
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "supabase/functions/analyze-win-loss/index.ts",
     "mudancas": 7
    },
    {
@@ -318,24 +318,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5204,
-  "arquivos_codigo": 3606,
-  "linhas_codigo": 589226,
+  "arquivos_total": 5222,
+  "arquivos_codigo": 3622,
+  "linhas_codigo": 593711,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 208,
-  "componentes": 1457,
-  "hooks": 600,
+  "componentes": 1458,
+  "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
   "migrations": 1031,
   "cron_jobs": 81,
-  "testes": 831,
+  "testes": 836,
   "workflows": 35,
   "scripts": 91,
-  "docs_md": 316
+  "docs_md": 317
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -488,7 +488,7 @@
   },
   "scripts/db": {
    "arquivos": 5,
-   "linhas": 1142
+   "linhas": 1164
   },
   "scripts/db-audit": {
    "arquivos": 3,
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1618,
-   "linhas": 243670
+   "arquivos": 1621,
+   "linhas": 244009
   },
   "src/config": {
    "arquivos": 7,
@@ -675,24 +675,24 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 790,
-   "linhas": 94489
+   "arquivos": 792,
+   "linhas": 94704
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 29453
   },
   "src/lib": {
-   "arquivos": 181,
-   "linhas": 19455
+   "arquivos": 182,
+   "linhas": 19464
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 255,
-   "linhas": 58991
+   "arquivos": 256,
+   "linhas": 59066
   },
   "src/routes": {
    "arquivos": 5,
@@ -715,8 +715,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 489,
-   "linhas": 93472
+   "arquivos": 498,
+   "linhas": 97297
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -789,8 +789,12 @@
    "linhas": 1046
   },
   {
+   "arquivo": "supabase/functions/_shared/contract-registry.ts",
+   "linhas": 980
+  },
+  {
    "arquivo": "supabase/functions/sequence-runner/index.ts",
-   "linhas": 949
+   "linhas": 969
   },
   {
    "arquivo": "src/components/race/RaceCar.tsx",
@@ -838,20 +842,16 @@
   },
   {
    "arquivo": "src/components/activities/ActivityLogForm.tsx",
-   "linhas": 787
-  },
-  {
-   "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
-   "linhas": 786
+   "linhas": 792
   }
  ],
  "qualidade": {
-  "any": 12,
+  "any": 13,
   "console_log": 220,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 95
+  "arquivos_acima_500_linhas": 97
  },
  "todos": [
   {
@@ -898,7 +898,7 @@
   },
   {
    "arquivo": "supabase/functions/helpdesk-sync/index.ts",
-   "linha": 203,
+   "linha": 151,
    "tipo": "TODO",
    "texto": "ticket para a primeira conta do"
   },

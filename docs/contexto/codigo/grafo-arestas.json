@@ -229,6 +229,7 @@
   ],
   "src/components/activities/ActivityLogForm.tsx": [
    "src/components/icons/Linkedin.tsx",
+   "src/components/shared/AvisoLimiteLigacoes.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/command.tsx",
@@ -1925,6 +1926,7 @@
   ],
   "src/components/cadences/TodaysCadenceTasks.tsx": [
    "src/components/icons/Linkedin.tsx",
+   "src/components/shared/AvisoLimiteLigacoes.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -1934,6 +1936,7 @@
    "src/components/ui/skeleton.tsx",
    "src/components/ui/textarea.tsx",
    "src/config/external.ts",
+   "src/hooks/sales/useLimiteDeLigacoes.ts",
    "src/hooks/use-toast.ts",
    "src/hooks/useCadences.ts",
    "src/integrations/supabase/client.ts",
@@ -4244,6 +4247,7 @@
   "src/components/dialer/CurrentCallCard.tsx": [
    "src/components/dialer/ClickToCallButton.tsx",
    "src/components/dialer/dialerHelpers.ts",
+   "src/components/shared/AvisoLimiteLigacoes.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -7591,7 +7595,8 @@
    "src/lib/supabase/realtime.ts"
   ],
   "src/components/sales/territorioDaVenda.ts": [
-   "src/hooks/sales/useTerritoryOptions.ts"
+   "src/hooks/sales/useTerritoryOptions.ts",
+   "src/lib/territorio.ts"
   ],
   "src/components/salespeople/CustomFieldsDisplay.tsx": [
    "src/components/ui/badge.tsx",
@@ -8119,6 +8124,7 @@
    "src/components/sequences/sendTimeHelpers.ts",
    "src/components/sequences/sequenceHelpers.ts",
    "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
    "src/components/ui/drawer.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/components/ui/skeleton.tsx",
@@ -8294,13 +8300,15 @@
   ],
   "src/components/settings/FollowUpTerritoryRules.tsx": [
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
-   "src/components/ui/input.tsx",
    "src/components/ui/label.tsx",
    "src/components/ui/select.tsx",
+   "src/hooks/sales/useTerritoryOptions.ts",
    "src/hooks/useUserRoles.ts",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/territorio.ts"
   ],
   "src/components/settings/PermissionComparisonTable.tsx": [
    "src/components/settings/PermissionRoleCards.tsx",
@@ -8425,6 +8433,10 @@
   "src/components/settings/sound/VolumeControl.tsx": [
    "src/components/ui/label.tsx",
    "src/components/ui/slider.tsx"
+  ],
+  "src/components/shared/AvisoLimiteLigacoes.tsx": [
+   "src/components/ui/alert.tsx",
+   "src/hooks/sales/useLimiteDeLigacoes.ts"
   ],
   "src/components/shared/DeleteConfirmDialog.tsx": [
    "src/components/ui/alert-dialog.tsx"
@@ -10737,6 +10749,12 @@
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
    "src/types/sales.ts"
+  ],
+  "src/hooks/sales/useLimiteDeLigacoes.ts": [
+   "src/hooks/sales/useContactFrequencyRules.ts",
+   "src/integrations/supabase/client.ts",
+   "src/lib/date.ts",
+   "src/lib/supabase/chunkedIn.ts"
   ],
   "src/hooks/sales/useSalesAssistant.ts": [
    "src/integrations/supabase/client.ts",
@@ -14642,6 +14660,21 @@
   "supabase/functions/_shared/chunked_in_lint_test.ts": [
    "supabase/functions/_shared/chunked-in.ts"
   ],
+  "supabase/functions/_shared/contract-registry.ts": [
+   "supabase/functions/_shared/http-envelope.ts",
+   "supabase/functions/_shared/webhook-validator.ts"
+  ],
+  "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts": [
+   "supabase/functions/_shared/contract-registry.ts",
+   "supabase/functions/_shared/webhook-validator.ts"
+  ],
+  "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts": [
+   "supabase/functions/_shared/contract-registry.ts"
+  ],
+  "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts": [
+   "supabase/functions/_shared/contract-registry.ts",
+   "supabase/functions/_shared/webhook-validator.ts"
+  ],
   "supabase/functions/_shared/cors_test.ts": [
    "supabase/functions/_shared/cors.ts"
   ],
@@ -14660,6 +14693,13 @@
   ],
   "supabase/functions/_shared/deal-probability-calc_test.ts": [
    "supabase/functions/_shared/deal-probability-calc.ts"
+  ],
+  "supabase/functions/_shared/entrada-interna.ts": [
+   "supabase/functions/_shared/http-envelope.ts"
+  ],
+  "supabase/functions/_shared/entrada-interna_contract_test.ts": [
+   "supabase/functions/_shared/contract-registry.ts",
+   "supabase/functions/_shared/entrada-interna.ts"
   ],
   "supabase/functions/_shared/error-log-aggregate_test.ts": [
    "supabase/functions/_shared/error-log-aggregate.ts"
@@ -14801,6 +14841,9 @@
   "supabase/functions/_shared/webhook-integrity_test.ts": [
    "supabase/functions/_shared/webhook-integrity.ts"
   ],
+  "supabase/functions/_shared/webhook-validator.ts": [
+   "supabase/functions/_shared/http-envelope.ts"
+  ],
   "supabase/functions/access-denied-alerts/index.ts": [
    "supabase/functions/_shared/alert-escalation.ts",
    "supabase/functions/_shared/auth-client.ts",
@@ -14935,6 +14978,7 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -14944,6 +14988,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/motivos-de-perda.ts",
    "supabase/functions/_shared/rate-limit.ts",
@@ -14956,6 +15001,7 @@
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
   ],
@@ -14980,6 +15026,7 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -14989,6 +15036,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/resend-unavailable-alert.ts",
    "supabase/functions/_shared/sale-statuses.ts"
@@ -15105,6 +15153,7 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
@@ -15227,6 +15276,13 @@
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
+  "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts": [
+   "supabase/functions/calculate-committee-coverage/index.ts",
+   "supabase/functions/compute-forecast-accuracy/index.ts",
+   "supabase/functions/detect-stuck-deals/index.ts",
+   "supabase/functions/edge-retry-threshold-alert/index.ts",
+   "supabase/functions/notify-v4-quote-status/index.ts"
+  ],
   "supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts": [
    "supabase/functions/calculate-committee-coverage/index.ts",
    "supabase/functions/compute-forecast-accuracy/index.ts",
@@ -15285,6 +15341,7 @@
   "supabase/functions/detect-winloss-at-risk/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts",
@@ -15414,6 +15471,7 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/email-unsubscribe/index.ts": [
@@ -15428,6 +15486,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts": [
@@ -15502,6 +15561,7 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -15538,6 +15598,7 @@
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/business-date.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts"
@@ -15590,6 +15651,10 @@
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/request-id.ts",
+   "supabase/functions/helpdesk-sync/vinculo.ts"
+  ],
+  "supabase/functions/helpdesk-sync/rotina_test.ts": [
+   "supabase/functions/helpdesk-sync/index.ts",
    "supabase/functions/helpdesk-sync/vinculo.ts"
   ],
   "supabase/functions/helpdesk-sync/vinculo_test.ts": [
@@ -15794,6 +15859,7 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
@@ -16223,6 +16289,7 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
+   "supabase/functions/_shared/entrada-interna.ts",
    "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/pii.ts",
    "supabase/functions/_shared/request-id.ts",
@@ -16330,6 +16397,7 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-job-auth.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/sequence-runner/territory-rules.ts"
   ],

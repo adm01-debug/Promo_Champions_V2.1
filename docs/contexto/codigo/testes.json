@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 831,
+ "total": 836,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 668
+  "unit": 672
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 650
+   "arquivos": 654
   },
   {
    "padrao": "tests/",
@@ -891,7 +891,7 @@
   {
    "arquivo": "src/components/cadences/TodaysCadenceTasks.test.tsx",
    "tipo": "unit",
-   "linhas": 182,
+   "linhas": 188,
    "testa": [
     "src/components/cadences/TodaysCadenceTasks.tsx"
    ],
@@ -1448,11 +1448,11 @@
   {
    "arquivo": "src/components/dialer/CurrentCallCard.test.tsx",
    "tipo": "unit",
-   "linhas": 78,
+   "linhas": 102,
    "testa": [
     "src/components/dialer/CurrentCallCard.tsx"
    ],
-   "casos": 2
+   "casos": 4
   },
   {
    "arquivo": "src/components/effects/CyberArenaBackground.test.tsx",
@@ -2274,13 +2274,13 @@
   {
    "arquivo": "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
    "tipo": "unit",
-   "linhas": 131,
+   "linhas": 138,
    "testa": [
     "src/components/sales/cadence/ContactFrequencyRules.tsx",
     "src/hooks/sales/useContactFrequencyRules.ts",
     "src/types/sales.ts"
    ],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/components/sales/cadence/EliteCadenceAnalytics.test.tsx",
@@ -2426,6 +2426,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
+   "tipo": "unit",
+   "linhas": 24,
+   "testa": [
+    "src/components/sequences/SequenceEnrollmentsDrawer.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/sequences/SequenceStepCard.test.tsx",
    "tipo": "unit",
    "linhas": 45,
@@ -2470,6 +2479,15 @@
     "src/components/settings/FollowUpSettings.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/components/settings/FollowUpTerritoryRules.test.tsx",
+   "tipo": "unit",
+   "linhas": 130,
+   "testa": [
+    "src/components/settings/FollowUpTerritoryRules.tsx"
+   ],
+   "casos": 4
   },
   {
    "arquivo": "src/components/tasks/CreateTaskDialog.test.tsx",
@@ -3519,6 +3537,17 @@
     "src/hooks/sales/useContactFrequencyRules.ts"
    ],
    "casos": 9
+  },
+  {
+   "arquivo": "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 103,
+   "testa": [
+    "src/hooks/sales/useContactFrequencyRules.ts",
+    "src/hooks/sales/useLimiteDeLigacoes.ts",
+    "src/types/sales.ts"
+   ],
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/sales/useSalesAssistant.test.tsx",
@@ -5071,11 +5100,11 @@
   {
    "arquivo": "src/pages/admin/AdminExperimentosPage.test.tsx",
    "tipo": "unit",
-   "linhas": 173,
+   "linhas": 181,
    "testa": [
     "src/pages/admin/AdminExperimentosPage.tsx"
    ],
-   "casos": 6
+   "casos": 7
   },
   {
    "arquivo": "src/pages/admin/AdminRankingApiPlaygroundPage.test.tsx",
@@ -5503,6 +5532,15 @@
    "linhas": 59,
    "testa": [],
    "casos": 6
+  },
+  {
+   "arquivo": "src/pages/SequencesPage.test.tsx",
+   "tipo": "unit",
+   "linhas": 56,
+   "testa": [
+    "src/pages/SequencesPage.tsx"
+   ],
+   "casos": 2
   },
   {
    "arquivo": "src/pages/TeamActivityFeed.test.tsx",
@@ -6667,6 +6705,7 @@
   "supabase/tests/cancelamento_de_pedido_assertions.sql",
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
+  "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
   "supabase/tests/cliente_respondeu_assertions.sql",
   "supabase/tests/combo_liga_escrita_direta_assertions.sql",
   "supabase/tests/comissao_reabertura_venda_assertions.sql",
@@ -7003,6 +7042,7 @@
   "src/components/security/SecurityEventsPanel.tsx": 1,
   "src/components/semantic/ReindexEntityButton.tsx": 1,
   "src/components/sequences/EnrollContactsDialog.tsx": 1,
+  "src/components/sequences/SequenceEnrollmentsDrawer.tsx": 1,
   "src/components/sequences/SequenceStepCard.tsx": 1,
   "src/components/sequences/sendTimeHelpers.ts": 1,
   "src/components/settings/ClientesDeTesteCard.tsx": 1,
@@ -7010,6 +7050,7 @@
   "src/components/settings/DemonstracaoCard.tsx": 1,
   "src/components/settings/FeatureFlagsAdmin.tsx": 1,
   "src/components/settings/FollowUpSettings.tsx": 1,
+  "src/components/settings/FollowUpTerritoryRules.tsx": 1,
   "src/components/tasks/CreateTaskDialog.tsx": 1,
   "src/components/territories/TerritoriesBoard.tsx": 1,
   "src/components/ui/tooltip.tsx": 3,
@@ -7148,7 +7189,8 @@
   "src/hooks/reports/useMarkupMinSamplePreference.ts": 1,
   "src/hooks/reports/useSalesReport.ts": 1,
   "src/hooks/sales/useAssetsEfficiency.ts": 1,
-  "src/hooks/sales/useContactFrequencyRules.ts": 2,
+  "src/hooks/sales/useContactFrequencyRules.ts": 3,
+  "src/hooks/sales/useLimiteDeLigacoes.ts": 1,
   "src/hooks/sales/useSalesAssistant.ts": 1,
   "src/hooks/sales/useSalesBattles.ts": 1,
   "src/hooks/sales/useSalesChartData.ts": 2,
@@ -7353,6 +7395,7 @@
   "src/pages/ROIDashboard.tsx": 1,
   "src/pages/RaceSpectator.tsx": 1,
   "src/pages/RelatoriosExecutivos.tsx": 1,
+  "src/pages/SequencesPage.tsx": 1,
   "src/pages/TeamActivityFeed.tsx": 1,
   "src/pages/VendedorDashboard.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
@@ -7378,7 +7421,7 @@
   "src/services/knownDeviceService.ts": 2,
   "src/services/salesService.ts": 2,
   "src/types/index.ts": 2,
-  "src/types/sales.ts": 2,
+  "src/types/sales.ts": 3,
   "src/utils/bi-helpers.ts": 2,
   "src/utils/csvExport.ts": 3,
   "src/utils/dateHelpers.ts": 5,
@@ -7533,7 +7576,6 @@
    "src/pages/SecurityDashboard.tsx",
    "src/pages/SemanticSearch.tsx",
    "src/pages/SendTimeOptimization.tsx",
-   "src/pages/SequencesPage.tsx",
    "src/pages/SmartSearch.tsx",
    "src/pages/Tarefas.tsx",
    "src/pages/Territorios.tsx",

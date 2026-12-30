@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3504)",
-   "SQL (1139)",
-   "Markdown (316)",
+   "TypeScript (3520)",
+   "SQL (1140)",
+   "Markdown (317)",
    "JavaScript (98)",
    "JSON (41)",
    "YAML (37)",
@@ -95,7 +95,7 @@
    "graphify:test": "node --test scripts/graphify/*.test.mjs",
    "graphify:verify": "node scripts/graphify/verify-output.mjs",
    "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
-   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 131",
+   "lint:complexity": "eslint . --report-unused-disable-directives --rule 'complexity: [warn, 20]' --rule 'max-lines: [warn, { max: 600, skipBlankLines: true, skipComments: true }]' --max-warnings 134",
    "lint:fix": "eslint . --fix",
    "maintenance:check": "sh scripts/maintenance/run.sh check --root . --ref origin/main",
    "maintenance:doctor": "sh scripts/maintenance/run.sh doctor --root .",
@@ -1356,7 +1356,7 @@
   {
    "arquivo": "docs/API.md",
    "titulo": "API — Promo Champions V2.1",
-   "linhas": 1159
+   "linhas": 1158
   },
   {
    "arquivo": "docs/ARCHITECTURE.md",
@@ -1604,6 +1604,11 @@
    "linhas": 5
   },
   {
+   "arquivo": "docs/inventario-branches-prs.md",
+   "titulo": "Inventário byte a byte de branches e PRs",
+   "linhas": 31
+  },
+  {
    "arquivo": "docs/prod-readiness.md",
    "titulo": "Prontidão para produção — Promo_Champions_V2.1",
    "linhas": 1065
@@ -1626,7 +1631,7 @@
   {
    "arquivo": "sql-coverage-matrix.md",
    "titulo": "Matriz de cobertura — suites SQL × tabelas public",
-   "linhas": 523
+   "linhas": 525
   }
  ],
  "docs_em_subpastas": [
@@ -1916,11 +1921,15 @@
   ],
   "hosts_externos": [
    {
+    "host": "supabase.teste",
+    "arquivos": 10
+   },
+   {
     "host": "x.test",
     "arquivos": 10
    },
    {
-    "host": "supabase.teste",
+    "host": "exemplo.test",
     "arquivos": 8
    },
    {
@@ -1930,10 +1939,6 @@
    {
     "host": "api.resend.com",
     "arquivos": 7
-   },
-   {
-    "host": "exemplo.test",
-    "arquivos": 6
    },
    {
     "host": "example.test",
@@ -2161,6 +2166,10 @@
    },
    {
     "host": "externo.example",
+    "arquivos": 1
+   },
+   {
+    "host": "fcm.googleapis.com",
     "arquivos": 1
    },
    {
@@ -2449,7 +2458,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 67
+    "ocorrencias": 69
    },
    {
     "papel": "user",
@@ -2477,7 +2486,7 @@
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 16
+    "ocorrencias": 17
    },
    {
     "papel": "hybrid",

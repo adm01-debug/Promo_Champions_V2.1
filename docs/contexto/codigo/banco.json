@@ -5221,7 +5221,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20251213120556_4ed9cc11-041f-4ef1-aa05-5dbada662b8a.sql",
-   "usada_no_front": 37,
+   "usada_no_front": 38,
    "usada_em_edges": [
     "activity-goal-alerts",
     "ai-agent-orchestrator",
@@ -9438,7 +9438,7 @@
     "prospect_cadence_id->prospect_cadences"
    ],
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
-   "usada_no_front": 9,
+   "usada_no_front": 10,
    "usada_em_edges": [
     "_shared",
     "auto-enroll-cadence",
@@ -10608,7 +10608,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20260417181059_373308ac-cd9e-4c9f-b695-1c5b3ba6d799.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "twilio-call-status"
    ],
@@ -50829,6 +50829,7 @@
    "criada_em": "20260512174635_d8463aa2-20ec-4b60-afa0-3be56d306bca.sql",
    "usada_no_front": 2,
    "usada_em_edges": [
+    "sequence-runner",
     "territory-optimization"
    ],
    "triggers": [],
@@ -51439,7 +51440,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20260417192759_7f3510a7-b879-4cae-9664-c805075cea6a.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "twilio-call-status",
     "twilio-click-to-call"

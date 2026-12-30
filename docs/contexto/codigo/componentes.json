@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1457,
+ "total": 1458,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -378,7 +378,7 @@
     "ActivityLogForm"
    ],
    "export_default": null,
-   "linhas": 787,
+   "linhas": 792,
    "dominio": "components/activities",
    "hooks_locais": [
     "useAuth",
@@ -4044,10 +4044,11 @@
     "TodaysCadenceTasks"
    ],
    "export_default": null,
-   "linhas": 594,
+   "linhas": 621,
    "dominio": "components/cadences",
    "hooks_locais": [
     "useCompleteCadenceTask",
+    "useLimiteDeLigacoes",
     "useSkipCadenceTask",
     "useToast",
     "useTodaysCadenceTasks",
@@ -8667,7 +8668,7 @@
     "CurrentCallCard"
    ],
    "export_default": null,
-   "linhas": 145,
+   "linhas": 148,
    "dominio": "components/dialer",
    "hooks_locais": [
     "useCallLogsForSale",
@@ -15611,7 +15612,7 @@
     "ContactFrequencyRules"
    ],
    "export_default": null,
-   "linhas": 227,
+   "linhas": 229,
    "dominio": "components/sales",
    "hooks_locais": [
     "useContactFrequencyRules"
@@ -16882,7 +16883,7 @@
     "SequenceEnrollmentsDrawer"
    ],
    "export_default": null,
-   "linhas": 121,
+   "linhas": 136,
    "dominio": "components/sequences",
    "hooks_locais": [
     "useSequenceEnrollments"
@@ -17172,9 +17173,10 @@
     "FollowUpTerritoryRules"
    ],
    "export_default": null,
-   "linhas": 301,
+   "linhas": 361,
    "dominio": "components/settings",
    "hooks_locais": [
+    "useTerritoryOptions",
     "useUserRoles"
    ],
    "tabelas": [
@@ -17438,6 +17440,24 @@
    "tabelas": [],
    "edges": [],
    "usado_por": 1,
+   "orfao": false
+  },
+  {
+   "arquivo": "src/components/shared/AvisoLimiteLigacoes.tsx",
+   "exports": [
+    "AvisoLimiteDoLead",
+    "AvisoLimiteLigacoes",
+    "ErroLimiteLigacoes"
+   ],
+   "export_default": null,
+   "linhas": 37,
+   "dominio": "components/shared",
+   "hooks_locais": [
+    "useLimiteDeLigacoes"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 3,
    "orfao": false
   },
   {
@@ -17996,7 +18016,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 14,
+   "usado_por": 15,
    "orfao": false
   },
   {
@@ -18043,7 +18063,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 635,
+   "usado_por": 636,
    "orfao": false
   },
   {
@@ -18077,7 +18097,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 669,
+   "usado_por": 670,
    "orfao": false
   },
   {
@@ -18251,7 +18271,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 256,
+   "usado_por": 255,
    "orfao": false
   },
   {
@@ -20426,7 +20446,7 @@
     "AdminExperimentosPage"
    ],
    "export_default": "AdminExperimentosPage",
-   "linhas": 448,
+   "linhas": 450,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlternarExperimento",
@@ -23209,7 +23229,7 @@
     "SequencesPage"
    ],
    "export_default": "SequencesPage",
-   "linhas": 286,
+   "linhas": 295,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateSequence",

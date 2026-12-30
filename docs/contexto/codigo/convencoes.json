@@ -6,22 +6,22 @@
    "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1255)",
+   "src/components (1256)",
    "src/pages (193)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (579)",
+   "src/hooks (580)",
    "src/components (13)",
    "src/contexts (6)"
   ],
   "servicos_logica": [
-   "src/lib (102)",
+   "src/lib (103)",
    "src/services (6)",
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (650)",
+   "co-localizado (*.test) (654)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -33,7 +33,7 @@
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (54)",
+   "docs (55)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1457)"
+  ".tsx (1458)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)",
    "chore: atualiza o grafo do Graphify [auto] (#1936)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)",
    "fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)",
-   "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

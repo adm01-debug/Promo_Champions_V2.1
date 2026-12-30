@@ -52,6 +52,7 @@
     "useCircuitBreaker",
     "useClients",
     "useCompleteCadenceTask",
+    "useContactFrequencyRules",
     "useContext",
     "useCreateActivity",
     "useCreateCadence",
@@ -69,6 +70,7 @@
     "useId",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLocation",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -129,6 +131,7 @@
     "useCircuitBreaker",
     "useClients",
     "useCompleteCadenceTask",
+    "useContactFrequencyRules",
     "useCreateActivity",
     "useCreateCadence",
     "useCreateCadenceStep",
@@ -141,6 +144,7 @@
     "useFunnelRules",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "usePauseCadence",
@@ -187,6 +191,7 @@
     "cadence_steps",
     "cadence_tasks",
     "cadences",
+    "call_logs",
     "circuit_breaker_events",
     "clients",
     "ip_whitelist",
@@ -199,8 +204,10 @@
     "sales_goals",
     "sales_with_markup",
     "salespeople",
+    "salesperson_preferences",
     "saved_filters",
     "territories",
+    "twilio_call_sessions",
     "user_app_settings",
     "user_roles",
     "whatsapp_conversations"
@@ -233,6 +240,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "closer",
     "combobox",
     "coordenador_comercial",
@@ -242,7 +250,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 113
+   "arquivos_puxados": 118
   },
   {
    "protegida": false,
@@ -4890,6 +4898,7 @@
     "useChart",
     "useCheckIPStatus",
     "useClients",
+    "useContactFrequencyRules",
     "useContext",
     "useCreateActivity",
     "useDeleteActivity",
@@ -4899,6 +4908,7 @@
     "useId",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLocation",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -4930,10 +4940,12 @@
     "useAuth",
     "useCheckIPStatus",
     "useClients",
+    "useContactFrequencyRules",
     "useCreateActivity",
     "useDeleteActivity",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "usePagination",
@@ -4954,6 +4966,8 @@
     "activity_audit_logs",
     "activity_goals",
     "blocked_ips",
+    "cadence_tasks",
+    "call_logs",
     "clients",
     "ip_whitelist",
     "known_devices",
@@ -4961,7 +4975,9 @@
     "rate_limit_logs",
     "sales_goals",
     "salespeople",
-    "sdr_alert_configs"
+    "salesperson_preferences",
+    "sdr_alert_configs",
+    "twilio_call_sessions"
    ],
    "rpcs": [
     "bi_vendas_por_status",
@@ -4981,11 +4997,12 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "button",
     "combobox",
     "navigation"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 88
   },
   {
    "protegida": true,
@@ -5795,6 +5812,7 @@
     "useId",
     "useIdleTimeout",
     "useLeadDetailedLogs",
+    "useLimiteDeLigacoes",
     "useLocation",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -5864,6 +5882,7 @@
     "useFunnelRules",
     "useIdleTimeout",
     "useLeadDetailedLogs",
+    "useLimiteDeLigacoes",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useMessageTemplates",
@@ -5888,6 +5907,7 @@
     "useUserRoles"
    ],
    "tabelas": [
+    "activities",
     "blocked_ips",
     "cadence_ab_assignments",
     "cadence_ab_tests",
@@ -5900,6 +5920,7 @@
     "cadence_tasks",
     "cadence_versions",
     "cadences",
+    "call_logs",
     "channel_interactions",
     "error_logs",
     "intent_audit_logs",
@@ -5912,6 +5933,7 @@
     "rate_limit_logs",
     "salespeople",
     "salesperson_preferences",
+    "twilio_call_sessions",
     "user_roles"
    ],
    "rpcs": [
@@ -5949,7 +5971,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 101
+   "arquivos_puxados": 103
   },
   {
    "protegida": false,
@@ -6790,6 +6812,7 @@
     "useState",
     "useSyncExternalStore",
     "useSystemSoundSettings",
+    "useTerritoryOptions",
     "useToast",
     "useUnsavedDialogGuard",
     "useUpdateFeatureFlag",
@@ -6846,6 +6869,7 @@
     "useSecurityStats",
     "useSoundSettings",
     "useSystemSoundSettings",
+    "useTerritoryOptions",
     "useToast",
     "useUnsavedDialogGuard",
     "useUpdateFeatureFlag",
@@ -6891,6 +6915,7 @@
     "tasks",
     "team_custom_fields",
     "teams",
+    "territories",
     "user_2fa",
     "user_2fa_backup_codes",
     "user_mfa_settings",
@@ -6958,7 +6983,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 132
+   "arquivos_puxados": 134
   },
   {
    "protegida": false,
@@ -8821,6 +8846,7 @@
     "useCallSession",
     "useCallback",
     "useCheckIPStatus",
+    "useContactFrequencyRules",
     "useContext",
     "useCreateQueue",
     "useDeleteQueue",
@@ -8828,6 +8854,7 @@
     "useEffect",
     "useIdleTimeout",
     "useInitiateCall",
+    "useLimiteDeLigacoes",
     "useLogCall",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -8855,11 +8882,13 @@
     "useCallLogsForSale",
     "useCallSession",
     "useCheckIPStatus",
+    "useContactFrequencyRules",
     "useCreateQueue",
     "useDeleteQueue",
     "useDialerQueues",
     "useIdleTimeout",
     "useInitiateCall",
+    "useLimiteDeLigacoes",
     "useLogCall",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -8878,7 +8907,9 @@
    ],
    "tabelas": [
     "account_contacts",
+    "activities",
     "blocked_ips",
+    "cadence_tasks",
     "call_logs",
     "channel_credentials",
     "dialer_queue_items",
@@ -8889,6 +8920,7 @@
     "rate_limit_logs",
     "sales",
     "salespeople",
+    "salesperson_preferences",
     "twilio_call_sessions",
     "user_roles"
    ],
@@ -8913,6 +8945,7 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "closer",
     "coordenador_comercial",
     "hybrid",
@@ -8920,7 +8953,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 39
+   "arquivos_puxados": 47
   },
   {
    "protegida": false,
@@ -10671,6 +10704,7 @@
     "useCallback",
     "useCheckIPStatus",
     "useClients",
+    "useContactFrequencyRules",
     "useContext",
     "useCreateActivity",
     "useEffect",
@@ -10679,6 +10713,7 @@
     "useId",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLocation",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -10715,9 +10750,11 @@
     "useAuth",
     "useCheckIPStatus",
     "useClients",
+    "useContactFrequencyRules",
     "useCreateActivity",
     "useIdleTimeout",
     "useIndexEntity",
+    "useLimiteDeLigacoes",
     "useLogLoginAttempt",
     "useLoginAttempts",
     "useReducedMotion",
@@ -10738,6 +10775,8 @@
     "activity_goals",
     "app_config",
     "blocked_ips",
+    "cadence_tasks",
+    "call_logs",
     "clients",
     "ip_whitelist",
     "known_devices",
@@ -10745,7 +10784,9 @@
     "rate_limit_logs",
     "sales_goals",
     "salespeople",
+    "salesperson_preferences",
     "salesperson_xp",
+    "twilio_call_sessions",
     "xp_history"
    ],
    "rpcs": [
@@ -10766,9 +10807,10 @@
    "flags": [],
    "papeis": [
     "admin",
+    "alert",
     "combobox"
    ],
-   "arquivos_puxados": 82
+   "arquivos_puxados": 87
   },
   {
    "protegida": false,
@@ -15271,7 +15313,9 @@
    ],
    "canais_realtime": [],
    "flags": [],
-   "papeis": [],
+   "papeis": [
+    "alert"
+   ],
    "arquivos_puxados": 80
   },
   {
