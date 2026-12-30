@@ -6727,7 +6727,7 @@
     "useGravarPedidoSetores",
     "usePedidoSetores"
    ],
-   "linhas": 115,
+   "linhas": 119,
    "dominio": "hooks/orders",
    "tabelas": [],
    "rpcs": [
@@ -6746,7 +6746,7 @@
     "src/components/orders/DadosDosSetoresCard.tsx",
     "src/components/orders/DadosDosSetoresForm.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/orders/usePurchaseHistory.ts",

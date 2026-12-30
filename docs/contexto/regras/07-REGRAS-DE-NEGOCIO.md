@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `dbba1face8` · branch `main` · 2026-12-30 17:04 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `0c92f2e8d2` · branch `main` · 2026-12-30 17:22 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4451 linhas — lista completa em `context.json` | | |
+| … +4452 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1229,7 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
 | `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
 | `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
-| … +247 linhas — lista completa em `context.json` | | |
+| … +250 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -2386,6 +2386,7 @@ _nenhum item encontrado_
 | `alt-prazo` | type=date | `src/components/orders/AlteracaoPedidoCard.tsx` |
 | `cancelamento-motivo` | max | `src/components/orders/CancelamentoPedidoCard.tsx` |
 | `cancelamento-mensagem` | max | `src/components/orders/CancelamentoPedidoCard.tsx` |
+| `setores-data-evento` | type=date, disabled=semEvento | `src/components/orders/DadosDosSetoresForm.tsx` |
 | `email-da-direcao` | type=email | `src/components/orders/DirecaoCard.tsx` |
 | `ajuste-qtd` | type=number, min=1, step=1 | `src/components/products/ProductStockHistoryDialog.tsx` |
 | `prova-arquivo` | accept=.eml,.msg,.pdf,message/rfc822,application/vnd.ms-outlook,application/pdf | `src/components/quotes/RegistrarAprovacaoDialog.tsx` |
@@ -5163,7 +5164,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5258 testes em 708 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5262 testes em 709 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5467,7 +5468,7 @@ _nenhum item encontrado_
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
 | `src/components/profile/EditarMeuPerfilDialog.test.tsx` | 6 | EditarMeuPerfilDialog · abre com os valores atuais já preenchidos · mantém Salvar desligado enquanto nada mudou · recusa nome curto e não deixa salvar … |
-| … +408 linhas — lista completa em `context.json` | | |
+| … +409 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

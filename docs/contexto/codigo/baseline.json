@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dbba1face803ccbc2de96cbb0ede497d8e76c6bb",
+  "commit": "0c92f2e8d2d730d64d04d981a5f4b6fa06a99484",
   "branch": "main",
-  "data_commit": "2026-12-30T13:58:50-03:00",
+  "data_commit": "2026-12-30T14:21:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "0c92f2e",
+    "data": "2026-12-30",
+    "assunto": "feat: pedido so formaliza com a data do evento ou com a marca \"sem evento\" (E732) (#1943)"
+   },
    {
     "sha": "dbba1fa",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "a1e7a83",
     "data": "2026-12-29",
     "assunto": "fix(orcamentos): cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois"
-   },
-   {
-    "sha": "7ea38fb",
-    "data": "2026-12-29",
-    "assunto": "Junta a main: versoes de dependencia e arquivos gerados"
    }
   ],
-  "arquivos_mudados_7d": 593,
+  "arquivos_mudados_7d": 595,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 109
+    "mudancas": 110
    },
    {
     "pasta": "src/components/conversational",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 54
+    "mudancas": 55
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 109
+    "mudancas": 110
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "arquivo": "docs/API.md",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 32
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "deno.lock",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 338
+    "commits": 339
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 37
+    "commits": 36
    },
    {
     "autor": "dependabot[bot]",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5223,
-  "arquivos_codigo": 3623,
-  "linhas_codigo": 593839,
+  "arquivos_total": 5225,
+  "arquivos_codigo": 3624,
+  "linhas_codigo": 593961,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1031,
+  "migrations": 1032,
   "cron_jobs": 81,
-  "testes": 837,
+  "testes": 838,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 317
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1621,
-   "linhas": 244009
+   "arquivos": 1622,
+   "linhas": 244125
   },
   "src/config": {
    "arquivos": 7,
@@ -676,11 +676,11 @@
   },
   "src/hooks": {
    "arquivos": 793,
-   "linhas": 94769
+   "linhas": 94773
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29453
+   "linhas": 29455
   },
   "src/lib": {
    "arquivos": 182,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29039
+   "linhas": 29041
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

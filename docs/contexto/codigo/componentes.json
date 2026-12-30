@@ -11286,7 +11286,7 @@
     "DadosDosSetoresCard"
    ],
    "export_default": null,
-   "linhas": 117,
+   "linhas": 122,
    "dominio": "components/orders",
    "hooks_locais": [
     "usePedidoSetores"
@@ -11302,7 +11302,7 @@
     "DadosDosSetoresForm"
    ],
    "export_default": null,
-   "linhas": 246,
+   "linhas": 284,
    "dominio": "components/orders",
    "hooks_locais": [
     "useGravarPedidoSetores"

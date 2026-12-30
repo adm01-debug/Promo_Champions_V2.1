@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1031,
+ "migrations": 1032,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -31860,6 +31860,13 @@
      "pk": false,
      "default": null,
      "ref": "salespeople"
+    },
+    "sem_evento": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
     },
     "shipping": {
      "tipo": "numeric(12,2)",
