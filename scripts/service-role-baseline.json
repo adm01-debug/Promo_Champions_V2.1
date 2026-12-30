@@ -50,6 +50,7 @@
   "supabase/functions/generate-loss-coaching/index.ts": 1,
   "supabase/functions/generate-urgent-client-tasks/index.ts": 1,
   "supabase/functions/helpdesk-sync/index.ts": 1,
+  "supabase/functions/helpdesk-sync/rotina_test.ts": 1,
   "supabase/functions/inbound-email-webhook/index.ts": 1,
   "supabase/functions/lead-scoring/index.ts": 1,
   "supabase/functions/log-web-vitals/index.ts": 1,
