@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 03:29 UTC
+
+- **functions** alterado (6): `private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text)`, `public.get_app_config_number(p_key text, p_default numeric)`, `public.get_current_salesperson_id()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`
+- **migrations** adicionado (3): `20270380000000_20270380000000_xp_da_cadencia_grava_historico`, `20270381000000_20270381000000_registra_xp_da_cadencia_sem_historico`, `20270382000000_20270382000000_reset_da_liga_aceita_o_papel_do_servidor`
+
 ## 2026-12-30 00:42 UTC
 
 - **functions** alterado (12): `private.champions_fato_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `private.handle_territory_conquest()`, `private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb)`, `private.sincronizar_territorio(p_territory_id uuid)`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.eventos_republicar_sem_destino(p_tipo text, p_limite integer)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.jsonb_folhas(p_valor jsonb)`, `public.jsonb_pii_keys()`, `public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)`, `public.pode_aprovar_comercial()`

@@ -1045,3 +1045,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270376000000 | [varredura_de_pii_fecha_para_anon](migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql) | 0 |
 | 20270377000000 | [envio_parcial_autorizado_chega_a_logistica](migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql) | 0 |
 | 20270379000000 | [20270379000000_ninguem_troca_dado_de_pessoa](migrations/20270379000000_20270379000000_ninguem_troca_dado_de_pessoa.sql) | 0 |
+| 20270380000000 | [20270380000000_xp_da_cadencia_grava_historico](migrations/20270380000000_20270380000000_xp_da_cadencia_grava_historico.sql) | 0 |
+| 20270381000000 | [20270381000000_registra_xp_da_cadencia_sem_historico](migrations/20270381000000_20270381000000_registra_xp_da_cadencia_sem_historico.sql) | 0 |
+| 20270382000000 | [20270382000000_reset_da_liga_aceita_o_papel_do_servidor](migrations/20270382000000_20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql) | 0 |

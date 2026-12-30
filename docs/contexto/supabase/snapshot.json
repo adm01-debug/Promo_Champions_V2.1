@@ -97608,10 +97608,10 @@
         },
         "comment": null,
         "config": [
-          "search_path=public"
+          "search_path=public, private"
         ],
         "definition": null,
-        "definition_sha": "8a34b12cf96c3dc4",
+        "definition_sha": "6a87d8ffdf74694d",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -115241,7 +115241,6 @@
           "code_total_files": 1,
           "cron": [],
           "db": [
-            "private.add_salesperson_xp",
             "public.add_salesperson_xp"
           ],
           "triggers": [],
@@ -115735,7 +115734,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 120,
+          "code_total_files": 121,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118047,7 +118046,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 251,
+          "code_total_files": 253,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118258,7 +118257,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 251,
+          "code_total_files": 253,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -121381,7 +121380,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "785f074a077804e8",
+        "definition_sha": "44e3fa912c386a5c",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167101,6 +167100,21 @@
         "name": "20270379000000_ninguem_troca_dado_de_pessoa",
         "statements": null,
         "version": "20270379000000"
+      },
+      {
+        "name": "20270380000000_xp_da_cadencia_grava_historico",
+        "statements": null,
+        "version": "20270380000000"
+      },
+      {
+        "name": "20270381000000_registra_xp_da_cadencia_sem_historico",
+        "statements": null,
+        "version": "20270381000000"
+      },
+      {
+        "name": "20270382000000_reset_da_liga_aceita_o_papel_do_servidor",
+        "statements": null,
+        "version": "20270382000000"
       }
     ],
     "policies": [

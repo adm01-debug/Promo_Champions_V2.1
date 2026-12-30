@@ -4,6 +4,7 @@ CREATE OR REPLACE FUNCTION public.process_weekly_league_reset()
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
+
 DECLARE
     league_record RECORD;
     member_record RECORD;
@@ -18,7 +19,7 @@ BEGIN
     -- (e o de todos) chamando a RPC pelo console.
     -- A rotina de segunda-feira roda dentro do banco, sem login, e também passa. Pela API a sessão é
     -- sempre a do authenticator, então quem chama de fora continua precisando ser gestor.
-    IF NOT (session_user = 'postgres' AND auth.uid() IS NULL)
+    IF NOT (auth.uid() IS NULL AND auth.role() IS NULL)
        AND NOT public.is_admin_or_manager(auth.uid()) THEN
         RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas'
           USING ERRCODE = 'insufficient_privilege';
@@ -64,4 +65,5 @@ BEGIN
     -- 3. Zerar XP Semanal
     UPDATE public.league_members SET weekly_xp = 0, last_reset_xp = weekly_xp, updated_at = now();
 END;
+
 $function$
