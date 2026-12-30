@@ -272,3 +272,5 @@
 20270290000000
 20270291000000
 20270310000000 # ja aplicada em producao; menor que a 20270311, que entrou antes na main
+# conteudo identico ao da 20270385000000 (renumerada para vir depois da 1944); o Apply Migration registra esta versao sem reaplicar SQL
+20270383000000

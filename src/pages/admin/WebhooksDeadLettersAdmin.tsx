@@ -31,10 +31,12 @@ function StatusStat({
   label,
   value,
   tone,
+  falhou,
 }: {
   label: string;
-  value: number;
+  value: number | undefined;
   tone: 'warn' | 'muted' | 'ok';
+  falhou?: boolean;
 }) {
   const toneClass =
     tone === 'warn'
@@ -42,10 +44,17 @@ function StatusStat({
       : tone === 'ok'
         ? 'text-success'
         : 'text-muted-foreground';
+  // Sem dado nao e zero: o operador precisa saber que a contagem nao carregou.
+  const texto = falhou ? '—' : value === undefined ? '…' : String(value);
   return (
     <div className="rounded-lg border bg-card px-4 py-3">
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={`text-2xl font-semibold mt-1 ${toneClass}`}>{value}</p>
+      <p
+        className={`text-2xl font-semibold mt-1 ${falhou || value === undefined ? 'text-muted-foreground' : toneClass}`}
+        title={falhou ? 'Nao foi possivel contar: a consulta falhou' : undefined}
+      >
+        {texto}
+      </p>
     </div>
   );
 }
@@ -53,7 +62,11 @@ function StatusStat({
 function WebhooksDeadLettersAdminContent() {
   const qc = useQueryClient();
   const { list: subsList } = useWebhookSubscriptions();
-  const { data: counts } = useDeadLettersCounts();
+  const {
+    data: counts,
+    isError: contagemFalhou,
+    refetch: recarregarContagem,
+  } = useDeadLettersCounts();
 
   const [filterText, setFilterText] = useState('');
   const [filterSubscriptionId, setFilterSubscriptionId] = useState<string>('all');
@@ -111,11 +124,44 @@ function WebhooksDeadLettersAdminContent() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <StatusStat label="Pendentes" value={counts?.pending ?? 0} tone="warn" />
-          <StatusStat label="Em replay" value={counts?.replaying ?? 0} tone="muted" />
-          <StatusStat label="Reprocessados" value={counts?.replayed ?? 0} tone="ok" />
-          <StatusStat label="Arquivados" value={counts?.archived ?? 0} tone="muted" />
+          <StatusStat
+            label="Pendentes"
+            value={counts?.pending}
+            tone="warn"
+            falhou={contagemFalhou}
+          />
+          <StatusStat
+            label="Em replay"
+            value={counts?.replaying}
+            tone="muted"
+            falhou={contagemFalhou}
+          />
+          <StatusStat
+            label="Reprocessados"
+            value={counts?.replayed}
+            tone="ok"
+            falhou={contagemFalhou}
+          />
+          <StatusStat
+            label="Arquivados"
+            value={counts?.archived}
+            tone="muted"
+            falhou={contagemFalhou}
+          />
         </div>
+        {contagemFalhou && (
+          <p className="text-sm text-destructive">
+            Nao foi possivel contar os dead-letters — os numeros acima nao estao zerados,
+            estao desconhecidos.{' '}
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              onClick={() => void recarregarContagem()}
+            >
+              Tentar de novo
+            </button>
+          </p>
+        )}
 
         <Tabs defaultValue="list" className="space-y-4">
           <TabsList>
