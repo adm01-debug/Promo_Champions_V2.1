@@ -91,7 +91,6 @@ export function contarCreditOutbox(
   return totais;
 }
 
-
 export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
   // Totais contam TODOS os pedidos que tiveram evento de credito, nao so os que
   // ainda estao na fila: senao "entregue" e "falhou" nunca saem de zero.
@@ -117,6 +116,8 @@ export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
 
   const totals: CreditAnalysisTotals = {
     awaiting: rows.length,
+    ...contarCreditOutbox(outbox),
+  };
 
   const enriched = rows.map(row => {
     const client = Array.isArray(row.clients) ? row.clients[0] : row.clients;
