@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "dc12be24a2d7484ae0a411412ee72202350124d9",
+  "commit": "80cfa0bd6f814d1502b770bb84ddbb9e3b4d3232",
   "branch": "main",
-  "data_commit": "2026-12-30T11:19:18Z",
+  "data_commit": "2026-12-30T09:20:18-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "80cfa0b",
+    "data": "2026-12-30",
+    "assunto": "test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)"
+   },
+   {
+    "sha": "8295fba",
+    "data": "2026-12-30",
+    "assunto": "chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)"
+   },
    {
     "sha": "dc12be2",
     "data": "2026-12-30",
@@ -121,16 +131,6 @@
     "sha": "0a0c3d9",
     "data": "2026-12-29",
     "assunto": "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)"
-   },
-   {
-    "sha": "8c3dfb0",
-    "data": "2026-12-29",
-    "assunto": "chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)"
-   },
-   {
-    "sha": "f82d4b6",
-    "data": "2026-12-29",
-    "assunto": "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
    }
   ],
   "arquivos_mudados_7d": 630,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 106
+    "mudancas": 107
    },
    {
     "pasta": "src/components/conversational",
@@ -180,16 +180,16 @@
     "mudancas": 61
    },
    {
-    "pasta": "src/hooks/sales",
-    "mudancas": 59
-   },
-   {
     "pasta": "src/hooks/race",
     "mudancas": 58
    },
    {
+    "pasta": "src/hooks/sales",
+    "mudancas": 58
+   },
+   {
     "pasta": "src/integrations/supabase",
-    "mudancas": 56
+    "mudancas": 55
    },
    {
     "pasta": "src/pages/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 106
+    "mudancas": 107
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 48
+    "mudancas": 47
    },
    {
     "arquivo": "docs/API.md",

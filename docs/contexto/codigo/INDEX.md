@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `dc12be24a2d7484ae0a411412ee72202350124d9` (2026-12-30T11:19:18Z).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `80cfa0bd6f814d1502b770bb84ddbb9e3b4d3232` (2026-12-30T09:20:18-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -683,15 +683,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37661 nós · 105757 arestas · 1751 comunidades · grafo do commit `dc12be24`
-- comunidades maiores: Card (976), react (945), schema.sql (626), Badge (609), public (512), Parcial (501) (495), getCorsHeaders (434), public.sales (410), Índice (394), public.salespeople (377), @tanstack/react-query (366), date-fns (339)
+- 37662 nós · 105752 arestas · 1753 comunidades · grafo do commit `80cfa0bd`
+- comunidades maiores: Card (829), react (772), Badge (690), schema.sql (646), Skeleton (570), public (517), Parcial (501) (495), public.quotes (417), getCorsHeaders (407), public.salespeople (387), Label (380), Button (362)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (106)
+- supabase/schema.sql (107)
 - inventario/estado/rotas.json (61)
-- src/integrations/supabase/types.ts (48)
+- src/integrations/supabase/types.ts (47)
 - docs/API.md (34)
 - package.json (34)
 - package-lock.json (32)
@@ -892,6 +892,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `80cfa0b` test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)
+- 2026-12-30 `8295fba` chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)
 - 2026-12-30 `dc12be2` chore(main): release 1.22.2 (#1933)
 - 2026-12-30 `4d234c7` chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)
 - 2026-12-30 `56e17d0` Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)
@@ -905,8 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `35a6985` Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2
 - 2026-12-29 `98158a7` chore(main): release 1.22.1
 - 2026-12-29 `533b743` Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750
-- 2026-12-29 `79da094` Junta a main com o lote de dezessete versoes
-- 2026-12-29 `9a0ab7a` Merge pull request #1916 from adm01-debug/claude/feat-fila-348-a-356-261228-1715
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
