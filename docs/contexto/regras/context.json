@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
+  "sha": "e2df2ec702306f334c89777e83a0f65c548bfcb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 18:14 UTC",
-  "files_total": 5230,
-  "code_files": 4765,
-  "code_lines": 693887
+  "generated_at": "2026-12-30 19:04 UTC",
+  "files_total": 5231,
+  "code_files": 4766,
+  "code_lines": 693898
  },
  "version": "1.3.2",
- "facts_hash": "596efe9d87d389a0",
+ "facts_hash": "143584ba1c9982ad",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1847,
    ".ts": 1674,
-   ".sql": 1141,
+   ".sql": 1142,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -26203,6 +26203,13 @@
      },
      {
       "name": "eh_teste",
+      "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sem_evento",
       "type": "boolean default false not null",
       "fk": "",
       "generated": "",
@@ -87286,7 +87293,7 @@
    "supabase/migrations/20270380000000_xp_da_cadencia_grava_historico.sql",
    "supabase/migrations/20270381000000_registra_xp_da_cadencia_sem_historico.sql",
    "supabase/migrations/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql",
-   "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+   "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87392,6 +87399,7 @@
    "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
    "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
+   "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -147863,7 +147871,7 @@
   {
    "module": "supabase/migrations",
    "files": 1032,
-   "lines": 110732,
+   "lines": 110738,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148072,8 +148080,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 3,
-   "lines": 144,
+   "files": 4,
+   "lines": 149,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148082,7 +148090,8 @@
    "file_list": [
     "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
     "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
-    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
+    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
+    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql"
    ]
   },
   {
@@ -187748,6 +187757,11 @@
    {
     "table": "orders",
     "column": "eh_teste",
+    "rule": "default false"
+   },
+   {
+    "table": "orders",
+    "column": "sem_evento",
     "rule": "default false"
    },
    {
@@ -422183,9 +422197,9 @@
    "path": "supabase/migrations/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql",
    "lines": 81
   },
-  "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql": {
-   "path": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
-   "lines": 311
+  "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql": {
+   "path": "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+   "lines": 317
   },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
@@ -422941,6 +422955,10 @@
   "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql": {
    "path": "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
    "lines": 70
+  },
+  "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql": {
+   "path": "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
+   "lines": 5
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -425197,10 +425215,24 @@
   }
  },
  "git": {
-  "sha": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
+  "sha": "e2df2ec702306f334c89777e83a0f65c548bfcb7",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "e2df2ec",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "scripts/db-audit/legacy-ledger-versions.txt",
+     "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+     "supabase/schema.sql",
+     "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql"
+    ]
+   },
    {
     "sha": "a980ab3",
     "date": "2026-12-30",
@@ -425572,30 +425604,19 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "0a0c3d9",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    12
+    13
    ],
    [
-    "package-lock.json",
+    "graphify-out/GRAPH_REPORT.md",
     5
    ],
    [
-    "package.json",
+    "graphify-out/manifest.json",
     5
    ],
    [
@@ -425603,11 +425624,11 @@
     4
    ],
    [
-    "graphify-out/GRAPH_REPORT.md",
+    "package-lock.json",
     4
    ],
    [
-    "graphify-out/manifest.json",
+    "package.json",
     4
    ],
    [
@@ -425631,6 +425652,18 @@
     2
    ],
    [
+    "scripts/db-audit/legacy-ledger-versions.txt",
+    1
+   ],
+   [
+    "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
+    1
+   ],
+   [
     "src/components/orders/DadosDosSetoresCard.tsx",
     1
    ],
@@ -425652,18 +425685,6 @@
    ],
    [
     "src/hooks/admin/useCreditAnalysis.test.ts",
-    1
-   ],
-   [
-    "src/hooks/admin/useCreditAnalysis.ts",
-    1
-   ],
-   [
-    "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
-    1
-   ],
-   [
-    "src/pages/admin/AdminCreditAnalysisPage.tsx",
     1
    ]
   ]

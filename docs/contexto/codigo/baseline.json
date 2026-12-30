@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
+  "commit": "e2df2ec702306f334c89777e83a0f65c548bfcb7",
   "branch": "main",
-  "data_commit": "2026-12-30T17:39:12Z",
+  "data_commit": "2026-12-30T16:01:00-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e2df2ec",
+    "data": "2026-12-30",
+    "assunto": "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)"
+   },
    {
     "sha": "a980ab3",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "5997e81",
     "data": "2026-12-29",
     "assunto": "test(contas): declara o erro de console esperado no teste da conta desativada"
-   },
-   {
-    "sha": "3021417",
-    "data": "2026-12-29",
-    "assunto": "Junta o lote de dezessete versoes; retrato do banco com as tres corrigidas"
    }
   ],
-  "arquivos_mudados_7d": 595,
+  "arquivos_mudados_7d": 596,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 111
+    "mudancas": 112
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 111
+    "mudancas": 112
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -215,22 +215,22 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 31
+    "mudancas": 30
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 29
+    "mudancas": 28
    },
    {
     "arquivo": "deno.lock",
     "mudancas": 18
    },
    {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 12
+    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "mudancas": 13
    },
    {
-    "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
+    "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 12
    },
    {
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 339
+    "commits": 340
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 23
+    "commits": 22
    },
    {
     "autor": "Copilot App",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5225,
+  "arquivos_total": 5226,
   "arquivos_codigo": 3624,
   "linhas_codigo": 593959,
   "rotas": 189,

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)",
    "feat: pedido so formaliza com a data do evento ou com a marca \"sem evento\" (E732) (#1943)",
    "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)",
-   "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)",
-   "feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)"
+   "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,17 +1,17 @@
 # Graph Report - Promo_Champions_V2.1  (2026-12-30)
 
 ## Corpus Check
-- 5162 files · ~4,678,935 words
+- 5163 files · ~4,679,074 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 37 file(s) not represented in the graph (top: .csv 13, (none) 9, .toml 6)
 
 ## Summary
-- 36662 nodes · 103308 edges · 1784 communities (1211 shown, 573 thin omitted)
+- 36663 nodes · 103308 edges · 1785 communities (1211 shown, 574 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1340 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a980ab3f`
+- Built from commit: `e2df2ec7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -1353,7 +1353,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (1784 total, 573 thin omitted)
+## Communities (1785 total, 574 thin omitted)
 
 ### Community 0 - "schema.sql"
 Cohesion: 0.00
@@ -6201,8 +6201,8 @@ Nodes (3): 2.1 Sessão 1 (baseline original — SHA `56cf2306`), 2.2 Sessão 3 �
 
 ## Knowledge Gaps
 - **16 isolated node(s):** `PATH`, `@/views/Home.vue`, `ADR-0009`, `ADR-0018`, `RFC-4180` (+11 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 15906 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **573 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 15907 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **574 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -6214,10 +6214,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `schema.sql` be split into smaller, more focused modules?**
   _Cohesion score 0.002843817143256415 - nodes in this community are weakly interconnected._
 - **Why does `toBusinessDate()` connect `getCorsHeaders` to `Card`, `cn`, `Badge`, `react`, `AdminCalendarioFeriadosPage.test.tsx`, `@tanstack/react-query`, `lucide-react`, `SelectContent`, `button.tsx`, `Banco`, `aggregate-coaching-scorecard/index.ts`, `useQuotes.ts`, `validation.ts`, `emailOptOutMetricsHelpers.ts`, `fetchWithTimeout`, `SalesReportPage.tsx`, `receive-pode-fechar/index.ts`, `send-alert-notifications/index.ts`, `nlq-query/index.ts`, `getLocalISODate`, `ArenaCompetitiva.tsx`, `useTaskMutations.ts`, `process-cadence-tasks/index.ts`, `WON_SALE_STATUSES`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+  _High betweenness centrality (0.048) - this node is a cross-community bridge._
 - **Should `Card` be split into smaller, more focused modules?**
   _Cohesion score 0.009323312114937239 - nodes in this community are weakly interconnected._
 - **Why does `vitest` connect `vitest` to `Card`, `cn`, `Badge`, `react`, `SalesMonthlySeriesChart.tsx`, `@tanstack/react-query`, `FilaDeEventos.tsx`, `contracts.test.ts`, `lucide-react`, `SelectContent`, `Input`, `button.tsx`, `AlertDialogAction`, `constants/index.ts`, `contract-registry.ts`, `@testing-library/dom`, `useQuotes.ts`, `ref_node_fs`, `CustomerSuccessHub.test.tsx`, `global-setup.ts`, `@testing-library/user-event`, `EscuderiasAdmin.test.tsx`, `useCreditAnalysis.ts`, `emailOptOutMetricsHelpers.ts`, `RecordingSummaryDrawer.tsx`, `failedDraftsHelpers.ts`, `moverEmMassa.ts`, `date-fns`, `package.json`, `JsonbPiiScanPanel.test.tsx`, `QuoteConversionFailuresCard.test.tsx`, `ClientHealthPanel.test.tsx`, `LeadSLAMonitor.test.tsx`, `AppSidebar.tsx`, `CadenceMetricsPanel.test.tsx`, `AIEmailComposerDialog.tsx`, `SalesEnablementHub.test.tsx`, `EnvioParcialCard.test.tsx`, `EtapasDoPedidoCard.test.tsx`, `Cadencias.tsx`, `PurchaseHeatmapGrid.test.tsx`, `PurchasePredictionCard.test.tsx`, `AcompanhamentoPedidoDetalhe.tsx`, `useActivities.test.tsx`, `uniqueChannelTopic`, `PageTransition.tsx`, `Vendas.tsx`, `RegistrarAprovacaoDialog.tsx`, `useChannelCredentials.test.tsx`, `useMarkupMinSamplePreference.ts`, `useNotificationPreferences.test.tsx`, `SalesAssistantChat.tsx`, `send-alert-notifications/index.ts`, `AlcadaDesconto.test.tsx`, `client`, `useRevenueIntelligenceHub.ts`, `useCriticalMoments.test.tsx`, `EmailAnalyticsPage.tsx`, `ref_node_url`, `useQuemGrava.ts`, `MyRaceCarMiniCard.tsx`, `SequencesPage.tsx`, `consoleGuard.ts`, `getLocalISODate`, `mergeTags.ts`, `logger.ts`, `ArenaCompetitiva.tsx`, `ReportSchedulesPanel.tsx`, `devDependencies`, `CS360Tabs.tsx`, `WON_SALE_STATUSES`, `useSalesRealtime.ts`, `SentimentTimelineChart.tsx`, `RevenueIntelligenceHub.tsx`, `usePipeline.ts`, `Client360View.tsx`, `coachingConfig.ts`, `useQuoteToSaleInvariants.ts`, `RenewalsQbrPanels.test.tsx`, `RelationshipHealthGraph`, `Anexo B — Funcionalidades prometidas × código (docs de funcionalidades, gaps e débito)`, `useBulkJobSummary.test.tsx`, `BackendAutomationMonitor.test.tsx`, `TodaysCadenceTasks.test.tsx`, `HistoricoDaExcecao.test.tsx`, `RaceCalmContext.tsx`, `useAutomationWorkflows.test.tsx`, `useRegrasDePreco.ts`, `useFormDraft.test.tsx`, `emailDeAprovacao.ts`, `external.ts`, `run-integration-autotests/agendamento.ts`, `ProtectedRoute`, `usePlaybooks.ts`, `AdminCalendarioFeriadosPage.test.tsx`, `PoliticaFrete.tsx`, `CheckinStreakStrip.tsx`, `OrderTrackingBoard.tsx`, `ScenarioForecastChart.tsx`, `markupHelpers.ts`, `BusinessIntelligencePage.tsx`, `RenewalsPanel.tsx`, `RiskDebugPanel.tsx`, `ActivityList.tsx`, `Atividades.tsx`, `pricing/PricingIntelligenceHub.tsx`, `BloqueiosWebhookOrcamentos.test.tsx`, `PlatformDiagnosticsPanel.test.tsx`, `GerenciarPremios.test.tsx`, `BestSendWindowCard.tsx`, `ClientesDeTesteCard.test.tsx`, `salesService.ts`, `velocidadeDoFunil.ts`, `useLinksInternosDeRelatorio.ts`, `salesReportHelpers.ts`, `bantDoHandoff.ts`, `qbrSchedulerAgendaEvent.test.ts`, `CoachingScorecardCard.tsx`, `follow-up-audit-logs-immutability.test.ts`, `ActivityVersusDuel.tsx`, `GerenciarPremios.tsx`, `CriticalAlertsFeed.tsx`, `WorkflowsPage.tsx`, `biService.ts`, `EscuderiasAdmin.tsx`, `useAtRiskSettings.ts`, `AdminCoachingConfigPage.test.tsx`, `useReducedMotion`, `EngagementScoreTrendCard.tsx`, `useMinhaAtividadeSeguranca.ts`, `Orcamentos.tsx`, `AdminRankingApiPlaygroundPage.tsx`, `SinaisDeRiscoCard.tsx`, `forecastEngine.ts`, `AccountDetail.tsx`, `CohortAnalysesPanel.tsx`, `csv.ts`, `GerenciarLigas.test.tsx`, `pipelineFunnel.ts`, `desempenhoDoPedido.ts`, `RaceSpectator`, `GerenciarLigas.tsx`, `apostasHelpers.test.ts`, `usePrizeWheel.ts`, `useClientIntelligenceAlerts.ts`, `useCompetitorsPricing.ts`, `useUpdateOwnProfile.ts`, `useRaceRivalries.ts`, `useSalesInsights.test.tsx`, `useUpdateOwnSale.ts`, `useScrollRestoration.ts`, `useSLATracking.test.ts`, `useWinLossAggregations.ts`, `awardTotals.test.ts`, `racePreferences.ts`, `winLossFiltersHelpers.ts`, `ComiteDeCompraCard.tsx`, `fetchAllRows`, `useAdminSeguranca.ts`, `xpLevels.ts`, `AdminSaudeOperacionalPage.test.tsx`, `salesService.softDelete.test.ts`, `codemod-typography.mjs`, `AdminExperimentosPage.tsx`, `useExperiments.ts`, `InspecoesDePipelineCard.tsx`, `QualificacaoMqlCard.tsx`, `brDocuments.ts`, `navigationGuard.ts`, `ReplayStatusByIdPanel.tsx`, `CancelamentoPedidoCard.test.tsx`, `reportDownload.ts`, `useApprovalWorkflows.test.tsx`, `useExternalSellerMap.test.tsx`, `leagueHistoryHelpers.ts`, `useIncrementGoalProgress.ts`, `useSalesBattles.test.tsx`, `useSyncedSetting.test.tsx`, `SalesForecast.tsx`, `pagination-guard.test.ts`, `AccountBasedSelling.test.tsx`, `factories.ts`, `bi-helpers.ts`, `ClosingTimePage.tsx`, `quoteErrorMessages.ts`, `smoke-target-backend.ts`, `CadenceReportPanel.tsx`, `useCalendarioFeriados.ts`, `AdminFilasTravadas.tsx`, `useTaskMutations.ts`, `Agenda.tsx`, `sentryPrivacidade.ts`, `ProspectCadenceControls.tsx`, `RelatoriosExecutivos.test.tsx`, `callFeedbackService.ts`, `WinLossAnalysisPage.tsx`, `useQueryPerformance.ts`, `useSDRPerformanceSettings.ts`, `Release v2.1.0 — Mega-Jornada 10/10`, `ActivityItemRow.test.tsx`, `ContactRulesDialog.test.tsx`, `AlteracaoPedidoCard.test.tsx`, `PlaybookFormDialog.test.tsx`, `motivoDePerda.ts`, `AuthContext.dispositivo.test.tsx`, `WhatsAppDialog.test.tsx`, `DealWorkspacePanel.tsx`, `ObjectionsLibraryPage.tsx`, `useCompetitorMarketIntel.test.tsx`, `GamifiedProfilePage.test.tsx`, `useWeeklyChallenges.test.tsx`, `useProductStockLog.ts`, `useMfaSmsStatus.ts`, `useEligibleBonuses.exclusao.guard.test.ts`, `draftMigration.test.ts`, `InactivityTriggers.test.tsx`, `Orcamentos.test.tsx`, `GlobalErrorBoundary.tsx`, `AlcadaDesconto.tsx`, `useROIDashboard.ts`, `useEligibleBonuses.ts`, `SequenceEnrollmentsDrawer.tsx`, `gamified-toast.tsx`, `builder`, `WorkflowBuilder.tsx`, `CustomerHealthV2Panel.tsx`, `campaignDeliveryHelpers.ts`, `InsightsDeIaCard.tsx`, `ABCMatrixShift.tsx`, `PipelineBoard.test.tsx`, `DuplicateBlockAudit.test.tsx`, `IntelligenceSettings.test.tsx`, `BlockedRegionsPanel.test.tsx`, `owner-guard.ts`, `useDigitalSignatures.test.tsx`, `usePermissions.test.ts`, `ABCActionableAutomations.tsx`, `useLiveIntelligenceFeed.ts`, `PeriodTrendChart.tsx`, `useFunnelComparison.ts`, `comissoesTotais.ts`, `vendedorAcesso.ts`, `buildZappConversaUrl`, `AdminComercial.test.tsx`, `AdminCreditAnalysisPage.test.tsx`, `ImportExport.test.tsx`, `OnboardingTracking.test.tsx`?**
-  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `cn` be split into smaller, more focused modules?**
   _Cohesion score 0.009219821213201855 - nodes in this community are weakly interconnected._
