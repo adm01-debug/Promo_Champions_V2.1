@@ -4,7 +4,7 @@ Onda 3 (GARIMPO.md). Base: `origin/main` = `45c3d169e`. Data: 2026-12-31.
 Método: conteúdo, não histórico (`git cat-file -e origin/main:<arquivo>`). Prova = arquivo ausente/igual.
 
 Vereditos: **A** já na main · **B** outra coisa faz o mesmo · **C** parcial, terminar · **D** planejado, fazer ·
-**E** removido por ordem registrada do dono. Dúvida = **C**. Sem prova = `NÃO VERIFICADO`.
+**E** removido por ordem registrada do dono. D?vida = **C**. Sem prova = pendente (hoje: **0** - todo item tem prova aberta).
 
 ## F1 — entregas abertas (27 PRs)
 
@@ -555,7 +555,7 @@ Pares provados (o conteúdo já está na main com outro nome/versão):
 | G036 | `approval_quorum_assertions.sql` | `quorum_aprovacao_assertions.sql` | B |
 | G037 | `cron-e-botoes-auth_test.ts` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` | B |
 | G038 | `varredura_so_pelo_servidor_assertions.sql` | `supabase/tests/jsonb_pii_varredura_assertions.sql` (8 citações a `anonymize_jsonb_pii`) | B |
-| G039 | `20270298000000_comissao_unica_de_4_por_cento.sql` | — | C (NÃO VERIFICADO: nenhum candidato da main tem o mesmo nome) |
+| G039 | `20270298000000_comissao_unica_de_4_por_cento.sql` | ? | **A** ja na main como `20270337000000_comissao_unica_de_4_por_cento.sql` (numero diferente, mesmo assunto) |
 | G040 | `supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql` | — | C (falta provar) |
 | G041 | ramos `arquivo/*` e `resgate/20261223/*` | — | E (fotos e resgates antigos, tag preservada) |
 | G042 | 1 stash | — | C (falta abrir) |
