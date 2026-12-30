@@ -38,6 +38,12 @@ vi.mock('@/integrations/supabase/client', () => {
 
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: estado.toast }) }));
 
+// O componente passou a chamar useLimiteDeLigacoes, que depende de useAuth e
+// exige AuthProvider. O limite de ligacoes nao e o objeto deste teste.
+vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
+  useLimiteDeLigacoes: () => ({ limite: 0, ligacoesPorVenda: {}, isError: false }),
+}));
+
 vi.mock('@/hooks/useCadences', () => ({
   useTodaysCadenceTasks: () => ({
     data: [

@@ -285,9 +285,11 @@ function RelatorioDoExperimento({ experimento }: { experimento: ExperimentoRow }
         >
           {minhaVariante.isLoading
             ? 'carregando'
-            : experimento.is_active
-              ? (minhaVariante.data?.name ?? 'sem variante')
-              : 'experimento inativo'}
+            : !experimento.is_active
+              ? 'experimento inativo'
+              : minhaVariante.isError
+                ? 'erro ao carregar'
+                : (minhaVariante.data?.name ?? 'sem variante')}
         </Badge>
       </div>
       <div className="flex items-center gap-2">

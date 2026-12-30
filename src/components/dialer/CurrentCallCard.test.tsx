@@ -5,6 +5,16 @@ import { describe, expect, it, vi, beforeEach } from 'vitest';
 
 type Resultado = { data: unknown; error: unknown };
 
+const limite = vi.hoisted(() => ({ ligacoes: 0 }));
+
+vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
+  useLimiteDeLigacoes: (saleIds: string[]) => ({
+    limite: 3,
+    ligacoesPorVenda: Object.fromEntries(saleIds.map(id => [id, limite.ligacoes])),
+    isError: false,
+  }),
+}));
+
 const estado: { sale: Resultado } = {
   sale: {
     data: { id: 's1', client_name: 'Acme Ltda', status: 'open', amount: 1000 },
@@ -58,6 +68,7 @@ function renderCard() {
 
 describe('CurrentCallCard', () => {
   beforeEach(() => {
+    limite.ligacoes = 0;
     estado.sale = {
       data: { id: 's1', client_name: 'Acme Ltda', status: 'open', amount: 1000 },
       error: null,
@@ -67,6 +78,19 @@ describe('CurrentCallCard', () => {
   it('mostra o nome do cliente quando a leitura responde normalmente', async () => {
     renderCard();
     expect(await screen.findByText('Acme Ltda')).toBeTruthy();
+  });
+
+  it('avisa, sem esconder o card, quando o lead atingiu o limite de ligações', async () => {
+    limite.ligacoes = 3;
+    renderCard();
+    expect(screen.getByRole('alert')).toHaveTextContent('3 hoje, máximo de 3');
+    expect(await screen.findByRole('button', { name: /Pular/ })).toBeEnabled();
+  });
+
+  it('não avisa abaixo do limite', () => {
+    limite.ligacoes = 2;
+    renderCard();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('mostra aviso de falha em vez do traço de "sem nome" quando a leitura falha', async () => {

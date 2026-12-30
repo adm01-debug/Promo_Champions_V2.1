@@ -71,7 +71,7 @@ function safeEqual(a: string, b: string): boolean {
   return diff === 0;
 }
 
-Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, _ctx) => {
+Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("receive-quote-webhook", async (req, ctx) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -137,18 +137,8 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
     // Contract validation
     const validation = validateWebhookPayload(WebhookContracts.quoteSync, rawBody, "1.3.0");
     if (!validation.success) {
-      if (validation.statusCode === 422) {
-        return createValidationErrorResponse(
-          validation.error!,
-          validation.details!,
-          validation.contract_version,
-          corsHeaders
-        );
-      }
-      return new Response(
-        JSON.stringify({ error: validation.error, contract_version: validation.contract_version }),
-        { status: validation.statusCode, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      // CT-01: toda falha de validação sai no envelope único 422.
+      return validationFailureResponse(validation, { requestId: ctx.requestId, corsHeaders });
     }
 
     const { action, quote, pdf_base64, timestamp } = validation.data as {
