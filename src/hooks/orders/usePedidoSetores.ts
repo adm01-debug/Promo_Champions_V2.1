@@ -69,7 +69,11 @@ export type PedidoSetores = {
 };
 
 /** Nome, modelo e tamanho de uma pessoa do kit personalizado. */
-export type PessoaDoKit = { nome: string; modelo?: string | null; tamanho?: string | null };
+export type PessoaDoKit = {
+  nome: string;
+  modelo?: string | null;
+  tamanho?: string | null;
+};
 
 export type DadosParaGravar = {
   tipo: string;

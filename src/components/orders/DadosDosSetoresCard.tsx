@@ -75,17 +75,17 @@ export function DadosDosSetoresCard({ pedidoId }: { pedidoId: string }) {
         )}
         {data && (
           <p className="text-xs text-muted-foreground">
-            Tipo: {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} · Entregas:{' '}
-            Tipo: {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} · Entregas:{' '}
-        {data && data.itens.some(i => i.pessoas.length > 0) && (
-          <p className="text-xs text-muted-foreground">
-            Kit com nome:{' '}
-            {data.itens
-              .filter(i => i.pessoas.length > 0)
-              .map(i => `${i.pessoas.length} nome(s) em ${i.nome}`)
-              .join(' | ')}
-          </p>
-        )}
+            Tipo: {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} · Entregas: Tipo:{' '}
+            {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} · Entregas:{' '}
+            {data && data.itens.some(i => i.pessoas.length > 0) && (
+              <p className="text-xs text-muted-foreground">
+                Kit com nome:{' '}
+                {data.itens
+                  .filter(i => i.pessoas.length > 0)
+                  .map(i => `${i.pessoas.length} nome(s) em ${i.nome}`)
+                  .join(' | ')}
+              </p>
+            )}
             {data.entregas.length}
           </p>
         )}

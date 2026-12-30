@@ -81,7 +81,7 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
           id: i.id,
           fornecimento: fornecimento[i.id] ?? '',
           pessoas: (pessoas[i.id] ?? []).filter(p => p.nome.trim() !== ''),
-          grade_tamanhos: grade[i.id]?.trim() ? grade[i.id].trim() : null,
+          grade_tamanhos: grade[i.id]?.trim() || null,
         })),
       },
       { onSuccess: aoTerminar }
