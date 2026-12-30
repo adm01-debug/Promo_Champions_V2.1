@@ -31041,8 +31041,6 @@ CREATE TABLE IF NOT EXISTS public.order_items (
     "gifts_produto_id" text,
     "gifts_variante_id" text,
     "tamanho" text,
-    "pessoas" jsonb,
-    "grade_tamanhos" text,
     "ncm" text,
     "fornecimento" text,
     "eh_frete" boolean default false not null,
@@ -40559,8 +40557,6 @@ BEGIN
            'sku', NULLIF(btrim(i.sku), ''),
            'cor', NULLIF(btrim(i.color_name), ''),
            'tamanho', i.tamanho,
-           'grade_tamanhos', i.grade_tamanhos,
-           'pessoas', COALESCE(i.pessoas, '[]'::jsonb),
            'ncm', CASE WHEN length(i.ncm) >= 8 THEN i.ncm END,
            'fornecimento', i.fornecimento,
            -- true = tudo vem gravado do fornecedor; na mistura e no que nao foi informado, o campo nao vai
@@ -58647,13 +58643,6 @@ BEGIN
   IF v_cnpj IS NOT NULL AND private.cnpj_limpo(v_cnpj) IS NULL THEN
     RAISE EXCEPTION '[CNPJ_INVALIDO] Confira o CNPJ de faturamento.' USING ERRCODE = 'check_violation';
   END IF;
-  -- Nomes e tamanhos do kit personalizado: so vai o que o vendedor digitou, ate 2000 pessoas.
-  IF jsonb_typeof(p_dados->'pessoas') <> 'array' AND p_dados ? 'pessoas' AND p_dados->'pessoas' <> 'null'::jsonb THEN
-    RAISE EXCEPTION '[PESSOAS_INVALIDAS] A lista de nomes precisa ser uma lista.' USING ERRCODE = 'check_violation';
-  END IF;
-  IF jsonb_typeof(p_dados->'pessoas') = 'array' AND jsonb_array_length(p_dados->'pessoas') > 2000 THEN
-    RAISE EXCEPTION '[PESSOAS_DEMAIS] Um pedido aceita ate 2000 nomes.' USING ERRCODE = 'check_violation';
-  END IF;
   IF jsonb_typeof(p_dados->'entregas') = 'array' AND jsonb_array_length(p_dados->'entregas') > 20 THEN
     RAISE EXCEPTION '[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.' USING ERRCODE = 'check_violation';
   END IF;
@@ -58694,23 +58683,6 @@ BEGIN
      AND x->>'fornecimento' IN ('liso', 'fabricado')
      AND i.fornecimento IS DISTINCT FROM x->>'fornecimento';
 
-  -- Kit personalizado: nomes, modelo e tamanho de cada pessoa, por item.
-  UPDATE public.order_items i SET
-    pessoas = COALESCE((SELECT jsonb_agg(jsonb_build_object(
-                          'nome', left(btrim(q.p->>'nome'), 120),
-                          'modelo', NULLIF(left(btrim(COALESCE(q.p->>'modelo', '')), 120), ''),
-                          'tamanho', NULLIF(left(btrim(COALESCE(q.p->>'tamanho', '')), 20), ''))
-                          ORDER BY q.n)
-                        FROM jsonb_array_elements(CASE WHEN jsonb_typeof(x->'pessoas') = 'array'
-                                                       THEN x->'pessoas' ELSE '[]' END) WITH ORDINALITY q(p, n)
-                       WHERE NULLIF(btrim(COALESCE(q.p->>'nome', '')), '') IS NOT NULL),
-                      CASE WHEN x->>'pessoas' = 'null' THEN NULL ELSE i.pessoas END),
-    grade_tamanhos = COALESCE(NULLIF(btrim(COALESCE(x->>'grade_tamanhos', '')), ''),
-                              CASE WHEN x->>'grade_tamanhos' = 'null' THEN NULL ELSE i.grade_tamanhos END)
-    FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_dados->'itens') = 'array' THEN p_dados->'itens' ELSE '[]' END) x
-   WHERE i.order_id = p_order_id AND i.id::text = x->>'id'
-     AND (x ? 'pessoas' OR x ? 'grade_tamanhos');
-
   PERFORM private.pedido_formalizado_publicar(p_order_id);
   RETURN public.pedido_setores_ler(p_order_id);
 END;
@@ -58750,8 +58722,7 @@ BEGIN
     'condicao_pagamento', o.condicao_pagamento,
     'entregas', COALESCE(p->'dados'->'entregas', '[]'::jsonb),
     'itens', COALESCE((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'nome', i.product_name, 'quantidade', i.quantity,
-                                                          'fornecimento', i.fornecimento, 'tem_produto', i.gifts_produto_id IS NOT NULL,
-                                                          'pessoas', COALESCE(i.pessoas, '[]'::jsonb), 'grade_tamanhos', i.grade_tamanhos)
+                                                          'fornecimento', i.fornecimento, 'tem_produto', i.gifts_produto_id IS NOT NULL)
                                         ORDER BY i.created_at, i.id)
                          FROM public.order_items i WHERE i.order_id = o.id AND NOT i.eh_frete), '[]'::jsonb));
 END;
