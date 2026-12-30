@@ -63,7 +63,16 @@ export type PedidoSetores = {
     quantidade: number;
     fornecimento: 'liso' | 'fabricado' | null;
     tem_produto: boolean;
+    pessoas: PessoaDoKit[];
+    grade_tamanhos: string | null;
   }[];
+};
+
+/** Nome, modelo e tamanho de uma pessoa do kit personalizado. */
+export type PessoaDoKit = {
+  nome: string;
+  modelo?: string | null;
+  tamanho?: string | null;
 };
 
 export type DadosParaGravar = {
@@ -73,7 +82,12 @@ export type DadosParaGravar = {
   inscricao_estadual: string;
   condicao_pagamento: string;
   entregas: Entrega[];
-  itens: { id: string; fornecimento: string }[];
+  itens: {
+    id: string;
+    fornecimento: string;
+    pessoas?: PessoaDoKit[];
+    grade_tamanhos?: string | null;
+  }[];
 };
 
 const chave = (pedidoId: string) => ['pedido-setores', pedidoId] as const;
