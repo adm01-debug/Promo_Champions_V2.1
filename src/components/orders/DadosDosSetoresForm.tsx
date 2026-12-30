@@ -7,7 +7,9 @@ import {
   useGravarPedidoSetores,
   type Entrega,
   type PedidoSetores,
+  type PessoaDoKit,
 } from '@/hooks/orders/usePedidoSetores';
+import { NomesETamanhosDoItem } from './NomesETamanhosDoItem';
 import { isValidCEP, isValidCNPJ } from '@/lib/validators/brDocuments';
 
 const SELECT =
@@ -48,6 +50,12 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
   const [fornecimento, setFornecimento] = useState<Record<string, string>>(
     Object.fromEntries(dados.itens.map(i => [i.id, i.fornecimento ?? '']))
   );
+  const [pessoas, setPessoas] = useState<Record<string, PessoaDoKit[]>>(
+    Object.fromEntries(dados.itens.map(i => [i.id, i.pessoas ?? []]))
+  );
+  const [grade, setGrade] = useState<Record<string, string>>(
+    Object.fromEntries(dados.itens.map(i => [i.id, i.grade_tamanhos ?? '']))
+  );
 
   const cnpjRuim = form.cnpj.trim() !== '' && !isValidCNPJ(form.cnpj);
   const cepRuim = entregas.some(e => texto(e.cep) !== '' && !isValidCEP(texto(e.cep)));
@@ -78,9 +86,12 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
         entregas: entregas.filter(e =>
           CAMPOS_DO_ENDERECO.some(([c]) => texto(e[c]).trim() !== '')
         ),
-        itens: dados.itens
-          .filter(i => fornecimento[i.id])
-          .map(i => ({ id: i.id, fornecimento: fornecimento[i.id] ?? '' })),
+        itens: dados.itens.map(i => ({
+          id: i.id,
+          fornecimento: fornecimento[i.id] ?? '',
+          pessoas: (pessoas[i.id] ?? []).filter(p => p.nome.trim() !== ''),
+          grade_tamanhos: grade[i.id]?.trim() ? grade[i.id].trim() : null,
+        })),
       },
       { onSuccess: aoTerminar }
     );
@@ -178,6 +189,26 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
                 <option value="fabricado">Fabricado: espera a arte</option>
               </select>
             </div>
+          ))}
+        </fieldset>
+      )}
+
+      {dados.itens.length > 0 && (
+        <fieldset className="space-y-3">
+          <legend className="text-sm font-medium">Nomes e tamanhos</legend>
+          <p className="text-xs text-muted-foreground">
+            So para kit personalizado. Sem a lista, o item sai como esta.
+          </p>
+          {dados.itens.map(i => (
+            <NomesETamanhosDoItem
+              key={i.id}
+              item={i.id}
+              rotulo={`${i.quantidade} x ${i.nome}`}
+              pessoas={pessoas[i.id] ?? []}
+              grade={grade[i.id] ?? ''}
+              aoMudarPessoas={novas => setPessoas(p => ({ ...p, [i.id]: novas }))}
+              aoMudarGrade={valor => setGrade(g => ({ ...g, [i.id]: valor }))}
+            />
           ))}
         </fieldset>
       )}
