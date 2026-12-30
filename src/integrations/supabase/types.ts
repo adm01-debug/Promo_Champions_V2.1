@@ -12668,6 +12668,8 @@ export type Database = {
           quantity: number
           sku: string | null
           tamanho: string | null
+          pessoas: Json | null
+          grade_tamanhos: string | null
           tecnica: string | null
           total_price: number | null
           unit_price: number
@@ -12695,6 +12697,8 @@ export type Database = {
           quantity?: number
           sku?: string | null
           tamanho?: string | null
+          pessoas?: Json | null
+          grade_tamanhos?: string | null
           tecnica?: string | null
           total_price?: number | null
           unit_price?: number
@@ -12721,6 +12725,8 @@ export type Database = {
           quantity?: number
           sku?: string | null
           tamanho?: string | null
+          pessoas?: Json | null
+          grade_tamanhos?: string | null
           tecnica?: string | null
           total_price?: number | null
           unit_price?: number
