@@ -75,8 +75,13 @@ export function DadosDosSetoresCard({ pedidoId }: { pedidoId: string }) {
         )}
         {data && (
           <p className="text-xs text-muted-foreground">
-            Tipo: {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} · Entregas:{' '}
-            {data.entregas.length}
+            Tipo: {TIPOS_DE_PEDIDO[data.tipo] ?? data.tipo} | Evento:{' '}
+            {data.data_evento
+              ? data.data_evento.split('-').reverse().join('/')
+              : data.sem_evento
+                ? 'sem evento'
+                : 'data pendente'}{' '}
+            | Entregas: {data.entregas.length}
           </p>
         )}
         {data && !data.enviado_em && !data.cancelado && (
