@@ -1,3 +1,9 @@
+-- JA APLICADA em producao com o numero 20270383000000 (merge da PR #1943, 30/12/2026).
+-- Renumerada para 20270385000000 para que, num banco novo, ela rode DEPOIS de
+-- 20270384000000: as duas recriam private.pedido_formalizado_montar inteira e a #1944
+-- carrega o trecho de nomes/tamanhos do kit que esta versao nao tem.
+-- O conteudo abaixo e identico ao aplicado; nao edite daqui para baixo.
+--
 -- types-drift: pre-migration -- a coluna sem_evento so existe em producao depois do DEPLOY.
 -- E732 (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento".
 -- A data chega ao estoque (pedido.formalizado -> dados.data_evento) e e logistica.

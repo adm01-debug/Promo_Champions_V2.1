@@ -31085,6 +31085,7 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "singu_contato_id" text,
     "data_evento" date,
     "eh_teste" boolean default false not null,
+    "sem_evento" boolean default false not null,
     "tipo_pedido" text,
     "entregas" jsonb,
     "cliente_razao_social" text,
