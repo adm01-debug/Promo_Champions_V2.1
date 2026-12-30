@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "560be121dc9574846753e4818790e9017faaea1f",
+  "sha": "51d6d5404d6a3607af36d61862b7c974f714d447",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 00:16 UTC",
+  "generated_at": "2026-12-30 01:21 UTC",
   "files_total": 5203,
   "code_files": 4739,
   "code_lines": 688377
@@ -422572,10 +422572,19 @@
   }
  },
  "git": {
-  "sha": "560be121dc9574846753e4818790e9017faaea1f",
+  "sha": "51d6d5404d6a3607af36d61862b7c974f714d447",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "51d6d54",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "560be12",
     "date": "2026-12-29",
@@ -422881,25 +422890,11 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "0a63928",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1919)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    6
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     6
    ],
    [
@@ -422909,6 +422904,10 @@
    [
     "package.json",
     6
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    5
    ],
    [
     "deno.lock",

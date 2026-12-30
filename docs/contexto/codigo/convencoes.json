@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)",
    "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)",
    "[DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)",
-   "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2",
-   "chore(main): release 1.22.1"
+   "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "560be121dc9574846753e4818790e9017faaea1f",
+  "commit": "51d6d5404d6a3607af36d61862b7c974f714d447",
   "branch": "main",
-  "data_commit": "2026-12-30T00:11:11Z",
+  "data_commit": "2026-12-30T00:42:09Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "51d6d54",
+    "data": "2026-12-30",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)"
+   },
    {
     "sha": "560be12",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "b563662",
     "data": "2026-12-29",
     "assunto": "Junta a #1916 atualizada"
-   },
-   {
-    "sha": "1abec9f",
-    "data": "2026-12-29",
-    "assunto": "chore(db): retrato das policies com pedido_fato e as das versoes 348 e 349"
    }
   ],
   "arquivos_mudados_7d": 588,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 103
+    "mudancas": 104
    },
    {
     "pasta": "src/components/conversational",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 57
+    "mudancas": 56
    },
    {
     "pasta": "src/components/deal-intelligence",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 103
+    "mudancas": 104
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 49
+    "mudancas": 48
    },
    {
     "arquivo": "docs/API.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 343
+    "commits": 342
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 33
+    "commits": 34
    },
    {
     "autor": "dependabot[bot]",
