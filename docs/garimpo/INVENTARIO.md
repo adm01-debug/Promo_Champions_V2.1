@@ -181,34 +181,6 @@ As 33 restantes, com o par quando o arquivo entrou na main com outro número:
 | G8547 | #1547 | fix(ui): devolve a folga do ratchet de complexidade con | C | ver detalhe na seção F1b | resgatar |
 | G8546 | #1546 | fix(schema): restaura o bloco de indices no gerador do  | C | ver detalhe na seção F1b | resgatar |
 | G8545 | #1545 | chore: atualiza #1537 com a main e regenera rotas.json | C | ver detalhe na seção F1b | resgatar |
-| G9923 | #923 | par na main | C | 20261204021000_retencao_cron_failure_a → 20261208400000_retencao_cron_failure_alerts.sql | resgatar |
-| G9927 | #927 | par na main | C | 20261204030000_crons_customer_success. → 20261208460000_crons_customer_success.sql | resgatar |
-| G9930 | #930 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9934 | #934 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9940 | #940 | par na main | C | 20261203140000_agenda_crons_orfaos.sql → 20261208300000_agenda_crons_orfaos.sql | resgatar |
-| G9944 | #944 | falta arquivo | C | 20261202180000_agenda_crons_renovacao_ → **SEM PAR** | resgatar |
-| G9945 | #945 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql | resgatar |
-| G9946 | #946 | falta arquivo | C | 20261203130000_agenda_crons_functions_ → **SEM PAR** | resgatar |
-| G9947 | #947 | par na main | C | 20261204090000_quote_to_sale_audit_fai → 20261208450000_quote_to_sale_audit_failure_visivel.sql; 20261204091000_event_trigger_revoga_an → 20261208451000_event_trigger_revoga_anon.sql | resgatar |
-| G9948 | #948 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql | resgatar |
-| G9949 | #949 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9950 | #950 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9951 | #951 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9952 | #952 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9953 | #953 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9954 | #954 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9955 | #955 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
-| G9983 | #983 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9988 | #988 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9989 | #989 | par na main | C | 20261209120000_bulk_transition_sale_st → 20261211150000_bulk_transition_sale_status.sql | resgatar |
-| G9990 | #990 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9991 | #991 | par na main | C | 20261209050000_padroes_winloss_reais.s → 20261211140000_padroes_winloss_reais.sql | resgatar |
-| G9993 | #993 | par na main | C | 20261128140000_semear_internal_secrets → 20261211130000_semear_internal_secrets_p0_r1.sql | resgatar |
-| G9994 | #994 | par na main | C | 20261202210000_conquista_e_conversao_u → 20261208540000_conquista_e_conversao_usam_deal_status.sql | resgatar |
-| G9995 | #995 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9996 | #996 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9998 | #998 | - | A | nenhum blob ausente na main | fechar, tag |
-| G9999 | #999 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91001 | #1001 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91002 | #1002 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91003 | #1003 | - | A | nenhum blob ausente na main | fechar, tag |
@@ -539,6 +511,35 @@ As 33 restantes, com o par quando o arquivo entrou na main com outro número:
 | G91925 | #1925 | par na main | C | varredura_so_pelo_servidor_assertions. → 20261201200000_credita_xp_de_venda_no_servidor.sql (parecido) | resgatar |
 | G91929 | #1929 | - | A | nenhum blob ausente na main | fechar, tag |
 | G91930 | #1930 | par na main | C | 20270389500000_acertos_depois_da_ordem → 20270375000000_acertos_depois_da_ordem_trocada.sql; 20270389600000_item_sem_valor_nao_vira → 20270368000000_item_sem_valor_nao_vira_pedido.sql | resgatar |
+| G9923 | #923 | falta arquivo | C | 20261204021000_retencao_cron_failure_alerts.s | resgatar |
+| G9927 | #927 | falta arquivo | C | 20261204030000_crons_customer_success.sql | resgatar |
+| G9930 | #930 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9934 | #934 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9940 | #940 | falta arquivo | C | 20261203140000_agenda_crons_orfaos.sql | resgatar |
+| G9944 | #944 | falta arquivo | C | 20261202180000_agenda_crons_renovacao_relator | resgatar |
+| G9945 | #945 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9946 | #946 | falta arquivo | C | 20261203130000_agenda_crons_functions_automat | resgatar |
+| G9947 | #947 | falta arquivo | C | 20261204090000_quote_to_sale_audit_failure_vi | resgatar |
+| G9948 | #948 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9949 | #949 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9950 | #950 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9951 | #951 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9952 | #952 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9953 | #953 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9954 | #954 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9955 | #955 | falta arquivo | C | 20261203120000_mfa_sms_entrega_real.sql | resgatar |
+| G9983 | #983 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9988 | #988 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9989 | #989 | falta arquivo | C | 20261209120000_bulk_transition_sale_status.sq | resgatar |
+| G9990 | #990 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9991 | #991 | falta arquivo | C | 20261209050000_padroes_winloss_reais.sql | resgatar |
+| G9993 | #993 | falta arquivo | C | 20261128140000_semear_internal_secrets_p0_r1. | resgatar |
+| G9994 | #994 | falta arquivo | C | 20261202210000_conquista_e_conversao_usam_dea | resgatar |
+| G9995 | #995 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9996 | #996 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9998 | #998 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9999 | #999 | - | A | nenhum blob ausente na main | fechar, tag |
+
 ## F2 — ramos fora da main (109 ramos, 30 com arquivo que a main não tem)
 
 Pares provados (o conteúdo já está na main com outro nome/versão):
@@ -568,18 +569,6 @@ na hora de devolver:
 | Linha | O que foi apagado | Veredito | Evidência | Destino |
 |---|---|---|---|---|
 | G050 | os 1733 seguem listados abaixo, um grupo por commit de apagamento | **C** (garimpo item a item) | `git cat-file -e origin/main:<arquivo>` falhou | devolver por lote |
-| G050 |30ac246 | 184 arquivos apagados em `30ac246` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |bd52c09 | 182 arquivos apagados em `bd52c09` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |31f73ad | 138 arquivos apagados em `31f73ad` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |3ec8442 | 116 arquivos apagados em `3ec8442` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |4118907 | 98 arquivos apagados em `4118907` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |2ffa453 | 91 arquivos apagados em `2ffa453` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |89aacaf | 88 arquivos apagados em `89aacaf` ("chore(ui): remove código morto — arquivos inalcançáveis") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |269a35f | 86 arquivos apagados em `269a35f` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |249fd04 | 50 arquivos apagados em `249fd04` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |fb05a57 | 43 arquivos apagados em `fb05a57` ("refactor: remove 44 orphaned barrel/utility files") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |4e648d8 | 37 arquivos apagados em `4e648d8` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
-| G050 |4dff2a6 | 36 arquivos apagados em `4dff2a6` ("Changes") | C | commit de apagamento em massa, sem ordem do dono | garimpar |
 | G10000 | `.claude/CLAUDE.md` | C | `git cat-file -e origin/main:.claude/CLAUDE.md` falhou | garimpar |
 | G10001 | `.env` | C | `git cat-file -e origin/main:.env` falhou | garimpar |
 | G10002 | `.env.i18n` | C | `git cat-file -e origin/main:.env.i18n` falhou | garimpar |
