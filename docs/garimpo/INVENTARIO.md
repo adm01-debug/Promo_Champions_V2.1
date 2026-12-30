@@ -181,7 +181,364 @@ As 33 restantes, com o par quando o arquivo entrou na main com outro número:
 | G8547 | #1547 | fix(ui): devolve a folga do ratchet de complexidade con | C | ver detalhe na seção F1b | resgatar |
 | G8546 | #1546 | fix(schema): restaura o bloco de indices no gerador do  | C | ver detalhe na seção F1b | resgatar |
 | G8545 | #1545 | chore: atualiza #1537 com a main e regenera rotas.json | C | ver detalhe na seção F1b | resgatar |
-
+| G9923 | #923 | par na main | C | 20261204021000_retencao_cron_failure_a → 20261208400000_retencao_cron_failure_alerts.sql | resgatar |
+| G9927 | #927 | par na main | C | 20261204030000_crons_customer_success. → 20261208460000_crons_customer_success.sql | resgatar |
+| G9930 | #930 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9934 | #934 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9940 | #940 | par na main | C | 20261203140000_agenda_crons_orfaos.sql → 20261208300000_agenda_crons_orfaos.sql | resgatar |
+| G9944 | #944 | falta arquivo | C | 20261202180000_agenda_crons_renovacao_ → **SEM PAR** | resgatar |
+| G9945 | #945 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql | resgatar |
+| G9946 | #946 | falta arquivo | C | 20261203130000_agenda_crons_functions_ → **SEM PAR** | resgatar |
+| G9947 | #947 | par na main | C | 20261204090000_quote_to_sale_audit_fai → 20261208450000_quote_to_sale_audit_failure_visivel.sql; 20261204091000_event_trigger_revoga_an → 20261208451000_event_trigger_revoga_anon.sql | resgatar |
+| G9948 | #948 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql | resgatar |
+| G9949 | #949 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9950 | #950 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9951 | #951 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9952 | #952 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9953 | #953 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9954 | #954 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9955 | #955 | par na main | C | 20261203120000_mfa_sms_entrega_real.sq → 20261209010000_mfa_sms_entrega_real.sql; 20261206120000_profiling_sales_trigger → 20261209011000_profiling_sales_triggers_redundantes.sql | resgatar |
+| G9983 | #983 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9988 | #988 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9989 | #989 | par na main | C | 20261209120000_bulk_transition_sale_st → 20261211150000_bulk_transition_sale_status.sql | resgatar |
+| G9990 | #990 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9991 | #991 | par na main | C | 20261209050000_padroes_winloss_reais.s → 20261211140000_padroes_winloss_reais.sql | resgatar |
+| G9993 | #993 | par na main | C | 20261128140000_semear_internal_secrets → 20261211130000_semear_internal_secrets_p0_r1.sql | resgatar |
+| G9994 | #994 | par na main | C | 20261202210000_conquista_e_conversao_u → 20261208540000_conquista_e_conversao_usam_deal_status.sql | resgatar |
+| G9995 | #995 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9996 | #996 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9998 | #998 | - | A | nenhum blob ausente na main | fechar, tag |
+| G9999 | #999 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91001 | #1001 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91002 | #1002 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91003 | #1003 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91004 | #1004 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91005 | #1005 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91006 | #1006 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91007 | #1007 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91008 | #1008 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91009 | #1009 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91010 | #1010 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91011 | #1011 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91012 | #1012 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91013 | #1013 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91014 | #1014 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91015 | #1015 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91016 | #1016 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91017 | #1017 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91018 | #1018 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91034 | #1034 | par na main | C | 20261211120000_soft_delete_usa_audit_c → 20261211160000_soft_delete_usa_audit_canonico.sql | resgatar |
+| G91057 | #1057 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91062 | #1062 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91080 | #1080 | falta arquivo | C | 20261207120000_sales_outbox_para_finan → 20261211120000_sales_outbox_para_finance.sql; 20261209050000_padroes_winloss_reais.s → 20261211140000_padroes_winloss_reais.sql | resgatar |
+| G91086 | #1086 | ramo apagado pelo GitHub | A | ramo nao recuperavel, titulo e conversa ficam no PR | fechar, tag |
+| G91087 | #1087 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91090 | #1090 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91096 | #1096 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91100 | #1100 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91105 | #1105 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91106 | #1106 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91107 | #1107 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91108 | #1108 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91109 | #1109 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91111 | #1111 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91112 | #1112 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91125 | #1125 | falta arquivo | C | edge-functions-bundle.yml → **SEM PAR**; edge-functions-input-validation.yml → **SEM PAR** | resgatar |
+| G91127 | #1127 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91128 | #1128 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91129 | #1129 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91130 | #1130 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91131 | #1131 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91132 | #1132 | par na main | C | 20261215120000_rate_limit_embed_persis → 20261217090000_rate_limit_embed_persistente.sql | resgatar |
+| G91142 | #1142 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91143 | #1143 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91152 | #1152 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91153 | #1153 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91158 | #1158 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91163 | #1163 | falta arquivo | C | edge-functions-bundle.yml → **SEM PAR**; edge-functions-input-validation.yml → **SEM PAR** | resgatar |
+| G91171 | #1171 | par na main | C | 20261217100000_sales_outbox_payload_co → 20261219100000_sales_outbox_payload_contrato_finance.sql | resgatar |
+| G91179 | #1179 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91182 | #1182 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91185 | #1185 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91186 | #1186 | par na main | C | 20261217110000_award_bonus_valida_trig → 20261219110000_award_bonus_valida_trigger_condition_no_servidor.sql | resgatar |
+| G91187 | #1187 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91188 | #1188 | par na main | C | 20261217130000_restringe_leitura_entit → 20261219120000_restringe_leitura_entity_versions.sql | resgatar |
+| G91189 | #1189 | par na main | C | 20261217120000_remove_policy_permissiv → 20261219130000_remove_policy_permissiva_nps_surveys_commercial_approval.sql | resgatar |
+| G91190 | #1190 | par na main | C | 20261217140000_fecha_leitura_atingimen → 20261219140000_fecha_leitura_atingimento_de_meta.sql | resgatar |
+| G91191 | #1191 | par na main | C | 20261217150000_fecha_leitura_avaliacao → 20261219150000_fecha_leitura_avaliacao_individual_coaching.sql | resgatar |
+| G91192 | #1192 | par na main | C | 20261217170000_amarra_intent_audit_log → 20261219160000_amarra_intent_audit_logs_ao_autor.sql | resgatar |
+| G91194 | #1194 | par na main | C | 20261217160000_revoke_anon_vendas_clie → 20261219170000_revoke_anon_vendas_clientes_dinheiro.sql | resgatar |
+| G91195 | #1195 | par na main | C | 20261217180000_revoga_dml_anonimo_segr → 20261219180000_revoga_dml_anonimo_segredos_e_configuracao.sql | resgatar |
+| G91197 | #1197 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91198 | #1198 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91199 | #1199 | par na main | C | 20261218003000_separa_arquivado_de_gan → 20261219190000_separa_arquivado_de_ganho.sql | resgatar |
+| G91200 | #1200 | par na main | C | 20261218010000_consolida_rebaixamento_ → 20261219200000_consolida_rebaixamento_cotacao_expirada.sql | resgatar |
+| G91202 | #1202 | par na main | C | 20261218020000_aplica_quorum_e_prazo_d → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql | resgatar |
+| G91203 | #1203 | par na main | C | 20261219000000_remove_refresh_reindex_ → 20261219300000_remove_refresh_reindex_v1_quebradas.sql | resgatar |
+| G91204 | #1204 | par na main | C | 20261218063000_sinaliza_comissao_para_ → 20261219220000_sinaliza_comissao_para_revisao.sql | resgatar |
+| G91205 | #1205 | par na main | C | 20261218080000_check_is_first_activati → 20261219230000_check_is_first_activation_ignora_venda_excluida.sql | resgatar |
+| G91207 | #1207 | par na main | C | 20261218103000_valida_constraints_inte → 20261219240000_valida_constraints_integridade_negocio.sql | resgatar |
+| G91208 | #1208 | par na main | C | 20261218100000_check_status_quotes.sql → 20261219250000_check_status_quotes.sql | resgatar |
+| G91209 | #1209 | par na main | C | 20261218130000_threshold_alert_sdr_par → 20261219260000_threshold_alert_sdr_para_numeric.sql | resgatar |
+| G91210 | #1210 | par na main | C | 20261218133000_fk_quote_conversion_aud → 20261219270000_fk_quote_conversion_audit.sql | resgatar |
+| G91211 | #1211 | par na main | C | 20261218140000_remove_indices_exatamen → 20261219280000_remove_indices_exatamente_duplicados.sql | resgatar |
+| G91212 | #1212 | par na main | C | 20261218143000_remove_gatilhos_duplica → 20261219290000_remove_gatilhos_duplicados_updated_at.sql | resgatar |
+| G91213 | #1213 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91214 | #1214 | par na main | C | 20261218170000_unifica_retencao_dedupe → 20261219350000_unifica_retencao_dedupe_webhook.sql | resgatar |
+| G91215 | #1215 | par na main | C | 20261218160000_gera_segredo_webhook_wi → 20261219360000_gera_segredo_webhook_winloss_no_servidor.sql | resgatar |
+| G91216 | #1216 | par na main | C | 20261219010000_restaura_retry_do_trigg → 20261219310000_restaura_retry_do_trigger_internal_edge_job.sql | resgatar |
+| G91217 | #1217 | par na main | C | 20261219020000_drop_tabelas_orfas_clas → 20261219320000_drop_tabelas_orfas_classificadas.sql | resgatar |
+| G91218 | #1218 | par na main | C | 20261219030000_maintenance_log_grava_f → 20261219330000_maintenance_log_grava_falha.sql | resgatar |
+| G91220 | #1220 | par na main | C | 20261219040000_trigger_updated_at_11_t → 20261219340000_trigger_updated_at_11_tabelas_sem_gatilho.sql | resgatar |
+| G91222 | #1222 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91223 | #1223 | par na main | C | 20261217120000_remove_policy_permissiv → 20261219130000_remove_policy_permissiva_nps_surveys_commercial_approval.sql | resgatar |
+| G91224 | #1224 | par na main | C | 20261217160000_revoke_anon_vendas_clie → 20261219170000_revoke_anon_vendas_clientes_dinheiro.sql | resgatar |
+| G91234 | #1234 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91235 | #1235 | par na main | C | 20261207120000_sales_outbox_para_finan → 20261211120000_sales_outbox_para_finance.sql | resgatar |
+| G91236 | #1236 | par na main | C | 20261207120000_sales_outbox_para_finan → 20261211120000_sales_outbox_para_finance.sql | resgatar |
+| G91237 | #1237 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91238 | #1238 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91239 | #1239 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91240 | #1240 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91241 | #1241 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91242 | #1242 | par na main | C | 20261211120000_soft_delete_usa_audit_c → 20261211160000_soft_delete_usa_audit_canonico.sql | resgatar |
+| G91243 | #1243 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91244 | #1244 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91245 | #1245 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91246 | #1246 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91247 | #1247 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91248 | #1248 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91249 | #1249 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91250 | #1250 | par na main | C | 20261128140000_semear_internal_secrets → 20261211130000_semear_internal_secrets_p0_r1.sql | resgatar |
+| G91251 | #1251 | par na main | C | 20261202210000_conquista_e_conversao_u → 20261208540000_conquista_e_conversao_usam_deal_status.sql | resgatar |
+| G91252 | #1252 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91253 | #1253 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91254 | #1254 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91255 | #1255 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91256 | #1256 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91257 | #1257 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91258 | #1258 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91259 | #1259 | par na main | C | 20261209120000_bulk_transition_sale_st → 20261211150000_bulk_transition_sale_status.sql | resgatar |
+| G91260 | #1260 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91261 | #1261 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91262 | #1262 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91263 | #1263 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91264 | #1264 | par na main | C | 20261211120000_soft_delete_usa_audit_c → 20261211160000_soft_delete_usa_audit_canonico.sql | resgatar |
+| G91265 | #1265 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91266 | #1266 | falta arquivo | C | 20261207120000_sales_outbox_para_finan → 20261211120000_sales_outbox_para_finance.sql; 20261209050000_padroes_winloss_reais.s → 20261211140000_padroes_winloss_reais.sql | resgatar |
+| G91267 | #1267 | par na main | C | 20261215120000_rate_limit_embed_persis → 20261217090000_rate_limit_embed_persistente.sql | resgatar |
+| G91268 | #1268 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91269 | #1269 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91270 | #1270 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91271 | #1271 | ramo apagado pelo GitHub | A | ramo nao recuperavel, titulo e conversa ficam no PR | fechar, tag |
+| G91272 | #1272 | par na main | C | 20261209050000_padroes_winloss_reais.s → 20261211140000_padroes_winloss_reais.sql | resgatar |
+| G91276 | #1276 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91277 | #1277 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91280 | #1280 | par na main | C | approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91281 | #1281 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91282 | #1282 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91285 | #1285 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91290 | #1290 | falta arquivo | C | zz-probe-prt.yml → **SEM PAR** | resgatar |
+| G91291 | #1291 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91293 | #1293 | falta arquivo | C | csvImport.test.ts → **SEM PAR**; csvImport.ts → **SEM PAR** | resgatar |
+| G91294 | #1294 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91296 | #1296 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91299 | #1299 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91300 | #1300 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91302 | #1302 | par na main | C | 20261212150000_quotes_status_aceita_co → 20261219365000_quotes_status_aceita_converted.sql | resgatar |
+| G91304 | #1304 | falta arquivo | C | index.ts → **SEM PAR**; 20261219390000_bi_abc_agrega_no_banco. → 20261220000100_bi_abc_agrega_no_banco.sql | resgatar |
+| G91306 | #1306 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91309 | #1309 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91310 | #1310 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91313 | #1313 | par na main | C | 20261219630000_relatorio_atividades_ag → 20261221030000_relatorio_atividades_agregado_no_banco.sql | resgatar |
+| G91314 | #1314 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91315 | #1315 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91316 | #1316 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91317 | #1317 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91318 | #1318 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91319 | #1319 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91320 | #1320 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91322 | #1322 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91323 | #1323 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91324 | #1324 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91327 | #1327 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91331 | #1331 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91332 | #1332 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91335 | #1335 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91336 | #1336 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91337 | #1337 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91338 | #1338 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91340 | #1340 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91341 | #1341 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91343 | #1343 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91344 | #1344 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91345 | #1345 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91346 | #1346 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91347 | #1347 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91348 | #1348 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91349 | #1349 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91350 | #1350 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91351 | #1351 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91352 | #1352 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91353 | #1353 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91354 | #1354 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91356 | #1356 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91357 | #1357 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91358 | #1358 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91359 | #1359 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91360 | #1360 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91361 | #1361 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91362 | #1362 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91363 | #1363 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91364 | #1364 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91365 | #1365 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91366 | #1366 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91367 | #1367 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91368 | #1368 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91369 | #1369 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91370 | #1370 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91371 | #1371 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91372 | #1372 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91373 | #1373 | par na main | C | approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91374 | #1374 | par na main | C | approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91375 | #1375 | falta arquivo | C | index.ts → **SEM PAR**; 20261219390000_bi_abc_agrega_no_banco. → 20261220000100_bi_abc_agrega_no_banco.sql | resgatar |
+| G91376 | #1376 | falta arquivo | C | index.ts → **SEM PAR**; 20261219390000_bi_abc_agrega_no_banco. → 20261220000100_bi_abc_agrega_no_banco.sql | resgatar |
+| G91377 | #1377 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91378 | #1378 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91379 | #1379 | falta arquivo | C | index.ts → **SEM PAR** | resgatar |
+| G91381 | #1381 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91385 | #1385 | par na main | C | 20261219640000_aprovacao_orcamento_por → 20261221050000_aprovacao_orcamento_por_email_rn24.sql | resgatar |
+| G91392 | #1392 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91410 | #1410 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91424 | #1424 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91425 | #1425 | par na main | C | 20261219630000_conquista_e_conversao_u → 20261208540000_conquista_e_conversao_usam_deal_status.sql | resgatar |
+| G91435 | #1435 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91437 | #1437 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91441 | #1441 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91444 | #1444 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91446 | #1446 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91448 | #1448 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91449 | #1449 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91451 | #1451 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91454 | #1454 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91457 | #1457 | par na main | C | 20261219800000_conquista_e_conversao_u → 20261208540000_conquista_e_conversao_usam_deal_status.sql | resgatar |
+| G91459 | #1459 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91460 | #1460 | falta arquivo | C | index.ts → **SEM PAR**; approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91461 | #1461 | falta arquivo | C | index.ts → **SEM PAR**; approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91489 | #1489 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91494 | #1494 | falta arquivo | C | index.ts → **SEM PAR** | resgatar |
+| G91499 | #1499 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91506 | #1506 | par na main | C | 20261230150000_papel_coordenador_comer → 20261230220000_papel_coordenador_comercial.sql; 20261230151000_alcada_desconto_paramet → 20261230170000_alcada_desconto_parametrizada.sql | resgatar |
+| G91507 | #1507 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91508 | #1508 | par na main | C | 20261230180000_comissao_provisoria_fir → 20261230230000_comissao_provisoria_firme_em_15_dias.sql | resgatar |
+| G91510 | #1510 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91520 | #1520 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91545 | #1545 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91546 | #1546 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91547 | #1547 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91548 | #1548 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91549 | #1549 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91551 | #1551 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91552 | #1552 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91560 | #1560 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91562 | #1562 | par na main | C | 20270107000000_lockout_por_email_do_jw → 20270114000000_lockout_por_email_do_jwt.sql; approval_quorum_assertions.sql → 20261219210000_aplica_quorum_e_prazo_de_aprovacao.sql (parecido) | resgatar |
+| G91563 | #1563 | par na main | C | 20270107000000_restaura_execute_record → 20270117000000_restaura_execute_record_successful_login.sql | resgatar |
+| G91564 | #1564 | par na main | C | 20270108000000_corrige_purge_de_csp_no → 20270115000000_corrige_purge_de_csp_no_cron.sql | resgatar |
+| G91566 | #1566 | par na main | C | 20270109000000_fecha_funcoes_de_trigge → 20270116000000_fecha_funcoes_de_trigger_para_anon.sql | resgatar |
+| G91567 | #1567 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91568 | #1568 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91573 | #1573 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91579 | #1579 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91582 | #1582 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91583 | #1583 | par na main | C | 20270120000000_restaura_revogacao_do_l → 20270118000000_restaura_grant_lockout_para_anon.sql (parecido) | resgatar |
+| G91584 | #1584 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91590 | #1590 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91606 | #1606 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91608 | #1608 | falta arquivo | C | Bitrix24Tab.test.tsx → **SEM PAR**; Bitrix24Tab.tsx → **SEM PAR** | resgatar |
+| G91610 | #1610 | par na main | C | 20270227000000_cron_eventos_despachant → 20270249000000_cron_eventos_despachante.sql | resgatar |
+| G91612 | #1612 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91616 | #1616 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91626 | #1626 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91658 | #1658 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91665 | #1665 | par na main | C | 20270226000000_religa_aviso_de_venda_f → 20270248000000_religa_aviso_de_venda_fechada.sql | resgatar |
+| G91666 | #1666 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91673 | #1673 | par na main | C | 20270128000000_liga_semanal_ganha_alim → 20270244000000_liga_semanal_ganha_alimentador.sql; 20270130000000_cron_auto_teste_de_inte → 20270260000000_cron_auto_teste_de_integracoes.sql | resgatar |
+| G91675 | #1675 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91678 | #1678 | par na main | C | 20270224000000_espelha_atividade_na_co → 20270246000000_espelha_atividade_na_conta.sql | resgatar |
+| G91679 | #1679 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91680 | #1680 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91681 | #1681 | par na main | C | 20270225000000_preco_de_concorrente_ga → 20270247000000_preco_de_concorrente_ganha_quem_escreve.sql | resgatar |
+| G91682 | #1682 | par na main | C | 20270223000000_registra_desfecho_da_ve → 20270250000000_registra_desfecho_da_venda.sql | resgatar |
+| G91697 | #1697 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91703 | #1703 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91705 | #1705 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91717 | #1717 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91718 | #1718 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91719 | #1719 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91720 | #1720 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91724 | #1724 | par na main | C | 20270226000000_religa_aviso_de_venda_f → 20270248000000_religa_aviso_de_venda_fechada.sql | resgatar |
+| G91725 | #1725 | par na main | C | 20270227000000_cron_eventos_despachant → 20270249000000_cron_eventos_despachante.sql | resgatar |
+| G91726 | #1726 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91727 | #1727 | par na main | C | 20270223000000_registra_desfecho_da_ve → 20270250000000_registra_desfecho_da_venda.sql | resgatar |
+| G91728 | #1728 | par na main | C | 20270225000000_preco_de_concorrente_ga → 20270247000000_preco_de_concorrente_ganha_quem_escreve.sql | resgatar |
+| G91729 | #1729 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91730 | #1730 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91731 | #1731 | par na main | C | 20270224000000_espelha_atividade_na_co → 20270246000000_espelha_atividade_na_conta.sql | resgatar |
+| G91732 | #1732 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91734 | #1734 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91735 | #1735 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91742 | #1742 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91745 | #1745 | par na main | C | 20270226000000_religa_aviso_de_venda_f → 20270248000000_religa_aviso_de_venda_fechada.sql; 20270227000000_cron_eventos_despachant → 20270249000000_cron_eventos_despachante.sql | resgatar |
+| G91747 | #1747 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91751 | #1751 | par na main | C | 20270301000000_evento_sem_destino_fica → 20270372000000_evento_sem_destino_fica_na_outbox.sql; evento_sem_destino_fica_na_outbox_asse → 20270372000000_evento_sem_destino_fica_na_outbox.sql (parecido) | resgatar |
+| G91758 | #1758 | par na main | C | 20270271000000_sales_outbox_constraint → 20270264000000_sales_outbox_constraint_quarentena_e_historico.sql | resgatar |
+| G91772 | #1772 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91773 | #1773 | par na main | C | 20270219000000_agregador_de_uso_de_pro → 20270243000000_agregador_de_uso_de_produto_alimenta_o_resumo.sql | resgatar |
+| G91774 | #1774 | par na main | C | 20270128000000_liga_semanal_ganha_alim → 20270244000000_liga_semanal_ganha_alimentador.sql | resgatar |
+| G91775 | #1775 | par na main | C | 20270216000000_apagar_orcamento_leva_p → 20270261000000_apagar_orcamento_leva_prova_e_cadencia.sql | resgatar |
+| G91776 | #1776 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91780 | #1780 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91793 | #1793 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91794 | #1794 | par na main | C | 20270292000000_enum_integration_kind_s → 20261013153000_integration_secret_refs.sql (parecido) | resgatar |
+| G91795 | #1795 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91797 | #1797 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91807 | #1807 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91810 | #1810 | par na main | C | 20270298000000_comissao_unica_de_4_por → 20270337000000_comissao_unica_de_4_por_cento.sql | resgatar |
+| G91812 | #1812 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91814 | #1814 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91818 | #1818 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91820 | #1820 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91823 | #1823 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91825 | #1825 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91828 | #1828 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91829 | #1829 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91830 | #1830 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91831 | #1831 | falta arquivo | C | cron-e-botoes-auth_test.ts → **SEM PAR** | resgatar |
+| G91841 | #1841 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91842 | #1842 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91843 | #1843 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91844 | #1844 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91846 | #1846 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91847 | #1847 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91848 | #1848 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91849 | #1849 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91850 | #1850 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91851 | #1851 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91852 | #1852 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91853 | #1853 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91855 | #1855 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91859 | #1859 | falta arquivo | C | 20270340000000_barramento_kit_0230.sql → **SEM PAR** | resgatar |
+| G91860 | #1860 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91867 | #1867 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91875 | #1875 | falta arquivo | C | 20270340000000_barramento_kit_0230.sql → **SEM PAR** | resgatar |
+| G91882 | #1882 | falta arquivo | C | cron-e-botoes-auth_test.ts → **SEM PAR**; evento_sem_destino_fica_na_outbox_asse → 20270372000000_evento_sem_destino_fica_na_outbox.sql (parecido) | resgatar |
+| G91888 | #1888 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91893 | #1893 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91917 | #1917 | par na main | C | 20270360000000_acesso_segue_o_departam → 20270367000000_acesso_segue_o_departamento_pessoal.sql; 20270361000000_item_sem_valor_nao_vira → 20270368000000_item_sem_valor_nao_vira_pedido.sql | resgatar |
+| G91923 | #1923 | par na main | C | 20270368000000_conquista_de_territorio → 20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql; 20270369000000_varredura_de_pii_cabe_n → 20270371000000_varredura_de_pii_cabe_no_tempo.sql | resgatar |
+| G91925 | #1925 | par na main | C | varredura_so_pelo_servidor_assertions. → 20261201200000_credita_xp_de_venda_no_servidor.sql (parecido) | resgatar |
+| G91929 | #1929 | - | A | nenhum blob ausente na main | fechar, tag |
+| G91930 | #1930 | par na main | C | 20270389500000_acertos_depois_da_ordem → 20270375000000_acertos_depois_da_ordem_trocada.sql; 20270389600000_item_sem_valor_nao_vira → 20270368000000_item_sem_valor_nao_vira_pedido.sql | resgatar |
 ## F2 — ramos fora da main (109 ramos, 30 com arquivo que a main não tem)
 
 Pares provados (o conteúdo já está na main com outro nome/versão):
