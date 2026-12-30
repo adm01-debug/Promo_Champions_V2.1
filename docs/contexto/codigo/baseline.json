@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "80cfa0bd6f814d1502b770bb84ddbb9e3b4d3232",
+  "commit": "2f7c9db53857f6882a2191dc82f8c88bd28d5217",
   "branch": "main",
-  "data_commit": "2026-12-30T09:20:18-03:00",
+  "data_commit": "2026-12-30T10:01:51-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2f7c9db",
+    "data": "2026-12-30",
+    "assunto": "feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)"
+   },
    {
     "sha": "80cfa0b",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "a625c1e",
     "data": "2026-12-29",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)"
-   },
-   {
-    "sha": "0a0c3d9",
-    "data": "2026-12-29",
-    "assunto": "chore(deps-dev): bump eslint from 10.16.0 to 10.17.0 (#1907)"
    }
   ],
-  "arquivos_mudados_7d": 630,
+  "arquivos_mudados_7d": 629,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 107
+    "mudancas": 108
    },
    {
     "pasta": "src/components/conversational",
@@ -189,7 +189,7 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 55
+    "mudancas": 54
    },
    {
     "pasta": "src/pages/admin",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 107
+    "mudancas": 108
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "arquivo": "docs/API.md",
@@ -254,10 +254,6 @@
     "mudancas": 10
    },
    {
-    "arquivo": "src/components/quotes/QuoteCard.tsx",
-    "mudancas": 9
-   },
-   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 9
    },
@@ -267,6 +263,10 @@
    },
    {
     "arquivo": "scripts/service-role-baseline.json",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
     "mudancas": 8
    },
    {
