@@ -12845,7 +12845,6 @@ export type Database = {
           credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
-          sem_evento?: boolean
           eh_teste?: boolean
           entregas?: Json | null
           etapa?: string | null
@@ -12892,7 +12891,6 @@ export type Database = {
           credit_refusal_reason?: string | null
           credit_status?: string
           data_evento?: string | null
-          sem_evento?: boolean
           eh_teste?: boolean
           entregas?: Json | null
           etapa?: string | null
