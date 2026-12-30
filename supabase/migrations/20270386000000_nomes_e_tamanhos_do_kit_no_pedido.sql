@@ -1,3 +1,4 @@
+-- types-drift: pre-migration
 -- Nomes e tamanhos do kit personalizado dentro do pedido.
 --
 -- Antes: o pedido levava ao estoque so tecnica, local, cores e quantidade. Nome ou
