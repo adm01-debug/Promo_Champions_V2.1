@@ -14,3 +14,6 @@ supabase/functions
 
 # Gerados por scripts/inventario: a conferencia compara o conteudo exato.
 inventario/estado/
+# Gerado por scripts/gen-api-catalog.mjs: "npm run check:api-docs" compara o
+# conteudo exato, entao reformatar por prettier reprova o check.
+docs/API.md
