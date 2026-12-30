@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `77956b2429c1e7033f05e91b06f763a985752512` (2026-12-30T18:00:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a0d4af87d2600d81a597aa340b64a72e121b4ccd` (2026-12-30T21:21:55Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5233 |
 | arquivos_codigo | 3624 |
-| linhas_codigo | 593962 |
+| linhas_codigo | 593968 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -683,27 +683,27 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36690 nós · 103381 arestas · 1750 comunidades · grafo do commit `77956b24`
+- 36690 nós · 103381 arestas · 1750 comunidades · grafo do commit `a0d4af87`
 - comunidades maiores: schema.sql (1350), react (1049), Card (989), Button (943), public (667), Parcial (501) (495), public.quotes (493), public.sales (457), public.salespeople (434), Índice (394), PageTransition (377), @tanstack/react-query (361)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
 - supabase/schema.sql (115)
-- inventario/estado/rotas.json (61)
-- src/integrations/supabase/types.ts (49)
-- docs/API.md (34)
-- package.json (27)
+- inventario/estado/rotas.json (60)
+- src/integrations/supabase/types.ts (50)
+- docs/API.md (33)
+- package.json (26)
 - package-lock.json (25)
 - deno.lock (17)
 - scripts/db-audit/legacy-ledger-versions.txt (13)
-- .github/workflows/pr-checks.yml (11)
 - docs/estado/policies-snapshot.json (11)
 - src/pages/AcompanhamentoPedidoDetalhe.tsx (11)
+- .github/workflows/pr-checks.yml (10)
 - CHANGELOG.md (10)
-- scripts/run-sql-tests.sh (10)
 - supabase/functions/_shared/webhook-validator.ts (10)
-- scripts/automation.config.json (8)
+- scripts/run-sql-tests.sh (9)
+- scripts/service-role-baseline.json (8)
 
 ## Workflows
 - `a11y-sweep.yml` — A11y Sweep (UI PRs) (pull_request, workflow_dispatch)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `a0d4af8` chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)
 - 2026-12-30 `77956b2` feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)
 - 2026-12-30 `ca0d671` chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)
 - 2026-12-30 `23f674f` feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `80cfa0b` test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)
 - 2026-12-30 `8295fba` chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)
 - 2026-12-30 `dc12be2` chore(main): release 1.22.2 (#1933)
-- 2026-12-30 `4d234c7` chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

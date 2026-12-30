@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "77956b2429c1e7033f05e91b06f763a985752512",
+  "sha": "a0d4af87d2600d81a597aa340b64a72e121b4ccd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 21:02 UTC",
+  "generated_at": "2026-12-30 22:14 UTC",
   "files_total": 5238,
   "code_files": 4770,
   "code_lines": 694595
@@ -425253,10 +425253,19 @@
   }
  },
  "git": {
-  "sha": "77956b2429c1e7033f05e91b06f763a985752512",
+  "sha": "a0d4af87d2600d81a597aa340b64a72e121b4ccd",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a0d4af8",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)",
+    "files": [
+     "src/integrations/supabase/types.ts"
+    ]
+   },
    {
     "sha": "77956b2",
     "date": "2026-12-30",
@@ -425642,15 +425651,6 @@
     "author": "adm01-debug",
     "subject": "Junta o commit final do lote de dezessete versoes",
     "files": []
-   },
-   {
-    "sha": "5997e81",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "test(contas): declara o erro de console esperado no teste da conta desativada",
-    "files": [
-     "src/contexts/AuthContext.contaDesativada.test.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -425668,7 +425668,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    4
+    5
    ],
    [
     "package-lock.json",
