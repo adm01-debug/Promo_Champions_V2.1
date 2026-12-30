@@ -30505,6 +30505,7 @@ CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_auto
  SECURITY DEFINER
  SET search_path TO ''
 AS $function$
+AS $function$
 DECLARE
   v_uid uuid := auth.uid();
   v_s   public.pedido_envio_parcial%ROWTYPE;
@@ -30571,6 +30572,7 @@ BEGIN
       FROM public.orders o WHERE o.id = v_s.order_id;
   END IF;
 END;
+$$;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_fila()

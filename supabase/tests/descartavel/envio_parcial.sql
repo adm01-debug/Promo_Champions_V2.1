@@ -97,3 +97,56 @@ DO $$ BEGIN
   RAISE NOTICE 'OK envio_parcial';
 END $$;
 ROLLBACK;
+
+-- ------------------------------------------------------------------ E376 #2
+-- Autorizar publica `pedido.envio_parcial@1` para a Logistica, uma vez so.
+-- Repetir nao duplica: a chave e o id da autorizacao, e a segunda decisao e recusada.
+DO $$
+DECLARE
+  v_evento  uuid;
+  v_n       integer;
+  v_chave   text;
+  v_outra   uuid;
+BEGIN
+  -- 1. Autorizar avisa ao que assina o tipo, e so isso.
+  SELECT count(*) INTO v_n FROM public.evento_destinos WHERE 'pedido.envio_parcial' = ANY (tipos);
+  IF v_n = 0 THEN
+    RAISE EXCEPTION 'a Logistica nao assina pedido.envio_parcial';
+  END IF;
+
+  PERFORM pg_temp.logar((SELECT solicitado_por FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1));
+  SELECT id INTO v_outra FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1;
+  IF v_outra IS NOT NULL THEN
+    BEGIN
+      PERFORM public.pedido_envio_parcial_decidir(v_outra, true, NULL);
+      RAISE EXCEPTION 'quem pediu conseguiu autorizar o proprio envio parcial';
+    EXCEPTION WHEN insufficient_privilege THEN NULL;
+    END;
+  END IF;
+
+  -- Autoriza como coordenador (o pedido de teste deixa um administrador logado).
+  PERFORM pg_temp.logar((SELECT user_id FROM public.user_roles WHERE role IN ('admin') LIMIT 1));
+  SELECT id INTO v_outra FROM public.pedido_envio_parcial WHERE status = 'pendente' LIMIT 1;
+  PERFORM public.pedido_envio_parcial_decidir(v_outra, true, 'teste E376');
+
+  SELECT b.id, b.chave_unica INTO v_evento, v_chave
+    FROM public.outbox b
+   WHERE b.tipo = 'pedido.envio_parcial' AND b.chave_unica = 'envio_parcial:' || v_outra::text;
+  IF v_evento IS NULL THEN
+    RAISE EXCEPTION 'autorizar nao publicou pedido.envio_parcial (chave %)', 'envio_parcial:' || v_outra::text;
+  END IF;
+  IF (SELECT count(*) FROM public.outbox b WHERE b.chave_unica = v_chave) <> 1 THEN
+    RAISE EXCEPTION 'a autorizacao gerou mais de um evento';
+  END IF;
+
+  -- 2. Decidir de novo e recusado: nao gera segundo evento.
+  BEGIN
+    PERFORM public.pedido_envio_parcial_decidir(v_outra, true, 'de novo');
+    RAISE EXCEPTION 'autorizou duas vezes a mesma solicitacao';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  IF (SELECT count(*) FROM public.outbox b WHERE b.chave_unica = v_chave) <> 1 THEN
+    RAISE EXCEPTION 'repetir a decisao duplicou o evento';
+  END IF;
+  RAISE NOTICE 'E376: autorizacao publicada uma vez, com chave %', v_chave;
+END $$;
