@@ -1,0 +1,4 @@
+-- Desfaz a 20270385000000 (renumeracao da 20270383000000).
+-- Nao ha o que desfazer no banco: o corpo desta migration e o mesmo que esta em
+-- producao desde a 20270383000000. "Voltar" aqui e so retirar a numeracao nova
+-- dos arquivos; a funcao em producao continua valendo.
