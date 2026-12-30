@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
+  "sha": "dc12be24a2d7484ae0a411412ee72202350124d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 11:13 UTC",
+  "generated_at": "2026-12-30 11:20 UTC",
   "files_total": 5227,
   "code_files": 4762,
   "code_lines": 693289
@@ -425082,10 +425082,22 @@
   }
  },
  "git": {
-  "sha": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
+  "sha": "dc12be24a2d7484ae0a411412ee72202350124d9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "dc12be2",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(main): release 1.22.2 (#1933)",
+    "files": [
+     ".release-please-manifest.json",
+     "CHANGELOG.md",
+     "package-lock.json",
+     "package.json"
+    ]
+   },
    {
     "sha": "4d234c7",
     "date": "2026-12-30",
@@ -425478,27 +425490,20 @@
     "files": [
      "docs/estado/policies-snapshot.json"
     ]
-   },
-   {
-    "sha": "b563662",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta a #1916 atualizada",
-    "files": []
    }
   ],
   "hot_files": [
    [
-    "supabase/schema.sql",
+    "package-lock.json",
     8
    ],
    [
-    "package-lock.json",
-    7
+    "package.json",
+    8
    ],
    [
-    "package.json",
-    7
+    "supabase/schema.sql",
+    8
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -425507,6 +425512,14 @@
    [
     "deno.lock",
     4
+   ],
+   [
+    ".release-please-manifest.json",
+    3
+   ],
+   [
+    "CHANGELOG.md",
+    3
    ],
    [
     "docs/API.md",
@@ -425534,14 +425547,6 @@
    ],
    [
     "supabase/functions/_shared/webhook-validator.ts",
-    2
-   ],
-   [
-    ".release-please-manifest.json",
-    2
-   ],
-   [
-    "CHANGELOG.md",
     2
    ],
    [

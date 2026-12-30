@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore(main): release 1.22.2 (#1933)",
    "chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)",
    "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)",
    "chore: atualiza o grafo do Graphify [auto] (#1936)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)",
-   "fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

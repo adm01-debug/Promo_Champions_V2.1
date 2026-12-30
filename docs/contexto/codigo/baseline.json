@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
+  "commit": "dc12be24a2d7484ae0a411412ee72202350124d9",
   "branch": "main",
-  "data_commit": "2026-12-30T10:14:14Z",
+  "data_commit": "2026-12-30T11:19:18Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "dc12be2",
+    "data": "2026-12-30",
+    "assunto": "chore(main): release 1.22.2 (#1933)"
+   },
    {
     "sha": "4d234c7",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "f82d4b6",
     "data": "2026-12-29",
     "assunto": "chore(deps-dev): bump @sentry/vite-plugin from 11.24.0 to 11.29.0 (#1905)"
-   },
-   {
-    "sha": "02cfb75",
-    "data": "2026-12-29",
-    "assunto": "fix(contas): aprovacao vale para o que o cliente viu, e retirada sem par avisa"
    }
   ],
   "arquivos_mudados_7d": 630,
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 60
+    "mudancas": 59
    },
    {
     "pasta": "src/hooks/race",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 31
+    "mudancas": 32
    },
    {
     "arquivo": "deno.lock",
@@ -234,16 +234,16 @@
     "mudancas": 12
    },
    {
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 11
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 11
    },
    {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 11
-   },
-   {
-    "arquivo": "CHANGELOG.md",
-    "mudancas": 10
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 339
+    "commits": 338
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 36
+    "commits": 37
    },
    {
     "autor": "dependabot[bot]",
