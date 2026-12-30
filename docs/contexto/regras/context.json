@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "56e17d040fb154207103aa99b78e17b75ff1d190",
+  "sha": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 09:58 UTC",
+  "generated_at": "2026-12-30 11:13 UTC",
   "files_total": 5227,
   "code_files": 4762,
   "code_lines": 693289
@@ -425082,10 +425082,19 @@
   }
  },
  "git": {
-  "sha": "56e17d040fb154207103aa99b78e17b75ff1d190",
+  "sha": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4d234c7",
+    "date": "2026-12-30",
+    "author": "dependabot[bot]",
+    "subject": "chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)",
+    "files": [
+     "package-lock.json"
+    ]
+   },
    {
     "sha": "56e17d0",
     "date": "2026-12-30",
@@ -425476,15 +425485,6 @@
     "author": "adm01-debug",
     "subject": "Junta a #1916 atualizada",
     "files": []
-   },
-   {
-    "sha": "1abec9f",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "chore(db): retrato das policies com pedido_fato e as das versoes 348 e 349",
-    "files": [
-     "docs/estado/policies-snapshot.json"
-    ]
    }
   ],
   "hot_files": [
@@ -425493,12 +425493,12 @@
     8
    ],
    [
-    "package.json",
+    "package-lock.json",
     7
    ],
    [
-    "package-lock.json",
-    6
+    "package.json",
+    7
    ],
    [
     "src/integrations/supabase/types.ts",

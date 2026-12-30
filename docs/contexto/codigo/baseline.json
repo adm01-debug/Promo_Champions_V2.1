@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "56e17d040fb154207103aa99b78e17b75ff1d190",
+  "commit": "4d234c7134d4a36292ba0e8edf11d86f8802b669",
   "branch": "main",
-  "data_commit": "2026-12-30T06:57:55-03:00",
+  "data_commit": "2026-12-30T10:14:14Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4d234c7",
+    "data": "2026-12-30",
+    "assunto": "chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)"
+   },
    {
     "sha": "56e17d0",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "02cfb75",
     "data": "2026-12-29",
     "assunto": "fix(contas): aprovacao vale para o que o cliente viu, e retirada sem par avisa"
-   },
-   {
-    "sha": "bbbd329",
-    "data": "2026-12-29",
-    "assunto": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)"
    }
   ],
-  "arquivos_mudados_7d": 644,
+  "arquivos_mudados_7d": 630,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -219,7 +219,7 @@
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 31
    },
    {
     "arquivo": "deno.lock",
@@ -301,7 +301,7 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 340
+    "commits": 339
    },
    {
     "autor": "github-actions[bot]",
@@ -309,7 +309,7 @@
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 23
+    "commits": 24
    },
    {
     "autor": "Copilot App",
