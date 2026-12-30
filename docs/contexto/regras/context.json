@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "377b9fcddd69c886ae49214f5aacc7432aa381b4",
+  "sha": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 22:32 UTC",
+  "generated_at": "2026-12-30 23:11 UTC",
   "files_total": 5242,
   "code_files": 4774,
   "code_lines": 695097
@@ -425373,10 +425373,21 @@
   }
  },
  "git": {
-  "sha": "377b9fcddd69c886ae49214f5aacc7432aa381b4",
+  "sha": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "267fcc7",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)",
+    "files": [
+     "docs/garimpo/ACOES.md",
+     "docs/garimpo/F3-apagados-sem-veredito.md",
+     "docs/garimpo/INVENTARIO.md"
+    ]
+   },
    {
     "sha": "377b9fc",
     "date": "2026-12-30",
@@ -425780,13 +425791,6 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750",
     "files": []
-   },
-   {
-    "sha": "79da094",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta a main com o lote de dezessete versoes",
-    "files": []
    }
   ],
   "hot_files": [
@@ -425817,6 +425821,18 @@
    [
     "package.json",
     3
+   ],
+   [
+    "docs/garimpo/ACOES.md",
+    2
+   ],
+   [
+    "docs/garimpo/F3-apagados-sem-veredito.md",
+    2
+   ],
+   [
+    "docs/garimpo/INVENTARIO.md",
+    2
    ],
    [
     "src/components/orders/DadosDosSetoresCard.tsx",
@@ -425856,18 +425872,6 @@
    ],
    [
     "src/components/pipeline/VendedorDaVendaDialog.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/useBoardDrag.ts",
-    1
-   ],
-   [
-    "src/components/pipeline/useBoardInteractions.ts",
-    1
-   ],
-   [
-    "src/hooks/useBulkTransitionSales.ts",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "377b9fcddd69c886ae49214f5aacc7432aa381b4",
+  "commit": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
   "branch": "main",
-  "data_commit": "2026-12-30T19:22:15-03:00",
+  "data_commit": "2026-12-30T19:27:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "267fcc7",
+    "data": "2026-12-30",
+    "assunto": "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)"
+   },
    {
     "sha": "377b9fc",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "560be12",
     "data": "2026-12-30",
     "assunto": "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)"
-   },
-   {
-    "sha": "d7e9106",
-    "data": "2026-12-29",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)"
    }
   ],
   "arquivos_mudados_7d": 610,
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 25
+    "mudancas": 24
    },
    {
     "arquivo": "deno.lock",
@@ -242,12 +242,12 @@
     "mudancas": 10
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 10
    },
    {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
-    "mudancas": 10
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 9
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
