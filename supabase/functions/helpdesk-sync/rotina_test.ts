@@ -23,11 +23,12 @@ async function chamar(headers: Record<string, string>, freshdesk?: () => Respons
   const fetchReal = globalThis.fetch;
   globalThis.fetch = ((alvo: Request | URL | string) => {
     const url = String(alvo instanceof Request ? alvo.url : alvo);
-    if (url.includes("_internal_secrets")) {
+    const { hostname, pathname } = new URL(url);
+    if (pathname.endsWith("/_internal_secrets")) {
       return Promise.resolve(Response.json({ key: "coaching_cron_secret", value: SEGREDO }));
     }
-    if (url.includes(".freshdesk.com") && freshdesk) return Promise.resolve(freshdesk());
-    if (url.includes("/auth/v1/user")) return Promise.resolve(Response.json({ message: "invalid JWT" }, { status: 401 }));
+    if (hostname.endsWith(".freshdesk.com") && freshdesk) return Promise.resolve(freshdesk());
+    if (pathname.startsWith("/auth/v1/user")) return Promise.resolve(Response.json({ message: "invalid JWT" }, { status: 401 }));
     return Promise.resolve(Response.json([]));
   }) as typeof fetch;
   try {
