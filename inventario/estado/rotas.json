@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -12641,7 +12641,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 77,
+      "arquivos_lidos": 78,
       "hooks": [
         {
           "nome": "useActiveCadencesBySaleIds",
