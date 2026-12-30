@@ -12655,6 +12655,7 @@ export type Database = {
           gifts_item_id: string | null
           gifts_produto_id: string | null
           gifts_variante_id: string | null
+          grade_tamanhos: string | null
           gravacao_definida_em: string | null
           gravacao_definida_por: string | null
           gravacao_externa: boolean | null
@@ -12663,6 +12664,7 @@ export type Database = {
           ncm: string | null
           order_id: string
           personalizacao: Json | null
+          pessoas: Json | null
           product_name: string
           quantidade_personalizada: number | null
           quantity: number
@@ -12682,6 +12684,7 @@ export type Database = {
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          grade_tamanhos?: string | null
           gravacao_definida_em?: string | null
           gravacao_definida_por?: string | null
           gravacao_externa?: boolean | null
@@ -12690,6 +12693,7 @@ export type Database = {
           ncm?: string | null
           order_id: string
           personalizacao?: Json | null
+          pessoas?: Json | null
           product_name: string
           quantidade_personalizada?: number | null
           quantity?: number
@@ -12708,6 +12712,7 @@ export type Database = {
           gifts_item_id?: string | null
           gifts_produto_id?: string | null
           gifts_variante_id?: string | null
+          grade_tamanhos?: string | null
           gravacao_definida_em?: string | null
           gravacao_definida_por?: string | null
           gravacao_externa?: boolean | null
@@ -12716,6 +12721,7 @@ export type Database = {
           ncm?: string | null
           order_id?: string
           personalizacao?: Json | null
+          pessoas?: Json | null
           product_name?: string
           quantidade_personalizada?: number | null
           quantity?: number
