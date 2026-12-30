@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 00:42 UTC
+
+- **functions** alterado (12): `private.champions_fato_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `private.handle_territory_conquest()`, `private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb)`, `private.sincronizar_territorio(p_territory_id uuid)`, `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`, `public.eventos_republicar_sem_destino(p_tipo text, p_limite integer)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.jsonb_folhas(p_valor jsonb)`, `public.jsonb_pii_keys()`, `public.jsonb_pii_reescrever(p_valor jsonb, p_chaves text[], p_alvos text[], p_nome text)`, `public.pode_aprovar_comercial()`
+
 ## 2026-12-29 22:11 UTC
 
 - **functions** alterado (2): `public.anonymize_data_subject(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_request_id uuid)`, `public.anonymize_jsonb_pii(p_subject_email text, p_subject_id uuid, p_phone text, p_ip text, p_dry_run boolean)`

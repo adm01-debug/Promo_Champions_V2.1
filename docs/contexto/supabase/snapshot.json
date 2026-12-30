@@ -98631,9 +98631,13 @@
             {
               "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "private.pedido_cancelamento_efetivar",
@@ -100357,9 +100361,13 @@
             {
               "file": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [],
           "triggers": [
@@ -101593,9 +101601,13 @@
             {
               "file": "supabase/migrations/20270332000000_envio_parcial_autorizado_pelo_coordenador.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.pedido_envio_parcial_decidir",
@@ -102644,9 +102656,13 @@
             {
               "file": "supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.handle_territory_conquest",
@@ -112015,9 +112031,13 @@
             {
               "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 6,
+          "code_total_files": 7,
           "cron": [],
           "db": [
             "private.champions_fato_publicar",
@@ -112252,9 +112272,13 @@
             {
               "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [
             "320:eventos-republicar-sem-destino"
           ],
@@ -118023,7 +118047,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 250,
+          "code_total_files": 251,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118234,7 +118258,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 250,
+          "code_total_files": 251,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118877,9 +118901,13 @@
             {
               "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.anonymize_jsonb_pii"
@@ -118940,9 +118968,13 @@
             {
               "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.anonymize_jsonb_pii"
@@ -118975,9 +119007,13 @@
             {
               "file": "supabase/migrations/20261208120000_jsonb_pii_varredura_automatica.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.anonymize_jsonb_pii"
@@ -120832,9 +120868,13 @@
             {
               "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
               "hits": 4
+            },
+            {
+              "file": "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 12,
+          "code_total_files": 13,
           "cron": [],
           "db": [
             "private.pedido_cancelamento_ve",
