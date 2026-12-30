@@ -54,49 +54,75 @@ interface OutboxRow {
 const OUTBOX_COLUMNS =
   'order_id, status, attempts, last_error, next_attempt_at, delivered_at';
 
-export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
-  const { data: orders, error: ordersError } = await supabase
-    .from('orders')
-    .select('id, order_number, total, created_at, clients(name, cnpj)')
-    .eq('credit_status', 'aguardando_credito')
-    .order('created_at', { ascending: true });
+// Varios eventos por pedido; o mais recente (ordem desc) e o que vale.
+function ultimoPorPedido(rows: OutboxRow[]): Map<string, OutboxRow> {
+  const ultimo = new Map<string, OutboxRow>();
+  for (const row of rows) {
+    if (!ultimo.has(row.order_id)) ultimo.set(row.order_id, row);
+  }
+  return ultimo;
+}
 
-  if (ordersError) throw ordersError;
+async function buscarOutbox(ids: string[]): Promise<OutboxRow[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await supabase
+    .from('credit_outbox')
+    .select(OUTBOX_COLUMNS)
+    .in('order_id', ids)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as OutboxRow[];
+}
+
+/**
+ * Conta o estado do envio de credito de TODOS os pedidos que tiveram evento,
+ * nao so dos que ainda estao na fila. Antes disto "entregue" e "falhou" ficavam
+ * zerados assim que o pedido saia de "aguardando_credito".
+ */
+export function contarCreditOutbox(
+  outbox: OutboxRow[]
+): Pick<CreditAnalysisTotals, 'inFlight' | 'delivered' | 'failed'> {
+  const totais = { inFlight: 0, delivered: 0, failed: 0 };
+  for (const row of ultimoPorPedido(outbox).values()) {
+    if (row.status === 'dead') totais.failed += 1;
+    else if (row.status === 'delivered') totais.delivered += 1;
+    else totais.inFlight += 1;
+  }
+  return totais;
+}
+
+export async function fetchCreditAnalysis(): Promise<CreditAnalysis> {
+  // Totais contam TODOS os pedidos que tiveram evento de credito, nao so os que
+  // ainda estao na fila: senao "entregue" e "falhou" nunca saem de zero.
+  const [filaRes, todosRes] = await Promise.all([
+    supabase
+      .from('orders')
+      .select('id, order_number, total, created_at, clients(name, cnpj)')
+      .eq('credit_status', 'aguardando_credito')
+      .order('created_at', { ascending: true }),
+    supabase.from('orders').select('id').not('credit_status', 'is', null),
+  ]);
+
+  if (filaRes.error) throw filaRes.error;
+  const orders = filaRes.data;
+  if (todosRes.error) throw todosRes.error;
+
+  const todosOsIds = (todosRes.data ?? []).map(r => r.id);
 
   const rows = orders ?? [];
   const ids = rows.map(row => row.id);
-  let outbox: OutboxRow[] = [];
-
-  if (ids.length > 0) {
-    const { data, error } = await supabase
-      .from('credit_outbox')
-      .select(OUTBOX_COLUMNS)
-      .in('order_id', ids)
-      .order('created_at', { ascending: false });
-    if (error) throw error;
-    outbox = (data ?? []) as OutboxRow[];
-  }
-
-  // Uma linha por (order_id, event); o mais recente é o que interessa.
-  const latest = new Map<string, OutboxRow>();
-  for (const row of outbox) {
-    if (!latest.has(row.order_id)) latest.set(row.order_id, row);
-  }
+  const outbox = await buscarOutbox(todosOsIds);
+  const latest = ultimoPorPedido(outbox.filter(r => ids.includes(r.order_id)));
 
   const totals: CreditAnalysisTotals = {
     awaiting: rows.length,
-    inFlight: 0,
-    delivered: 0,
-    failed: 0,
+    ...contarCreditOutbox(outbox),
   };
 
   const enriched = rows.map(row => {
     const client = Array.isArray(row.clients) ? row.clients[0] : row.clients;
     const item = latest.get(row.id);
     const status = (item?.status as CreditOutboxStatus | undefined) ?? null;
-    if (status === 'dead') totals.failed += 1;
-    else if (status === 'delivered') totals.delivered += 1;
-    else if (status) totals.inFlight += 1;
 
     return {
       id: row.id,

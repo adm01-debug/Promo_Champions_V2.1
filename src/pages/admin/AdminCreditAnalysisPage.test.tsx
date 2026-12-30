@@ -18,15 +18,26 @@ vi.mock('@/components/auth/ProtectedRoute', () => ({
 vi.mock('@/integrations/supabase/client', () => {
   const make = (table: 'orders' | 'credit_outbox') => {
     const q: Record<string, unknown> = {};
+    let soIds = false;
     const chain = () => q;
     Object.assign(q, {
-      select: chain,
+      select: (cols?: string) => {
+        // "orders" com apenas "id" e a lista de pedidos que ja tiveram credito.
+        if (cols === 'id') soIds = true;
+        return q;
+      },
       eq: chain,
       in: chain,
       order: chain,
       limit: chain,
-      then: (resolve: (value: unknown) => unknown) =>
-        Promise.resolve({ data: tables[table], error: null }).then(resolve),
+      not: chain,
+      then: (resolve: (value: unknown) => unknown) => {
+        const data =
+          table === 'orders' && soIds
+            ? tables.orders.map(o => ({ id: o.id }))
+            : tables[table];
+        return Promise.resolve({ data, error: null }).then(resolve);
+      },
     });
     return q;
   };
