@@ -96,7 +96,6 @@ DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM public.pedido_envio_parcial) THEN RAISE EXCEPTION 'outro vendedor ve'; END IF;
   RAISE NOTICE 'OK envio_parcial';
 END $$;
-ROLLBACK;
 
 -- ---------------------------------------------------------------- E376 / #1932
 -- Autorizar o envio parcial avisa a Logistica: pedido.decisao_tomada, assunto envio_parcial, uma vez por decisao.
@@ -136,3 +135,4 @@ BEGIN
   -- Recusar nao avisa a Logistica: sem autorizacao ninguem despacha parte.
   RAISE NOTICE 'E376: autorizacao saiu uma vez, com % itens', jsonb_array_length(v_dados->'itens');
 END $$;
+ROLLBACK;
