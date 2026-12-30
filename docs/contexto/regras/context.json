@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "2f7c9db53857f6882a2191dc82f8c88bd28d5217",
+  "sha": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 13:05 UTC",
+  "generated_at": "2026-12-30 13:08 UTC",
   "files_total": 5227,
   "code_files": 4762,
   "code_lines": 693328
@@ -425070,10 +425070,19 @@
   }
  },
  "git": {
-  "sha": "2f7c9db53857f6882a2191dc82f8c88bd28d5217",
+  "sha": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9c3480f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "2f7c9db",
     "date": "2026-12-30",
@@ -425447,35 +425456,20 @@
      "supabase/tests/item_sem_valor_assertions.sql",
      "supabase/tests/par_com_o_dp_assertions.sql"
     ]
-   },
-   {
-    "sha": "bbbd329",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps): bump react-router-dom from 7.18.7 to 7.18.8 in the react-core group (#1901)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    9
+    10
    ],
    [
     "package-lock.json",
-    8
+    7
    ],
    [
     "package.json",
-    8
-   ],
-   [
-    "deno.lock",
-    4
+    7
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425495,6 +425489,10 @@
    ],
    [
     "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "deno.lock",
     3
    ],
    [

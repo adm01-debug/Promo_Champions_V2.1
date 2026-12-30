@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)",
    "feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)",
    "test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)",
    "chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)",
-   "chore(main): release 1.22.2 (#1933)",
-   "chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)"
+   "chore(main): release 1.22.2 (#1933)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2f7c9db53857f6882a2191dc82f8c88bd28d5217",
+  "commit": "9c3480f276e2ad18dce1c46f9146e970f5db8915",
   "branch": "main",
-  "data_commit": "2026-12-30T10:01:51-03:00",
+  "data_commit": "2026-12-30T10:01:56-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9c3480f",
+    "data": "2026-12-30",
+    "assunto": "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)"
+   },
    {
     "sha": "2f7c9db",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "b7eefbe",
     "data": "2026-12-29",
     "assunto": "chore(main): release 1.22.0 (#1813)"
-   },
-   {
-    "sha": "a625c1e",
-    "data": "2026-12-29",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1921)"
    }
   ],
   "arquivos_mudados_7d": 629,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 108
+    "mudancas": 109
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 108
+    "mudancas": 109
    },
    {
     "arquivo": "inventario/estado/rotas.json",
