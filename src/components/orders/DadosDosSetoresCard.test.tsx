@@ -22,7 +22,15 @@ const dados = {
   condicao_pagamento: null,
   entregas: [],
   itens: [
-    { id: 'i1', nome: 'Caneca', quantidade: 100, fornecimento: null, tem_produto: true },
+    {
+      id: 'i1',
+      nome: 'Caneca',
+      quantidade: 100,
+      fornecimento: null,
+      tem_produto: true,
+      pessoas: [],
+      grade_tamanhos: null,
+    },
   ],
 };
 const abrir = () =>

@@ -82,6 +82,16 @@ export function DadosDosSetoresCard({ pedidoId }: { pedidoId: string }) {
                 ? 'sem evento'
                 : 'data pendente'}{' '}
             | Entregas: {data.entregas.length}
+            {data.itens.some(i => i.pessoas.length > 0) && (
+              <>
+                {' '}
+                | Kit com nome:{' '}
+                {data.itens
+                  .filter(i => i.pessoas.length > 0)
+                  .map(i => `${i.pessoas.length} nome(s) em ${i.nome}`)
+                  .join(' | ')}
+              </>
+            )}
           </p>
         )}
         {data && !data.enviado_em && !data.cancelado && (

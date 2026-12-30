@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 49,
+      "arquivos_lidos": 50,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
