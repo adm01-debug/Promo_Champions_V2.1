@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)",
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)",
    "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)",
    "chore(garimpo): inventario da onda 3 — o que existe fora da main e o veredito de cada item (#1953)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)",
-   "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

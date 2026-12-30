@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
+  "sha": "77956b2429c1e7033f05e91b06f763a985752512",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 20:42 UTC",
-  "files_total": 5236,
-  "code_files": 4768,
-  "code_lines": 694531
+  "generated_at": "2026-12-30 21:02 UTC",
+  "files_total": 5238,
+  "code_files": 4770,
+  "code_lines": 694595
  },
  "version": "1.3.2",
- "facts_hash": "bb8511cb59128045",
+ "facts_hash": "6364c16ce5036efd",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1847,
    ".ts": 1674,
-   ".sql": 1144,
+   ".sql": 1146,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87309,6 +87309,7 @@
    "supabase/migrations/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql",
    "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
    "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
+   "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87416,6 +87417,7 @@
    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+   "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -147888,8 +147890,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1033,
-   "lines": 111061,
+   "files": 1034,
+   "lines": 111092,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148098,8 +148100,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 5,
-   "lines": 459,
+   "files": 6,
+   "lines": 492,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148110,7 +148112,8 @@
     "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
     "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
     "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
-    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql"
    ]
   },
   {
@@ -422224,6 +422227,10 @@
    "path": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
    "lines": 323
   },
+  "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql": {
+   "path": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+   "lines": 31
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422986,6 +422993,10 @@
   "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql": {
    "path": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
    "lines": 310
+  },
+  "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql": {
+   "path": "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
+   "lines": 33
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -425242,10 +425253,31 @@
   }
  },
  "git": {
-  "sha": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
+  "sha": "77956b2429c1e7033f05e91b06f763a985752512",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "77956b2",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json",
+     "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+     "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql"
+    ]
+   },
+   {
+    "sha": "ca0d671",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "23f674f",
     "date": "2026-12-30",
@@ -425619,37 +425651,20 @@
     "files": [
      "src/contexts/AuthContext.contaDesativada.test.tsx"
     ]
-   },
-   {
-    "sha": "3021417",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Junta o lote de dezessete versoes; retrato do banco com as tres corrigidas",
-    "files": []
-   },
-   {
-    "sha": "a1e7a83",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "fix(orcamentos): cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois",
-    "files": [
-     "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
-     "supabase/tests/item_sem_valor_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    14
+    15
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    6
+    7
    ],
    [
     "graphify-out/manifest.json",
-    6
+    7
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -425684,6 +425699,14 @@
     2
    ],
    [
+    "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
+    1
+   ],
+   [
     "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
     1
    ],
@@ -425709,14 +425732,6 @@
    ],
    [
     "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
-    1
-   ],
-   [
-    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
-    1
-   ],
-   [
-    "src/components/orders/DadosDosSetoresCard.tsx",
     1
    ]
   ]

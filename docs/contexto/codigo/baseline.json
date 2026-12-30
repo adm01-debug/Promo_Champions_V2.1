@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "23f674f6555511420a8e311b74b29d8ab6f7d9d6",
+  "commit": "77956b2429c1e7033f05e91b06f763a985752512",
   "branch": "main",
-  "data_commit": "2026-12-30T17:41:58-03:00",
+  "data_commit": "2026-12-30T18:00:35-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "77956b2",
+    "data": "2026-12-30",
+    "assunto": "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)"
+   },
+   {
+    "sha": "ca0d671",
+    "data": "2026-12-30",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)"
+   },
    {
     "sha": "23f674f",
     "data": "2026-12-30",
@@ -121,19 +131,9 @@
     "sha": "98158a7",
     "data": "2026-12-29",
     "assunto": "chore(main): release 1.22.1"
-   },
-   {
-    "sha": "533b743",
-    "data": "2026-12-29",
-    "assunto": "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750"
-   },
-   {
-    "sha": "79da094",
-    "data": "2026-12-29",
-    "assunto": "Junta a main com o lote de dezessete versoes"
    }
   ],
-  "arquivos_mudados_7d": 601,
+  "arquivos_mudados_7d": 603,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,14 +141,14 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 137
-   },
-   {
-    "pasta": "src/components/race",
-    "mudancas": 114
+    "mudancas": 136
    },
    {
     "pasta": "supabase/schema.sql",
+    "mudancas": 115
+   },
+   {
+    "pasta": "src/components/race",
     "mudancas": 114
    },
    {
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 57
+    "mudancas": 56
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -215,15 +215,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 28
+    "mudancas": 27
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 26
+    "mudancas": 25
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
@@ -252,10 +252,6 @@
    {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 10
-   },
-   {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 9
    },
    {
     "arquivo": "scripts/automation.config.json",
@@ -290,6 +286,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 7
    },
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 340
+    "commits": 339
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 38
+    "commits": 39
    },
    {
     "autor": "dependabot[bot]",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5231,
+  "arquivos_total": 5233,
   "arquivos_codigo": 3624,
   "linhas_codigo": 593962,
   "rotas": 189,
@@ -330,7 +330,7 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1033,
+  "migrations": 1034,
   "cron_jobs": 81,
   "testes": 838,
   "workflows": 35,
