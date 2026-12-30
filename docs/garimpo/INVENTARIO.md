@@ -546,15 +546,15 @@ Pares provados (o conteúdo já está na main com outro nome/versão):
 
 | # | Ramo / arquivo | Par na main | Veredito |
 |---|---|---|---|
-| G030 | `20270368_conquista_de_territorio` | `20270370` | B |
-| G031 | `20270369_varredura_de_pii_cabe_no_tempo` | `20270371` | B |
-| G032 | `20270370_envio_parcial_autorizado` | `20270377` | B |
-| G033 | `20270301` / `20270262_evento_sem_destino_fica_na_outbox` | `20270372` | B |
-| G034 | `20270273_bitrix_fora_de_verdade` / `20270292_enum` | `integration_kind_sem_bitrix` | B |
-| G035 | `20270103_envio_de_orcamento_e_pedido_de_desconto` | `20270105000000` | B |
-| G036 | `approval_quorum_assertions.sql` | `quorum_aprovacao_assertions.sql` | B |
-| G037 | `cron-e-botoes-auth_test.ts` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` | B |
-| G038 | `varredura_so_pelo_servidor_assertions.sql` | `supabase/tests/jsonb_pii_varredura_assertions.sql` (8 citações a `anonymize_jsonb_pii`) | B |
+| G030 | `20270368_conquista_de_territorio` | `20270370` | B | **A** ja na main como `supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql` (numero diferente, mesmo assunto) | fechar, tag |
+| G031 | `20270369_varredura_de_pii_cabe_no_tempo` | `20270371` | B | **A** ja na main como `supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql` | fechar, tag |
+| G032 | `20270370_envio_parcial_autorizado` | `20270377` | B | **A** ja na main como `supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql` | fechar, tag |
+| G033 | `20270301` / `20270262_evento_sem_destino_fica_na_outbox` | `20270372` | B | **A** ja na main como `supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql` | fechar, tag |
+| G034 | `20270273_bitrix_fora_de_verdade` / `20270292_enum` | `integration_kind_sem_bitrix` | B | **A** ja na main como `supabase/migrations/20270278000000_integration_kind_sem_bitrix.sql` | fechar, tag |
+| G035 | `20270103_envio_de_orcamento_e_pedido_de_desconto` | `20270105000000` | B | **A** ja na main como `supabase/migrations/20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql` | fechar, tag |
+| G036 | `approval_quorum_assertions.sql` | `quorum_aprovacao_assertions.sql` | B | **A** ja na main como `supabase/tests/quorum_aprovacao_assertions.sql` | fechar, tag |
+| G037 | `cron-e-botoes-auth_test.ts` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` | B | **A** ja na main no mesmo caminho, mais `src/lib/integracoes/autotestCronAuth.guard.test.ts` e `supabase/functions/_shared/cron-request-auth_test.ts` | fechar, tag |
+| G038 | `varredura_so_pelo_servidor_assertions.sql` | `supabase/tests/jsonb_pii_varredura_assertions.sql` (8 citacoes a `anonymize_jsonb_pii`) | B | **A** ja na main como `supabase/tests/jsonb_pii_varredura_assertions.sql` | fechar, tag |
 | G039 | `20270298000000_comissao_unica_de_4_por_cento.sql` | ? | **A** ja na main como `20270337000000_comissao_unica_de_4_por_cento.sql` (numero diferente, mesmo assunto) |
 | G040 | `supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql` | — | C (falta provar) |
 | G041 | ramos `arquivo/*` e `resgate/20261223/*` | — | E (fotos e resgates antigos, tag preservada) |
