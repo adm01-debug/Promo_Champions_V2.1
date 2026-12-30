@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d7e9106a9d` · branch `main` · 2026-12-29 23:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `560be121dc` · branch `main` · 2026-12-30 00:16 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -634,7 +634,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
-| tr_territory_conquest | AFTER INSERT | `sales` | `handle_territory_conquest` | `NEW.deal_status = 'completed'::public.deal_status` |
 | tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
 | tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
 | tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
@@ -923,7 +922,8 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_approval_workflows_updated_at | BEFORE UPDATE | `approval_workflows` | `update_updated_at_column` |  |
 | update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
-| … +81 linhas — lista completa em `context.json` | | | | |
+| update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
+| … +80 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -5029,7 +5029,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5232 testes em 703 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5236 testes em 703 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5046,13 +5046,13 @@ _nenhum item encontrado_
 | `supabase/functions/_shared/promo-tarefas/horasUteis.test.ts` | 30 | somarDiasUteis / subtrairDiasUteis: fim de semana não conta: sexta + 1 = segunda; sábado + 1 = segunda · somarDiasUteis / subtrairDiasUteis: feriado no meio da semana é pulado · somarDiasUteis / subtrairDiasUteis: feriado na sexta + na segunda: quinta + 1 = terça · somarDiasUteis / subtrairDiasUteis: virada de ano: 31/12 + 1 = 02/01 com 01/01 feriado … |
 | `src/lib/revenueForecast/forecastEngine.test.ts` | 28 | computeRevenueForecast · produz horizonte solicitado · respeita bounds do horizonte (1-24) · usa defaults quando opts não fornecido (cobre horizon ?? 3 e simulations ?? 1000) … |
 | `supabase/functions/_shared/promo-tarefas/contrato.endpoints.test.ts` | 28 | tarefas-api válido: listar e atualizar passam, com resposta de forma fixa · tarefas-api válido: desde_seq ausente, negativo ou texto vira 0 (como sempre foi) · tarefas-api válido: chave fora do contrato é descartada, não recusada · tarefas-api: acao ausente, null, tipo errado, vazia ou desconhecida → 422 acao_desconhecida … |
+| `scripts/check-migrations.test.mjs` | 27 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `tests/e2e/pages-automation-ai.spec.ts` | 26 | Automation Builder · carrega heading  · title da página correto · mostra botão Novo Workflow … |
 | `src/hooks/abm/useAccounts.test.tsx` | 25 | useCreateAccount · vendedor: grava owner_id = vendedor logado (exigido pela RLS de accounts) · admin/gestor sem vendedor vinculado: segue com owner_id null · owner_id vindo no payload é respeitado, sem consultar o vendedor logado … |
 | `supabase/functions/_shared/promo-tarefas/envelope.test.ts` | 25 | lerChaves: vazio nao devolve chave nenhuma (fail-closed) · lerChaves: formato v1 (texto e virgula) continua valendo · lerChaves: JSON com nomes · lerChaves: JSON por sistema vira sistema.nome … |
 | `src/components/conversational/coaching/coachingConfig.test.ts` | 24 | validarPesos · aceita soma 100 das ativas e ignora as inativas · recusa soma diferente de 100 e diz quanto somou · recusa peso fracionado ou negativo … |
 | `src/lib/staleAssetRecovery.test.ts` | 24 | isRecoverableAssetError · recognizes failed dynamic import pattern · recognizes importing module script failed · recognizes loading chunk errors … |
 | `src/lib/validators/brDocuments.test.ts` | 24 | isValidCPF · aceita CPF válido: %s · rejeita CPF com dígito verificador errado: %s · rejeita CPF com tamanho ou conteúdo inválido: %s … |
-| `scripts/check-migrations.test.mjs` | 23 | não acusa DELETE FROM com WHERE · acusa DELETE FROM sem WHERE · acusa TRUNCATE · acusa TRUNCATE ... CASCADE … |
 | `tests/e2e/pages-gamification.spec.ts` | 23 | Ranking Competitivo — Circuito de Vencedores · carrega heading · title da página correto · mostra tabs de ranking … |
 | `scripts/codemod-typography.test.mjs` | 22 | sem --write: só simula · h1 com tamanho+peso vira o token · classes de layout e cor são mantidas · variantes com prefixo (md:, hover:, !) ficam INTEIRAS — antes sobrava  … |
 | `src/components/gamification/decidirCelebracao.test.ts` | 22 | decidirLevelUp · celebra quando o nivel realmente sobe · NAO celebra quando ganha XP sem trocar de nivel · NAO celebra quando falta o XP antigo — o caso do REPLICA IDENTITY default … |

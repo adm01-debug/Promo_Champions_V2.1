@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
+  "commit": "560be121dc9574846753e4818790e9017faaea1f",
   "branch": "main",
-  "data_commit": "2026-12-29T22:25:06Z",
+  "data_commit": "2026-12-30T00:11:11Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "560be12",
+    "data": "2026-12-30",
+    "assunto": "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)"
+   },
    {
     "sha": "d7e9106",
     "data": "2026-12-29",
@@ -126,14 +131,9 @@
     "sha": "1abec9f",
     "data": "2026-12-29",
     "assunto": "chore(db): retrato das policies com pedido_fato e as das versoes 348 e 349"
-   },
-   {
-    "sha": "f91b509",
-    "data": "2026-12-29",
-    "assunto": "Junta a main: #1918"
    }
   ],
-  "arquivos_mudados_7d": 580,
+  "arquivos_mudados_7d": 588,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 102
+    "mudancas": 103
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5190,
+  "arquivos_total": 5198,
   "arquivos_codigo": 3606,
-  "linhas_codigo": 589095,
+  "linhas_codigo": 589226,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,8 +330,8 @@
   "hooks": 600,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1021,
-  "cron_jobs": 80,
+  "migrations": 1028,
+  "cron_jobs": 81,
   "testes": 831,
   "workflows": 35,
   "scripts": 91,
@@ -432,11 +432,11 @@
   },
   "scripts/check-migrations.mjs": {
    "arquivos": 1,
-   "linhas": 522
+   "linhas": 576
   },
   "scripts/check-migrations.test.mjs": {
    "arquivos": 1,
-   "linhas": 238
+   "linhas": 315
   },
   "scripts/check-promo-tarefas.mjs": {
    "arquivos": 1,

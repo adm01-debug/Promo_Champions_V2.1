@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
+  "sha": "560be121dc9574846753e4818790e9017faaea1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-29 23:17 UTC",
-  "files_total": 5195,
-  "code_files": 4732,
-  "code_lines": 687378
+  "generated_at": "2026-12-30 00:16 UTC",
+  "files_total": 5203,
+  "code_files": 4739,
+  "code_lines": 688377
  },
  "version": "1.3.2",
- "facts_hash": "5aabee2b73947b78",
+ "facts_hash": "2c19550af4e1aca6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1841,
    ".ts": 1662,
-   ".sql": 1126,
+   ".sql": 1133,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -52702,15 +52702,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "tr_territory_conquest",
-    "when": "AFTER INSERT",
-    "table": "sales",
-    "function": "handle_territory_conquest",
-    "condition": "NEW.deal_status = 'completed'::public.deal_status",
-    "each": "row",
-    "src": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql"
-   },
-   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -62103,17 +62094,6 @@
      "v_top_salesperson_id"
     ]
    },
-   "handle_territory_conquest": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
-    "raises": [],
-    "tables": []
-   },
    "mfa_sms_status": {
     "args": "",
     "returns": "jsonb",
@@ -67262,6 +67242,28 @@
      "salespeople"
     ]
    },
+   "handle_territory_conquest": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
+    "raises": [],
+    "tables": []
+   },
+   "jsonb_pii_com_separadores": {
+    "args": "p_alvo text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
+    "raises": [],
+    "tables": []
+   },
    "chaves_mestras_aplicar": {
     "args": "",
     "returns": "table (tabela text, coluna text, acao text)",
@@ -68623,17 +68625,6 @@
      "jsonb_each_text",
      "v_id"
     ]
-   },
-   "jsonb_pii_com_separadores": {
-    "args": "p_alvo text",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
-    "raises": [],
-    "tables": []
    },
    "varredura_de_pii_recusa_provar": {
     "args": "",
@@ -87281,6 +87272,13 @@
    "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
    "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+   "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+   "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+   "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+   "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
+   "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
+   "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
+   "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
@@ -103184,6 +103182,126 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_publicar",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_publicar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_republicar_sem_destino",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_republicar_sem_destino",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "anonymize_data_subject",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -113778,23 +113896,7 @@
     "privs": "execute",
     "object": "anonymize_data_subject",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "anonymize_data_subject",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "anonymize_jsonb_pii",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -145510,7 +145612,7 @@
   {
    "module": "scripts",
    "files": 118,
-   "lines": 29080,
+   "lines": 29211,
    "tables": [
     "a",
     "achievements",
@@ -145560,7 +145662,7 @@
     "automation.mjs: parseArgs, validateConfig, execute, appendExclude, removeExclude, main",
     "check-edge-public-surface.mjs: CREDENCIAIS, ALLOWLIST, INTERNAS_POR_DESENHO, funcoesAbertas, avaliarSuperficie",
     "check-edge-surface.mjs: parseConfigSurface, diffSurface, formatReport",
-    "check-migrations.mjs: colisoesDeVersaoNaFila, copiasIdenticas, migrationsDasPrsAbertas, hasUtf8Bom, findDestructiveWithoutScope",
+    "check-migrations.mjs: colisoesDeVersaoNaFila, copiasIdenticas, migrationsDasPrsAbertas, hasUtf8Bom, findDestructiveWithoutScope, versoesJaAplicadasForaDeLista",
     "check-promo-tarefas.mjs: NOME_DO_LOCK, listarArquivos, hashDoArquivo, hashDaPasta, conferir, conferirContraManifesto",
     "check-public-surface.mjs: parseConfigFunctions, listRepoFunctions, classifyGateway, diffSurface, parseConfigToml, toDeployedMap",
     "check-rls-policies-diff.mjs: chavePolicy, diffPolicies",
@@ -147665,8 +147767,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1021,
-   "lines": 109343,
+   "files": 1028,
+   "lines": 110211,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -218219,6 +218321,22 @@
     "name": "regra 9 (rede): erro do GraphQL vira erro, não resultado vazio"
    },
    {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "versão já aplicada com o mesmo conteúdo passa"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "versão já aplicada com conteúdo diferente reprova"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "versão fora da lista reprova mesmo sendo menor que a maior da base"
+   },
+   {
+    "file": "scripts/check-migrations.test.mjs",
+    "name": "versão maior que a maior da base não passa por esta regra"
+   },
+   {
     "file": "scripts/check-public-surface.test.mjs",
     "name": "parseConfigFunctions lê blocos e respeita o default do CLI (verify_jwt=true)"
    },
@@ -252288,15 +252406,6 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
-    "name": "tr_territory_conquest",
-    "when": "AFTER INSERT",
-    "table": "sales",
-    "function": "handle_territory_conquest",
-    "condition": "NEW.deal_status = 'completed'::public.deal_status",
-    "each": "row",
-    "src": "supabase/migrations/20261209050000_conquista_e_conversao_usam_deal_status.sql"
-   },
-   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -261689,17 +261798,6 @@
      "v_top_salesperson_id"
     ]
    },
-   "handle_territory_conquest": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
-    "raises": [],
-    "tables": []
-   },
    "mfa_sms_status": {
     "args": "",
     "returns": "jsonb",
@@ -266848,6 +266946,28 @@
      "salespeople"
     ]
    },
+   "handle_territory_conquest": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "BEGIN PERFORM private.sincronizar_territorio(COALESCE(NEW.territory_id, OLD.territory_id)); RETURN COALESCE(NEW, OLD); END;",
+    "raises": [],
+    "tables": []
+   },
+   "jsonb_pii_com_separadores": {
+    "args": "p_alvo text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/schema.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
+    "raises": [],
+    "tables": []
+   },
    "chaves_mestras_aplicar": {
     "args": "",
     "returns": "table (tabela text, coluna text, acao text)",
@@ -268209,17 +268329,6 @@
      "jsonb_each_text",
      "v_id"
     ]
-   },
-   "jsonb_pii_com_separadores": {
-    "args": "p_alvo text",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT CASE WHEN p_alvo ~ '^[0-9]{11}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 5) || '-' || substr(p_alvo, 8, 4) WHEN p_alvo ~ '^[0-9]{10}$' THEN substr(p_alvo, 1, 2) || ' ' || substr(p_alvo, 3, 4) || '-' || substr(p_alvo, 7, 4) ELSE '' END;",
-    "raises": [],
-    "tables": []
    },
    "varredura_de_pii_recusa_provar": {
     "args": "",
@@ -285601,6 +285710,12 @@
    "supabase/migrations/20270367000000_acesso_segue_o_departamento_pessoal.sql",
    "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
    "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
+   "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+   "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+   "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+   "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
+   "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
+   "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
@@ -301702,6 +301817,126 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.handle_territory_conquest",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_publicar",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_publicar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_republicar_sem_destino",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_republicar_sem_destino",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "anonymize_jsonb_pii",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_com_separadores",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "jsonb_pii_reescrever",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "anonymize_data_subject",
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
@@ -312296,23 +312531,7 @@
     "privs": "execute",
     "object": "anonymize_data_subject",
     "objkind": "function",
-    "roles": "authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "anonymize_data_subject",
-    "objkind": "function",
     "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "anonymize_jsonb_pii",
-    "objkind": "function",
-    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -324140,13 +324359,14 @@
   },
   "scripts/check-migrations.mjs": {
    "path": "scripts/check-migrations.mjs",
-   "lines": 522,
+   "lines": 576,
    "exports": [
     "function colisoesDeVersaoNaFila",
     "function copiasIdenticas",
     "function migrationsDasPrsAbertas",
     "function hasUtf8Bom",
-    "function findDestructiveWithoutScope"
+    "function findDestructiveWithoutScope",
+    "function versoesJaAplicadasForaDeLista"
    ],
    "env": [
     "GH_TOKEN",
@@ -324166,6 +324386,10 @@
     {
      "name": "LEDGER_DE_VERSOES_LEGADAS",
      "value": "'scripts/db-audit/legacy-ledger-versions.txt'"
+    },
+    {
+     "name": "LISTA_DE_VERSOES_JA_APLICADAS",
+     "value": "'scripts/db-audit/versoes-ja-aplicadas.json'"
     }
    ],
    "rule_comments": [
@@ -324174,22 +324398,22 @@
     "A regra 2 não cobre isso: ela compara só os arquivos presentes na",
     "paginada, não uma chamada por PR, para não estourar o limite de taxa).",
     "um gate que depende de rede não pode reprovar PR por instabilidade de",
+    "da #1929). Aceitas pela regra 4 só quando versão E sha256 batem.",
     "Regra 9 (parte pura, testável sem rede): dadas as versões que ESTE PR",
     "supabase/migrations/ de cada PR aberta. O próprio PR deve ser excluído pelo",
     "Regra 9: quais arquivos de outras PRs são cópia exata do que este PR traz.",
     "Regra 9 (parte de rede): lista as migrations de cada PR aberta.",
     "estourariam o limite de taxa. GraphQL resolve em 1 a 2 requisições.",
+    "Regra 4-bis: versão menor que a maior da base só passa quando a versão E o",
     "reaplica??o, e a regra de vers?o crescente (que existe para garantir ordem de",
     "Regra 8 (aviso): schema.sql tocado em algum lugar deste mesmo diff",
-    "Regra 9: versão -> nome do arquivo, para todas as migrations que este PR",
-    "--- Regra 9: colisão de versão com a fila de PRs abertas ----------------",
-    "// Por que não basta a regra 2: ela compara só os arquivos presentes na"
+    "Regra 9: versão -> nome do arquivo, para todas as migrations que este PR"
    ],
    "doc": "!/usr/bin/env node Gate de higiene de migrations (pacote auditoria DB/integridade, 2026-10-01). Invariantes verificadas em TODO PR (scan do diretório): 1. Todo arquivo em supabase/migrations/ segue ^\\d{8,14}_.*\\.sql$ (sem testes, docs ou versões com letras misturadas ao timestamp). 2. Versões (prefi …"
   },
   "scripts/check-migrations.test.mjs": {
    "path": "scripts/check-migrations.test.mjs",
-   "lines": 238,
+   "lines": 315,
    "is_test": true,
    "errors": [
     "fetch failed"
@@ -324197,7 +324421,8 @@
    "rule_comments": [
     "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs",
     "--- Regra 9: colisão de versão com a fila de PRs abertas --------------------",
-    "(#1591×#1665, #1592×#1668, #1653×#1658). A regra 2 não via nada, porque ela"
+    "(#1591×#1665, #1592×#1668, #1653×#1658). A regra 2 não via nada, porque ela",
+    "Regra 4-bis: versão menor que a maior da base só passa com versão E sha256"
    ],
    "doc": "Testes de regressão da regra F0537: node --test scripts/check-migrations.test.mjs",
    "tests": [
@@ -324223,7 +324448,11 @@
     "regra 9: cópia idêntica em outra PR não é colisão; conteúdo ou nome diferente continua sendo",
     "regra 9 (rede): monta a consulta, pagina e devolve as migrations por PR",
     "regra 9 (rede): HTTP ruim vira erro, para o chamador transformar em aviso",
-    "regra 9 (rede): erro do GraphQL vira erro, não resultado vazio"
+    "regra 9 (rede): erro do GraphQL vira erro, não resultado vazio",
+    "versão já aplicada com o mesmo conteúdo passa",
+    "versão já aplicada com conteúdo diferente reprova",
+    "versão fora da lista reprova mesmo sendo menor que a maior da base",
+    "versão maior que a maior da base não passa por esta regra"
    ]
   },
   "scripts/check-promo-tarefas.mjs": {
@@ -419311,6 +419540,40 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql": {
+   "path": "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+   "lines": 71,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql": {
+   "path": "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+   "lines": 319,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql": {
+   "path": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+   "lines": 221,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql": {
+   "path": "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
+   "lines": 22,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql": {
+   "path": "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
+   "lines": 53,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql": {
+   "path": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
+   "lines": 14,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql": {
+   "path": "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+   "lines": 168
+  },
   "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql": {
    "path": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "lines": 20,
@@ -422309,10 +422572,29 @@
   }
  },
  "git": {
-  "sha": "d7e9106a9db63f5c4207a8810ab7c86f876953de",
+  "sha": "560be121dc9574846753e4818790e9017faaea1f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "560be12",
+    "date": "2026-12-29",
+    "author": "adm01-debug",
+    "subject": "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)",
+    "files": [
+     "scripts/check-migrations.mjs",
+     "scripts/check-migrations.test.mjs",
+     "scripts/db-audit/versoes-ja-aplicadas.json",
+     "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
+     "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
+     "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
+     "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
+     "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
+     "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
+     "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "d7e9106",
     "date": "2026-12-29",
@@ -422609,16 +422891,13 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "6928db6",
-    "date": "2026-12-28",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1868 from adm01-debug/claude/fix-teste-fora-da-comissao-e-da-meta-261227-1032",
-    "files": []
    }
   ],
   "hot_files": [
+   [
+    "supabase/schema.sql",
+    6
+   ],
    [
     "src/integrations/supabase/types.ts",
     6
@@ -422630,10 +422909,6 @@
    [
     "package.json",
     6
-   ],
-   [
-    "supabase/schema.sql",
-    5
    ],
    [
     "deno.lock",
@@ -422692,11 +422967,11 @@
     2
    ],
    [
-    "src/components/admin/JsonbPiiScanPanel.test.tsx",
+    "scripts/check-migrations.mjs",
     1
    ],
    [
-    "src/components/admin/JsonbPiiScanPanel.tsx",
+    "scripts/check-migrations.test.mjs",
     1
    ]
   ]

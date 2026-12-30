@@ -72,11 +72,11 @@
   {
    "arquivo": "scripts/check-migrations.test.mjs",
    "tipo": "unit",
-   "linhas": 238,
+   "linhas": 315,
    "testa": [
     "scripts/check-migrations.mjs"
    ],
-   "casos": 23
+   "casos": 27
   },
   {
    "arquivo": "scripts/check-public-surface.test.mjs",
