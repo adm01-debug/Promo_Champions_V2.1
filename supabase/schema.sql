@@ -9353,11 +9353,14 @@ CREATE OR REPLACE FUNCTION private.add_salesperson_xp(p_salesperson_id uuid, p_x
  RETURNS boolean
  LANGUAGE plpgsql
  SECURITY DEFINER
- SET search_path TO 'public'
+ SET search_path TO 'public', 'private'
 AS $function$
 DECLARE
   v_caller_sp_id uuid;
-  v_level_base numeric;
+  v_total integer;
+  v_historico integer;
+  v_nivel integer;
+  v_thresholds jsonb;
 BEGIN
   v_caller_sp_id := get_current_salesperson_id();
 
@@ -9371,15 +9374,39 @@ BEGIN
     RAISE EXCEPTION 'Invalid XP amount (must be 1-10000)';
   END IF;
 
-  v_level_base := public.get_app_config_number('xp.level_base', 1000);
+  IF NOT EXISTS (
+    SELECT 1 FROM public.salesperson_xp WHERE salesperson_id = p_salesperson_id
+  ) THEN
+    RETURN FALSE;
+  END IF;
 
-  UPDATE public.salesperson_xp SET
-    total_xp = total_xp + p_xp_amount,
-    current_level = GREATEST(current_level, 1 + floor((total_xp + p_xp_amount) / v_level_base)::int),
-    updated_at = now()
-  WHERE salesperson_id = p_salesperson_id;
+  -- O fato. Quem soma no total e o gatilho tr_sync_total_xp, uma vez so.
+  INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, description)
+  VALUES (p_salesperson_id, p_xp_amount, p_source, 'Cadencia: ' || p_source);
 
-  RETURN FOUND;
+  -- O Nivel sai do total, pelas faixas configuradas. Nunca desce: quem ja subiu
+  -- de nivel numa faixa antiga nao perde o nivel por uma mudanca de tabela.
+  SELECT total_xp, (SELECT COALESCE(SUM(xp_amount), 0) FROM public.xp_history
+                     WHERE salesperson_id = p_salesperson_id)
+    INTO v_total, v_historico
+    FROM public.salesperson_xp
+   WHERE salesperson_id = p_salesperson_id;
+
+  SELECT value INTO v_thresholds FROM public.app_config WHERE key = 'xp.level_thresholds';
+  v_thresholds := COALESCE(v_thresholds,
+    '[0,100,250,500,850,1300,1900,2700,3700,5000,6500,8500,11000,14000,18000,23000,30000,40000,55000,75000]'::jsonb);
+
+  v_nivel := GREATEST(
+    (SELECT count(*) FROM jsonb_array_elements_text(v_thresholds) AS t(v)
+      WHERE v::numeric <= v_total),
+    1);
+
+  UPDATE public.salesperson_xp
+     SET current_level = GREATEST(current_level, v_nivel),
+         updated_at = now()
+   WHERE salesperson_id = p_salesperson_id;
+
+  RETURN TRUE;
 END;
 $function$;
 
@@ -9524,19 +9551,10 @@ BEGIN
       COALESCE(NEW.closed_at, NEW.created_at)::date
     ) AS r;
 
+  -- E264: sem regra especifica vale o percentual vigente do DP, e a reserva de 5%
+  -- tambem nao entra no lugar dele (a funcao devolve o padrao configurado, 4%).
   IF v_rule_percentage IS NULL THEN
-    -- Sem regra configurada: vale a taxa cadastrada no vendedor.
-    SELECT s.commission_rate INTO v_rule_percentage
-      FROM public.salespeople s
-     WHERE s.id = NEW.salesperson_id
-       AND s.commission_rate IS NOT NULL
-       AND s.commission_rate > 0;
     v_rule_id := NULL;
-  END IF;
-
-  -- Ultimo recurso: vendedor sem taxa cadastrada.
-  IF v_rule_percentage IS NULL THEN
-    v_rule_percentage := 5.00;
   END IF;
 
   v_commission_amount := ROUND(NEW.amount * v_rule_percentage / 100, 2);
@@ -11087,8 +11105,6 @@ DECLARE
     v_data          date;
     v_rule_id       uuid;
     v_percentual    numeric;
-    v_taxa          numeric;
-    v_reserva       boolean := FALSE;
     v_is_activation boolean;
     v_motivo        text;
     v_comissao_id   uuid;
@@ -11132,23 +11148,7 @@ BEGIN
     SELECT r.rule_id, r.percentage INTO v_rule_id, v_percentual
       FROM private.fn_commission_rule_for(v_closer, v_venda.category, v_base, v_data) AS r;
 
-    IF v_percentual IS NULL THEN
-        SELECT s.commission_rate INTO v_taxa
-          FROM public.salespeople s
-         WHERE s.id = v_closer AND s.commission_rate > 0;
-        v_percentual := v_taxa;
-    END IF;
-
-    IF v_percentual IS NULL THEN
-        v_percentual := 5.0;
-        v_reserva := TRUE;
-    END IF;
-
-    IF v_reserva THEN
-        v_motivo := 'Sem regra de comissao ativa que case com este pedido'
-            || COALESCE(' (categoria "' || v_venda.category || '")', ' (venda sem categoria)')
-            || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-    END IF;
+    -- E264: sem regra especifica, o percentual e o vigente do DP (ja resolvido acima).
 
     INSERT INTO public.commissions (
         sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
@@ -11175,15 +11175,7 @@ BEGIN
         v_sdr := v_venda.sdr_id;
         SELECT r.rule_id, r.percentage INTO v_sdr_rule, v_sdr_pct
           FROM private.fn_commission_rule_for(v_sdr, v_venda.category, v_base, v_data) AS r;
-        IF v_sdr_pct IS NULL THEN
-            SELECT s.commission_rate INTO v_taxa
-              FROM public.salespeople s
-             WHERE s.id = v_sdr AND s.commission_rate > 0;
-            v_sdr_pct := v_taxa;
-        END IF;
-        IF v_sdr_pct IS NULL THEN
-            v_sdr_pct := 5.0;
-        END IF;
+        -- E264: mesma ordem para o SDR (percentual vigente do DP).
 
         INSERT INTO public.commissions (
             sale_id, salesperson_id, rule_id, base_amount, percentage, commission_amount,
@@ -11612,8 +11604,6 @@ DECLARE
     v_closer_commission NUMERIC := 0;
     v_rule_percentage NUMERIC;
     v_rule_id UUID;
-    v_taxa_do_vendedor NUMERIC;
-    v_taxa_de_reserva BOOLEAN := FALSE;
     v_sdr_rule_percentage NUMERIC;
     v_sdr_rule_id UUID;
     v_target_closer_id UUID;
@@ -11660,28 +11650,8 @@ BEGIN
           COALESCE(NEW.closed_at, NEW.created_at)::date
         ) AS r;
 
-        -- R001: sem regra configurada, vale a taxa cadastrada no vendedor.
-        IF v_rule_percentage IS NULL THEN
-            SELECT s.commission_rate INTO v_taxa_do_vendedor
-              FROM public.salespeople s
-             WHERE s.id = v_target_closer_id
-               AND s.commission_rate IS NOT NULL
-               AND s.commission_rate > 0;
-            v_rule_percentage := v_taxa_do_vendedor;
-        END IF;
-
-        IF v_rule_percentage IS NULL THEN
-            v_rule_percentage := 5.0;
-            v_taxa_de_reserva := TRUE;
-        END IF;
-
-        -- Etapa 100: so o percentual de reserva de 5% vai sinalizado para o
-        -- gestor. R001: regra cadastrada ou taxa do vendedor nao pede revisao.
-        IF v_taxa_de_reserva THEN
-            v_review_reason := v_reason_prefix
-                || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-        END IF;
+        -- E264: sem regra configurada, vale o percentual vigente do DP.
+        -- A funcao ja devolve o padrao configurado quando o DP nao mandou nada.
 
         v_closer_commission := (NEW.amount * v_rule_percentage / 100);
 
@@ -11717,36 +11687,13 @@ BEGIN
 
         -- Comissao do SDR na ativacao: regra resolvida para o SDR, nao a do closer.
         IF v_is_activation AND NEW.sdr_id IS NOT NULL AND NEW.sdr_id != v_target_closer_id THEN
-            v_taxa_do_vendedor := NULL;
-            v_taxa_de_reserva := FALSE;
-
             SELECT r.rule_id, r.percentage INTO v_sdr_rule_id, v_sdr_rule_percentage
             FROM private.fn_commission_rule_for(
               NEW.sdr_id, NEW.category, NEW.amount,
               COALESCE(NEW.closed_at, NEW.created_at)::date
             ) AS r;
 
-            -- R001: mesma ordem para o SDR.
-            IF v_sdr_rule_percentage IS NULL THEN
-                SELECT s.commission_rate INTO v_taxa_do_vendedor
-                  FROM public.salespeople s
-                 WHERE s.id = NEW.sdr_id
-                   AND s.commission_rate IS NOT NULL
-                   AND s.commission_rate > 0;
-                v_sdr_rule_percentage := v_taxa_do_vendedor;
-            END IF;
-
-            IF v_sdr_rule_percentage IS NULL THEN
-                v_sdr_rule_percentage := 5.0;
-                v_taxa_de_reserva := TRUE;
-            END IF;
-
-            IF v_taxa_de_reserva THEN
-                v_sdr_review_reason := v_reason_prefix
-                    || ' para o SDR'
-                    || COALESCE(' (categoria "' || NEW.category || '")', ' (venda sem categoria)')
-                    || ' - aplicado o percentual de reserva de 5%. Cadastre a regra e recalcule.';
-            END IF;
+            -- E264: mesma ordem para o SDR (percentual vigente do DP), sem reserva de 5%.
 
             v_sdr_commission := (NEW.amount * v_sdr_rule_percentage / 100);
 
@@ -12652,6 +12599,8 @@ DECLARE
   v_produtos numeric;
   v_frete   numeric;
   v_falta   text[] := '{}';
+  -- O pedido so chega ao setor quando o Financeiro ja definiu o que e exigido e como sai a nota.
+  v_pendente_de_confirmacao boolean;
 BEGIN
   SELECT * INTO o FROM public.orders WHERE id = p_order_id;
   IF NOT FOUND THEN
@@ -12666,6 +12615,11 @@ BEGIN
   SELECT v.dp_colaborador_id INTO v_dp FROM private.vendedor_dp v WHERE v.salesperson_id = o.salesperson_id;
   SELECT min(e.created_at) INTO v_quando
     FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'confirmed';
+  -- Credito aprovado e o Financeiro pode ter dito "sem sinal": o que conta e ele ter decidido.
+  v_pendente_de_confirmacao := o.credit_status = 'aprovado' AND o.credit_decided_at IS NULL;
+  IF v_pendente_de_confirmacao THEN
+    v_falta := v_falta || 'condicoes_do_financeiro'::text;
+  END IF;
 
   -- Regra do dono (14/12/2026, DD-20): venda fechada e sempre por e-mail.
   v_meio := CASE ev.source WHEN 'manual_upload' THEN 'email_anexado' WHEN 'fuxico' THEN 'email_resposta' END;
@@ -12782,7 +12736,13 @@ BEGIN
         'razao_social', v_empresa, 'cnpj', v_cnpj,
         'inscricao_estadual', NULLIF(btrim(o.cliente_inscricao_estadual), '')),
       'pagamento', CASE WHEN NULLIF(btrim(o.condicao_pagamento), '') IS NOT NULL
-                        THEN jsonb_build_object('condicao', btrim(o.condicao_pagamento)) END,
+                          OR o.sinal_valor IS NOT NULL OR o.sinal_percentual IS NOT NULL
+                          OR o.modo_fiscal IS NOT NULL
+                        THEN jsonb_strip_nulls(jsonb_build_object(
+                          'condicao', NULLIF(btrim(o.condicao_pagamento), ''),
+                          'sinal_percentual', o.sinal_percentual,
+                          'sinal_valor', o.sinal_valor,
+                          'modo_fiscal', o.modo_fiscal)) END,
       'prazo', jsonb_build_object(
         'entrega_prometida_ate', o.prazo_prometido,
         'data_evento', o.data_evento,
@@ -30813,6 +30773,7 @@ BEGIN
     'enviado_em', v_enviado,
     'faltas', p->'faltas',
     'tipo', p->'dados'->>'tipo',
+    'pagamento', COALESCE(p->'dados'->'pagamento', '{}'::jsonb),
     'razao_social', p->'dados'->'cliente'->>'razao_social',
     'cnpj', p->'dados'->'cliente'->>'cnpj',
     'inscricao_estadual', o.cliente_inscricao_estadual,
@@ -31405,11 +31366,12 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.process_weekly_league_reset()
- RETURNS void
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+
 DECLARE
     league_record RECORD;
     member_record RECORD;
@@ -31424,7 +31386,7 @@ BEGIN
     -- (e o de todos) chamando a RPC pelo console.
     -- A rotina de segunda-feira roda dentro do banco, sem login, e também passa. Pela API a sessão é
     -- sempre a do authenticator, então quem chama de fora continua precisando ser gestor.
-    IF NOT (session_user = 'postgres' AND auth.uid() IS NULL)
+    IF NOT (auth.uid() IS NULL AND auth.role() IS NULL)
        AND NOT public.is_admin_or_manager(auth.uid()) THEN
         RAISE EXCEPTION 'Not authorized: apenas admin ou gestor pode resetar as ligas'
           USING ERRCODE = 'insufficient_privilege';
@@ -31470,7 +31432,8 @@ BEGIN
     -- 3. Zerar XP Semanal
     UPDATE public.league_members SET weekly_xp = 0, last_reset_xp = weekly_xp, updated_at = now();
 END;
-$function$;
+
+$$;
 
 CREATE OR REPLACE FUNCTION public.protect_pa_nudge_content()
  RETURNS trigger
@@ -46101,7 +46064,7 @@ COMMENT ON FUNCTION private.fn_confirma_comissoes_maduras(p_dias integer, p_agor
 COMMENT ON FUNCTION private.fn_email_corporativo(p_email text) IS 'true quando o e-mail é de domínio da empresa do cliente. Provedor gratuito não conta como formalização corporativa.';
 COMMENT ON FUNCTION private.fn_provisiona_comissao_do_pedido(p_pedido_id uuid) IS 'Cria (ou carimba) a provisão de comissão no momento da formalização do pedido. Idempotente.';
 COMMENT ON FUNCTION private.follow_up_rotina_diaria(p_agora timestamp with time zone) IS 'Rotina diária do Follow-up: avisa nos cadence_days e cria (ou promove) tarefa para Classe A congelado. Só pg_cron.';
-COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) usando a regra do mes, depois a taxa do vendedor (salespeople.commission_rate) e 5% so como ultimo recurso (R001).';
+COMMENT ON FUNCTION private.handle_sale_commissions() IS 'Cria a comissao da venda fechada (closer e SDR) com o percentual resolvido por private.fn_commission_rule_for: regra especifica, ou o percentual vigente do DP, ou o padrao configurado (E264).';
 COMMENT ON FUNCTION private.orcamento_lembrar_aprovacao(p_agora timestamp with time zone) IS 'Lembra o vendedor de cobrar o e-mail de aprovacao 24 horas depois do envio, em horario comercial.';
 COMMENT ON FUNCTION private.pedido_teste_abrir_saida(p_order_number text, p_horas integer, p_quem text, p_motivo text) IS 'So o coordenador, por migration conferida. Abre a saida de um pedido de teste por ate 24 horas.';
 COMMENT ON FUNCTION private.registra_desfecho_da_venda() IS 'Registra em deal_outcomes o desfecho (won/lost) da venda a partir de sales.deal_status, cobrindo cartao unico, lote do kanban e integracoes. Dispara tambem em loss_reason porque o motivo e gravado depois da transicao.';
