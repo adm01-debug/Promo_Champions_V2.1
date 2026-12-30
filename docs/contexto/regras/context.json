@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "0c92f2e8d2d730d64d04d981a5f4b6fa06a99484",
+  "sha": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 17:22 UTC",
+  "generated_at": "2026-12-30 18:14 UTC",
   "files_total": 5230,
   "code_files": 4765,
   "code_lines": 693887
  },
  "version": "1.3.2",
- "facts_hash": "cceff24bef2ca0de",
+ "facts_hash": "596efe9d87d389a0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -26197,13 +26197,6 @@
      {
       "name": "data_evento",
       "type": "date",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/schema.sql"
-     },
-     {
-      "name": "sem_evento",
-      "type": "boolean default false not null",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -57001,12 +56994,14 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_rule_percentage NUMERIC(5,2); v_rule_id UUID; v_commission_amount NUMERIC(12,2); BEGIN IF NEW.deal_status != 'completed' OR NEW.salesperson_id IS NULL THEN RETURN NEW; END IF; IF EXISTS (SELECT 1 FROM public.commissions WHERE sale_id = NEW.id) THEN RETURN NEW; END IF; SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage FROM private.fn_commission_rule_for( NEW.salesperson_id, NEW.category, NEW.amount, COALESCE(NEW.closed_at, NEW.created_at)::date ) AS r; IF v_rule_percentage IS NULL THEN v_rule_id := NULL; END IF; v_commission_amount := ROUND(NEW.amount * v_rule_percentage / 100, 2); INSERT INTO public.commissions ( sale_id, salesperson_id, rule_id, base_amount, percent …",
+    "body": "DECLARE v_rule_percentage NUMERIC(5,2); v_rule_id UUID; v_commission_amount NUMERIC(12,2); BEGIN IF NEW.deal_status != 'completed' OR NEW.salesperson_id IS NULL THEN RETURN NEW; END IF; IF EXISTS (SELECT 1 FROM public.commissions WHERE sale_id = NEW.id) THEN RETURN NEW; END IF; SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage FROM private.fn_commission_rule_for( NEW.salesperson_id, NEW.category, NEW.amount, COALESCE(NEW.closed_at, NEW.created_at)::date ) AS r; IF v_rule_percentage IS NULL THEN SELECT s.commission_rate INTO v_rule_percentage FROM public.salespeople s WHERE s.id = NEW.salesperson_id AND s.commission_rate IS NOT NULL AND s.commission_rate > 0; v_rule_id := NULL; …",
     "raises": [],
     "tables": [
      "commissions",
      "private",
-     "v_rule_id"
+     "salespeople",
+     "v_rule_id",
+     "v_rule_percentage"
     ]
    },
    "check_sla_violations": {
@@ -59330,17 +59325,19 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao(); BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) OR (TG_OP = ' …",
+    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao(); BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('com …",
     "raises": [],
     "tables": [
      "NEW",
      "commissions",
      "private",
+     "salespeople",
      "v_is_activation",
      "v_rule_id",
      "v_rule_percentage",
      "v_sdr_rule_id",
-     "v_sdr_rule_percentage"
+     "v_sdr_rule_percentage",
+     "v_taxa_do_vendedor"
     ]
    },
    "check_is_first_activation": {
@@ -63866,7 +63863,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN RETURN NULL; END IF; v_closer := COALESCE(v …",
+    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_taxa numeric; v_reserva boolean := FALSE; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN …",
     "raises": [],
     "tables": [
      "commissions",
@@ -63874,10 +63871,12 @@
      "private",
      "quotes",
      "sales",
+     "salespeople",
      "v_comissao_id",
      "v_pedido",
      "v_rule_id",
      "v_sdr_rule",
+     "v_taxa",
      "v_venda"
     ]
    },
@@ -187748,11 +187747,6 @@
    },
    {
     "table": "orders",
-    "column": "sem_evento",
-    "rule": "default false"
-   },
-   {
-    "table": "orders",
     "column": "eh_teste",
     "rule": "default false"
    },
@@ -258030,12 +258024,14 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_rule_percentage NUMERIC(5,2); v_rule_id UUID; v_commission_amount NUMERIC(12,2); BEGIN IF NEW.deal_status != 'completed' OR NEW.salesperson_id IS NULL THEN RETURN NEW; END IF; IF EXISTS (SELECT 1 FROM public.commissions WHERE sale_id = NEW.id) THEN RETURN NEW; END IF; SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage FROM private.fn_commission_rule_for( NEW.salesperson_id, NEW.category, NEW.amount, COALESCE(NEW.closed_at, NEW.created_at)::date ) AS r; IF v_rule_percentage IS NULL THEN v_rule_id := NULL; END IF; v_commission_amount := ROUND(NEW.amount * v_rule_percentage / 100, 2); INSERT INTO public.commissions ( sale_id, salesperson_id, rule_id, base_amount, percent …",
+    "body": "DECLARE v_rule_percentage NUMERIC(5,2); v_rule_id UUID; v_commission_amount NUMERIC(12,2); BEGIN IF NEW.deal_status != 'completed' OR NEW.salesperson_id IS NULL THEN RETURN NEW; END IF; IF EXISTS (SELECT 1 FROM public.commissions WHERE sale_id = NEW.id) THEN RETURN NEW; END IF; SELECT r.rule_id, r.percentage INTO v_rule_id, v_rule_percentage FROM private.fn_commission_rule_for( NEW.salesperson_id, NEW.category, NEW.amount, COALESCE(NEW.closed_at, NEW.created_at)::date ) AS r; IF v_rule_percentage IS NULL THEN SELECT s.commission_rate INTO v_rule_percentage FROM public.salespeople s WHERE s.id = NEW.salesperson_id AND s.commission_rate IS NOT NULL AND s.commission_rate > 0; v_rule_id := NULL; …",
     "raises": [],
     "tables": [
      "commissions",
      "private",
-     "v_rule_id"
+     "salespeople",
+     "v_rule_id",
+     "v_rule_percentage"
     ]
    },
    "check_sla_violations": {
@@ -260359,17 +260355,19 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao(); BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed')) OR (TG_OP = ' …",
+    "body": "DECLARE v_is_activation BOOLEAN; v_sdr_commission NUMERIC := 0; v_closer_commission NUMERIC := 0; v_rule_percentage NUMERIC; v_rule_id UUID; v_taxa_do_vendedor NUMERIC; v_taxa_de_reserva BOOLEAN := FALSE; v_sdr_rule_percentage NUMERIC; v_sdr_rule_id UUID; v_target_closer_id UUID; v_review_reason TEXT; v_sdr_review_reason TEXT; v_reason_prefix TEXT := 'Sem regra de comissao ativa que case com esta venda'; v_em_correcao BOOLEAN := private.marca_de_teste_em_correcao(); BEGIN IF ( (TG_OP = 'UPDATE' AND (NEW.status IN ('completed', 'won') OR NEW.deal_status = 'completed') AND (OLD.status NOT IN ('completed', 'won') AND OLD.deal_status != 'completed')) OR (TG_OP = 'INSERT' AND (NEW.status IN ('com …",
     "raises": [],
     "tables": [
      "NEW",
      "commissions",
      "private",
+     "salespeople",
      "v_is_activation",
      "v_rule_id",
      "v_rule_percentage",
      "v_sdr_rule_id",
-     "v_sdr_rule_percentage"
+     "v_sdr_rule_percentage",
+     "v_taxa_do_vendedor"
     ]
    },
    "check_is_first_activation": {
@@ -264895,7 +264893,7 @@
     "src": "supabase/schema.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN RETURN NULL; END IF; v_closer := COALESCE(v …",
+    "body": "DECLARE v_pedido public.orders%ROWTYPE; v_venda public.sales%ROWTYPE; v_closer uuid; v_base numeric; v_data date; v_rule_id uuid; v_percentual numeric; v_taxa numeric; v_reserva boolean := FALSE; v_is_activation boolean; v_motivo text; v_comissao_id uuid; v_sdr uuid; v_sdr_rule uuid; v_sdr_pct numeric; BEGIN SELECT * INTO v_pedido FROM public.orders WHERE id = p_pedido_id; IF v_pedido.id IS NULL OR v_pedido.quote_id IS NULL THEN RETURN NULL; END IF; IF v_pedido.status NOT IN ('confirmed', 'preparing', 'shipped', 'delivered') THEN RETURN NULL; END IF; SELECT s.* INTO v_venda FROM public.quotes q JOIN public.sales s ON s.id = q.sale_id WHERE q.id = v_pedido.quote_id; IF v_venda.id IS NULL THEN …",
     "raises": [],
     "tables": [
      "commissions",
@@ -264903,10 +264901,12 @@
      "private",
      "quotes",
      "sales",
+     "salespeople",
      "v_comissao_id",
      "v_pedido",
      "v_rule_id",
      "v_sdr_rule",
+     "v_taxa",
      "v_venda"
     ]
    },
@@ -425197,10 +425197,20 @@
   }
  },
  "git": {
-  "sha": "0c92f2e8d2d730d64d04d981a5f4b6fa06a99484",
+  "sha": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "a980ab3",
+    "date": "2026-12-30",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "0c92f2e",
     "date": "2026-12-30",
@@ -425573,31 +425583,24 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "8c3dfb0",
-    "date": "2026-12-29",
-    "author": "dependabot[bot]",
-    "subject": "chore(deps-dev): bump postcss from 8.5.34 to 8.5.35 (#1904)",
-    "files": [
-     "deno.lock",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    11
+    12
    ],
    [
     "package-lock.json",
-    6
+    5
    ],
    [
     "package.json",
-    6
+    5
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425606,10 +425609,6 @@
    [
     "graphify-out/manifest.json",
     4
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    3
    ],
    [
     ".release-please-manifest.json",
@@ -425629,10 +425628,6 @@
    ],
    [
     "inventario/estado/rotas.json",
-    2
-   ],
-   [
-    "deno.lock",
     2
    ],
    [
@@ -425665,6 +425660,10 @@
    ],
    [
     "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminCreditAnalysisPage.tsx",
     1
    ]
   ]

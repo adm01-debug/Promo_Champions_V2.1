@@ -63,6 +63,7 @@
 | 42 | `modo_fiscal_motivo` | `text` | sim |  |  | Por que o modo fiscal mudou, nas palavras do Financeiro. Vazio enquanto vale o da aprovacao. |
 | 43 | `credit_refusal_reason` | `text` | sim |  |  | Por que o Financeiro reprovou: credito, margem ou outro. |
 | 44 | `modo_fiscal_a_conferir` | `text` | sim |  |  | Modo fiscal que o Financeiro mandou e o Champions nao conhece, como veio. Vazio quando modo_fiscal vale. |
+| 45 | `sem_evento` | `boolean` | não | `false` |  | Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica. |
 
 
 ## Constraints

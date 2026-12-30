@@ -23,6 +23,8 @@ DECLARE
   v_produtos numeric;
   v_frete   numeric;
   v_falta   text[] := '{}';
+  -- O pedido so chega ao setor quando o Financeiro ja definiu o que e exigido e como sai a nota.
+  v_pendente_de_confirmacao boolean;
 BEGIN
   SELECT * INTO o FROM public.orders WHERE id = p_order_id;
   IF NOT FOUND THEN
@@ -37,6 +39,11 @@ BEGIN
   SELECT v.dp_colaborador_id INTO v_dp FROM private.vendedor_dp v WHERE v.salesperson_id = o.salesperson_id;
   SELECT min(e.created_at) INTO v_quando
     FROM public.order_status_events e WHERE e.order_id = o.id AND e.status = 'confirmed';
+  -- Credito aprovado e o Financeiro pode ter dito "sem sinal": o que conta e ele ter decidido.
+  v_pendente_de_confirmacao := o.credit_status = 'aprovado' AND o.credit_decided_at IS NULL;
+  IF v_pendente_de_confirmacao THEN
+    v_falta := v_falta || 'condicoes_do_financeiro'::text;
+  END IF;
 
   -- Regra do dono (14/12/2026, DD-20): venda fechada e sempre por e-mail.
   v_meio := CASE ev.source WHEN 'manual_upload' THEN 'email_anexado' WHEN 'fuxico' THEN 'email_resposta' END;
@@ -106,7 +113,9 @@ BEGIN
   IF v_empresa IS NULL THEN v_falta := v_falta || 'razao_social'::text; END IF;
   IF v_cnpj IS NULL THEN v_falta := v_falta || 'cnpj'::text; END IF;
   IF o.prazo_prometido IS NULL THEN v_falta := v_falta || 'prazo'::text; END IF;
-  IF v_tipo = 'evento' AND o.data_evento IS NULL THEN v_falta := v_falta || 'data_evento'::text; END IF;
+  -- Regra do dono (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento":
+  -- e ela que abre a conta do prazo e chega a logistica.
+  IF o.data_evento IS NULL AND NOT o.sem_evento THEN v_falta := v_falta || 'data_evento'::text; END IF;
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
@@ -153,7 +162,13 @@ BEGIN
         'razao_social', v_empresa, 'cnpj', v_cnpj,
         'inscricao_estadual', NULLIF(btrim(o.cliente_inscricao_estadual), '')),
       'pagamento', CASE WHEN NULLIF(btrim(o.condicao_pagamento), '') IS NOT NULL
-                        THEN jsonb_build_object('condicao', btrim(o.condicao_pagamento)) END,
+                          OR o.sinal_valor IS NOT NULL OR o.sinal_percentual IS NOT NULL
+                          OR o.modo_fiscal IS NOT NULL
+                        THEN jsonb_strip_nulls(jsonb_build_object(
+                          'condicao', NULLIF(btrim(o.condicao_pagamento), ''),
+                          'sinal_percentual', o.sinal_percentual,
+                          'sinal_valor', o.sinal_valor,
+                          'modo_fiscal', o.modo_fiscal)) END,
       'prazo', jsonb_build_object(
         'entrega_prometida_ate', o.prazo_prometido,
         'data_evento', o.data_evento,

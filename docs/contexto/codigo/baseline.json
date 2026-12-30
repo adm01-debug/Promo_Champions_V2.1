@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "0c92f2e8d2d730d64d04d981a5f4b6fa06a99484",
+  "commit": "a980ab3ffb23f25d265977ae10d660ee4d3c523a",
   "branch": "main",
-  "data_commit": "2026-12-30T14:21:35-03:00",
+  "data_commit": "2026-12-30T17:39:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a980ab3",
+    "data": "2026-12-30",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)"
+   },
    {
     "sha": "0c92f2e",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "3021417",
     "data": "2026-12-29",
     "assunto": "Junta o lote de dezessete versoes; retrato do banco com as tres corrigidas"
-   },
-   {
-    "sha": "a1e7a83",
-    "data": "2026-12-29",
-    "assunto": "fix(orcamentos): cortesia marcada pela gestao chega ao pedido tambem quando a linha nasce depois"
    }
   ],
   "arquivos_mudados_7d": 595,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 110
+    "mudancas": 111
    },
    {
     "pasta": "src/components/conversational",
@@ -193,13 +193,13 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 55
+    "mudancas": 56
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 110
+    "mudancas": 111
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "arquivo": "docs/API.md",
@@ -215,11 +215,11 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 32
+    "mudancas": 31
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 30
+    "mudancas": 29
    },
    {
     "arquivo": "deno.lock",
@@ -305,11 +305,11 @@
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 36
+    "commits": 37
    },
    {
     "autor": "dependabot[bot]",
-    "commits": 24
+    "commits": 23
    },
    {
     "autor": "Copilot App",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5225,
   "arquivos_codigo": 3624,
-  "linhas_codigo": 593961,
+  "linhas_codigo": 593959,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29455
+   "linhas": 29453
   },
   "src/lib": {
    "arquivos": 182,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29041
+   "linhas": 29039
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

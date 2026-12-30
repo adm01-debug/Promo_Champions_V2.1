@@ -1048,3 +1048,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270380000000 | [20270380000000_xp_da_cadencia_grava_historico](migrations/20270380000000_20270380000000_xp_da_cadencia_grava_historico.sql) | 0 |
 | 20270381000000 | [20270381000000_registra_xp_da_cadencia_sem_historico](migrations/20270381000000_20270381000000_registra_xp_da_cadencia_sem_historico.sql) | 0 |
 | 20270382000000 | [20270382000000_reset_da_liga_aceita_o_papel_do_servidor](migrations/20270382000000_20270382000000_reset_da_liga_aceita_o_papel_do_servidor.sql) | 0 |
+| 20270383000000 | [20270383000000_data_do_evento_ou_sem_evento_no_pedido](migrations/20270383000000_20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql) | 0 |

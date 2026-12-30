@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-30 18:15 UTC
+
+- **colunas** adicionado (1): `public.orders.sem_evento`
+- **functions** alterado (7): `private.cnpj_limpo(p text)`, `private.entregas_limpas(p jsonb)`, `private.pedido_formalizado_montar(p_order_id uuid)`, `private.pedido_formalizado_publicar(p_order_id uuid)`, `private.pedido_setores_pode(p_order_id uuid)`, `public.pedido_setores_gravar(p_order_id uuid, p_dados jsonb)`, `public.pedido_setores_ler(p_order_id uuid)`
+- **migrations** adicionado (1): `20270383000000_20270383000000_data_do_evento_ou_sem_evento_no_pedido`
+
 ## 2026-12-30 03:29 UTC
 
 - **functions** alterado (6): `private.add_salesperson_xp(p_salesperson_id uuid, p_xp_amount integer, p_source text)`, `public.get_app_config_number(p_key text, p_default numeric)`, `public.get_current_salesperson_id()`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.process_weekly_league_reset()`

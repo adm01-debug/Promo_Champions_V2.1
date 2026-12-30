@@ -39019,6 +39019,19 @@
         "type": "text"
       },
       {
+        "comment": "Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica.",
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sem_evento",
+        "nullable": false,
+        "position": 45,
+        "schema": "public",
+        "table": "orders",
+        "type": "boolean"
+      },
+      {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -98903,9 +98916,13 @@
             {
               "file": "supabase/migrations/20270358000000_quem_grava_cada_item.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.entregas_limpas",
@@ -99506,9 +99523,13 @@
             {
               "file": "supabase/migrations/20270358000000_quem_grava_cada_item.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.pedido_formalizado_montar",
@@ -101744,9 +101765,13 @@
             {
               "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.pedido_formalizado_publicar",
@@ -101760,7 +101785,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "1fb0d0d70f834777",
+        "definition_sha": "5dc777b95b6e69ba",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -101790,9 +101815,13 @@
             {
               "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "private.pedido_formalizado_tentar_pendentes",
@@ -102080,9 +102109,13 @@
             {
               "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar",
@@ -120725,7 +120758,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "db55ddc908ee6337",
+        "definition_sha": "adde3e8e44acb538",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -120751,9 +120784,13 @@
             {
               "file": "supabase/migrations/20270343000000_pedido_completo_para_os_setores.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar"
@@ -120766,7 +120803,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "2ebbba197409347a",
+        "definition_sha": "429fb101ed1f84a7",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167115,6 +167152,11 @@
         "name": "20270382000000_reset_da_liga_aceita_o_papel_do_servidor",
         "statements": null,
         "version": "20270382000000"
+      },
+      {
+        "name": "20270383000000_data_do_evento_ou_sem_evento_no_pedido",
+        "statements": null,
+        "version": "20270383000000"
       }
     ],
     "policies": [

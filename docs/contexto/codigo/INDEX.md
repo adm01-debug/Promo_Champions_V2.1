@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `0c92f2e8d2d730d64d04d981a5f4b6fa06a99484` (2026-12-30T14:21:35-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `a980ab3ffb23f25d265977ae10d660ee4d3c523a` (2026-12-30T17:39:12Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5225 |
 | arquivos_codigo | 3624 |
-| linhas_codigo | 593961 |
+| linhas_codigo | 593959 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -683,18 +683,18 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37675 nós · 105807 arestas · 1779 comunidades · grafo do commit `0c92f2e8`
-- comunidades maiores: Button (937), react (927), schema.sql (621), CardContent (620), public.sales (510), Parcial (501) (496), public (492), Badge (457), public.salespeople (424), Card (388), @tanstack/react-query (385), Parcial (325) (323)
+- 36662 nós · 103308 arestas · 1784 comunidades · grafo do commit `a980ab3f`
+- comunidades maiores: schema.sql (1311), Card (885), cn (707), public (638), Parcial (501) (495), Badge (477), react (455), public.sales (444), @tanstack/react-query (441), getCorsHeaders (399), Índice (394), lucide-react (388)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (110)
+- supabase/schema.sql (111)
 - inventario/estado/rotas.json (61)
-- src/integrations/supabase/types.ts (47)
+- src/integrations/supabase/types.ts (48)
 - docs/API.md (34)
-- package.json (32)
-- package-lock.json (30)
+- package.json (31)
+- package-lock.json (29)
 - deno.lock (18)
 - .github/workflows/pr-checks.yml (12)
 - scripts/db-audit/legacy-ledger-versions.txt (12)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `a980ab3` chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)
 - 2026-12-30 `0c92f2e` feat: pedido so formaliza com a data do evento ou com a marca "sem evento" (E732) (#1943)
 - 2026-12-30 `dbba1fa` fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)
 - 2026-12-30 `9c3480f` fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-29 `cf9ac1c` fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)
 - 2026-12-30 `51d6d54` chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)
 - 2026-12-30 `560be12` [DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)
-- 2026-12-29 `d7e9106` chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
