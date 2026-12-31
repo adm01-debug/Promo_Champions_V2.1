@@ -218,7 +218,7 @@ const Vendedores = () => {
                             level={gamification?.level || 1}
                             totalXP={gamification?.totalXP || 0}
                             xpProgress={gamification?.xpInLevel || 0}
-                            xpToNext={gamification?.xpToNext || 100}
+                            xpToNext={gamification?.xpToNext ?? 100}
                             levelTitle={gamification?.levelTitle || 'Iniciante'}
                             levelEmoji={gamification?.levelEmoji || '🌱'}
                             levelColor={

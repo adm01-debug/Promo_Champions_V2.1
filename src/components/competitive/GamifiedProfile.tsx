@@ -15,7 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useGamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
-import { calculateLevelFromXP, getLevelInfo } from '@/lib/xpLevels';
+import { LEVEL_THRESHOLDS, calculateLevelFromXP, getLevelInfo } from '@/lib/xpLevels';
 import { MyRaceCarMiniCard } from '@/components/profile/MyRaceCarMiniCard';
 import { XPHistoryTimeline } from '@/components/gamification/XPHistoryTimeline';
 
@@ -74,6 +74,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
     progress: xpPct,
   } = calculateLevelFromXP(profile.totalXp);
   const levelTitle = getLevelInfo(level).title;
+  const isMaxLevel = level >= LEVEL_THRESHOLDS.length;
   const leagueStyle = LEAGUE_STYLES[profile.leagueTier ?? 0] ?? SEM_LIGA;
 
   const stats = [
@@ -160,7 +161,7 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
               <div className="flex items-center justify-between text-xs text-primary-foreground/80">
                 <span>XP: {profile.totalXp.toLocaleString('pt-BR')}</span>
                 <span>
-                  Nível {level} → {level + 1}
+                  {isMaxLevel ? 'Nível máximo' : `Nível ${level} → ${level + 1}`}
                 </span>
               </div>
               <div className="h-2 bg-primary-foreground/20 rounded-full overflow-hidden">
@@ -171,9 +172,11 @@ const GamifiedProfileComponent: FC<GamifiedProfileProps> = ({ salespersonId }) =
                   className="h-full bg-primary-foreground/80 rounded-full"
                 />
               </div>
-              <p className="text-[10px] text-primary-foreground/60 text-right">
-                {xpInLevel}/{xpToNext} XP
-              </p>
+              {!isMaxLevel && (
+                <p className="text-[10px] text-primary-foreground/60 text-right">
+                  {xpInLevel}/{xpToNext} XP
+                </p>
+              )}
             </div>
           </div>
         </Card>

@@ -51,7 +51,10 @@ export function getLevelFromXP(totalXP: number): LevelInfo {
       const level = LEVELS[i];
       const xpInLevel = totalXP - level.minXP;
       const levelRange = level.maxXP - level.minXP;
-      const progressPercent = Math.min((xpInLevel / levelRange) * 100, 100);
+      // No nível máximo `maxXP` é Infinity: não há faixa a percorrer.
+      const progressPercent = Number.isFinite(levelRange)
+        ? Math.min((xpInLevel / levelRange) * 100, 100)
+        : 100;
 
       return {
         ...level,

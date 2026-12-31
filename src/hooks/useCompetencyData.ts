@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { isWonSaleStatus } from '@/constants';
+import { isWonSaleStatus, WON_SALE_STATUSES } from '@/constants';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { CompetencyData } from '@/components/analytics/CompetencyRadar';
@@ -53,7 +53,7 @@ export function useCompetencyData(salespersonId?: string) {
 
       // Qualification: qualified leads ratio
       const qualifiedSales = sales.filter(s =>
-        ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status)
+        ['qualified', 'proposal', 'negotiation', ...WON_SALE_STATUSES].includes(s.status)
       );
       const qualificationScore = Math.min(
         100,
@@ -62,7 +62,7 @@ export function useCompetencyData(salespersonId?: string) {
 
       // Negotiation: proposals/negotiations ratio
       const negotiationSales = sales.filter(s =>
-        ['negotiation', 'completed'].includes(s.status)
+        ['negotiation', ...WON_SALE_STATUSES].includes(s.status)
       );
       const negotiationScore = Math.min(
         100,

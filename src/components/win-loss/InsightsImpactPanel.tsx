@@ -1,10 +1,11 @@
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { TrendingUp, TrendingDown, Minus, Sparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useInsightsImpact } from '@/hooks/win-loss/useInsightsImpact';
 
 export function InsightsImpactPanel() {
-  const { data = [], isLoading } = useInsightsImpact();
+  const { data = [], isLoading, isError, refetch } = useInsightsImpact();
 
   return (
     <Card className="border-border/50">
@@ -20,6 +21,15 @@ export function InsightsImpactPanel() {
             {[0, 1, 2].map(i => (
               <Skeleton key={i} className="h-12" />
             ))}
+          </div>
+        ) : isError ? (
+          <div role="alert" className="space-y-2 py-6 text-center">
+            <p className="text-sm text-destructive">
+              Não foi possível carregar o impacto dos insights.
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
           </div>
         ) : !data.length ? (
           <p className="text-sm text-muted-foreground py-6 text-center">

@@ -12,6 +12,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { STATUS_LABELS } from './dealRiskCalculator';
 interface Deal {
   id: string;
   client_name: string;
@@ -27,15 +28,6 @@ interface DealContextSelectorProps {
   salespersonId: string | null;
   className?: string;
 }
-
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  lead: { label: 'Lead', color: 'bg-slate-500/20 text-slate-400' },
-  qualified: { label: 'Qualificado', color: 'bg-info/20 text-info' },
-  proposal: { label: 'Proposta', color: 'bg-rank-gold/20 text-rank-gold' },
-  negotiation: { label: 'Negociação', color: 'bg-primary/20 text-primary' },
-  closed_won: { label: 'Fechado', color: 'bg-success/20 text-success' },
-  closed_lost: { label: 'Perdido', color: 'bg-destructive/20 text-destructive' },
-};
 
 export function DealContextSelector({
   selectedDeal,

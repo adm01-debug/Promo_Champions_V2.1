@@ -38,10 +38,17 @@ vi.mock('@/integrations/supabase/client', () => {
 
 vi.mock('@/hooks/use-toast', () => ({ useToast: () => ({ toast: estado.toast }) }));
 
-// O componente passou a chamar useLimiteDeLigacoes, que depende de useAuth e
-// exige AuthProvider. O limite de ligacoes nao e o objeto deste teste.
+// useLimiteDeLigacoes depende de useAuth e exigiria AuthProvider.
+const ligacoes = vi.hoisted(() => ({ hoje: 0, idsPedidos: [] as string[] }));
 vi.mock('@/hooks/sales/useLimiteDeLigacoes', () => ({
-  useLimiteDeLigacoes: () => ({ limite: 0, ligacoesPorVenda: {}, isError: false }),
+  useLimiteDeLigacoes: (ids: string[]) => {
+    ligacoes.idsPedidos = ids;
+    return {
+      limite: 2,
+      ligacoesPorVenda: { 'sale-1': ligacoes.hoje },
+      isError: false,
+    };
+  },
 }));
 
 vi.mock('@/hooks/useCadences', () => ({
@@ -183,5 +190,15 @@ describe('TodaysCadenceTasks — alerta push/e-mail da regra de desfecho', () =>
       )
     );
     expect(estado.invoke).not.toHaveBeenCalled();
+  });
+});
+
+describe('TodaysCadenceTasks — limite de ligações por dia', () => {
+  it('avisa na tarefa de ligação do lead que já atingiu o limite', () => {
+    ligacoes.hoje = 2;
+    renderizar();
+    expect(ligacoes.idsPedidos).toEqual(['sale-1']);
+    expect(screen.getByRole('alert')).toHaveTextContent('2 hoje, máximo de 2');
+    expect(screen.getByRole('button', { name: /^Concluir$/ })).toBeEnabled();
   });
 });

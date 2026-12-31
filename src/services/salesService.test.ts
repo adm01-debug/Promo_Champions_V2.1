@@ -288,3 +288,71 @@ describe('salesService.getSales — branch gaps', () => {
     expect(result[0].statusLabel).toBe('custom_unknown_status');
   });
 });
+
+describe('salesService.getSalesPage — filtro de status', () => {
+  const rows = ['pending', 'lead', 'completed', 'won', 'closed', 'lost', 'cancelled'].map(
+    status => ({
+      id: `${status}-uuid`,
+      status,
+      amount: 1,
+      created_at: '2026-03-01T00:00:00Z',
+    })
+  );
+
+  /** Query falsa que aplica de fato os filtros de status sobre `rows`. */
+  function fakeQuery() {
+    let result = rows;
+    const query = {
+      select: () => query,
+      order: () => query,
+      eq: (_col: string, value: string) => {
+        result = result.filter(r => r.status === value);
+        return query;
+      },
+      neq: (_col: string, value: string) => {
+        result = result.filter(r => r.status !== value);
+        return query;
+      },
+      in: (_col: string, values: string[]) => {
+        result = result.filter(r => values.includes(r.status));
+        return query;
+      },
+      not: (_col: string, _op: 'in', list: string) => {
+        const excluded = list.slice(1, -1).split(',');
+        result = result.filter(r => !excluded.includes(r.status));
+        return query;
+      },
+      range: () => Promise.resolve({ data: result, error: null, count: result.length }),
+    };
+    return query;
+  }
+
+  const statusesFor = async (status?: string) => {
+    fromMock.mockImplementation(() => fakeQuery());
+    const page = await salesService.getSalesPage({ status });
+    return page.rows.map(r => r.status);
+  };
+
+  it('lista padrão esconde só as perdidas; canceladas continuam visíveis', async () => {
+    expect(await statusesFor()).toEqual([
+      'pending',
+      'lead',
+      'completed',
+      'won',
+      'closed',
+      'cancelled',
+    ]);
+  });
+
+  it('"Perdida" traz também as canceladas', async () => {
+    expect(await statusesFor('lost')).toEqual(['lost', 'cancelled']);
+  });
+
+  it('"Concluída" traz todos os status de venda ganha', async () => {
+    expect(await statusesFor('completed')).toEqual(['completed', 'won', 'closed']);
+  });
+
+  it('demais filtros continuam por igualdade', async () => {
+    expect(await statusesFor('pending')).toEqual(['pending']);
+  });
+});

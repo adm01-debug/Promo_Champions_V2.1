@@ -11243,7 +11243,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 16,
+      "arquivos_lidos": 19,
       "hooks": [
         {
           "nome": "useAuth",
@@ -11264,6 +11264,10 @@
         {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useLeadAssignment",
+          "arquivo": "src/hooks/useLeadAssignment.ts"
         },
         {
           "nome": "useLeadAssignments",
@@ -11309,6 +11313,7 @@
         "lead_routing_rules",
         "login_attempts",
         "rate_limit_logs",
+        "sales",
         "salespeople",
         "user_roles"
       ],
@@ -21383,6 +21388,7 @@
     "useLeadAssignment": {
       "arquivo": "src/hooks/useLeadAssignment.ts",
       "urls": [
+        "/lead-routing",
         "/revenue-intelligence"
       ]
     },

@@ -70,6 +70,51 @@ BEGIN
     RAISE EXCEPTION 'leitura_do_motivo_parou_de_usar_a_regra';
   END IF;
 
+
+  -- ---------------------------------------------------------------
+  -- Defeito 1 (rejeicao do coordenador): alguem tem de GRAVAR o sinal.
+  -- Sem tratador do evento do Finance, o primeiro pedido com sinal nunca
+  -- mais produziria.
+  -- ---------------------------------------------------------------
+  IF position('sinal.pago' in pg_get_functiondef('public.eventos_tratador_do_sistema(uuid)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'roteador_de_eventos_perdeu_o_sinal_do_financeiro';
+  END IF;
+
+  IF position('sinal_tratar_evento' in pg_get_functiondef('public.eventos_tratador_do_sistema(uuid)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'roteador_de_eventos_nao_chama_o_tratador_do_sinal';
+  END IF;
+
+  IF position('insert into public.pedido_fato' in lower(pg_get_functiondef('public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid)'::regprocedure))) = 0 THEN
+    RAISE EXCEPTION 'confirmacao_do_sinal_nao_deixa_trilha';
+  END IF;
+
+  -- ---------------------------------------------------------------
+  -- Defeito 2: o gatilho so via UPDATE; pedido criado ja em preparing
+  -- passava livre. O evento do gatilho tem de cobrir INSERT.
+  -- ---------------------------------------------------------------
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+     JOIN pg_class c ON c.oid = t.tgrelid
+     JOIN pg_proc p ON p.oid = t.tgfoid
+    WHERE c.relname = 'orders' AND p.proname = 'orders_exige_sinal_e_modo_fiscal'
+      AND NOT t.tgisinternal AND (t.tgtype & 4) = 4
+  ) THEN
+    RAISE EXCEPTION 'gatilho_do_sinal_nao_pega_pedido_criado_em_producao';
+  END IF;
+
+  -- ---------------------------------------------------------------
+  -- Defeito 3: a trava nasce DESLIGADA. modo_fiscal so chega pelo evento
+  -- do Finance, que espera o clique do dono; ligada hoje, travaria todo
+  -- pedido sem saida.
+  -- ---------------------------------------------------------------
+  IF (SELECT lower(btrim(value #>> '{}')) FROM public.app_config WHERE key = 'e378_trava_de_producao') IS DISTINCT FROM 'desligada' THEN
+    RAISE EXCEPTION 'trava_do_sinal_nasceu_ligada_ou_sem_chave';
+  END IF;
+
+  IF position('trava_de_producao_ligada' in pg_get_functiondef('private.orders_exige_sinal_e_modo_fiscal()'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'gatilho_do_sinal_ignora_a_chave_que_liga_a_trava';
+  END IF;
+
   RAISE NOTICE 'trava do sinal e do modo fiscal confere';
 END
 $t$;

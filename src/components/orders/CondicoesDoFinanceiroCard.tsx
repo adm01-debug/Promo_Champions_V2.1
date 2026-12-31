@@ -75,7 +75,10 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
             {pedido.modo_fiscal_a_conferir}".
           </p>
         )}
-        {(!pedido.modo_fiscal || (pedido.sinal_valor != null && Number(pedido.sinal_valor) > 0 && !pedido.sinal_pago_em)) && (
+        {(!pedido.modo_fiscal ||
+          (pedido.sinal_valor != null &&
+            Number(pedido.sinal_valor) > 0 &&
+            !pedido.sinal_pago_em)) && (
           <p className="text-status-warning">
             Este pedido nao vai para producao enquanto o que falta aqui nao for resolvido.
           </p>

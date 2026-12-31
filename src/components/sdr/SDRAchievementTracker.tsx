@@ -6,6 +6,7 @@ import {
   useAllSalespeopleXP,
   calculateLevelFromXP,
   getLevelInfo,
+  LEVEL_THRESHOLDS,
 } from '@/hooks/gamification/useSalespersonXP';
 import { useSalespersonStreak } from '@/hooks/gamification/useAchievements';
 
@@ -41,6 +42,7 @@ export const SDRAchievementTracker = () => {
   const { level, xpInLevel, xpToNext, progress } = calculateLevelFromXP(topSdr.total_xp);
   const xpRemaining = Math.max(0, xpToNext - xpInLevel);
   const levelInfo = getLevelInfo(level);
+  const isMaxLevel = level >= LEVEL_THRESHOLDS.length;
 
   return (
     <Card className="glass border-primary/20 overflow-hidden relative group">
@@ -79,7 +81,9 @@ export const SDRAchievementTracker = () => {
                   <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  Faltam {xpRemaining.toLocaleString('pt-BR')} XP para o Nível {level + 1}
+                  {isMaxLevel
+                    ? 'Nível máximo'
+                    : `Faltam ${xpRemaining.toLocaleString('pt-BR')} XP para o Nível ${level + 1}`}
                 </p>
               </div>
               <div className="text-right">
@@ -112,7 +116,7 @@ export const SDRAchievementTracker = () => {
               <div className="p-2 rounded-lg bg-primary/10 border border-primary/30 flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-primary" />
                 <span className="text-[10px] font-bold text-primary italic">
-                  PRÓXIMO: Nível {level + 1}
+                  {isMaxLevel ? 'Nível máximo' : `PRÓXIMO: Nível ${level + 1}`}
                 </span>
               </div>
             </div>

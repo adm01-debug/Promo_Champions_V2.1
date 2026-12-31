@@ -9,8 +9,9 @@
 --
 -- Roda dentro de BEGIN/ROLLBACK proprio; nao deixa estado.
 --
--- pre-migration: SELECT (to_regclass('public.edge_call_failures') IS NOT NULL
--- pre-migration:         AND to_regprocedure('public.fn_convert_quote_to_sale(uuid)') IS NOT NULL)::int
+-- pre-migration: SELECT (to_regclass('public.edge_call_failures') IS NOT NULL AND to_regprocedure('public.fn_convert_quote_to_sale(uuid)') IS NOT NULL)::int
+-- A prova de fogo converte um orcamento de verdade: sem o ROLLBACK do fim, ele viraria venda.
+BEGIN;
 DO $$
 DECLARE
   v_uid   uuid;
@@ -41,8 +42,8 @@ BEGIN
   IF v_uid IS NULL THEN RAISE EXCEPTION 'sem_admin_para_o_teste'; END IF;
 
   SELECT q.id INTO v_quote FROM public.quotes q
-   WHERE q.sale_id IS NULL AND q.status <> 'converted'
-     AND EXISTS (SELECT 1 FROM public.quote_items qi WHERE qi.quote_id = q.id)
+   WHERE q.sale_id IS NULL AND q.status IN ('accepted', 'approved', 'won')
+     AND abs(q.total_value - (SELECT sum(qi.total_price) FROM public.quote_items qi WHERE qi.quote_id = q.id)) < 0.01
    ORDER BY q.created_at LIMIT 1;
   IF v_quote IS NULL THEN
     RAISE NOTICE 'teste_parcial: nenhum orcamento livre para a prova de fogo';
@@ -68,3 +69,4 @@ BEGIN
     RAISE EXCEPTION 'contagem_de_falhas_regrediu';
   END IF;
 END $$;
+ROLLBACK;
