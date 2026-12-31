@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "a2c293c9e0bb4bac98a33e3ede8d4f4c01b032bb",
+  "commit": "b77e517d2b077ba9133c1e366d92d4394ec432bb",
   "branch": "main",
-  "data_commit": "2026-12-31T08:51:34-03:00",
+  "data_commit": "2026-12-31T09:48:15-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b77e517",
+    "data": "2026-12-31",
+    "assunto": "fix: traz o que só existia em branches antigas antes da limpeza (#1980)"
+   },
    {
     "sha": "a2c293c",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "77956b2",
     "data": "2026-12-30",
     "assunto": "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)"
-   },
-   {
-    "sha": "ca0d671",
-    "data": "2026-12-30",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)"
    }
   ],
-  "arquivos_mudados_7d": 627,
+  "arquivos_mudados_7d": 628,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -266,6 +266,10 @@
     "mudancas": 8
    },
    {
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 8
+   },
+   {
     "arquivo": "scripts/automation.config.json",
     "mudancas": 7
    },
@@ -282,10 +286,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "scripts/check-migrations.mjs",
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 6
    }
   ],
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5249,
+  "arquivos_total": 5250,
   "arquivos_codigo": 3629,
-  "linhas_codigo": 594605,
+  "linhas_codigo": 594630,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,7 +332,7 @@
   "tabelas": 470,
   "migrations": 1036,
   "cron_jobs": 81,
-  "testes": 845,
+  "testes": 846,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1627,
-   "linhas": 244716
+   "linhas": 244755
   },
   "src/config": {
    "arquivos": 7,
@@ -716,7 +716,7 @@
   },
   "supabase/functions": {
    "arquivos": 498,
-   "linhas": 97296
+   "linhas": 97282
   },
   "tailwind.config.ts": {
    "arquivos": 1,

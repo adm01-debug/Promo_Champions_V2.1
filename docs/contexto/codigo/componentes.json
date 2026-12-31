@@ -11335,7 +11335,7 @@
     "EnvioParcialCard"
    ],
    "export_default": null,
-   "linhas": 211,
+   "linhas": 213,
    "dominio": "components/orders",
    "hooks_locais": [
     "useAuth",

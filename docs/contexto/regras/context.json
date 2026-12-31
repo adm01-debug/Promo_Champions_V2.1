@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "a2c293c9e0bb4bac98a33e3ede8d4f4c01b032bb",
+  "sha": "b77e517d2b077ba9133c1e366d92d4394ec432bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 12:39 UTC",
-  "files_total": 5254,
-  "code_files": 4786,
-  "code_lines": 695726
+  "generated_at": "2026-12-31 13:06 UTC",
+  "files_total": 5255,
+  "code_files": 4787,
+  "code_lines": 695830
  },
  "version": "1.3.2",
- "facts_hash": "f2306c5e84e6b312",
+ "facts_hash": "83382c2277b19786",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1852,
    ".ts": 1674,
-   ".sql": 1157,
+   ".sql": 1158,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87141,6 +87141,7 @@
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
+   "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
    "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
@@ -145818,7 +145819,7 @@
   {
    "module": "src/components",
    "files": 1627,
-   "lines": 244715,
+   "lines": 244754,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -147355,7 +147356,7 @@
   {
    "module": "supabase/functions",
    "files": 498,
-   "lines": 97296,
+   "lines": 97282,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -147836,8 +147837,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 99,
-   "lines": 11232,
+   "files": 100,
+   "lines": 11311,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147881,6 +147882,7 @@
     "supabase/tests/desfecho_da_venda_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "supabase/tests/etapas_do_pedido_assertions.sql",
+    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
     "supabase/tests/follow_up_rotina_diaria_assertions.sql",
     "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
@@ -147922,8 +147924,7 @@
     "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
     "supabase/tests/situacao_da_conta_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
-    "supabase/tests/supply_outbox_estado.sql",
-    "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql"
+    "supabase/tests/supply_outbox_estado.sql"
    ]
   },
   {
@@ -221330,6 +221331,14 @@
     "name": "não chama o envio quando a regra não tem template"
    },
    {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "TodaysCadenceTasks — limite de ligações por dia"
+   },
+   {
+    "file": "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "name": "avisa na tarefa de ligação do lead que já atingiu o limite"
+   },
+   {
     "file": "src/components/cadences/quote/QuoteCadenceCard.test.tsx",
     "name": "QuoteCadenceCard — prioridade do follow-up"
    },
@@ -223500,6 +223509,10 @@
    {
     "file": "src/components/orders/EnvioParcialCard.test.tsx",
     "name": "envia os itens escolhidos com o motivo"
+   },
+   {
+    "file": "src/components/orders/EnvioParcialCard.test.tsx",
+    "name": "frete não é peça: não aparece na lista do que pode sair"
    },
    {
     "file": "src/components/orders/EnvioParcialCard.test.tsx",
@@ -333519,13 +333532,13 @@
   },
   "src/components/cadences/TodaysCadenceTasks.test.tsx": {
    "path": "src/components/cadences/TodaysCadenceTasks.test.tsx",
-   "lines": 188,
+   "lines": 205,
    "is_test": true,
    "errors": [
+    ")).toHaveTextContent(",
     ", {\n      body: { task_id: "
    ],
    "rule_comments": [
-    "exige AuthProvider. O limite de ligacoes nao e o objeto deste teste.",
     "Regra configurada na tela: \"Tentar em 4h (Max 3)\"."
    ],
    "tests": [
@@ -333534,7 +333547,9 @@
     "não chama a retentativa quando a regra do desfecho é outra",
     "TodaysCadenceTasks — alerta push/e-mail da regra de desfecho",
     "pede o envio só pela tarefa e avisa quando a janela barra",
-    "não chama o envio quando a regra não tem template"
+    "não chama o envio quando a regra não tem template",
+    "TodaysCadenceTasks — limite de ligações por dia",
+    "avisa na tarefa de ligação do lead que já atingiu o limite"
    ]
   },
   "src/components/cadences/TodaysCadenceTasks.tsx": {
@@ -342353,7 +342368,7 @@
   },
   "src/components/orders/EnvioParcialCard.test.tsx": {
    "path": "src/components/orders/EnvioParcialCard.test.tsx",
-   "lines": 118,
+   "lines": 138,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -342362,6 +342377,7 @@
     "EnvioParcialCard",
     "só desconta do saldo o que foi autorizado",
     "envia os itens escolhidos com o motivo",
+    "frete não é peça: não aparece na lista do que pode sair",
     "não deixa enviar quantidade acima do saldo",
     "com um pendente, não abre outro e mostra o motivo que o banco devolveu",
     "pedido já despachado não oferece envio parcial",
@@ -342371,7 +342387,7 @@
   },
   "src/components/orders/EnvioParcialCard.tsx": {
    "path": "src/components/orders/EnvioParcialCard.tsx",
-   "lines": 211,
+   "lines": 213,
    "exports": [
     "function EnvioParcialCard"
    ],
@@ -409310,7 +409326,7 @@
   },
   "supabase/functions/receive-credit-decision/index.ts": {
    "path": "supabase/functions/receive-credit-decision/index.ts",
-   "lines": 224,
+   "lines": 221,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -410156,7 +410172,7 @@
   },
   "supabase/functions/receive-quote-webhook/index.ts": {
    "path": "supabase/functions/receive-quote-webhook/index.ts",
-   "lines": 476,
+   "lines": 465,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -422312,6 +422328,14 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql": {
+   "path": "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
+   "lines": 77,
+   "is_test": true,
+   "rule_comments": [
+    "' = any (tipos) limit 1;"
+   ]
+  },
   "supabase/tests/follow_up_rotina_diaria_assertions.sql": {
    "path": "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "lines": 139,
@@ -422447,7 +422471,7 @@
   },
   "supabase/tests/par_com_o_dp_assertions.sql": {
    "path": "supabase/tests/par_com_o_dp_assertions.sql",
-   "lines": 167,
+   "lines": 169,
    "is_test": true,
    "rule_comments": [
     "FROM public.colaborador_dp_listar() LIMIT 2) l WHERE situacao = 'retirado_sem_par'), 'e os dois ficam no alto da lista');"
@@ -425088,10 +425112,25 @@
   }
  },
  "git": {
-  "sha": "a2c293c9e0bb4bac98a33e3ede8d4f4c01b032bb",
+  "sha": "b77e517d2b077ba9133c1e366d92d4394ec432bb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b77e517",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: traz o que só existia em branches antigas antes da limpeza (#1980)",
+    "files": [
+     "src/components/cadences/TodaysCadenceTasks.test.tsx",
+     "src/components/orders/EnvioParcialCard.test.tsx",
+     "src/components/orders/EnvioParcialCard.tsx",
+     "supabase/functions/receive-credit-decision/index.ts",
+     "supabase/functions/receive-quote-webhook/index.ts",
+     "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
+     "supabase/tests/par_com_o_dp_assertions.sql"
+    ]
+   },
    {
     "sha": "a2c293c",
     "date": "2026-12-31",
@@ -425405,22 +425444,12 @@
      "supabase/schema.sql",
      "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql"
     ]
-   },
-   {
-    "sha": "a980ab3",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    6
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425447,12 +425476,40 @@
     3
    ],
    [
-    "src/integrations/supabase/types.ts",
-    3
-   ],
-   [
     "scripts/run-sql-tests.sh",
     2
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
+   ],
+   [
+    "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    1
+   ],
+   [
+    "src/components/orders/EnvioParcialCard.test.tsx",
+    1
+   ],
+   [
+    "src/components/orders/EnvioParcialCard.tsx",
+    1
+   ],
+   [
+    "supabase/functions/receive-credit-decision/index.ts",
+    1
+   ],
+   [
+    "supabase/functions/receive-quote-webhook/index.ts",
+    1
+   ],
+   [
+    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
+    1
+   ],
+   [
+    "supabase/tests/par_com_o_dp_assertions.sql",
+    1
    ],
    [
     "PENDENCIAS.md",
@@ -425468,34 +425525,6 @@
    ],
    [
     "src/components/lead-routing/CapacityDashboard.test.tsx",
-    1
-   ],
-   [
-    "src/pages/LeadRoutingPage.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
-    1
-   ],
-   [
-    "supabase/tests/conferencia_do_barramento_assertions.sql",
-    1
-   ],
-   [
-    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
-    1
-   ],
-   [
-    "scripts/db-audit/versoes-ja-aplicadas.json",
-    1
-   ],
-   [
-    "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
-    1
-   ],
-   [
-    "supabase/tests/create_channel_credential_assertions.sql",
     1
    ]
   ]

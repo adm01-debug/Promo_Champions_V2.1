@@ -5105,7 +5105,7 @@
    "nome": "receive-credit-decision",
    "entrada": "supabase/functions/receive-credit-decision/index.ts",
    "arquivos": 3,
-   "linhas": 433,
+   "linhas": 430,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
@@ -5273,7 +5273,7 @@
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
    "arquivos": 7,
-   "linhas": 863,
+   "linhas": 852,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",

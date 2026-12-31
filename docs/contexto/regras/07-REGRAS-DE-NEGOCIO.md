@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `a2c293c9e0` · branch `main` · 2026-12-31 12:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b77e517d2b` · branch `main` · 2026-12-31 13:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5164,7 +5164,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5272 testes em 712 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5275 testes em 712 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5332,6 +5332,7 @@ _nenhum item encontrado_
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/orders/AlteracaoPedidoCard.test.tsx` | 9 | AlteracaoPedidoCard · manda só o que mudou e mostra o total novo antes de enviar · mostra até quando as áreas decidem e avisa quando passou · sem mudança, ou com quantidade apagada, não envia … |
+| `src/components/orders/EnvioParcialCard.test.tsx` | 9 | EnvioParcialCard · só desconta do saldo o que foi autorizado · envia os itens escolhidos com o motivo · frete não é peça: não aparece na lista do que pode sair … |
 | `src/components/orders/PedirExcecaoComercial.test.tsx` | 9 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · pedido mínimo fala em orçamento, não em pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
 | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx` | 9 | AvaliacaoDaAlcadaDoDesconto · pede a avaliacao ao banco quando o dialogo abre com desconto · nao chama a RPC com o dialogo fechado · nao chama a RPC sem desconto nem com percentual invalido … |
@@ -5362,9 +5363,9 @@ _nenhum item encontrado_
 | `src/components/admin/BackendAutomationMonitor.test.tsx` | 8 | BackendAutomationMonitor — reatribuição automática · só conta antes de confirmar e mostra quantos clientes mudam · cancelar não reatribui ninguém · desligada nas configurações: avisa e não deixa confirmar … |
 | `src/components/analytics/ABCMatrixShift.test.ts` | 8 | buildAbcMatrixShifts · não gera nada quando falta uma das janelas · ignora cliente que não mudou de classe · ignora cliente ausente de uma das janelas (sem comparação possível) … |
 | `src/components/analytics/WeeklyPerformanceComparison.test.tsx` | 8 | WeeklyPerformanceComparison · mostra carregando sem inventar número enquanto a consulta não resolve · mostra mensagem de erro em vez de números quando a consulta falha · mostra os números reais quando a consulta responde … |
+| `src/components/cadences/TodaysCadenceTasks.test.tsx` | 8 | TodaysCadenceTasks — regra de desfecho  · executa a retentativa no banco em vez de só registrar log · não chama a retentativa quando a regra do desfecho é outra · TodaysCadenceTasks — alerta push/e-mail da regra de desfecho … |
 | `src/components/customer-success/ExpansionPlaybooksPanel.test.tsx` | 8 | ExpansionPlaybooksPanel · avisa que sem playbook a detecção não cria oportunidade · lista o playbook com o gatilho em português e a ação sugerida · marca o playbook cujo gatilho o detector não avalia … |
 | `src/components/orders/CancelamentoPedidoCard.test.tsx` | 8 | cancelamento do pedido · pede com motivo e o que o cliente escreveu · quem decide lê o que acontece com o sinal; recusar exige observação · compra feita nesse meio-tempo: diz que nada foi cancelado … |
-| `src/components/orders/EnvioParcialCard.test.tsx` | 8 | EnvioParcialCard · só desconta do saldo o que foi autorizado · envia os itens escolhidos com o motivo · não deixa enviar quantidade acima do saldo … |
 | `src/components/purchase-intelligence/IntelligenceSettings.test.tsx` | 8 | IntelligenceSettings — diálogo que persiste parâmetros (etapa 107) · exibe os percentuais atuais em vez de texto fixo · salva o novo limiar de churn ao mover o slider · salva a frequência escolhida no seletor … |
 | `src/components/quotes/RegistrarAprovacaoDialog.test.tsx` | 8 | RegistrarAprovacaoDialog · sem prova mostra o estado vazio e não oferece confirmação · com prova corporativa o vendedor confirma a aprovação · e-mail gratuito fica bloqueado e o vendedor não vê a liberação … |
 | `src/components/security/MinhaAtividadeSeguranca.test.tsx` | 8 | MinhaAtividadeSeguranca · mostra sessões com resumo do navegador e IP · avisa quando não há atividade em cada aba · mostra acessos a dados e tentativas de MFA com resultado … |
@@ -5452,7 +5453,6 @@ _nenhum item encontrado_
 | `src/components/analytics/cohortChurnFalhaDeLeitura.test.tsx` | 6 | CohortAnalysis · ignora venda apagada ao medir retenção · falha de leitura avisa em vez de  · ChurnPredictionPanelConectado … |
 | `src/components/cadences/CadenceVersionHistoryDialog.test.tsx` | 6 | resumirVersao · conta as etapas e a janela de envio do retrato gravado · aguenta retrato incompleto sem quebrar · horaParaInput … |
 | `src/components/cadences/MergeTagPicker.test.tsx` | 6 | MergeTagPicker — aviso de variável desconhecida · avisa, sem abrir o popover, quando o template tem tag fora do catálogo · conta no plural e lista as tags erradas na dica · não avisa quando todas as variáveis existem … |
-| `src/components/cadences/TodaysCadenceTasks.test.tsx` | 6 | TodaysCadenceTasks — regra de desfecho  · executa a retentativa no banco em vez de só registrar log · não chama a retentativa quando a regra do desfecho é outra · TodaysCadenceTasks — alerta push/e-mail da regra de desfecho … |
 | `src/components/clients/Client360View.filtro30dias.test.tsx` | 6 | Client360View — filtro rápido  · recorta o histórico na janela de 30 dias ao clicar no chip · outro chip rápido não herda a janela de 30 dias · filterOrders — recorte por data … |
 | `src/components/clients/clientInteractionsEscritor.guard.test.ts` | 6 | send-quote-to-client: registro da proposta na timeline do cliente · grava apenas colunas que existem em client_interactions · preenche  · não volta a usar os nomes errados que quebraram o registro … |
 | `src/components/coaching/opportunities/CoachingTeamBenchmarksCard.test.tsx` | 6 | CoachingTeamBenchmarksCard · mostra média, top 25% e amostra vindos de coaching_skill_benchmarks · falha de leitura avisa em vez de dizer que a régua não foi calculada · sem linha nenhuma mostra o estado vazio de verdade … |

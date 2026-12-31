@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 845,
+ "total": 846,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -891,11 +891,11 @@
   {
    "arquivo": "src/components/cadences/TodaysCadenceTasks.test.tsx",
    "tipo": "unit",
-   "linhas": 188,
+   "linhas": 205,
    "testa": [
     "src/components/cadences/TodaysCadenceTasks.tsx"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/components/clients/Client360HealthNbaSection.test.tsx",
@@ -1683,12 +1683,12 @@
   {
    "arquivo": "src/components/orders/EnvioParcialCard.test.tsx",
    "tipo": "unit",
-   "linhas": 118,
+   "linhas": 138,
    "testa": [
     "src/components/orders/EnvioParcialCard.tsx",
     "src/hooks/orders/useEnvioParcial.ts"
    ],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/components/orders/EtapasDoPedidoCard.test.tsx",
@@ -6782,6 +6782,7 @@
   "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
   "supabase/tests/etapas_do_pedido_assertions.sql",
+  "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
   "supabase/tests/follow_up_rotina_diaria_assertions.sql",
   "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
