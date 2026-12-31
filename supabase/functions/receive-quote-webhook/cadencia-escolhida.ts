@@ -70,9 +70,10 @@ export async function aplicarCadenciaEscolhida(
   const outras = abertas.filter((m) => m.cadence_id !== escolhida).map((m) => m.id as string);
 
   if (outras.length > 0) {
-    // chunked-in-lint-ignore-next-line -- um orçamento tem uma ou duas matrículas abertas
     const { data: feitas, error: feitasErr } = await supabase
-      .from("cadence_tasks").select("id").in("prospect_cadence_id", outras).neq("status", "pending").limit(1);
+      .from("cadence_tasks").select("id")
+      // chunked-in-lint-ignore-next-line -- um orçamento tem uma ou duas matrículas abertas
+      .in("prospect_cadence_id", outras).neq("status", "pending").limit(1);
     if (feitasErr) return falhou(feitasErr);
     if ((feitas ?? []).length > 0) {
       return `${campo} ignorada: o follow-up deste orçamento já começou; a troca é feita no Champions`;
@@ -95,10 +96,10 @@ export async function aplicarCadenciaEscolhida(
       if (entraErr) return falhou(entraErr);
     }
     if (outras.length > 0) {
-      // chunked-in-lint-ignore-next-line -- idem
       const { error: saiErr } = await supabase
         .from("prospect_cadences")
         .update({ status: "cancelled", completed_at: new Date().toISOString() })
+        // chunked-in-lint-ignore-next-line -- idem
         .in("id", outras);
       if (saiErr) return falhou(saiErr);
     }
