@@ -1,4 +1,4 @@
--- pre-migration: 20270388000000
+-- pre-migration: SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version = '20270388000000'
 --
 -- Guarda da conferencia do barramento: a passagem 0.23.0 -> 0.23.1 perdeu o
 -- `to_regprocedure` da conferencia de permissoes (ver o cabecalho da migration

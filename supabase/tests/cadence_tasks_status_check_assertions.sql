@@ -1,9 +1,4 @@
--- pre-migration: SELECT CASE WHEN EXISTS (
---   SELECT 1 FROM pg_constraint c
---   JOIN pg_class t ON t.oid = c.conrelid
---   WHERE t.relname = 'cadence_tasks' AND c.conname = 'cadence_tasks_status_check'
---     AND pg_get_constraintdef(c.oid) LIKE '%processing%'
--- ) THEN 1 ELSE 0 END
+-- pre-migration: SELECT count(*) FROM pg_constraint WHERE conrelid = 'public.cadence_tasks'::regclass AND conname = 'cadence_tasks_status_check' AND pg_get_constraintdef(oid) LIKE '%processing%'
 --
 -- EX-05: claim_pending_cadence_tasks grava 'processing' e a edge
 -- process-cadence-tasks grava 'failed' em cadence_tasks.status. A CHECK
