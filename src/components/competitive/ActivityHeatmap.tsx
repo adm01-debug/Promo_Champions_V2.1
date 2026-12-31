@@ -19,14 +19,16 @@ const ActivityHeatmapComponent: FC = () => {
       const since = new Date();
       since.setDate(since.getDate() - 90);
 
-      const data = await fetchAllRows<{ created_at: string }>((from, to) =>
-        supabase
-          .from('activities')
-          .select('created_at')
-          .is('deleted_at', null)
-          .gte('created_at', since.toISOString())
-          .range(from, to),
-      { label: 'ActivityHeatmap/activities' });
+      const data = await fetchAllRows<{ created_at: string }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('created_at')
+            .is('deleted_at', null)
+            .gte('created_at', since.toISOString())
+            .range(from, to),
+        { label: 'ActivityHeatmap/activities' }
+      );
 
       // Build heatmap grid [day][hour]
       const grid: number[][] = Array.from({ length: 7 }, () => Array(12).fill(0));

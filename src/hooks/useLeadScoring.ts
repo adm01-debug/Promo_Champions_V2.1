@@ -65,7 +65,11 @@ export const useLeadScoring = (leadId?: string) => {
       // Get clients
       // lead_score_history passa de 2.000 linhas: sem paginar, o PostgREST corta
       // em 1.000 e os leads mais recentes ficam sem nenhum ponto de tendencia.
-      const trends = await fetchAllRows<{ sale_id: string; score: number; recorded_at: string }>(
+      const trends = await fetchAllRows<{
+        sale_id: string;
+        score: number;
+        recorded_at: string;
+      }>(
         (from, to) =>
           supabase
             .from('lead_score_history')

@@ -37,7 +37,11 @@ export function useActivityQualityScore() {
 
       const [spResult, activities] = await Promise.all([
         supabase.from('salespeople').select('id, name, avatar_url').eq('is_active', true),
-        fetchAllRows<{ salesperson_id: string | null; activity_type: string; outcome: string }>(
+        fetchAllRows<{
+          salesperson_id: string | null;
+          activity_type: string;
+          outcome: string;
+        }>(
           (from, to) =>
             supabase
               .from('activities')
@@ -46,7 +50,7 @@ export function useActivityQualityScore() {
               .gte('created_at', monthStart.toISOString())
               .lte('created_at', monthEnd.toISOString())
               .range(from, to),
-          { label: 'useActivityQualityScore/activities' },
+          { label: 'useActivityQualityScore/activities' }
         ),
       ]);
 

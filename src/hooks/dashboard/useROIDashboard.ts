@@ -112,7 +112,7 @@ export function useROIDashboard(periodMonths: number = 3) {
             .is('deleted_at', null)
             .gte('created_at', startDate)
             .range(from, to),
-        { label: 'useROIDashboard/activities' },
+        { label: 'useROIDashboard/activities' }
       );
     },
   });

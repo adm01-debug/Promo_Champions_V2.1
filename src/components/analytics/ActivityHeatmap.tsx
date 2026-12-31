@@ -84,15 +84,17 @@ export function ActivityHeatmap({
     queryFn: async () => {
       if (!salesperson?.id) return [];
       const startDate = subDays(new Date(), DAYS_TO_SHOW);
-      const data = await fetchAllRows<{ created_at: string }>((from, to) =>
-        supabase
-          .from('activities')
-          .select('created_at')
-          .is('deleted_at', null)
-          .eq('salesperson_id', salesperson.id)
-          .gte('created_at', startDate.toISOString())
-          .range(from, to),
-      { label: 'ActivityHeatmap/activities' });
+      const data = await fetchAllRows<{ created_at: string }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('created_at')
+            .is('deleted_at', null)
+            .eq('salesperson_id', salesperson.id)
+            .gte('created_at', startDate.toISOString())
+            .range(from, to),
+        { label: 'ActivityHeatmap/activities' }
+      );
       const countMap = new Map<string, number>();
       data.forEach(a => {
         const key = format(new Date(a.created_at), 'yyyy-MM-dd');

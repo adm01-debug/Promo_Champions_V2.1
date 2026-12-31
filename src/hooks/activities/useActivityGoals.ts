@@ -82,7 +82,10 @@ export function useActivityGoalProgress() {
       if (goalsError) throw goalsError;
 
       // Fetch today's activities
-      const activities = await fetchAllRows<{ salesperson_id: string | null; activity_type: string }>(
+      const activities = await fetchAllRows<{
+        salesperson_id: string | null;
+        activity_type: string;
+      }>(
         (from, to) =>
           supabase
             .from('activities')
@@ -91,7 +94,7 @@ export function useActivityGoalProgress() {
             .gte('created_at', dayStart)
             .lte('created_at', dayEnd)
             .range(from, to),
-        { label: 'useActivityGoals/activities' },
+        { label: 'useActivityGoals/activities' }
       );
 
       // Calculate progress for each salesperson

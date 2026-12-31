@@ -8,9 +8,15 @@
 export function erroLegivel(error: unknown): Error {
   if (error instanceof Error) return error;
   if (error && typeof error === 'object') {
-    const e = error as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown };
+    const e = error as {
+      message?: unknown;
+      code?: unknown;
+      details?: unknown;
+      hint?: unknown;
+    };
     const detalhe = [e.code, e.details, e.hint].filter(Boolean).join(' | ');
-    const mensagem = typeof e.message === 'string' && e.message ? e.message : 'erro sem mensagem';
+    const mensagem =
+      typeof e.message === 'string' && e.message ? e.message : 'erro sem mensagem';
     return Object.assign(new Error(detalhe ? `${mensagem} (${detalhe})` : mensagem), {
       causa: error,
     });

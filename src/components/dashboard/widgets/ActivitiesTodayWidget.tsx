@@ -15,7 +15,11 @@ export const ActivitiesTodayWidget = React.memo(function ActivitiesTodayWidget()
   const { data, isLoading } = useQuery({
     queryKey: ['activities-today-widget', salesperson?.id, today],
     queryFn: async () => {
-      const data = await fetchAllRows<{ id: string; activity_type: string; outcome: string | null }>(
+      const data = await fetchAllRows<{
+        id: string;
+        activity_type: string;
+        outcome: string | null;
+      }>(
         (from, to) =>
           supabase
             .from('activities')
@@ -25,7 +29,7 @@ export const ActivitiesTodayWidget = React.memo(function ActivitiesTodayWidget()
             .gte('created_at', `${today}T00:00:00`)
             .lte('created_at', `${today}T23:59:59`)
             .range(from, to),
-        { label: 'ActivitiesTodayWidget/activities' },
+        { label: 'ActivitiesTodayWidget/activities' }
       );
       return data;
     },

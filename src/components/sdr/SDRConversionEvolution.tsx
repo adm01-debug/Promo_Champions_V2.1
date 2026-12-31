@@ -99,7 +99,7 @@ const useSDRConversionEvolution = (period: PeriodFilter) => {
               sdrs.map(s => s.id)
             )
             .range(from, to),
-        { label: 'SDRConversionEvolution/activities' },
+        { label: 'SDRConversionEvolution/activities' }
       );
       // chunked-in-safe: salesperson_id agregado; not .in on high-card
       const { data: sales } = await supabase

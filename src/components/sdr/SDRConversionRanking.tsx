@@ -75,7 +75,11 @@ function useSDRConversionRanking(period: PeriodFilter) {
 
       // Fetch activities (meetings scheduled) and sales data in parallel
       const [activities, salesResult] = await Promise.all([
-        fetchAllRows<{ salesperson_id: string | null; activity_type: string; outcome: string | null }>(
+        fetchAllRows<{
+          salesperson_id: string | null;
+          activity_type: string;
+          outcome: string | null;
+        }>(
           (from, to) =>
             supabase
               .from('activities')
@@ -88,7 +92,7 @@ function useSDRConversionRanking(period: PeriodFilter) {
               .gte('created_at', range.start.toISOString())
               .lte('created_at', range.end.toISOString())
               .range(from, to),
-          { label: 'SDRConversionRanking/activities' },
+          { label: 'SDRConversionRanking/activities' }
         ),
         supabase
           .from('sales')
