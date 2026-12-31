@@ -85,9 +85,19 @@ jobs:
               *) echo "::warning::ignorando nome fora do padrao: $file"; continue ;;
             esac
             echo "disparando apply-migration para $file"
-            gh workflow run apply-migration.yml --ref main \
-              -f "migration_file=$file" -f dry_run=false
+            # A anterior do mesmo push (em ordem de versao) precisa estar no
+            # ledger antes desta: o apply-migration nao olha a anterior e, sem
+            # esperar, as seguintes entrariam na fila mesmo se a primeira
+            # falhasse. A primeira do push nao exige nada.
+            if [ "$n" -eq 0 ]; then
+              gh workflow run apply-migration.yml --ref main \
+                -f "migration_file=$file" -f dry_run=false
+            else
+              gh workflow run apply-migration.yml --ref main \
+                -f "migration_file=$file" -f dry_run=false -f "exige_antes=$anterior"
+            fi
             n=$((n + 1))
+            anterior="$file"
             # So um respiro para o disparo entrar na fila antes do proximo:
             # o apply-migration.yml tem concurrency propria (apply-migration-prod,
             # queue: max) e aplica na ordem em que foi disparado. Nao esperamos o

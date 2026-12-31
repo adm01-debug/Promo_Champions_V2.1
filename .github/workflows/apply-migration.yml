@@ -32,6 +32,10 @@ on:
         required: false
         default: false
         type: boolean
+      exige_antes:
+        description: 'Arquivo/versao da migration anterior do mesmo push que precisa estar no ledger antes de aplicar esta'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -53,6 +57,7 @@ jobs:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       # Input via env, nunca interpolado no script — evita injeção de shell.
       MIGRATION_FILE: ${{ inputs.migration_file }}
+      EXIGE_ANTES: ${{ inputs.exige_antes }}
     steps:
       # Sempre a main: um dispatch a partir de outra branch não pode aplicar
       # SQL não revisado — a migration precisa estar mergeada primeiro.
@@ -91,10 +96,29 @@ jobs:
           version="${base%%_*}"
           echo "version=$version" >> "$GITHUB_ENV"
           echo "file=$FILE" >> "$GITHUB_ENV"
+          # exige_antes (opcional) e o arquivo da migration anterior do mesmo
+          # push: mesmo padrao de nome, sem path traversal nem metacaracteres.
+          if [ -n "${EXIGE_ANTES:-}" ]; then
+            case "$EXIGE_ANTES" in
+              */*|*..*|*\;*|*\`*|*\$*) echo "::error::exige_antes invalido"; exit 1;;
+            esac
+            echo "$EXIGE_ANTES" | grep -qE '^[0-9]{8,14}_[a-zA-Z0-9_-]+\.sql$' || {
+              echo "::error::exige_antes fora do padrao: $EXIGE_ANTES"; exit 1; }
+          fi
 
       - name: Checar se já aplicada
         id: check
         run: |
+          if [ -n "${EXIGE_ANTES:-}" ]; then
+            antes_versao="${EXIGE_ANTES%%_*}"
+            antes_no_ledger=$(psql "$SUPABASE_DB_URL" -tAc \
+              "SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version = '$antes_versao'")
+            if [ "$antes_no_ledger" = "0" ]; then
+              echo "::error::a migration anterior $EXIGE_ANTES nao esta no ledger ? $version recusada para nao aplicar cadeia pela metade"
+              exit 1
+            fi
+            echo "anterior $EXIGE_ANTES esta no ledger ? seguindo"
+          fi
           applied=$(psql "$SUPABASE_DB_URL" -tAc \
             "SELECT count(*) FROM supabase_migrations.schema_migrations WHERE version = '$version'")
           echo "applied=$applied" >> "$GITHUB_OUTPUT"
