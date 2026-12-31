@@ -19630,15 +19630,21 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
  RETURNS boolean
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  SELECT EXISTS (
+BEGIN
+  IF NOT public.is_admin_or_manager() THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
     SELECT 1 FROM geo_blocked_regions
     WHERE country_code = UPPER(check_country_code)
     AND is_active = true
-  )
+  );
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.is_email_opted_out(_email text)
@@ -56557,15 +56563,21 @@ $function$;
 
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
  RETURNS boolean
- LANGUAGE sql
+ LANGUAGE plpgsql
  STABLE SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
-  SELECT EXISTS (
+BEGIN
+  IF NOT public.is_admin_or_manager() THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
     SELECT 1 FROM geo_blocked_regions
     WHERE country_code = UPPER(check_country_code)
     AND is_active = true
-  )
+  );
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.is_email_opted_out(_email text)
@@ -69376,6 +69388,7 @@ REVOKE EXECUTE ON FUNCTION public.comercial_politica_escolher_regra(_regras json
 REVOKE EXECUTE ON FUNCTION public.fn_cron_expected_interval(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.fn_cron_stalled_threshold(_schedule text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.is_country_blocked(check_country_code text) FROM anon;
 REVOKE EXECUTE ON FUNCTION public.is_email_opted_out(_email text) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_folhas(p_valor jsonb) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.jsonb_pii_keys() FROM PUBLIC;
