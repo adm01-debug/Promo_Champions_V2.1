@@ -9896,6 +9896,7 @@ AS $function$
       AND s.created_at >= p_desde
       AND s.created_at <= p_ate
       AND s.client_name IS NOT NULL
+      AND NOT s.eh_teste
   ),
   por_cliente AS (
     SELECT
@@ -9965,6 +9966,7 @@ AS $function$
      AND s.closed_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND s.status = ANY (p_statuses)
      AND s.client_name IS NOT NULL
+     AND NOT s.eh_teste
    GROUP BY s.client_name, s.salesperson_id;
 $function$;
 
@@ -9983,6 +9985,7 @@ AS $function$
   FROM public.sales s
   WHERE s.status IN ('completed', 'won', 'closed')
     AND s.created_at >= p_desde
+    AND NOT s.eh_teste
   GROUP BY 1, 2, 3
 $function$;
 
@@ -10001,6 +10004,7 @@ AS $function$
      AND s.created_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND (p_salesperson_ids IS NULL OR s.salesperson_id = ANY (p_salesperson_ids))
      AND (p_statuses        IS NULL OR s.status           = ANY (p_statuses))
+     AND NOT s.eh_teste
    GROUP BY s.salesperson_id, s.status;
 $function$;
 
@@ -18024,6 +18028,7 @@ BEGIN
         WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC'
           AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'
           AND deal_status = 'completed'
+          AND NOT eh_teste
     ),
     period_metrics AS (
         SELECT new_clients, conversion_rate
@@ -46823,6 +46828,7 @@ AS $function$
       AND s.created_at >= p_desde
       AND s.created_at <= p_ate
       AND s.client_name IS NOT NULL
+      AND NOT s.eh_teste
   ),
   por_cliente AS (
     SELECT
@@ -46892,6 +46898,7 @@ AS $function$
      AND s.closed_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND s.status = ANY (p_statuses)
      AND s.client_name IS NOT NULL
+     AND NOT s.eh_teste
    GROUP BY s.client_name, s.salesperson_id;
 $function$;
 
@@ -46910,6 +46917,7 @@ AS $function$
   FROM public.sales s
   WHERE s.status IN ('completed', 'won', 'closed')
     AND s.created_at >= p_desde
+    AND NOT s.eh_teste
   GROUP BY 1, 2, 3
 $function$;
 
@@ -46928,6 +46936,7 @@ AS $function$
      AND s.created_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND (p_salesperson_ids IS NULL OR s.salesperson_id = ANY (p_salesperson_ids))
      AND (p_statuses        IS NULL OR s.status           = ANY (p_statuses))
+     AND NOT s.eh_teste
    GROUP BY s.salesperson_id, s.status;
 $function$;
 
@@ -54951,6 +54960,7 @@ BEGIN
         WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC'
           AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'
           AND deal_status = 'completed'
+          AND NOT eh_teste
     ),
     period_metrics AS (
         SELECT new_clients, conversion_rate
