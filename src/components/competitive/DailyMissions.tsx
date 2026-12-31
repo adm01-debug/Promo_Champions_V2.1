@@ -41,7 +41,6 @@ interface DailyMissionsProps {
 }
 
 const DailyMissionsComponent: FC<DailyMissionsProps> = ({ salespersonId, className }) => {
-
   // O reset e a meia-noite local; antes a tela estampava '14h 22m' fixo para
   // todo mundo (N016 da auditoria de 05/12).
   const agora = new Date();

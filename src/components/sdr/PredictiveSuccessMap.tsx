@@ -159,8 +159,7 @@ export function PredictiveSuccessMap() {
           </div>
           <p className="text-xs leading-relaxed text-foreground/80">
             Baseado em seus dados reais, o melhor horário para converter é às{' '}
-            <span className="font-bold text-primary">{melhor?.hour ?? '--:--'}</span>
-            .
+            <span className="font-bold text-primary">{melhor?.hour ?? '--:--'}</span>.
           </p>
           <div className="flex items-center gap-4 pt-1">
             <div className="flex items-center gap-1">
