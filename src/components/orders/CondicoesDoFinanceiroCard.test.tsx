@@ -55,7 +55,9 @@ describe('condições definidas pelo Financeiro', () => {
     });
     expect(screen.getByText('Ainda nao confirmado pelo Financeiro')).toBeInTheDocument();
     expect(
-      screen.getByText(/nao vai para producao enquanto o que falta aqui nao for resolvido/)
+      screen.getByText(
+        /nao vai para producao enquanto o que falta aqui nao for resolvido/
+      )
     ).toBeInTheDocument();
   });
 
@@ -66,16 +68,22 @@ describe('condições definidas pelo Financeiro', () => {
       sinal_pago_em: '2026-12-30T12:00:00Z',
       modo_fiscal: 'venda_na_saida',
     });
-    expect(screen.queryByText('Ainda nao confirmado pelo Financeiro')).not.toBeInTheDocument();
     expect(
-      screen.queryByText(/nao vai para producao enquanto o que falta aqui nao for resolvido/)
+      screen.queryByText('Ainda nao confirmado pelo Financeiro')
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        /nao vai para producao enquanto o que falta aqui nao for resolvido/
+      )
     ).not.toBeInTheDocument();
   });
 
   it('sem modo fiscal avisa que o pedido nao produz', () => {
     mostra({ credit_status: 'aprovado' });
     expect(
-      screen.getByText(/nao vai para producao enquanto o que falta aqui nao for resolvido/)
+      screen.getByText(
+        /nao vai para producao enquanto o que falta aqui nao for resolvido/
+      )
     ).toBeInTheDocument();
   });
 });
