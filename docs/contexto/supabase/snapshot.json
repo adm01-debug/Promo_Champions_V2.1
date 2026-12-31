@@ -116227,7 +116227,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "4656cbc2fe2ac8f3",
+        "definition_sha": "91c332b978837ea5",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167276,6 +167276,11 @@
         "name": "20270402000000_bi_funcoes_sem_venda_de_teste",
         "statements": null,
         "version": "20270402000000"
+      },
+      {
+        "name": "20270405000000_bi_benchmark_sem_venda_de_teste",
+        "statements": null,
+        "version": "20270405000000"
       }
     ],
     "policies": [

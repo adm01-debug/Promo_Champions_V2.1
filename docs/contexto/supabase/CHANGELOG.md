@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 23:11 UTC
+
+- **functions** alterado (1): `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`
+- **migrations** adicionado (1): `20270405000000_20270405000000_bi_benchmark_sem_venda_de_teste`
+
 ## 2026-12-31 22:27 UTC
 
 - **functions** alterado (9): `public.bi_top_clientes_do_periodo(p_desde timestamp with time zone, p_ate timestamp with time zone, p_limit integer)`, `public.bi_vendas_ganhas_por_cliente(p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[])`, `public.bi_vendas_por_periodo(p_desde timestamp with time zone)`, `public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[])`, `public.cadencias_ativas_para_gifts()`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`, `public.eventos_destino_ativar(p_nome text, p_ativo boolean)`, `public.eventos_rota_testar(p_origem text, p_destino text)`, `public.get_dashboard_kpis(start_date date, end_date date)`

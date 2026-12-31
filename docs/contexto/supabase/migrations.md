@@ -1057,3 +1057,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270390000000 | [20270390000000_destino_dp_da_comissao](migrations/20270390000000_20270390000000_destino_dp_da_comissao.sql) | 0 |
 | 20270391000000 | [20270391000000_bi_abc_sem_venda_de_teste](migrations/20270391000000_20270391000000_bi_abc_sem_venda_de_teste.sql) | 0 |
 | 20270402000000 | [20270402000000_bi_funcoes_sem_venda_de_teste](migrations/20270402000000_20270402000000_bi_funcoes_sem_venda_de_teste.sql) | 0 |
+| 20270405000000 | [20270405000000_bi_benchmark_sem_venda_de_teste](migrations/20270405000000_20270405000000_bi_benchmark_sem_venda_de_teste.sql) | 0 |
