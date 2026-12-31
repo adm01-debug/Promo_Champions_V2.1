@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { toast } from 'sonner';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -139,5 +140,46 @@ describe('ImportExport - motivo do descarte na triagem', () => {
     // Antes os dois motivos caiam no mesmo numero e o texto chamava todos de "sem nome".
     expect(await screen.findByText(/1 sem nome/)).toBeInTheDocument();
     expect(screen.getByText(/1 com contato inv/i)).toBeInTheDocument();
+  });
+});
+
+describe('ImportExport - linha com colunas sobrando', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const enviar = async (linhas: string[]) => {
+    const { container } = render(wrap(<ImportExport />));
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    await userEvent.upload(
+      input,
+      new File([linhas.join('\n')], 'clientes.csv', { type: 'text/csv' })
+    );
+  };
+
+  it('nao importa a linha torta e avisa na previa e na confirmacao', async () => {
+    await enviar(['name,company', 'Beta,Beta SA', 'Acme, Ltda,Acme']);
+    await waitFor(() =>
+      expect(screen.getByText(/registros encontrados/)).toBeInTheDocument()
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Pré-visualizar' }));
+
+    const aviso = /1 linha\(s\) com colunas sobrando \(registros 3\)/;
+    expect(await screen.findByText(aviso)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /Importar 1 registros/ }));
+    // O total ja inclui a linha torta: o aviso detalha o total, nao soma a ele.
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent(
+      /1 linha\(s\) serão descartadas.*Entre elas, 1 linha\(s\) com colunas sobrando/
+    );
+  });
+
+  it('diz o motivo quando todas as linhas sao recusadas', async () => {
+    await enviar(['name,company', 'Acme, Ltda,Acme']);
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        '1 linha(s) com colunas sobrando (registros 2)'
+      )
+    );
   });
 });

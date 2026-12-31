@@ -22,6 +22,7 @@ const DELETADOS = [
 ];
 
 const rpcCalls: Array<{ fn: string; args: unknown }> = [];
+const filtrosNot: unknown[][] = [];
 let rpcErro: { message: string } | null = null;
 /** Linhas visíveis no select direto (a RLS pode esconder as apagadas). */
 let linhasVisiveis: Array<Record<string, string | null>> = [];
@@ -39,12 +40,24 @@ vi.mock('sonner', () => ({
 
 vi.mock('@/integrations/supabase/client', () => {
   const builder = () => {
+    let apenasAtivas = false;
     const query: Record<string, unknown> = {
       select: () => query,
       in: () => query,
-      is: () => query,
+      // Honra o filtro como o banco: os ids vêm todos de linhas apagadas, então
+      // pedir só `deleted_at IS NULL` não devolve nenhuma.
+      is: () => {
+        apenasAtivas = true;
+        return query;
+      },
+      not: (...args: unknown[]) => {
+        filtrosNot.push(args);
+        return query;
+      },
       then: (resolve: (value: unknown) => unknown) =>
-        Promise.resolve({ data: linhasVisiveis, error: null }).then(resolve),
+        Promise.resolve({ data: apenasAtivas ? [] : linhasVisiveis, error: null }).then(
+          resolve
+        ),
     };
     return query;
   };
@@ -74,6 +87,7 @@ const wrapper = ({ children }: { children: ReactNode }) =>
 
 beforeEach(() => {
   rpcCalls.length = 0;
+  filtrosNot.length = 0;
   rpcErro = null;
   linhasVisiveis = [];
   toastSuccess.mockClear();
@@ -109,6 +123,7 @@ describe('useDeletedRecords', () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
     expect(result.current.data?.[0]?.label).toBe('João da Silva');
+    expect(filtrosNot).toEqual([['deleted_at', 'is', null]]);
   });
 });
 

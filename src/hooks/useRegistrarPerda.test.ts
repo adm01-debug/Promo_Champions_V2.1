@@ -28,8 +28,13 @@ const mocks = vi.hoisted(() => {
   const select = vi.fn();
   const eq = vi.fn(() => ({ select }));
   const update = vi.fn((_payload: Record<string, unknown>) => ({ eq }));
-  const from = vi.fn(() => ({ update }));
-  return { select, eq, update, from };
+  const maybeSingle = vi.fn(async () => ({
+    data: { notes: null as string | null },
+    error: null,
+  }));
+  const leitura = vi.fn(() => ({ eq: () => ({ maybeSingle }) }));
+  const from = vi.fn(() => ({ update, select: leitura }));
+  return { select, eq, update, from, maybeSingle };
 });
 
 vi.mock('@/integrations/supabase/client', () => ({
@@ -69,6 +74,23 @@ describe('useRegistrarPerda', () => {
     expect(String(enviado.notes).length).toBeGreaterThanOrEqual(10);
     expect(mocks.eq).toHaveBeenCalledWith('id', 'venda-1');
     expect(mocks.select).toHaveBeenCalledWith('id');
+  });
+
+  it('mantém a observação que a venda já tinha', async () => {
+    mocks.maybeSingle.mockResolvedValueOnce({
+      data: { notes: 'Cliente pediu retorno em março' },
+      error: null,
+    });
+    mocks.select.mockResolvedValue({ data: [{ id: 'venda-1' }], error: null });
+    const { result } = renderHook(() => useRegistrarPerda(), { wrapper });
+
+    await act(async () => {
+      await result.current.mutateAsync({ dealId: 'venda-1', motivo: 'Valor' });
+    });
+
+    expect(String(primeiroUpdate().notes)).toMatch(
+      /^Cliente pediu retorno em março\n\nPerda registrada/
+    );
   });
 
   it('zero linha com error null vira SEM_PERMISSAO', async () => {

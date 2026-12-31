@@ -57,11 +57,34 @@ describe('useSessionManagement — contrato de segurança', () => {
   it('sem sessão a verificação cria, não desloga', () => {
     const trecho = FONTE.slice(FONTE.indexOf('const checkSession'));
     const posSemSessao = trecho.indexOf('if (semSessao)');
-    const posSignOut = trecho.indexOf('signOut()');
+    const posSignOut = trecho.indexOf('auth.signOut(');
     expect(posSemSessao).toBeGreaterThan(-1);
     expect(trecho.slice(posSemSessao, posSemSessao + 160)).toMatch(/createSession\(\)/);
     // O caminho de deslogar tem de vir DEPOIS do desvio de sessão ausente.
     expect(posSemSessao).toBeLessThan(posSignOut);
+  });
+
+  it('encerrar a sessão atual ou invalidada sai só deste aparelho', () => {
+    const atual = FONTE.slice(
+      FONTE.indexOf('const terminateSession'),
+      FONTE.indexOf('const terminateOtherSessions')
+    );
+    expect(atual).toMatch(/signOut\(\{ scope: 'local' \}\)/);
+    const invalida = FONTE.slice(
+      FONTE.indexOf('if (!valid)'),
+      FONTE.indexOf('// Timeout de inatividade')
+    );
+    expect(invalida).toMatch(/signOut\(\{ scope: 'local' \}\)/);
+  });
+
+  it('encerrar todas apaga as linhas antes de revogar no servidor', () => {
+    const trecho = FONTE.slice(
+      FONTE.indexOf('const terminateAllSessions'),
+      FONTE.indexOf('// Verificação periódica da sessão')
+    );
+    expect(trecho).toMatch(/signOut\(\{ scope: 'global' \}\)/);
+    expect(trecho.indexOf('.delete()')).toBeLessThan(trecho.indexOf("scope: 'global'"));
+    expect(trecho).toMatch(/if \(revokeError\) throw revokeError;/);
   });
 
   it('encerra a sessão após 30 minutos sem atividade', () => {

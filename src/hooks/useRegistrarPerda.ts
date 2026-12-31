@@ -57,7 +57,23 @@ export async function registrarPerdaEm(
   const falhas: string[] = [];
   let gravadas = 0;
   for (const dealId of dealIds) {
-    const atualizacao = montarAtualizacao(motivo, notesAtuaisPorId?.[dealId] ?? null);
+    // A observação vem do banco quando quem chama não a tem (cartão arrastado e
+    // lote): sem ler, a frase do motivo substituiria o que já estava escrito.
+    let anterior = notesAtuaisPorId?.[dealId] ?? null;
+    if (anterior === null) {
+      const lida = await supabase
+        .from('sales')
+        .select('notes')
+        .eq('id', dealId)
+        .maybeSingle();
+      if (lida.error) {
+        if (gravadas === 0) throw lida.error;
+        falhas.push(dealId);
+        continue;
+      }
+      anterior = lida.data?.notes ?? null;
+    }
+    const atualizacao = montarAtualizacao(motivo, anterior);
 
     const { data, error } = await supabase
       .from('sales')

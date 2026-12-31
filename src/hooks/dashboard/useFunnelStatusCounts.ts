@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { isWonSaleStatus } from '@/constants';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 const STAGE_ORDER = ['pending', 'qualified', 'proposal', 'negotiation', 'completed'];
 const STAGE_LABELS: Record<string, string> = {
@@ -21,13 +23,27 @@ export function useFunnelStatusCounts() {
   return useQuery({
     queryKey: ['funnel-chart-real'],
     queryFn: async () => {
-      const { data: sales, error } = await supabase.from('sales').select('status');
-      if (error) throw error;
+      const sales = await fetchAllRows<{ status: string | null }>(
+        (from, to) =>
+          supabase
+            .from('sales')
+            .select('status')
+            .is('deleted_at', null)
+            .order('id')
+            .range(from, to),
+        { label: 'funnel-chart' }
+      );
 
       const counts: Record<string, number> = {};
-      (sales || []).forEach(s => {
+      sales.forEach(s => {
         const status = s.status || 'pending';
-        counts[status] = (counts[status] || 0) + 1;
+        // 'lead' e 'prospecting' são topo do funil; todo ganho é a etapa final.
+        const stage = isWonSaleStatus(status)
+          ? 'completed'
+          : status === 'lead' || status === 'prospecting'
+            ? 'pending'
+            : status;
+        counts[stage] = (counts[stage] || 0) + 1;
       });
 
       return STAGE_ORDER.map((stage, i) => ({

@@ -3,12 +3,15 @@
 // (o UPDATE...RETURNING do soft-delete depende disso), então TODA leitura
 // `.from('activities').select(...)` precisa de `.is('deleted_at', null)` na cadeia — no front
 // e nas edge functions (que leem com service_role e alimentam alertas, coaching e IA).
+// Única exceção: a lixeira, que lê só as apagadas para mostrar o nome do que restaurar.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RE_FROM_ACTIVITIES = /\.from\(\s*['"]activities['"]\s*\)/g;
 const RE_WRITE = /^\s*\.(insert|update|upsert|delete)\(/;
+const ARQUIVO_LIXEIRA = join('src', 'hooks', 'admin', 'useDeletedRecords.ts');
+const RE_SO_APAGADAS = /\.not\(\s*['"]deleted_at['"]\s*,\s*['"]is['"]\s*,\s*null\s*\)/;
 
 function walk(dir: string, out: string[] = []) {
   for (const name of readdirSync(dir)) {
@@ -49,7 +52,8 @@ function findUnfilteredReads(root: string) {
       if (RE_WRITE.test(rest)) continue;
       reads++;
       const chain = chainFrom(src, (match.index ?? 0) + match[0].length);
-      if (!/\.is\(\s*['"]deleted_at['"]\s*,\s*null\s*\)/.test(chain)) {
+      const lixeira = file === ARQUIVO_LIXEIRA && RE_SO_APAGADAS.test(chain);
+      if (!lixeira && !/\.is\(\s*['"]deleted_at['"]\s*,\s*null\s*\)/.test(chain)) {
         const line = src.slice(0, match.index).split('\n').length;
         offenders.push(`${file}:${line}`);
       }
