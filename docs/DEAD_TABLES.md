@@ -29,11 +29,11 @@ Nenhuma function/trigger/cron definida nas migrations alimenta estas tabelas:
 | `ai_sales_insights`          | insights de IA             | sem produtor no repo                                                                                                                                |
 | `buying_committee`           | comitê de compra (v1)      | substituída por `buying_committee_members`                                                                                                          |
 | `cadence_ab_assignments`     | A/B de cadências           | sem produtor/leitor                                                                                                                                 |
-| `cadence_advanced_stats`     | stats de cadência          | sem produtor                                                                                                                                        |
+| `cadence_advanced_stats`     | stats de cadencia (VIVA)   | **NAO e morta**: tem produtor (`refresh_cadence_advanced_stats`) e leitor (`useCadenceAbAssignments.ts:71`, painel `CadenceMetricsPanel.tsx`). Medido em 31/12: 22 linhas, 111 varreduras. |
 | `call_intelligence_triggers` | gatilhos de CI de chamadas | sem produtor                                                                                                                                        |
 | `call_tracking`              | tracking de ligações       | Twilio usa `twilio_call_sessions`                                                                                                                   |
 | `cohort_analyses`            | cohort de BI               | sem produtor                                                                                                                                        |
-| `competitors_pricing`        | pricing de concorrentes    | sem produtor                                                                                                                                        |
+| `competitors_pricing`        | pricing de concorrentes    | **NAO e morta**: tem leitor (`useCompetitorsPricing.ts`, `CompetitorRadarCard.tsx`). O que falta e produtor, nao leitor. |
 | `experiment_assignments`     | framework de experimentos  | app usa `cadence_ab_tests`                                                                                                                          |
 | `mql_qualifications`         | qualificação MQL           | sem produtor                                                                                                                                        |
 | `password_history`           | histórico de senhas        | Auth gerencia senhas                                                                                                                                |
@@ -115,14 +115,14 @@ Total: **31 tabelas**, 901.120 bytes, **55 policies**, **15 gatilhos** de manute
 | `user_2fa_backup_codes`             | Investigar                 | `20260104200000_2fa_complete.sql` (+1)                    | 32.768 | 2        | 0        | idem `user_2fa` — códigos de recuperação do 2FA caseiro                                                                                                                           |
 | `ab_tests`                          | Apagar                     | `20260105000006_new_ab_tests.sql`                         | 8.192  | 1        | 0        | substituída por `cadence_ab_tests` (1 arquivo em `src/`), que está em uso                                                                                                         |
 | `ai_sales_insights`                 | Apagar                     | `20260515113801_7da2c363-ac4a-44a6-99ae-5da8daa78f95.sql` | 24.576 | 1        | 0        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
-| `cadence_advanced_stats`            | Apagar                     | `20260508134301_7ab33b60-c0d0-45ec-bb02-1821ac71c3aa.sql` | 24.576 | 1        | 0        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
+| `cadence_advanced_stats`            | Manter (viva)              | `20260508134301_7ab33b60-c0d0-45ec-bb02-1821ac71c3aa.sql` | 24.576 | 1        | 0        | **NAO APAGAR**: tem produtor e leitor (ver secao D). Medido em 31/12: 22 linhas e 111 varreduras. A frase antiga "sem produtor e sem leitor" era falsa. |
 | `call_intelligence_triggers`        | Apagar                     | `20260511191805_e49c3187-79d7-47b1-8a93-24c9c11ca33b.sql` | 24.576 | 1        | 0        | substituída por `twilio_call_sessions` (3 arquivos), que está em uso                                                                                                              |
 | `call_metric_benchmarks`            | Apagar                     | `20260418113523_148a16ea-d7a6-46cf-9ffc-ef8c5560b462.sql` | 49.152 | 2        | 1        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
 | `cohort_analyses`                   | Apagar                     | `20260416234424_66fbe1df-5677-4a6c-bea6-daf700e06009.sql` | 24.576 | 1        | 2        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
 | `critical_moment_notifications`     | Apagar                     | `20260417202813_6803938d-e003-42c1-8b38-f8515132e8f5.sql` | 24.576 | 4        | 0        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
 | `deal_risk_signals`                 | Apagar                     | `20260416195725_4d7ca4a9-1812-4b95-83ca-d216d7fc129c.sql` | 40.960 | 3        | 0        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
 | `enriched_company_intelligence`     | Apagar                     | `20260513164208_76631815-da68-40a2-a7f0-fa104eb5901f.sql` | 24.576 | 1        | 2        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
-| `experiment_assignments`            | Apagar                     | `20260104182000_additional_tables.sql`                    | 24.576 | 2        | 0        | substituída por `cadence_ab_tests`, que está em uso                                                                                                                               |
+| `experiment_assignments`            | Manter (viva)              | `20260104182000_additional_tables.sql`                    | 24.576 | 2        | 0        | **NAO APAGAR**: tem leitor (`useExperiments.ts:144/179/194`, `atribuicao.ts:93`, `AdminExperimentosPage`). A administracao de experimentos usa esta tabela. |
 | `experiment_variants`               | Apagar                     | `20260104182000_additional_tables.sql`                    | 24.576 | 2        | 0        | substituída por `cadence_ab_tests`, que está em uso                                                                                                                               |
 | `experiments`                       | Apagar                     | `20260104182000_additional_tables.sql`                    | 16.384 | 2        | 0        | substituída por `cadence_ab_tests`, que está em uso                                                                                                                               |
 | `mql_qualifications`                | Apagar                     | `20260511141928_1b5f75d8-ab43-4b45-bed6-e81c3d0a4169.sql` | 32.768 | 1        | 2        | 0 linhas, sem produtor e sem leitor em `src/`, `supabase/functions/` ou `tests/`                                                                                                  |
@@ -227,3 +227,33 @@ surpreenda na proxima montagem.
 Nao crie a tabela "para alinhar": objeto morto e pior que divergencia documentada. Se a decisao for limpar, o
 caminho e migration propria com `DROP TABLE IF EXISTS public.call_tracking;` — sem efeito em producao, apenas
 alinhando o que o ledger reconstroi.
+
+## Medicao de 2026-12-31 (producao, `pg_stat_user_tables`)
+
+Medido direto em producao para separar "documento antigo" de "estado de hoje". Colunas: linhas vivas,
+insercoes desde o ultimo reset de estatisticas, varreduras (`seq_scan`) e buscas por indice (`idx_scan`).
+
+| Tabela                       | Linhas | Insercoes | seq_scan | idx_scan | Veredicto medido                                    |
+| ---------------------------- | ------ | --------- | -------- | -------- | --------------------------------------------------- |
+| `cadence_advanced_stats`     | 22     | 22        | 111      | 0        | **VIVA** - produtor e leitor confirmados no codigo   |
+| `competitors_pricing`        | 0      | 251       | 74       | 0        | **VIVA** - tem leitor; falta produtor                |
+| `experiment_assignments`     | 0      | 1         | 95       | 7        | **VIVA** - tem leitor (`useExperiments.ts`)          |
+| `ab_tests`                   | 0      | 0         | 97       | 0        | sem escritor                                         |
+| `cadence_ab_assignments`     | 0      | 0         | 205      | 0        | sem escritor                                         |
+| `mql_qualifications`         | 0      | 0         | 9533     | 0        | so varredura (RPCs que a citam); sem escritor        |
+| `buying_committee`           | 0      | 0         | 9530     | 0        | so varredura; sem escritor                           |
+| `pipeline_inspections`       | 0      | 0         | 9608     | 0        | so varredura; sem escritor                           |
+| `ai_sales_insights`          | 0      | 0         | 9622     | 0        | so varredura; sem escritor                           |
+| `price_protection_rules`     | 0      | 0         | 1162     | 0        | so varredura; sem escritor                           |
+| `pricing_rules`              | 0      | 0         | 1164     | 0        | so varredura; sem escritor                           |
+| `product_usage_events`       | 0      | 0         | 262      | 0        | so varredura; sem escritor                           |
+| `cohort_analyses`            | 0      | 0         | 139      | 0        | so varredura; sem escritor                           |
+| `race_user_preferences`      | 0      | 0         | 76       | 0        | so varredura; sem escritor                           |
+| `product_stock_log`          | 0      | 0         | 74       | 0        | so varredura; sem escritor                           |
+| `call_intelligence_triggers` | 0      | 0         | 73       | 0        | so varredura; sem escritor                           |
+| `password_history`           | 0      | 0         | 68       | 1        | so varredura; sem escritor                           |
+
+**O que isto muda:** a tabela da secao A listava `cadence_advanced_stats`, `competitors_pricing` e
+`experiment_assignments` como candidatas a apagar. As tres tem leitor em `src/` e apagar quebraria, em ordem,
+o painel de metricas de cadencia, o Radar de Concorrentes e a pagina de Experimentos. As linhas foram
+corrigidas acima. As demais seguem sem escritor e continuam candidatas sob o criterio de 30 dias.
