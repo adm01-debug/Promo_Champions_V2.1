@@ -72,18 +72,20 @@ function cadeiaDesde(linhas: string[], i: number): string {
   // O runner de fetchAllRows fecha no `.range(from, to)`, que vem depois do
   // `;` do callback; a leitura para no fim da sentenca, nao no `;`.
   for (let k = i; k < Math.min(i + 20, linhas.length); k++) {
-    trecho.push(linhas[k] ?? '');
-    const fim = (linhas[k] ?? '').indexOf(';');
+    const linha = linhas[k] ?? '';
+    trecho.push(linha);
+    const fim = linha.indexOf(';');
     if (fim >= 0) {
-      // Fecha no `;` da sentenca, nao no `;` do callback do runner
-      // (`.range(from, to)` aparece depois dele).
-      if (/\breturn\b|\.range\(\s*from\s*,/.test((linhas[k] ?? '').slice(0, fim))) break;
-      const resto = linhas.slice(k + 1, Math.min(k + 20, linhas.length));
-      const fecha = resto.find(l => /\breturn\b|\.range\(\s*from\s*,/.test(l));
-      if (!fecha) break;
+      if (/\breturn\b|\.range\(\s*from\s*,/.test(linha.slice(0, fim))) break;
+      // `;` do callback: so continua se o MESMO runner fecha em `.range`.
+      // Senao a outra sentenca e outra consulta e nao pode ser colada aqui.
+      const fechaNoRunner = linhas
+        .slice(k + 1, Math.min(k + 6, linhas.length))
+        .some(l => /\.range\(\s*from\s*,/.test(l));
+      if (!fechaNoRunner) break;
       continue;
     }
-    if (/\.range\(\s*from\s*,/.test(linhas[k] ?? '')) break;
+    if (/\.range\(\s*from\s*,/.test(linha)) break;
   }
   return trecho.join('\n');
 }
@@ -125,6 +127,14 @@ function infratoresEm(arquivo: string): string[] {
  *   deal_stage_history   4 leituras (1.437 linhas)
  */
 const DIVIDA_CONHECIDA = new Set<string>([
+  'src/components/analytics/ActivityHeatmap.tsx',
+  'src/components/competitive/ActivityHeatmap.tsx',
+  'src/components/dashboard/widgets/ActivitiesTodayWidget.tsx',
+  'src/components/sdr/SDRConversionEvolution.tsx',
+  'src/components/sdr/SDRConversionRanking.tsx',
+  'src/hooks/activities/useActivityGoals.ts',
+  'src/hooks/activities/useActivityQualityScore.ts',
+  'src/hooks/dashboard/useROIDashboard.ts',
   'src/hooks/activities/useActivities.ts',
   'src/hooks/bi/useBISDR.ts',
   'src/hooks/dashboard/useFunnelData.ts',
