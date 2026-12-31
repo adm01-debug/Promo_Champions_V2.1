@@ -93,7 +93,7 @@ export const PriceElasticityChart = memo(function PriceElasticityChart({
         {!hasData && (
           <div className="h-full flex items-center justify-center text-sm text-muted-foreground text-center px-6">
             Histórico insuficiente para medir a curva de elasticidade (é preciso um
-            produto com pelo menos 10 deals no período).
+            produto com pelo menos 10 deals ganhos ou perdidos no período).
           </div>
         )}
         {hasData && (
