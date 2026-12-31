@@ -11,6 +11,7 @@ import {
   limparTrilha,
   resumirParaFora,
 } from './sentryPrivacidade';
+import { erroLegivel } from './erroLegivel';
 
 type ErrorSeverity = 'low' | 'medium' | 'high' | 'critical';
 type ErrorCategory = 'runtime' | 'network' | 'auth' | 'database' | 'ui' | 'unknown';
@@ -233,11 +234,7 @@ export function captureError(
 }
 
 export function captureException(error: unknown, component?: string): void {
-  if (error instanceof Error) {
-    captureError(error, { component });
-  } else {
-    captureError(String(error), { component });
-  }
+  captureError(erroLegivel(error), { component });
 }
 
 export function initErrorTracking(): void {
