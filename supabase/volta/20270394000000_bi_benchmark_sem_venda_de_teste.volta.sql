@@ -1,4 +1,8 @@
 -- Desfaz 20270394000000: get_historical_benchmark volta a somar venda de teste.
+-- Restaura a funcao exatamente como estava em producao antes da migration
+-- (bloco copiado do supabase/schema.sql da main).
+-- Aplicar em transacao: BEGIN; <arquivo>; COMMIT;
+
 CREATE OR REPLACE FUNCTION public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -34,6 +38,16 @@ BEGIN
     AND created_at BETWEEN p_prev_start AND p_prev_end
     AND deal_status = 'completed';
 
+    RETURN jsonb_build_object(
+        'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),
+        'previous', jsonb_build_object('revenue', previous_period_revenue, 'deals', previous_period_deals),
+        'growth', jsonb_build_object(
+            'revenue_pct', CASE WHEN previous_period_revenue = 0 THEN 100 ELSE ((current_period_revenue - previous_period_revenue) / previous_period_revenue * 100) END,
+            'deals_pct', CASE WHEN previous_period_deals = 0 THEN 100 ELSE ((current_period_deals - previous_period_deals)::NUMERIC / previous_period_deals * 100) END
+        )
+    );
+END;
+$function$;
 
 GRANT EXECUTE ON FUNCTION public.get_historical_benchmark(uuid, timestamp with time zone, timestamp with time zone) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_historical_benchmark(uuid, timestamp with time zone, timestamp with time zone) TO service_role;

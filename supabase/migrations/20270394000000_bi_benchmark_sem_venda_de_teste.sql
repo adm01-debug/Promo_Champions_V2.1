@@ -2,10 +2,9 @@
 --
 -- CAUSA
 -- A funcao soma `amount` e conta linhas de public.sales com `deal_status =
--- 'completed'`, mas nao filtra `eh_teste`. Em producao as 551 vendas fechadas
--- estao TODAS marcadas eh_teste (R$ 3.738.842,84) e existem so 4 vendas reais
--- na tabela. Ou seja: o benchmark e o dashboard que o consome mostram o
--- crescimento de um periodo de ensaio contra outro.
+-- 'completed'`, mas nao filtra `eh_teste`. A funcao somava venda de teste:
+-- o benchmark e o dashboard que o consome mostram o crescimento de um
+-- periodo de ensaio contra outro.
 --
 -- E o mesmo furo corrigido nas views bi_abc_* (#1987) e nas cinco funcoes de
 -- BI (#1992). Essa ficou de fora das duas.
