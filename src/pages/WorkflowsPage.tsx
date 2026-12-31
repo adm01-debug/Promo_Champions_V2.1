@@ -243,7 +243,7 @@ export default function WorkflowsPage() {
             <Skeleton className="h-24" />
           </div>
         ) : !workflows?.length ? (
-          <Card className="p-10 text-center border-dashed">
+          <Card className="p-8 text-center border-dashed">
             <WorkflowIcon className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
             <p className="font-semibold">Nenhum workflow ainda</p>
             <p className="text-sm text-muted-foreground mb-4">

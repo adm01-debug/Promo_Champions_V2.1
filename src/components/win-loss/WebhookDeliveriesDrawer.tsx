@@ -279,14 +279,14 @@ export function WebhookDeliveriesDrawer({
 
           <ScrollArea className="flex-1 -mx-4 px-4">
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-3">
+              <div className="flex flex-col items-center justify-center py-16 gap-3">
                 <Loader2 className="h-8 w-8 animate-spin text-primary/40" />
                 <p className="text-sm text-muted-foreground font-medium italic">
                   Buscando entregas...
                 </p>
               </div>
             ) : data?.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 text-center gap-2">
+              <div className="flex flex-col items-center justify-center py-16 text-center gap-2">
                 <SkipForward className="h-10 w-10 text-muted-foreground/20" />
                 <p className="text-sm font-bold text-muted-foreground">
                   Nenhuma entrega encontrada.
@@ -296,7 +296,7 @@ export function WebhookDeliveriesDrawer({
                 </p>
               </div>
             ) : (
-              <div className="space-y-2 pb-10">
+              <div className="space-y-2 pb-8">
                 {data?.map(delivery => (
                   <WebhookDeliveryRow
                     key={delivery.id}

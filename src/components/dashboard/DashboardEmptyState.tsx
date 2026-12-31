@@ -320,7 +320,7 @@ export function DashboardEmptyState({ type, hero = false }: DashboardEmptyStateP
 
         <CardContent
           className={cn(
-            'p-5 sm:p-6 flex flex-col items-center text-center gap-4 relative z-10 h-full justify-center',
+            'p-4 sm:p-6 flex flex-col items-center text-center gap-4 relative z-10 h-full justify-center',
             hero && 'gap-6'
           )}
         >

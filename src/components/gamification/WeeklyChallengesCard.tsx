@@ -164,7 +164,7 @@ function ChallengeItem({
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4, scale: 1.01 }}
       className={cn(
-        'relative overflow-hidden rounded-2xl p-5 bg-linear-to-br transition-all duration-500 shadow-xl group/challenge',
+        'relative overflow-hidden rounded-2xl p-4 bg-linear-to-br transition-all duration-500 shadow-xl group/challenge',
         gradientClass,
         'text-primary-foreground border border-white/10'
       )}
@@ -220,7 +220,7 @@ function ChallengeItem({
         </div>
 
         {/* Footer actions */}
-        <div className="flex items-center justify-between mt-5">
+        <div className="flex items-center justify-between mt-4">
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-black/10 border border-white/5 backdrop-blur-sm">
             <Clock className="h-3 w-3 text-white/80" />
             <span className="text-[9px] font-black uppercase tracking-widest text-white/90">
@@ -244,7 +244,7 @@ function ChallengeItem({
                   size="sm"
                   onClick={handleClaim}
                   disabled={claimReward.isPending}
-                  className="bg-white text-primary hover:bg-white/90 font-black uppercase tracking-widest text-[10px] h-9 px-5 rounded-xl shadow-xl shadow-black/20 italic transition-all"
+                  className="bg-white text-primary hover:bg-white/90 font-black uppercase tracking-widest text-[10px] h-9 px-4 rounded-xl shadow-xl shadow-black/20 italic transition-all"
                 >
                   <Gift className="h-3.5 w-3.5 mr-2 animate-bounce" />
                   Resgatar Recompensa

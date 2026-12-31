@@ -103,7 +103,7 @@ const CloserStatCardInner = function CloserStatCard({
           <div className="w-1 h-1 bg-current rounded-full opacity-25" />
         </div>
 
-        <CardContent className={cn('p-5 relative z-10', hero && 'sm:p-8')}>
+        <CardContent className={cn('p-4 relative z-10', hero && 'sm:p-8')}>
           <div className="flex items-start justify-between">
             <div className="space-y-3 flex-1 min-w-0">
               <div className="flex items-center gap-2">

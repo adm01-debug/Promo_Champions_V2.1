@@ -122,7 +122,7 @@ export function LeadScoreBreakdown({ leadName, score }: LeadScoreBreakdownProps 
           </div>
         </div>
       </CardHeader>
-      <CardContent className="pt-5 space-y-5">
+      <CardContent className="pt-4 space-y-4">
         {top.factors.length === 0 && (
           <p className="text-xs text-muted-foreground">
             Detalhamento de fatores não disponível para este score — exibindo apenas o

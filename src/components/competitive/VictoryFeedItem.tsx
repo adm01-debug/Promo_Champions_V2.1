@@ -97,7 +97,7 @@ export const VictoryFeedItem: FC<VictoryFeedItemProps> = React.memo(
           {(item.value ?? 0) >= 10000 && (
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.15),transparent_50%)]" />
           )}
-          <CardContent className="p-5">
+          <CardContent className="p-4">
             <div className="flex items-start gap-4">
               <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center shrink-0 shadow-inner border border-white/10 transition-transform duration-500 group-hover/card:rotate-12">
                 <Icon className="h-6 w-6 text-primary drop-shadow-[0_0_8px_rgba(var(--primary),0.4)]" />

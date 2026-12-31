@@ -205,7 +205,7 @@ export function RiskCompareModal({ open, onOpenChange, dealA, dealB }: Props) {
             Selecione 2 deals para comparar.
           </p>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {/* Identificação */}
             <div className="grid grid-cols-2 gap-3">
               <DealHeader deal={dealA!} side="A" />

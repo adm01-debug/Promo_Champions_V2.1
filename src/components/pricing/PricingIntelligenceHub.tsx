@@ -62,7 +62,7 @@ export function PricingIntelligenceHub() {
   const k = data.kpis;
 
   return (
-    <div className="space-y-10 relative pb-20">
+    <div className="space-y-8 relative pb-16">
       {/* Background Decor Imersivo de Alta Performance */}
       <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden">
         <div className="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-primary/5 blur-[160px] rounded-full animate-pulse" />

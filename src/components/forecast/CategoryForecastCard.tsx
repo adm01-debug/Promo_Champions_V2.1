@@ -20,7 +20,7 @@ export const CategoryForecastCard: FC<Props> = ({ categories, goal: _goal }) => 
     <Card className="glass relative overflow-hidden border-2 border-white/5 bg-background/20 hover:shadow-xl transition-all duration-500">
       <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent pointer-events-none" />
 
-      <CardContent className="p-7 relative z-10">
+      <CardContent className="p-6 relative z-10">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-background/60 border border-white/10 shadow-lg flex items-center justify-center text-muted-foreground">
@@ -37,7 +37,7 @@ export const CategoryForecastCard: FC<Props> = ({ categories, goal: _goal }) => 
           </div>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Commit */}
           <CategoryItem
             label="Commit"

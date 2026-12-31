@@ -317,7 +317,7 @@ export function PasswordResetApproval() {
                 placeholder="Buscar por email..."
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
-                className="pl-9"
+                className="pl-8"
               />
             </div>
             <div className="flex gap-2">

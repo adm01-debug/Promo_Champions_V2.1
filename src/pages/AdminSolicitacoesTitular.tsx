@@ -311,7 +311,7 @@ function AdminSolicitacoesTitular() {
                 ))}
               </div>
             ) : isError ? (
-              <div className="py-10 text-center space-y-3">
+              <div className="py-8 text-center space-y-3">
                 <p className="text-sm text-destructive">
                   Falha ao carregar a fila do titular
                   {error ? `: ${error.message}` : '.'}
@@ -329,7 +329,7 @@ function AdminSolicitacoesTitular() {
                 </Button>
               </div>
             ) : rows.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
+              <p className="py-8 text-center text-sm text-muted-foreground">
                 Nenhuma solicitação com os filtros atuais.
               </p>
             ) : (

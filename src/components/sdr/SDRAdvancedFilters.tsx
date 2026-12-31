@@ -60,7 +60,7 @@ export function SDRAdvancedFilters({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por lead, empresa ou SDR..."
-            className="pl-10 h-10 glass focus:ring-primary/30"
+            className="pl-12 h-10 glass focus:ring-primary/30"
             value={searchTerm}
             onChange={handleSearchChange}
           />

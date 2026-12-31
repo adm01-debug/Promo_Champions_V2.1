@@ -28,7 +28,7 @@ export const SalesMarkupRankingTable: FC<Props> = memo(({ data }) => {
   const hiddenCount = data.length - rows.length;
 
   return (
-    <Card className="p-5" data-report-chart="markup-ranking">
+    <Card className="p-4" data-report-chart="markup-ranking">
       <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-2">
           <Trophy className="h-4 w-4 text-primary" aria-hidden />

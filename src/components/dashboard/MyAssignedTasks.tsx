@@ -37,7 +37,7 @@ export function MyAssignedTasks() {
   if (!active.length) return null;
 
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <div className="flex items-center justify-between mb-4">
         <div>
           <h3 className="font-display text-lg">Minhas Tarefas</h3>

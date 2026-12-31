@@ -78,7 +78,7 @@ export function BriefingHub() {
               <BriefingCard briefing={briefing} />
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="p-5">
+                <Card className="p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <TrendingUp className="h-4 w-4 text-status-success" />
                     <h3 className="text-sm font-semibold text-foreground font-sora">
@@ -98,7 +98,7 @@ export function BriefingHub() {
                   </ul>
                 </Card>
 
-                <Card className="p-5">
+                <Card className="p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <AlertTriangle className="h-4 w-4 text-status-warning" />
                     <h3 className="text-sm font-semibold text-foreground font-sora">

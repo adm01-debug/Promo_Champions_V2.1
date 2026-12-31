@@ -173,7 +173,7 @@ const BadgesGalleryComponent: FC<BadgesGalleryProps> = ({ salespersonId }) => {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar badge por nome ou descrição..."
-            className="pl-9"
+            className="pl-8"
             aria-label="Buscar badge"
           />
         </div>

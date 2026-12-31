@@ -66,7 +66,7 @@ export const DashboardHeader = () => {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-5 sm:p-6 group">
+    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-4 sm:p-6 group">
       {/* Decorative cyber elements */}
       <div className="absolute top-0 right-0 p-4 opacity-20 pointer-events-none">
         <Terminal className="h-20 w-20 text-primary/10" />
@@ -77,7 +77,7 @@ export const DashboardHeader = () => {
       <div className="absolute bottom-2 right-2 w-4 h-4 border-b border-r border-primary/40 rounded-br-sm" />
 
       <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4">
           <div className="relative shrink-0">
             <motion.div
               animate={{ opacity: [0.4, 0.8, 0.4] }}

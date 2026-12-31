@@ -44,7 +44,7 @@ export function OrdersTimeline({
                       : 'bg-rose-500'
                 )}
               />
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/20 hover:bg-white/8 transition-all relative overflow-hidden">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-primary/20 hover:bg-white/8 transition-all relative overflow-hidden">
                 {isHighValue && (
                   <div className="absolute top-0 right-0 w-24 h-24 -mr-8 -mt-8 bg-primary/20 blur-2xl rounded-full" />
                 )}
@@ -122,7 +122,7 @@ export function OrdersTimeline({
         })}
 
         {orders.length === 0 && (
-          <div className="text-center py-20">
+          <div className="text-center py-16">
             <p className="text-xs font-bold text-muted-foreground uppercase">
               Nenhum evento na jornada com estes filtros
             </p>

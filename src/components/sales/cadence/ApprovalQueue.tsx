@@ -28,7 +28,7 @@ export function ApprovalQueue() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="text-center py-20 text-muted-foreground">
+        <div className="text-center py-16 text-muted-foreground">
           <CheckCircle2 className="h-12 w-12 mx-auto mb-4 opacity-40" />
           <p className="font-medium">Nenhuma mensagem aguardando aprovação.</p>
           <p className="text-sm">

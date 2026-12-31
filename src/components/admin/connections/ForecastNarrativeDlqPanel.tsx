@@ -95,7 +95,7 @@ export function ForecastNarrativeDlqPanel() {
             placeholder="Filtrar por reason (rate_limited, provider_error...)"
             value={reasonFilter}
             onChange={e => setReasonFilter(e.target.value)}
-            className="pl-9 h-9 text-sm"
+            className="pl-8 h-9 text-sm"
           />
         </div>
 

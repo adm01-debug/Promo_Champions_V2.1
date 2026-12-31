@@ -59,7 +59,7 @@ export const IntelligenceZones = () => {
   const currentMonth = new Date().getMonth() + 1;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-700 pb-10">
+    <div className="space-y-6 animate-in fade-in duration-700 pb-8">
       <div className="flex items-center justify-between px-2">
         <h2 className="text-2xl font-black uppercase italic tracking-tighter">
           Zonas de <span className="text-primary">Inteligência</span>
@@ -94,7 +94,7 @@ export const IntelligenceZones = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* ZONA 1: Visão 360° */}
         <Card className="lg:col-span-8 p-8 border-border/40 bg-card/30 backdrop-blur-xl relative overflow-hidden group rounded-3xl">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 transition-transform duration-1000 group-hover:scale-110" />
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 transition-transform duration-1000 group-hover:scale-110" />
           <h3 className="text-lg font-black uppercase italic tracking-tighter flex items-center gap-2 mb-8">
             <Users className="size-5 text-primary" /> Visão{' '}
             <span className="text-primary">360°</span> do Cliente
@@ -315,8 +315,8 @@ export const IntelligenceZones = () => {
 
       {/* ZONA 5: Sazonalidade Heatmap */}
       <Card className="p-8 border-border/40 bg-card/30 backdrop-blur-xl relative overflow-hidden group rounded-3xl">
-        <div className="absolute bottom-0 right-0 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[100px] -mr-64 -mb-32" />
-        <h3 className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2 mb-10">
+        <div className="absolute bottom-0 right-0 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[100px] -mr-64 -mb-16" />
+        <h3 className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2 mb-8">
           <CalendarDays className="size-6 text-primary" /> Sazonalidade{' '}
           <span className="text-primary">Estratégica</span>
         </h3>

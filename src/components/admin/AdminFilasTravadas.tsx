@@ -217,7 +217,7 @@ export function AdminFilasTravadas() {
           </div>
         ) : (
           <ScrollArea className="h-[340px] pr-3">
-            <div className="space-y-5">
+            <div className="space-y-4">
               <Fila
                 titulo="Pedidos para o fornecedor"
                 explicacao="Todo pedido enviado ao fornecedor foi entregue."

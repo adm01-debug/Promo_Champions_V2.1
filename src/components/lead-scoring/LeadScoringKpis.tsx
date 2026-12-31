@@ -52,7 +52,7 @@ export function LeadScoringKpis({
               'relative overflow-hidden bg-linear-to-br from-card/80 to-card/40 border-none shadow-xl backdrop-blur-md transition-all hover:scale-[1.02]'
             )}
           >
-            <CardContent className="p-6 flex items-center gap-5">
+            <CardContent className="p-6 flex items-center gap-4">
               <div
                 className={cn('p-4 rounded-2xl ring-1 ring-white/5 shadow-inner', cfg.bg)}
               >

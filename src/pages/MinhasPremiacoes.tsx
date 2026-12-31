@@ -312,7 +312,7 @@ export default function MinhasPremiacoes() {
                 {error instanceof Error ? error.message : 'desconhecido'}
               </div>
             ) : (data?.rows ?? []).length === 0 ? (
-              <div className="p-10 text-center">
+              <div className="p-8 text-center">
                 <Trophy className="mx-auto h-10 w-10 text-muted-foreground/40 mb-2" />
                 <p className="text-sm text-muted-foreground">
                   Nenhuma premiação encontrada com os filtros atuais.

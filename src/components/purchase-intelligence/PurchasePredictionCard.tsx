@@ -57,7 +57,7 @@ export const PurchasePredictionCard = React.memo(({ clientId }: Props) => {
   if (!clientId) {
     return (
       <Card className="h-full border-dashed border-2 flex items-center justify-center bg-muted/20">
-        <CardContent className="py-20 text-center space-y-3">
+        <CardContent className="py-16 text-center space-y-3">
           <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-2">
             <MousePointerClick className="h-6 w-6 text-primary" />
           </div>
@@ -267,7 +267,7 @@ export const PurchasePredictionCard = React.memo(({ clientId }: Props) => {
               </div>
 
               {/* Insights and Strategic Actions */}
-              <div className="rounded-xl bg-linear-to-br from-muted/50 to-muted/20 border border-border/50 p-5 space-y-4">
+              <div className="rounded-xl bg-linear-to-br from-muted/50 to-muted/20 border border-border/50 p-4 space-y-4">
                 <div className="flex items-start gap-3">
                   <div className="p-2 rounded-lg bg-primary/20 text-primary mt-0.5">
                     <CheckCircle2 className="h-4 w-4" />
@@ -289,7 +289,7 @@ export const PurchasePredictionCard = React.memo(({ clientId }: Props) => {
                   <div className="text-xs font-bold text-primary uppercase tracking-widest mb-3 flex items-center gap-2">
                     Ação Recomendada <Zap className="h-3 w-3 fill-primary" />
                   </div>
-                  <p className="text-base font-bold text-foreground mb-5 leading-tight">
+                  <p className="text-base font-bold text-foreground mb-4 leading-tight">
                     {ai.recommended_action}
                   </p>
 

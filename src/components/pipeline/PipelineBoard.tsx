@@ -182,7 +182,7 @@ export const PipelineBoard = () => {
             <input
               type="text"
               placeholder="Busca Semântica IA: 'Deals de TI acima de 50k com risco'..."
-              className="w-full bg-background/50 border border-border/40 rounded-xl py-2 pl-9 pr-4 text-[10px] font-medium placeholder:text-muted-foreground/50 focus:ring-2 focus:ring-primary/20 transition-all group-hover:border-primary/30"
+              className="w-full bg-background/50 border border-border/40 rounded-xl py-2 pl-8 pr-4 text-[10px] font-medium placeholder:text-muted-foreground/50 focus:ring-2 focus:ring-primary/20 transition-all group-hover:border-primary/30"
             />
           </div>
 
@@ -320,7 +320,7 @@ export const PipelineBoard = () => {
               <Button
                 variant="outline"
                 size="sm"
-                className="h-11 px-5 rounded-xl border-primary/20 bg-primary/5 text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-primary-foreground transition-all duration-300"
+                className="h-11 px-4 rounded-xl border-primary/20 bg-primary/5 text-[10px] font-black uppercase tracking-widest hover:bg-primary hover:text-primary-foreground transition-all duration-300"
                 onClick={() => calculateScores.mutate(allDealIds)}
                 disabled={calculateScores.isPending}
               >
@@ -337,7 +337,7 @@ export const PipelineBoard = () => {
             <Button
               variant="outline"
               size="sm"
-              className="h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300"
+              className="h-11 px-4 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300"
               onClick={handleRefetch}
               disabled={isRefetching}
             >

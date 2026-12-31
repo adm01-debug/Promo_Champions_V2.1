@@ -217,7 +217,7 @@ const Relatorios = () => {
                 {metricsData.map((metric, index) => (
                   <div
                     key={metric.title}
-                    className="opacity-0 animate-fade-in-up glass rounded-xl p-5 border border-border/40 dark:border-glow hover-lift cursor-pointer group"
+                    className="opacity-0 animate-fade-in-up glass rounded-xl p-4 border border-border/40 dark:border-glow hover-lift cursor-pointer group"
                     style={{ animationDelay: `${100 + index * 50}ms` }}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -266,7 +266,7 @@ const Relatorios = () => {
                 className="opacity-0 animate-fade-in-up glass rounded-xl"
                 style={{ animationDelay: '450ms' }}
               >
-                <div className="p-5 border-b border-border/50">
+                <div className="p-4 border-b border-border/50">
                   <h2 className="text-section-title">Relatórios Disponíveis</h2>
                   <p className="text-sm text-muted-foreground">
                     Baixe relatórios detalhados
@@ -276,7 +276,7 @@ const Relatorios = () => {
                   {reportsData.map((report, index) => (
                     <div
                       key={index}
-                      className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
+                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
                     >
                       <div className="flex-1">
                         <h3 className="font-medium">{report.nome}</h3>

@@ -28,7 +28,7 @@ export const CustomReportWidget = memo(({ reportId, height = 360 }: Props) => {
   if (!reportId) {
     return (
       <Card className="h-full">
-        <CardContent className="flex flex-col items-center justify-center h-full py-10 text-center gap-2">
+        <CardContent className="flex flex-col items-center justify-center h-full py-8 text-center gap-2">
           <FileBarChart className="h-8 w-8 text-muted-foreground/40" />
           <p className="text-sm text-muted-foreground">
             Selecione um relatório customizado

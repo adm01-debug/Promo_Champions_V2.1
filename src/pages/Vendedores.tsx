@@ -139,7 +139,7 @@ const Vendedores = () => {
                 className="opacity-0 animate-fade-in-up glass rounded-xl overflow-hidden"
                 style={{ animationDelay: '300ms' }}
               >
-                <div className="p-5 border-b border-border/40 bg-linear-to-r from-primary/3 to-transparent">
+                <div className="p-4 border-b border-border/40 bg-linear-to-r from-primary/3 to-transparent">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
                       <div className="p-2 rounded-xl bg-primary/10">
@@ -171,7 +171,7 @@ const Vendedores = () => {
                 </div>
 
                 {isLoading ? (
-                  <div className="p-5 space-y-4">
+                  <div className="p-4 space-y-4">
                     {[1, 2, 3, 4, 5].map(i => (
                       <div key={i} className="flex items-center gap-4">
                         <Skeleton className="h-16 w-16 rounded-full" />
@@ -183,7 +183,7 @@ const Vendedores = () => {
                     ))}
                   </div>
                 ) : error ? (
-                  <div className="p-10 text-center">
+                  <div className="p-8 text-center">
                     <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-3">
                       <Trophy className="h-6 w-6 text-destructive" />
                     </div>
@@ -195,7 +195,7 @@ const Vendedores = () => {
                     </p>
                   </div>
                 ) : !salespeople || salespeople.length === 0 ? (
-                  <div className="p-10 text-center">
+                  <div className="p-8 text-center">
                     <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-3">
                       <UserPlus className="h-6 w-6 text-primary" />
                     </div>

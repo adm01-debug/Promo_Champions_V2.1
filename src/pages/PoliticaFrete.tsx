@@ -188,7 +188,7 @@ export default function PoliticaFrete() {
 
       {!isLoading && versoes.length === 0 && (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
             Nenhuma política de frete cadastrada.
           </CardContent>
         </Card>

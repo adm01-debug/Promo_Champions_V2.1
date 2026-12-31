@@ -185,7 +185,7 @@ const FollowUpAudit = () => {
                   placeholder="Lead..."
                   value={searchLead}
                   onChange={e => setSearchLead(e.target.value)}
-                  className="pl-9 h-9 text-xs"
+                  className="pl-8 h-9 text-xs"
                 />
               </div>
               <div className="relative">
@@ -194,7 +194,7 @@ const FollowUpAudit = () => {
                   placeholder="Vendedor..."
                   value={searchSalesperson}
                   onChange={e => setSearchSalesperson(e.target.value)}
-                  className="pl-9 h-9 text-xs"
+                  className="pl-8 h-9 text-xs"
                 />
               </div>
               <Select value={filterAction} onValueChange={setFilterAction}>

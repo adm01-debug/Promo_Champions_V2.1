@@ -91,10 +91,10 @@ function GoalsLeaderboardImpl({ salespeople, isLoading }: GoalsLeaderboardProps)
   return (
     <Card className="glass border border-border/40 dark:border-glow card-elevated overflow-hidden group">
       {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-64 h-64 bg-rank-gold/5 blur-[100px] rounded-full -mr-32 -mt-32 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-64 h-64 bg-rank-gold/5 blur-[100px] rounded-full -mr-16 -mt-16 pointer-events-none" />
 
       <CardHeader className="pb-4 border-b border-border/30 relative z-10">
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div className="flex items-center justify-between">
             <CardTitle className="text-section-title text-sm font-black flex items-center gap-3 uppercase italic">
               <div className="p-2.5 rounded-2xl bg-linear-to-br from-rank-gold/30 to-rank-gold/5 shadow-lg shadow-rank-gold/10 group-hover:rotate-12 transition-transform duration-500">
@@ -118,7 +118,7 @@ function GoalsLeaderboardImpl({ salespeople, isLoading }: GoalsLeaderboardProps)
               </div>
               <Input
                 placeholder="Buscar Guerreiro..."
-                className="pl-10 h-10 text-xs glass border-border/20 focus-visible:ring-primary/40 focus:bg-background/40 transition-all rounded-xl"
+                className="pl-12 h-10 text-xs glass border-border/20 focus-visible:ring-primary/40 focus:bg-background/40 transition-all rounded-xl"
                 value={search}
                 onChange={e => setSearch(e.target.value)}
               />
@@ -156,7 +156,7 @@ function GoalsLeaderboardImpl({ salespeople, isLoading }: GoalsLeaderboardProps)
       </CardHeader>
       <CardContent className="p-0">
         <ScrollArea className="h-[480px]">
-          <div className="p-4 space-y-5">
+          <div className="p-4 space-y-4">
             {withGoals.length > 0 && (
               <div className="mb-8 p-6 rounded-3xl bg-linear-to-br from-rank-gold/25 via-rank-gold/5 to-transparent border border-rank-gold/30 relative overflow-hidden group shadow-2xl animate-fade-in ring-1 ring-rank-gold/20">
                 {/* Animated Shine Effect */}

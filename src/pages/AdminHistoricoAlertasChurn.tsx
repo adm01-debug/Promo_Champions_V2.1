@@ -395,7 +395,7 @@ const AdminHistoricoAlertasChurn = () => {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-4 py-10 text-center text-muted-foreground text-sm"
+                      className="px-4 py-8 text-center text-muted-foreground text-sm"
                     >
                       Nenhum alerta encontrado no período/filtro selecionado.
                     </td>

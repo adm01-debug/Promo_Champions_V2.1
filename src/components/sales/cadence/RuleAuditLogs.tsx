@@ -151,7 +151,7 @@ export function RuleAuditLogs() {
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
               placeholder="Filtrar por lead ou evento..."
-              className="h-8 pl-7 text-xs bg-muted/30"
+              className="h-8 pl-8 text-xs bg-muted/30"
             />
           </div>
         </div>
@@ -237,7 +237,7 @@ export function RuleAuditLogs() {
               </div>
             ))}
             {filteredLogs.length === 0 && (
-              <div className="py-20 text-center text-muted-foreground">
+              <div className="py-16 text-center text-muted-foreground">
                 <Search className="h-12 w-12 opacity-10 mx-auto mb-3" />
                 <p className="text-sm">Nenhum log de auditoria encontrado.</p>
               </div>

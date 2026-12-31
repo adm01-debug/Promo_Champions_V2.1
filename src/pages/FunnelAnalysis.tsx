@@ -170,7 +170,7 @@ const FunnelAnalysis = () => {
                             animate={{ opacity: 1, x: 0 }}
                             transition={{ delay: index * 0.1 }}
                             className={cn(
-                              'mx-auto rounded-xl p-5 glass border transition-all relative overflow-hidden group',
+                              'mx-auto rounded-xl p-4 glass border transition-all relative overflow-hidden group',
                               isTopDrop
                                 ? 'border-destructive/40 bg-destructive/5 shadow-[0_0_15px_rgba(239,68,68,0.1)]'
                                 : 'border-border/40 hover:border-primary/30'
@@ -292,7 +292,7 @@ const FunnelAnalysis = () => {
 
                 {/* AI Insights Sidebar */}
                 <motion.div variants={itemVariants} className="space-y-6">
-                  <Card className="p-5 glass border-primary/20 relative overflow-hidden">
+                  <Card className="p-4 glass border-primary/20 relative overflow-hidden">
                     <div className="absolute -right-12 -top-12 w-32 h-32 bg-primary/5 rounded-full blur-3xl" />
                     <div className="flex items-center gap-2 mb-4">
                       <Brain className="h-5 w-5 text-primary" />
@@ -349,7 +349,7 @@ const FunnelAnalysis = () => {
                     </div>
                   </Card>
 
-                  <Card className="p-5 glass border-border/40">
+                  <Card className="p-4 glass border-border/40">
                     <div className="flex items-center gap-2 mb-4">
                       <Target className="h-5 w-5 text-status-warning" />
                       <h3 className="font-display font-bold text-sm uppercase tracking-wider">
@@ -375,7 +375,7 @@ const FunnelAnalysis = () => {
                   </Card>
 
                   {/* Velocity Heatmap Insight */}
-                  <Card className="p-5 glass border-border/40 overflow-hidden relative group">
+                  <Card className="p-4 glass border-border/40 overflow-hidden relative group">
                     <div className="flex items-center gap-2 mb-4">
                       <Flame className="h-5 w-5 text-orange-500 animate-pulse" />
                       <h3 className="font-display font-bold text-sm uppercase tracking-wider">

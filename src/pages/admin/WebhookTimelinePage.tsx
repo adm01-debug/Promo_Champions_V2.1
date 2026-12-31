@@ -158,7 +158,7 @@ export default function WebhookTimelinePage() {
           </div>
         ) : items.length === 0 ? (
           <Card>
-            <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            <CardContent className="py-8 text-center text-sm text-muted-foreground">
               Nenhum evento encontrado para os filtros selecionados.
             </CardContent>
           </Card>
@@ -215,7 +215,7 @@ export default function WebhookTimelinePage() {
                     <li
                       key={`${it.source}:${it.ref_id}`}
                       id={it.attempt !== null ? `attempt-${it.attempt}` : undefined}
-                      className="ml-4 scroll-mt-20"
+                      className="ml-4 scroll-mt-16"
                     >
                       <span className="absolute left-[-7px] mt-1.5 h-3 w-3 rounded-full border bg-background flex items-center justify-center">
                         <SourceIcon item={it} />

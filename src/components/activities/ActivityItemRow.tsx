@@ -243,7 +243,7 @@ const ActivityItemRowComponent = ({ activity, salesperson }: ActivityItemRowProp
       </div>
 
       {activity.notes && (
-        <div className="pl-11 pr-2">
+        <div className="pl-12 pr-2">
           <div
             className={`text-xs text-muted-foreground bg-muted/20 rounded-md px-3 py-2 cursor-pointer hover:bg-muted/40 transition-colors relative ${!expanded && activity.notes.length > 100 ? 'line-clamp-2' : ''}`}
             {...propsClicavel(
@@ -266,7 +266,7 @@ const ActivityItemRowComponent = ({ activity, salesperson }: ActivityItemRowProp
       )}
 
       {salesperson && (
-        <div className="flex items-center gap-2 pl-11">
+        <div className="flex items-center gap-2 pl-12">
           <Avatar className="h-5 w-5 border border-border/40 shadow-sm">
             <AvatarImage src={salesperson.avatar_url || undefined} />
             <AvatarFallback className="text-[8px] font-bold bg-linear-to-br from-primary/20 to-accent/10">

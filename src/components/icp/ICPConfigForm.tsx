@@ -164,7 +164,7 @@ export function ICPConfigForm() {
                 <Input
                   id="min_capital"
                   type="number"
-                  className="pl-9"
+                  className="pl-8"
                   value={minCapital}
                   onChange={e => setMinCapital(e.target.value)}
                   placeholder="Ex: 500000"
@@ -184,7 +184,7 @@ export function ICPConfigForm() {
                 <Input
                   id="min_employees"
                   type="number"
-                  className="pl-9"
+                  className="pl-8"
                   value={minEmployees}
                   onChange={e => setMinEmployees(e.target.value)}
                   placeholder="Ex: 50"

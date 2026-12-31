@@ -38,7 +38,7 @@ export const SalesMarkupTrendChart: FC<Props> = ({ data }) => {
   const hasData = useMemo(() => data.some(d => d.value !== null), [data]);
 
   return (
-    <Card className="p-5" data-report-chart="markup-trend">
+    <Card className="p-4" data-report-chart="markup-trend">
       <h3 className="text-section-title mb-4">Evolução do markup sobre a receita</h3>
       <div className="h-64">
         {hasData ? (

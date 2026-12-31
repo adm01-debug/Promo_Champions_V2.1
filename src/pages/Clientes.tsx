@@ -165,7 +165,7 @@ const Clientes = () => {
                 <div className="flex flex-wrap gap-3">
                   <AIEmailComposerButton
                     variant="outline"
-                    className="h-11 px-5 rounded-xl border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
+                    className="h-11 px-4 rounded-xl border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
                   />
                   <CreateClientDialog />
                 </div>
@@ -180,7 +180,7 @@ const Clientes = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Buscar clientes..."
-                      className="pl-10 bg-muted/50 border-border/50"
+                      className="pl-12 bg-muted/50 border-border/50"
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                     />

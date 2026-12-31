@@ -143,7 +143,7 @@ export function DailyBriefingModal({
                 <h2 className={`text-page-title ${current.tone}`}>{current.title}</h2>
                 <p className="text-base text-muted-foreground">{current.subtitle}</p>
                 {slide === slides.length - 1 && whatIf && whatIf.length > 0 && (
-                  <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 p-4 text-left space-y-2">
+                  <div className="mt-4 rounded-xl border border-primary/30 bg-primary/5 p-4 text-left space-y-2">
                     <p className="text-[10px] uppercase tracking-widest font-bold text-primary flex items-center gap-1.5">
                       <Sparkles className="w-3 h-3" /> E se você…
                     </p>

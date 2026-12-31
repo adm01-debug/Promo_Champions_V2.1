@@ -436,7 +436,7 @@ export const SalesEnablementHub = () => {
               placeholder="Buscar por título ou tag..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              className="pl-9"
+              className="pl-8"
             />
           </div>
         </CardContent>
@@ -518,13 +518,13 @@ export const SalesEnablementHub = () => {
         </TabsContent>
 
         <TabsContent value="playbooks" className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {playbooksLoading ? (
               Array.from({ length: 3 }).map((_, i) => (
                 <Skeleton key={i} className="h-64 rounded-xl" />
               ))
             ) : filteredPlaybooks.length === 0 ? (
-              <div className="lg:col-span-3 text-center py-20 border-2 border-dashed rounded-3xl">
+              <div className="lg:col-span-3 text-center py-16 border-2 border-dashed rounded-3xl">
                 <Shield className="size-16 mx-auto opacity-10 mb-4" />
                 <p className="text-muted-foreground font-display font-bold">
                   Nenhum playbook tático configurado.

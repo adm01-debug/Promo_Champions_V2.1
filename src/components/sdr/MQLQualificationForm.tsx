@@ -153,7 +153,7 @@ export function MQLQualificationForm({ saleId, clientName }: MQLQualificationFor
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-5 pt-6">
+      <CardContent className="space-y-4 pt-6">
         {!saleId && (
           <div className="bg-primary/10 border border-primary/20 rounded-lg p-4 flex items-center gap-3 text-sm text-primary animate-pulse">
             <AlertCircle className="h-5 w-5" />

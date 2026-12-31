@@ -393,7 +393,7 @@ export function AtRiskSettingsPopover({
                 onChange={e => setKeyword(e.target.value)}
                 placeholder="cliente, padrão ou ação..."
                 maxLength={100}
-                className="h-8 pl-7 pr-7 text-xs"
+                className="h-8 pl-8 pr-8 text-xs"
                 aria-label="Filtro por palavra-chave em cliente, padrão ou ação"
               />
               {keyword && (

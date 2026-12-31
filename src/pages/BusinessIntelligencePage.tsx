@@ -77,7 +77,7 @@ export default function BusinessIntelligencePage() {
         <title>Business Intelligence | Promo Champions</title>
       </Helmet>
       <PageTransition>
-        <div className="space-y-6 p-6 lg:p-8 pb-20">
+        <div className="space-y-6 p-6 lg:p-8 pb-16">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <motion.div
               className="flex items-center gap-3"
@@ -135,7 +135,7 @@ export default function BusinessIntelligencePage() {
               </div>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-32 text-center space-y-4 opacity-40">
+            <div className="flex flex-col items-center justify-center py-16 text-center space-y-4 opacity-40">
               <div className="p-6 rounded-full bg-white/5">
                 <Sparkles className="size-12 text-primary" />
               </div>

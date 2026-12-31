@@ -31,7 +31,7 @@ export const BenchmarkPanel = React.memo(() => {
   const { benchmarks, isLoading } = useBenchmarkData(period);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-5 space-y-5 group">
+    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-4 space-y-4 group">
       {/* Decorative corners */}
       <div className="absolute top-0 right-0 w-8 h-8 pointer-events-none">
         <div className="absolute top-2 right-2 w-1.5 h-1.5 border-t border-r border-primary/20 group-hover:border-primary/40 transition-colors" />

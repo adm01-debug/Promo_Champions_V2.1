@@ -173,7 +173,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
             {/* Quick Metrics & Churn Gauge */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div className="md:col-span-2 grid grid-cols-2 gap-4">
-                <div className="p-5 rounded-2xl bg-card/40 border border-white/5 shadow-inner group transition-all hover:bg-card/60">
+                <div className="p-4 rounded-2xl bg-card/40 border border-white/5 shadow-inner group transition-all hover:bg-card/60">
                   <div className="flex items-center gap-3 mb-3">
                     <Brain className="h-4 w-4 text-primary" />
                     <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
@@ -196,7 +196,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                   </div>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-card/40 border border-white/5 shadow-inner group transition-all hover:bg-card/60">
+                <div className="p-4 rounded-2xl bg-card/40 border border-white/5 shadow-inner group transition-all hover:bg-card/60">
                   <div className="flex items-center gap-3 mb-3">
                     <Sparkles className="h-4 w-4 text-primary" />
                     <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
@@ -229,7 +229,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
 
               <div
                 className={cn(
-                  'p-5 rounded-2xl border transition-all duration-500',
+                  'p-4 rounded-2xl border transition-all duration-500',
                   lead.churnRisk && lead.churnRisk.risk_score > 50
                     ? 'bg-status-error/5 border-status-error/20 shadow-[0_0_30px_rgba(239,68,68,0.1)]'
                     : 'bg-card/40 border-white/5'

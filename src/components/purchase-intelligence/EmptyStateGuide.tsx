@@ -13,7 +13,7 @@ export function EmptyStateGuide() {
         <Database className="h-40 w-40" />
       </div>
 
-      <CardContent className="py-20 max-w-2xl mx-auto text-center space-y-8 relative z-10">
+      <CardContent className="py-16 max-w-2xl mx-auto text-center space-y-8 relative z-10">
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}

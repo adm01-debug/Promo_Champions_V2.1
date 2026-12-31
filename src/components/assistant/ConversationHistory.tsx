@@ -135,7 +135,7 @@ export function ConversationHistory({
               placeholder="Buscar conversas..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="pl-9 pr-9"
+              className="pl-8 pr-8"
             />
             {searchQuery && (
               <Button

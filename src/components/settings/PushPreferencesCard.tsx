@@ -84,7 +84,7 @@ export function PushPreferencesCard() {
           )}
         </div>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
         <div className="space-y-1">
           <p className="text-sm font-medium">Categorias</p>
           <p className="text-xs text-muted-foreground">
@@ -152,7 +152,7 @@ export function PushPreferencesCard() {
           </div>
 
           {preferences.quietHoursEnabled && (
-            <div className="flex items-end gap-3 pl-7">
+            <div className="flex items-end gap-3 pl-8">
               <div className="flex-1">
                 <Label
                   htmlFor="push-quiet-start"

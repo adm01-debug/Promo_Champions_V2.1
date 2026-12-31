@@ -403,7 +403,7 @@ export function ObjectionsLibrary() {
               placeholder="Buscar por objeção, resposta ou tags..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9 glass border-border/50 focus:border-primary/50"
+              className="pl-8 glass border-border/50 focus:border-primary/50"
             />
           </div>
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>

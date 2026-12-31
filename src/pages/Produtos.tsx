@@ -178,7 +178,7 @@ const Produtos = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Buscar produtos..."
-                      className="pl-10 bg-muted/50 border-border/50"
+                      className="pl-12 bg-muted/50 border-border/50"
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                     />
@@ -228,11 +228,11 @@ const Produtos = () => {
                     {paginatedItems.map((product, index) => (
                       <div
                         key={product.id}
-                        className="opacity-0 animate-fade-in-up glass rounded-xl p-5 hover:bg-card/80 transition-all group relative"
+                        className="opacity-0 animate-fade-in-up glass rounded-xl p-4 hover:bg-card/80 transition-all group relative"
                         style={{ animationDelay: `${200 + index * 50}ms` }}
                       >
                         {/* Action Buttons */}
-                        <div className="absolute top-3 right-3 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="absolute top-3 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Button
                             variant="ghost"
                             size="icon"
@@ -262,7 +262,7 @@ const Produtos = () => {
                           </Button>
                         </div>
 
-                        <div className="flex items-start justify-between pr-24">
+                        <div className="flex items-start justify-between mr-8 pr-16">
                           <div className="flex-1">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
                               <Badge variant="outline" className="text-xs bg-muted/50">

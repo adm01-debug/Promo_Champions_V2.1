@@ -388,7 +388,7 @@ const KpiCard = ({
   value: number | string;
 }) => (
   <Card className="glass-card">
-    <CardContent className="pt-5">
+    <CardContent className="pt-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground font-medium uppercase tracking-wider">
         {icon}
         {label}

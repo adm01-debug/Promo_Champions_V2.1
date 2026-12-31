@@ -135,7 +135,7 @@ function EnhancedTVModeComponent() {
         <div className="bg-white/5 backdrop-blur-xl relative z-10">
           <CardHeader className="pb-4">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="flex items-center gap-5">
+              <div className="flex items-center gap-4">
                 <div className="h-14 w-14 rounded-2xl bg-linear-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 group-hover:rotate-6 transition-transform">
                   <Tv className="h-7 w-7 text-primary-foreground drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
                 </div>
@@ -221,7 +221,7 @@ function EnhancedTVModeComponent() {
       {/* TV Screen */}
       <Card className="glass border-white/5 min-h-[600px] relative overflow-hidden shadow-2xl">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -mr-64 -mt-64 animate-pulse" />
-        <CardContent className="p-10 relative z-10">
+        <CardContent className="p-8 relative z-10">
           {/* Header */}
           <div className="text-center mb-12">
             <motion.div
@@ -253,7 +253,7 @@ function EnhancedTVModeComponent() {
           </div>
 
           {currentScreenError ? (
-            <div className="flex flex-col items-center justify-center gap-4 py-24 text-center">
+            <div className="flex flex-col items-center justify-center gap-4 py-16 text-center">
               <AlertTriangle className="h-10 w-10 text-destructive" />
               <p className="text-lg font-black uppercase tracking-widest text-destructive">
                 Não foi possível carregar os dados desta tela
@@ -279,7 +279,7 @@ function EnhancedTVModeComponent() {
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: i * 0.05 }}
                       className={cn(
-                        'flex items-center gap-6 p-5 rounded-2xl border transition-all duration-500 group/row overflow-hidden relative',
+                        'flex items-center gap-6 p-4 rounded-2xl border transition-all duration-500 group/row overflow-hidden relative',
                         i === 0
                           ? 'bg-rank-gold/10 border-rank-gold/30 shadow-2xl shadow-rank-gold/10'
                           : 'bg-white/5 border-white/5'

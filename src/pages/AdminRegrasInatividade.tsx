@@ -142,7 +142,7 @@ const AdminRegrasInatividade = () => {
           ) : (
             <motion.div variants={itemVariants} className="space-y-3">
               {rows.map(row => (
-                <Card key={row.id} className="p-4 md:p-5 glass border-border/40">
+                <Card key={row.id} className="p-4 md:p-4 glass border-border/40">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="font-display font-semibold text-base">

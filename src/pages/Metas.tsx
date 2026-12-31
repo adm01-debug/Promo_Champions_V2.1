@@ -91,7 +91,7 @@ export default function Metas() {
                       asChild
                       variant="outline"
                       size="sm"
-                      className="h-11 px-5 rounded-xl border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300 gap-2"
+                      className="h-11 px-4 rounded-xl border-primary/30 bg-primary/5 text-primary text-[10px] font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300 gap-2"
                     >
                       <Link to="/admin/comercial">
                         <Settings className="h-3.5 w-3.5" />
@@ -102,7 +102,7 @@ export default function Metas() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300 gap-2"
+                    className="h-11 px-4 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300 gap-2"
                     onClick={handleRefresh}
                   >
                     <RefreshCw
@@ -121,7 +121,7 @@ export default function Metas() {
 
               {/* Quick Stats - Enhanced Pro Metrics */}
               <motion.div
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
                 variants={containerVariants}
                 initial="hidden"
                 animate="visible"
@@ -129,7 +129,7 @@ export default function Metas() {
                 <motion.div variants={itemVariants}>
                   <Card className="glass border-border/40 hover-lift-sm overflow-hidden relative group">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 blur-2xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-primary/10" />
-                    <CardContent className="p-6 flex items-center gap-5 relative z-10">
+                    <CardContent className="p-6 flex items-center gap-4 relative z-10">
                       <div className="p-4 rounded-2xl bg-primary/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
                         <Target className="h-6 w-6 text-primary" />
                       </div>
@@ -148,7 +148,7 @@ export default function Metas() {
                 <motion.div variants={itemVariants}>
                   <Card className="glass border-border/40 hover-lift-sm overflow-hidden relative group">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-success/5 blur-2xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-success/10" />
-                    <CardContent className="p-6 flex items-center gap-5 relative z-10">
+                    <CardContent className="p-6 flex items-center gap-4 relative z-10">
                       <div className="p-4 rounded-2xl bg-success/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
                         <TrendingUp className="h-6 w-6 text-success" />
                       </div>
@@ -167,7 +167,7 @@ export default function Metas() {
                 <motion.div variants={itemVariants}>
                   <Card className="glass border-border/40 hover-lift-sm overflow-hidden relative group">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-info/5 blur-2xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-info/10" />
-                    <CardContent className="p-6 flex items-center gap-5 relative z-10">
+                    <CardContent className="p-6 flex items-center gap-4 relative z-10">
                       <div className="p-4 rounded-2xl bg-info/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
                         <Users className="h-6 w-6 text-info" />
                       </div>
@@ -186,7 +186,7 @@ export default function Metas() {
                 <motion.div variants={itemVariants}>
                   <Card className="glass border-border/40 hover-lift-sm overflow-hidden relative group">
                     <div className="absolute top-0 right-0 w-24 h-24 bg-warning/5 blur-2xl rounded-full -mr-12 -mt-12 transition-all group-hover:bg-warning/10" />
-                    <CardContent className="p-6 flex items-center gap-5 relative z-10">
+                    <CardContent className="p-6 flex items-center gap-4 relative z-10">
                       <div className="p-4 rounded-2xl bg-warning/10 shadow-inner group-hover:scale-110 transition-transform duration-500">
                         <Zap className="h-6 w-6 text-warning" />
                       </div>

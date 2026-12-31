@@ -170,7 +170,7 @@ export const AssetEfficiencyPanel: FC<{ assets: MaterialParaEficiencia[] }> = ({
         </CardHeader>
         <CardContent>
           {resumo.materiaisComUso === 0 ? (
-            <div className="text-center py-10 border-2 border-dashed rounded-2xl">
+            <div className="text-center py-8 border-2 border-dashed rounded-2xl">
               <BarChart3 className="size-12 mx-auto opacity-10 mb-3" />
               <p className="text-muted-foreground font-display font-bold">
                 Nenhum uso de material registrado ainda.

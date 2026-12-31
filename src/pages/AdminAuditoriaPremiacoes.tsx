@@ -475,7 +475,7 @@ export default function AdminAuditoriaPremiacoes() {
               <QueryErrorState error={error} onRetry={() => refetch()} />
             </div>
           ) : awards.length === 0 ? (
-            <div className="p-10 text-center text-sm text-muted-foreground">
+            <div className="p-8 text-center text-sm text-muted-foreground">
               Nenhum registro de premiação para os filtros selecionados.
             </div>
           ) : viewMode === 'consolidated' ? (

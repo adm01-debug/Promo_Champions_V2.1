@@ -356,7 +356,7 @@ export default function AdminExperimentosPage() {
         </div>
       ) : lista.length === 0 ? (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
             Nenhum experimento criado. Crie o primeiro para começar a distribuir
             variantes.
           </CardContent>

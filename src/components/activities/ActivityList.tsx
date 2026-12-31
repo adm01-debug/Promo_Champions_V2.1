@@ -299,7 +299,7 @@ const ActivityListComponent = ({
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Buscar por contato ou notas..."
-                  className="pl-10 bg-muted/50 border-border/50 h-9 text-sm"
+                  className="pl-12 bg-muted/50 border-border/50 h-9 text-sm"
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                 />

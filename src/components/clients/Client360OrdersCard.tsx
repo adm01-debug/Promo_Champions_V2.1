@@ -97,7 +97,7 @@ export function Client360OrdersCard({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
               <Input
                 placeholder="Buscar..."
-                className="pl-10 h-10 bg-muted/50 border-white/5 rounded-xl text-xs"
+                className="pl-12 h-10 bg-muted/50 border-white/5 rounded-xl text-xs"
                 value={searchTerm}
                 onChange={e => onSearchChange(e.target.value)}
               />

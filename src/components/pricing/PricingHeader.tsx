@@ -22,7 +22,7 @@ export function PricingHeader({
   atualizando = false,
 }: PricingHeaderProps) {
   return (
-    <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 border-b border-white/5 pb-10 relative z-20">
+    <header className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 border-b border-white/5 pb-8 relative z-20">
       <div className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-primary/10 border border-primary/20 backdrop-blur-xl shadow-inner group transition-all hover:scale-110">
@@ -61,7 +61,7 @@ export function PricingHeader({
               <TabsTrigger
                 key={d}
                 value={String(d)}
-                className="data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg text-xs font-black px-5 py-2 rounded-lg transition-all"
+                className="data-[state=active]:bg-primary data-[state=active]:text-white data-[state=active]:shadow-lg text-xs font-black px-4 py-2 rounded-lg transition-all"
               >
                 {d}D
               </TabsTrigger>

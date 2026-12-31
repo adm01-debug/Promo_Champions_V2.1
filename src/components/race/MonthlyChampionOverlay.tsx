@@ -126,7 +126,7 @@ export function MonthlyChampionOverlay({ roleType, onPlaySound }: Props) {
             <p className="text-amber-900 font-semibold capitalize mt-1">{monthLabel}</p>
 
             {/* Bandeira + troféu */}
-            <div className="flex items-center justify-center gap-3 mt-5">
+            <div className="flex items-center justify-center gap-3 mt-4">
               <motion.div
                 animate={{ rotate: [0, -8, 8, -8, 0], scale: [1, 1.12, 1] }}
                 transition={{ duration: 1, repeat: 2, delay: 0.4 }}
@@ -141,7 +141,7 @@ export function MonthlyChampionOverlay({ roleType, onPlaySound }: Props) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.5 }}
-              className="mt-5 flex flex-col items-center gap-2"
+              className="mt-4 flex flex-col items-center gap-2"
             >
               <Avatar className="w-20 h-20 ring-4 ring-amber-100 shadow-lg">
                 <AvatarImage
@@ -163,7 +163,7 @@ export function MonthlyChampionOverlay({ roleType, onPlaySound }: Props) {
               initial={{ y: 20, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               transition={{ delay: 0.7 }}
-              className="grid grid-cols-3 gap-2 mt-5 text-amber-950"
+              className="grid grid-cols-3 gap-2 mt-4 text-amber-950"
             >
               <div className="bg-amber-100/70 rounded-lg p-3">
                 <div className="text-2xl font-black tabular-nums">

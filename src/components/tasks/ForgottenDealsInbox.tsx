@@ -140,7 +140,7 @@ export function ForgottenDealsInbox() {
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
                 placeholder="Cliente ou produto..."
-                className="h-8 pl-7 w-48 text-xs"
+                className="h-8 pl-8 w-48 text-xs"
                 aria-label="Buscar deal esquecido"
               />
             </div>

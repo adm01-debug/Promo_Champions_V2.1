@@ -109,7 +109,7 @@ export const BehavioralAnalysisDialog: FC<BehavioralAnalysisDialogProps> = ({
           )}
 
           {result && (
-            <div className="space-y-5">
+            <div className="space-y-4">
               {/* Resumo */}
               <section>
                 <h3 className="text-xs uppercase tracking-wide text-muted-foreground mb-1.5">
