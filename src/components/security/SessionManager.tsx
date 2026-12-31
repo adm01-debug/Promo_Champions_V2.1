@@ -9,6 +9,17 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { useSessionManagement } from '@/hooks/useSessionManagement';
 import {
   Monitor,
@@ -50,6 +61,7 @@ export const SessionManager = () => {
     isLoading,
     terminateSession,
     terminateOtherSessions,
+    terminateAllSessions,
     refreshSession,
   } = useSessionManagement();
 
@@ -91,12 +103,37 @@ export const SessionManager = () => {
               </p>
               <p className="text-xs text-muted-foreground">Duração máxima: 24 horas</p>
             </div>
-            {sessions.length > 1 && (
-              <Button variant="outline" size="sm" onClick={terminateOtherSessions}>
-                <LogOut className="h-4 w-4 mr-2" />
-                Encerrar outras
-              </Button>
-            )}
+            <div className="flex gap-2">
+              {sessions.length > 1 && (
+                <Button variant="outline" size="sm" onClick={terminateOtherSessions}>
+                  <LogOut className="h-4 w-4 mr-2" />
+                  Encerrar outras
+                </Button>
+              )}
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm">
+                    <LogOut className="h-4 w-4 mr-2" />
+                    Encerrar todas
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Encerrar todas as sessões?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Você sairá deste aparelho e de todos os outros e precisará entrar
+                      novamente.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={terminateAllSessions}>
+                      Encerrar todas
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </div>
         </CardContent>
       </Card>
