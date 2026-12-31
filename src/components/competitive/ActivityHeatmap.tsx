@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 const DAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 const HOURS = Array.from({ length: 12 }, (_, i) => i + 7); // 7h - 18h
@@ -18,12 +19,14 @@ const ActivityHeatmapComponent: FC = () => {
       const since = new Date();
       since.setDate(since.getDate() - 90);
 
-      const { data, error } = await supabase
-        .from('activities')
-        .select('created_at')
-        .is('deleted_at', null)
-        .gte('created_at', since.toISOString());
-      if (error) throw error;
+      const data = await fetchAllRows<{ created_at: string }>((from, to) =>
+        supabase
+          .from('activities')
+          .select('created_at')
+          .is('deleted_at', null)
+          .gte('created_at', since.toISOString())
+          .range(from, to),
+      { label: 'ActivityHeatmap/activities' });
 
       // Build heatmap grid [day][hour]
       const grid: number[][] = Array.from({ length: 7 }, () => Array(12).fill(0));
