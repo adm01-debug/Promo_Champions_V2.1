@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Sobe um Supabase descartável dentro do executor, com o esquema de supabase/schema.sql e uma conta
-# de teste, e escreve em $GITHUB_ENV o endereço e o login que os testes usam.
+# Sobe um Supabase descartável dentro do executor, com o esquema de supabase/schema.sql e duas contas
+# de teste, e escreve em $GITHUB_ENV o endereço e os logins que os testes usam.
 #
 # Os testes de tela criam e apagam orçamento, pedido, venda e comissão. Antes eles faziam isso na base
 # oficial; aqui o banco nasce e morre com o job.
@@ -55,19 +55,28 @@ if [ -n "$falta" ] || [ "$fn" = 0 ]; then
   exit 1
 fi
 
+# Duas contas: a geral é também administradora (os testes de tela criam e apagam de tudo); a de vendedor
+# só vende, porque com admin junto enxergar linha alheia é o esperado e o teste de escopo não prova nada.
 email=conta-de-teste@teste.local
+email_vendedor=vendedor-de-teste@teste.local
 senha=$(openssl rand -hex 16)
 echo "::add-mask::$senha"
-uid=$(curl -fsS "$API_URL/auth/v1/admin/users" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" \
-  -H 'content-type: application/json' -d "{\"email\":\"$email\",\"password\":\"$senha\",\"email_confirm\":true}" | jq -r .id)
-psql "$DB_URL" -v ON_ERROR_STOP=1 -v uid="$uid" -v email="$email" -q <<'SQL'
+# criar_conta <e-mail> <nome> <papéis separados por vírgula>
+criar_conta() {
+  local uid
+  uid=$(curl -fsS "$API_URL/auth/v1/admin/users" -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" \
+    -H 'content-type: application/json' -d "{\"email\":\"$1\",\"password\":\"$senha\",\"email_confirm\":true}" | jq -r .id)
+  psql "$DB_URL" -v ON_ERROR_STOP=1 -v uid="$uid" -v email="$1" -v nome="$2" -v papeis="$3" -q <<'SQL'
 insert into public.salespeople (name, email, auth_user_id, is_active)
-select 'Conta de teste', :'email', :'uid', true
+select :'nome', :'email', :'uid', true
  where not exists (select 1 from public.salespeople where auth_user_id = :'uid');
 insert into public.user_roles (user_id, role)
-select :'uid', r::public.app_role from unnest(array['salesperson', 'admin']) r on conflict do nothing;
-notify pgrst, 'reload schema';
+select :'uid', r::public.app_role from unnest(string_to_array(:'papeis', ',')) r on conflict do nothing;
 SQL
+}
+criar_conta "$email" 'Conta de teste' salesperson,admin
+criar_conta "$email_vendedor" 'Vendedor de teste' salesperson
+psql "$DB_URL" -qc "notify pgrst, 'reload schema'"
 
 {
   echo "VITE_SUPABASE_URL=$API_URL"
@@ -76,6 +85,8 @@ SQL
   echo "VITE_SUPABASE_PROJECT_ID=$(echo "$API_URL" | sed -E 's#^https?://([^.:/]+).*#\1#')"
   echo "E2E_TEST_EMAIL=$email"
   echo "E2E_TEST_PASSWORD=$senha"
+  echo "E2E_VENDEDOR_EMAIL=$email_vendedor"
+  echo "E2E_VENDEDOR_PASSWORD=$senha"
   echo "E2E_BANCO_DESCARTAVEL=1"
 } >>"$saida"
 
