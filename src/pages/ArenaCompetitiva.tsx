@@ -196,7 +196,7 @@ const ArenaCompetitiva = () => {
                       Arena ao vivo
                     </span>
                   </div>
-                  <h1 className="text-6xl sm:text-8xl font-display font-black tracking-tighter gradient-text uppercase italic leading-[0.8]">
+                  <h1 className="text-page-title font-black tracking-tighter gradient-text uppercase italic">
                     Circuito <br /> <span className="text-foreground">de Vencedores</span>
                   </h1>
                   <div className="flex items-center gap-4">

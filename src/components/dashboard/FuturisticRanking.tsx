@@ -169,7 +169,7 @@ const RankingRowCard = ({
               </span>
               <span
                 className={cn(
-                  'font-display font-black text-4xl tabular-nums',
+                  'font-display font-black text-3xl leading-none tabular-nums',
                   accent.color
                 )}
                 style={{ textShadow: `0 0 45px ${accent.glow}` }}

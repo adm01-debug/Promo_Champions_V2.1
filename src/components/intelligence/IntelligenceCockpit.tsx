@@ -97,7 +97,7 @@ const IntelligenceCockpit = () => {
               </div>
             </div>
 
-            <h1 className="text-5xl lg:text-7xl font-black tracking-tighter text-foreground uppercase italic leading-[0.9]">
+            <h1 className="text-page-title font-black tracking-tighter text-foreground uppercase italic">
               Intelligence{' '}
               <span className="text-primary drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]">
                 Cockpit

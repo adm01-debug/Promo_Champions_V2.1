@@ -161,7 +161,7 @@ export const ImprovementPlan = () => {
             </span>
           </div>
         </div>
-        <h2 className="text-4xl font-black italic tracking-tighter uppercase gradient-text leading-none">
+        <h2 className="text-page-title font-black italic tracking-tighter uppercase gradient-text leading-none">
           Plano de 10 Etapas
         </h2>
         <p className="text-muted-foreground text-sm font-medium">

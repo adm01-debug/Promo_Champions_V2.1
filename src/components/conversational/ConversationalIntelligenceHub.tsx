@@ -102,7 +102,7 @@ export const ConversationalIntelligenceHub = () => {
               </div>
             </div>
           </div>
-          <h1 className="text-5xl font-black font-sora tracking-tight bg-linear-to-br from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent sm:text-6xl">
+          <h1 className="text-page-title bg-linear-to-br from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent">
             Conversational <span className="text-primary/80">Intelligence</span>{' '}
             <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase ml-2 align-middle">
               10/10
@@ -341,7 +341,7 @@ export const ConversationalIntelligenceHub = () => {
                         </span>
                       </div>
 
-                      <h3 className="text-4xl font-black font-sora tracking-tighter uppercase italic text-white">
+                      <h3 className="text-page-title uppercase italic text-white">
                         Neural <span className="text-primary">Coaching</span> Copilot
                       </h3>
                       <p className="text-sm text-muted-foreground max-w-md leading-relaxed font-medium">
@@ -579,14 +579,7 @@ const KPICard = ({
             {label}
           </p>
           <div className="flex items-baseline gap-2">
-            <p
-              className={cn(
-                'text-4xl font-black font-display tracking-tighter drop-shadow-sm',
-                accent
-              )}
-            >
-              {value}
-            </p>
+            <p className={`text-metric-lg drop-shadow-sm ${accent}`}>{value}</p>
             {trend && (
               <span
                 className={cn(

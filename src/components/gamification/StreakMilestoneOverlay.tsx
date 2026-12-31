@@ -97,14 +97,14 @@ export function StreakMilestoneOverlay({
               <motion.div
                 animate={{ y: [-5, 5, -5], rotate: [-5, 5, -5] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="absolute -top-6 -left-6 text-4xl"
+                className="absolute -top-6 -left-6 text-3xl"
               >
                 🔥
               </motion.div>
               <motion.div
                 animate={{ y: [5, -5, 5], rotate: [5, -5, 5] }}
                 transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-                className="absolute -top-6 -right-6 text-4xl"
+                className="absolute -top-6 -right-6 text-3xl"
               >
                 🔥
               </motion.div>
@@ -126,7 +126,7 @@ export function StreakMilestoneOverlay({
                         scale: { duration: 0.8, repeat: Infinity, repeatDelay: 0.5 },
                         rotate: { duration: 0.5, type: 'spring' },
                       }}
-                      className="text-7xl mb-4 drop-shadow-lg"
+                      className="text-3xl mb-4 drop-shadow-lg"
                     >
                       {milestoneIcon}
                     </motion.div>
@@ -148,7 +148,7 @@ export function StreakMilestoneOverlay({
                       transition={{ delay: 0.4, type: 'spring', bounce: 0.6 }}
                       className="relative mb-2"
                     >
-                      <span className="text-6xl font-display font-bold bg-linear-to-b from-streak to-destructive bg-clip-text text-transparent">
+                      <span className="text-metric-lg bg-linear-to-b from-streak to-destructive bg-clip-text text-transparent">
                         {streakDays}
                       </span>
                       <span className="text-2xl font-bold text-streak ml-2">dias</span>

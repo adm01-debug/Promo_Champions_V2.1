@@ -76,7 +76,7 @@ const SeasonAndPowerUpsComponent: FC = () => {
                     </div>
                     <div className="flex items-center gap-2">
                       <Zap className="h-5 w-5 text-primary animate-pulse" />
-                      <span className="text-4xl font-black italic tracking-tighter text-primary">
+                      <span className="text-metric-lg italic text-primary">
                         {currentSeason.xp_multiplier}x
                       </span>
                     </div>

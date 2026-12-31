@@ -140,11 +140,7 @@ export function DailyBriefingModal({
                 >
                   <Icon className="h-8 w-8" strokeWidth={2.2} />
                 </div>
-                <h2
-                  className={`text-3xl md:text-4xl font-black font-display tracking-tight ${current.tone}`}
-                >
-                  {current.title}
-                </h2>
+                <h2 className={`text-page-title ${current.tone}`}>{current.title}</h2>
                 <p className="text-base text-muted-foreground">{current.subtitle}</p>
                 {slide === slides.length - 1 && whatIf && whatIf.length > 0 && (
                   <div className="mt-5 rounded-xl border border-primary/30 bg-primary/5 p-4 text-left space-y-2">

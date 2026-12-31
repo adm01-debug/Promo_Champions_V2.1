@@ -39,7 +39,7 @@ const NPSGauge = React.memo(({ nps }: { nps: number }) => {
 
   return (
     <div className="text-center">
-      <p className={cn('text-5xl font-display font-bold', color)}>{nps}</p>
+      <p className={`text-metric-lg ${color}`}>{nps}</p>
       <p className="text-xs text-muted-foreground mt-1">{label}</p>
     </div>
   );

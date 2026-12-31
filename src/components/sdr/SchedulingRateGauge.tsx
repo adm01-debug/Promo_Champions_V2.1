@@ -173,7 +173,7 @@ export function SchedulingRateGauge({
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span
                   className={cn(
-                    'text-4xl font-mono font-black tracking-tighter tabular-nums',
+                    'text-3xl leading-none font-mono font-black tracking-tighter tabular-nums',
                     getRateColor(rate)
                   )}
                 >

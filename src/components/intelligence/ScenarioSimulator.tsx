@@ -202,7 +202,7 @@ export const ScenarioSimulator = () => {
                 <p className="text-[10px] font-black text-primary/70 uppercase tracking-widest">
                   Projected Gross Revenue (Q2)
                 </p>
-                <div className="text-5xl font-black tracking-tighter text-foreground drop-shadow-sm italic">
+                <div className="text-metric-lg font-black tracking-tighter text-foreground drop-shadow-sm italic">
                   {calculateRevenue()}
                 </div>
                 <div className="flex gap-3 mt-4">

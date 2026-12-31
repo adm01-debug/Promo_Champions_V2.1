@@ -181,7 +181,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-display font-black italic text-primary">
+                    <span className="text-metric-lg font-black italic text-primary">
                       {lead.score}
                     </span>
                     <span className="text-xs font-bold text-muted-foreground/60 uppercase">
@@ -204,7 +204,7 @@ export const LeadNeuralDossier = ({ lead, isOpen, onClose }: LeadNeuralDossierPr
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2">
-                    <span className="text-4xl font-display font-black italic text-emerald-500">
+                    <span className="text-metric-lg font-black italic text-emerald-500">
                       {lead.score > 70 ? 'HIGH' : lead.score > 40 ? 'MID' : 'LOW'}
                     </span>
                   </div>
