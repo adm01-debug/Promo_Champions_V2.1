@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "057a657e094d37a0b5b2c051d8124f04e070eaa7",
+  "sha": "b0542efd275635509b3bf71061f226951fe85235",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 07:14 UTC",
-  "files_total": 5249,
-  "code_files": 4781,
-  "code_lines": 695486
+  "generated_at": "2026-12-31 07:20 UTC",
+  "files_total": 5252,
+  "code_files": 4784,
+  "code_lines": 695596
  },
  "version": "1.3.2",
- "facts_hash": "11b362803c3ba394",
+ "facts_hash": "41e3045e328c33e1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1851,
    ".ts": 1674,
-   ".sql": 1153,
+   ".sql": 1156,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87063,6 +87063,7 @@
    "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
    "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
    "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
+   "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87095,6 +87096,7 @@
    "supabase/tests/comissao_regras_resolucao_assertions.sql",
    "supabase/tests/commission_status_transitions_assertions.sql",
    "supabase/tests/concede_badges_assertions.sql",
+   "supabase/tests/conferencia_do_barramento_assertions.sql",
    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
    "supabase/tests/create_channel_credential_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -87177,6 +87179,7 @@
    "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
+   "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -147689,8 +147692,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1035,
-   "lines": 111170,
+   "files": 1036,
+   "lines": 111233,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -147807,8 +147810,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 97,
-   "lines": 11114,
+   "files": 98,
+   "lines": 11149,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147840,6 +147843,7 @@
     "supabase/tests/comissao_regras_resolucao_assertions.sql",
     "supabase/tests/commission_status_transitions_assertions.sql",
     "supabase/tests/concede_badges_assertions.sql",
+    "supabase/tests/conferencia_do_barramento_assertions.sql",
     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
     "supabase/tests/create_channel_credential_assertions.sql",
     "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -147893,14 +147897,13 @@
     "supabase/tests/supply_outbox_diagnostics.sql",
     "supabase/tests/supply_outbox_estado.sql",
     "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
-    "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
-    "supabase/tests/sync_quote_status_oficial_assertions.sql"
+    "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 10,
-   "lines": 632,
+   "files": 11,
+   "lines": 644,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147916,7 +147919,8 @@
     "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
     "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
     "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
-    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql"
+    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
+    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql"
    ]
   },
   {
@@ -421960,6 +421964,10 @@
    "path": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
    "lines": 31
   },
+  "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql": {
+   "path": "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
+   "lines": 63
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422178,6 +422186,11 @@
     "VALUES (v_novo, 'call', 'connected', now() - interval '2 days'),",
     "v_mes timestamp := date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') - interval '1 month';"
    ]
+  },
+  "supabase/tests/conferencia_do_barramento_assertions.sql": {
+   "path": "supabase/tests/conferencia_do_barramento_assertions.sql",
+   "lines": 35,
+   "is_test": true
   },
   "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql": {
    "path": "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
@@ -422756,6 +422769,10 @@
   "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql": {
    "path": "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
    "lines": 33
+  },
+  "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql": {
+   "path": "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
+   "lines": 12
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -425012,10 +425029,22 @@
   }
  },
  "git": {
-  "sha": "057a657e094d37a0b5b2c051d8124f04e070eaa7",
+  "sha": "b0542efd275635509b3bf71061f226951fe85235",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b0542ef",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
+     "supabase/tests/conferencia_do_barramento_assertions.sql",
+     "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql"
+    ]
+   },
    {
     "sha": "057a657",
     "date": "2026-12-31",
@@ -425340,21 +425369,12 @@
      "graphify-out/manifest.json",
      "supabase/tests/descartavel/envio_parcial.sql"
     ]
-   },
-   {
-    "sha": "8295fba",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)",
-    "files": [
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    10
+    9
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425381,6 +425401,10 @@
     3
    ],
    [
+    "scripts/run-sql-tests.sh",
+    2
+   ],
+   [
     "inventario/estado/rotas.json",
     2
    ],
@@ -425397,11 +425421,19 @@
     2
    ],
    [
-    "scripts/db-audit/versoes-ja-aplicadas.json",
+    "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
     1
    ],
    [
-    "scripts/run-sql-tests.sh",
+    "supabase/tests/conferencia_do_barramento_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
+    1
+   ],
+   [
+    "scripts/db-audit/versoes-ja-aplicadas.json",
     1
    ],
    [
@@ -425418,18 +425450,6 @@
    ],
    [
     "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
-    1
-   ],
-   [
-    "src/components/activities/ActivityHeatmap.tsx",
-    1
-   ],
-   [
-    "src/components/lead-scoring/LeadRankingCard.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/NeuralSentimentTimeline.tsx",
     1
    ]
   ]

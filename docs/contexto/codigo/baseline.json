@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "057a657e094d37a0b5b2c051d8124f04e070eaa7",
+  "commit": "b0542efd275635509b3bf71061f226951fe85235",
   "branch": "main",
-  "data_commit": "2026-12-31T06:46:47Z",
+  "data_commit": "2026-12-31T04:16:10-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b0542ef",
+    "data": "2026-12-31",
+    "assunto": "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)"
+   },
    {
     "sha": "057a657",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "a980ab3",
     "data": "2026-12-30",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)"
-   },
-   {
-    "sha": "0c92f2e",
-    "data": "2026-12-30",
-    "assunto": "feat: pedido so formaliza com a data do evento ou com a marca \"sem evento\" (E732) (#1943)"
    }
   ],
-  "arquivos_mudados_7d": 626,
+  "arquivos_mudados_7d": 629,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -238,12 +238,12 @@
     "mudancas": 11
    },
    {
-    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 11
    },
    {
-    "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 10
+    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+    "mudancas": 11
    },
    {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5244,
+  "arquivos_total": 5247,
   "arquivos_codigo": 3628,
   "linhas_codigo": 594558,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1035,
+  "migrations": 1036,
   "cron_jobs": 81,
-  "testes": 842,
+  "testes": 843,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
