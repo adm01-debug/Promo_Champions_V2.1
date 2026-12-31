@@ -2,7 +2,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { Sale, CreateSaleInput } from '@/types/sales';
-import { SALE_STATUS_LABELS } from '@/constants';
+import { LOST_SALE_STATUSES, SALE_STATUS_LABELS, WON_SALE_STATUSES } from '@/constants';
 import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import type { PostgrestLike } from '@/lib/supabase/chunkedIn';
 import {
@@ -47,7 +47,10 @@ export type SalesSortKey =
 
 export interface SalesPageQuery {
   searchTerm?: string;
-  /** ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */
+  /**
+   * ''/undefined = todas exceto 'lost'; 'lost' = LOST_SALE_STATUSES;
+   * 'completed' = WON_SALE_STATUSES; demais = eq.
+   */
   status?: string;
   markupTier?: MarkupTier | '';
   sortBy?: SalesSortKey;
@@ -74,7 +77,11 @@ const buildSalesListQuery = (select: string, filters: SalesListFilters) => {
     query = query.or(`client_name.ilike.%${safe}%,product_name.ilike.%${safe}%`);
   }
 
-  if (filters.status) {
+  if (filters.status === 'completed') {
+    query = query.in('status', [...WON_SALE_STATUSES]);
+  } else if (filters.status === 'lost') {
+    query = query.in('status', [...LOST_SALE_STATUSES]);
+  } else if (filters.status) {
     query = query.eq('status', filters.status);
   } else {
     // Comportamento da página: perdidas só aparecem quando filtradas.
