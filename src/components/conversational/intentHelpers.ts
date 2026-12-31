@@ -14,6 +14,8 @@ export interface Intent {
   /** null quando a fonte nao tem instante (objections_summary nao tem). */
   timestamp_sec: number | null;
   excerpt: string;
+  /** Categoria da objecao medida (`objections_summary`), quando houver. */
+  objection_category?: Objection['category'];
 }
 
 /**
@@ -122,6 +124,7 @@ export function derivarIntents(entrada: {
       // objections_summary não guarda instante: sem invenção.
       timestamp_sec: null,
       excerpt: texto,
+      objection_category: o.category,
     });
   }
 

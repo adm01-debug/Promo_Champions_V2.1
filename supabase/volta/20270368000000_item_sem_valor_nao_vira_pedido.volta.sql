@@ -3,7 +3,15 @@
 -- A migration acrescenta 3 colunas, 2 gatilhos, 8 funcoes privadas e 2 publicas
 -- dentro do dominio de orcamento (aprovacao que espera o ultimo item sem valor).
 --
--- AS COLUNAS FICAM. `quotes.aprovacao_em_espera`, `quotes.provas_superadas` e
+-- COMO AS COLUNAS SAEM: as 3 colunas nasceram nesta migration e nunca existiram
+-- antes dela. Por isso o desfazer confere se o dado protegido esta vazio
+-- (nenhum orcamento esperando valor, nenhuma prova superada, nenhum item de
+-- cortesia) e, SO entao, tira as 3 colunas. Com qualquer linha nesses campos,
+-- elas ficam e o desfazer avisa ([COM_HISTORICO]): perder o retrato do que o
+-- cliente aprovou e a marca de cortesia e proibido (regra do dono de 30/12,
+-- mural 8350).
+--
+-- AS COLUNAS FICAM quando ha historico. `quotes.aprovacao_em_espera`, `quotes.provas_superadas` e
 -- `order_items.cortesia` ja receberam dados desde a aplicacao; DROP COLUMN
 -- perderia o retrato do que o cliente aprovou e a marca de brinde de cortesia,
 -- e a regra do dono (30/12, mural 8350) proibe remover coluna com historico.
@@ -28,5 +36,23 @@ DROP FUNCTION IF EXISTS private.itens_marcas_do_valor(jsonb, boolean);
 DROP FUNCTION IF EXISTS private.orcamento_retrato(public.quotes);
 DROP FUNCTION IF EXISTS private.orcamento_itens_a_confirmar(public.quotes);
 DROP FUNCTION IF EXISTS private.item_a_confirmar(jsonb);
+
+DO $g$
+DECLARE
+  v_linhas bigint;
+BEGIN
+  SELECT (SELECT count(*) FROM public.quotes  WHERE aprovacao_em_espera IS NOT NULL)
+       + (SELECT count(*) FROM public.quotes  WHERE cardinality(provas_superadas) > 0)
+       + (SELECT count(*) FROM public.order_items WHERE cortesia)
+    INTO v_linhas;
+  IF v_linhas > 0 THEN
+    RAISE EXCEPTION '[COM_HISTORICO] % linha(s) ja gravadas nas colunas desta migration (aprovacao_em_espera, provas_superadas, cortesia). As colunas ficam; so o comportamento foi desfeito.', v_linhas
+      USING ERRCODE = 'check_violation';
+  END IF;
+  ALTER TABLE public.quotes      DROP COLUMN IF EXISTS aprovacao_em_espera;
+  ALTER TABLE public.quotes      DROP COLUMN IF EXISTS provas_superadas;
+  ALTER TABLE public.order_items DROP COLUMN IF EXISTS cortesia;
+END;
+$g$;
 
 COMMIT;

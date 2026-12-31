@@ -65,3 +65,15 @@ OnboardingFlow (x2), DashboardSkeletons, EducationalTooltips, TrackSky, ComboExp
 QueryPerformancePanel, CircuitBreakerTrendChart, HudAlert, SalesTestButton, ErrorMonitoring, TimesPerformance,
 AnimacoesDemo, RetryTestStatusPage, Client360PredictiveCards, DeleteCadenceDialog, WinProbabilityCalibratorPanel,
 useSalesAssistantHelpers. Detalhe em `F3-apagados-sem-veredito.md` (grupo `G50-E`).
+
+## Rodada de 31/12 (2) - itens 3 e 4 fechados com prova
+
+| Item | Antes | Agora | Prova |
+|---|---|---|---|
+| 3. csvImport (#1293) | C confirmado | **A** coberto | `src/lib/csvImportParser.ts` (parse via Papa, coluna sem cabecalho, BOM) + `src/lib/clientImport.ts` (`triageImportRows`, `suggestTarget` com dicionario ALIASES **maior**), usados em `src/pages/ImportExport.tsx:6,34`. Cabecalho repetido nao perde coluna: o Papa renomeia (`nome`,`nome_1`). 25 testes. Tag `arquivo/2026-12-31/pr1293-csvimport` |
+| 4. crons (#944/#946/#1080/#1266) | C confirmado | **A** coberto | os 11 jobs da #946 e o `renewal-automation-daily` da #944 estao na main (`20261208460000`, `20261209000000`, `20261214150000`); `report-builder-execute-15min` foi **descartado com motivo medido** (`20261214150000:21`: a edge exige `report_id`, job de cron nao tem parametro; o caminho real e `scheduled-reports-runner-hourly`). As 7 migrations da #1080 tem par na main, 2 delas `diff` vazio. Tags `arquivo/2026-12-31/pr{944,946,1080,1266}-crons` |
+| 6. enum sem bitrix (#1794) | A | **A** | `20270278000000_integration_kind_sem_bitrix.sql` na main |
+| 7. barramento 0230 (#1874) | C so a guarda | **A** | a guarda voltou na PR #1960 (`to_regprocedure` na `20270342000000:1205`) |
+
+Restam como `C`: item 2 (workflows `edge-functions-*`, dependem do dono) e as ordens de banco 1 e 3
+(as voltas foram na #1959; as duas copias identicas de migration seguem sem decisao).
