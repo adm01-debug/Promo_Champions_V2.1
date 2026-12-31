@@ -33,6 +33,8 @@ Comparação blob-a-blob de cada PR contra `origin/main` (merge-base + `git cat-
 | G019 | #1951 | DDL `20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql` + volta + schema | C | commit `09046e778`; gates verdes | junta agora |
 | G020 | #1952 | `20270387000000_destino_finance_do_pedido_formalizado.sql`, nasce desligado | C | roteiro 20 do E270; gates verdes | junta agora |
 | G021 | #1942 | release-please: só `package.json` + `CHANGELOG` | B | ruleset `30584706` exige `CI Gate`, que release-please não roda | fecha no próximo release, não mergear à mão |
+| G040 | #1957 | `20270388000000_destino_dp_da_comissao.sql` + volta: linha `dp` em `public.evento_destinos` (tabela de **saida**) com `ativo=false` | **D** direcao invertida | Recado 8535: `comissao.percentual.definido` e `colaborador.*` sao **publicados** pelo DP e **recebidos** pelo Champions; `evento_destinos` e para onde o Champions **envia**. O que falta no Champions e a chave `dp` em `PROMO_EVENTOS_WEBHOOK_SECRETS` e o tratador no inbox — nao um destino de saida. O destino `champions` nasce no DP | nao mergear; tag `arquivo/2026-12-31/pr1957-e264-direcao-invertida` em `0eac9aacf` |
+| G041 | #1960 | `20270342000000_barramento_kit_0231.sql` (+9/-1): `conferencia_barramento_kit` passa a resolver a funcao pelo nome | **D** arquivo aplicado | Recado 8648: `20270342000000` ja esta aplicada em producao e arquivo aplicado nao se muda. A guarda que falta e do **gerador do kit** | nao mergear; tag `arquivo/2026-12-31/pr1960-barramento-0231` em `7b9e66f87` |
 
 
 ### F1b — entregas FECHADAS sem juntar (400 últimas do repo)
