@@ -330,6 +330,12 @@ remote_checks() {
   echo "[sql-tests] remote ? create_channel_credential_assertions.sql (canal multichannel grava segredo no cofre, nao na linha)"
   remote_suite_psql create_channel_credential_assertions.sql --single-transaction || rc=1
 
+  # 31/12/2026: a passagem do barramento 0.23.0 -> 0.23.1 perdeu o `to_regprocedure`
+  # da conferencia de permissoes (`20270342000000:1205`). A 20270388 traz a guarda de
+  # volta; a suite prova, no banco, que a conferencia nao voltou a passar texto direto.
+  echo "[sql-tests] remote ? conferencia_do_barramento_assertions.sql (funcao ausente barra a conferencia)"
+  remote_suite_psql conferencia_do_barramento_assertions.sql --single-transaction || rc=1
+
   # Etapa 164 (auditoria 2026-12-26): 31 tabelas de public tem dado real e nao
   # tinham nenhuma suite. A suite cobre as invariantes que quebram o produto
   # quando violam: FK orfa, data no futuro, par de data invertido, score fora
