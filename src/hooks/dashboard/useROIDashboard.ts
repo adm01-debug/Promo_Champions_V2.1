@@ -1,6 +1,7 @@
 ﻿import { COMISSAO_PADRAO_PCT } from '@/lib/comissao';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { useMemo } from 'react';
 import { isWonSaleStatus } from '@/constants';
 import { CHAVES_PREMISSAS_ROI, lerPremissasROI } from '@/lib/roiPremissas';
@@ -98,13 +99,21 @@ export function useROIDashboard(periodMonths: number = 3) {
   } = useQuery({
     queryKey: ['roi-activities', startDate],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('activities')
-        .select('id, salesperson_id, activity_type, outcome')
-        .is('deleted_at', null)
-        .gte('created_at', startDate);
-      if (error) throw error;
-      return data || [];
+      return fetchAllRows<{
+        id: string;
+        salesperson_id: string | null;
+        activity_type: string;
+        outcome: string | null;
+      }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('id, salesperson_id, activity_type, outcome')
+            .is('deleted_at', null)
+            .gte('created_at', startDate)
+            .range(from, to),
+        { label: 'useROIDashboard/activities' },
+      );
     },
   });
 
