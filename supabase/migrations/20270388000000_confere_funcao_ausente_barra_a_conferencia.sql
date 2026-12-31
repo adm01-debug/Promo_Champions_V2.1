@@ -1,4 +1,6 @@
 -- 20270388000000_confere_funcao_ausente_barra_a_conferencia.sql
+-- SEM DDL: INTENCIONAL - so confere o corpo da funcao e as contagens de evento_inbox;
+-- nao cria, altera nem remove objeto. Ver a suite em supabase/tests.
 --
 -- Causa: a passagem do barramento do kit 0.23.0 (`20270340000000_barramento_kit_0230.sql`,
 -- PR #1875) para o 0.23.1 (`20270342000000_barramento_kit_0231.sql`) perdeu uma guarda da
@@ -25,6 +27,7 @@ DECLARE
   v_corpo text;
   v_bruto int;
   v_oid   int;
+  v_chave text;
 BEGIN
   IF to_regprocedure('public.eventos_publicar(text,text,jsonb,jsonb,text,integer)') IS NULL THEN
     RAISE NOTICE '20270388: banco sem o barramento; nada a conferir';
@@ -39,7 +42,9 @@ BEGIN
                ORDER BY p.oid DESC
                LIMIT 1);
 
-  IF v_corpo LIKE '%has_function_privilege(''authenticated'', v, ''execute'')%' THEN
+  v_chave := 'has_function_privilege(' || quote_literal('authenticated') || ', v, '
+          || quote_literal('execute') || ')';
+  IF strpos(v_corpo, v_chave) > 0 THEN
     RAISE EXCEPTION '20270388: a conferencia de permissoes voltou a passar o texto direto para has_function_privilege; use to_regprocedure';
   END IF;
 
