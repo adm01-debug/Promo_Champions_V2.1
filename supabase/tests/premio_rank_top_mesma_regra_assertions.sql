@@ -19,11 +19,11 @@
 
 -- O banco de teste nao tem a coluna sales.total_amount que o trigger de cadencia
 -- le; o alvo aqui e o ranking do premio, nao a cadencia.
-SET session_replication_role = replica;
+BEGIN;
+
+SET LOCAL session_replication_role = replica;
 GRANT USAGE ON SCHEMA public TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
-
-BEGIN;
 
 CREATE OR REPLACE FUNCTION pg_temp.assumir(p_user uuid) RETURNS void AS $f$
 BEGIN

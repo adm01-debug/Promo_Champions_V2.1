@@ -263,6 +263,9 @@ export const WebhookContracts = {
       seller_email: z.string().optional().nullable(),
       notes: z.string().optional().nullable(),
       valid_until: z.string().optional().nullable(),
+      // Cadência de follow-up escolhida pelo vendedor. Id ruim não derruba o orçamento: vira aviso
+      // (receive-quote-webhook/cadencia-escolhida.ts).
+      champions_cadencia_id: z.string().trim().max(120).optional().nullable(),
       // Dados para os outros setores (contrato pedido.formalizado v2). Opcional: o que não
       // vier, o vendedor completa no pedido. Endereço incompleto entra e aparece como falta.
       pedido: z.object({

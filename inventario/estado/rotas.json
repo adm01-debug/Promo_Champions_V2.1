@@ -7,7 +7,7 @@
     "itens_de_menu": 236,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1104,
+    "hooks_distintos": 1105,
     "problemas": 0
   },
   "urls": [
@@ -5476,6 +5476,7 @@
         "login_attempts",
         "message_templates",
         "prospect_cadences",
+        "quotes",
         "rate_limit_logs",
         "sales",
         "salespeople",
@@ -5645,6 +5646,7 @@
         "login_attempts",
         "message_templates",
         "prospect_cadences",
+        "quotes",
         "rate_limit_logs",
         "sales",
         "salespeople",
@@ -12306,7 +12308,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 55,
+      "arquivos_lidos": 56,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12346,6 +12348,10 @@
         },
         {
           "nome": "useEnrollQuoteInCadence",
+          "arquivo": "src/hooks/cadences/useQuoteCadences.ts"
+        },
+        {
+          "nome": "useEscolherCadenciaDoOrcamento",
           "arquivo": "src/hooks/cadences/useQuoteCadences.ts"
         },
         {
@@ -12840,6 +12846,7 @@
         "playbook_progress",
         "playbooks",
         "prospect_cadences",
+        "quotes",
         "revenue_forecast_view",
         "sales",
         "salespeople",
@@ -16772,6 +16779,7 @@
         "login_attempts",
         "products",
         "prospect_cadences",
+        "quotes",
         "rate_limit_logs",
         "sales",
         "sales_goals",
@@ -20676,6 +20684,12 @@
       "arquivo": "src/hooks/orders/useEnvioParcial.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
+      ]
+    },
+    "useEscolherCadenciaDoOrcamento": {
+      "arquivo": "src/hooks/cadences/useQuoteCadences.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useEstadoPedidosCs360": {

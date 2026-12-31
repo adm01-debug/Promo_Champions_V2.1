@@ -3,8 +3,8 @@ import { withRequestId } from '../_shared/request-id.ts';
 import {
   validateUUID,
   collectErrors,
-  validationErrorResponse,
 } from '../_shared/validation.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { chunkedIn } from '../_shared/chunked-in.ts';
 import { enforceRateLimit } from '../_shared/rate-limit.ts';
@@ -16,7 +16,7 @@ import {
 } from '../_shared/auth-client.ts';
 import { LOVABLE_AI_CHAT_COMPLETIONS_URL, AI_CHAT_DEFAULTS } from '../_shared/ai-gateway.ts';
 import { toBusinessDate } from "../_shared/business-date.ts";
-import { OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
+import { isDecidedSaleStatus, OPEN_SALE_STATUSES_QUERY } from "../_shared/sale-statuses.ts";
 
 interface PredictBody {
   sale_id?: string;
@@ -166,7 +166,7 @@ async function predictForSale(saleId: string) {
     .eq('id', saleId)
     .maybeSingle();
   if (error || !sale) throw new Error('Sale not found');
-  if (sale.status === 'completed' || sale.status === 'lost') {
+  if (isDecidedSaleStatus(sale.status)) {
     return { skipped: true, reason: 'deal closed' };
   }
 
@@ -417,7 +417,7 @@ async function batchPredict(limit: number, req: Request): Promise<Response> {
   const payloads: Record<string, unknown>[] = [];
 
   for (const sale of sales) {
-    if (sale.status === 'completed' || sale.status === 'lost') {
+    if (isDecidedSaleStatus(sale.status)) {
       results.push({ skipped: true, reason: 'deal closed' });
       continue;
     }
@@ -535,7 +535,7 @@ async function batchPredict(limit: number, req: Request): Promise<Response> {
 }
 
 Deno.serve(
-  withRequestId('predict-deal-velocity', async (req, _ctx) => {
+  withRequestId('predict-deal-velocity', async (req, ctx) => {
     if (req.method === 'OPTIONS') return new Response(null, { headers: getCorsHeaders(req) });
 
     // Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)
@@ -563,16 +563,18 @@ Deno.serve(
       if (body.batch) {
         // Recomputa previsões de toda a carteira: restrito a admin/manager.
         if (!(await isAdminOrManager())) {
-          return new Response(JSON.stringify({ error: 'forbidden' }), {
-            status: 403,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
+          return errorEnvelope('FORBIDDEN', 'forbidden', { requestId: ctx.requestId });
         }
         const limit = Math.min(body.limit ?? 25, 50);
         return await batchPredict(limit, req);
       }
       const errs = collectErrors([validateUUID(body.sale_id, 'sale_id', true)]);
-      if (errs.length) return validationErrorResponse(errs, getCorsHeaders(req));
+      if (errs.length) {
+        return errorEnvelope('BAD_REQUEST', 'Dados inválidos', {
+          requestId: ctx.requestId,
+          details: errs,
+        });
+      }
 
       // No modo single, só o dono do deal (ou admin/manager) pode disparar a previsão.
       const { data: saleRow } = await admin
@@ -587,10 +589,7 @@ Deno.serve(
           .eq('auth_user_id', caller.userId)
           .maybeSingle();
         if (callerSp?.id !== saleRow.salesperson_id && !(await isAdminOrManager())) {
-          return new Response(JSON.stringify({ error: 'forbidden' }), {
-            status: 403,
-            headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-          });
+          return errorEnvelope('FORBIDDEN', 'forbidden', { requestId: ctx.requestId });
         }
       }
 
@@ -600,16 +599,10 @@ Deno.serve(
       });
     } catch (e) {
       if (e instanceof UnauthorizedError) {
-        return new Response(JSON.stringify({ error: 'unauthorized' }), {
-          status: 401,
-          headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-        });
+        return errorEnvelope('UNAUTHORIZED', 'unauthorized', { requestId: ctx.requestId });
       }
       console.error('predict-deal-velocity error', e);
-      return new Response(JSON.stringify({ error: String(e) }), {
-        status: 500,
-        headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json' },
-      });
+      return errorEnvelope('INTERNAL_ERROR', String(e), { requestId: ctx.requestId });
     }
   })
 );

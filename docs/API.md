@@ -238,8 +238,8 @@ Total: 191 functions.
 | `credit-dispatch` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
 | `dispatch-webhook` | assinatura do provedor + segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | só POST | — | JSON {error, dispatched} |
 | `dispatch-webhook-retry` | assinatura do provedor + segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON {error, processed} |
-| `external-db-bridge` | papel admin/gestor + JWT do usuário · verify_jwt off | qualquer | table, rpcName, columns, filters, data, limit, offset, countMode | JSON {error, data} |
-| `helpdesk-sync` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | provider, account_id | JSON {error, ok, fetched, sem_conta, emails_sem_conta} |
+| `external-db-bridge` | papel admin/gestor + JWT do usuário · verify_jwt off | qualquer | table, rpcName, columns, filters, data, limit, offset, countMode | JSON {data} |
+| `helpdesk-sync` | segredo interno (cron/service_role) + JWT do usuário (RLS) + papel admin/gestor · verify_jwt off | qualquer | provider, account_id | JSON {ok, fetched, sem_conta, emails_sem_conta} |
 | `receive-catalog-sync` | assinatura do provedor · verify_jwt off | só POST | ts, products, form-urlencoded/texto | JSON |
 | `receive-design-sync` | assinatura do provedor · verify_jwt off | só POST | ts, form-urlencoded/texto | JSON |
 | `sales-dispatch` | segredo interno (cron/service_role) · verify_jwt | só POST | — | JSON |
@@ -328,7 +328,7 @@ Total: 191 functions.
 | `process-call-recording-ingest` | segredo interno (cron/service_role) · verify_jwt off | só POST | — | JSON |
 | `summarize-call-recording` | JWT do usuário (RLS) · verify_jwt | qualquer | recording_id, summary, action_items, decisions, objections, next_steps, key_topics, sentiment | JSON |
 | `transcribe-call-recording` | JWT do usuário (RLS) + papel admin/gestor · verify_jwt | qualquer | — | JSON |
-| `twilio-call-status` | assinatura do provedor · verify_jwt off | qualquer | ts, form-urlencoded/texto | JSON {error} |
+| `twilio-call-status` | assinatura do provedor · verify_jwt off | qualquer | ts, form-urlencoded/texto | JSON |
 | `twilio-call-twiml` | assinatura do provedor · verify_jwt off | GET | ts, form-urlencoded/texto · query: owner_id | TwiML/XML {error} |
 | `twilio-click-to-call` | JWT do usuário · verify_jwt | qualquer | to_number, sale_id, queue_item_id, from_number, toString | JSON {error, message, ok} |
 

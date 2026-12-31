@@ -4,6 +4,7 @@ import { verifyTwilioSignatureAny } from "../_shared/webhook-auth.ts";
 import { readUtf8BodyWithinLimit } from "../_shared/request-body.ts";
 import { enforceRateLimit } from "../_shared/rate-limit.ts";
 import { resolveChannelCredentials } from "../_shared/secret-refs.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 const dispositionMap: Record<string, string> = {
   completed: "connected",
@@ -43,17 +44,14 @@ Deno.serve(
     // form-urlencoded byte a byte (padrão do multichannel-status-webhook).
     const rawBody = await readUtf8BodyWithinLimit(req, 64 * 1024);
     if (rawBody === null) {
-      return new Response(JSON.stringify({ error: "payload_too_large" }), {
-        status: 413,
-        headers: { "Content-Type": "application/json" },
-      });
+      return errorEnvelope("BAD_REQUEST", "payload_too_large", { status: 413, requestId: ctx.requestId });
     }
 
     try {
       const form = new URLSearchParams(rawBody);
       const callSid = form.get("CallSid");
       if (!callSid) {
-        return new Response("Missing CallSid", { status: 400 });
+        return errorEnvelope("BAD_REQUEST", "Missing CallSid", { requestId: ctx.requestId });
       }
 
       const admin = createClient(
@@ -74,10 +72,7 @@ Deno.serve(
         ctx.log("error", "session_lookup_failed", {
           detail: sessionErr.message,
         });
-        return new Response(JSON.stringify({ error: "internal_error" }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
+        return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId: ctx.requestId });
       }
 
       let tenantToken: string | null = null;
@@ -95,10 +90,7 @@ Deno.serve(
           ctx.log("error", "credentials_lookup_failed", {
             detail: credErr.message,
           });
-          return new Response(JSON.stringify({ error: "internal_error" }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          });
+          return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId: ctx.requestId });
         }
         // integration_secret_refs tem precedência sobre o jsonb em texto puro.
         const creds: Record<string, string> = cred
@@ -127,17 +119,11 @@ Deno.serve(
       );
       if (!signatureOk) {
         ctx.log("warn", "invalid_signature", { call_sid: callSid });
-        return new Response(JSON.stringify({ error: "invalid_signature" }), {
-          status: 401,
-          headers: { "Content-Type": "application/json" },
-        });
+        return errorEnvelope("UNAUTHORIZED", "invalid_signature", { requestId: ctx.requestId });
       }
 
       if (!session) {
-        return new Response(JSON.stringify({ error: "unknown_call_sid" }), {
-          status: 404,
-          headers: { "Content-Type": "application/json" },
-        });
+        return errorEnvelope("NOT_FOUND", "unknown_call_sid", { requestId: ctx.requestId });
       }
 
       const status = form.get("CallStatus") ?? "";
@@ -178,10 +164,7 @@ Deno.serve(
           detail: dedupeErr.message,
           call_sid: callSid,
         });
-        return new Response(JSON.stringify({ error: "internal_error" }), {
-          status: 500,
-          headers: { "Content-Type": "application/json" },
-        });
+        return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId: ctx.requestId });
       }
       const dedupeReservationId =
         (dedupeReservation as { id?: string } | null)?.id ?? null;
@@ -206,10 +189,23 @@ Deno.serve(
       // real com string vazia.
       const update: Record<string, unknown> = {};
       if (status) update.status = status;
-      if (duration) update.duration_seconds = parseInt(duration, 10);
+      // Número torto virava NaN, que o JSON grava como null por cima do valor da
+      // ligação. Só o campo é ignorado: recusar o callback perderia o status,
+      // porque a Twilio não reenvia.
+      const numeroTorto = (campo: string) => ctx.log("warn", "numero_invalido", { campo, call_sid: callSid });
+      // Só espaços viraria 0 em Number(), também por cima do valor.
+      if (duration?.trim()) {
+        const segundos = Number(duration);
+        if (Number.isInteger(segundos) && segundos >= 0) update.duration_seconds = segundos;
+        else numeroTorto("CallDuration");
+      }
       if (recordingUrl) update.recording_url = `${recordingUrl}.mp3`;
       if (recordingSid) update.recording_sid = recordingSid;
-      if (price) update.price = parseFloat(price);
+      if (price?.trim()) {
+        const valor = Number(price);
+        if (Number.isFinite(valor)) update.price = valor;
+        else numeroTorto("Price");
+      }
       if (
         status === "completed" ||
         status === "failed" ||
@@ -272,10 +268,7 @@ Deno.serve(
       ctx.log("error", "twilio_call_status_failed", {
         error: e instanceof Error ? e.message : String(e),
       });
-      return new Response(JSON.stringify({ error: "internal_error" }), {
-        status: 500,
-        headers: { "Content-Type": "application/json" },
-      });
+      return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId: ctx.requestId });
     }
   }),
 );
