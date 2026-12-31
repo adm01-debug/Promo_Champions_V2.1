@@ -2,9 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
-const salespeople = [
-  { id: 'v1', name: 'Ana', weight: 1 },
-];
+const salespeople = [{ id: 'v1', name: 'Ana', weight: 1 }];
 
 vi.mock('@/hooks/useLeadAssignment', () => ({
   useLeadAssignment: () => ({ salespeople, isLoading: false }),
