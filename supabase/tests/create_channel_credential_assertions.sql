@@ -1,6 +1,6 @@
 -- pre-migration: SELECT (position('channel_credentials.' in COALESCE(pg_get_functiondef(to_regprocedure('public.create_channel_credential(text,text,text,text,jsonb)')), '')) > 0)::int
 -- Assercoes de 20270378000000 (a funcao que so existia no banco de producao) e de
--- 20270392000000 (o separador da chave, que fazia todo cadastro ser recusado).
+-- 20270392152500 (o separador da chave, que fazia todo cadastro ser recusado).
 --
 -- A guarda que ela carrega e a razao de existir: o valor sensivel NAO fica na linha
 -- de channel_credentials (que o navegador le), vai para _internal_secrets, e o

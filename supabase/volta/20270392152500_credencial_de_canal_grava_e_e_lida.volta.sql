@@ -1,4 +1,4 @@
--- Desfazer de 20270392000000_credencial_de_canal_grava_e_e_lida.sql
+-- Desfazer de 20270392152500_credencial_de_canal_grava_e_e_lida.sql
 --
 -- Devolve o separador ":". O cadastro de canal volta a falhar. Se ja houver canal cadastrado, exclua-o
 -- antes: a limpeza antiga nao acha a chave nova e o segredo ficaria no cofre.
