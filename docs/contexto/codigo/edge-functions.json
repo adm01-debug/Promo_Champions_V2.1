@@ -3683,7 +3683,7 @@
    "nome": "helpdesk-sync",
    "entrada": "supabase/functions/helpdesk-sync/index.ts",
    "arquivos": 4,
-   "linhas": 730,
+   "linhas": 729,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"

@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)",
    "fix(teste): resgata o teste do envio parcial que sobrou fora da main (E376) (#1976)",
    "feat(roteamento): aba Capacidade da Equipe na pagina de roteamento (#1975)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)",
-   "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)",
-   "chore: atualiza o grafo do Graphify [auto] (#1972)"
+   "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "84a4a5d71543b1369184de87aab35ad7dfda5d1a",
+  "sha": "34b81163d77acfef337ce67bdaab6c3085e4d43d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 10:08 UTC",
+  "generated_at": "2026-12-31 10:54 UTC",
   "files_total": 5254,
   "code_files": 4786,
-  "code_lines": 695727
+  "code_lines": 695726
  },
  "version": "1.3.2",
- "facts_hash": "912e66ae3ce8a283",
+ "facts_hash": "f2306c5e84e6b312",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -147355,7 +147355,7 @@
   {
    "module": "supabase/functions",
    "files": 498,
-   "lines": 97297,
+   "lines": 97296,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -405351,7 +405351,7 @@
   },
   "supabase/functions/helpdesk-sync/rotina_test.ts": {
    "path": "supabase/functions/helpdesk-sync/rotina_test.ts",
-   "lines": 81,
+   "lines": 80,
    "errors": [
     "invalid JWT"
    ],
@@ -425088,10 +425088,19 @@
   }
  },
  "git": {
-  "sha": "84a4a5d71543b1369184de87aab35ad7dfda5d1a",
+  "sha": "34b81163d77acfef337ce67bdaab6c3085e4d43d",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "34b8116",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)",
+    "files": [
+     "supabase/functions/helpdesk-sync/rotina_test.ts"
+    ]
+   },
    {
     "sha": "84a4a5d",
     "date": "2026-12-31",
@@ -425414,19 +425423,6 @@
      "supabase/migrations/20270383000000_data_do_evento_ou_sem_evento_no_pedido.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "dbba1fa",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)",
-    "files": [
-     "src/hooks/admin/useCreditAnalysis.test.ts",
-     "src/hooks/admin/useCreditAnalysis.ts",
-     "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
-     "src/pages/admin/AdminCreditAnalysisPage.tsx",
-     "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -425479,6 +425475,10 @@
     2
    ],
    [
+    "supabase/functions/helpdesk-sync/rotina_test.ts",
+    1
+   ],
+   [
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     1
    ],
@@ -425504,10 +425504,6 @@
    ],
    [
     "scripts/db-audit/versoes-ja-aplicadas.json",
-    1
-   ],
-   [
-    "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
     1
    ]
   ]

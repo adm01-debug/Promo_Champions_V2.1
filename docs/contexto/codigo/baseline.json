@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "84a4a5d71543b1369184de87aab35ad7dfda5d1a",
+  "commit": "34b81163d77acfef337ce67bdaab6c3085e4d43d",
   "branch": "main",
-  "data_commit": "2026-12-31T07:06:11-03:00",
+  "data_commit": "2026-12-31T07:53:37-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "34b8116",
+    "data": "2026-12-31",
+    "assunto": "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)"
+   },
    {
     "sha": "84a4a5d",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "23f674f",
     "data": "2026-12-30",
     "assunto": "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)"
-   },
-   {
-    "sha": "2d4aa3f",
-    "data": "2026-12-30",
-    "assunto": "chore(garimpo): inventario da onda 3 — o que existe fora da main e o veredito de cada item (#1953)"
    }
   ],
   "arquivos_mudados_7d": 626,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 200
+    "mudancas": 199
    },
    {
     "pasta": "src/components/admin",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5249,
   "arquivos_codigo": 3629,
-  "linhas_codigo": 594606,
+  "linhas_codigo": 594605,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -716,7 +716,7 @@
   },
   "supabase/functions": {
    "arquivos": 498,
-   "linhas": 97297
+   "linhas": 97296
   },
   "tailwind.config.ts": {
    "arquivos": 1,
