@@ -546,15 +546,15 @@ Pares provados (o conteúdo já está na main com outro nome/versão):
 
 | # | Ramo / arquivo | Par na main | Veredito |
 |---|---|---|---|
-| G030 | `20270368_conquista_de_territorio` | `20270370` | B |
-| G031 | `20270369_varredura_de_pii_cabe_no_tempo` | `20270371` | B |
-| G032 | `20270370_envio_parcial_autorizado` | `20270377` | B |
-| G033 | `20270301` / `20270262_evento_sem_destino_fica_na_outbox` | `20270372` | B |
-| G034 | `20270273_bitrix_fora_de_verdade` / `20270292_enum` | `integration_kind_sem_bitrix` | B |
-| G035 | `20270103_envio_de_orcamento_e_pedido_de_desconto` | `20270105000000` | B |
-| G036 | `approval_quorum_assertions.sql` | `quorum_aprovacao_assertions.sql` | B |
-| G037 | `cron-e-botoes-auth_test.ts` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` | B |
-| G038 | `varredura_so_pelo_servidor_assertions.sql` | `supabase/tests/jsonb_pii_varredura_assertions.sql` (8 citações a `anonymize_jsonb_pii`) | B |
+| G030 | `20270368_conquista_de_territorio` | `20270370` | **A** ja na main como `20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql`, mesmo assunto (trigger `AFTER INSERT OR UPDATE OF` restaurado depois que a `20261209050000` desfez). Numero de fila nao entra no banco; nada a fazer |
+| G031 | `20270369_varredura_de_pii_cabe_no_tempo` | `20270371` | **A** ja na main como `20270371000000_varredura_de_pii_cabe_no_tempo.sql` (o `EXISTS` escalar por linha em `jsonb_folhas` virou predicado unico) e fechada para `anon` pela `20270376000000_varredura_de_pii_fecha_para_anon.sql` |
+| G032 | `20270370_envio_parcial_autorizado` | `20270377` | **A** ja na main como `20270377000000_envio_parcial_autorizado_chega_a_logistica.sql` + base `20270332000000_envio_parcial_autorizado_pelo_coordenador.sql`; a versao da main ainda publica `pedido.decisao_tomada` para a Logistica |
+| G033 | `20270301` / `20270262_evento_sem_destino_fica_na_outbox` | `20270372` | **A** ja na main como `20270372000000_evento_sem_destino_fica_na_outbox.sql`, que no cabecalho registra a mesma renumeracao (20270270 -> 20270281 -> 20270298) ate chegar a 20270372 |
+| G034 | `20270273_bitrix_fora_de_verdade` / `20270292_enum` | `integration_kind_sem_bitrix` | **A** os tres estao na main: `20270277000000_bitrix_fora_de_verdade.sql`, `20270278000000_integration_kind_sem_bitrix.sql` (enum sem bitrix) e `20270296000000_comentarios_sem_bitrix.sql` |
+| G035 | `20270103_envio_de_orcamento_e_pedido_de_desconto` | `20270105000000` | **A** ja na main como `20270105000000_envio_de_orcamento_e_pedido_de_desconto.sql`, com a alcada em `20261230170000_alcada_desconto_parametrizada.sql` |
+| G036 | `approval_quorum_assertions.sql` | `quorum_aprovacao_assertions.sql` | **A** ja na main como `supabase/tests/quorum_aprovacao_assertions.sql` |
+| G037 | `cron-e-botoes-auth_test.ts` | `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts` | **A** ja na main em `supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts`; o vizinho `cron_e_botoes_auth_test.ts` e a versao anterior (sem o tratamento de `id` no PATCH/DELETE do PostgREST) e continua no repo como historico - nao apagar |
+| G038 | `varredura_so_pelo_servidor_assertions.sql` | `supabase/tests/jsonb_pii_varredura_assertions.sql` (8 citações a `anonymize_jsonb_pii`) | **A** ja na main como `supabase/tests/jsonb_pii_varredura_assertions.sql`, que cita `anonymize_jsonb_pii` 8 vezes |
 | G039 | `20270298000000_comissao_unica_de_4_por_cento.sql` | ? | **A** ja na main como `20270337000000_comissao_unica_de_4_por_cento.sql` (numero diferente, mesmo assunto) |
 | G040 | `supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql` | — | C (falta provar) |
 | G041 | ramos `arquivo/*` e `resgate/20261223/*` | — | E (fotos e resgates antigos, tag preservada) |
