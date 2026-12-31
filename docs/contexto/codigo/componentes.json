@@ -310,7 +310,7 @@
     "ActivityHeatmap"
    ],
    "export_default": null,
-   "linhas": 210,
+   "linhas": 239,
    "dominio": "components/activities",
    "hooks_locais": [
     "useActivities"
@@ -10507,7 +10507,7 @@
     "LeadRankingCard"
    ],
    "export_default": null,
-   "linhas": 432,
+   "linhas": 438,
    "dominio": "components/lead-scoring",
    "hooks_locais": [],
    "tabelas": [],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "6fc14cb5a94e37f4db0626d13353d0665e018809",
+  "commit": "4fcadd34133b53a2a4ce72ef0b31eb45eaaa7611",
   "branch": "main",
-  "data_commit": "2026-12-30T23:18:58-03:00",
+  "data_commit": "2026-12-30T23:42:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4fcadd3",
+    "data": "2026-12-30",
+    "assunto": "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)"
+   },
    {
     "sha": "6fc14cb",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "8295fba",
     "data": "2026-12-30",
     "assunto": "chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)"
-   },
-   {
-    "sha": "dc12be2",
-    "data": "2026-12-30",
-    "assunto": "chore(main): release 1.22.2 (#1933)"
    }
   ],
-  "arquivos_mudados_7d": 620,
+  "arquivos_mudados_7d": 622,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5240,
   "arquivos_codigo": 3628,
-  "linhas_codigo": 594523,
+  "linhas_codigo": 594558,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1626,
-   "linhas": 244639
+   "linhas": 244674
   },
   "src/config": {
    "arquivos": 7,
