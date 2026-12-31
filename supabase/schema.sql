@@ -18203,7 +18203,8 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_start_date AND p_end_date
-    AND deal_status = 'completed';
+    AND deal_status = 'completed'
+  AND NOT eh_teste;
 
     -- Previous Period
     SELECT COALESCE(SUM(amount), 0), COUNT(*)
@@ -18211,7 +18212,8 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_prev_start AND p_prev_end
-    AND deal_status = 'completed';
+    AND deal_status = 'completed'
+  AND NOT eh_teste;
 
     RETURN jsonb_build_object(
         'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),
@@ -55137,7 +55139,8 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_start_date AND p_end_date
-    AND deal_status = 'completed';
+    AND deal_status = 'completed'
+  AND NOT eh_teste;
 
     -- Previous Period
     SELECT COALESCE(SUM(amount), 0), COUNT(*)
@@ -55145,7 +55148,8 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_prev_start AND p_prev_end
-    AND deal_status = 'completed';
+    AND deal_status = 'completed'
+  AND NOT eh_teste;
 
     RETURN jsonb_build_object(
         'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),
