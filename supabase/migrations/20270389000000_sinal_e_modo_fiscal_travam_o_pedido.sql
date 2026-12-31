@@ -1,4 +1,5 @@
 -- 20270389000000_sinal_e_modo_fiscal_travam_o_pedido.sql
+-- types-drift: pre-migration (adiciona orders.sinal_pago_em; types.ts ja descreve o schema pos-merge)
 --
 -- Causa (etapa E378): o Financeiro ja manda `sinal_percentual`, `sinal_valor` e
 -- `modo_fiscal`, e o card "Definido pelo Financeiro" ja mostra os tres. Mas nada
