@@ -25,7 +25,6 @@ LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path TO 'public'
 AS $function$
-
 DECLARE
   v_owner uuid := auth.uid();
   v_id    uuid;
