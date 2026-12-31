@@ -180,6 +180,10 @@ const CREDENCIAIS: Record<Provider, string[]> = {
   freshdesk: ["FRESHDESK_DOMAIN", "FRESHDESK_API_KEY"],
 };
 
+export function ehProvider(valor: unknown): valor is Provider {
+  return typeof valor === "string" && Object.hasOwn(CREDENCIAIS, valor);
+}
+
 /** Provedores com todas as credenciais. A rotina diaria sincroniza estes; sem nenhum, nao ha o que fazer. */
 export function provedoresConfigurados(ler: (nome: string) => string | undefined): Provider[] {
   return (Object.keys(CREDENCIAIS) as Provider[]).filter((p) => CREDENCIAIS[p].every((nome) => ler(nome)));

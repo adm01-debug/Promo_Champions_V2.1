@@ -454,7 +454,7 @@ export const CONTRATOS_DE_ENTRADA: Record<string, ContratoDeEntrada> = {
         schema: ContratoTwilioCallStatusV1,
         estado: "atual",
         divergencia_conhecida:
-          "o handler só exige CallSid (index.ts:54-57); CallStatus desconhecido e Price/CallDuration não numéricos seguem para o update (parseInt/parseFloat em index.ts:209 e :212 viram NaN) e a resposta é 200",
+          "o handler só exige CallSid (index.ts:53); CallStatus desconhecido segue para o update (index.ts:191) e a resposta é 200. Price/CallDuration não numéricos são ignorados e registrados no log (index.ts:196-208), sem recusar o callback",
       },
     },
   },
@@ -478,8 +478,6 @@ export const CONTRATOS_DE_ENTRADA: Record<string, ContratoDeEntrada> = {
       "1.0.0": {
         schema: ContratoHelpdeskSyncV1,
         estado: "atual",
-        divergencia_conhecida:
-          "o handler só confere presença de provider (index.ts:169), não o enum: provider desconhecido não casa com nenhum ramo e responde 200 ok:true com fetched 0 (index.ts:178-198) em vez de recusar",
       },
     },
   },
@@ -492,7 +490,7 @@ export const CONTRATOS_DE_ENTRADA: Record<string, ContratoDeEntrada> = {
         schema: ContratoExternalDbBridgeV1,
         estado: "atual",
         divergencia_conhecida:
-          "o handler valida table/rpcName/columns por allowlist, mas filters, data, limit, offset e countMode entram sem checagem alguma (index.ts:247-257); JSON quebrado cai no catch e vira 500 com a mensagem da exceção (index.ts:474-479)",
+          "o handler valida table/rpcName/columns por allowlist e o formato de filters (index.ts:202), mas data, limit, offset e countMode entram sem checagem alguma (index.ts:305-307)",
       },
     },
   },
@@ -504,8 +502,6 @@ export const CONTRATOS_DE_ENTRADA: Record<string, ContratoDeEntrada> = {
       "1.0.0": {
         schema: ContratoPushSubscribeV1,
         estado: "atual",
-        divergencia_conhecida:
-          "o handler valida action, user_id e os campos de subscription em pontos separados (index.ts:43-50, 83-85, 97-114); nada impede action=unsubscribe acompanhado de subscription inválida, que a união discriminada recusaria",
       },
     },
   },

@@ -19,7 +19,11 @@ Deno.serve = ((h: Handler) => {
 await import("./index.ts");
 Deno.serve = original;
 
-async function chamar(headers: Record<string, string>, freshdesk?: () => Response) {
+async function chamar(
+  headers: Record<string, string>,
+  freshdesk?: () => Response,
+  pedido: Record<string, unknown> = { scheduled_at: "2026-12-28T06:35:00Z" },
+) {
   const fetchReal = globalThis.fetch;
   globalThis.fetch = ((alvo: Request | URL | string) => {
     const url = String(alvo instanceof Request ? alvo.url : alvo);
@@ -35,7 +39,7 @@ async function chamar(headers: Record<string, string>, freshdesk?: () => Respons
       new Request(`${BASE}/functions/v1/helpdesk-sync`, {
         method: "POST",
         headers: { "Content-Type": "application/json", ...headers },
-        body: JSON.stringify({ scheduled_at: "2026-12-28T06:35:00Z" }),
+        body: JSON.stringify(pedido),
       }),
     );
     return { status: r.status, corpo: await r.json() };
@@ -70,10 +74,17 @@ Deno.test({ ...opcoes, name: "rotina sincroniza o que esta configurado, e a falh
   const bom = await chamar(CRON, () => Response.json([]));
   assertEquals([bom.status, bom.corpo.configurados, bom.corpo.resultados[0].status], [200, ["freshdesk"], 200]);
   const ruim = await chamar(CRON, () => new Response("fora do ar", { status: 500 }));
-  assertEquals([ruim.status, ruim.corpo.ok, ruim.corpo.resultados[0].status], [502, false, 500]);
+  assertEquals([ruim.status, ruim.corpo.ok, ruim.corpo.error.code], [502, false, "UPSTREAM_ERROR"]);
+  assertEquals(ruim.corpo.error.details.resultados[0].status, 500);
   semCredencial();
 } });
 
 Deno.test({ ...opcoes, name: "quem nao e a rotina continua sem entrar", fn: async () => {
   assertEquals((await chamar({ Authorization: "Bearer chave-anon-de-teste" })).status, 401);
+} });
+
+Deno.test({ ...opcoes, name: "provedor desconhecido e recusado em vez de responder ok sem ticket nenhum", fn: async () => {
+  semCredencial();
+  const { status, corpo } = await chamar(CRON, undefined, { provider: "zendesc" });
+  assertEquals([status, corpo.ok, corpo.error.code, corpo.error.fields[0].field], [422, false, "VALIDATION_ERROR", "provider"]);
 } });
