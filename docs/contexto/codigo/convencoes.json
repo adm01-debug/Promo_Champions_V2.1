@@ -6,7 +6,7 @@
    "src/pages (184)"
   ],
   "componentes": [
-   "src/components (1258)",
+   "src/components (1259)",
    "src/pages (193)",
    "src/contexts (7)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (668)",
+   "co-localizado (*.test) (670)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1460)"
+  ".tsx (1461)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)",
    "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)",
    "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)",
    "fix(bi): curva ABC para de somar venda de teste (#1987)",
-   "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)",
-   "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)"
+   "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

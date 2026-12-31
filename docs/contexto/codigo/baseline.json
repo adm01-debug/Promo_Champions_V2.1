@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "da1a200552466839f1ca9b09556da288ac719c54",
+  "commit": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
   "branch": "main",
-  "data_commit": "2026-12-31T21:46:41Z",
+  "data_commit": "2026-12-31T19:02:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b14b24e",
+    "data": "2026-12-31",
+    "assunto": "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)"
+   },
    {
     "sha": "da1a200",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "6e8dd1f",
     "data": "2026-12-30",
     "assunto": "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)"
-   },
-   {
-    "sha": "9cc14c3",
-    "data": "2026-12-30",
-    "assunto": "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)"
    }
   ],
-  "arquivos_mudados_7d": 686,
+  "arquivos_mudados_7d": 704,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 200
+    "mudancas": 202
    },
    {
     "pasta": "src/components/admin",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "src/hooks/race",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -211,7 +211,7 @@
    },
    {
     "arquivo": "docs/API.md",
-    "mudancas": 33
+    "mudancas": 34
    },
    {
     "arquivo": "package.json",
@@ -246,19 +246,27 @@
     "mudancas": 11
    },
    {
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "mudancas": 10
+   },
+   {
     "arquivo": "CHANGELOG.md",
     "mudancas": 9
    },
    {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
+    "arquivo": "scripts/service-role-baseline.json",
     "mudancas": 9
    },
    {
-    "arquivo": "scripts/service-role-baseline.json",
-    "mudancas": 8
+    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
+    "mudancas": 9
    },
    {
     "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "mudancas": 8
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 8
    },
    {
@@ -266,15 +274,7 @@
     "mudancas": 8
    },
    {
-    "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
-    "mudancas": 8
-   },
-   {
     "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
-   },
-   {
-    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
@@ -294,7 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/hooks/orders/useOrder.ts",
+    "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
     "mudancas": 6
    }
   ],
@@ -318,24 +318,24 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5269,
-  "arquivos_codigo": 3638,
-  "linhas_codigo": 595632,
+  "arquivos_total": 5280,
+  "arquivos_codigo": 3648,
+  "linhas_codigo": 596514,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 208,
-  "componentes": 1460,
+  "componentes": 1461,
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
   "migrations": 1039,
   "cron_jobs": 81,
-  "testes": 858,
+  "testes": 860,
   "workflows": 35,
   "scripts": 91,
-  "docs_md": 321
+  "docs_md": 322
  },
  "por_pasta": {
   "commitlint.config.js": {
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1631,
-   "linhas": 245015
+   "arquivos": 1633,
+   "linhas": 245199
   },
   "src/config": {
    "arquivos": 7,
@@ -676,7 +676,7 @@
   },
   "src/hooks": {
    "arquivos": 797,
-   "linhas": 95269
+   "linhas": 95303
   },
   "src/integrations": {
    "arquivos": 5,
@@ -715,8 +715,8 @@
    "linhas": 891
   },
   "supabase/functions": {
-   "arquivos": 498,
-   "linhas": 97286
+   "arquivos": 506,
+   "linhas": 97950
   },
   "tailwind.config.ts": {
    "arquivos": 1,
@@ -790,7 +790,7 @@
   },
   {
    "arquivo": "supabase/functions/_shared/contract-registry.ts",
-   "linhas": 980
+   "linhas": 976
   },
   {
    "arquivo": "supabase/functions/sequence-runner/index.ts",
@@ -898,7 +898,7 @@
   },
   {
    "arquivo": "supabase/functions/helpdesk-sync/index.ts",
-   "linha": 151,
+   "linha": 154,
    "tipo": "TODO",
    "texto": "ticket para a primeira conta do"
   },

@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da1a200552` · branch `main` · 2026-12-31 22:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b14b24e295` · branch `main` · 2026-12-31 22:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -402,6 +402,7 @@
 | status | valor `passed` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/run-retry-tests/index.ts`<br>`escreve:supabase/functions/run-retry-tests/index.ts` |
 | status | valor `transcribed` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/transcribe-call-recording/index.ts` |
 | status | valor `no-answer` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:supabase/functions/twilio-call-status/index.ts` |
+| status | valor `in-progress` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/twilio-call-status/numeros_test.ts` |
 | status | valor `initiated` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:supabase/functions/twilio-click-to-call/index.ts` |
 | status | valor `Qualificação` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx` |
 | status | valor `Proposta` para `stage` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/analytics/ClosingTimeChart.tsx`<br>`escreve:src/hooks/bi/useBISDRTransformers.ts`<br>`escreve:src/hooks/sdr/useProspectingFunnel.ts`<br>`escreve:src/hooks/useCloserMetrics.ts` |

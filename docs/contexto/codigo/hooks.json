@@ -2415,7 +2415,7 @@
     "useProspectCadences",
     "useTodaysCadenceTasks"
    ],
-   "linhas": 309,
+   "linhas": 311,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_funnel_rules",
@@ -2432,11 +2432,12 @@
     "useQuery"
    ],
    "canais_realtime": [],
-   "usado_por": 9,
+   "usado_por": 10,
    "usado_por_arquivos": [
     "src/components/cadences/CadenceStepRow.tsx",
     "src/components/cadences/EditCadenceDialog.tsx",
     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
+    "src/components/quotes/CadenciaDoOrcamento.tsx",
     "src/components/sales/cadence/CadenceFunnel.tsx",
     "src/components/sales/cadence/CadenceFunnelConfig.tsx",
     "src/components/sales/cadence/CadenceSimulationDialog.tsx",
@@ -2719,14 +2720,16 @@
    "arquivo": "src/hooks/cadences/useQuoteCadences.ts",
    "hooks_exportados": [
     "useEnrollQuoteInCadence",
+    "useEscolherCadenciaDoOrcamento",
     "useQuoteCadenceStats",
     "useQuoteCadences"
    ],
-   "linhas": 148,
+   "linhas": 178,
    "dominio": "hooks/cadences",
    "tabelas": [
     "cadence_tasks",
-    "prospect_cadences"
+    "prospect_cadences",
+    "quotes"
    ],
    "rpcs": [
     "enroll_quote_in_cadence"
@@ -2738,12 +2741,13 @@
     "useQueryClient"
    ],
    "canais_realtime": [],
-   "usado_por": 7,
+   "usado_por": 8,
    "usado_por_arquivos": [
     "src/components/cadences/quote/EnrollQuoteCadenceDialog.tsx",
     "src/components/cadences/quote/QuoteCadenceCard.tsx",
     "src/components/cadences/quote/QuoteCadenceDetailDrawer.tsx",
     "src/components/cadences/quote/QuoteCadenceMetrics.tsx",
+    "src/components/quotes/CadenciaDoOrcamento.tsx",
     "src/hooks/useCadences.ts",
     "src/lib/quoteCadenceExport.ts",
     "src/pages/QuoteCadencesPage.tsx"
@@ -13048,7 +13052,7 @@
     "useQuotes",
     "useUpdateQuoteStatus"
    ],
-   "linhas": 525,
+   "linhas": 527,
    "dominio": "hooks",
    "tabelas": [
     "quotes",
@@ -13067,8 +13071,9 @@
     "useSolicitarDesconto"
    ],
    "canais_realtime": [],
-   "usado_por": 6,
+   "usado_por": 7,
    "usado_por_arquivos": [
+    "src/components/quotes/CadenciaDoOrcamento.tsx",
     "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
     "src/components/quotes/QuoteCard.tsx",
     "src/components/quotes/QuoteDetailDialog.tsx",
@@ -13076,7 +13081,7 @@
     "src/lib/quotePdfExporter.ts",
     "src/pages/Orcamentos.tsx"
    ],
-   "coberto_por_testes": 3
+   "coberto_por_testes": 4
   },
   {
    "arquivo": "src/hooks/useRankingNotifications.ts",

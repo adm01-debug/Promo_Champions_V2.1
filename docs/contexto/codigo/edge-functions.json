@@ -533,8 +533,8 @@
   {
    "nome": "ai-copilot",
    "entrada": "supabase/functions/ai-copilot/index.ts",
-   "arquivos": 1,
-   "linhas": 299,
+   "arquivos": 2,
+   "linhas": 340,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -559,11 +559,14 @@
     "forecast-narrative",
     "generate-coaching-actions"
    ],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "ai-gateway.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts",
     "sale-statuses.ts",
@@ -3191,8 +3194,8 @@
   {
    "nome": "external-db-bridge",
    "entrada": "supabase/functions/external-db-bridge/index.ts",
-   "arquivos": 1,
-   "linhas": 482,
+   "arquivos": 2,
+   "linhas": 553,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3213,9 +3216,13 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "externo.teste",
+    "supabase.teste"
+   ],
    "usa_shared": [
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -3683,7 +3690,7 @@
    "nome": "helpdesk-sync",
    "entrada": "supabase/functions/helpdesk-sync/index.ts",
    "arquivos": 4,
-   "linhas": 729,
+   "linhas": 745,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS"
@@ -3718,6 +3725,7 @@
     "cors.ts",
     "cron-request-auth.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "request-id.ts"
    ],
    "chamada_pelo_front": [
@@ -4410,11 +4418,12 @@
   {
    "nome": "predict-deal-velocity",
    "entrada": "supabase/functions/predict-deal-velocity/index.ts",
-   "arquivos": 1,
-   "linhas": 616,
+   "arquivos": 2,
+   "linhas": 680,
    "verify_jwt": false,
    "metodos": [
-    "OPTIONS"
+    "OPTIONS",
+    "POST"
    ],
    "tabelas": [
     "deal_committee_coverage",
@@ -4433,7 +4442,9 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "ai-gateway.ts",
     "auth-client.ts",
@@ -4441,6 +4452,7 @@
     "chunked-in.ts",
     "cors.ts",
     "fetch-with-timeout.ts",
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-id.ts",
     "sale-statuses.ts",
@@ -4588,8 +4600,8 @@
   {
    "nome": "pricing-intelligence",
    "entrada": "supabase/functions/pricing-intelligence/index.ts",
-   "arquivos": 1,
-   "linhas": 446,
+   "arquivos": 2,
+   "linhas": 539,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4609,10 +4621,13 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "sale-statuses.ts"
    ],
@@ -4872,8 +4887,8 @@
   {
    "nome": "push-subscribe",
    "entrada": "supabase/functions/push-subscribe/index.ts",
-   "arquivos": 1,
-   "linhas": 159,
+   "arquivos": 2,
+   "linhas": 220,
    "verify_jwt": true,
    "metodos": [
     "OPTIONS"
@@ -4883,14 +4898,18 @@
    ],
    "rpcs": [],
    "env": [
+    "SUPABASE_SERVICE_ROLE_KEY",
     "VAPID_PUBLIC_KEY"
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
     "auth-client.ts",
     "cors.ts",
+    "http-envelope.ts",
     "request-id.ts",
     "validation.ts"
    ],
@@ -5272,22 +5291,28 @@
   {
    "nome": "receive-quote-webhook",
    "entrada": "supabase/functions/receive-quote-webhook/index.ts",
-   "arquivos": 7,
-   "linhas": 852,
+   "arquivos": 8,
+   "linhas": 983,
    "verify_jwt": false,
    "metodos": [
     "OPTIONS",
     "POST"
    ],
    "tabelas": [
+    "cadence_tasks",
+    "cadences",
     "external_seller_map",
+    "prospect_cadences",
     "quote_sync_logs",
     "quotes",
     "quotes_inbound",
     "salespeople",
+    "tasks",
     "webhook_inbound_dedupe"
    ],
    "rpcs": [
+    "cadencias_ativas_para_gifts",
+    "enroll_quote_in_cadence",
     "orcamento_confirmar_itens",
     "sync_quote_from_webhook"
    ],
@@ -5311,7 +5336,7 @@
    "chamada_por_edges": [],
    "chamada_por_sql_ou_cron": false,
    "orfa": false,
-   "testes": 6
+   "testes": 7
   },
   {
    "nome": "recompute-stage-baselines",
@@ -7134,8 +7159,8 @@
   {
    "nome": "twilio-call-status",
    "entrada": "supabase/functions/twilio-call-status/index.ts",
-   "arquivos": 1,
-   "linhas": 282,
+   "arquivos": 2,
+   "linhas": 350,
    "verify_jwt": false,
    "metodos": [],
    "tabelas": [
@@ -7153,8 +7178,11 @@
    ],
    "buckets": [],
    "chama_edges": [],
-   "hosts_externos": [],
+   "hosts_externos": [
+    "supabase.teste"
+   ],
    "usa_shared": [
+    "http-envelope.ts",
     "rate-limit.ts",
     "request-body.ts",
     "request-id.ts",

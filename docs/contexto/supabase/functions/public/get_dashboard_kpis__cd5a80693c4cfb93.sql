@@ -18,6 +18,7 @@ BEGIN
         WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC'
           AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'
           AND deal_status = 'completed'
+          AND NOT eh_teste
     ),
     period_metrics AS (
         SELECT new_clients, conversion_rate

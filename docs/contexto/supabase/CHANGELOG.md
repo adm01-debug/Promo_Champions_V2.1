@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 22:27 UTC
+
+- **functions** alterado (9): `public.bi_top_clientes_do_periodo(p_desde timestamp with time zone, p_ate timestamp with time zone, p_limit integer)`, `public.bi_vendas_ganhas_por_cliente(p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[])`, `public.bi_vendas_por_periodo(p_desde timestamp with time zone)`, `public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[])`, `public.cadencias_ativas_para_gifts()`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`, `public.eventos_destino_ativar(p_nome text, p_ativo boolean)`, `public.eventos_rota_testar(p_origem text, p_destino text)`, `public.get_dashboard_kpis(start_date date, end_date date)`
+- **migrations** adicionado (3): `20270390000000_20270390000000_destino_dp_da_comissao`, `20270391000000_20270391000000_bi_abc_sem_venda_de_teste`, `20270402000000_20270402000000_bi_funcoes_sem_venda_de_teste`
+- **views** alterado (2): `public.bi_abc_janelas`, `public.bi_abc_vendas`
+
 ## 2026-12-31 08:17 UTC
 
 - **functions** alterado (1): `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`

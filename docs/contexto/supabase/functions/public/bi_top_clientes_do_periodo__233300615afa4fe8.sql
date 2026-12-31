@@ -14,6 +14,7 @@ AS $function$
       AND s.created_at >= p_desde
       AND s.created_at <= p_ate
       AND s.client_name IS NOT NULL
+      AND NOT s.eh_teste
   ),
   por_cliente AS (
     SELECT

@@ -13,5 +13,6 @@ AS $function$
      AND s.closed_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND s.status = ANY (p_statuses)
      AND s.client_name IS NOT NULL
+     AND NOT s.eh_teste
    GROUP BY s.client_name, s.salesperson_id;
 $function$

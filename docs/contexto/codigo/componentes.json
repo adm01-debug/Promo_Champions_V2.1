@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1460,
+ "total": 1461,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -12800,6 +12800,23 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/quotes/CadenciaDoOrcamento.tsx",
+   "exports": [
+    "CadenciaDoOrcamento"
+   ],
+   "export_default": null,
+   "linhas": 82,
+   "dominio": "components/quotes",
+   "hooks_locais": [
+    "useCadences",
+    "useEscolherCadenciaDoOrcamento"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
    "exports": [
     "ExcecaoDePedidoMinimo"
@@ -12837,7 +12854,7 @@
     "QuoteDetailDialog"
    ],
    "export_default": null,
-   "linhas": 359,
+   "linhas": 362,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useConvertQuoteToSale"
@@ -18317,7 +18334,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 207,
+   "usado_por": 208,
    "orfao": false
   },
   {
@@ -18457,7 +18474,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 186,
+   "usado_por": 187,
    "orfao": false
   },
   {

@@ -6276,6 +6276,13 @@
   "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx": [
    "src/hooks/comercial/useAlcadaDesconto.ts"
   ],
+  "src/components/quotes/CadenciaDoOrcamento.tsx": [
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/hooks/cadences/useCadenceQueries.ts",
+   "src/hooks/cadences/useQuoteCadences.ts",
+   "src/hooks/useQuotes.ts"
+  ],
   "src/components/quotes/ExcecaoDePedidoMinimo.tsx": [
    "src/components/orders/PedirExcecaoComercial.tsx",
    "src/hooks/comercial/useParametroOrcamento.ts",
@@ -6302,6 +6309,7 @@
   ],
   "src/components/quotes/QuoteDetailDialog.tsx": [
    "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.tsx",
+   "src/components/quotes/CadenciaDoOrcamento.tsx",
    "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14929,10 +14937,14 @@
    "supabase/functions/_shared/ai-gateway.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/webhook-validator.ts"
+  ],
+  "supabase/functions/ai-copilot/pergunta_test.ts": [
+   "supabase/functions/ai-copilot/index.ts"
   ],
   "supabase/functions/ai-email-composer/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -15581,8 +15593,12 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
   ],
+  "supabase/functions/external-db-bridge/entrada_test.ts": [
+   "supabase/functions/external-db-bridge/index.ts"
+  ],
   "supabase/functions/external-db-bridge/index.ts": [
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/extract-coaching-actions/index.ts": [
@@ -15678,6 +15694,7 @@
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/cron-request-auth.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/helpdesk-sync/vinculo.ts"
   ],
@@ -15865,10 +15882,14 @@
    "supabase/functions/_shared/chunked-in.ts",
    "supabase/functions/_shared/cors.ts",
    "supabase/functions/_shared/fetch-with-timeout.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts",
    "supabase/functions/_shared/validation.ts"
+  ],
+  "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts": [
+   "supabase/functions/predict-deal-velocity/index.ts"
   ],
   "supabase/functions/predict-quota-attainment/index.ts": [
    "supabase/functions/_shared/ai-gateway.ts",
@@ -15906,8 +15927,12 @@
   "supabase/functions/pricing-intelligence/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/sale-statuses.ts"
+  ],
+  "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts": [
+   "supabase/functions/pricing-intelligence/index.ts"
   ],
   "supabase/functions/process-cadence-tasks/agendamento.ts": [
    "supabase/functions/_shared/business-date.ts",
@@ -15970,9 +15995,13 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
   ],
+  "supabase/functions/push-subscribe/erros_test.ts": [
+   "supabase/functions/push-subscribe/index.ts"
+  ],
   "supabase/functions/push-subscribe/index.ts": [
    "supabase/functions/_shared/auth-client.ts",
    "supabase/functions/_shared/cors.ts",
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/validation.ts"
   ],
@@ -16089,6 +16118,7 @@
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/webhook-inbound-log.ts",
    "supabase/functions/_shared/webhook-validator.ts",
+   "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
    "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
    "supabase/functions/receive-quote-webhook/dados-pedido.ts",
    "supabase/functions/receive-quote-webhook/mirror-inbound.ts",
@@ -16501,11 +16531,15 @@
    "supabase/functions/_shared/request-id.ts"
   ],
   "supabase/functions/twilio-call-status/index.ts": [
+   "supabase/functions/_shared/http-envelope.ts",
    "supabase/functions/_shared/rate-limit.ts",
    "supabase/functions/_shared/request-body.ts",
    "supabase/functions/_shared/request-id.ts",
    "supabase/functions/_shared/secret-refs.ts",
    "supabase/functions/_shared/webhook-auth.ts"
+  ],
+  "supabase/functions/twilio-call-status/numeros_test.ts": [
+   "supabase/functions/twilio-call-status/index.ts"
   ],
   "supabase/functions/twilio-call-twiml/index.ts": [
    "supabase/functions/_shared/rate-limit.ts",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "da1a200552466839f1ca9b09556da288ac719c54",
+  "sha": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 22:20 UTC",
-  "files_total": 5274,
-  "code_files": 4805,
-  "code_lines": 697505
+  "generated_at": "2026-12-31 22:26 UTC",
+  "files_total": 5285,
+  "code_files": 4815,
+  "code_lines": 698389
  },
  "version": "1.3.2",
- "facts_hash": "64e1b70d8f721537",
+ "facts_hash": "1b03bb5fb90442e6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,8 +469,8 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1861,
-   ".ts": 1674,
+   ".tsx": 1863,
+   ".ts": 1682,
    ".sql": 1167,
    ".mjs": 92,
    ".js": 6,
@@ -130467,6 +130467,7 @@
      "login_attempts",
      "message_templates",
      "prospect_cadences",
+     "quotes",
      "rate_limit_logs",
      "sales",
      "salespeople",
@@ -131886,6 +131887,7 @@
      "login_attempts",
      "message_templates",
      "prospect_cadences",
+     "quotes",
      "rate_limit_logs",
      "sales",
      "salespeople",
@@ -133200,7 +133202,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "/perfil-gamer",
@@ -133275,6 +133277,7 @@
      "playbook_progress",
      "playbooks",
      "prospect_cadences",
+     "quotes",
      "revenue_forecast_view",
      "sales",
      "salespeople",
@@ -133645,6 +133648,7 @@
      "login_attempts",
      "products",
      "prospect_cadences",
+     "quotes",
      "rate_limit_logs",
      "sales",
      "sales_goals",
@@ -136115,8 +136119,7 @@
      "Intercom ${r.status}",
      "Intercom não configurado (INTERCOM_ACCESS_TOKEN)",
      "Zendesk ${r.status}",
-     "Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)",
-     "account_id_invalido"
+     "Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)"
     ],
     "side_effects": [],
     "webhook_events": [],
@@ -137142,11 +137145,15 @@
     ],
     "auth": "PÚBLICA (verify_jwt=false em config.toml)",
     "tables": [
+     "cadence_tasks",
+     "cadences",
      "external_seller_map",
+     "prospect_cadences",
      "quote_sync_logs",
      "quotes",
      "quotes_inbound",
      "salespeople",
+     "tasks",
      "webhook_inbound_dedupe",
      "webhook_inbound_log"
     ],
@@ -138370,9 +138377,7 @@
     "external": [],
     "invokes": [],
     "doc": "",
-    "errors": [
-     "Missing CallSid"
-    ],
+    "errors": [],
     "side_effects": [],
     "webhook_events": [],
     "idempotency": true
@@ -140706,7 +140711,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1631,
+  "components_count": 1633,
   "hooks": [
    {
     "name": "useContacts",
@@ -141574,6 +141579,10 @@
    },
    {
     "name": "useEnrollQuoteInCadence",
+    "file": "src/hooks/cadences/useQuoteCadences.ts"
+   },
+   {
+    "name": "useEscolherCadenciaDoOrcamento",
     "file": "src/hooks/cadences/useQuoteCadences.ts"
    },
    {
@@ -145935,8 +145944,8 @@
   },
   {
    "module": "src/components",
-   "files": 1631,
-   "lines": 245014,
+   "files": 1633,
+   "lines": 245198,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146285,7 +146294,7 @@
   {
    "module": "src/hooks",
    "files": 797,
-   "lines": 95269,
+   "lines": 95303,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -147473,8 +147482,8 @@
   },
   {
    "module": "supabase/functions",
-   "files": 498,
-   "lines": 97286,
+   "files": 506,
+   "lines": 97950,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -147497,6 +147506,7 @@
     "cadence_outcome_rules",
     "cadence_steps",
     "cadence_tasks",
+    "cadences",
     "call_coaching_scorecards",
     "call_conversation_metrics",
     "call_critical_moments",
@@ -147956,7 +147966,7 @@
   {
    "module": "supabase/tests",
    "files": 103,
-   "lines": 11454,
+   "lines": 11456,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148801,6 +148811,7 @@
      "src/hooks/cadences/useQuoteCadences.ts",
      "src/hooks/sales/useLimiteDeLigacoes.ts",
      "supabase/functions/process-cadence-tasks/index.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
      "supabase/functions/send-cadence-alert/alerta.ts"
     ],
     "ref": [
@@ -148825,7 +148836,8 @@
     "select": [
      "src/hooks/cadences/useCadenceMutations.ts",
      "src/hooks/cadences/useCadenceQueries.ts",
-     "src/hooks/cadences/useCadenceVersions.ts"
+     "src/hooks/cadences/useCadenceVersions.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
     ],
     "update": [
      "src/hooks/cadences/useCadenceMutations.ts",
@@ -151186,7 +151198,8 @@
      "src/components/cadences/TodaysCadenceTasks.tsx",
      "src/hooks/cadences/useBulkQuoteCadenceMutations.ts",
      "src/hooks/cadences/useProspectCadenceMutations.ts",
-     "src/hooks/cadences/useQuoteCadenceMutations.ts"
+     "src/hooks/cadences/useQuoteCadenceMutations.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
     ],
     "select": [
      "src/components/sales/cadence/RuleAuditLogs.tsx",
@@ -151197,6 +151210,7 @@
      "src/hooks/cadences/useQuoteCadenceConversion.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
      "supabase/functions/auto-enroll-cadence/index.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
      "supabase/functions/send-cadence-alert/alerta.ts",
      "tests/e2e/helpers/quote-to-sale-helpers.ts"
     ],
@@ -151353,12 +151367,14 @@
    "quotes": {
     "select": [
      "scripts/verify-quote-to-sale-invariants.ts",
+     "src/hooks/cadences/useQuoteCadences.ts",
      "src/hooks/orders/useOrderNps.ts",
      "src/hooks/useQuotes.ts",
      "supabase/functions/check-quote-expiration/index.ts",
      "supabase/functions/customer-success-360/index.ts",
      "supabase/functions/receive-pode-fechar/index.ts",
      "supabase/functions/receive-quote-sync/index.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
      "supabase/functions/receive-quote-webhook/index.ts",
      "supabase/functions/send-quote-to-client/index.ts",
      "tests/e2e/helpers/quote-to-sale-helpers.ts",
@@ -151399,9 +151415,11 @@
      "tests/e2e/quote-to-sale.spec.ts"
     ],
     "update": [
+     "src/hooks/cadences/useQuoteCadences.ts",
      "src/hooks/useQuotes.ts",
      "supabase/functions/check-quote-expiration/index.ts",
      "supabase/functions/receive-quote-sync/index.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
      "supabase/functions/receive-quote-webhook/index.ts",
      "supabase/functions/send-quote-to-client/index.ts",
      "tests/e2e/helpers/quote-to-sale-helpers.ts",
@@ -152841,7 +152859,8 @@
      "supabase/functions/renewal-automation/index.ts"
     ],
     "update": [
-     "src/hooks/tasks/useTaskMutations.ts"
+     "src/hooks/tasks/useTaskMutations.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
     ]
    },
    "team_closers": {
@@ -153748,7 +153767,10 @@
     "version"
    ],
    "cadences": [
-    "id"
+    "arquivada_em",
+    "cadence_type",
+    "id",
+    "is_active"
    ],
    "calendario_feriado": [
     "data",
@@ -155141,6 +155163,7 @@
     "id"
    ],
    "quotes": [
+    "cadencia_id",
     "client_email",
     "client_id",
     "client_name",
@@ -156822,6 +156845,7 @@
     "supabase/functions/process-call-recording-ingest/index.ts",
     "supabase/functions/process-race-event/index.ts",
     "supabase/functions/process-scheduled-sends/index.ts",
+    "supabase/functions/push-subscribe/erros_test.ts",
     "supabase/functions/ranking-api/index.ts",
     "supabase/functions/receive-credit-decision/index.ts",
     "supabase/functions/receive-design-sync/index.ts",
@@ -157315,6 +157339,9 @@
    "cadencia_reagendar_tentativa": [
     "src/components/cadences/TodaysCadenceTasks.tsx"
    ],
+   "cadencias_ativas_para_gifts": [
+    "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
+   ],
    "calculate_account_score": [
     "src/hooks/abm/useAccounts.ts"
    ],
@@ -157507,7 +157534,8 @@
     "supabase/functions/process-cadence-tasks/index.ts"
    ],
    "enroll_quote_in_cadence": [
-    "src/hooks/cadences/useQuoteCadences.ts"
+    "src/hooks/cadences/useQuoteCadences.ts",
+    "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
    ],
    "eventos_finalizar": [
     "supabase/functions/_shared/promo-tarefas/eventos.ts"
@@ -163279,6 +163307,10 @@
     "msg": " className="
    },
    {
+    "file": "src/components/quotes/CadenciaDoOrcamento.tsx",
+    "msg": " className="
+   },
+   {
     "file": "src/components/quotes/QuoteCard.tsx",
     "msg": "Falha ao enviar orçamento: ${e instanceof Error ? e.message : "
    },
@@ -164793,6 +164825,10 @@
    {
     "file": "src/hooks/cadences/useQuoteCadences.ts",
     "msg": "Este orçamento já está em uma cadência ativa"
+   },
+   {
+    "file": "src/hooks/cadences/useQuoteCadences.ts",
+    "msg": "orcamento_fora_do_rascunho"
    },
    {
     "file": "src/hooks/calendar/useAgendaEvents.ts",
@@ -166663,22 +166699,6 @@
     "msg": "Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)"
    },
    {
-    "file": "supabase/functions/helpdesk-sync/index.ts",
-    "msg": "account_id_invalido"
-   },
-   {
-    "file": "supabase/functions/helpdesk-sync/index.ts",
-    "msg": "forbidden"
-   },
-   {
-    "file": "supabase/functions/helpdesk-sync/index.ts",
-    "msg": "provider required"
-   },
-   {
-    "file": "supabase/functions/helpdesk-sync/index.ts",
-    "msg": "unauthorized"
-   },
-   {
     "file": "supabase/functions/helpdesk-sync/rotina_test.ts",
     "msg": "invalid JWT"
    },
@@ -167077,10 +167097,6 @@
    {
     "file": "supabase/functions/start-race-season/index.ts",
     "msg": "Unauthorized"
-   },
-   {
-    "file": "supabase/functions/twilio-call-status/index.ts",
-    "msg": "Missing CallSid"
    },
    {
     "file": "supabase/functions/twilio-click-to-call/index.ts",
@@ -170567,6 +170583,10 @@
     "text": "CT-01: toda falha de validação sai no envelope único 422."
    },
    {
+    "file": "supabase/functions/ai-copilot/index.ts",
+    "text": "`question` vem no topo do contrato; dentro de `context` a validação a descarta."
+   },
+   {
     "file": "supabase/functions/ai-email-composer/index.ts",
     "text": "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    },
@@ -171179,6 +171199,10 @@
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
    },
    {
+    "file": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+    "text": "Negócio já decidido (ganho ou perdido, em qualquer grafia) não recebe previsão de fechamento."
+   },
+   {
     "file": "supabase/functions/predict-quota-attainment/index.ts",
     "text": "Rate limit por IP — endpoint de IA consome créditos (função não autentica chamador)"
    },
@@ -171192,7 +171216,19 @@
    },
    {
     "file": "supabase/functions/pricing-intelligence/index.ts",
+    "text": "Taxa de ganho só conta negócio decidido (mesma regra de src/lib/winRate.ts)."
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/index.ts",
     "text": "Win-rate por faixa de desconto → slope linear (elasticidade medida)."
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+    "text": "Taxa de ganho conta só negócio decidido: aberto não é perda. Sobe o handler real,"
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+    "text": "Sem desconto: 6 ganhas em 8 decididas. 50% de desconto: 1 em 4. Squeeze (sem desconto): 2 em 2."
    },
    {
     "file": "supabase/functions/process-cadence-tasks/agendamento.ts",
@@ -171701,6 +171737,10 @@
    {
     "file": "supabase/functions/twilio-call-status/index.ts",
     "text": "Falha de banco não pode decidir o caminho de auth (503/401 enganoso) —"
+   },
+   {
+    "file": "supabase/functions/twilio-call-status/numeros_test.ts",
+    "text": "Callback com CallDuration/Price tortos: o número ruim não pode virar null por cima do valor da ligação,"
    },
    {
     "file": "supabase/functions/twilio-call-twiml/index.ts",
@@ -196029,6 +196069,11 @@
     "value": "5"
    },
    {
+    "file": "src/components/quotes/CadenciaDoOrcamento.tsx",
+    "name": "PADRAO",
+    "value": "'padrao'"
+   },
+   {
     "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
     "name": "MOTIVO_OBRIGATORIO",
     "value": "'MOTIVO_OBRIGATORIO'"
@@ -197324,6 +197369,11 @@
     "value": "10"
    },
    {
+    "file": "supabase/functions/ai-copilot/pergunta_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
     "file": "supabase/functions/ai-email-composer/index.ts",
     "name": "MAX_CUSTOM_INSTRUCTIONS",
     "value": "500"
@@ -197549,6 +197599,16 @@
     "value": "0"
    },
    {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "name": "EXTERNO",
+    "value": "\"http://externo.teste\""
+   },
+   {
     "file": "supabase/functions/geocode-proxy/index.ts",
     "name": "HIT_TTL_MS",
     "value": "90"
@@ -197639,9 +197699,24 @@
     "value": "20"
    },
    {
+    "file": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
+   },
+   {
+    "file": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+    "name": "VENDA",
+    "value": "\"11111111-1111-4111-8111-111111111111\""
+   },
+   {
     "file": "supabase/functions/pricing-intelligence/index.ts",
     "name": "BUCKETS",
     "value": "8"
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
    },
    {
     "file": "supabase/functions/process-cadence-tasks/agendamento.ts",
@@ -197807,6 +197882,16 @@
     "file": "supabase/functions/receive-quote-sync/security_test.ts",
     "name": "MAX_WEBHOOK_BODY_BYTES",
     "value": "240"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "name": "ACAO_LISTAR_CADENCIAS",
+    "value": "\"list_cadences\""
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "name": "TAREFA_DE_ESCOLHA",
+    "value": "\"Escolher a cadência de follow-up\""
    },
    {
     "file": "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
@@ -198002,6 +198087,11 @@
     "file": "supabase/functions/supply-dispatch/index.ts",
     "name": "BATCH_SIZE",
     "value": "25"
+   },
+   {
+    "file": "supabase/functions/twilio-call-status/numeros_test.ts",
+    "name": "BASE",
+    "value": "\"http://supabase.teste\""
    },
    {
     "file": "supabase/functions/wal-health-alert/index.ts",
@@ -201252,6 +201342,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "field": "status",
+    "value": "draft",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/quotes/rejeicaoDeOrcamento.ts",
     "field": "status",
     "value": "rejected",
@@ -203913,6 +204009,12 @@
     "file": "src/hooks/cadences/useQuoteCadences.ts",
     "field": "status",
     "value": "active",
+    "kind": "filtra"
+   },
+   {
+    "file": "src/hooks/cadences/useQuoteCadences.ts",
+    "field": "status",
+    "value": "draft",
     "kind": "filtra"
    },
    {
@@ -208116,6 +208218,12 @@
     "kind": "escreve"
    },
    {
+    "file": "supabase/functions/ai-copilot/pergunta_test.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/ai-email-composer/index.ts",
     "field": "role",
     "value": "system",
@@ -209712,6 +209820,42 @@
     "kind": "filtra"
    },
    {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "type",
+    "value": "eq",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "type",
+    "value": "equals",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "type",
+    "value": "eq",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "type",
+    "value": "in",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/entrada_test.ts",
+    "field": "type",
+    "value": "in",
+    "kind": "escreve"
+   },
+   {
     "file": "supabase/functions/external-db-bridge/index.ts",
     "field": "status",
     "value": "ok",
@@ -209757,6 +209901,12 @@
     "file": "supabase/functions/external-db-bridge/index.ts",
     "field": "status",
     "value": "ok",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/external-db-bridge/index.ts",
+    "field": "type",
+    "value": "in",
     "kind": "compara"
    },
    {
@@ -210942,28 +211092,16 @@
     "kind": "escreve"
    },
    {
-    "file": "supabase/functions/predict-deal-velocity/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
+    "file": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+    "field": "role",
+    "value": "authenticated",
+    "kind": "escreve"
    },
    {
-    "file": "supabase/functions/predict-deal-velocity/index.ts",
-    "field": "status",
-    "value": "lost",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/predict-deal-velocity/index.ts",
-    "field": "status",
-    "value": "completed",
-    "kind": "compara"
-   },
-   {
-    "file": "supabase/functions/predict-deal-velocity/index.ts",
-    "field": "status",
-    "value": "lost",
-    "kind": "compara"
+    "file": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+    "field": "stage",
+    "value": "proposal",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/predict-quota-attainment/index.ts",
@@ -211107,6 +211245,12 @@
     "file": "supabase/functions/predictive-scoring-explain/index.ts",
     "field": "role",
     "value": "user",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+    "field": "role",
+    "value": "authenticated",
     "kind": "escreve"
    },
    {
@@ -211936,6 +212080,60 @@
     "field": "status",
     "value": "string",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "cancelled",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "cancelled",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "tipo",
+    "value": "quote_followup",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "draft",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "active",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "paused",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "sent",
+    "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "field": "status",
+    "value": "pending",
+    "kind": "filtra"
    },
    {
     "file": "supabase/functions/receive-quote-webhook/index.ts",
@@ -213136,6 +213334,24 @@
     "field": "status",
     "value": "completed",
     "kind": "compara"
+   },
+   {
+    "file": "supabase/functions/twilio-call-status/numeros_test.ts",
+    "field": "status",
+    "value": "in-progress",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/twilio-call-status/numeros_test.ts",
+    "field": "status",
+    "value": "in-progress",
+    "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/twilio-call-status/numeros_test.ts",
+    "field": "status",
+    "value": "in-progress",
+    "kind": "escreve"
    },
    {
     "file": "supabase/functions/twilio-click-to-call/index.ts",
@@ -215420,6 +215636,12 @@
     "body": "const toneHint = TONE_HINT[tone] ?? TONE_HINT.consultivo; const sys = `Você é um copywriter B2B de elite. Gere um e-mail individual e personalizado em ${language}, com tom ${toneHint}. NUNCA use placeholders genéricos como {{nome}} — sempre escreva o nome real do destinatário. Sempre retorne JSON válido.`; const userPrompt = `Briefing do remetente:\\n${prompt}\\n\\nContexto do destinatário:\\n${JSON.stringify(ctx, null, 2)}\\n\\nTarefa: gere um e-mail único, com gancho específico baseado no contexto a …"
    },
    {
+    "file": "supabase/functions/external-db-bridge/index.ts",
+    "name": "validarFiltros",
+    "params": "filters: unknown, operation: string",
+    "body": "if (!filters) return []; if (!Array.isArray(filters)) return [{ field: 'filters', message: 'filters deve ser uma lista' }]; const tipos = operation === 'select' ? TIPOS_DE_FILTRO : ['eq']; return filters.flatMap((f, i) => { if (!tipos.includes(f?.type)) { return [{ field: `filters.${i}.type`, message: `type deve ser um de: ${tipos.join(', ')}` }]; } if (typeof f.column !== 'string' || !f.column) { return [{ field: `filters.${i}.column`, message: 'column é obrigatório' }]; } if (f.type === 'in' & …"
+   },
+   {
     "file": "supabase/functions/generate-urgent-client-tasks/index.ts",
     "name": "computeUrgency",
     "params": "daysSince: number, avgInterval: number",
@@ -215478,6 +215700,12 @@
     "name": "validateToken",
     "params": "token: string",
     "body": "const supabase = createClient( Deno.env.get(\"SUPABASE_URL\")!, Deno.env.get(\"SUPABASE_SERVICE_ROLE_KEY\")! ); const { data, error } = await supabase.rpc(\"validate_api_token\", { p_token: token }); if (error || !data || data.length === 0) return null; return data[0];"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "name": "aplicarCadenciaEscolhida",
+    "params": "supabase: SupabaseClient, quoteId: string, escolhida: string,",
+    "body": "const campo = \"quote.champions_cadencia_id\"; const falhou = (erro: { message: string }) => { console.warn(`[receive-quote-webhook] cadência escolhida não aplicada (quote ${quoteId}): ${erro.message}`); return `${campo} não foi aplicada`; }; if (!UUID.test(escolhida)) return `${campo} ignorada: não é um id de cadência`; const { data: cadencia, error: cadErr } = await supabase .from(\"cadences\").select(\"id, cadence_type\") .eq(\"id\", escolhida).eq(\"is_active\", true).is(\"arquivada_em\", null) .maybeSin …"
    },
    {
     "file": "supabase/functions/scheduled-reports-runner/entrega.ts",
@@ -219402,6 +219630,10 @@
    {
     "file": "supabase/functions/pricing-intelligence/index.ts",
     "line": "xs.push(i * 0.1 + 0.05);"
+   },
+   {
+    "file": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+    "line": "// Sem desconto: 6 ganhas em 8 decididas. 50% de desconto: 1 em 4. Squeeze (sem desconto): 2 em 2."
    },
    {
     "file": "supabase/functions/process-race-event/index.ts",
@@ -224636,6 +224868,30 @@
    {
     "file": "src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx",
     "name": "confirma quando o desconto cabe na alcada"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "CadenciaDoOrcamento"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "oferece só cadência ativa de orçamento e grava a escolhida"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "voltar para a padrão limpa a escolha"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "falhou ao gravar: a tela volta para o que está salvo"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "avisa quando a cadência escolhida saiu de uso"
+   },
+   {
+    "file": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+    "name": "erro ao carregar bloqueia a escolha e diz o motivo"
    },
    {
     "file": "src/components/quotes/ExcecaoDePedidoMinimo.test.tsx",
@@ -238688,6 +238944,42 @@
    {
     "file": "supabase/functions/receive-quote-sync/status-oficial.test.ts",
     "name": "sem status no payload: nada muda"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "rascunho: guarda a escolha e não matricula antes do envio"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "chegou já enviado: entra na escolhida, só depois sai da padrão, e a tarefa de escolha fecha"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "a escolhida é a própria padrão: nada é matriculado de novo"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "reenvio com a mesma escolha não grava nada"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "follow-up já começado, outra escolha já feita ou cadência fora de uso: avisa e não mexe"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "follow-up encerrado não reabre"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "matrícula falhou: a padrão continua valendo e o Gifts recebe aviso, não erro"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "lista só cadência de orçamento, e falha do banco é 500 sem detalhe"
+   },
+   {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+    "name": "o contrato leva o campo até a função e aceita orçamento sem ele"
    },
    {
     "file": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
@@ -275073,6 +275365,10 @@
     "limit": "5"
    },
    {
+    "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+    "limit": "1"
+   },
+   {
     "file": "supabase/functions/receive-quote-webhook/vendedor-gifts.ts",
     "limit": "5"
    },
@@ -277826,7 +278122,15 @@
       "escreve:supabase/functions/territory-optimization/index.ts"
      ],
      "eq": [
-      "compara:supabase/functions/external-db-bridge/index.ts"
+      "compara:supabase/functions/external-db-bridge/index.ts",
+      "escreve:supabase/functions/external-db-bridge/entrada_test.ts"
+     ],
+     "equals": [
+      "escreve:supabase/functions/external-db-bridge/entrada_test.ts"
+     ],
+     "in": [
+      "compara:supabase/functions/external-db-bridge/index.ts",
+      "escreve:supabase/functions/external-db-bridge/entrada_test.ts"
      ],
      "neq": [
       "compara:supabase/functions/external-db-bridge/index.ts"
@@ -277847,9 +278151,6 @@
       "compara:supabase/functions/external-db-bridge/index.ts"
      ],
      "ilike": [
-      "compara:supabase/functions/external-db-bridge/index.ts"
-     ],
-     "in": [
       "compara:supabase/functions/external-db-bridge/index.ts"
      ],
      "order": [
@@ -278168,6 +278469,7 @@
       "filtra:supabase/functions/extract-coaching-actions/index.ts",
       "filtra:supabase/functions/personal-assistant-stream/index.ts",
       "filtra:supabase/functions/process-cadence-tasks/index.ts",
+      "filtra:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "filtra:supabase/functions/sales-dispatch/index.ts"
      ],
      "succeeded": [
@@ -278235,6 +278537,7 @@
       "compara:src/hooks/gamification/apostasHelpers.ts",
       "compara:src/pages/CompetitiveSeasonsAdmin.tsx",
       "compara:supabase/functions/process-cadence-tasks/index.ts",
+      "compara:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "escreve:src/components/clients/ClientKanban.tsx",
       "escreve:src/components/competitive/TournamentBrackets.tsx",
       "escreve:src/components/dashboard/IntegrationStatusPanel.tsx",
@@ -278277,6 +278580,7 @@
       "compara:src/pages/FollowUpAudit.tsx",
       "compara:src/pages/NPSDashboard.tsx",
       "compara:supabase/functions/receive-pode-fechar/logica.ts",
+      "compara:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "escreve:src/hooks/useNPSSurveys.ts",
       "escreve:src/hooks/useWhatsApp.ts",
       "escreve:src/pages/FollowUpAudit.tsx",
@@ -278327,7 +278631,6 @@
       "compara:src/services/salesService.ts",
       "compara:supabase/functions/automation-suggestions/index.ts",
       "compara:supabase/functions/customer-success-360/index.ts",
-      "compara:supabase/functions/predict-deal-velocity/index.ts",
       "compara:supabase/functions/process-cadence-tasks/index.ts",
       "compara:supabase/functions/twilio-call-status/index.ts",
       "compara:supabase/migrations/20260416170135_cc109372-7eb4-4589-89a9-d89b0f3b3c00.sql",
@@ -278391,6 +278694,7 @@
       "compara:src/components/cadences/ProspectCadenceControls.tsx",
       "compara:src/components/cadences/quote/QuoteCadenceCard.tsx",
       "compara:src/components/sequences/sequenceHelpers.ts",
+      "compara:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "escreve:src/components/cadences/ABTestDialog.tsx",
       "escreve:src/components/cadences/TodaysCadenceTasks.tsx",
       "escreve:src/hooks/cadences/useBulkQuoteCadenceMutations.ts",
@@ -278407,10 +278711,12 @@
       "compara:src/hooks/useQuotes.ts",
       "compara:src/pages/AssinaturaDigital.tsx",
       "compara:supabase/functions/receive-pode-fechar/logica.ts",
+      "compara:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "escreve:src/hooks/cadences/useABTests.ts",
       "escreve:src/hooks/useDigitalSignatures.ts",
       "escreve:supabase/functions/receive-pode-fechar/logica_test.ts",
-      "escreve:supabase/functions/receive-quote-sync/reaberto_test.ts"
+      "escreve:supabase/functions/receive-quote-sync/reaberto_test.ts",
+      "filtra:src/hooks/cadences/useQuoteCadences.ts"
      ],
      "cancelled": [
       "compara:src/components/cadences/ProspectCadenceControls.tsx",
@@ -278435,6 +278741,7 @@
       "escreve:src/pages/AdminAuditoriaPremiacoes.tsx",
       "escreve:supabase/functions/_shared/avisos-id-de-login_test.ts",
       "escreve:supabase/functions/_shared/deal-probability-calc_test.ts",
+      "escreve:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
       "filtra:supabase/functions/create-stagnant-tasks/index.ts",
       "filtra:supabase/functions/next-best-action/index.ts"
      ],
@@ -278921,7 +279228,6 @@
      "lost": [
       "compara:src/pages/ClientHealthScore.tsx",
       "compara:src/services/salesService.ts",
-      "compara:supabase/functions/predict-deal-velocity/index.ts",
       "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
       "filtra:src/services/salesService.ts",
       "filtra:supabase/functions/pipeline-pulse-aggregator/contract_test.ts"
@@ -279134,6 +279440,9 @@
      "no-answer": [
       "compara:supabase/functions/twilio-call-status/index.ts"
      ],
+     "in-progress": [
+      "escreve:supabase/functions/twilio-call-status/numeros_test.ts"
+     ],
      "initiated": [
       "escreve:supabase/functions/twilio-click-to-call/index.ts"
      ],
@@ -279241,6 +279550,9 @@
      "tipo_invalido": [
       "escreve:supabase/functions/_shared/promo-tarefas/eventos.ts"
      ],
+     "quote_followup": [
+      "compara:supabase/functions/receive-quote-webhook/cadencia-escolhida.ts"
+     ],
      "nao_executado": [
       "compara:supabase/functions/workflow-executor/index.ts",
       "compara:supabase/functions/workflow-executor/passos_test.ts",
@@ -279285,7 +279597,8 @@
       "escreve:src/components/pipeline/QuickActionsMenu.tsx",
       "escreve:src/hooks/useDealSLAs.ts",
       "escreve:src/hooks/useInactiveDeals.ts",
-      "escreve:src/utils/bi-helpers.ts"
+      "escreve:src/utils/bi-helpers.ts",
+      "escreve:supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts"
      ],
      "closed": [
       "escreve:src/components/pipeline/QuickActionsMenu.tsx"
@@ -279525,10 +279838,14 @@
       "compara:supabase/functions/_shared/auth-client.ts",
       "escreve:supabase/functions/_shared/auth-client_conta_test.ts",
       "escreve:supabase/functions/_shared/request-id-fuzz_test.ts",
+      "escreve:supabase/functions/ai-copilot/pergunta_test.ts",
       "escreve:supabase/functions/auto-reassign-inactive/acesso_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
       "escreve:supabase/functions/engagement-score-recompute/rotinas_diarias_test.ts",
+      "escreve:supabase/functions/external-db-bridge/entrada_test.ts",
+      "escreve:supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+      "escreve:supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
       "escreve:supabase/functions/send-quote-to-client/anexo_test.ts"
      ],
      "anon": [
@@ -286719,6 +287036,7 @@
    "supabase/functions/personal-assistant-stream/personal-assistant-stream_test.ts",
    "supabase/functions/pipeline-pulse-aggregator/index.ts",
    "supabase/functions/predict-deal-velocity/index.ts",
+   "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
    "supabase/functions/predict-quota-attainment/index.ts",
    "supabase/functions/predictive-scoring-explain/index.ts",
    "supabase/functions/pricing-intelligence/index.ts",
@@ -286726,6 +287044,7 @@
    "supabase/functions/process-call-recording-ingest/index.ts",
    "supabase/functions/process-race-event/index.ts",
    "supabase/functions/process-scheduled-sends/index.ts",
+   "supabase/functions/push-subscribe/erros_test.ts",
    "supabase/functions/qbr-generator/index.ts",
    "supabase/functions/qbr-scheduler/index.ts",
    "supabase/functions/ranking-api/index.ts",
@@ -286773,6 +287092,7 @@
    "supabase/functions/territory-optimization/index.ts",
    "supabase/functions/test-integration-connection/index.ts",
    "supabase/functions/twilio-call-status/index.ts",
+   "supabase/functions/twilio-call-status/numeros_test.ts",
    "supabase/functions/twilio-call-twiml/index.ts",
    "supabase/functions/twilio-click-to-call/index.ts",
    "supabase/functions/visual-search/index.ts",
@@ -324369,6 +324689,13 @@
    },
    {
     "kind": "status",
+    "msg": "valor `in-progress` para `status` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "escreve:supabase/functions/twilio-call-status/numeros_test.ts"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `initiated` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:supabase/functions/twilio-click-to-call/index.ts"
@@ -345165,6 +345492,38 @@
     "A RPC recusa percentual fora de 0–100 (`percentual_invalido`), e desconto"
    ]
   },
+  "src/components/quotes/CadenciaDoOrcamento.test.tsx": {
+   "path": "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+   "lines": 95,
+   "is_test": true,
+   "errors": [
+    ")).toHaveTextContent(/não foi possível carregar/i);\n    expect(screen.getByRole("
+   ],
+   "tests": [
+    "CadenciaDoOrcamento",
+    "oferece só cadência ativa de orçamento e grava a escolhida",
+    "voltar para a padrão limpa a escolha",
+    "falhou ao gravar: a tela volta para o que está salvo",
+    "avisa quando a cadência escolhida saiu de uso",
+    "erro ao carregar bloqueia a escolha e diz o motivo"
+   ]
+  },
+  "src/components/quotes/CadenciaDoOrcamento.tsx": {
+   "path": "src/components/quotes/CadenciaDoOrcamento.tsx",
+   "lines": 82,
+   "exports": [
+    "function CadenciaDoOrcamento"
+   ],
+   "errors": [
+    " className="
+   ],
+   "params": [
+    {
+     "name": "PADRAO",
+     "value": "'padrao'"
+    }
+   ]
+  },
   "src/components/quotes/ExcecaoDePedidoMinimo.test.tsx": {
    "path": "src/components/quotes/ExcecaoDePedidoMinimo.test.tsx",
    "lines": 76,
@@ -345251,7 +345610,7 @@
   },
   "src/components/quotes/QuoteDetailDialog.test.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.test.tsx",
-   "lines": 229,
+   "lines": 233,
    "is_test": true,
    "rule_comments": [
     "receive-quote-sync), então o botão \"PDF Original\" não pode abrir o valor cru"
@@ -345271,7 +345630,7 @@
   },
   "src/components/quotes/QuoteDetailDialog.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.tsx",
-   "lines": 359,
+   "lines": 362,
    "exports": [
     "function QuoteDetailDialog"
    ],
@@ -345291,6 +345650,11 @@
     {
      "field": "status",
      "value": "sent",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "draft",
      "kind": "compara"
     },
     {
@@ -358517,7 +358881,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 525,
+   "lines": 527,
    "exports": [
     "interface Quote",
     "interface AprovacaoEmEspera",
@@ -365135,7 +365499,7 @@
   },
   "src/hooks/cadences/useCadenceQueries.ts": {
    "path": "src/hooks/cadences/useCadenceQueries.ts",
-   "lines": 309,
+   "lines": 311,
    "exports": [
     "type ActionType",
     "type CadenceStatus",
@@ -365817,12 +366181,13 @@
   },
   "src/hooks/cadences/useQuoteCadences.ts": {
    "path": "src/hooks/cadences/useQuoteCadences.ts",
-   "lines": 148,
+   "lines": 178,
    "exports": [
     "interface QuoteCadenceRow",
     "function useQuoteCadences",
     "function useQuoteCadenceStats",
-    "function useEnrollQuoteInCadence"
+    "function useEnrollQuoteInCadence",
+    "function useEscolherCadenciaDoOrcamento"
    ],
    "tables": [
     {
@@ -365844,6 +366209,10 @@
     {
      "table": "prospect_cadences",
      "op": "select"
+    },
+    {
+     "table": "quotes",
+     "op": "select,update"
     }
    ],
    "table_cols": {
@@ -365862,6 +366231,10 @@
      "completed_at",
      "id",
      "status"
+    ],
+    "quotes": [
+     "id",
+     "status"
     ]
    },
    "rpc": [
@@ -365869,7 +366242,8 @@
    ],
    "errors": [
     "Erro ao iniciar follow-up",
-    "Este orçamento já está em uma cadência ativa"
+    "Este orçamento já está em uma cadência ativa",
+    "orcamento_fora_do_rascunho"
    ],
    "status_values": [
     {
@@ -365896,12 +366270,18 @@
      "field": "status",
      "value": "active",
      "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "filtra"
     }
    ],
    "hooks": [
     "useQuoteCadences",
     "useQuoteCadenceStats",
-    "useEnrollQuoteInCadence"
+    "useEnrollQuoteInCadence",
+    "useEscolherCadenciaDoOrcamento"
    ]
   },
   "src/hooks/cadences/useTodaysCadenceTasks.test.ts": {
@@ -394188,7 +394568,7 @@
   },
   "supabase/functions/_shared/contract-registry.ts": {
    "path": "supabase/functions/_shared/contract-registry.ts",
-   "lines": 980,
+   "lines": 976,
    "exports": [
     "const CABECALHO_VERSAO_DE_CONTRATO",
     "type EstadoDeVersao",
@@ -396753,7 +397133,7 @@
   },
   "supabase/functions/_shared/webhook-validator.ts": {
    "path": "supabase/functions/_shared/webhook-validator.ts",
-   "lines": 356,
+   "lines": 359,
    "exports": [
     "interface WebhookValidationError",
     "interface WebhookValidationResult",
@@ -398585,7 +398965,7 @@
   },
   "supabase/functions/ai-copilot/index.ts": {
    "path": "supabase/functions/ai-copilot/index.ts",
-   "lines": 299,
+   "lines": 281,
    "tables": [
     {
      "table": "salespeople",
@@ -398667,13 +399047,32 @@
    "rule_comments": [
     "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos",
     "Contract validation",
-    "CT-01: toda falha de validação sai no envelope único 422."
+    "CT-01: toda falha de validação sai no envelope único 422.",
+    "`question` vem no topo do contrato; dentro de `context` a validação a descarta."
    ],
    "pagination": [
     "3",
     "5"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/ai-copilot/pergunta_test.ts": {
+   "path": "supabase/functions/ai-copilot/pergunta_test.ts",
+   "lines": 59,
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "A pergunta digitada (campo `question` do contrato) chega ao modelo. Sobe o handler real, com o banco e a IA falsos no lugar do fetch."
   },
   "supabase/functions/ai-email-composer/index.ts": {
    "path": "supabase/functions/ai-email-composer/index.ts",
@@ -404548,9 +404947,56 @@
     "500"
    ]
   },
+  "supabase/functions/external-db-bridge/entrada_test.ts": {
+   "path": "supabase/functions/external-db-bridge/entrada_test.ts",
+   "lines": 80,
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    },
+    {
+     "name": "EXTERNO",
+     "value": "\"http://externo.teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "eq",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "equals",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "eq",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "in",
+     "kind": "escreve"
+    },
+    {
+     "field": "type",
+     "value": "in",
+     "kind": "escreve"
+    }
+   ],
+   "doc": "Filtro fora do formato era pulado em silêncio (a operação alcançava mais linhas) e exceção voltava no corpo do 500. Sobe o handler real com o Supabase local e o externo falsos no fetch."
+  },
   "supabase/functions/external-db-bridge/index.ts": {
    "path": "supabase/functions/external-db-bridge/index.ts",
-   "lines": 482,
+   "lines": 473,
    "tables": [
     {
      "table": "query_telemetry",
@@ -404618,6 +405064,11 @@
     },
     {
      "field": "type",
+     "value": "in",
+     "kind": "compara"
+    },
+    {
+     "field": "type",
      "value": "eq",
      "kind": "compara"
     },
@@ -404675,6 +405126,13 @@
      "field": "type",
      "value": "eq",
      "kind": "compara"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "validarFiltros",
+     "params": "filters: unknown, operation: string",
+     "body": "if (!filters) return []; if (!Array.isArray(filters)) return [{ field: 'filters', message: 'filters deve ser uma lista' }]; const tipos = operation === 'select' ? TIPOS_DE_FILTRO : ['eq']; return filters.flatMap((f, i) => { if (!tipos.includes(f?.type)) { return [{ field: `filters.${i}.type`, message: `type deve ser um de: ${tipos.join(', ')}` }]; } if (typeof f.column !== 'string' || !f.column) { return [{ field: `filters.${i}.column`, message: 'column é obrigatório' }]; } if (f.type === 'in' & …"
     }
    ],
    "side_effects": [
@@ -405783,7 +406241,7 @@
   },
   "supabase/functions/helpdesk-sync/index.ts": {
    "path": "supabase/functions/helpdesk-sync/index.ts",
-   "lines": 310,
+   "lines": 311,
    "tables": [
     {
      "table": "account_contacts",
@@ -405831,11 +406289,7 @@
     "Intercom ${r.status}",
     "Intercom não configurado (INTERCOM_ACCESS_TOKEN)",
     "Zendesk ${r.status}",
-    "Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)",
-    "account_id_invalido",
-    "forbidden",
-    "provider required",
-    "unauthorized"
+    "Zendesk não configurado (ZENDESK_DOMAIN/EMAIL/API_TOKEN)"
    ],
    "status_values": [
     {
@@ -405865,7 +406319,7 @@
   },
   "supabase/functions/helpdesk-sync/rotina_test.ts": {
    "path": "supabase/functions/helpdesk-sync/rotina_test.ts",
-   "lines": 80,
+   "lines": 91,
    "errors": [
     "invalid JWT"
    ],
@@ -405884,7 +406338,7 @@
   },
   "supabase/functions/helpdesk-sync/vinculo.ts": {
    "path": "supabase/functions/helpdesk-sync/vinculo.ts",
-   "lines": 187,
+   "lines": 191,
    "exports": [
     "interface TicketBruto",
     "interface LinhaDeTicket",
@@ -405898,6 +406352,7 @@
     "function paginar",
     "function paginarPorCursor",
     "type Provider",
+    "function ehProvider",
     "function provedoresConfigurados"
    ],
    "tables": [
@@ -407700,7 +408155,7 @@
   },
   "supabase/functions/predict-deal-velocity/index.ts": {
    "path": "supabase/functions/predict-deal-velocity/index.ts",
-   "lines": 616,
+   "lines": 609,
    "tables": [
     {
      "table": "stage_velocity_baselines",
@@ -407884,26 +408339,6 @@
      "field": "type",
      "value": "function",
      "kind": "escreve"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "completed",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "lost",
-     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -407912,6 +408347,37 @@
    "pagination": [
     "1"
    ],
+   "uses_service_role": true
+  },
+  "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts": {
+   "path": "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+   "lines": 71,
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    },
+    {
+     "name": "VENDA",
+     "value": "\"11111111-1111-4111-8111-111111111111\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    },
+    {
+     "field": "stage",
+     "value": "proposal",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Negócio já decidido (ganho ou perdido, em qualquer grafia) não recebe previsão de fechamento."
+   ],
+   "doc": "Negócio já decidido (ganho ou perdido, em qualquer grafia) não recebe previsão de fechamento. Sobe o handler real, com o banco falso no lugar do fetch.",
    "uses_service_role": true
   },
   "supabase/functions/predict-quota-attainment/index.ts": {
@@ -408277,7 +408743,7 @@
   },
   "supabase/functions/pricing-intelligence/index.ts": {
    "path": "supabase/functions/pricing-intelligence/index.ts",
-   "lines": 446,
+   "lines": 445,
    "tables": [
     {
      "table": "sales",
@@ -408338,6 +408804,7 @@
     }
    ],
    "rule_comments": [
+    "Taxa de ganho só conta negócio decidido (mesma regra de src/lib/winRate.ts).",
     "Win-rate por faixa de desconto → slope linear (elasticidade medida)."
    ],
    "percents": [
@@ -408350,6 +408817,31 @@
     "5000"
    ],
    "uses_service_role": true
+  },
+  "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts": {
+   "path": "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+   "lines": 94,
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "role",
+     "value": "authenticated",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Taxa de ganho conta só negócio decidido: aberto não é perda. Sobe o handler real,",
+    "Sem desconto: 6 ganhas em 8 decididas. 50% de desconto: 1 em 4. Squeeze (sem desconto): 2 em 2."
+   ],
+   "doc": "Taxa de ganho conta só negócio decidido: aberto não é perda. Sobe o handler real, com o banco falso no lugar do fetch.",
+   "percents": [
+    "// Sem desconto: 6 ganhas em 8 decididas. 50% de desconto: 1 em 4. Squeeze (sem desconto): 2 em 2."
+   ]
   },
   "supabase/functions/process-cadence-tasks/agendamento.ts": {
    "path": "supabase/functions/process-cadence-tasks/agendamento.ts",
@@ -409163,9 +409655,18 @@
     "Rate limit por usuário autenticado (fallback: IP) — endpoint de IA consome créditos"
    ]
   },
+  "supabase/functions/push-subscribe/erros_test.ts": {
+   "path": "supabase/functions/push-subscribe/erros_test.ts",
+   "lines": 62,
+   "env": [
+    "SUPABASE_SERVICE_ROLE_KEY"
+   ],
+   "doc": "Erros da push-subscribe no formato único, sem a mensagem da exceção no corpo do 500.",
+   "uses_service_role": true
+  },
   "supabase/functions/push-subscribe/index.ts": {
    "path": "supabase/functions/push-subscribe/index.ts",
-   "lines": 159,
+   "lines": 158,
    "tables": [
     {
      "table": "push_subscriptions",
@@ -410582,6 +411083,181 @@
    ],
    "doc": "Status oficial do orçamento é do Champions (decisão do dono, 13/12/2026). O Promo Gifts/V4 guarda uma cópia do orçamento para o vendedor, mas aprovação, recusa e conversão em pedido só valem registradas no CRM. A mesma regra vive no banco, em `sync_quote_from_webhook` (migration 20261219630000); aqu …"
   },
+  "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts": {
+   "path": "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+   "lines": 120,
+   "is_test": true,
+   "params": [
+    {
+     "name": "ORCAMENTO",
+     "value": "\"11111111-2222-3333-4444-555555555555\""
+    },
+    {
+     "name": "ESCOLHIDA",
+     "value": "\"aaaaaaaa-0000-4000-8000-000000000001\""
+    },
+    {
+     "name": "PADRAO",
+     "value": "\"aaaaaaaa-0000-4000-8000-000000000002\""
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "aplicar",
+     "params": "c: Cenario, escolhida = ESCOLHIDA",
+     "body": "const { gravou, supabase } = banco(c); return { aviso: await aplicarCadenciaEscolhida(supabase, ORCAMENTO, escolhida), gravou };"
+    }
+   ],
+   "tests": [
+    "rascunho: guarda a escolha e não matricula antes do envio",
+    "chegou já enviado: entra na escolhida, só depois sai da padrão, e a tarefa de escolha fecha",
+    "a escolhida é a própria padrão: nada é matriculado de novo",
+    "reenvio com a mesma escolha não grava nada",
+    "follow-up já começado, outra escolha já feita ou cadência fora de uso: avisa e não mexe",
+    "follow-up encerrado não reabre",
+    "matrícula falhou: a padrão continua valendo e o Gifts recebe aviso, não erro",
+    "lista só cadência de orçamento, e falha do banco é 500 sem detalhe",
+    "o contrato leva o campo até a função e aceita orçamento sem ele"
+   ]
+  },
+  "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts": {
+   "path": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+   "lines": 114,
+   "exports": [
+    "const ACAO_LISTAR_CADENCIAS",
+    "function listarCadencias",
+    "function aplicarCadenciaEscolhida"
+   ],
+   "tables": [
+    {
+     "table": "cadences",
+     "op": "select"
+    },
+    {
+     "table": "quotes",
+     "op": "select"
+    },
+    {
+     "table": "prospect_cadences",
+     "op": "select"
+    },
+    {
+     "table": "cadence_tasks",
+     "op": "select"
+    },
+    {
+     "table": "quotes",
+     "op": "update"
+    },
+    {
+     "table": "prospect_cadences",
+     "op": "update"
+    },
+    {
+     "table": "tasks",
+     "op": "update"
+    }
+   ],
+   "table_cols": {
+    "cadences": [
+     "arquivada_em",
+     "cadence_type",
+     "id",
+     "is_active"
+    ],
+    "quotes": [
+     "cadencia_id",
+     "id",
+     "status"
+    ],
+    "prospect_cadences": [
+     "cadence_id",
+     "id",
+     "quote_id",
+     "status"
+    ],
+    "cadence_tasks": [
+     "id"
+    ],
+    "tasks": [
+     "description",
+     "status",
+     "title"
+    ]
+   },
+   "rpc": [
+    "cadencias_ativas_para_gifts",
+    "enroll_quote_in_cadence"
+   ],
+   "params": [
+    {
+     "name": "ACAO_LISTAR_CADENCIAS",
+     "value": "\"list_cadences\""
+    },
+    {
+     "name": "TAREFA_DE_ESCOLHA",
+     "value": "\"Escolher a cadência de follow-up\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "cancelled",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
+     "value": "quote_followup",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "draft",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "active",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "paused",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "sent",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
+    },
+    {
+     "field": "status",
+     "value": "pending",
+     "kind": "filtra"
+    }
+   ],
+   "doc": "Cadência de follow-up que o vendedor escolheu no Gifts (contrato orcamento.enviado, ids.champions_cadencia_id; decisão do dono em 14/12/2026). Sem escolha, o banco aplica a padrão e abre a tarefa para o vendedor revisar. Contrato com o Gifts: docs/contratos/cadencia-do-orcamento.md.",
+   "calc_fns": [
+    {
+     "name": "aplicarCadenciaEscolhida",
+     "params": "supabase: SupabaseClient, quoteId: string, escolhida: string,",
+     "body": "const campo = \"quote.champions_cadencia_id\"; const falhou = (erro: { message: string }) => { console.warn(`[receive-quote-webhook] cadência escolhida não aplicada (quote ${quoteId}): ${erro.message}`); return `${campo} não foi aplicada`; }; if (!UUID.test(escolhida)) return `${campo} ignorada: não é um id de cadência`; const { data: cadencia, error: cadErr } = await supabase .from(\"cadences\").select(\"id, cadence_type\") .eq(\"id\", escolhida).eq(\"is_active\", true).is(\"arquivada_em\", null) .maybeSin …"
+    }
+   ],
+   "pagination": [
+    "1"
+   ]
+  },
   "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts": {
    "path": "supabase/functions/receive-quote-webhook/confirmar-itens.test.ts",
    "lines": 68,
@@ -410670,7 +411346,7 @@
   },
   "supabase/functions/receive-quote-webhook/index.ts": {
    "path": "supabase/functions/receive-quote-webhook/index.ts",
-   "lines": 465,
+   "lines": 482,
    "tables": [
     {
      "table": "webhook_inbound_dedupe",
@@ -414944,7 +415620,7 @@
   },
   "supabase/functions/twilio-call-status/index.ts": {
    "path": "supabase/functions/twilio-call-status/index.ts",
-   "lines": 282,
+   "lines": 275,
    "tables": [
     {
      "table": "twilio_call_sessions",
@@ -414999,9 +415675,6 @@
     "SUPABASE_URL",
     "TWILIO_AUTH_TOKEN",
     "TWILIO_CALL_STATUS_URL"
-   ],
-   "errors": [
-    "Missing CallSid"
    ],
    "status_values": [
     {
@@ -415061,6 +415734,38 @@
    "pagination": [
     "1"
    ],
+   "uses_service_role": true
+  },
+  "supabase/functions/twilio-call-status/numeros_test.ts": {
+   "path": "supabase/functions/twilio-call-status/numeros_test.ts",
+   "lines": 75,
+   "params": [
+    {
+     "name": "BASE",
+     "value": "\"http://supabase.teste\""
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "in-progress",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "in-progress",
+     "kind": "escreve"
+    },
+    {
+     "field": "status",
+     "value": "in-progress",
+     "kind": "escreve"
+    }
+   ],
+   "rule_comments": [
+    "Callback com CallDuration/Price tortos: o número ruim não pode virar null por cima do valor da ligação,"
+   ],
+   "doc": "Callback com CallDuration/Price tortos: o número ruim não pode virar null por cima do valor da ligação, e o callback continua aceito (a Twilio não reenvia). Sobe o handler real com um Supabase falso no fetch.",
    "uses_service_role": true
   },
   "supabase/functions/twilio-call-twiml/index.ts": {
@@ -423310,7 +424015,7 @@
   },
   "supabase/tests/descartavel/envio_parcial.sql": {
    "path": "supabase/tests/descartavel/envio_parcial.sql",
-   "lines": 139,
+   "lines": 141,
    "is_test": true,
    "uses_service_role": true
   },
@@ -425677,10 +426382,54 @@
   }
  },
  "git": {
-  "sha": "da1a200552466839f1ca9b09556da288ac719c54",
+  "sha": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b14b24e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)",
+    "files": [
+     "docs/API.md",
+     "docs/auditoria-branches-261231.md",
+     "docs/contratos/cadencia-do-orcamento.md",
+     "inventario/estado/rotas.json",
+     "scripts/deno-typecheck-baseline.json",
+     "scripts/service-role-baseline.json",
+     "src/components/pricing/PriceElasticityChart.tsx",
+     "src/components/quotes/CadenciaDoOrcamento.test.tsx",
+     "src/components/quotes/CadenciaDoOrcamento.tsx",
+     "src/components/quotes/QuoteDetailDialog.test.tsx",
+     "src/components/quotes/QuoteDetailDialog.tsx",
+     "src/hooks/cadences/useCadenceQueries.ts",
+     "src/hooks/cadences/useQuoteCadences.ts",
+     "src/hooks/useQuotes.ts",
+     "supabase/functions/_shared/contract-registry.ts",
+     "supabase/functions/_shared/webhook-validator.ts",
+     "supabase/functions/ai-copilot/index.ts",
+     "supabase/functions/ai-copilot/pergunta_test.ts",
+     "supabase/functions/external-db-bridge/entrada_test.ts",
+     "supabase/functions/external-db-bridge/index.ts",
+     "supabase/functions/helpdesk-sync/index.ts",
+     "supabase/functions/helpdesk-sync/rotina_test.ts",
+     "supabase/functions/helpdesk-sync/vinculo.ts",
+     "supabase/functions/predict-deal-velocity/index.ts",
+     "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
+     "supabase/functions/pricing-intelligence/index.ts",
+     "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
+     "supabase/functions/push-subscribe/erros_test.ts",
+     "supabase/functions/push-subscribe/index.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
+     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+     "supabase/functions/receive-quote-webhook/index.ts",
+     "supabase/functions/twilio-call-status/index.ts",
+     "supabase/functions/twilio-call-status/numeros_test.ts",
+     "supabase/tests/descartavel/envio_parcial.sql",
+     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql"
+    ]
+   },
    {
     "sha": "da1a200",
     "date": "2026-12-31",
@@ -426032,21 +426781,6 @@
      "docs/garimpo/F3-apagados-sem-veredito.md",
      "docs/garimpo/INVENTARIO.md"
     ]
-   },
-   {
-    "sha": "377b9fc",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(funil): venda sem vendedor pergunta quem vendeu (resgate da #1896) (#1949)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/pipeline/PipelineBoard.tsx",
-     "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
-     "src/components/pipeline/VendedorDaVendaDialog.tsx",
-     "src/components/pipeline/useBoardDrag.ts",
-     "src/components/pipeline/useBoardInteractions.ts",
-     "src/hooks/useBulkTransitionSales.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -426063,15 +426797,27 @@
     3
    ],
    [
+    "docs/auditoria-branches-261231.md",
+    2
+   ],
+   [
+    "inventario/estado/rotas.json",
+    2
+   ],
+   [
+    "supabase/functions/helpdesk-sync/rotina_test.ts",
+    2
+   ],
+   [
+    "supabase/functions/receive-quote-webhook/index.ts",
+    2
+   ],
+   [
     "src/hooks/useSDRMetrics.ts",
     2
    ],
    [
     "supabase/tests/conferencia_do_barramento_assertions.sql",
-    2
-   ],
-   [
-    "inventario/estado/rotas.json",
     2
    ],
    [
@@ -426091,43 +426837,31 @@
     2
    ],
    [
-    "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+    "docs/API.md",
     1
    ],
    [
-    "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
+    "docs/contratos/cadencia-do-orcamento.md",
     1
    ],
    [
-    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+    "scripts/deno-typecheck-baseline.json",
     1
    ],
    [
-    "src/components/assistant/DealContextSelector.tsx",
+    "scripts/service-role-baseline.json",
     1
    ],
    [
-    "src/components/assistant/DealPreviewCard.tsx",
+    "src/components/pricing/PriceElasticityChart.tsx",
     1
    ],
    [
-    "src/components/assistant/dealRiskCalculator.ts",
+    "src/components/quotes/CadenciaDoOrcamento.test.tsx",
     1
    ],
    [
-    "src/components/assistant/negocioEncerrado.test.tsx",
-    1
-   ],
-   [
-    "src/components/competitive/GamifiedProfile.tsx",
-    1
-   ],
-   [
-    "src/components/gamification/LevelBadge.tsx",
-    1
-   ],
-   [
-    "src/components/gamification/nivelMaximo.test.tsx",
+    "src/components/quotes/CadenciaDoOrcamento.tsx",
     1
    ]
   ]

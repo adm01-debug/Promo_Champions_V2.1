@@ -13,5 +13,6 @@ AS $function$
      AND s.created_at <= coalesce(p_ate,   'infinity'::timestamptz)
      AND (p_salesperson_ids IS NULL OR s.salesperson_id = ANY (p_salesperson_ids))
      AND (p_statuses        IS NULL OR s.status           = ANY (p_statuses))
+     AND NOT s.eh_teste
    GROUP BY s.salesperson_id, s.status;
 $function$

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da1a200552` · branch `main` · 2026-12-31 22:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b14b24e295` · branch `main` · 2026-12-31 22:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 562 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 565 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -457,6 +457,7 @@
 - `supabase/functions/personal-assistant-stream/personal-assistant-stream_test.ts`
 - `supabase/functions/pipeline-pulse-aggregator/index.ts`
 - `supabase/functions/predict-deal-velocity/index.ts`
+- `supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts`
 - `supabase/functions/predict-quota-attainment/index.ts`
 - `supabase/functions/predictive-scoring-explain/index.ts`
 - `supabase/functions/pricing-intelligence/index.ts`
@@ -464,15 +465,14 @@
 - `supabase/functions/process-call-recording-ingest/index.ts`
 - `supabase/functions/process-race-event/index.ts`
 - `supabase/functions/process-scheduled-sends/index.ts`
+- `supabase/functions/push-subscribe/erros_test.ts`
 - `supabase/functions/qbr-generator/index.ts`
 - `supabase/functions/qbr-scheduler/index.ts`
 - `supabase/functions/ranking-api/index.ts`
 - `supabase/functions/receive-credit-decision/condicoes_do_financeiro_test.ts`
 - `supabase/functions/receive-credit-decision/index.ts`
 - `supabase/functions/receive-design-sync/index.ts`
-- `supabase/functions/receive-quote-sync/index.ts`
-- `supabase/functions/receive-quote-sync/reaberto_test.ts`
-- … +412 (lista completa em `context.json`)
+- … +415 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

@@ -13,5 +13,6 @@ AS $function$
   FROM public.sales s
   WHERE s.status IN ('completed', 'won', 'closed')
     AND s.created_at >= p_desde
+    AND NOT s.eh_teste
   GROUP BY 1, 2, 3
 $function$

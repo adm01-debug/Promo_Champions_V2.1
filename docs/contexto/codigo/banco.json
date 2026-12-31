@@ -9444,6 +9444,7 @@
     "_shared",
     "auto-enroll-cadence",
     "process-cadence-tasks",
+    "receive-quote-webhook",
     "send-cadence-alert"
    ],
    "triggers": [
@@ -9724,7 +9725,9 @@
    ],
    "criada_em": "20251213122333_bd6a3540-97c2-4bbf-98a8-1e4fc57436ee.sql",
    "usada_no_front": 3,
-   "usada_em_edges": [],
+   "usada_em_edges": [
+    "receive-quote-webhook"
+   ],
    "triggers": [
     "trg_cadences_incrementa_versao",
     "trg_cadences_registra_versao",
@@ -37185,6 +37188,7 @@
    "usada_no_front": 9,
    "usada_em_edges": [
     "auto-enroll-cadence",
+    "receive-quote-webhook",
     "send-cadence-alert"
    ],
    "triggers": [
@@ -39565,7 +39569,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20260224122543_2f8671be-0b7b-4e02-a676-c51df0746d97.sql",
-   "usada_no_front": 2,
+   "usada_no_front": 3,
    "usada_em_edges": [
     "check-quote-expiration",
     "customer-success-360",
@@ -50459,6 +50463,7 @@
     "personal-assistant-stream",
     "process-cadence-tasks",
     "receive-pode-fechar",
+    "receive-quote-webhook",
     "renewal-automation"
    ],
    "triggers": [
@@ -57233,6 +57238,11 @@
    "usada_em": 1
   },
   {
+   "nome": "cadencias_ativas_para_gifts",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
    "nome": "calculate_account_score",
    "definida": true,
    "usada_em": 1
@@ -57540,7 +57550,7 @@
   {
    "nome": "enroll_quote_in_cadence",
    "definida": true,
-   "usada_em": 1
+   "usada_em": 2
   },
   {
    "nome": "eventos_finalizar",

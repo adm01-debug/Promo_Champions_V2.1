@@ -1054,3 +1054,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270386000000 | [20270386000000_nomes_e_tamanhos_do_kit_no_pedido](migrations/20270386000000_20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql) | 0 |
 | 20270387000000 | [20270387000000_destino_finance_do_pedido_formalizado](migrations/20270387000000_20270387000000_destino_finance_do_pedido_formalizado.sql) | 0 |
 | 20270388000000 | [20270388000000_confere_funcao_ausente_barra_a_conferencia](migrations/20270388000000_20270388000000_confere_funcao_ausente_barra_a_conferencia.sql) | 0 |
+| 20270390000000 | [20270390000000_destino_dp_da_comissao](migrations/20270390000000_20270390000000_destino_dp_da_comissao.sql) | 0 |
+| 20270391000000 | [20270391000000_bi_abc_sem_venda_de_teste](migrations/20270391000000_20270391000000_bi_abc_sem_venda_de_teste.sql) | 0 |
+| 20270402000000 | [20270402000000_bi_funcoes_sem_venda_de_teste](migrations/20270402000000_20270402000000_bi_funcoes_sem_venda_de_teste.sql) | 0 |

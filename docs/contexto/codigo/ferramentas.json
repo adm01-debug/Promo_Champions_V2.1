@@ -3,9 +3,9 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3536)",
+   "TypeScript (3546)",
    "SQL (1167)",
-   "Markdown (321)",
+   "Markdown (322)",
    "JavaScript (98)",
    "JSON (41)",
    "YAML (37)",
@@ -1591,7 +1591,7 @@
   {
    "arquivo": "docs/auditoria-branches-261231.md",
    "titulo": "Auditoria de branches — 31/12/2026",
-   "linhas": 228
+   "linhas": 263
   },
   {
    "arquivo": "docs/auditoria_enterprise_v5.md",
@@ -1686,7 +1686,7 @@
   },
   {
    "pasta": "docs/contratos",
-   "arquivos_md": 3
+   "arquivos_md": 4
   },
   {
    "pasta": "docs/garimpo",
@@ -1933,7 +1933,7 @@
   "hosts_externos": [
    {
     "host": "supabase.teste",
-    "arquivos": 10
+    "arquivos": 16
    },
    {
     "host": "x.test",
@@ -2177,6 +2177,10 @@
    },
    {
     "host": "externo.example",
+    "arquivos": 1
+   },
+   {
+    "host": "externo.teste",
     "arquivos": 1
    },
    {
@@ -2469,7 +2473,7 @@
   "papeis_no_codigo": [
    {
     "papel": "alert",
-    "ocorrencias": 71
+    "ocorrencias": 72
    },
    {
     "papel": "user",
@@ -2493,11 +2497,11 @@
    },
    {
     "papel": "status",
-    "ocorrencias": 22
+    "ocorrencias": 23
    },
    {
     "papel": "authenticated",
-    "ocorrencias": 17
+    "ocorrencias": 21
    },
    {
     "papel": "hybrid",

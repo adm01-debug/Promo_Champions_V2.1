@@ -107218,7 +107218,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "72f0057a91ab2070",
+        "definition_sha": "6935dca3cb322163",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -107300,7 +107300,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "d5fd0ea22d0c1b41",
+        "definition_sha": "1bcee1aa3477c0fe",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -107339,7 +107339,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "bd5386a121f46d0e",
+        "definition_sha": "96eae9f7d2afdf9f",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": true,
         "is_trigger_fn": false,
@@ -107382,7 +107382,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "a098ea1f89895439",
+        "definition_sha": "fb5475ba34c9f772",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -107894,8 +107894,13 @@
       {
         "args": "",
         "callers": {
-          "code": [],
-          "code_total_files": 0,
+          "code": [
+            {
+              "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -111743,6 +111748,10 @@
               "hits": 1
             },
             {
+              "file": "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
+              "hits": 1
+            },
+            {
               "file": "supabase/migrations/20260420123930_76e7578c-8365-49dc-84a7-448a1307ab4f.sql",
               "hits": 1
             },
@@ -111767,7 +111776,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "private.auto_enroll_quote_cadence",
@@ -111977,9 +111986,13 @@
             {
               "file": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -112451,9 +112464,13 @@
             {
               "file": "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -115980,7 +115997,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6f2ebe89e0769ff4",
+        "definition_sha": "be616e66f4550f39",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -167244,6 +167261,21 @@
         "name": "20270388000000_confere_funcao_ausente_barra_a_conferencia",
         "statements": null,
         "version": "20270388000000"
+      },
+      {
+        "name": "20270390000000_destino_dp_da_comissao",
+        "statements": null,
+        "version": "20270390000000"
+      },
+      {
+        "name": "20270391000000_bi_abc_sem_venda_de_teste",
+        "statements": null,
+        "version": "20270391000000"
+      },
+      {
+        "name": "20270402000000_bi_funcoes_sem_venda_de_teste",
+        "statements": null,
+        "version": "20270402000000"
       }
     ],
     "policies": [
@@ -193150,7 +193182,7 @@
       },
       {
         "comment": "Etapa 164 (A-24): curva ABC por cliente nas janelas recente (365d) e anterior, ancoradas na venda ganha mais recente.",
-        "definition": " WITH ganhas AS (\n         SELECT s.amount,\n            COALESCE(s.client_id::text,\n                CASE\n                    WHEN s.client_name IS NOT NULL THEN 'name:'::text || s.client_name\n                    ELSE NULL::text\n                END) AS cliente_key,\n            s.client_name,\n            s.created_at\n           FROM sales s\n          WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])\n        ), janelas AS (\n         SELECT 'recente'::text AS janela,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '365 days'::interval AS inicio,\n            max(ganhas.created_at) + '00:00:00.001'::interval AS fim\n           FROM ganhas\n         HAVING max(ganhas.created_at) IS NOT NULL\n        UNION ALL\n         SELECT 'anterior'::text AS text,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '730 days'::interval,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '365 days'::interval\n           FROM ganhas\n         HAVING max(ganhas.created_at) IS NOT NULL\n        )\n SELECT j.janela,\n    g.cliente_key AS rotulo,\n    sum(COALESCE(g.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(g.created_at) AS ultima_venda,\n    min(j.fim) FILTER (WHERE j.janela = 'recente'::text) AS ancora\n   FROM janelas j\n     JOIN ganhas g ON g.created_at >= j.inicio AND g.created_at < j.fim\n  WHERE g.cliente_key IS NOT NULL\n  GROUP BY j.janela, g.cliente_key;",
+        "definition": " WITH ganhas AS (\n         SELECT s.amount,\n            COALESCE(s.client_id::text,\n                CASE\n                    WHEN s.client_name IS NOT NULL THEN 'name:'::text || s.client_name\n                    ELSE NULL::text\n                END) AS cliente_key,\n            s.client_name,\n            s.created_at\n           FROM sales s\n          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND NOT s.eh_teste\n        ), janelas AS (\n         SELECT 'recente'::text AS janela,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '365 days'::interval AS inicio,\n            max(ganhas.created_at) + '00:00:00.001'::interval AS fim\n           FROM ganhas\n         HAVING max(ganhas.created_at) IS NOT NULL\n        UNION ALL\n         SELECT 'anterior'::text AS text,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '730 days'::interval,\n            max(ganhas.created_at) + '00:00:00.001'::interval - '365 days'::interval\n           FROM ganhas\n         HAVING max(ganhas.created_at) IS NOT NULL\n        )\n SELECT j.janela,\n    g.cliente_key AS rotulo,\n    sum(COALESCE(g.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(g.created_at) AS ultima_venda,\n    min(j.fim) FILTER (WHERE j.janela = 'recente'::text) AS ancora\n   FROM janelas j\n     JOIN ganhas g ON g.created_at >= j.inicio AND g.created_at < j.fim\n  WHERE g.cliente_key IS NOT NULL\n  GROUP BY j.janela, g.cliente_key;",
         "depends_on": [
           "public.sales"
         ],
@@ -193166,7 +193198,7 @@
       },
       {
         "comment": "Etapa 164 (A-24): receita e vendas por produto e por cliente sobre as vendas ganhas. Substitui a agregacao de public.sales feita no navegador em src/hooks/bi/useABCAnalysis.ts.",
-        "definition": " WITH ganhas AS (\n         SELECT s.amount,\n            s.product_name,\n            COALESCE(s.client_id::text,\n                CASE\n                    WHEN s.client_name IS NOT NULL THEN 'name:'::text || s.client_name\n                    ELSE NULL::text\n                END) AS cliente_key,\n            s.client_name,\n            s.created_at\n           FROM sales s\n          WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])\n        )\n SELECT 'produto'::text AS eixo,\n    ganhas.product_name AS rotulo,\n    sum(COALESCE(ganhas.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(ganhas.created_at) AS ultima_venda\n   FROM ganhas\n  WHERE ganhas.product_name IS NOT NULL\n  GROUP BY ganhas.product_name\nUNION ALL\n SELECT 'cliente'::text AS eixo,\n    ganhas.cliente_key AS rotulo,\n    sum(COALESCE(ganhas.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(ganhas.created_at) AS ultima_venda\n   FROM ganhas\n  WHERE ganhas.cliente_key IS NOT NULL\n  GROUP BY ganhas.cliente_key;",
+        "definition": " WITH ganhas AS (\n         SELECT s.amount,\n            s.product_name,\n            COALESCE(s.client_id::text,\n                CASE\n                    WHEN s.client_name IS NOT NULL THEN 'name:'::text || s.client_name\n                    ELSE NULL::text\n                END) AS cliente_key,\n            s.client_name,\n            s.created_at\n           FROM sales s\n          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND NOT s.eh_teste\n        )\n SELECT 'produto'::text AS eixo,\n    ganhas.product_name AS rotulo,\n    sum(COALESCE(ganhas.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(ganhas.created_at) AS ultima_venda\n   FROM ganhas\n  WHERE ganhas.product_name IS NOT NULL\n  GROUP BY ganhas.product_name\nUNION ALL\n SELECT 'cliente'::text AS eixo,\n    ganhas.cliente_key AS rotulo,\n    sum(COALESCE(ganhas.amount, 0::numeric)) AS receita,\n    count(*) AS vendas,\n    max(ganhas.created_at) AS ultima_venda\n   FROM ganhas\n  WHERE ganhas.cliente_key IS NOT NULL\n  GROUP BY ganhas.cliente_key;",
         "depends_on": [
           "public.sales"
         ],
