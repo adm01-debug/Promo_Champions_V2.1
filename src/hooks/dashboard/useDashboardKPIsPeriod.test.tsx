@@ -14,6 +14,7 @@ vi.mock('@/integrations/supabase/client', () => ({
       gte: vi.fn().mockReturnThis(),
       lte: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      range: vi.fn().mockReturnThis(),
     })),
     channel: vi.fn(() => ({
       on: vi.fn().mockReturnThis(),
@@ -57,6 +58,8 @@ describe('useDashboardKPIsPeriod', () => {
         gte: vi.fn().mockReturnThis(),
         lte: vi.fn().mockReturnThis(),
         eq: vi.fn().mockReturnThis(),
+        // tasks agora pagina com fetchAllRows; 1 pagina basta para o mock.
+        range: vi.fn().mockReturnThis(),
         then: (cb: (result: QueryResult) => unknown) => {
           if (table === 'sales') return cb({ data: mockSales, error: null });
           if (table === 'tasks') return cb({ data: mockTasks, error: null });
