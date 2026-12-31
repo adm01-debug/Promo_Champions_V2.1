@@ -1,6 +1,7 @@
 -- 20270388000000_confere_funcao_ausente_barra_a_conferencia.sql
--- SEM DDL: INTENCIONAL - so confere o corpo da funcao e as contagens de evento_inbox;
--- nao cria, altera nem remove objeto. Ver a suite em supabase/tests.
+-- SEM DDL: INTENCIONAL
+-- So confere o corpo da funcao e as contagens de evento_inbox:
+-- nao cria, altera nem remove objeto. Suite em supabase/tests.
 --
 -- Causa: a passagem do barramento do kit 0.23.0 (`20270340000000_barramento_kit_0230.sql`,
 -- PR #1875) para o 0.23.1 (`20270342000000_barramento_kit_0231.sql`) perdeu uma guarda da
