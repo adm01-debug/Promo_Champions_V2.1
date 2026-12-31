@@ -28,6 +28,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { RoutingRuleDialog } from '@/components/lead-routing/RoutingRuleDialog';
+import { CapacityDashboard } from '@/components/lead-routing/CapacityDashboard';
 import { useUserRoles } from '@/hooks/useUserRoles';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
@@ -152,6 +153,7 @@ const LeadRoutingPage = () => {
             <Tabs defaultValue="rules" className="space-y-4">
               <TabsList>
                 <TabsTrigger value="rules">Regras de Distribuição</TabsTrigger>
+                <TabsTrigger value="capacity">Capacidade da Equipe</TabsTrigger>
                 <TabsTrigger value="history">Histórico de Atribuições</TabsTrigger>
               </TabsList>
 
@@ -235,6 +237,10 @@ const LeadRoutingPage = () => {
                         </Card>
                       );
                     })}
+              </TabsContent>
+
+              <TabsContent value="capacity" className="space-y-3">
+                <CapacityDashboard />
               </TabsContent>
 
               <TabsContent value="history" className="space-y-2">
