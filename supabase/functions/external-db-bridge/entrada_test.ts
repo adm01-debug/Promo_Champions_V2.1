@@ -24,7 +24,8 @@ async function chamar(corpo: unknown, urlExterna = EXTERNO) {
   const fetchReal = globalThis.fetch;
   globalThis.fetch = ((alvo: Request | URL | string) => {
     const url = String(alvo instanceof Request ? alvo.url : alvo);
-    if (url.startsWith(EXTERNO)) chamadasExternas.push(url);
+    // A barra fecha o host: sem ela, "externo.teste.outro.dominio" tambem casaria.
+    if (url.startsWith(`${EXTERNO}/`)) chamadasExternas.push(url);
     if (url.includes("/auth/v1/user")) return Promise.resolve(Response.json({ id: "u1", role: "authenticated" }));
     if (url.includes("is_admin_or_manager")) return Promise.resolve(Response.json(true));
     return Promise.resolve(Response.json([]));
