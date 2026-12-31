@@ -70,6 +70,8 @@ CREATE TEMP TABLE ped AS
 SELECT right(q.external_quote_id, 1)::int AS n, o.id FROM public.orders o JOIN public.quotes q ON q.id = o.quote_id
  WHERE q.external_quote_id LIKE 'GIFTS-E270-%';
 UPDATE public.orders SET prazo_prometido = '2027-02-05' WHERE id IN (SELECT id FROM ped WHERE n <> 2);
+-- sem data do evento o pedido so formaliza com a marca (DD-20; a regra em si esta em data_do_evento_no_pedido_assertions.sql)
+UPDATE public.orders SET sem_evento = true WHERE id IN (SELECT id FROM ped);
 
 -- (1) heranca
 SELECT pg_temp.exige((SELECT o.singu_empresa_id = 'emp-singu-1' AND o.singu_contato_id = 'cont-singu-1' AND o.tipo_pedido = 'padrao'
