@@ -13,7 +13,7 @@
 -- Todas liam public.sales sem o filtro. O filtro entra em cada uma; o resto do
 -- corpo fica igual ao que esta em producao. Muda so DDL de funcao: nenhum dado
 -- e tocado. Desfazer em
--- supabase/volta/20270392000000_bi_funcoes_sem_venda_de_teste.volta.sql.
+-- supabase/volta/20270396000000_bi_funcoes_sem_venda_de_teste.volta.sql.
 
 CREATE OR REPLACE FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with time zone)
 RETURNS TABLE(dia date, semana date, mes date, receita numeric, vendas bigint)

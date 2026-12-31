@@ -1,6 +1,6 @@
 -- Prova que as funcoes de BI nao somam venda de teste (item F0369).
 --
--- Roda depois da migration 20270392000000: cadastra uma venda ganha marcada
+-- Roda depois da migration 20270396000000: cadastra uma venda ganha marcada
 -- eh_teste com client_name exclusivo, e exige que ela NAO seja contada por
 -- bi_vendas_ganhas_por_cliente, bi_vendas_por_status, bi_vendas_por_periodo
 -- nem bi_top_clientes_do_periodo. Sem o filtro, a venda aparece e o teste

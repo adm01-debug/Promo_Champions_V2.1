@@ -1,4 +1,4 @@
--- Volta da 20270392000000: tira o filtro eh_teste das cinco funcoes de BI.
+-- Volta da 20270396000000: tira o filtro eh_teste das cinco funcoes de BI.
 -- Restaura exatamente o corpo que estava em producao antes (introspeccao de
 -- supabase/schema.sql). Nenhum dado e tocado.
 
