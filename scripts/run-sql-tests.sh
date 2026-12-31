@@ -116,6 +116,11 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/canonical_role_simulation.sql || rc=1
 
+  # Teto da consulta de bloqueio sem sessao. Transacao propria; respeita
+  # `-- pre-migration:`.
+  echo "[sql-tests] remote -- limite_consulta_de_bloqueio_assertions.sql (teto da consulta anonima de bloqueio)"
+  remote_suite_psql limite_consulta_de_bloqueio_assertions.sql || rc=1
+
   echo "[sql-tests] remote — funcoes_internas_sem_execute_assertions.sql (funcoes internas fechadas)"
   remote_suite_psql funcoes_internas_sem_execute_assertions.sql || rc=1
   echo "[sql-tests] remote — combo_liga_escrita_direta_assertions.sql (vendedor nao grava o proprio combo/XP de liga)"

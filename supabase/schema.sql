@@ -18386,6 +18386,7 @@ DECLARE
   v_recent integer := 0;
   v_recent_failed timestamptz;
   v_lockout_seconds integer;
+  v_consultas integer := 0;
 BEGIN
   IF v_uid IS NULL THEN
     v_jwt_email := lower(trim(COALESCE(
@@ -18422,13 +18423,32 @@ BEGIN
   END IF;
 
   IF v_uid IS NULL THEN
-    IF (
-      SELECT count(*)
-        FROM public.login_attempts AS la
-       WHERE la.ip_address IS NOT DISTINCT FROM v_ip
-         AND la.created_at >= now() - interval '1 minute'
-         AND lower(la.email) <> v_email
-    ) >= 20 THEN
+    -- GET e HEAD rodam em transacao somente leitura: a consulta nao entraria
+    -- no contador. A tela chama por POST.
+    IF current_setting('request.method', true) IN ('GET', 'HEAD') THEN
+      RAISE EXCEPTION 'method_not_allowed' USING ERRCODE = '25006';
+    END IF;
+
+    -- Teto de CHAMADAS por origem. Folgado de proposito: a tela consulta a cada
+    -- tecla depois que o e-mail fica valido e o escritorio pode sair por um IP.
+    BEGIN
+      SELECT count(*)::integer
+        INTO v_consultas
+        FROM public.rate_limit_logs AS rl
+       WHERE rl.identifier = COALESCE(v_ip, 'sem-ip')
+         AND rl.action = 'consulta_lockout'
+         AND rl.created_at >= now() - interval '1 minute';
+
+      IF v_consultas < 120 THEN
+        INSERT INTO public.rate_limit_logs (identifier, action)
+        VALUES (COALESCE(v_ip, 'sem-ip'), 'consulta_lockout');
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- contador com defeito nao pode derrubar o aviso de bloqueio
+      RAISE WARNING 'consulta_lockout: contador indisponivel (%)', SQLSTATE;
+    END;
+
+    IF v_consultas >= 120 THEN
       RAISE EXCEPTION 'rate_limit_exceeded' USING ERRCODE = '54000';
     END IF;
   END IF;
@@ -36128,7 +36148,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (959)
+-- 7.2 INDEXES (960)
 -- ==========================================================
 CREATE INDEX acesso_dp_a_aplicar ON private.acesso_dp USING btree (vale_de) WHERE (aplicado_em IS NULL);
 CREATE INDEX acesso_dp_por_colaborador ON private.acesso_dp USING btree (dp_colaborador_id, vale_de DESC);
@@ -36750,6 +36770,7 @@ CREATE INDEX idx_rank_change_notifications_salesperson_id ON public.rank_change_
 CREATE INDEX idx_ranking_notif_salesperson ON public.ranking_notifications USING btree (salesperson_id, created_at DESC);
 CREATE INDEX idx_ranking_notif_unread ON public.ranking_notifications USING btree (salesperson_id) WHERE (read_at IS NULL);
 CREATE INDEX idx_rate_limit_identifier ON public.rate_limit_logs USING btree (identifier, action);
+CREATE INDEX idx_rate_limit_logs_identifier_action_created ON public.rate_limit_logs USING btree (identifier, action, created_at);
 CREATE INDEX idx_rate_limit_window ON public.rate_limit_logs USING btree (window_start, window_end);
 CREATE INDEX idx_reauth_user ON public.reauthentication_requests USING btree (user_id, expires_at);
 CREATE INDEX idx_renewals_account ON public.renewals USING btree (account_id);
@@ -55313,6 +55334,7 @@ DECLARE
   v_recent integer := 0;
   v_recent_failed timestamptz;
   v_lockout_seconds integer;
+  v_consultas integer := 0;
 BEGIN
   IF v_uid IS NULL THEN
     v_jwt_email := lower(trim(COALESCE(
@@ -55349,13 +55371,32 @@ BEGIN
   END IF;
 
   IF v_uid IS NULL THEN
-    IF (
-      SELECT count(*)
-        FROM public.login_attempts AS la
-       WHERE la.ip_address IS NOT DISTINCT FROM v_ip
-         AND la.created_at >= now() - interval '1 minute'
-         AND lower(la.email) <> v_email
-    ) >= 20 THEN
+    -- GET e HEAD rodam em transacao somente leitura: a consulta nao entraria
+    -- no contador. A tela chama por POST.
+    IF current_setting('request.method', true) IN ('GET', 'HEAD') THEN
+      RAISE EXCEPTION 'method_not_allowed' USING ERRCODE = '25006';
+    END IF;
+
+    -- Teto de CHAMADAS por origem. Folgado de proposito: a tela consulta a cada
+    -- tecla depois que o e-mail fica valido e o escritorio pode sair por um IP.
+    BEGIN
+      SELECT count(*)::integer
+        INTO v_consultas
+        FROM public.rate_limit_logs AS rl
+       WHERE rl.identifier = COALESCE(v_ip, 'sem-ip')
+         AND rl.action = 'consulta_lockout'
+         AND rl.created_at >= now() - interval '1 minute';
+
+      IF v_consultas < 120 THEN
+        INSERT INTO public.rate_limit_logs (identifier, action)
+        VALUES (COALESCE(v_ip, 'sem-ip'), 'consulta_lockout');
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- contador com defeito nao pode derrubar o aviso de bloqueio
+      RAISE WARNING 'consulta_lockout: contador indisponivel (%)', SQLSTATE;
+    END;
+
+    IF v_consultas >= 120 THEN
       RAISE EXCEPTION 'rate_limit_exceeded' USING ERRCODE = '54000';
     END IF;
   END IF;
@@ -74136,7 +74177,7 @@ COMMENT ON FUNCTION public.get_dashboard_kpis(start_date date, end_date date) IS
 COMMENT ON FUNCTION public.get_deleted_records(p_table_name text, p_limit integer) IS 'Lista registros deletados (soft delete)';
 COMMENT ON FUNCTION public.get_embedded_report_by_token(_token uuid, _origem text, _em_iframe boolean) IS 'Resolve o link interno de relatório. Recusa com "Domínio de origem não autorizado" quando o token tem allowed_domains e a página está embutida em origem fora da lista; nesse caso não conta visualização.';
 COMMENT ON FUNCTION public.get_industry_benchmark_stats(_company_ids uuid[], _days integer) IS 'Media por empresa das 4 metricas de benchmark no periodo, calculada de quotes/quote_items/orders/nps_surveys. Chamar com ARRAY[cliente] da o valor do proprio cliente; com os clientes do ramo, a media do setor. Metrica sem dado na janela nao e devolvida (nunca devolve constante). SECURITY DEFINER: agrega varias empresas e devolve apenas media, nunca linha.';
-COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim "email" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.';
+COMMENT ON FUNCTION public.get_login_lockout_status(p_email text) IS 'Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim "email" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa, so por POST, com teto de 120 consultas/minuto/IP contadas em rate_limit_logs (acao consulta_lockout).';
 COMMENT ON FUNCTION public.get_salesperson_activity_report(p_start timestamp with time zone, p_end timestamp with time zone, p_salesperson_id uuid) IS 'Etapa 162: contagens de atividades por vendedor/tipo no periodo, agregadas no banco. Substitui o select(*) paginado em 1000 do PostgREST.';
 COMMENT ON FUNCTION public.handle_stock_management() IS 'Complemento de manage_stock_on_sale(): estorna ao cancelar e libera stock_reduced (D004).';
 COMMENT ON FUNCTION public.hard_delete_record(p_table_name text, p_record_id uuid, p_admin_user_id uuid) IS 'Remove registro permanentemente (apenas admin, apenas se já soft deleted)';
