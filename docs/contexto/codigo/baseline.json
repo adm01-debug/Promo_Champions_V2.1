@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ccd026307859bd456f2fd5ce7cd50a1f4dc56d34",
+  "commit": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
   "branch": "main",
-  "data_commit": "2026-12-31T00:26:39-03:00",
+  "data_commit": "2026-12-31T01:49:36-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3b2de6e",
+    "data": "2026-12-31",
+    "assunto": "docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)"
+   },
    {
     "sha": "ccd0263",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "2f7c9db",
     "data": "2026-12-30",
     "assunto": "feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)"
-   },
-   {
-    "sha": "80cfa0b",
-    "data": "2026-12-30",
-    "assunto": "test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)"
    }
   ],
   "arquivos_mudados_7d": 623,
@@ -266,10 +266,6 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 8
-   },
-   {
     "arquivo": "supabase/functions/analyze-win-loss/index.ts",
     "mudancas": 8
    },
@@ -278,11 +274,11 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
    {
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/contratos/pedido-completo.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "scripts/check-migrations.mjs",
     "mudancas": 6
    }
   ],

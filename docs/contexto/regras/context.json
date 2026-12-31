@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "ccd026307859bd456f2fd5ce7cd50a1f4dc56d34",
+  "sha": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 03:27 UTC",
+  "generated_at": "2026-12-31 05:15 UTC",
   "files_total": 5246,
   "code_files": 4778,
   "code_lines": 695338
@@ -424945,10 +424945,20 @@
   }
  },
  "git": {
-  "sha": "ccd026307859bd456f2fd5ce7cd50a1f4dc56d34",
+  "sha": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3b2de6e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)",
+    "files": [
+     "docs/garimpo/ACOES.md",
+     "docs/garimpo/F3-apagados-sem-veredito.md"
+    ]
+   },
    {
     "sha": "ccd0263",
     "date": "2026-12-31",
@@ -425342,16 +425352,6 @@
      "supabase/functions/sequence-runner/territory-rules_test.ts",
      "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql"
     ]
-   },
-   {
-    "sha": "2376ac0",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#1936)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -425361,11 +425361,15 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    8
+    7
    ],
    [
     "graphify-out/manifest.json",
-    8
+    7
+   ],
+   [
+    "docs/garimpo/ACOES.md",
+    4
    ],
    [
     "docs/garimpo/INVENTARIO.md",
@@ -425376,16 +425380,12 @@
     4
    ],
    [
-    "docs/garimpo/ACOES.md",
+    "docs/garimpo/F3-apagados-sem-veredito.md",
     3
    ],
    [
     "inventario/estado/rotas.json",
     3
-   ],
-   [
-    "docs/garimpo/F3-apagados-sem-veredito.md",
-    2
    ],
    [
     "src/components/orders/DadosDosSetoresCard.tsx",
