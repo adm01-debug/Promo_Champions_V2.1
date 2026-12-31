@@ -336,6 +336,9 @@ remote_checks() {
   echo "[sql-tests] remote ? conferencia_do_barramento_assertions.sql (funcao ausente barra a conferencia)"
   remote_suite_psql conferencia_do_barramento_assertions.sql --single-transaction || rc=1
 
+  echo "[sql-tests] remote ? sinal_e_modo_fiscal_travam_assertions.sql (pedido sem sinal pago e modo fiscal nao produz)"
+  remote_suite_psql sinal_e_modo_fiscal_travam_assertions.sql --single-transaction || rc=1
+
   # Etapa 164 (auditoria 2026-12-26): 31 tabelas de public tem dado real e nao
   # tinham nenhuma suite. A suite cobre as invariantes que quebram o produto
   # quando violam: FK orfa, data no futuro, par de data invertido, score fora

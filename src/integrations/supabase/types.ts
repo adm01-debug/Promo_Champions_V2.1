@@ -12825,6 +12825,7 @@ export type Database = {
           salesperson_id: string | null
           sem_evento: boolean
           shipping: number
+          sinal_pago_em: string | null
           sinal_percentual: number | null
           sinal_valor: number | null
           singu_contato_id: string | null
@@ -12873,6 +12874,7 @@ export type Database = {
           salesperson_id?: string | null
           sem_evento?: boolean
           shipping?: number
+          sinal_pago_em?: string | null
           sinal_percentual?: number | null
           sinal_valor?: number | null
           singu_contato_id?: string | null
@@ -12920,6 +12922,7 @@ export type Database = {
           salesperson_id?: string | null
           sem_evento?: boolean
           shipping?: number
+          sinal_pago_em?: string | null
           sinal_percentual?: number | null
           sinal_valor?: number | null
           singu_contato_id?: string | null
