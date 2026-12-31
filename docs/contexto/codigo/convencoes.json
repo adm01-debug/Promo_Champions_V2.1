@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bi): benchmark historico para de somar venda de teste (#2003)",
    "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)",
    "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)",
    "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)",
-   "fix(bi): curva ABC para de somar venda de teste (#1987)",
-   "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)"
+   "fix(bi): curva ABC para de somar venda de teste (#1987)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

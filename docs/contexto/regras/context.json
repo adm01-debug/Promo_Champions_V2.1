@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
+  "sha": "d9c8466ea0f1fbc51106da5c0591dd77b7030268",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 22:26 UTC",
-  "files_total": 5285,
-  "code_files": 4815,
-  "code_lines": 698389
+  "generated_at": "2026-12-31 22:34 UTC",
+  "files_total": 5288,
+  "code_files": 4818,
+  "code_lines": 698551
  },
  "version": "1.3.2",
- "facts_hash": "1b03bb5fb90442e6",
+ "facts_hash": "f3798df1d14365d6",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1863,
    ".ts": 1682,
-   ".sql": 1167,
+   ".sql": 1170,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -59248,7 +59248,7 @@
     "args": "p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE current_period_revenue NUMERIC; previous_period_revenue NUMERIC; current_period_deals INTEGER; previous_period_deals INTEGER; days_diff INTEGER; p_prev_start TIMESTAMP WITH TIME ZONE; p_prev_end TIMESTAMP WITH TIME ZONE; BEGIN days_diff := (p_end_date::date - p_start_date::date); p_prev_start := p_start_date - (days_diff || ' days')::INTERVAL; p_prev_end := p_start_date - INTERVAL '1 second'; SELECT COALESCE(SUM(amount), 0), COUNT(*) INTO current_period_revenue, current_period_deals FROM public.sales WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id) AND created_at BETWEEN p_start_date AND p_end_date AND deal_status = 'completed'; SELECT COALESCE(SUM(amount), 0), C …",
@@ -87091,6 +87091,7 @@
    "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
    "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
    "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+   "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87112,6 +87113,7 @@
    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
    "supabase/tests/award_bonus_if_eligible_assertions.sql",
    "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+   "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
    "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "supabase/tests/cadence_tasks_status_check_assertions.sql",
@@ -87215,6 +87217,7 @@
    "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+   "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103236,6 +103239,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql"
    },
    {
     "kind": "revoke",
@@ -121196,6 +121215,22 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
    }
   ],
   "raises": [
@@ -147847,8 +147882,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1039,
-   "lines": 111515,
+   "files": 1040,
+   "lines": 111587,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -147965,8 +148000,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 103,
-   "lines": 11456,
+   "files": 104,
+   "lines": 11492,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147987,6 +148022,7 @@
     "supabase/tests/avisos_antigos_como_historico_assertions.sql",
     "supabase/tests/award_bonus_if_eligible_assertions.sql",
     "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+    "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
     "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
     "supabase/tests/cadence_tasks_status_check_assertions.sql",
@@ -148051,14 +148087,13 @@
     "supabase/tests/role_helpers_matrix_assertions.sql",
     "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
     "supabase/tests/sales_outbox_constraint_assertions.sql",
-    "supabase/tests/sales_trigger_profile_assertions.sql",
-    "supabase/tests/sinal_e_modo_fiscal_assertions.sql"
+    "supabase/tests/sales_trigger_profile_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 14,
-   "lines": 892,
+   "files": 15,
+   "lines": 946,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148078,7 +148113,8 @@
     "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
     "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
     "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
-    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
+    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
    ]
   },
   {
@@ -157776,7 +157812,8 @@
     "supabase/functions/send-time-optimizer/index.ts"
    ],
    "get_historical_benchmark": [
-    "src/hooks/analytics/useHistoricalBenchmark.ts"
+    "src/hooks/analytics/useHistoricalBenchmark.ts",
+    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql"
    ],
    "get_industry_benchmark_stats": [
     "src/hooks/dashboard/useIntelligenceZones.ts"
@@ -260765,7 +260802,7 @@
     "args": "p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE current_period_revenue NUMERIC; previous_period_revenue NUMERIC; current_period_deals INTEGER; previous_period_deals INTEGER; days_diff INTEGER; p_prev_start TIMESTAMP WITH TIME ZONE; p_prev_end TIMESTAMP WITH TIME ZONE; BEGIN days_diff := (p_end_date::date - p_start_date::date); p_prev_start := p_start_date - (days_diff || ' days')::INTERVAL; p_prev_end := p_start_date - INTERVAL '1 second'; SELECT COALESCE(SUM(amount), 0), COUNT(*) INTO current_period_revenue, current_period_deals FROM public.sales WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id) AND created_at BETWEEN p_start_date AND p_end_date AND deal_status = 'completed'; SELECT COALESCE(SUM(amount), 0), C …",
@@ -287422,6 +287459,7 @@
    "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
    "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
+   "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -287464,6 +287502,7 @@
    "supabase/tests/telas_so_dado_real_assertions.sql",
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
+   "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
@@ -303730,6 +303769,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql"
    },
    {
     "kind": "revoke",
@@ -321690,6 +321745,22 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_historical_benchmark",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
    }
   ],
   "guards": [
@@ -423265,6 +423336,14 @@
     "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    ]
   },
+  "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql": {
+   "path": "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
+   "lines": 72,
+   "rpc": [
+    "get_historical_benchmark"
+   ],
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -423409,6 +423488,14 @@
    "path": "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
    "lines": 43,
    "is_test": true
+  },
+  "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql": {
+   "path": "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
+   "lines": 36,
+   "is_test": true,
+   "temporal": [
+    "v_ini timestamptz := now() - interval '10 days';"
+   ]
   },
   "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql": {
    "path": "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
@@ -424126,6 +424213,11 @@
    "temporal": [
     "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    ]
+  },
+  "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql": {
+   "path": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
+   "lines": 54,
+   "uses_service_role": true
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -426382,10 +426474,22 @@
   }
  },
  "git": {
-  "sha": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
+  "sha": "d9c8466ea0f1fbc51106da5c0591dd77b7030268",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d9c8466",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(bi): benchmark historico para de somar venda de teste (#2003)",
+    "files": [
+     "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
+     "supabase/schema.sql",
+     "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
+     "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+    ]
+   },
    {
     "sha": "b14b24e",
     "date": "2026-12-31",
@@ -426770,31 +426874,12 @@
      "graphify-out/GRAPH_REPORT.md",
      "graphify-out/manifest.json"
     ]
-   },
-   {
-    "sha": "267fcc7",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)",
-    "files": [
-     "docs/garimpo/ACOES.md",
-     "docs/garimpo/F3-apagados-sem-veredito.md",
-     "docs/garimpo/INVENTARIO.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    4
-   ],
-   [
-    "docs/garimpo/ACOES.md",
-    3
-   ],
-   [
-    "docs/garimpo/INVENTARIO.md",
-    3
+    5
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -426833,8 +426918,24 @@
     2
    ],
    [
-    "docs/garimpo/F3-apagados-sem-veredito.md",
+    "docs/garimpo/ACOES.md",
     2
+   ],
+   [
+    "docs/garimpo/INVENTARIO.md",
+    2
+   ],
+   [
+    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
+    1
+   ],
+   [
+    "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
+    1
    ],
    [
     "docs/API.md",
@@ -426854,14 +426955,6 @@
    ],
    [
     "src/components/pricing/PriceElasticityChart.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/CadenciaDoOrcamento.test.tsx",
-    1
-   ],
-   [
-    "src/components/quotes/CadenciaDoOrcamento.tsx",
     1
    ]
   ]

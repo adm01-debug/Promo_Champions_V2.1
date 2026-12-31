@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392",
+  "commit": "d9c8466ea0f1fbc51106da5c0591dd77b7030268",
   "branch": "main",
-  "data_commit": "2026-12-31T19:02:32-03:00",
+  "data_commit": "2026-12-31T22:30:29Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d9c8466",
+    "data": "2026-12-31",
+    "assunto": "fix(bi): benchmark historico para de somar venda de teste (#2003)"
+   },
    {
     "sha": "b14b24e",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "4db5984",
     "data": "2026-12-30",
     "assunto": "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)"
-   },
-   {
-    "sha": "6e8dd1f",
-    "data": "2026-12-30",
-    "assunto": "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)"
    }
   ],
-  "arquivos_mudados_7d": 704,
+  "arquivos_mudados_7d": 707,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 117
+    "mudancas": 118
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5280,
+  "arquivos_total": 5283,
   "arquivos_codigo": 3648,
   "linhas_codigo": 596514,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1039,
+  "migrations": 1040,
   "cron_jobs": 81,
-  "testes": 860,
+  "testes": 861,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
