@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "871affbd740d5e36cb2c1d4d54102dc889d7c08a",
+  "sha": "c999363b3aec1973857bf55e797dcd3b2f2a96e2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 00:00 UTC",
+  "generated_at": "2026-12-31 01:19 UTC",
   "files_total": 5242,
   "code_files": 4774,
   "code_lines": 695097
@@ -425373,10 +425373,19 @@
   }
  },
  "git": {
-  "sha": "871affbd740d5e36cb2c1d4d54102dc889d7c08a",
+  "sha": "c999363b3aec1973857bf55e797dcd3b2f2a96e2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "c999363",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "docs(garimpo): veredito dos 9 itens que so diziam 'arquivo ausente' (G030 a G038) (#1961)",
+    "files": [
+     "docs/garimpo/INVENTARIO.md"
+    ]
+   },
    {
     "sha": "871affb",
     "date": "2026-12-30",
@@ -425785,18 +425794,6 @@
     "author": "adm01-debug",
     "subject": "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2",
     "files": []
-   },
-   {
-    "sha": "98158a7",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(main): release 1.22.1",
-    "files": [
-     ".release-please-manifest.json",
-     "CHANGELOG.md",
-     "package-lock.json",
-     "package.json"
-    ]
    }
   ],
   "hot_files": [
@@ -425821,11 +425818,7 @@
     4
    ],
    [
-    "package-lock.json",
-    3
-   ],
-   [
-    "package.json",
+    "docs/garimpo/INVENTARIO.md",
     3
    ],
    [
@@ -425834,10 +425827,6 @@
    ],
    [
     "docs/garimpo/F3-apagados-sem-veredito.md",
-    2
-   ],
-   [
-    "docs/garimpo/INVENTARIO.md",
     2
    ],
    [
@@ -425857,11 +425846,11 @@
     2
    ],
    [
-    ".release-please-manifest.json",
+    "package-lock.json",
     2
    ],
    [
-    "CHANGELOG.md",
+    "package.json",
     2
    ],
    [
@@ -425878,6 +425867,14 @@
    ],
    [
     ".github/workflows/pr-checks.yml",
+    1
+   ],
+   [
+    "src/components/pipeline/PipelineBoard.tsx",
+    1
+   ],
+   [
+    "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
     1
    ]
   ]
