@@ -522,7 +522,9 @@ export const DealCard = ({
                   <AvatarFallback className="text-[8px]">CL</AvatarFallback>
                 </Avatar>
               </TooltipTrigger>
-              <TooltipContent>Closer: Responsável Direto (Carga 85%)</TooltipContent>
+              <TooltipContent>
+                Closer: {deal.salesperson?.name ?? 'sem responsável'}
+              </TooltipContent>
             </Tooltip>
           </div>
         </div>
