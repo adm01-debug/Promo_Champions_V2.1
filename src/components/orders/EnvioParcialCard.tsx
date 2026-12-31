@@ -29,11 +29,13 @@ import {
 interface Props {
   pedidoId: string;
   statusDoPedido: string;
-  itens: OrderItemRow[];
+  itens: (OrderItemRow & { eh_frete?: boolean | null })[];
 }
 
 /** Vendedor pede para despachar só uma parte; quem autoriza é o Coordenador Comercial. */
-export function EnvioParcialCard({ pedidoId, statusDoPedido, itens }: Props) {
+export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Props) {
+  // Frete e linha de valor, nao peca: nao entra na conta do que pode sair.
+  const itens = linhas.filter(i => !i.eh_frete);
   const { user } = useAuth();
   const [aberto, setAberto] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
