@@ -143,7 +143,7 @@ export function MultichannelDashboard() {
               placeholder="Buscar por contato..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="pl-9"
+              className="pl-8"
             />
           </div>
           <InteractionTimeline

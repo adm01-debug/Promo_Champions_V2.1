@@ -152,7 +152,7 @@ export const StatCard = React.memo(
             <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] bg-primary/10 blur-[60px] rounded-full pointer-events-none" />
           )}
 
-          <CardContent className={cn('relative z-10 p-4 sm:p-5', hero && 'sm:p-7')}>
+          <CardContent className={cn('relative z-10 p-4 sm:p-4', hero && 'sm:p-6')}>
             <div className="flex items-start justify-between">
               <div
                 className={cn(
@@ -261,7 +261,7 @@ export const StatCard = React.memo(
                     'p-2 sm:p-2.5 rounded-xl border transition-all duration-300 group-hover:scale-110',
                     iconColors[variant],
                     hero &&
-                      'p-3 sm:p-5 rounded-2xl bg-primary/20 border-primary/40 shadow-[0_0_20px_rgba(14,165,233,0.3)]'
+                      'p-3 sm:p-4 rounded-2xl bg-primary/20 border-primary/40 shadow-[0_0_20px_rgba(14,165,233,0.3)]'
                   )}
                 >
                   <Icon

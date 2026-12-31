@@ -216,7 +216,7 @@ export default function MomentosCriticos() {
         <div className="space-y-3">
           {[0, 1, 2].map(index => (
             <Card key={index}>
-              <CardContent className="p-5 space-y-3">
+              <CardContent className="p-4 space-y-3">
                 <Skeleton className="h-5 w-1/3" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-2/3" />
@@ -244,7 +244,7 @@ export default function MomentosCriticos() {
 
       {!isLoading && !isError && moments.length === 0 && (
         <Card>
-          <CardContent className="p-10 text-center space-y-3">
+          <CardContent className="p-8 text-center space-y-3">
             <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
             <p className="font-medium text-foreground">
               Nenhum momento crítico neste filtro
@@ -269,7 +269,7 @@ export default function MomentosCriticos() {
                 key={moment.id}
                 className={moment.isUnread ? 'border-primary/40' : undefined}
               >
-                <CardContent className="p-5 space-y-3">
+                <CardContent className="p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className={severityInfo.tone}>{severityInfo.label}</Badge>
                     <Badge variant="outline">{momentTypeLabel(moment.moment_type)}</Badge>

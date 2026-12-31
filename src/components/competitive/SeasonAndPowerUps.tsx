@@ -49,7 +49,7 @@ const SeasonAndPowerUpsComponent: FC = () => {
           <div className="bg-white/5 backdrop-blur-xl relative z-10">
             <CardHeader className="pb-4">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-4">
                   <div className="h-16 w-16 rounded-2xl bg-linear-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
                     <Flame className="h-8 w-8 text-primary-foreground drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
                   </div>
@@ -159,7 +159,7 @@ const SeasonAndPowerUpsComponent: FC = () => {
                 >
                   <div
                     className={cn(
-                      'group relative flex items-center gap-5 p-5 rounded-3xl border glass overflow-hidden transition-all duration-500 hover:border-primary/40',
+                      'group relative flex items-center gap-4 p-4 rounded-3xl border glass overflow-hidden transition-all duration-500 hover:border-primary/40',
                       'bg-linear-to-br',
                       color
                     )}

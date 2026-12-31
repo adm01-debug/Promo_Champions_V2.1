@@ -243,7 +243,7 @@ export default function MetasAtividades() {
             <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-8 relative z-10">
               {/* Header Section with Holographic Title v12.0 */}
               <div className="animate-fade-in-up relative group/arena-header">
-                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 p-10 rounded-[3rem] glass border border-white/20 shadow-glow-primary/10 overflow-hidden relative">
+                <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 p-8 rounded-[3rem] glass border border-white/20 shadow-glow-primary/10 overflow-hidden relative">
                   <div className="absolute inset-0 bg-linear-to-br from-primary/10 via-transparent to-accent/5 opacity-50" />
 
                   <div className="space-y-4 relative z-10">
@@ -297,7 +297,7 @@ export default function MetasAtividades() {
                     </Button>
 
                     <div className="flex flex-col items-end gap-2 group/boss-bar">
-                      <div className="px-10 py-6 rounded-[2.5rem] glass-morphism border border-primary/30 shadow-2xl shadow-primary/20 flex flex-col items-end group/ritmo relative overflow-hidden min-w-[280px] transition-all duration-500 hover:scale-[1.02]">
+                      <div className="px-8 py-6 rounded-[2.5rem] glass-morphism border border-primary/30 shadow-2xl shadow-primary/20 flex flex-col items-end group/ritmo relative overflow-hidden min-w-[280px] transition-all duration-500 hover:scale-[1.02]">
                         <div className="absolute inset-0 bg-linear-to-br from-primary/20 via-transparent to-accent/10 opacity-50" />
                         <div className="absolute inset-x-0 bottom-0 h-1 bg-white/5 overflow-hidden">
                           <div
@@ -315,7 +315,7 @@ export default function MetasAtividades() {
                             <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
                             Arena Boss Bar
                           </span>
-                          <div className="flex items-center gap-5">
+                          <div className="flex items-center gap-4">
                             <div className="flex flex-col items-end">
                               <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-none mb-1">
                                 Ritmo Coletivo

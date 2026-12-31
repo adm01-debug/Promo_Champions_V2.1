@@ -185,7 +185,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
                 <DollarSign className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-primary/20">
                     <DollarSign className="h-4 w-4 text-primary" />
@@ -223,7 +223,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Target className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-secondary/20">
                     <Target className="h-4 w-4 text-secondary" />
@@ -248,7 +248,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <TrendingUp className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-accent/20">
                     <TrendingUp className="h-4 w-4 text-accent" />
@@ -273,7 +273,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Timer className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-warning/20">
                     <Timer className="h-4 w-4 text-warning" />

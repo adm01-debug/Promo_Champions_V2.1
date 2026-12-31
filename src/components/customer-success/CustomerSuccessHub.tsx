@@ -187,7 +187,7 @@ export function CustomerSuccessHub() {
             placeholder="Buscar contas ou tiers..."
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="pl-10 glass"
+            className="pl-12 glass"
           />
         </div>
       </div>
@@ -256,7 +256,7 @@ export function CustomerSuccessHub() {
         <CardContent className="p-0">
           <div className="divide-y divide-border/30">
             {filteredAccounts.length === 0 ? (
-              <div className="text-center py-20 text-muted-foreground">
+              <div className="text-center py-16 text-muted-foreground">
                 <Users className="size-16 mx-auto mb-4 opacity-10" />
                 <p className="font-display font-bold">
                   Nenhuma conta encontrada para "{search}"

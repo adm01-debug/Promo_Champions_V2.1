@@ -77,7 +77,7 @@ function AdminDashboardContent() {
               Central de Controle
             </h1>
           </div>
-          <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.2em] ml-10">
+          <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.2em] ml-8">
             System Operations & Business Integrity Dashboard
           </p>
         </motion.div>

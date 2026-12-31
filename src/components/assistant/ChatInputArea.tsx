@@ -90,10 +90,10 @@ export function ChatInputArea({
             onChange={e => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Digite sua pergunta..."
-            className="min-h-[44px] max-h-[120px] resize-none pr-20"
+            className="min-h-[44px] max-h-[120px] resize-none pr-16"
             rows={1}
           />
-          <div className="absolute right-2 bottom-2">
+          <div className="absolute right-1 bottom-2">
             <VoiceControls
               isListening={isListening}
               onToggleListening={onToggleListening}

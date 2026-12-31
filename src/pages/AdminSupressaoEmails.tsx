@@ -312,7 +312,7 @@ function AdminSupressaoEmails() {
                 message="Falha ao carregar lista de supressão. A ausência de registros não significa que ninguém optou por sair."
               />
             ) : rows.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
+              <p className="py-8 text-center text-sm text-muted-foreground">
                 Nenhum endereço suprimido com os filtros atuais.
               </p>
             ) : (

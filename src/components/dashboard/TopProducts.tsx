@@ -74,7 +74,7 @@ export const TopProducts = React.memo(() => {
         </CardTitle>
       </CardHeader>
 
-      <CardContent className="space-y-5 relative z-10">
+      <CardContent className="space-y-4 relative z-10">
         {products && products.length > 0 ? (
           products.map((product, index) => (
             <motion.div
@@ -134,7 +134,7 @@ export const TopProducts = React.memo(() => {
             </motion.div>
           ))
         ) : (
-          <div className="flex flex-col items-center justify-center py-10 opacity-30">
+          <div className="flex flex-col items-center justify-center py-8 opacity-30">
             <Package className="h-8 w-8 text-muted-foreground animate-pulse mb-3" />
             <p className="font-mono text-[9px] uppercase tracking-[0.3em] text-center">
               Empty Inventory Cache

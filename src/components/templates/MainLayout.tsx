@@ -116,7 +116,7 @@ export function MainLayout({ children }: MainLayoutProps) {
       aria-label="Navegação principal"
     >
       <div className="w-72 min-h-screen border-r border-border bg-sidebar px-4 pt-6">
-        <div className="space-y-3 pt-14">
+        <div className="space-y-3 pt-12">
           {Array.from({ length: 7 }).map((_, index) => (
             <div key={index} className="h-10 rounded-xl bg-muted/70 animate-pulse" />
           ))}

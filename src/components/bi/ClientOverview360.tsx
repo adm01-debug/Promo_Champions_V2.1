@@ -16,7 +16,7 @@ interface ClientOverview360Props {
 export function ClientOverview360({ data }: ClientOverview360Props) {
   return (
     <Card className="p-8 border-border/40 bg-card/30 backdrop-blur-xl relative overflow-hidden group rounded-3xl">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32 transition-transform duration-1000 group-hover:scale-110" />
+      <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 transition-transform duration-1000 group-hover:scale-110" />
 
       <div className="flex items-center justify-between mb-8 relative z-10">
         <h3 className="text-lg font-black uppercase italic tracking-tighter flex items-center gap-2">

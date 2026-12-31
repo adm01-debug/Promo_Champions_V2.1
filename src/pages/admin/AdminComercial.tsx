@@ -762,7 +762,7 @@ export default function AdminComercial() {
                       <TableRow>
                         <TableCell
                           colSpan={4}
-                          className="text-center py-10 text-[10px] uppercase text-muted-foreground"
+                          className="text-center py-8 text-[10px] uppercase text-muted-foreground"
                         >
                           {auditSearch.trim()
                             ? 'Nenhum registro corresponde ao filtro'

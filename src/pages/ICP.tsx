@@ -297,7 +297,7 @@ export default function ICP() {
                           placeholder="Buscar por cliente, ramo ou nicho..."
                           value={searchTerm}
                           onChange={e => setSearchTerm(e.target.value)}
-                          className="pl-9"
+                          className="pl-8"
                         />
                       </div>
                       <div className="flex gap-2">

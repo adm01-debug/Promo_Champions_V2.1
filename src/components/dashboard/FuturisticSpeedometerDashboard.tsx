@@ -462,7 +462,7 @@ export const FuturisticSpeedometerDashboard = () => {
       {kpis && (
         <div
           className={cn(
-            'mt-6 relative overflow-hidden rounded-xl p-5',
+            'mt-6 relative overflow-hidden rounded-xl p-4',
             theme === 'cyber'
               ? 'border border-border/40 bg-card/40 backdrop-blur-xl'
               : 'bg-card border border-border shadow-sm'

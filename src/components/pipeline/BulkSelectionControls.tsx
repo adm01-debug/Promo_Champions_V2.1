@@ -15,7 +15,7 @@ export const SelectionToggleButton = ({ bulk }: { bulk: Bulk }) => (
     variant="outline"
     size="sm"
     className={cn(
-      'h-11 px-5 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300',
+      'h-11 px-4 rounded-xl border-border/40 bg-muted/20 text-[10px] font-black uppercase tracking-widest hover:border-primary/50 transition-all duration-300',
       bulk.selectionMode && 'border-primary bg-primary/10 text-primary'
     )}
     onClick={() =>

@@ -162,7 +162,7 @@ export function TerritoryOptimizationHub() {
         initial={{ opacity: 0, y: -8 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          'rounded-xl border p-5 flex items-center justify-between gap-4 ring-1',
+          'rounded-xl border p-4 flex items-center justify-between gap-4 ring-1',
           meta.tone,
           meta.ring
         )}
@@ -363,7 +363,7 @@ function KpiCard({
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
       <Card>
-        <CardContent className="p-5">
+        <CardContent className="p-4">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs text-muted-foreground uppercase tracking-wider">
               {label}

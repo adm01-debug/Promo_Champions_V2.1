@@ -299,7 +299,7 @@ export function CadenceTemplateManager() {
                 ))}
               </div>
             ) : isError ? (
-              <div className="text-center py-10 text-muted-foreground">
+              <div className="text-center py-8 text-muted-foreground">
                 <AlertCircle className="h-10 w-10 mx-auto mb-3 text-destructive opacity-60" />
                 <p className="font-medium">Não foi possível carregar os templates.</p>
                 <Button
@@ -312,7 +312,7 @@ export function CadenceTemplateManager() {
                 </Button>
               </div>
             ) : templates.length === 0 ? (
-              <div className="text-center py-10 text-muted-foreground">
+              <div className="text-center py-8 text-muted-foreground">
                 <MessageSquare className="h-10 w-10 mx-auto mb-3 opacity-40" />
                 <p className="font-medium">Nenhum template cadastrado.</p>
                 <p className="text-sm">
@@ -391,7 +391,7 @@ export function CadenceTemplateManager() {
             <CardContent className="space-y-4">
               {/* Sem backend que retenha ações de cadência para aprovação:
                   estado vazio honesto, sem itens fictícios nem botões sem efeito. */}
-              <div className="text-center py-10 text-muted-foreground">
+              <div className="text-center py-8 text-muted-foreground">
                 <CheckCircle className="h-10 w-10 mx-auto mb-3 opacity-40" />
                 <p className="font-medium">Nenhuma ação aguardando aprovação.</p>
                 <p className="text-sm">

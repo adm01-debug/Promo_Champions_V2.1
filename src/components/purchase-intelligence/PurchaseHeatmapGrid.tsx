@@ -156,7 +156,7 @@ export function PurchaseHeatmapGrid({ clientId, months = 24 }: Props) {
   if (!rows || rows.length === 0) {
     return (
       <Card className="h-full border-dashed border-2 flex items-center justify-center bg-muted/20">
-        <CardContent className="py-20 text-center space-y-4">
+        <CardContent className="py-16 text-center space-y-4">
           <div className="mx-auto w-16 h-16 rounded-full bg-muted flex items-center justify-center">
             <Flame className="h-8 w-8 text-muted-foreground opacity-30" />
           </div>
@@ -462,7 +462,7 @@ export function PurchaseHeatmapGrid({ clientId, months = 24 }: Props) {
             </table>
           </TooltipProvider>
           {filteredClients.length === 0 && (
-            <div className="py-20 text-center text-muted-foreground">
+            <div className="py-16 text-center text-muted-foreground">
               <Search className="mx-auto h-8 w-8 opacity-20 mb-2" />
               Nenhum cliente encontrado para "{searchTerm}"
             </div>

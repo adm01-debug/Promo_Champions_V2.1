@@ -28,7 +28,7 @@ const toneClass: Record<string, string> = {
 };
 
 export const SalesTopDealsTable: FC<{ data: TopDeal[] }> = ({ data }) => (
-  <Card className="p-5">
+  <Card className="p-4">
     <h3 className="text-section-title mb-4">Top 10 negócios do período</h3>
     {data.length === 0 ? (
       <p className="text-sm text-muted-foreground">Nenhum negócio registrado.</p>

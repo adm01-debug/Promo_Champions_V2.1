@@ -234,7 +234,7 @@ export const ImprovementPlan = () => {
       <div className="pt-6 border-t border-white/5 flex justify-center">
         <Button
           onClick={handleExport}
-          className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-10 h-12 text-xs font-black uppercase tracking-[0.3em] rounded-full shadow-2xl shadow-primary/10"
+          className="bg-primary/10 text-primary hover:bg-primary/20 border-primary/20 px-8 h-12 text-xs font-black uppercase tracking-[0.3em] rounded-full shadow-2xl shadow-primary/10"
         >
           <Sparkles className="size-4 mr-2" /> Exportar Plano de Ação
         </Button>

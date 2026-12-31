@@ -25,7 +25,7 @@ export function OrderTrackingCard({ order, index = 0 }: Props) {
     >
       <Link to={`/acompanhamento-pedidos/${order.id}`} className="block group">
         <Card className="hover:border-primary/40 transition-colors">
-          <CardContent className="p-5 space-y-4">
+          <CardContent className="p-4 space-y-4">
             <header className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2">

@@ -105,7 +105,7 @@ const ActivityHeatmapComponent: FC = () => {
         <div className="overflow-x-auto">
           <div className="min-w-[400px]">
             {/* Hour labels */}
-            <div className="flex gap-1 mb-1 ml-10">
+            <div className="flex gap-1 mb-1 ml-8 pl-2">
               {HOURS.map(h => (
                 <div
                   key={h}

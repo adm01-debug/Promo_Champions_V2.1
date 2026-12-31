@@ -252,7 +252,7 @@ export default function SequencesPage() {
             {sequences?.map(s => (
               <Card
                 key={s.id}
-                className="p-5 hover:shadow-md transition-all cursor-pointer group"
+                className="p-4 hover:shadow-md transition-all cursor-pointer group"
                 onClick={() => setSelected(s)}
               >
                 <div className="flex items-start justify-between gap-3 mb-2">

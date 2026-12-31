@@ -44,7 +44,7 @@ export default function AskAnything() {
 
             {!response && !loading && (
               <Card className="border-dashed">
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                <CardContent className="py-8 text-center text-sm text-muted-foreground">
                   Comece com uma pergunta acima ou escolha uma das sugestões.
                 </CardContent>
               </Card>

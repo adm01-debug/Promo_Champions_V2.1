@@ -64,7 +64,7 @@ export function LeadDetailedAuditLogs({
                 <p className="text-sm">Nenhum evento registrado ainda.</p>
               </div>
             ) : (
-              <div className="relative space-y-4 before:absolute before:inset-0 before:ml-5 before:h-full before:w-0.5 before:bg-linear-to-b before:from-border/50 before:via-border/50 before:to-transparent">
+              <div className="relative space-y-4 before:absolute before:inset-0 before:ml-4 before:h-full before:w-0.5 before:bg-linear-to-b before:from-border/50 before:via-border/50 before:to-transparent">
                 {logs.map(log => {
                   const Icon = EVENT_ICONS[log.event_type] || Activity;
                   const details = (log.details ?? {}) as {
@@ -74,7 +74,7 @@ export function LeadDetailedAuditLogs({
                     call_result?: string;
                   };
                   return (
-                    <div key={log.id} className="relative pl-10 group">
+                    <div key={log.id} className="relative pl-12 group">
                       <div
                         className={cn(
                           'absolute left-0 top-1 p-2 rounded-full border border-border/40 transition-transform group-hover:scale-110',

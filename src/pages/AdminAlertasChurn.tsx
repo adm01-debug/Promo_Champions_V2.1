@@ -216,7 +216,7 @@ const AdminAlertasChurn = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             {isLoading || !draft ? (
               <Skeleton className="h-32 w-full" />
             ) : (
@@ -289,7 +289,7 @@ const AdminAlertasChurn = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-primary" />
               <h2 className="text-lg font-semibold">Envio por e-mail</h2>
@@ -418,7 +418,7 @@ const AdminAlertasChurn = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             <div className="flex items-center gap-2">
               <ListChecks className="h-4 w-4 text-primary" />
               <h2 className="text-lg font-semibold">Tarefa automática de follow-up</h2>

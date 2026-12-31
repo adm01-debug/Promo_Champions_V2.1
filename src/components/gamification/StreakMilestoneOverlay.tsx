@@ -89,7 +89,7 @@ export function StreakMilestoneOverlay({
 
             <div
               className={cn(
-                'relative glass-card p-10 rounded-3xl text-center',
+                'relative glass-card p-8 rounded-3xl text-center',
                 'border-2 border-streak/50 shadow-2xl',
                 'min-w-[320px] bg-linear-to-b from-background/95 to-background/80'
               )}
@@ -182,7 +182,7 @@ export function StreakMilestoneOverlay({
                       initial={{ opacity: 0 }}
                       animate={{ opacity: [0, 1, 0.5, 1] }}
                       transition={{ delay: 1.5, duration: 2, repeat: Infinity }}
-                      className="text-xs text-muted-foreground mt-5"
+                      className="text-xs text-muted-foreground mt-4"
                     >
                       Clique para continuar
                     </motion.p>

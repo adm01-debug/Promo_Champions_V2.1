@@ -212,7 +212,7 @@ export function TeamGoalProgress({
 
         {/* Projection */}
         <div
-          className="p-5 rounded-2xl glass border border-border/30 space-y-4 hover-lift shadow-xl transition-all animate-fade-in bg-linear-to-br from-background/80 to-muted/50 relative overflow-hidden group/forecast"
+          className="p-4 rounded-2xl glass border border-border/30 space-y-4 hover-lift shadow-xl transition-all animate-fade-in bg-linear-to-br from-background/80 to-muted/50 relative overflow-hidden group/forecast"
           style={{ animationDelay: '50ms' }}
         >
           {/* Animated Glow for Forecast */}
@@ -289,7 +289,7 @@ export function TeamGoalProgress({
         {/* Daily Stats */}
         <div className="grid grid-cols-2 gap-4">
           <div
-            className="p-5 rounded-2xl glass border border-border/30 text-center hover-lift cursor-pointer transition-all group animate-fade-in relative overflow-hidden"
+            className="p-4 rounded-2xl glass border border-border/30 text-center hover-lift cursor-pointer transition-all group animate-fade-in relative overflow-hidden"
             style={{ animationDelay: '100ms' }}
           >
             <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -304,7 +304,7 @@ export function TeamGoalProgress({
             </p>
           </div>
           <div
-            className="p-5 rounded-2xl glass border border-border/30 text-center hover-lift cursor-pointer transition-all group animate-fade-in relative overflow-hidden"
+            className="p-4 rounded-2xl glass border border-border/30 text-center hover-lift cursor-pointer transition-all group animate-fade-in relative overflow-hidden"
             style={{ animationDelay: '150ms' }}
           >
             <div
@@ -355,7 +355,7 @@ export function TeamGoalProgress({
 
           {!onTrack && (
             <div
-              className="p-5 rounded-2xl bg-linear-to-br from-status-warning/10 to-transparent border border-status-warning/20 animate-pulse-subtle relative overflow-hidden"
+              className="p-4 rounded-2xl bg-linear-to-br from-status-warning/10 to-transparent border border-status-warning/20 animate-pulse-subtle relative overflow-hidden"
               style={{ animationDelay: '250ms' }}
             >
               <div className="flex items-center gap-2 mb-2 relative z-10">
@@ -382,7 +382,7 @@ export function TeamGoalProgress({
 
           {onTrack && progress < 100 && (
             <div
-              className="p-5 rounded-2xl bg-linear-to-br from-status-success/10 to-transparent border border-status-success/20 relative overflow-hidden"
+              className="p-4 rounded-2xl bg-linear-to-br from-status-success/10 to-transparent border border-status-success/20 relative overflow-hidden"
               style={{ animationDelay: '250ms' }}
             >
               <div className="flex items-center gap-2 mb-2 relative z-10">

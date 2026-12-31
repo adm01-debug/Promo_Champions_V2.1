@@ -210,7 +210,7 @@ export default function WebhookAlertSettingsPage() {
               <code className="text-xs">attempts_exhausted</code> disparam.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4">
             {query.isLoading ? (
               <div className="space-y-3">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -224,7 +224,7 @@ export default function WebhookAlertSettingsPage() {
               </p>
             ) : (
               <>
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2">
                   {FIELDS.map(f => (
                     <div key={f.key} className="space-y-1.5">
                       <Label htmlFor={f.key} className="text-sm">

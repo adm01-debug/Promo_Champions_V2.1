@@ -39,7 +39,7 @@ export function VoiceControls({
   className,
 }: VoiceControlsProps) {
   return (
-    <div className={cn('flex items-center gap-1', className)}>
+    <div className={cn('flex items-center gap-0', className)}>
       {/* Voice Input Button */}
       <TooltipProvider>
         <Tooltip>
@@ -103,7 +103,7 @@ export function VoiceControls({
 
       {/* Response mode indicator */}
       {responseMode !== 'text' && (
-        <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 h-5">
+        <Badge variant="outline" className="text-[10px] px-0 py-0.5 h-5">
           {responseMode === 'audio' ? '🔊' : '📝🔊'}
         </Badge>
       )}

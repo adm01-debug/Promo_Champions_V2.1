@@ -69,10 +69,10 @@ export const ForecastScenarioSimulator = ({ baseForecast }: Props) => {
         </div>
       </CardHeader>
 
-      <CardContent className="p-8 space-y-10">
+      <CardContent className="p-8 space-y-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Sliders Container */}
-          <div className="space-y-10">
+          <div className="space-y-8">
             <div className="space-y-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -163,7 +163,7 @@ export const ForecastScenarioSimulator = ({ baseForecast }: Props) => {
               )}
             />
 
-            <div className="relative h-full flex flex-col items-center justify-center p-10 rounded-3xl bg-background/60 border border-white/10 shadow-inner overflow-hidden">
+            <div className="relative h-full flex flex-col items-center justify-center p-8 rounded-3xl bg-background/60 border border-white/10 shadow-inner overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-primary/50 to-transparent" />
 
               <div className="flex flex-col items-center text-center space-y-4">

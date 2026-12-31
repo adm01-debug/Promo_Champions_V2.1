@@ -623,7 +623,7 @@ export default function Estoque() {
                                 : 'bg-emerald-500/5 ring-1 ring-emerald-500/20'
                           )}
                         >
-                          <CardHeader className="p-5 pb-2">
+                          <CardHeader className="p-4 pb-2">
                             <div className="flex justify-between items-start">
                               <Badge
                                 variant="outline"
@@ -650,7 +650,7 @@ export default function Estoque() {
                               {item.productName}
                             </CardTitle>
                           </CardHeader>
-                          <CardContent className="p-5 pt-0 space-y-4">
+                          <CardContent className="p-4 pt-0 space-y-4">
                             <div className="flex justify-between items-end">
                               <div>
                                 <p className="text-xs font-black text-muted-foreground/60 uppercase tracking-widest">

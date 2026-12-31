@@ -93,7 +93,7 @@ export const PipelineColumn = ({
       )}
     >
       {/* Column Header */}
-      <div className="relative rounded-t-2xl p-5 border-b border-border/10 overflow-hidden group">
+      <div className="relative rounded-t-2xl p-4 border-b border-border/10 overflow-hidden group">
         {/* Etapa 3: Heatmap Background Overlay */}
         <div
           className={cn(

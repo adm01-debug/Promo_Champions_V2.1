@@ -67,7 +67,7 @@ export function ClientChurnJustificationCard({ clientName }: Props) {
   return (
     <div
       className={cn(
-        'rounded-2xl border p-4 md:p-5 bg-card/60 backdrop-blur-sm',
+        'rounded-2xl border p-4 md:p-4 bg-card/60 backdrop-blur-sm',
         'flex flex-col md:flex-row md:items-center gap-4 md:gap-6'
       )}
       role="region"

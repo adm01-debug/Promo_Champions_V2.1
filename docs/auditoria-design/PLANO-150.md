@@ -480,7 +480,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rohE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|space-x|space-y)-(5|7|9|10|11|14|20|24|32)\b' src --include=*.tsx | wc -l -> 0
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E030
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-31
 
 ### E032 — Padronizar o respiro lateral das seis telas do cluster
 

@@ -438,7 +438,7 @@ export default function Notificacoes() {
                         /* Mesmo caso do bloco de configuracoes: sem este ramo
                            a trilha de eventos ficava em branco e parecia que
                            nenhum alerta de venda foi disparado. */
-                        <div className="p-20 text-center space-y-3">
+                        <div className="p-16 text-center space-y-3">
                           <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
                           <p className="text-sm font-black uppercase tracking-widest text-destructive">
                             Não foi possível carregar os eventos
@@ -456,7 +456,7 @@ export default function Notificacoes() {
                           </Button>
                         </div>
                       ) : audits?.length === 0 ? (
-                        <div className="p-20 text-center opacity-40">
+                        <div className="p-16 text-center opacity-40">
                           <ShieldCheck className="h-12 w-12 mx-auto mb-4" />
                           <p className="text-sm font-black uppercase tracking-widest">
                             Nenhum evento registrado

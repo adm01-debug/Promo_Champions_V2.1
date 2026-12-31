@@ -181,7 +181,7 @@ export const ClientHealthPanel = React.memo(() => {
   }, [healthScores]);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-5 space-y-6 group">
+    <div className="relative overflow-hidden rounded-2xl border border-white/5 bg-black/40 backdrop-blur-xl p-4 space-y-6 group">
       {/* Decorative corners */}
       <div className="absolute top-0 right-0 w-8 h-8 pointer-events-none">
         <div className="absolute top-2 right-2 w-1.5 h-1.5 border-t border-r border-primary/20 group-hover:border-primary/40 transition-colors" />

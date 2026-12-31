@@ -119,7 +119,7 @@ export const NeuralSentimentTimeline = ({ recordingId }: Props) => {
                 <MessageSquare className="size-3" />
                 Diarização & Talk Ratio
               </h4>
-              <div className="p-5 rounded-2xl bg-white/2 border border-white/5 space-y-6">
+              <div className="p-4 rounded-2xl bg-white/2 border border-white/5 space-y-6">
                 <TalkRatioBar
                   seller={rec.talk_ratio_seller}
                   client={rec.talk_ratio_client}

@@ -1,5 +1,5 @@
 export const SpeedometerSkeleton = () => (
-  <div className="relative rounded-2xl border border-border/50 bg-linear-to-b from-card/95 via-card to-card/80 p-5 overflow-hidden animate-pulse">
+  <div className="relative rounded-2xl border border-border/50 bg-linear-to-b from-card/95 via-card to-card/80 p-4 overflow-hidden animate-pulse">
     <div className="flex items-center justify-between mb-3">
       <div className="flex items-center gap-2">
         <div className="h-6 w-6 rounded-lg bg-muted/40" />

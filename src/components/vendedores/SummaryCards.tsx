@@ -60,7 +60,7 @@ export const SummaryCards = React.memo(function SummaryCards({
         return (
           <div
             key={card.label}
-            className="opacity-0 animate-fade-in-up glass rounded-xl p-5 hover:shadow-lg hover:border-primary/20 transition-all duration-300 group"
+            className="opacity-0 animate-fade-in-up glass rounded-xl p-4 hover:shadow-lg hover:border-primary/20 transition-all duration-300 group"
             style={{ animationDelay: card.delay }}
           >
             <div className="flex items-center gap-3 mb-3">

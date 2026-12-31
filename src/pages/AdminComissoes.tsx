@@ -313,7 +313,7 @@ export default function AdminComissoes() {
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Buscar vendedor ou cliente..."
-                  className="pl-9 w-[250px] bg-white/5 border-white/10"
+                  className="pl-8 w-[250px] bg-white/5 border-white/10"
                   value={searchTerm}
                   onChange={e => setSearchTerm(e.target.value)}
                 />

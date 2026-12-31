@@ -277,7 +277,7 @@ export default function WebhookAlertHistoryPage() {
                   : 'erro desconhecido'}
               </p>
             ) : (history.data ?? []).length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
+              <div className="flex flex-col items-center justify-center py-8 text-center">
                 <CheckCircle2 className="h-10 w-10 text-success/60 mb-2" />
                 <p className="text-sm text-muted-foreground">
                   Nenhum alerta nesse filtro. Sistema em dia. 🎉

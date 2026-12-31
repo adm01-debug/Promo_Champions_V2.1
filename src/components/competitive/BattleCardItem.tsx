@@ -68,14 +68,14 @@ export const BattleCardItem: FC<Props> = React.memo(({ battle, onEdit, onCancel 
       {/* Dynamic Glow */}
       <div
         className={cn(
-          'absolute top-0 right-0 w-64 h-64 blur-[100px] rounded-full -mr-32 -mt-32 opacity-0 group-hover:opacity-30 transition-opacity duration-1000',
+          'absolute top-0 right-0 w-64 h-64 blur-[100px] rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-30 transition-opacity duration-1000',
           isActive ? 'bg-primary' : 'bg-rank-gold'
         )}
       />
 
       <CardHeader className="pb-4 border-b border-white/5 relative z-10 bg-white/5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-5">
+          <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-2xl bg-linear-to-br from-primary to-accent flex items-center justify-center shadow-2xl shadow-primary/20 group-hover:rotate-12 transition-transform duration-500">
               <Swords className="h-7 w-7 text-primary-foreground drop-shadow-[0_0_8px_rgba(255,255,255,0.4)]" />
             </div>
@@ -165,7 +165,7 @@ export const BattleCardItem: FC<Props> = React.memo(({ battle, onEdit, onCancel 
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.1 }}
                 >
-                  <div className="flex items-center gap-5">
+                  <div className="flex items-center gap-4">
                     <div
                       className={cn(
                         'h-10 w-10 rounded-xl flex items-center justify-center text-sm font-black italic shadow-2xl border transition-all duration-500 group-hover/player:scale-110',

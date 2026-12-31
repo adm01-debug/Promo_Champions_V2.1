@@ -179,7 +179,7 @@ export const BIPurchaseHistory: FC<{
                     {client.purchases.length} compras
                   </Badge>
                 </div>
-                <div className="ml-10 space-y-1.5">
+                <div className="ml-8 space-y-1.5">
                   {client.purchases.slice(0, 5).map((purchase, pIdx) => (
                     <div
                       key={pIdx}

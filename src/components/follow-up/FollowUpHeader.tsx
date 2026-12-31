@@ -88,7 +88,7 @@ export function FollowUpHeader({
             placeholder="Buscar por nome do cliente ou produto..."
             value={searchQuery}
             onChange={e => onSearchChange(e.target.value)}
-            className="pl-10"
+            className="pl-12"
           />
         </div>
 

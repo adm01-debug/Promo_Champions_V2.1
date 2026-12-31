@@ -109,7 +109,7 @@ export default function AcompanhamentoPedidos() {
               value={search}
               onChange={event => setSearch(event.target.value)}
               placeholder="Buscar por nº do pedido ou cliente..."
-              className="pl-9"
+              className="pl-8"
             />
           </div>
 

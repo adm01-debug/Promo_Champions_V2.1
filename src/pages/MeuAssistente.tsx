@@ -167,7 +167,7 @@ const HubInner: FC = () => {
                 ref={chatRef as unknown as React.Ref<HTMLDivElement>}
               >
                 {messages.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-10">
+                  <p className="text-sm text-muted-foreground text-center py-8">
                     Pergunte algo ao seu coach. Ele já sabe suas metas, deals e gaps.
                   </p>
                 ) : (

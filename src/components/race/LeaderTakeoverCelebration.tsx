@@ -90,7 +90,7 @@ export function LeaderTakeoverCelebration({ takeover, onClear, onPlaySound }: Pr
             className="relative"
           >
             <div
-              className="relative px-10 py-7 rounded-3xl border-2 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col items-center gap-3"
+              className="relative px-8 py-6 rounded-3xl border-2 bg-card/95 backdrop-blur-xl shadow-2xl flex flex-col items-center gap-3"
               style={{
                 borderColor: takeover.primaryColor,
                 boxShadow: `0 0 60px ${takeover.primaryColor}66, 0 0 120px ${takeover.secondaryColor}33`,

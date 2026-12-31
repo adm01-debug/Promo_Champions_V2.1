@@ -73,7 +73,7 @@ export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter
                   key={s.salesperson_id}
                   className="border-white/5 hover:bg-white/3 transition-all group/row"
                 >
-                  <TableCell className="pl-8 py-5">
+                  <TableCell className="pl-8 py-4">
                     <div className="flex items-center gap-4">
                       <div className="h-8 w-8 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-black text-primary">
                         {idx + 1}
@@ -83,7 +83,7 @@ export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right py-5">
+                  <TableCell className="text-right py-4">
                     <Badge
                       className={cn(
                         'font-mono font-black text-[10px] px-3 py-1 border-none',
@@ -95,7 +95,7 @@ export function TopDiscountersCard({ discounters }: { discounters: TopDiscounter
                       {fmtPct(s.avg_discount_pct)}
                     </Badge>
                   </TableCell>
-                  <TableCell className="text-right font-mono font-black text-destructive/80 pr-8 py-5 text-sm">
+                  <TableCell className="text-right font-mono font-black text-destructive/80 pr-8 py-4 text-sm">
                     {fmtCurrency(s.revenue_lost)}
                   </TableCell>
                 </TableRow>

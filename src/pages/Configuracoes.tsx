@@ -387,7 +387,7 @@ export default function Configuracoes() {
                     <PasswordResetApproval />
                   ) : (
                     <Card className="glass border-border/40">
-                      <CardContent className="flex flex-col items-center gap-4 py-10">
+                      <CardContent className="flex flex-col items-center gap-4 py-8">
                         <div className="p-3 rounded-full bg-primary/10">
                           <Lock className="h-6 w-6 text-primary" />
                         </div>

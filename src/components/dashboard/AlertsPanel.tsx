@@ -131,7 +131,7 @@ export const AlertsPanel = React.memo(function AlertsPanel() {
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex flex-col items-center justify-center py-14 text-center space-y-4"
+              className="flex flex-col items-center justify-center py-12 text-center space-y-4"
             >
               <div className="relative">
                 <motion.div

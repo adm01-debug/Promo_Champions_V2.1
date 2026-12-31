@@ -211,7 +211,7 @@ export function ClientKanban() {
                   ))}
                 </AnimatePresence>
                 {entries.length === 0 && (
-                  <div className="text-center py-10 border-2 border-dashed border-muted rounded-xl bg-muted/5">
+                  <div className="text-center py-8 border-2 border-dashed border-muted rounded-xl bg-muted/5">
                     <Users className="h-6 w-6 mx-auto mb-2 text-muted-foreground opacity-20" />
                     <p className="text-[10px] font-black text-muted-foreground/40 uppercase tracking-widest">
                       Estágio Vazio

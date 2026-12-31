@@ -104,7 +104,7 @@ export const ScenarioSimulator = () => {
       </CardHeader>
 
       <CardContent className="space-y-6 pt-4">
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Pipeline Volume */}
           <div className="space-y-3">
             <div className="flex justify-between items-center">

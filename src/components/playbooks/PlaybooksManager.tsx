@@ -95,7 +95,7 @@ export const PlaybooksManager = () => {
               placeholder="Buscar playbooks ou itens..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              className="pl-9 border-border/40 focus:border-primary/50"
+              className="pl-8 border-border/40 focus:border-primary/50"
             />
           </div>
           {/* Único ponto de entrada da criação quando já existem playbooks —

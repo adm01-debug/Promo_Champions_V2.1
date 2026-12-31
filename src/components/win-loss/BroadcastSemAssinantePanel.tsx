@@ -89,7 +89,7 @@ export function BroadcastSemAssinantePanel() {
           </Button>
         </div>
       ) : !dados || dados.total === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-10 text-center">
+        <div className="flex flex-col items-center gap-2 py-8 text-center">
           <Inbox className="h-8 w-8 text-muted-foreground" />
           <p className="text-sm text-muted-foreground">
             Nenhum evento ficou sem assinante nesta janela.

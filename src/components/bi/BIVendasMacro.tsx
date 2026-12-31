@@ -150,7 +150,7 @@ export const BIVendasMacro: FC<{ className?: string }> = ({ className }) => {
           Orçamentos vs Pedidos de toda a equipe · 30 dias
         </p>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
         {/* KPI Row */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <KpiCard
