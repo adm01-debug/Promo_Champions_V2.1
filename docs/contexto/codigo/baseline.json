@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1761b4fdf9b44f95b176e87daabeafdbb0cf2ad6",
+  "commit": "6f764754f617dc3b7e6ca049e97caa8b5ef04b35",
   "branch": "main",
-  "data_commit": "2026-12-31T07:36:55Z",
+  "data_commit": "2026-12-31T06:32:43-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6f76475",
+    "data": "2026-12-31",
+    "assunto": "feat(roteamento): aba Capacidade da Equipe na pagina de roteamento (#1975)"
+   },
    {
     "sha": "1761b4f",
     "data": "2026-12-31",
@@ -126,18 +131,13 @@
     "sha": "45c3d16",
     "data": "2026-12-30",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)"
-   },
-   {
-    "sha": "e2df2ec",
-    "data": "2026-12-30",
-    "assunto": "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)"
    }
   ],
-  "arquivos_mudados_7d": 623,
+  "arquivos_mudados_7d": 625,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 201
+    "mudancas": 200
    },
    {
     "pasta": "src/components/admin",
@@ -177,7 +177,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "pasta": "src/hooks/race",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 62
+    "mudancas": 63
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -246,11 +246,11 @@
     "mudancas": 11
    },
    {
-    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
-    "mudancas": 10
+    "arquivo": "CHANGELOG.md",
+    "mudancas": 9
    },
    {
-    "arquivo": "CHANGELOG.md",
+    "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 9
    },
    {
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5247,
-  "arquivos_codigo": 3628,
-  "linhas_codigo": 594558,
+  "arquivos_total": 5248,
+  "arquivos_codigo": 3629,
+  "linhas_codigo": 594606,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,7 +332,7 @@
   "tabelas": 470,
   "migrations": 1036,
   "cron_jobs": 81,
-  "testes": 843,
+  "testes": 844,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1626,
-   "linhas": 244674
+   "arquivos": 1627,
+   "linhas": 244716
   },
   "src/config": {
    "arquivos": 7,
@@ -692,7 +692,7 @@
   },
   "src/pages": {
    "arquivos": 256,
-   "linhas": 59129
+   "linhas": 59135
   },
   "src/routes": {
    "arquivos": 5,

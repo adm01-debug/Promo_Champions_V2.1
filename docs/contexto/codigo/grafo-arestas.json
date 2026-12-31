@@ -13085,6 +13085,7 @@
    "src/components/ui/dialog.tsx"
   ],
   "src/pages/LeadRoutingPage.tsx": [
+   "src/components/lead-routing/CapacityDashboard.tsx",
    "src/components/lead-routing/RoutingRuleDialog.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
    "src/components/transitions/PageTransition.tsx",

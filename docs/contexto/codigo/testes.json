@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 843,
+ "total": 844,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 676
+  "unit": 677
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 658
+   "arquivos": 659
   },
   {
    "padrao": "tests/",
@@ -1591,6 +1591,15 @@
     "src/components/settings/DemonstracaoCard.tsx"
    ],
    "casos": 2
+  },
+  {
+   "arquivo": "src/components/lead-routing/CapacityDashboard.test.tsx",
+   "tipo": "unit",
+   "linhas": 42,
+   "testa": [
+    "src/components/lead-routing/CapacityDashboard.tsx"
+   ],
+   "casos": 1
   },
   {
    "arquivo": "src/components/lead-scoring/leadChurnNaoAvaliado.test.tsx",
@@ -6998,6 +7007,7 @@
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
   "src/components/layout/DemonstracaoBanner.tsx": 1,
   "src/components/layout/sidebar/sidebarMenuData.ts": 1,
+  "src/components/lead-routing/CapacityDashboard.tsx": 1,
   "src/components/lead-scoring/LeadChurnAlertsPanel.tsx": 1,
   "src/components/lead-scoring/LeadNeuralDossier.tsx": 1,
   "src/components/multichannel/multichannelHelpers.ts": 1,

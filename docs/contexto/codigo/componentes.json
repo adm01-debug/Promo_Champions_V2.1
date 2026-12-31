@@ -10389,7 +10389,7 @@
     "sales"
    ],
    "edges": [],
-   "usado_por": 1,
+   "usado_por": 2,
    "orfao": false
   },
   {
@@ -22308,7 +22308,7 @@
     "LeadRoutingPage"
    ],
    "export_default": "LeadRoutingPage",
-   "linhas": 314,
+   "linhas": 320,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteRoutingRule",

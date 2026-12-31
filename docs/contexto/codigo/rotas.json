@@ -10412,6 +10412,7 @@
     "useDeleteRoutingRule",
     "useEffect",
     "useIdleTimeout",
+    "useLeadAssignment",
     "useLeadAssignments",
     "useLocation",
     "useLogLoginAttempt",
@@ -10438,6 +10439,7 @@
     "useCreateRoutingRule",
     "useDeleteRoutingRule",
     "useIdleTimeout",
+    "useLeadAssignment",
     "useLeadAssignments",
     "useLogLoginAttempt",
     "useLoginAttempts",
@@ -10457,6 +10459,7 @@
     "lead_routing_rules",
     "login_attempts",
     "rate_limit_logs",
+    "sales",
     "salespeople",
     "user_roles"
    ],
@@ -10481,7 +10484,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 34
+   "arquivos_puxados": 38
   },
   {
    "protegida": false,

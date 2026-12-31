@@ -5041,7 +5041,7 @@
   {
    "modulo": "components/lead-routing",
    "arquivos": 7,
-   "testes": 0,
+   "testes": 1,
    "linhas": 684,
    "itens_menu": [],
    "telas": [],
@@ -21713,7 +21713,7 @@
    "modulo": "pages",
    "arquivos": 171,
    "testes": 48,
-   "linhas": 44054,
+   "linhas": 44060,
    "itens_menu": [
     "ABM (Contas)",
     "Acompanhamento",
