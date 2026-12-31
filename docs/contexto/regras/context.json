@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
+  "sha": "871affbd740d5e36cb2c1d4d54102dc889d7c08a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-30 23:11 UTC",
+  "generated_at": "2026-12-31 00:00 UTC",
   "files_total": 5242,
   "code_files": 4774,
   "code_lines": 695097
@@ -425373,10 +425373,23 @@
   }
  },
  "git": {
-  "sha": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
+  "sha": "871affbd740d5e36cb2c1d4d54102dc889d7c08a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "871affb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)",
+    "files": [
+     ".github/workflows/automation-local.yml",
+     ".github/workflows/dependency-review.yml",
+     ".github/workflows/pr-checks.yml",
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "267fcc7",
     "date": "2026-12-30",
@@ -425784,13 +425797,6 @@
      "package-lock.json",
      "package.json"
     ]
-   },
-   {
-    "sha": "533b743",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1922 from adm01-debug/claude/feat-acesso-e-item-corrigidos-261229-0750",
-    "files": []
    }
   ],
   "hot_files": [
@@ -425800,11 +425806,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    7
+    8
    ],
    [
     "graphify-out/manifest.json",
-    7
+    8
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -425863,15 +425869,15 @@
     2
    ],
    [
-    "src/components/pipeline/PipelineBoard.tsx",
+    ".github/workflows/automation-local.yml",
     1
    ],
    [
-    "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
+    ".github/workflows/dependency-review.yml",
     1
    ],
    [
-    "src/components/pipeline/VendedorDaVendaDialog.tsx",
+    ".github/workflows/pr-checks.yml",
     1
    ]
   ]

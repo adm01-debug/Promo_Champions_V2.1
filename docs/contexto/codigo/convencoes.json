@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)",
    "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)",
    "fix(funil): venda sem vendedor pergunta quem vendeu (resgate da #1896) (#1949)",
    "Nomes e tamanhos do kit personalizado no pedido (#1944)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)",
-   "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)"
+   "chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `267fcc73142ed8075cfc15dfae046d61ce72fce0` (2026-12-30T19:27:54-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `871affbd740d5e36cb2c1d4d54102dc889d7c08a` (2026-12-30T20:55:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -683,8 +683,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36713 nós · 103477 arestas · 1716 comunidades · grafo do commit `267fcc73`
-- comunidades maiores: schema.sql (1280), Card (826), lucide-react (692), Button (677), public (603), public.salespeople (509), Badge (500), Parcial (501) (495), public.sales (481), date-fns (445), @tanstack/react-query (426), Índice (394)
+- 36715 nós · 103479 arestas · 1693 comunidades · grafo do commit `871affbd`
+- comunidades maiores: schema.sql (1340), public.sales (618), Card (612), vitest (607), public.salespeople (604), public (604), Parcial (501) (495), getCorsHeaders (494), Badge (450), @tanstack/react-query (404), Input (371), Label (358)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -697,9 +697,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - package-lock.json (24)
 - deno.lock (17)
 - scripts/db-audit/legacy-ledger-versions.txt (13)
+- .github/workflows/pr-checks.yml (11)
 - docs/estado/policies-snapshot.json (11)
 - src/pages/AcompanhamentoPedidoDetalhe.tsx (11)
-- .github/workflows/pr-checks.yml (10)
 - supabase/functions/_shared/webhook-validator.ts (10)
 - CHANGELOG.md (9)
 - scripts/run-sql-tests.sh (9)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-30 `871affb` infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)
 - 2026-12-30 `267fcc7` docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)
 - 2026-12-30 `377b9fc` fix(funil): venda sem vendedor pergunta quem vendeu (resgate da #1896) (#1949)
 - 2026-12-30 `f80f56b` Nomes e tamanhos do kit personalizado no pedido (#1944)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `0c92f2e` feat: pedido so formaliza com a data do evento ou com a marca "sem evento" (E732) (#1943)
 - 2026-12-30 `dbba1fa` fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)
 - 2026-12-30 `9c3480f` fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)
-- 2026-12-30 `2f7c9db` feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

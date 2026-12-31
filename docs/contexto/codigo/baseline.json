@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "267fcc73142ed8075cfc15dfae046d61ce72fce0",
+  "commit": "871affbd740d5e36cb2c1d4d54102dc889d7c08a",
   "branch": "main",
-  "data_commit": "2026-12-30T19:27:54-03:00",
+  "data_commit": "2026-12-30T20:55:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "871affb",
+    "data": "2026-12-30",
+    "assunto": "infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)"
+   },
    {
     "sha": "267fcc7",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "51d6d54",
     "data": "2026-12-30",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)"
-   },
-   {
-    "sha": "560be12",
-    "data": "2026-12-30",
-    "assunto": "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)"
    }
   ],
-  "arquivos_mudados_7d": 610,
+  "arquivos_mudados_7d": 612,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -230,16 +230,16 @@
     "mudancas": 13
    },
    {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 11
+   },
+   {
     "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 11
    },
    {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 11
-   },
-   {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 338
+    "commits": 339
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 40
+    "commits": 39
    },
    {
     "autor": "dependabot[bot]",
