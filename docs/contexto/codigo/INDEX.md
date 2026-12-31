@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `72300c23c8e0829655a7f005f07efc7e0df97d10` (2026-12-31T10:17:14-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `f40963e097e05aa638763896a67dd12326a83572` (2026-12-31T12:22:05-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -683,13 +683,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36766 nós · 103556 arestas · 1745 comunidades · grafo do commit `72300c23`
-- comunidades maiores: schema.sql (1268), Card (838), react (743), public.salespeople (693), public (640), Button (536), Parcial (501) (495), public.sales (480), vitest (464), Input (444), Badge (432), getCorsHeaders (413)
+- 36767 nós · 103557 arestas · 1750 comunidades · grafo do commit `f40963e0`
+- comunidades maiores: schema.sql (1341), public (639), Badge (616), Card (601), public.sales (534), Parcial (501) (495), public.salespeople (495), Skeleton (449), getCorsHeaders (433), Índice (394), Button (350), react (344)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (117)
+- supabase/schema.sql (116)
 - inventario/estado/rotas.json (63)
 - src/integrations/supabase/types.ts (50)
 - docs/API.md (33)
@@ -838,7 +838,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - `docs/AUTOMACAO_LOCAL.md` — Automação local — Promo_Champions_V2.1 (176 linhas)
 - `docs/DATA_DICTIONARY.md` — Dicionário de Dados — Promo Champions V2.1 (7084 linhas)
 - `docs/DATA_RETENTION.md` — DATA RETENTION — Política de retenção e purge (95 linhas)
-- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (230 linhas)
+- `docs/DEAD_TABLES.md` — DEAD TABLES — Tabelas sem referência no código (259 linhas)
 - `docs/DEAL_RISK_CRITERIA.md` — Critério canônico de "deal em risco" (26 linhas)
 - `docs/DECISOES_PENDENTES_DO_DONO.md` — Decisões pendentes do dono — 02/12/2026 (421 linhas)
 - `docs/DEPLOYMENT.md` — Deploy — Promo Champions V2.1 (116 linhas)
@@ -893,6 +893,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-31 `f40963e` docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)
 - 2026-12-31 `72300c2` docs: relatório da auditoria de branches de 31/12/2026 (#1981)
 - 2026-12-31 `571b9fc` feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)
 - 2026-12-31 `b77e517` fix: traz o que só existia em branches antigas antes da limpeza (#1980)
@@ -907,7 +908,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `920b7e4` fix(banco): devolve ao repositorio a funcao create_channel_credential que so existia em producao (#1969)
 - 2026-12-31 `3b2de6e` docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)
 - 2026-12-31 `ccd0263` test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)
-- 2026-12-30 `4fcadd3` fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

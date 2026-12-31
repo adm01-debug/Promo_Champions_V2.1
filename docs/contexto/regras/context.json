@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "72300c23c8e0829655a7f005f07efc7e0df97d10",
+  "sha": "f40963e097e05aa638763896a67dd12326a83572",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 14:25 UTC",
+  "generated_at": "2026-12-31 17:42 UTC",
   "files_total": 5257,
   "code_files": 4788,
   "code_lines": 695938
@@ -425160,10 +425160,19 @@
   }
  },
  "git": {
-  "sha": "72300c23c8e0829655a7f005f07efc7e0df97d10",
+  "sha": "f40963e097e05aa638763896a67dd12326a83572",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f40963e",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)",
+    "files": [
+     "docs/DEAD_TABLES.md"
+    ]
+   },
    {
     "sha": "72300c2",
     "date": "2026-12-31",
@@ -425477,17 +425486,6 @@
      "supabase/schema.sql",
      "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
     ]
-   },
-   {
-    "sha": "2d4aa3f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "chore(garimpo): inventario da onda 3 — o que existe fora da main e o veredito de cada item (#1953)",
-    "files": [
-     "docs/garimpo/ACOES.md",
-     "docs/garimpo/F3-apagados-sem-veredito.md",
-     "docs/garimpo/INVENTARIO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -425504,24 +425502,28 @@
     4
    ],
    [
-    "docs/garimpo/ACOES.md",
-    4
-   ],
-   [
-    "docs/garimpo/INVENTARIO.md",
-    4
-   ],
-   [
     "inventario/estado/rotas.json",
     3
    ],
    [
-    "docs/garimpo/F3-apagados-sem-veredito.md",
+    "docs/garimpo/ACOES.md",
+    3
+   ],
+   [
+    "docs/garimpo/INVENTARIO.md",
     3
    ],
    [
     "scripts/run-sql-tests.sh",
     2
+   ],
+   [
+    "docs/garimpo/F3-apagados-sem-veredito.md",
+    2
+   ],
+   [
+    "docs/DEAD_TABLES.md",
+    1
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -425565,10 +425567,6 @@
    ],
    [
     "supabase/tests/par_com_o_dp_assertions.sql",
-    1
-   ],
-   [
-    "PENDENCIAS.md",
     1
    ]
   ]
