@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (730)
+-- 3.1 FUNCOES ANTES DAS TABELAS (732)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -1614,6 +1614,34 @@ AS $function$
       OR (EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid)
           AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE)
           AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))
+$function$;
+
+CREATE OR REPLACE FUNCTION private.creditar_giro(p_salesperson_id uuid, p_origem text, p_referencia text, p_giros integer)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF p_salesperson_id IS NULL THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO private.giros_creditados (salesperson_id, origem, referencia, giros)
+  VALUES (p_salesperson_id, p_origem, p_referencia, p_giros)
+  ON CONFLICT (origem, referencia) DO NOTHING;
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO public.available_spins (salesperson_id, spins_count, updated_at)
+  VALUES (p_salesperson_id, p_giros, now())
+  ON CONFLICT (salesperson_id)
+  DO UPDATE SET spins_count = available_spins.spins_count + EXCLUDED.spins_count, updated_at = now();
+
+  RETURN true;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -4292,6 +4320,21 @@ CREATE OR REPLACE FUNCTION private.pode_definir_quem_grava(p_salesperson_id uuid
  SET search_path TO ''
 AS $function$
   SELECT auth.uid() IS NOT NULL AND (private.pedido_cancelamento_ve(p_salesperson_id) OR 'compras' = ANY (private.alteracao_pedido_areas_de(auth.uid())))
+$function$;
+
+CREATE OR REPLACE FUNCTION private.premiar_vencedor_da_batalha()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF private.creditar_giro(NEW.winner_id, 'batalha', NEW.id::text, 2) AND NEW.xp_reward > 0 THEN
+    INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
+    VALUES (NEW.winner_id, NEW.xp_reward, 'battle', NEW.id::text, 'Vitória na Batalha: ' || NEW.title);
+  END IF;
+  RETURN NEW;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
@@ -9371,9 +9414,7 @@ BEGIN
                 NEW.amount,
                 'sale'
             );
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- prize-wheel-spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
         END IF;
     ELSIF TG_TABLE_NAME = 'sales_battles' THEN
         IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN
@@ -9384,10 +9425,7 @@ BEGIN
                 'Venceu a batalha: ' || NEW.title,
                 'achievement'
             );
-            -- NOTE: salespeople.xp / available_spins do not exist in this schema;
-            -- XP + spin reward is disabled here until that reward mechanism is
-            -- (re)wired to an actual column/table (e.g. xp_transactions, as
-            -- private.handle_performance_update already does for bets).
+            -- XP e giros de batalha: private.premiar_vencedor_da_batalha.
         END IF;
     END IF;
 
@@ -20151,10 +20189,17 @@ BEGIN
             SET current_streak = current_streak + 1,
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
-            WHERE salesperson_id = NEW.salesperson_id;
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- the 7-day-streak spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            WHERE salesperson_id = NEW.salesperson_id
+            RETURNING current_streak INTO v_current_streak;
+
+            IF v_current_streak % 7 = 0 THEN
+                PERFORM private.creditar_giro(
+                    NEW.salesperson_id,
+                    'sequencia',
+                    NEW.salesperson_id::text || ':' || to_char(CURRENT_DATE, 'YYYY-MM-DD'),
+                    1
+                );
+            END IF;
         ELSIF v_last_date = CURRENT_DATE THEN
             NULL; -- already logged today, nothing to change
         ELSE
@@ -28040,7 +28085,7 @@ $function$;
 
 
 -- ==========================================================
--- 4. TABELAS (461)
+-- 4. TABELAS (462)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.acesso_dp (
     "evento_id" uuid not null primary key,
@@ -28099,6 +28144,15 @@ CREATE TABLE IF NOT EXISTS private.comissao_percentual_dp (
 CREATE TABLE IF NOT EXISTS private.destino_ligado (
     "destino" text not null primary key,
     "ligado_em" timestamp with time zone not null
+);
+CREATE TABLE IF NOT EXISTS private.giros_creditados (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "salesperson_id" uuid not null,
+    "origem" text not null,
+    "referencia" text not null,
+    "giros" integer not null,
+    "created_at" timestamp with time zone default now() not null,
+    "updated_at" timestamp with time zone default now() not null
 );
 CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "tabela" text not null,
@@ -33651,6 +33705,9 @@ ALTER TABLE ONLY private.colaborador_dp ADD CONSTRAINT colaborador_dp_auth_user_
 ALTER TABLE ONLY private.colaborador_dp_trilha ADD CONSTRAINT colaborador_dp_trilha_acao_check CHECK ((acao = ANY (ARRAY['confirmado'::text, 'desfeito'::text])));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_completo_check CHECK ((((percentual IS NULL) = (vigencia_inicio IS NULL)) AND ((percentual IS NOT NULL) OR (vigencia_fim IS NOT NULL))));
 ALTER TABLE ONLY private.comissao_percentual_dp ADD CONSTRAINT comissao_percentual_dp_faixa_check CHECK (((percentual >= (0)::numeric) AND (percentual <= (100)::numeric)));
+ALTER TABLE ONLY private.giros_creditados ADD CONSTRAINT giros_creditados_giros_check CHECK ((giros > 0));
+ALTER TABLE ONLY private.giros_creditados ADD CONSTRAINT giros_creditados_origem_check CHECK ((origem = ANY (ARRAY['venda'::text, 'sequencia'::text, 'batalha'::text])));
+ALTER TABLE ONLY private.giros_creditados ADD CONSTRAINT giros_creditados_origem_referencia_key UNIQUE (origem, referencia);
 ALTER TABLE ONLY private.marca_de_teste_historico ADD CONSTRAINT marca_de_teste_historico_motivo_check CHECK (((length(motivo) >= 10) AND (length(motivo) <= 500)));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_destino_do_sinal_check CHECK ((destino_do_sinal = ANY (ARRAY['devolver'::text, 'credito_cliente'::text])));
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_destino_segue_a_compra CHECK (((status <> 'aprovado'::text) OR COALESCE((destino_do_sinal =
@@ -34195,6 +34252,7 @@ ALTER TABLE ONLY public.winloss_webhook_subscriptions ADD CONSTRAINT winloss_web
 ALTER TABLE ONLY private.alteracao_pedido_aprovador_previsto ADD CONSTRAINT alteracao_pedido_aprovador_previsto_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.colaborador_dp ADD CONSTRAINT colaborador_dp_auth_user_id_fkey FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.colaborador_dp ADD CONSTRAINT colaborador_dp_confirmado_por_fkey FOREIGN KEY (confirmado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY private.giros_creditados ADD CONSTRAINT giros_creditados_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_decidido_por_fkey FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -37091,7 +37149,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (730)
+-- 8. FUNCOES (732)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -38541,6 +38599,34 @@ AS $function$
       OR (EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid)
           AND NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = p_uid AND s.is_active IS NOT FALSE)
           AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))
+$function$;
+
+CREATE OR REPLACE FUNCTION private.creditar_giro(p_salesperson_id uuid, p_origem text, p_referencia text, p_giros integer)
+ RETURNS boolean
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF p_salesperson_id IS NULL THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO private.giros_creditados (salesperson_id, origem, referencia, giros)
+  VALUES (p_salesperson_id, p_origem, p_referencia, p_giros)
+  ON CONFLICT (origem, referencia) DO NOTHING;
+
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+
+  INSERT INTO public.available_spins (salesperson_id, spins_count, updated_at)
+  VALUES (p_salesperson_id, p_giros, now())
+  ON CONFLICT (salesperson_id)
+  DO UPDATE SET spins_count = available_spins.spins_count + EXCLUDED.spins_count, updated_at = now();
+
+  RETURN true;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -41219,6 +41305,21 @@ CREATE OR REPLACE FUNCTION private.pode_definir_quem_grava(p_salesperson_id uuid
  SET search_path TO ''
 AS $function$
   SELECT auth.uid() IS NOT NULL AND (private.pedido_cancelamento_ve(p_salesperson_id) OR 'compras' = ANY (private.alteracao_pedido_areas_de(auth.uid())))
+$function$;
+
+CREATE OR REPLACE FUNCTION private.premiar_vencedor_da_batalha()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  IF private.creditar_giro(NEW.winner_id, 'batalha', NEW.id::text, 2) AND NEW.xp_reward > 0 THEN
+    INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
+    VALUES (NEW.winner_id, NEW.xp_reward, 'battle', NEW.id::text, 'Vitória na Batalha: ' || NEW.title);
+  END IF;
+  RETURN NEW;
+END;
 $function$;
 
 CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
@@ -46298,9 +46399,7 @@ BEGIN
                 NEW.amount,
                 'sale'
             );
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- prize-wheel-spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
         END IF;
     ELSIF TG_TABLE_NAME = 'sales_battles' THEN
         IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN
@@ -46311,10 +46410,7 @@ BEGIN
                 'Venceu a batalha: ' || NEW.title,
                 'achievement'
             );
-            -- NOTE: salespeople.xp / available_spins do not exist in this schema;
-            -- XP + spin reward is disabled here until that reward mechanism is
-            -- (re)wired to an actual column/table (e.g. xp_transactions, as
-            -- private.handle_performance_update already does for bets).
+            -- XP e giros de batalha: private.premiar_vencedor_da_batalha.
         END IF;
     END IF;
 
@@ -57078,10 +57174,17 @@ BEGIN
             SET current_streak = current_streak + 1,
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
-            WHERE salesperson_id = NEW.salesperson_id;
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- the 7-day-streak spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            WHERE salesperson_id = NEW.salesperson_id
+            RETURNING current_streak INTO v_current_streak;
+
+            IF v_current_streak % 7 = 0 THEN
+                PERFORM private.creditar_giro(
+                    NEW.salesperson_id,
+                    'sequencia',
+                    NEW.salesperson_id::text || ':' || to_char(CURRENT_DATE, 'YYYY-MM-DD'),
+                    1
+                );
+            END IF;
         ELSIF v_last_date = CURRENT_DATE THEN
             NULL; -- already logged today, nothing to change
         ELSE
@@ -64967,7 +65070,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (401)
+-- 9. TRIGGERS (403)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -65059,6 +65162,7 @@ CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON public.sales FOR EACH ROW 
 CREATE TRIGGER tr_on_sale_activation AFTER INSERT OR UPDATE OF status, is_first_sale ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_client_activation();
 CREATE TRIGGER tr_performance_update_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
 CREATE TRIGGER tr_performance_update_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
+CREATE TRIGGER tr_premia_vencedor_batalha AFTER UPDATE ON public.sales_battles FOR EACH ROW WHEN (((new.status = 'completed'::text) AND (new.winner_id IS NOT NULL) AND ((old.status IS DISTINCT FROM new.status) OR (old.winner_id IS NULL)))) EXECUTE FUNCTION private.premiar_vencedor_da_batalha();
 CREATE TRIGGER tr_set_sdr_id BEFORE INSERT ON public.sales FOR EACH ROW EXECUTE FUNCTION set_sdr_id_on_insert();
 CREATE TRIGGER tr_sync_battle_score_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION sync_battle_score();
 CREATE TRIGGER tr_sync_battle_score_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION sync_battle_score();
@@ -65321,6 +65425,7 @@ CREATE TRIGGER update_enrollment_rules_updated_at BEFORE UPDATE ON public.cadenc
 CREATE TRIGGER update_feature_flags_updated_at BEFORE UPDATE ON public.feature_flags FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_follow_up_templates_updated_at BEFORE UPDATE ON public.follow_up_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_follow_up_territory_rules_updated_at BEFORE UPDATE ON public.follow_up_territory_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+CREATE TRIGGER update_giros_creditados_updated_at BEFORE UPDATE ON private.giros_creditados FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_icp_data_updated_at BEFORE UPDATE ON public.icp_data FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_inventory_levels_updated_at BEFORE UPDATE ON public.inventory_levels FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_ip_whitelist_updated_at BEFORE UPDATE ON public.ip_whitelist FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
@@ -65380,6 +65485,7 @@ ALTER TABLE IF EXISTS private.colaborador_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.colaborador_dp_trilha ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.destino_ligado ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.giros_creditados ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_aplicada ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_correcao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.marca_de_teste_historico ENABLE ROW LEVEL SECURITY;
@@ -69386,7 +69492,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4799)
+-- 14. COMENTARIOS (4800)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
@@ -69394,6 +69500,7 @@ COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprova
 COMMENT ON TABLE private.colaborador_dp IS 'Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
 COMMENT ON TABLE private.destino_ligado IS 'Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu.';
+COMMENT ON TABLE private.giros_creditados IS 'Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.';
 COMMENT ON TABLE private.marca_de_teste_aplicada IS 'Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.';
 COMMENT ON TABLE private.marca_de_teste_correcao IS 'Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia.';
 COMMENT ON TABLE private.marca_de_teste_historico IS 'Cada mudanca da marca de teste de um cliente feita pelo administrador: motivo, autor e efeito. Nao se apaga nem se altera.';
