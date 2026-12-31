@@ -236,7 +236,8 @@ export const useSessionManagement = () => {
         // Se for a sessão atual, fazer logout
         if (sessionId === getStoredSessionId()) {
           clearStoredSessionId();
-          await supabase.auth.signOut();
+          // Só este aparelho: o padrão do signOut é global.
+          await supabase.auth.signOut({ scope: 'local' });
           toast.info('Sessão encerrada');
         } else {
           toast.success('Sessão encerrada');
@@ -290,6 +291,33 @@ export const useSessionManagement = () => {
     }
   }, [user, fetchSessions]);
 
+  // Encerrar todas as sessões, inclusive esta
+  const terminateAllSessions = useCallback(async (): Promise<boolean> => {
+    if (!user) return false;
+
+    try {
+      const { error } = await supabase
+        .from('active_sessions')
+        .delete()
+        .eq('user_id', user.id);
+      if (error) throw error;
+
+      const { error: revokeError } = await supabase.auth.signOut({ scope: 'global' });
+      if (revokeError) throw revokeError;
+
+      clearStoredSessionId();
+      clearLastActivity();
+      toast.success('Todas as sessões encerradas');
+      return true;
+    } catch (error) {
+      if (import.meta.env.DEV) {
+        console.error('Error terminating all sessions:', error);
+      }
+      toast.error('Erro ao encerrar sessões');
+      return false;
+    }
+  }, [user]);
+
   // Verificação periódica da sessão
   useEffect(() => {
     if (!user) return;
@@ -309,7 +337,9 @@ export const useSessionManagement = () => {
         toast.warning('Sua sessão expirou. Por favor, faça login novamente.');
         clearStoredSessionId();
         clearLastActivity();
-        await supabase.auth.signOut();
+        // Só este aparelho: global aqui derrubaria quem acabou de encerrar
+        // esta sessão a partir de outro.
+        await supabase.auth.signOut({ scope: 'local' });
         return;
       }
 
@@ -384,6 +414,7 @@ export const useSessionManagement = () => {
     validateSession,
     terminateSession,
     terminateOtherSessions,
+    terminateAllSessions,
     updateActivity,
     refetch: fetchSessions,
   };
