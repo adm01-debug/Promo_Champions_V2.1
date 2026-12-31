@@ -232,6 +232,7 @@ export function useReportMetrics(dateRange: DateRange) {
       service: 'hsl(280, 80%, 60%)',
       project: 'hsl(340, 80%, 55%)',
       other: 'hsl(142, 76%, 45%)',
+      brindes: 'hsl(45, 93%, 47%)',
     };
 
     const names: Record<string, string> = {
@@ -239,6 +240,7 @@ export function useReportMetrics(dateRange: DateRange) {
       service: 'Serviços',
       project: 'Projetos',
       other: 'Outros',
+      brindes: 'Brindes',
     };
 
     return categoryQuery.data.map(c => ({
