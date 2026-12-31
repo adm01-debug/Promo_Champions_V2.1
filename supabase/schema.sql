@@ -10996,7 +10996,7 @@ CREATE OR REPLACE FUNCTION public.channel_credentials_limpa_segredos()
 AS $function$
 BEGIN
   DELETE FROM public._internal_secrets
-  WHERE key LIKE 'channel_credentials:' || OLD.id::text || ':%';
+  WHERE key LIKE 'channel_credentials.' || OLD.id::text || '.%';
   RETURN OLD;
 END;
 $function$;
@@ -13470,14 +13470,14 @@ BEGIN
     CONTINUE WHEN v_value IS NULL OR v_value = '';
 
     INSERT INTO public._internal_secrets (key, value)
-    VALUES ('channel_credentials:' || v_id::text || ':' || v_key, v_value)
+    VALUES ('channel_credentials.' || v_id::text || '.' || v_key, v_value)
     ON CONFLICT (key) DO UPDATE
       SET value = EXCLUDED.value, updated_at = now();
 
     INSERT INTO public.integration_secret_refs (credential_id, owner_id, key, secret_ref)
     VALUES (
       v_id, v_owner, v_key,
-      'internal:channel_credentials:' || v_id::text || ':' || v_key
+      'internal:channel_credentials.' || v_id::text || '.' || v_key
     )
     ON CONFLICT (credential_id, key) DO UPDATE
       SET secret_ref = EXCLUDED.secret_ref, updated_at = now();
@@ -47923,7 +47923,7 @@ CREATE OR REPLACE FUNCTION public.channel_credentials_limpa_segredos()
 AS $function$
 BEGIN
   DELETE FROM public._internal_secrets
-  WHERE key LIKE 'channel_credentials:' || OLD.id::text || ':%';
+  WHERE key LIKE 'channel_credentials.' || OLD.id::text || '.%';
   RETURN OLD;
 END;
 $function$;
@@ -50397,14 +50397,14 @@ BEGIN
     CONTINUE WHEN v_value IS NULL OR v_value = '';
 
     INSERT INTO public._internal_secrets (key, value)
-    VALUES ('channel_credentials:' || v_id::text || ':' || v_key, v_value)
+    VALUES ('channel_credentials.' || v_id::text || '.' || v_key, v_value)
     ON CONFLICT (key) DO UPDATE
       SET value = EXCLUDED.value, updated_at = now();
 
     INSERT INTO public.integration_secret_refs (credential_id, owner_id, key, secret_ref)
     VALUES (
       v_id, v_owner, v_key,
-      'internal:channel_credentials:' || v_id::text || ':' || v_key
+      'internal:channel_credentials.' || v_id::text || '.' || v_key
     )
     ON CONFLICT (credential_id, key) DO UPDATE
       SET secret_ref = EXCLUDED.secret_ref, updated_at = now();
