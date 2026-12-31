@@ -3911,6 +3911,139 @@ begin
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION private.trava_de_producao_ligada()
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $fn$
+  select coalesce(
+    (select lower(btrim(c.value #>> '{}')) = 'ligada'
+       from public.app_config c
+      where c.key = 'e378_trava_de_producao'),
+    false);
+$fn$;
+
+REVOKE ALL ON FUNCTION private.trava_de_producao_ligada() FROM public, anon, authenticated;
+
+COMMENT ON FUNCTION private.trava_de_producao_ligada() is
+
+CREATE OR REPLACE FUNCTION public.sinal_confirmar_por_evento(
+  p_pedido_id   uuid,
+  p_valor       numeric,
+  p_confirmado_em timestamptz,
+  p_origem      text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $fn$
+declare
+  v_o       public.orders%rowtype;
+  v_quando  timestamptz;
+  v_antes   timestamptz;
+begin
+  if p_pedido_id is null then
+    raise exception '[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.'
+      using errcode = '22023';
+  end if;
+
+  select * into v_o from public.orders where id = p_pedido_id for update;
+
+  if not found then
+    raise exception '[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.', p_pedido_id
+      using errcode = 'P0002';
+  end if;
+
+  v_quando := coalesce(p_confirmado_em, now());
+  v_antes  := v_o.sinal_pago_em;
+
+  -- Ja confirmado: nao reescreve a data, so responde que ja estava.
+  if v_antes is not null then
+    return jsonb_build_object(
+      'pedido', p_pedido_id,
+      'sinal_pago_em', v_antes,
+      'valor', v_o.sinal_valor,
+      'repetido', true);
+  end if;
+
+  update public.orders
+     set sinal_pago_em = v_quando,
+         sinal_valor   = coalesce(p_valor, sinal_valor)
+   where id = p_pedido_id;
+
+  -- Trilha: a linha do tempo do pedido (pedido_fato), no mesmo formato dos
+  -- outros fatos do Financeiro. A chave e o evento: repetir o mesmo evento nao
+  -- cria fato novo (pedido_fato_uma_vez).
+  insert into public.pedido_fato (evento_id, order_id, tipo, etapa, titulo, detalhe, referencia, ocorrido_em)
+  values (gen_random_uuid(), p_pedido_id, 'sinal.pago', 'financeiro',
+          'Sinal confirmado pelo Financeiro',
+          left(format('Confirmado em %s, origem %s%s.',
+                      to_char(v_quando at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+                      coalesce(nullif(btrim(p_origem), ''), 'desconhecida'),
+                      case when p_valor is not null
+                           then format(', valor %s', to_char(p_valor, 'FM9999999990.00'))
+                           else '' end), 300),
+          'sinal:' || p_pedido_id::text, v_quando);
+
+  return jsonb_build_object(
+    'pedido', p_pedido_id,
+    'sinal_pago_em', v_quando,
+    'valor', coalesce(p_valor, v_o.sinal_valor),
+    'repetido', false);
+end
+$fn$;
+
+COMMENT ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) is
+  'Grava orders.sinal_pago_em a partir do evento do Finance, com trilha em pedido_fato. Repetir nao muda a data.';
+
+REVOKE ALL ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) TO service_role;
+
+CREATE OR REPLACE FUNCTION private.sinal_tratar_evento(p_evento_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $fn$
+declare
+  e         public.evento_inbox%rowtype;
+  v_pedido  text;
+  v_valor   numeric;
+  v_quando  timestamptz;
+  v_ret     jsonb;
+begin
+  select * into e from public.evento_inbox where evento_id = p_evento_id;
+  if not found then
+    raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  v_pedido := coalesce(
+    nullif(btrim(coalesce(e.ids->>'pedido', '')), ''),
+    nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), ''));
+
+  if v_pedido is null or v_pedido !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception '[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.', e.tipo
+      using errcode = '22023';
+  end if;
+
+  v_valor  := nullif(btrim(coalesce(e.dados->>'valor', '')), '')::numeric;
+  v_quando := coalesce(nullif(btrim(coalesce(e.dados->>'confirmado_em', '')), '')::timestamptz,
+                       nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz,
+                       e.ocorrido_em);
+
+  v_ret := public.sinal_confirmar_por_evento(v_pedido::uuid, v_valor, v_quando, e.origem);
+
+  return v_ret || jsonb_build_object('tratador', 'champions', 'tipo', e.tipo);
+end
+$fn$;
+
+REVOKE ALL ON FUNCTION private.sinal_tratar_evento(uuid) FROM public, anon, authenticated;
+
+COMMENT ON FUNCTION private.sinal_tratar_evento(uuid) is
+
 CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -15217,6 +15350,10 @@ begin
 
   if e.tipo = 'cliente.respondeu' then
     return private.cliente_respondeu_tratar(p_evento_id);
+  end if;
+
+  if e.tipo in ('sinal.pago', 'sinal.confirmado') then
+    return private.sinal_tratar_evento(p_evento_id);
   end if;
 
   if private.pedido_retorno_origem(e.tipo) is not null then
@@ -40901,6 +41038,139 @@ begin
 end
 $function$;
 
+CREATE OR REPLACE FUNCTION private.trava_de_producao_ligada()
+returns boolean
+language sql
+stable
+security definer
+set search_path = pg_catalog, public
+as $fn$
+  select coalesce(
+    (select lower(btrim(c.value #>> '{}')) = 'ligada'
+       from public.app_config c
+      where c.key = 'e378_trava_de_producao'),
+    false);
+$fn$;
+
+REVOKE ALL ON FUNCTION private.trava_de_producao_ligada() FROM public, anon, authenticated;
+
+COMMENT ON FUNCTION private.trava_de_producao_ligada() is
+
+CREATE OR REPLACE FUNCTION public.sinal_confirmar_por_evento(
+  p_pedido_id   uuid,
+  p_valor       numeric,
+  p_confirmado_em timestamptz,
+  p_origem      text
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $fn$
+declare
+  v_o       public.orders%rowtype;
+  v_quando  timestamptz;
+  v_antes   timestamptz;
+begin
+  if p_pedido_id is null then
+    raise exception '[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.'
+      using errcode = '22023';
+  end if;
+
+  select * into v_o from public.orders where id = p_pedido_id for update;
+
+  if not found then
+    raise exception '[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.', p_pedido_id
+      using errcode = 'P0002';
+  end if;
+
+  v_quando := coalesce(p_confirmado_em, now());
+  v_antes  := v_o.sinal_pago_em;
+
+  -- Ja confirmado: nao reescreve a data, so responde que ja estava.
+  if v_antes is not null then
+    return jsonb_build_object(
+      'pedido', p_pedido_id,
+      'sinal_pago_em', v_antes,
+      'valor', v_o.sinal_valor,
+      'repetido', true);
+  end if;
+
+  update public.orders
+     set sinal_pago_em = v_quando,
+         sinal_valor   = coalesce(p_valor, sinal_valor)
+   where id = p_pedido_id;
+
+  -- Trilha: a linha do tempo do pedido (pedido_fato), no mesmo formato dos
+  -- outros fatos do Financeiro. A chave e o evento: repetir o mesmo evento nao
+  -- cria fato novo (pedido_fato_uma_vez).
+  insert into public.pedido_fato (evento_id, order_id, tipo, etapa, titulo, detalhe, referencia, ocorrido_em)
+  values (gen_random_uuid(), p_pedido_id, 'sinal.pago', 'financeiro',
+          'Sinal confirmado pelo Financeiro',
+          left(format('Confirmado em %s, origem %s%s.',
+                      to_char(v_quando at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+                      coalesce(nullif(btrim(p_origem), ''), 'desconhecida'),
+                      case when p_valor is not null
+                           then format(', valor %s', to_char(p_valor, 'FM9999999990.00'))
+                           else '' end), 300),
+          'sinal:' || p_pedido_id::text, v_quando);
+
+  return jsonb_build_object(
+    'pedido', p_pedido_id,
+    'sinal_pago_em', v_quando,
+    'valor', coalesce(p_valor, v_o.sinal_valor),
+    'repetido', false);
+end
+$fn$;
+
+COMMENT ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) is
+  'Grava orders.sinal_pago_em a partir do evento do Finance, com trilha em pedido_fato. Repetir nao muda a data.';
+
+REVOKE ALL ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) FROM public, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) TO service_role;
+
+CREATE OR REPLACE FUNCTION private.sinal_tratar_evento(p_evento_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $fn$
+declare
+  e         public.evento_inbox%rowtype;
+  v_pedido  text;
+  v_valor   numeric;
+  v_quando  timestamptz;
+  v_ret     jsonb;
+begin
+  select * into e from public.evento_inbox where evento_id = p_evento_id;
+  if not found then
+    raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  v_pedido := coalesce(
+    nullif(btrim(coalesce(e.ids->>'pedido', '')), ''),
+    nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), ''));
+
+  if v_pedido is null or v_pedido !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
+    raise exception '[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.', e.tipo
+      using errcode = '22023';
+  end if;
+
+  v_valor  := nullif(btrim(coalesce(e.dados->>'valor', '')), '')::numeric;
+  v_quando := coalesce(nullif(btrim(coalesce(e.dados->>'confirmado_em', '')), '')::timestamptz,
+                       nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz,
+                       e.ocorrido_em);
+
+  v_ret := public.sinal_confirmar_por_evento(v_pedido::uuid, v_valor, v_quando, e.origem);
+
+  return v_ret || jsonb_build_object('tratador', 'champions', 'tipo', e.tipo);
+end
+$fn$;
+
+REVOKE ALL ON FUNCTION private.sinal_tratar_evento(uuid) FROM public, anon, authenticated;
+
+COMMENT ON FUNCTION private.sinal_tratar_evento(uuid) is
+
 CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -52207,6 +52477,10 @@ begin
 
   if e.tipo = 'cliente.respondeu' then
     return private.cliente_respondeu_tratar(p_evento_id);
+  end if;
+
+  if e.tipo in ('sinal.pago', 'sinal.confirmado') then
+    return private.sinal_tratar_evento(p_evento_id);
   end if;
 
   if private.pedido_retorno_origem(e.tipo) is not null then
@@ -65125,7 +65399,7 @@ CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF 
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON private.progressive_goal_sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
-CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
+CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_alert_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
