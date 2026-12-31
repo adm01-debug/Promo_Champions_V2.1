@@ -41,6 +41,10 @@ vi.mock('./AvaliacaoDaAlcadaDoDesconto', () => ({
 
 // Tem teste próprio (ExcecaoDePedidoMinimo.test.tsx) e consulta o banco.
 vi.mock('./ExcecaoDePedidoMinimo', () => ({ ExcecaoDePedidoMinimo: () => null }));
+// Idem (CadenciaDoOrcamento.test.tsx).
+vi.mock('./CadenciaDoOrcamento', () => ({
+  CadenciaDoOrcamento: () => <p>cadencia-do-orcamento</p>,
+}));
 
 const baseQuote = {
   id: 'quote-1',

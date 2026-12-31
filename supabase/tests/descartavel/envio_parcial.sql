@@ -97,6 +97,8 @@ DO $$ BEGIN
   RAISE NOTICE 'OK envio_parcial';
 END $$;
 
+RESET ROLE;
+
 -- ---------------------------------------------------------------- E376 / #1932
 -- Autorizar o envio parcial avisa a Logistica: pedido.decisao_tomada, assunto envio_parcial, uma vez por decisao.
 DO $$

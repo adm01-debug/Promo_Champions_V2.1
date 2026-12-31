@@ -145,3 +145,33 @@ export function useEnrollQuoteInCadence() {
     },
   });
 }
+
+/**
+ * Cadência que o orçamento vai seguir quando for enviado. `null` volta para a padrão: o banco
+ * a aplica no envio e abre a tarefa de revisão. Só vale em rascunho.
+ */
+export function useEscolherCadenciaDoOrcamento() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (input: { quoteId: string; cadenciaId: string | null }) => {
+      const { data, error } = await supabase
+        .from('quotes')
+        .update({ cadencia_id: input.cadenciaId })
+        .eq('id', input.quoteId)
+        .eq('status', 'draft')
+        .select('id');
+      if (error) throw error;
+      if (!data?.length) throw new Error('orcamento_fora_do_rascunho');
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['quotes'] });
+      toast.success('Cadência do orçamento salva');
+    },
+    onError: err =>
+      toast.error(
+        err.message === 'orcamento_fora_do_rascunho'
+          ? 'Este orçamento já saiu do rascunho. Troque a cadência em Cadências de orçamentos.'
+          : 'Erro ao salvar a cadência do orçamento'
+      ),
+  });
+}

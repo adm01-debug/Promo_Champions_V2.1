@@ -225,3 +225,38 @@ Este texto só existia na branch `resgate/20261223/ch-wt-sonda-alteracoes-e69422
 > Apenas a sonda (`supabase/tests/supply_outbox_estado.sql`, secoes A-I) e o step read-only em `.github/workflows/db-probe.yml`. Zero DDL, zero escrita em producao, zero codigo de aplicacao. Serve para repetir a medicao a qualquer momento, inclusive depois de novas entregas.
 >
 > CI: **todo verde**, `mergeStateStatus=CLEAN`. Fica aberto aguardando sua aprovacao porque toca `.github/workflows/` (regra 8).
+
+## Segunda revisão (31/12/2026, à tarde)
+
+Releitura das 80 branches excluídas, procurando trabalho de outro agente perdido, mesmo parcial.
+
+- **Nada se perdeu.** Foram lidas as 997 linhas que só existiam nas branches (112 arquivos), mais símbolos, funções de
+  banco e os pais ocultos do `stash` 1f075c9. Tudo tem versão igual ou mais nova na `main`.
+- **Correção deste relatório:** "restaurar pelo SHA" não valia para 15 pontas, que não tinham tag nem PR. Elas ganharam as
+  tags abaixo; as outras 65 já estavam preservadas por tag, PR ou pela própria `main`.
+- **Trabalho parcial achado e terminado:** a cadência escolhida no orçamento (#1504). O banco estava pronto, mas nenhuma
+  tela nem o webhook gravava `quotes.cadencia_id`: em produção, 0 de 3.903 orçamentos tinham escolha e 174 tarefas
+  pediam uma escolha que não havia onde fazer. Ver `docs/contratos/cadencia-do-orcamento.md`.
+- **Testes de banco:** a pasta `supabase/tests` rodou inteira em banco descartável. As falhas que sobraram vinham do
+  banco local (sem dados, cron ou histórico de migrations) e foram conferidas em produção, só leitura. Exceção:
+  `create_channel_credential_assertions.sql` acusa um defeito real, tratado em PR própria.
+- **Dois testes corrigidos:** `premio_rank_top_mesma_regra` abria permissão em todas as tabelas fora da transação e não
+  desfazia; `descartavel/envio_parcial` conferia o aviso à Logística ainda logado como outro vendedor.
+
+| Tag de arquivo                                                   | Ponta       |
+| ---------------------------------------------------------------- | ----------- |
+| `arquivo/261231/Promo_Champions_V2.1-NAO-COMMITADO-7f6f169`      | `7f6f169bb` |
+| `arquivo/261231/Promo_Champions_V2.1-NAO-COMMITADO-e01bf6d`      | `e01bf6d56` |
+| `arquivo/261231/Promo_Champions_V2.1-untracked-5b8ec19`          | `5b8ec1982` |
+| `arquivo/261231/ch-wt-sonda-alteracoes-e694226`                  | `e694226f2` |
+| `arquivo/261231/chore-bitrix-fora-de-verdade-241223-0100`        | `a9cbd3e4b` |
+| `arquivo/261231/chore-bitrix-restos-241224-0540`                 | `05ca7ecc5` |
+| `arquivo/261231/chore-bump-simplewebauthn-server-261222-2120`    | `280b0679e` |
+| `arquivo/261231/chore-enum-tambem-checkouts-241224-2900`         | `37019ba07` |
+| `arquivo/261231/copilot-infra-e2e-fora-de-producao-241224`       | `f3e432483` |
+| `arquivo/261231/feat-kit-0230-pedido-completo-261226-1650`       | `ad0cb66b3` |
+| `arquivo/261231/feat-regras-de-contato-e-territorio-261225-2125` | `3dddd7063` |
+| `arquivo/261231/fix-saved-filters-trigger-duplicado-241224-2300` | `fff37651c` |
+| `arquivo/261231/pr1751v-HEAD-solto-a5e5e62`                      | `a5e5e62b2` |
+| `arquivo/261231/pr1765-NAO-COMMITADO-eaa9188`                    | `eaa918801` |
+| `arquivo/261231/work-NAO-COMMITADO-16e2660`                      | `16e2660bc` |
