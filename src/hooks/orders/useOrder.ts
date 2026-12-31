@@ -25,6 +25,8 @@ export interface OrderRow {
   credit_refusal_reason?: string | null;
   sinal_percentual?: number | null;
   sinal_valor?: number | null;
+  /** Quando o Financeiro confirmou que o sinal caiu. Nulo = cobrado e n?o pago. */
+  sinal_pago_em?: string | null;
   modo_fiscal?: string | null;
   modo_fiscal_versao?: number | null;
   modo_fiscal_em?: string | null;
