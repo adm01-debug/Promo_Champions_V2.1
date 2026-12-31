@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3527)",
+   "TypeScript (3528)",
    "SQL (1158)",
    "Markdown (320)",
    "JavaScript (98)",
@@ -1731,6 +1731,7 @@
    "MODE",
    "VITE_APP_URL",
    "VITE_CANONICAL_URL",
+   "VITE_DISJUNTOR_VENDA",
    "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",
@@ -1859,6 +1860,7 @@
    "MODE",
    "VITE_APP_URL",
    "VITE_CANONICAL_URL",
+   "VITE_DISJUNTOR_VENDA",
    "VITE_HELLO_URL",
    "VITE_SENTRY_DSN",
    "VITE_SUPABASE_ANON_KEY",

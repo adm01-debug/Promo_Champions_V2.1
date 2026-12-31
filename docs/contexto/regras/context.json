@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b77e517d2b077ba9133c1e366d92d4394ec432bb",
+  "sha": "571b9fca7a0073fb870713d453d249f945047486",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 13:06 UTC",
-  "files_total": 5255,
-  "code_files": 4787,
-  "code_lines": 695830
+  "generated_at": "2026-12-31 13:32 UTC",
+  "files_total": 5256,
+  "code_files": 4788,
+  "code_lines": 695938
  },
  "version": "1.3.2",
- "facts_hash": "83382c2277b19786",
+ "facts_hash": "754bd24389b355b5",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1852,
+   ".tsx": 1853,
    ".ts": 1674,
    ".sql": 1158,
    ".mjs": 92,
@@ -146167,8 +146167,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 793,
-   "lines": 94814,
+   "files": 794,
+   "lines": 94922,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -156932,6 +156932,9 @@
    ],
    "VITE_CANONICAL_URL": [
     "src/config/external.ts"
+   ],
+   "VITE_DISJUNTOR_VENDA": [
+    "src/hooks/sales/useSalesData.ts"
    ],
    "VITE_FEATURE_X": [
     "scripts/ai-context/cenarios.mjs"
@@ -196453,6 +196456,11 @@
     "value": "20"
    },
    {
+    "file": "src/hooks/sales/useSalesData.ts",
+    "name": "CIRCUITO_CRIACAO_DE_VENDA",
+    "value": "'criacao-de-venda'"
+   },
+   {
     "file": "src/hooks/sales/useSalespersonPreferences.ts",
     "name": "DEFAULT_RESPONSE_MODE",
     "value": "'text'"
@@ -230173,6 +230181,22 @@
    {
     "file": "src/hooks/sales/useSalesChartData.test.tsx",
     "name": "soma por mês a partir do mês que o banco devolve"
+   },
+   {
+    "file": "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    "name": "disjuntor da cria??o de venda"
+   },
+   {
+    "file": "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    "name": "sem VITE_DISJUNTOR_VENDA a chave fica DESLIGADA"
+   },
+   {
+    "file": "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    "name": "com VITE_DISJUNTOR_VENDA=on a chave fica LIGADA"
+   },
+   {
+    "file": "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    "name": "qualquer outro valor que n?o "
    },
    {
     "file": "src/hooks/sales/useSalesEnablement.test.tsx",
@@ -377084,22 +377108,46 @@
     "gcTime: 10 * 60 * 1000,"
    ]
   },
+  "src/hooks/sales/useSalesData.disjuntor.test.tsx": {
+   "path": "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+   "lines": 86,
+   "is_test": true,
+   "errors": [
+    "useRetryMutation nao foi chamado"
+   ],
+   "doc": "O disjuntor da cria??o de venda precisa chegar ao `useRetryMutation`. Antes desta liga??o o dashboard de Circuit Breaker estava montado em /admin e em /configuracoes mas nenhum chamador passava a configura??o: o painel s? podia mostrar vazio e `circuit_breaker_events` ficava com zero linhas (medido …",
+   "tests": [
+    "disjuntor da cria??o de venda",
+    "sem VITE_DISJUNTOR_VENDA a chave fica DESLIGADA",
+    "com VITE_DISJUNTOR_VENDA=on a chave fica LIGADA",
+    "qualquer outro valor que n?o "
+   ]
+  },
   "src/hooks/sales/useSalesData.ts": {
    "path": "src/hooks/sales/useSalesData.ts",
-   "lines": 93,
+   "lines": 115,
    "exports": [
     "const useSalesData",
     "const useSalesPage",
     "const useSalesMarkupSummary",
+    "const disjuntorDaVendaLigado",
+    "const CIRCUITO_CRIACAO_DE_VENDA",
     "const useCreateSale",
     "const useDeleteSale"
    ],
    "env": [
-    "DEV"
+    "DEV",
+    "VITE_DISJUNTOR_VENDA"
    ],
    "errors": [
     "Erro ao criar venda após múltiplas tentativas",
     "Erro ao excluir venda: ${err.message}"
+   ],
+   "params": [
+    {
+     "name": "CIRCUITO_CRIACAO_DE_VENDA",
+     "value": "'criacao-de-venda'"
+    }
    ],
    "hooks": [
     "useSalesData",
@@ -425112,10 +425160,21 @@
   }
  },
  "git": {
-  "sha": "b77e517d2b077ba9133c1e366d92d4394ec432bb",
+  "sha": "571b9fca7a0073fb870713d453d249f945047486",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "571b9fc",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)",
+    "files": [
+     ".env.example",
+     "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+     "src/hooks/sales/useSalesData.ts"
+    ]
+   },
    {
     "sha": "b77e517",
     "date": "2026-12-31",
@@ -425430,34 +425489,20 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "e2df2ec",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "scripts/db-audit/legacy-ledger-versions.txt",
-     "supabase/migrations/20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql",
-     "supabase/schema.sql",
-     "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    6
+    5
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    5
+    4
    ],
    [
     "graphify-out/manifest.json",
-    5
+    4
    ],
    [
     "docs/garimpo/ACOES.md",
@@ -425482,6 +425527,18 @@
    [
     "src/integrations/supabase/types.ts",
     2
+   ],
+   [
+    ".env.example",
+    1
+   ],
+   [
+    "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/sales/useSalesData.ts",
+    1
    ],
    [
     "src/components/cadences/TodaysCadenceTasks.test.tsx",
@@ -425513,18 +425570,6 @@
    ],
    [
     "PENDENCIAS.md",
-    1
-   ],
-   [
-    "supabase/functions/helpdesk-sync/rotina_test.ts",
-    1
-   ],
-   [
-    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
-    1
-   ],
-   [
-    "src/components/lead-routing/CapacityDashboard.test.tsx",
     1
    ]
   ]

@@ -9199,7 +9199,7 @@
     "useSalesMarkupSummary",
     "useSalesPage"
    ],
-   "linhas": 93,
+   "linhas": 115,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [],
@@ -9224,7 +9224,7 @@
     "src/pages/AutomationBuilder.tsx",
     "src/pages/Vendas.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/sales/useSalesEnablement.ts",

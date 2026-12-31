@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b77e517d2b` · branch `main` · 2026-12-31 13:06 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `571b9fca7a` · branch `main` · 2026-12-31 13:32 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3977,6 +3977,7 @@ _nenhum item encontrado_
 | `LIMITE_DE_LINHAS` | `5000` | `src/hooks/reporting/useReportSchedules.ts` |
 | `DEFAULT_SAMPLE` | `1` | `src/hooks/reports/useMarkupMinSamplePreference.ts` |
 | `LIMITE_DE_MATERIAIS` | `20` | `src/hooks/sales/useAssetsEfficiency.ts` |
+| `CIRCUITO_CRIACAO_DE_VENDA` | `'criacao-de-venda'` | `src/hooks/sales/useSalesData.ts` |
 | `DEFAULT_RESPONSE_MODE` | `'text'` | `src/hooks/sales/useSalespersonPreferences.ts` |
 | `STALE_MS` | `1000` | `src/hooks/scoring/useLeadScoreExplanation.ts` |
 | `LIMITE_PADRAO_DE_REJEICAO` | `40` | `src/hooks/sdr/sdrPerformanceSettingsHelpers.ts` |
@@ -4126,8 +4127,7 @@ _nenhum item encontrado_
 | `MAX_CUSTOM_INSTRUCTIONS` | `500` | `supabase/functions/ai-email-composer/index.ts` |
 | `MAX_TRANSCRIPT_LENGTH` | `20` | `supabase/functions/analyze-call/index.ts` |
 | `WINDOW_SECONDS` | `30` | `supabase/functions/analyze-sentiment-timeline/index.ts` |
-| `REASSIGNMENT_BATCH_SIZE` | `20` | `supabase/functions/auto-reassign-inactive/index.ts` |
-| … +169 linhas — lista completa em `context.json` | | |
+| … +170 linhas — lista completa em `context.json` | | |
 
 ### H.2 Prazos, expirações e janelas de tempo
 
@@ -5164,7 +5164,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5275 testes em 712 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5279 testes em 713 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5468,7 +5468,7 @@ _nenhum item encontrado_
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
 | `src/components/pipeline-pulse/CriticalAlertsFeed.test.tsx` | 6 | abaDoModulo · mapeia os cinco modulos de alerta para abas que existem no Revenue Intelligence · CriticalAlertsFeed — a seta leva o alerta ao modulo · chama onNavigate com a aba do modulo do alerta clicado … |
-| … +412 linhas — lista completa em `context.json` | | |
+| … +413 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

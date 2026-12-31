@@ -779,6 +779,7 @@
    "canais_realtime": [],
    "env": [
     "DEV",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -2685,6 +2686,7 @@
    "canais_realtime": [],
    "env": [
     "DEV",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -3899,6 +3901,7 @@
    "canais_realtime": [],
    "env": [
     "DEV",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -6337,6 +6340,7 @@
     "MODE",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
@@ -7648,6 +7652,7 @@
     "MODE",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
@@ -7930,6 +7935,7 @@
     "DEV",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -9666,6 +9672,7 @@
    "canais_realtime": [],
    "env": [
     "DEV",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL",
@@ -10854,6 +10861,7 @@
    "env": [
     "DEV",
     "MODE",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
@@ -11821,6 +11829,7 @@
     "MODE",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
@@ -19251,8 +19260,8 @@
   {
    "modulo": "hooks/sales",
    "arquivos": 21,
-   "testes": 14,
-   "linhas": 2953,
+   "testes": 15,
+   "linhas": 2975,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],
@@ -19414,6 +19423,7 @@
    "canais_realtime": [],
    "env": [
     "DEV",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_SUPABASE_ANON_KEY",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
     "VITE_SUPABASE_URL"
@@ -23760,6 +23770,7 @@
     "MODE",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
@@ -26494,6 +26505,7 @@
     "MODE",
     "VITE_APP_URL",
     "VITE_CANONICAL_URL",
+    "VITE_DISJUNTOR_VENDA",
     "VITE_HELLO_URL",
     "VITE_SENTRY_DSN",
     "VITE_SUPABASE_ANON_KEY",
