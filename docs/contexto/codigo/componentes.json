@@ -5160,7 +5160,7 @@
     "DailyMissions"
    ],
    "export_default": null,
-   "linhas": 331,
+   "linhas": 342,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useDailyMissions"
@@ -6228,7 +6228,7 @@
     "NeuralSentimentTimeline"
    ],
    "export_default": null,
-   "linhas": 201,
+   "linhas": 221,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useCallRecordings",
@@ -11691,7 +11691,7 @@
     "DealCard"
    ],
    "export_default": null,
-   "linhas": 578,
+   "linhas": 580,
    "dominio": "components/pipeline",
    "hooks_locais": [
     "useDealPlaybookProgress",

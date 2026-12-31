@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
+  "sha": "6fc14cb5a94e37f4db0626d13353d0665e018809",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 02:17 UTC",
+  "generated_at": "2026-12-31 02:24 UTC",
   "files_total": 5245,
   "code_files": 4777,
-  "code_lines": 695220
+  "code_lines": 695264
  },
  "version": "1.3.2",
- "facts_hash": "9ec60e792a6f3a34",
+ "facts_hash": "2dd8117d17c9e075",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -145705,7 +145705,7 @@
   {
    "module": "src/components",
    "files": 1626,
-   "lines": 244602,
+   "lines": 244638,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146054,7 +146054,7 @@
   {
    "module": "src/hooks",
    "files": 793,
-   "lines": 94806,
+   "lines": 94814,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -167859,6 +167859,10 @@
    {
     "file": "src/components/competitive/FeatureComparison.tsx",
     "text": "* Market Intel da Arena: mostra apenas dados reais de concorrentes"
+   },
+   {
+    "file": "src/components/conversational/NeuralSentimentTimeline.tsx",
+    "text": "objecao, inclusive prazo e concorrencia (N006 da auditoria de 05/12)."
    },
    {
     "file": "src/components/conversational/intentHelpers.ts",
@@ -217848,10 +217852,6 @@
    },
    {
     "file": "src/components/conversational/NeuralSentimentTimeline.tsx",
-    "line": "ofereça o plano trimestral antecipado com 12% off."
-   },
-   {
-    "file": "src/components/conversational/NeuralSentimentTimeline.tsx",
     "line": "transition={{ delay: i * 0.1 }}"
    },
    {
@@ -218445,10 +218445,6 @@
    {
     "file": "src/components/sdr/PerformanceCoaching.tsx",
     "line": "transition={{ delay: i * 0.1 }}"
-   },
-   {
-    "file": "src/components/sdr/PredictiveSuccessMap.tsx",
-    "line": "+24% conversão esperada"
    },
    {
     "file": "src/components/sdr/PredictiveSuccessMap.tsx",
@@ -334871,7 +334867,7 @@
   },
   "src/components/competitive/DailyMissions.tsx": {
    "path": "src/components/competitive/DailyMissions.tsx",
-   "lines": 331,
+   "lines": 342,
    "exports": [
     "const DailyMissions"
    ],
@@ -336217,7 +336213,7 @@
   },
   "src/components/conversational/NeuralSentimentTimeline.tsx": {
    "path": "src/components/conversational/NeuralSentimentTimeline.tsx",
-   "lines": 201,
+   "lines": 221,
    "exports": [
     "const NeuralSentimentTimeline"
    ],
@@ -336248,8 +336244,10 @@
      "kind": "compara"
     }
    ],
+   "rule_comments": [
+    "objecao, inclusive prazo e concorrencia (N006 da auditoria de 05/12)."
+   ],
    "percents": [
-    "ofereça o plano trimestral antecipado com 12% off.",
     "transition={{ delay: i * 0.1 }}"
    ]
   },
@@ -336490,7 +336488,7 @@
   },
   "src/components/conversational/intentHelpers.ts": {
    "path": "src/components/conversational/intentHelpers.ts",
-   "lines": 191,
+   "lines": 194,
    "exports": [
     "type IntentType",
     "interface Intent",
@@ -342683,7 +342681,7 @@
   },
   "src/components/pipeline/DealCard.tsx": {
    "path": "src/components/pipeline/DealCard.tsx",
-   "lines": 578,
+   "lines": 580,
    "exports": [
     "const DealCard"
    ],
@@ -348360,7 +348358,6 @@
     }
    ],
    "percents": [
-    "+24% conversão esperada",
     "transition={{ delay: index * 0.05 }}"
    ]
   },
@@ -357065,7 +357062,7 @@
   },
   "src/hooks/usePipeline.ts": {
    "path": "src/hooks/usePipeline.ts",
-   "lines": 246,
+   "lines": 248,
    "exports": [
     "type PipelineStageId",
     "interface PipelineStageConfig",
@@ -358592,7 +358589,7 @@
   },
   "src/hooks/useSDRMetrics.ts": {
    "path": "src/hooks/useSDRMetrics.ts",
-   "lines": 329,
+   "lines": 335,
    "exports": [
     "type PeriodFilter",
     "function useSDRMetrics",
@@ -424845,10 +424842,41 @@
   }
  },
  "git": {
-  "sha": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
+  "sha": "6fc14cb5a94e37f4db0626d13353d0665e018809",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "6fc14cb",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(conversacional): recomendação da objeção usa a categoria real (#1965)",
+    "files": [
+     "src/components/conversational/NeuralSentimentTimeline.tsx",
+     "src/components/conversational/intentHelpers.ts"
+    ]
+   },
+   {
+    "sha": "4db5984",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)",
+    "files": [
+     "src/components/competitive/DailyMissions.tsx",
+     "src/components/sdr/PredictiveSuccessMap.tsx",
+     "src/hooks/useSDRMetrics.ts"
+    ]
+   },
+   {
+    "sha": "6e8dd1f",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)",
+    "files": [
+     "src/components/pipeline/DealCard.tsx",
+     "src/hooks/usePipeline.ts"
+    ]
+   },
    {
     "sha": "9cc14c3",
     "date": "2026-12-30",
@@ -425227,50 +425255,12 @@
      "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
      "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
     ]
-   },
-   {
-    "sha": "51d6d54",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1931)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "560be12",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "[DDL] fix(banco): numeracao das migrations 368 a 373 igual ao registro da producao (1923) (#1928)",
-    "files": [
-     "scripts/check-migrations.mjs",
-     "scripts/check-migrations.test.mjs",
-     "scripts/db-audit/versoes-ja-aplicadas.json",
-     "supabase/migrations/20270370000000_conquista_de_territorio_volta_a_cobrir_update.sql",
-     "supabase/migrations/20270371000000_varredura_de_pii_cabe_no_tempo.sql",
-     "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
-     "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
-     "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
-     "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
-     "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "d7e9106",
-    "date": "2026-12-29",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1927)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    14
+    11
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425281,11 +425271,11 @@
     8
    ],
    [
-    "src/integrations/supabase/types.ts",
-    5
+    "docs/garimpo/INVENTARIO.md",
+    4
    ],
    [
-    "docs/garimpo/INVENTARIO.md",
+    "src/integrations/supabase/types.ts",
     4
    ],
    [
@@ -425325,27 +425315,27 @@
     2
    ],
    [
-    "src/hooks/sales/useSalesChartData.ts",
+    "src/components/conversational/NeuralSentimentTimeline.tsx",
     1
    ],
    [
-    "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+    "src/components/conversational/intentHelpers.ts",
     1
    ],
    [
-    "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+    "src/components/competitive/DailyMissions.tsx",
     1
    ],
    [
-    "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
+    "src/components/sdr/PredictiveSuccessMap.tsx",
     1
    ],
    [
-    ".github/workflows/automation-local.yml",
+    "src/hooks/useSDRMetrics.ts",
     1
    ],
    [
-    ".github/workflows/dependency-review.yml",
+    "src/components/pipeline/DealCard.tsx",
     1
    ]
   ]

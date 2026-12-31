@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
+  "commit": "6fc14cb5a94e37f4db0626d13353d0665e018809",
   "branch": "main",
-  "data_commit": "2026-12-30T22:54:54-03:00",
+  "data_commit": "2026-12-30T23:18:58-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "6fc14cb",
+    "data": "2026-12-30",
+    "assunto": "fix(conversacional): recomendação da objeção usa a categoria real (#1965)"
+   },
+   {
+    "sha": "4db5984",
+    "data": "2026-12-30",
+    "assunto": "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)"
+   },
+   {
+    "sha": "6e8dd1f",
+    "data": "2026-12-30",
+    "assunto": "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)"
+   },
    {
     "sha": "9cc14c3",
     "data": "2026-12-30",
@@ -116,24 +131,9 @@
     "sha": "dc12be2",
     "data": "2026-12-30",
     "assunto": "chore(main): release 1.22.2 (#1933)"
-   },
-   {
-    "sha": "4d234c7",
-    "data": "2026-12-30",
-    "assunto": "chore(deps-dev): bump minimatch from 11.0.10 to 11.0.31 (#1937)"
-   },
-   {
-    "sha": "56e17d0",
-    "data": "2026-12-30",
-    "assunto": "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)"
-   },
-   {
-    "sha": "2376ac0",
-    "data": "2026-12-30",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1936)"
    }
   ],
-  "arquivos_mudados_7d": 614,
+  "arquivos_mudados_7d": 620,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -153,11 +153,11 @@
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 85
+    "mudancas": 87
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 79
+    "mudancas": 78
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "pasta": "src/components/dashboard",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 57
+    "mudancas": 58
    },
    {
     "pasta": "src/hooks/race",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5240,
   "arquivos_codigo": 3628,
-  "linhas_codigo": 594479,
+  "linhas_codigo": 594523,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1626,
-   "linhas": 244603
+   "linhas": 244639
   },
   "src/config": {
    "arquivos": 7,
@@ -676,7 +676,7 @@
   },
   "src/hooks": {
    "arquivos": 793,
-   "linhas": 94806
+   "linhas": 94814
   },
   "src/integrations": {
    "arquivos": 5,

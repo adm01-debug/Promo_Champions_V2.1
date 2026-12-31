@@ -12632,7 +12632,7 @@
     "useMoveDeal",
     "usePipelineDeals"
    ],
-   "linhas": 246,
+   "linhas": 248,
    "dominio": "hooks",
    "tabelas": [
     "sales"
@@ -13529,7 +13529,7 @@
     "useProspectingFunnel",
     "useSDRMetrics"
    ],
-   "linhas": 329,
+   "linhas": 335,
    "dominio": "hooks",
    "tabelas": [
     "lead_scores",

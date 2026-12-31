@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `9cc14c3fba` · branch `main` · 2026-12-31 02:17 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6fc14cb5a9` · branch `main` · 2026-12-31 02:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -3610,7 +3610,6 @@ _nenhum item encontrado_
 | `* Antes a barra de progresso animava sempre para 65%, fixo, sem nenhuma relacao` | `src/components/competitive/temporada.ts` |
 | `Prob. Sucesso: 88%` | `src/components/conversational/ConversationalIntelligenceHub.tsx` |
 | `transition={{ delay: idx * 0.1 }}` | `src/components/conversational/LiveIntelligenceFeed.tsx` |
-| `ofereça o plano trimestral antecipado com 12% off.` | `src/components/conversational/NeuralSentimentTimeline.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/conversational/NeuralSentimentTimeline.tsx` |
 | `duration: 0.5 + Math.random() * 0.5,` | `src/components/conversational/NeuralSoundwave.tsx` |
 | `Ideal: 40–55%` | `src/components/conversational/TalkRatioBar.tsx` |
@@ -3760,7 +3759,6 @@ _nenhum item encontrado_
 | `transition={{ delay: index * 0.1 }}` | `src/components/sales/cadence/CadenceReportPanel.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/sdr/LeadScoreBreakdown.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/sdr/PerformanceCoaching.tsx` |
-| `+24% conversão esperada` | `src/components/sdr/PredictiveSuccessMap.tsx` |
 | `transition={{ delay: index * 0.05 }}` | `src/components/sdr/PredictiveSuccessMap.tsx` |
 | `transition={{ delay: index * 0.1 }}` | `src/components/sdr/SDRIntelligenceHighlights.tsx` |
 | `transition={{ delay: i * 0.1 }}` | `src/components/sdr/SDRSequenceOrchestrator.tsx` |
@@ -3819,7 +3817,9 @@ _nenhum item encontrado_
 | `upside: agg.total_pipeline * 0.7, // Simplified logic for upside` | `src/hooks/pipeline/usePipelineHealthScore.ts` |
 | `// Checkpoint: 25/50/75/100% do progresso` | `src/hooks/race/useRaceAudioEngine.ts` |
 | `const t = now + i * 0.08;` | `src/hooks/race/useRaceSounds.ts` |
-| … +116 linhas — lista completa em `context.json` | |
+| `const t = now + i * 0.15;` | `src/hooks/race/useRaceSounds.ts` |
+| `const t = now + i * 0.22;` | `src/hooks/race/useRaceSounds.ts` |
+| … +114 linhas — lista completa em `context.json` | |
 
 ## H. Parâmetros de negócio (constantes, prazos, limites)
 
@@ -5830,6 +5830,7 @@ _nenhum item encontrado_
 | * Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */ | `src/components/comercial/FilaDeExcecoesDeFrete.tsx` |
 | trilha: aprovar ou recusar uma exceção de prazo não deixava rastro visível de quem | `src/components/comercial/HistoricoDaExcecao.tsx` |
 | * Market Intel da Arena: mostra apenas dados reais de concorrentes | `src/components/competitive/FeatureComparison.tsx` |
+| objecao, inclusive prazo e concorrencia (N006 da auditoria de 05/12). | `src/components/conversational/NeuralSentimentTimeline.tsx` |
 | * Escolhe a mencao a concorrente que o cartao de battle card deve usar numa | `src/components/conversational/intentHelpers.ts` |
 | * Regra: entre as mencoes que tem battle_card_id, vence a mais proxima do | `src/components/conversational/intentHelpers.ts` |
 | Era "Validar Health Score": não existe validação de health de conta | `src/components/customer-success/CustomerSuccessHub.tsx` |
@@ -6082,5 +6083,4 @@ _nenhum item encontrado_
 | `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
 | Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra. | `src/hooks/orders/useAlteracaoPedido.ts` |
 | (decisão do dono, 15/12/2026). Quantidade, permissão e fase do pedido são | `src/hooks/orders/useEnvioParcial.ts` |
-| * Lista somente pedidos existentes e autorizados pelas políticas RLS. | `src/hooks/orders/useOrderTracking.ts` |
-| … +736 linhas — lista completa em `context.json` | |
+| … +737 linhas — lista completa em `context.json` | |

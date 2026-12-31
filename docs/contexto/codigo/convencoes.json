@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(conversacional): recomendação da objeção usa a categoria real (#1965)",
+   "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)",
+   "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)",
    "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)",
-   "fix(banco): voltas das migrations 368, 369 e 375 (#1959)",
-   "docs(garimpo): veredito dos 9 itens que so diziam 'arquivo ausente' (G030 a G038) (#1961)",
-   "infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)",
-   "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)"
+   "fix(banco): voltas das migrations 368, 369 e 375 (#1959)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",
