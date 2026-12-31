@@ -18922,18 +18922,18 @@ CREATE OR REPLACE FUNCTION public.handle_stock_management()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('won', 'closed')
+    IF NEW.status IN ('completed', 'won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
             updated_at = now()
         WHERE id = NEW.product_id;
     ELSIF TG_OP = 'UPDATE'
-          AND OLD.status IN ('won', 'closed')
-          AND NEW.status NOT IN ('won', 'closed')
+          AND OLD.status IN ('completed', 'won', 'closed')
+          AND NEW.status NOT IN ('completed', 'won', 'closed')
           AND COALESCE(OLD.stock_reduced, false)
           AND OLD.product_id IS NOT NULL THEN
         UPDATE public.products
@@ -20176,10 +20176,10 @@ CREATE OR REPLACE FUNCTION public.manage_stock_on_sale()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('won', 'closed')
+    IF NEW.status IN ('completed', 'won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
@@ -55849,18 +55849,18 @@ CREATE OR REPLACE FUNCTION public.handle_stock_management()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('won', 'closed')
+    IF NEW.status IN ('completed', 'won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
             updated_at = now()
         WHERE id = NEW.product_id;
     ELSIF TG_OP = 'UPDATE'
-          AND OLD.status IN ('won', 'closed')
-          AND NEW.status NOT IN ('won', 'closed')
+          AND OLD.status IN ('completed', 'won', 'closed')
+          AND NEW.status NOT IN ('completed', 'won', 'closed')
           AND COALESCE(OLD.stock_reduced, false)
           AND OLD.product_id IS NOT NULL THEN
         UPDATE public.products
@@ -57103,10 +57103,10 @@ CREATE OR REPLACE FUNCTION public.manage_stock_on_sale()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('won', 'closed')
+    IF NEW.status IN ('completed', 'won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
