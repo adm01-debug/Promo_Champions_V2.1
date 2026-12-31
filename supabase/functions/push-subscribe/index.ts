@@ -11,6 +11,7 @@ import {
   getUserClient,
   UnauthorizedError,
 } from "../_shared/auth-client.ts";
+import { errorEnvelope } from "../_shared/http-envelope.ts";
 
 Deno.serve(
   withRequestId("push-subscribe", async (req, ctx) => {
@@ -19,14 +20,14 @@ Deno.serve(
       return new Response(null, { headers: corsHeaders });
     }
 
-    const json = (data: unknown, status = 200) =>
+    const json = (data: unknown) =>
       new Response(
         JSON.stringify({ ...(data as object), request_id: ctx.requestId }),
-        {
-          status,
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        },
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+
+    const recusar = (message: string, details?: unknown) =>
+      errorEnvelope("BAD_REQUEST", message, { requestId: ctx.requestId, details });
 
     try {
       // Bypass de RLS necessário: o upsert em push_subscriptions já é
@@ -37,7 +38,7 @@ Deno.serve(
 
       const body = await req.json().catch(() => null);
       if (!body || typeof body !== "object" || Array.isArray(body)) {
-        return json({ error: "invalid_json_body" }, 400);
+        return recusar("invalid_json_body");
       }
 
       const actionErrors = collectErrors([
@@ -49,7 +50,7 @@ Deno.serve(
         ),
       ]);
       if (actionErrors.length) {
-        return json({ error: "dados_invalidos", details: actionErrors }, 400);
+        return recusar("dados_invalidos", actionErrors);
       }
 
       const { subscription, user_id, action } = body as {
@@ -74,7 +75,7 @@ Deno.serve(
         caller = await getUserClient(req);
       } catch (error) {
         if (error instanceof UnauthorizedError) {
-          return json({ error: "Unauthorized" }, 401);
+          return errorEnvelope("UNAUTHORIZED", "Unauthorized", { requestId: ctx.requestId });
         }
         throw error;
       }
@@ -84,12 +85,13 @@ Deno.serve(
         validateUUID(user_id, "user_id", true),
       ]);
       if (userIdErrors.length) {
-        return json({ error: "dados_invalidos", details: userIdErrors }, 400);
+        return recusar("dados_invalidos", userIdErrors);
       }
       if (user_id !== callerUserId) {
-        return json(
-          { error: "Forbidden: cannot manage another user's subscription" },
-          403,
+        return errorEnvelope(
+          "FORBIDDEN",
+          "Forbidden: cannot manage another user's subscription",
+          { requestId: ctx.requestId },
         );
       }
 
@@ -113,10 +115,7 @@ Deno.serve(
           }),
         ]);
         if (subscriptionErrors.length) {
-          return json(
-            { error: "dados_invalidos", details: subscriptionErrors },
-            400,
-          );
+          return recusar("dados_invalidos", subscriptionErrors);
         }
         const validSubscription = subscription as {
           endpoint: string;
@@ -152,7 +151,7 @@ Deno.serve(
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "Unknown error";
       ctx.log("error", "push_subscribe_failed", { error: message });
-      return json({ error: message }, 500);
+      return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId: ctx.requestId });
     }
   }),
 );

@@ -1,6 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from "../_shared/request-id.ts";
+import { errorEnvelope, type ValidationFieldError, validationErrorEnvelope } from "../_shared/http-envelope.ts";
 
 const SLOW_QUERY_THRESHOLD_MS = 3000;
 const VERY_SLOW_QUERY_THRESHOLD_MS = 8000;
@@ -191,7 +192,32 @@ function resolveSelectColumns(
   return { columns: requested.join(',') };
 }
 
-Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
+const TIPOS_DE_FILTRO = ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'like', 'ilike', 'in', 'order'];
+
+/**
+ * Filtro fora do formato era pulado em silêncio e a operação alcançava mais
+ * linhas do que o pedido. `update` e `delete` só aplicam `eq`, então neles
+ * qualquer outro tipo também é recusado.
+ */
+function validarFiltros(filters: unknown, operation: string): ValidationFieldError[] {
+  if (!filters) return [];
+  if (!Array.isArray(filters)) return [{ field: 'filters', message: 'filters deve ser uma lista' }];
+  const tipos = operation === 'select' ? TIPOS_DE_FILTRO : ['eq'];
+  return filters.flatMap((f, i) => {
+    if (!tipos.includes(f?.type)) {
+      return [{ field: `filters.${i}.type`, message: `type deve ser um de: ${tipos.join(', ')}` }];
+    }
+    if (typeof f.column !== 'string' || !f.column) {
+      return [{ field: `filters.${i}.column`, message: 'column é obrigatório' }];
+    }
+    if (f.type === 'in' && !Array.isArray(f.value)) {
+      return [{ field: `filters.${i}.value`, message: 'value do filtro in deve ser uma lista' }];
+    }
+    return [];
+  });
+}
+
+Deno.serve(withRequestId("external-db-bridge", async (req, { requestId }) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
@@ -200,10 +226,7 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
   // Require authentication — this function proxies arbitrary queries to an external database
   const authHeader = req.headers.get('Authorization');
   if (!authHeader) {
-    return new Response(JSON.stringify({ error: 'Authorization header required' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorEnvelope('UNAUTHORIZED', 'Authorization header required', { requestId });
   }
   const localUrl = Deno.env.get('SUPABASE_URL')!;
   const localAnon = Deno.env.get('SUPABASE_ANON_KEY')!;
@@ -215,10 +238,7 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
     error: authError,
   } = await authClient.auth.getUser();
   if (authError || !user) {
-    return new Response(JSON.stringify({ error: 'Invalid or expired token' }), {
-      status: 401,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorEnvelope('UNAUTHORIZED', 'Invalid or expired token', { requestId });
   }
   const userId = user.id;
 
@@ -231,16 +251,10 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
   );
   if (roleError) {
     console.error('external-db-bridge role check failed:', roleError.message);
-    return new Response(JSON.stringify({ error: 'authorization_unavailable' }), {
-      status: 503,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', { status: 503, requestId });
   }
   if (!isAdminOrManager) {
-    return new Response(JSON.stringify({ error: 'forbidden' }), {
-      status: 403,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorEnvelope('FORBIDDEN', 'forbidden', { requestId });
   }
 
   try {
@@ -258,24 +272,19 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
 
     // Validate table against allowlist to prevent arbitrary data exfiltration
     if (table && !ALLOWED_TABLES.has(table)) {
-      return new Response(
-        JSON.stringify({
-          error: `Table '${table}' is not accessible through this bridge`,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return errorEnvelope('BAD_REQUEST', `Table '${table}' is not accessible through this bridge`, { requestId });
     }
 
     // Validate rpcName against allowlist — rpc livre equivale a SQL arbitrário
     // no banco externo. A lista vem de EXTERNAL_BRIDGE_ALLOWED_RPCS (vazia por
     // padrão: nenhum RPC é permitido até ser habilitado explicitamente).
     if (operation === 'rpc' && (!rpcName || !RPC_NAME_RE.test(rpcName) || !ALLOWED_RPCS.has(rpcName))) {
-      return new Response(
-        JSON.stringify({
-          error: `RPC '${rpcName ?? ''}' is not accessible through this bridge`,
-        }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      );
+      return errorEnvelope('BAD_REQUEST', `RPC '${rpcName ?? ''}' is not accessible through this bridge`, { requestId });
+    }
+
+    if (['select', 'update', 'delete'].includes(operation)) {
+      const filtrosInvalidos = validarFiltros(filters, operation);
+      if (filtrosInvalidos.length > 0) return validationErrorEnvelope(filtrosInvalidos, { requestId });
     }
 
     // Connect to external DB
@@ -283,20 +292,14 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
     const externalKey = Deno.env.get('EXTERNAL_SUPABASE_ANON_KEY');
 
     if (!externalUrl || !externalKey) {
-      return new Response(JSON.stringify({ error: 'External database not configured' }), {
-        status: 500,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return errorEnvelope('INTERNAL_ERROR', 'External database not configured', { requestId });
     }
 
     const externalClient = createClient(externalUrl, externalKey);
 
     const resolvedColumns = resolveSelectColumns(table, columns);
     if ('error' in resolvedColumns) {
-      return new Response(JSON.stringify({ error: resolvedColumns.error }), {
-        status: 400,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return errorEnvelope('BAD_REQUEST', resolvedColumns.error, { requestId });
     }
     const selectColumns = resolvedColumns.columns;
     const queryLimit = limit || 100;
@@ -356,10 +359,7 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
       });
 
       if (selectError) {
-        return new Response(JSON.stringify({ error: selectError.message }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return errorEnvelope('BAD_REQUEST', selectError.message, { requestId });
       }
 
       return new Response(
@@ -397,10 +397,7 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
       });
 
       if (rpcError) {
-        return new Response(JSON.stringify({ error: rpcError.message }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return errorEnvelope('BAD_REQUEST', rpcError.message, { requestId });
       }
 
       return new Response(JSON.stringify({ data: rpcData, duration_ms: durationMs }), {
@@ -453,10 +450,7 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
       });
 
       if (result.error) {
-        return new Response(JSON.stringify({ error: result.error.message }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
+        return errorEnvelope('BAD_REQUEST', result.error.message, { requestId });
       }
 
       return new Response(
@@ -467,15 +461,12 @@ Deno.serve(withRequestId("external-db-bridge", async (req, _ctx) => {
       );
     }
 
-    return new Response(JSON.stringify({ error: `Unknown operation: ${operation}` }), {
-      status: 400,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    return errorEnvelope('BAD_REQUEST', `Unknown operation: ${operation}`, { requestId });
   } catch (err) {
     console.error('Bridge error:', err);
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-    });
+    if (err instanceof SyntaxError) {
+      return errorEnvelope('BAD_REQUEST', 'O corpo deve ser um objeto JSON', { requestId });
+    }
+    return errorEnvelope('INTERNAL_ERROR', 'internal_error', { requestId });
   }
 }));
