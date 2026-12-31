@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `91f0343b03` · branch `main` · 2026-12-31 23:09 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14a90ab2ac` · branch `main` · 2026-12-31 23:26 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2728,7 +2728,7 @@ _nenhum item encontrado_
   ```
 - **RankingTab({ ranking, leader, formatCurrency, }: RankingTabProps)** — `src/components/ranking/RankingTab.tsx`
   ```
-  const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className="space-y-8"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10" > <RankingPodium top3={top3} /> </motion.div> )} {/* Rankin …
+  const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className="space-y-8"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8" > <RankingPodium top3={top3} /> </motion.div> )} {/* Ranking …
   ```
 - **gerar()** — `src/components/reporting/ReportLinksPanel.tsx`
   ```

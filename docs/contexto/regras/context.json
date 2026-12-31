@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
+  "sha": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 23:09 UTC",
-  "files_total": 5290,
-  "code_files": 4820,
-  "code_lines": 698829
+  "generated_at": "2026-12-31 23:26 UTC",
+  "files_total": 5291,
+  "code_files": 4821,
+  "code_lines": 699009
  },
  "version": "1.3.2",
- "facts_hash": "cb7d2e7f95c79660",
+ "facts_hash": "7290d722c2f6f7a7",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1863,
+   ".tsx": 1864,
    ".ts": 1684,
    ".sql": 1170,
    ".mjs": 92,
@@ -128694,7 +128694,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "",
@@ -128796,7 +128796,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 58
+    "deps_count": 59
    },
    {
     "path": "",
@@ -128805,7 +128805,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -128816,7 +128816,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 19
    },
    {
     "path": "",
@@ -128842,7 +128842,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "",
@@ -128868,7 +128868,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "",
@@ -128925,7 +128925,7 @@
      "toggle_workflow_active",
      "validate_session"
     ],
-    "deps_count": 78
+    "deps_count": 79
    },
    {
     "path": "",
@@ -128934,7 +128934,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 11
+    "deps_count": 12
    },
    {
     "path": "",
@@ -128952,7 +128952,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "",
@@ -128973,7 +128973,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 18
+    "deps_count": 19
    },
    {
     "path": "",
@@ -128982,7 +128982,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "",
@@ -128991,7 +128991,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 9
+    "deps_count": 10
    },
    {
     "path": "",
@@ -129014,7 +129014,7 @@
      "anonymize_data_subject",
      "anonymize_jsonb_pii"
     ],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "",
@@ -129042,7 +129042,7 @@
      "get_campaign_recovery_rates",
      "get_recovery_by_failure_type"
     ],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "",
@@ -129092,7 +129092,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "",
@@ -129148,7 +129148,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 33
+    "deps_count": 34
    },
    {
     "path": "",
@@ -129189,7 +129189,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 108
+    "deps_count": 109
    },
    {
     "path": "",
@@ -129219,7 +129219,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 32
+    "deps_count": 33
    },
    {
     "path": "",
@@ -129246,7 +129246,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "",
@@ -129263,7 +129263,7 @@
      "log_audit_event",
      "restore_deleted_record"
     ],
-    "deps_count": 23
+    "deps_count": 24
    },
    {
     "path": "",
@@ -129338,7 +129338,7 @@
      "get_current_salesperson_id",
      "toggle_workflow_active"
     ],
-    "deps_count": 36
+    "deps_count": 37
    },
    {
     "path": "",
@@ -129410,7 +129410,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 26
    },
    {
     "path": "",
@@ -129441,7 +129441,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "",
@@ -129488,7 +129488,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -129560,7 +129560,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "",
@@ -129585,7 +129585,7 @@
      "bi_vendas_por_status",
      "fn_commission_rates_for_salespeople"
     ],
-    "deps_count": 23
+    "deps_count": 24
    },
    {
     "path": "",
@@ -129601,7 +129601,7 @@
      "bi_vendas_por_status",
      "fn_commission_rates_for_salespeople"
     ],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "",
@@ -129618,7 +129618,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 32
+    "deps_count": 33
    },
    {
     "path": "",
@@ -129627,7 +129627,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 11
+    "deps_count": 12
    },
    {
     "path": "",
@@ -129729,7 +129729,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "",
@@ -129742,7 +129742,7 @@
      "create-stagnant-tasks"
     ],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "",
@@ -129757,7 +129757,7 @@
     "rpc_transitive": [
      "merge_clients"
     ],
-    "deps_count": 21
+    "deps_count": 22
    },
    {
     "path": "",
@@ -129778,7 +129778,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "",
@@ -129824,7 +129824,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "",
@@ -129845,7 +129845,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "",
@@ -129870,7 +129870,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 28
+    "deps_count": 29
    },
    {
     "path": "",
@@ -129879,7 +129879,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -129901,7 +129901,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 34
+    "deps_count": 35
    },
    {
     "path": "",
@@ -129933,7 +129933,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "",
@@ -129945,7 +129945,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "",
@@ -130001,7 +130001,7 @@
      "fn_icp_sincronizar_faltantes",
      "merge_clients"
     ],
-    "deps_count": 35
+    "deps_count": 36
    },
    {
     "path": "",
@@ -130027,7 +130027,7 @@
      "log_audit_event",
      "merge_clients"
     ],
-    "deps_count": 23
+    "deps_count": 24
    },
    {
     "path": "",
@@ -130066,7 +130066,7 @@
      "record_successful_login_attempt",
      "send_notification"
     ],
-    "deps_count": 25
+    "deps_count": 26
    },
    {
     "path": "",
@@ -130136,7 +130136,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 37
+    "deps_count": 38
    },
    {
     "path": "",
@@ -130166,7 +130166,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 42
+    "deps_count": 43
    },
    {
     "path": "",
@@ -130237,7 +130237,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "",
@@ -130256,7 +130256,7 @@
      "calculate_account_score",
      "get_current_salesperson_id"
     ],
-    "deps_count": 18
+    "deps_count": 19
    },
    {
     "path": "",
@@ -130320,7 +130320,7 @@
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
-    "deps_count": 18
+    "deps_count": 19
    },
    {
     "path": "",
@@ -130349,7 +130349,7 @@
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "",
@@ -130372,7 +130372,7 @@
      "route_unassigned_client_portfolio",
      "update_client_portfolio_status"
     ],
-    "deps_count": 50
+    "deps_count": 51
    },
    {
     "path": "",
@@ -130410,7 +130410,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "",
@@ -130439,7 +130439,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "",
@@ -130453,7 +130453,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "",
@@ -130524,7 +130524,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "",
@@ -130549,7 +130549,7 @@
      "fn_commission_rate_for",
      "fn_commission_rates_for_salespeople"
     ],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "",
@@ -130577,7 +130577,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "",
@@ -130684,7 +130684,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 58
+    "deps_count": 59
    },
    {
     "path": "",
@@ -130798,7 +130798,7 @@
      "bi_atividades_por_dia",
      "fn_activity_counts_by_salesperson"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "",
@@ -130815,7 +130815,7 @@
     "rpc_transitive": [
      "get_historical_benchmark"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "",
@@ -130833,7 +130833,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -130876,7 +130876,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "",
@@ -130906,7 +130906,7 @@
     "rpc_transitive": [
      "check_sla_violations"
     ],
-    "deps_count": 20
+    "deps_count": 21
    },
    {
     "path": "",
@@ -130958,7 +130958,7 @@
      "scheduled-report-trigger"
     ],
     "rpc_transitive": [],
-    "deps_count": 28
+    "deps_count": 29
    },
    {
     "path": "",
@@ -131000,7 +131000,7 @@
      "verify_and_enable_sms",
      "verify_mfa_code"
     ],
-    "deps_count": 44
+    "deps_count": 45
    },
    {
     "path": "",
@@ -131047,7 +131047,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 68
+    "deps_count": 69
    },
    {
     "path": "",
@@ -131097,7 +131097,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 77
+    "deps_count": 78
    },
    {
     "path": "",
@@ -131132,7 +131132,7 @@
      "bi_vendas_por_status",
      "fn_commission_rates_for_salespeople"
     ],
-    "deps_count": 35
+    "deps_count": 36
    },
    {
     "path": "",
@@ -131144,7 +131144,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 11
+    "deps_count": 12
    },
    {
     "path": "",
@@ -131224,7 +131224,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 72
+    "deps_count": 73
    },
    {
     "path": "",
@@ -131260,7 +131260,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 76
+    "deps_count": 77
    },
    {
     "path": "",
@@ -131292,7 +131292,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "",
@@ -131313,7 +131313,7 @@
      "generate-loss-coaching"
     ],
     "rpc_transitive": [],
-    "deps_count": 40
+    "deps_count": 41
    },
    {
     "path": "",
@@ -131346,7 +131346,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 44
+    "deps_count": 45
    },
    {
     "path": "",
@@ -131360,7 +131360,7 @@
      "workflow-executor"
     ],
     "rpc_transitive": [],
-    "deps_count": 19
+    "deps_count": 20
    },
    {
     "path": "*, /dashboard/*",
@@ -131402,7 +131402,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 29
+    "deps_count": 30
    },
    {
     "path": "/acesso-negado",
@@ -131439,7 +131439,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "/acompanhamento-pedidos/:id",
@@ -131499,7 +131499,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 63
+    "deps_count": 64
    },
    {
     "path": "/agenda",
@@ -131522,7 +131522,7 @@
      "get_current_salesperson_id",
      "merge_clients"
     ],
-    "deps_count": 36
+    "deps_count": 37
    },
    {
     "path": "/agentes",
@@ -131536,7 +131536,7 @@
     "rpc_transitive": [
      "approve_agent_run"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "/alteracoes-de-pedido",
@@ -131579,7 +131579,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 35
+    "deps_count": 36
    },
    {
     "path": "/arena",
@@ -131673,7 +131673,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 50
+    "deps_count": 51
    },
    {
     "path": "/atividades",
@@ -131714,7 +131714,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 86
+    "deps_count": 87
    },
    {
     "path": "/auth",
@@ -131777,7 +131777,7 @@
     "rpc_transitive": [
      "get_monthly_sales_benchmark"
     ],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "/bi-closer",
@@ -131892,7 +131892,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "/cadencias",
@@ -131953,7 +131953,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 103
+    "deps_count": 104
    },
    {
     "path": "/calendario",
@@ -132014,7 +132014,7 @@
      "merge_clients",
      "update_lead_score"
     ],
-    "deps_count": 90
+    "deps_count": 91
    },
    {
     "path": "/closer",
@@ -132046,7 +132046,7 @@
      "record_successful_login_attempt",
      "transition_sale_status"
     ],
-    "deps_count": 48
+    "deps_count": 49
    },
    {
     "path": "/comissoes",
@@ -132072,7 +132072,7 @@
      "record_successful_login_attempt",
      "transition_commission_status"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "/competencias",
@@ -132099,7 +132099,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 23
+    "deps_count": 24
    },
    {
     "path": "/configuracoes",
@@ -132193,7 +132193,7 @@
      "verify_mfa_code",
      "verify_reauth_request"
     ],
-    "deps_count": 132
+    "deps_count": 133
    },
    {
     "path": "/conversational-intelligence",
@@ -132223,7 +132223,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 37
+    "deps_count": 38
    },
    {
     "path": "/conversational-intelligence/insights",
@@ -132439,7 +132439,7 @@
      "create_winloss_webhook_subscription",
      "mark_entity_for_reindex"
     ],
-    "deps_count": 222
+    "deps_count": 223
    },
    {
     "path": "/desafios",
@@ -132471,7 +132471,7 @@
      "record_successful_login_attempt",
      "sync_challenge_progress"
     ],
-    "deps_count": 39
+    "deps_count": 40
    },
    {
     "path": "/desafios-diarios",
@@ -132500,7 +132500,7 @@
      "record_successful_login_attempt",
      "sync_challenge_progress"
     ],
-    "deps_count": 27
+    "deps_count": 28
    },
    {
     "path": "/docs",
@@ -132509,7 +132509,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 22
+    "deps_count": 23
    },
    {
     "path": "/email-tracking",
@@ -132564,7 +132564,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 26
    },
    {
     "path": "/engagement/abm/:accountId",
@@ -132614,7 +132614,7 @@
     "rpc_transitive": [
      "get_bulk_job_summary"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "/engagement/dialer",
@@ -132656,7 +132656,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 44
+    "deps_count": 45
    },
    {
     "path": "/engagement/email-scoring",
@@ -132672,7 +132672,7 @@
     "rpc_transitive": [
      "get_engagement_leaderboard"
     ],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "/engagement/send-time",
@@ -132704,7 +132704,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 26
+    "deps_count": 27
    },
    {
     "path": "/follow-up",
@@ -132744,7 +132744,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "/gamificacao/badges",
@@ -132770,7 +132770,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "/health-score",
@@ -132801,7 +132801,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 25
+    "deps_count": 26
    },
    {
     "path": "/inteligencia",
@@ -132901,7 +132901,7 @@
      "record_successful_login_attempt",
      "update_client_portfolio_status"
     ],
-    "deps_count": 60
+    "deps_count": 61
    },
    {
     "path": "/lead-scoring",
@@ -132987,7 +132987,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 10
+    "deps_count": 11
    },
    {
     "path": "/meu-assistente",
@@ -133023,7 +133023,7 @@
      "refresh_session",
      "validate_session"
     ],
-    "deps_count": 43
+    "deps_count": 44
    },
    {
     "path": "/meus-pedidos/:id",
@@ -133047,7 +133047,7 @@
      "pedido_item_definir_gravacao",
      "pedido_quem_grava"
     ],
-    "deps_count": 24
+    "deps_count": 25
    },
    {
     "path": "/minhas-premiacoes",
@@ -133058,7 +133058,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "/momentos-criticos",
@@ -133073,7 +133073,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 15
+    "deps_count": 16
    },
    {
     "path": "/multichannel",
@@ -133145,7 +133145,7 @@
      "record_successful_login_attempt",
      "send_notification"
     ],
-    "deps_count": 64
+    "deps_count": 65
    },
    {
     "path": "/nps",
@@ -133158,7 +133158,7 @@
     "rpc_transitive": [
      "get_current_salesperson_id"
     ],
-    "deps_count": 16
+    "deps_count": 17
    },
    {
     "path": "/onboarding-tracking",
@@ -133177,7 +133177,7 @@
      "calculate_account_score",
      "get_current_salesperson_id"
     ],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "/orcamentos",
@@ -133237,7 +133237,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 79
+    "deps_count": 80
    },
    {
     "path": "/perfil-gamer",
@@ -133283,7 +133283,7 @@
      "nlq-query"
     ],
     "rpc_transitive": [],
-    "deps_count": 17
+    "deps_count": 18
    },
    {
     "path": "/pipeline",
@@ -133340,7 +133340,7 @@
      "transition_sale_status",
      "update_own_sale"
     ],
-    "deps_count": 104
+    "deps_count": 105
    },
    {
     "path": "/produtos",
@@ -133369,7 +133369,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 45
+    "deps_count": 46
    },
    {
     "path": "/race-arena/tv",
@@ -133413,7 +133413,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 36
+    "deps_count": 37
    },
    {
     "path": "/relatorios-custom, /relatorios-custom/:id",
@@ -133437,7 +133437,7 @@
     "rpc_transitive": [
      "get_embedded_report_by_token"
     ],
-    "deps_count": 51
+    "deps_count": 52
    },
    {
     "path": "/relatorios-custom/link/:token",
@@ -133481,7 +133481,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 28
+    "deps_count": 29
    },
    {
     "path": "/relatorios/vendas",
@@ -133585,7 +133585,7 @@
      "register_voice_recording_consent",
      "revoke_voice_recording_consent"
     ],
-    "deps_count": 127
+    "deps_count": 128
    },
    {
     "path": "/tarefas",
@@ -133627,7 +133627,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 71
+    "deps_count": 72
    },
    {
     "path": "/team-activity",
@@ -133636,7 +133636,7 @@
     "tables_transitive": [],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "/territorios",
@@ -133648,7 +133648,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 13
+    "deps_count": 14
    },
    {
     "path": "/top-produtos",
@@ -133660,7 +133660,7 @@
     ],
     "invokes_transitive": [],
     "rpc_transitive": [],
-    "deps_count": 14
+    "deps_count": 15
    },
    {
     "path": "/vendas",
@@ -133723,7 +133723,7 @@
      "record_successful_login_attempt",
      "update_own_sale"
     ],
-    "deps_count": 106
+    "deps_count": 107
    },
    {
     "path": "/vendedor/:id",
@@ -133792,7 +133792,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 30
+    "deps_count": 31
    },
    {
     "path": "/win-loss-intelligence",
@@ -140746,7 +140746,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1633,
+  "components_count": 1634,
   "hooks": [
    {
     "name": "useContacts",
@@ -145979,8 +145979,8 @@
   },
   {
    "module": "src/components",
-   "files": 1633,
-   "lines": 245236,
+   "files": 1634,
+   "lines": 245260,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -147072,7 +147072,7 @@
   {
    "module": "src/pages",
    "files": 257,
-   "lines": 59259,
+   "lines": 59415,
    "tables": [
     "achievements",
     "activities",
@@ -165945,7 +165945,7 @@
    },
    {
     "file": "src/pages/Orcamentos.tsx",
-    "msg": "\n                          className="
+    "msg": "\n                              className="
    },
    {
     "file": "src/pages/RaceArenaView.tsx",
@@ -214590,7 +214590,7 @@
     "file": "src/components/ranking/RankingTab.tsx",
     "name": "RankingTab",
     "params": "{ ranking, leader, formatCurrency, }: RankingTabProps",
-    "body": "const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className=\"space-y-8\"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className=\"mb-10\" > <RankingPodium top3={top3} /> </motion.div> )} {/* Rankin …"
+    "body": "const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className=\"space-y-8\"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className=\"mb-8\" > <RankingPodium top3={top3} /> </motion.div> )} {/* Ranking …"
    },
    {
     "file": "src/components/reporting/ReportLinksPanel.tsx",
@@ -336184,7 +336184,7 @@
   },
   "src/components/competitive/LiveScoreboard.tsx": {
    "path": "src/components/competitive/LiveScoreboard.tsx",
-   "lines": 316,
+   "lines": 317,
    "exports": [
     "const LiveScoreboard"
    ],
@@ -337054,7 +337054,7 @@
   },
   "src/components/conversational/ConversationalIntelligenceHub.tsx": {
    "path": "src/components/conversational/ConversationalIntelligenceHub.tsx",
-   "lines": 623,
+   "lines": 616,
    "exports": [
     "const ConversationalIntelligenceHub"
    ],
@@ -342306,7 +342306,7 @@
   },
   "src/components/lead-scoring/LeadScoreExplainCard.tsx": {
    "path": "src/components/lead-scoring/LeadScoreExplainCard.tsx",
-   "lines": 403,
+   "lines": 398,
    "exports": [
     "const LeadScoreExplainCard"
    ]
@@ -346046,7 +346046,7 @@
   },
   "src/components/race/DailyBriefingModal.tsx": {
    "path": "src/components/race/DailyBriefingModal.tsx",
-   "lines": 202,
+   "lines": 198,
    "exports": [
     "function DailyBriefingModal"
    ],
@@ -347538,7 +347538,7 @@
     {
      "name": "RankingTab",
      "params": "{ ranking, leader, formatCurrency, }: RankingTabProps",
-     "body": "const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className=\"space-y-8\"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className=\"mb-10\" > <RankingPodium top3={top3} /> </motion.div> )} {/* Rankin …"
+     "body": "const top3 = ranking.slice(0, 3).map(p => ({ id: p.id, name: p.name, avatar_url: p.avatar_url, totalSales: p.totalSales, completedSales: p.dealsCount, goalProgress: leader ? (p.totalSales / leader.totalSales) * 100 : 100, })); const others = ranking.slice(3); return ( <div className=\"space-y-8\"> {/* Cinematic Podium */} {ranking.length >= 3 && ( <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className=\"mb-8\" > <RankingPodium top3={top3} /> </motion.div> )} {/* Ranking …"
     }
    ],
    "percents": [
@@ -348230,7 +348230,7 @@
   },
   "src/components/revenue-intelligence/CoverageRatioGauge.tsx": {
    "path": "src/components/revenue-intelligence/CoverageRatioGauge.tsx",
-   "lines": 92,
+   "lines": 90,
    "exports": [
     "const CoverageRatioGauge"
    ]
@@ -351450,6 +351450,13 @@
     "function ICPBadge"
    ]
   },
+  "src/components/shared/PageHeader.tsx": {
+   "path": "src/components/shared/PageHeader.tsx",
+   "lines": 46,
+   "exports": [
+    "function PageHeader"
+   ]
+  },
   "src/components/shared/StatusBadge.tsx": {
    "path": "src/components/shared/StatusBadge.tsx",
    "lines": 23,
@@ -352220,7 +352227,7 @@
   },
   "src/components/vendedor/RunRateProjectionCard.tsx": {
    "path": "src/components/vendedor/RunRateProjectionCard.tsx",
-   "lines": 309,
+   "lines": 304,
    "exports": [
     "const RunRateProjectionCard"
    ],
@@ -386742,14 +386749,14 @@
   },
   "src/pages/ABCAnalysisPage.tsx": {
    "path": "src/pages/ABCAnalysisPage.tsx",
-   "lines": 39,
+   "lines": 40,
    "exports": [
     "function ABCAnalysisPage"
    ]
   },
   "src/pages/AIAgents.tsx": {
    "path": "src/pages/AIAgents.tsx",
-   "lines": 127,
+   "lines": 129,
    "exports": [
     "function AIAgents"
    ],
@@ -386770,7 +386777,7 @@
   },
   "src/pages/AccountBasedEngagement.tsx": {
    "path": "src/pages/AccountBasedEngagement.tsx",
-   "lines": 99,
+   "lines": 100,
    "exports": [
     "function AccountBasedEngagement"
    ],
@@ -386794,7 +386801,7 @@
   },
   "src/pages/AccountBasedSelling.tsx": {
    "path": "src/pages/AccountBasedSelling.tsx",
-   "lines": 857,
+   "lines": 859,
    "exports": [
     "function AccountBasedSelling"
    ],
@@ -386862,14 +386869,14 @@
   },
   "src/pages/AcompanhamentoPedidoDetalhe.tsx": {
    "path": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
-   "lines": 211,
+   "lines": 217,
    "exports": [
     "function AcompanhamentoPedidoDetalhe"
    ]
   },
   "src/pages/AcompanhamentoPedidos.tsx": {
    "path": "src/pages/AcompanhamentoPedidos.tsx",
-   "lines": 205,
+   "lines": 203,
    "exports": [
     "function AcompanhamentoPedidos"
    ],
@@ -386888,7 +386895,7 @@
   },
   "src/pages/AdminAlertasChurn.tsx": {
    "path": "src/pages/AdminAlertasChurn.tsx",
-   "lines": 574,
+   "lines": 577,
    "exports": [
     "default AdminAlertasChurn"
    ],
@@ -387021,7 +387028,7 @@
   },
   "src/pages/AdminComissoes.tsx": {
    "path": "src/pages/AdminComissoes.tsx",
-   "lines": 522,
+   "lines": 519,
    "exports": [
     "function AdminComissoes"
    ],
@@ -387065,7 +387072,7 @@
   },
   "src/pages/AdminFilaTarefasAutomaticas.tsx": {
    "path": "src/pages/AdminFilaTarefasAutomaticas.tsx",
-   "lines": 226,
+   "lines": 224,
    "exports": [
     "function AdminFilaTarefasAutomaticas"
    ],
@@ -387115,7 +387122,7 @@
   },
   "src/pages/AdminHistoricoAlertasChurn.tsx": {
    "path": "src/pages/AdminHistoricoAlertasChurn.tsx",
-   "lines": 482,
+   "lines": 484,
    "exports": [
     "default AdminHistoricoAlertasChurn"
    ],
@@ -387190,7 +387197,7 @@
   },
   "src/pages/AdminPremiacoes.tsx": {
    "path": "src/pages/AdminPremiacoes.tsx",
-   "lines": 497,
+   "lines": 504,
    "exports": [
     "function AdminPremiacoes"
    ],
@@ -387216,7 +387223,7 @@
   },
   "src/pages/AdminRegrasInatividade.tsx": {
    "path": "src/pages/AdminRegrasInatividade.tsx",
-   "lines": 233,
+   "lines": 241,
    "exports": [
     "default AdminRegrasInatividade"
    ],
@@ -387249,7 +387256,7 @@
   },
   "src/pages/AdminSaudeSecrets.tsx": {
    "path": "src/pages/AdminSaudeSecrets.tsx",
-   "lines": 149,
+   "lines": 148,
    "exports": [
     "function AdminSaudeSecrets"
    ],
@@ -387277,7 +387284,7 @@
   },
   "src/pages/AdminSolicitacoesTitular.tsx": {
    "path": "src/pages/AdminSolicitacoesTitular.tsx",
-   "lines": 493,
+   "lines": 495,
    "exports": [
     "default AdminSolicitacoesTitular"
    ],
@@ -387348,7 +387355,7 @@
   },
   "src/pages/AdminSupressaoEmails.tsx": {
    "path": "src/pages/AdminSupressaoEmails.tsx",
-   "lines": 407,
+   "lines": 410,
    "exports": [
     "default AdminSupressaoEmails"
    ],
@@ -387394,7 +387401,7 @@
   },
   "src/pages/AdminTelemetria.tsx": {
    "path": "src/pages/AdminTelemetria.tsx",
-   "lines": 426,
+   "lines": 423,
    "exports": [
     "function AdminTelemetriaPage"
    ],
@@ -387471,7 +387478,7 @@
   },
   "src/pages/AlteracoesDePedido.tsx": {
    "path": "src/pages/AlteracoesDePedido.tsx",
-   "lines": 217,
+   "lines": 212,
    "exports": [
     "function AlteracoesDePedido"
    ],
@@ -387481,7 +387488,7 @@
   },
   "src/pages/Analytics.tsx": {
    "path": "src/pages/Analytics.tsx",
-   "lines": 231,
+   "lines": 232,
    "exports": [
     "function Analytics"
    ],
@@ -387489,7 +387496,7 @@
   },
   "src/pages/ApprovalWorkflowsPage.tsx": {
    "path": "src/pages/ApprovalWorkflowsPage.tsx",
-   "lines": 786,
+   "lines": 802,
    "exports": [
     "default ApprovalWorkflowsPage"
    ],
@@ -387542,7 +387549,7 @@
   },
   "src/pages/AskAnything.tsx": {
    "path": "src/pages/AskAnything.tsx",
-   "lines": 106,
+   "lines": 108,
    "exports": [
     "function AskAnything"
    ],
@@ -387552,7 +387559,7 @@
   },
   "src/pages/AssinaturaDigital.tsx": {
    "path": "src/pages/AssinaturaDigital.tsx",
-   "lines": 583,
+   "lines": 588,
    "exports": [
     "function AssinaturaDigital"
    ],
@@ -387610,7 +387617,7 @@
   },
   "src/pages/Assistente.tsx": {
    "path": "src/pages/Assistente.tsx",
-   "lines": 40,
+   "lines": 41,
    "exports": [
     "function Assistente"
    ],
@@ -387618,14 +387625,14 @@
   },
   "src/pages/Atividades.tsx": {
    "path": "src/pages/Atividades.tsx",
-   "lines": 148,
+   "lines": 146,
    "exports": [
     "function Atividades"
    ]
   },
   "src/pages/AuditLogsPage.tsx": {
    "path": "src/pages/AuditLogsPage.tsx",
-   "lines": 307,
+   "lines": 306,
    "exports": [
     "default AuditLogsPage"
    ]
@@ -387679,7 +387686,7 @@
   },
   "src/pages/AutomationBuilder.tsx": {
    "path": "src/pages/AutomationBuilder.tsx",
-   "lines": 851,
+   "lines": 856,
    "exports": [
     "function AutomationBuilder"
    ],
@@ -387785,21 +387792,21 @@
   },
   "src/pages/BadgesGalleryPage.tsx": {
    "path": "src/pages/BadgesGalleryPage.tsx",
-   "lines": 88,
+   "lines": 89,
    "exports": [
     "function BadgesGalleryPage"
    ]
   },
   "src/pages/BulkComposer.tsx": {
    "path": "src/pages/BulkComposer.tsx",
-   "lines": 135,
+   "lines": 136,
    "exports": [
     "function BulkComposerPage"
    ]
   },
   "src/pages/BusinessIntelligencePage.tsx": {
    "path": "src/pages/BusinessIntelligencePage.tsx",
-   "lines": 158,
+   "lines": 161,
    "exports": [
     "function BusinessIntelligencePage"
    ],
@@ -387822,7 +387829,7 @@
   },
   "src/pages/Cadencias.tsx": {
    "path": "src/pages/Cadencias.tsx",
-   "lines": 619,
+   "lines": 622,
    "exports": [
     "function Cadencias"
    ],
@@ -387845,7 +387852,7 @@
   },
   "src/pages/CategoryMetrics.tsx": {
    "path": "src/pages/CategoryMetrics.tsx",
-   "lines": 232,
+   "lines": 233,
    "exports": [
     "default CategoryMetrics"
    ],
@@ -387865,7 +387872,7 @@
   },
   "src/pages/ClientHealthScore.tsx": {
    "path": "src/pages/ClientHealthScore.tsx",
-   "lines": 622,
+   "lines": 624,
    "exports": [
     "default ClientHealthScore"
    ],
@@ -387968,7 +387975,7 @@
   },
   "src/pages/Clientes.tsx": {
    "path": "src/pages/Clientes.tsx",
-   "lines": 477,
+   "lines": 482,
    "exports": [
     "default Clientes"
    ],
@@ -387995,7 +388002,7 @@
   },
   "src/pages/CloserDashboard.tsx": {
    "path": "src/pages/CloserDashboard.tsx",
-   "lines": 236,
+   "lines": 240,
    "exports": [
     "function CloserDashboard"
    ],
@@ -388018,7 +388025,7 @@
   },
   "src/pages/ClosingTimePage.tsx": {
    "path": "src/pages/ClosingTimePage.tsx",
-   "lines": 151,
+   "lines": 152,
    "exports": [
     "function ClosingTimePage"
    ],
@@ -388056,7 +388063,7 @@
   },
   "src/pages/CohortReportPage.tsx": {
    "path": "src/pages/CohortReportPage.tsx",
-   "lines": 48,
+   "lines": 47,
    "exports": [
     "function CohortReportPage"
    ],
@@ -388073,7 +388080,7 @@
   },
   "src/pages/Comissoes.tsx": {
    "path": "src/pages/Comissoes.tsx",
-   "lines": 306,
+   "lines": 308,
    "exports": [
     "function Comissoes"
    ],
@@ -388126,7 +388133,7 @@
   },
   "src/pages/CommissionRules.tsx": {
    "path": "src/pages/CommissionRules.tsx",
-   "lines": 396,
+   "lines": 399,
    "exports": [
     "function CommissionRules"
    ],
@@ -388136,14 +388143,14 @@
   },
   "src/pages/ComparadorPrecos.tsx": {
    "path": "src/pages/ComparadorPrecos.tsx",
-   "lines": 341,
+   "lines": 343,
    "exports": [
     "function ComparadorPrecos"
    ]
   },
   "src/pages/Competencias.tsx": {
    "path": "src/pages/Competencias.tsx",
-   "lines": 240,
+   "lines": 236,
    "exports": [
     "default Competencias"
    ],
@@ -388154,7 +388161,7 @@
   },
   "src/pages/CompetitiveSeasonsAdmin.tsx": {
    "path": "src/pages/CompetitiveSeasonsAdmin.tsx",
-   "lines": 307,
+   "lines": 308,
    "exports": [
     "default CompetitiveSeasonsAdmin"
    ],
@@ -388235,7 +388242,7 @@
   },
   "src/pages/Configuracoes.tsx": {
    "path": "src/pages/Configuracoes.tsx",
-   "lines": 449,
+   "lines": 452,
    "exports": [
     "function Configuracoes"
    ],
@@ -388269,7 +388276,7 @@
   },
   "src/pages/CustomReports.tsx": {
    "path": "src/pages/CustomReports.tsx",
-   "lines": 226,
+   "lines": 233,
    "exports": [
     "function CustomReports"
    ],
@@ -388307,7 +388314,7 @@
   },
   "src/pages/DealIntelligence.tsx": {
    "path": "src/pages/DealIntelligence.tsx",
-   "lines": 145,
+   "lines": 146,
    "exports": [
     "function DealIntelligence"
    ]
@@ -388323,21 +388330,21 @@
   },
   "src/pages/DealVelocityPage.tsx": {
    "path": "src/pages/DealVelocityPage.tsx",
-   "lines": 154,
+   "lines": 152,
    "exports": [
     "function DealVelocityPage"
    ]
   },
   "src/pages/DealsEsquecidos.tsx": {
    "path": "src/pages/DealsEsquecidos.tsx",
-   "lines": 22,
+   "lines": 20,
    "exports": [
     "function DealsEsquecidos"
    ]
   },
   "src/pages/Deduplication.tsx": {
    "path": "src/pages/Deduplication.tsx",
-   "lines": 198,
+   "lines": 201,
    "exports": [
     "default Deduplication"
    ],
@@ -388366,21 +388373,21 @@
   },
   "src/pages/Docs.tsx": {
    "path": "src/pages/Docs.tsx",
-   "lines": 222,
+   "lines": 228,
    "exports": [
     "default DocsPage"
    ]
   },
   "src/pages/EmailAnalyticsPage.tsx": {
    "path": "src/pages/EmailAnalyticsPage.tsx",
-   "lines": 111,
+   "lines": 114,
    "exports": [
     "function EmailAnalyticsPage"
    ]
   },
   "src/pages/EmailEngagementScoring.tsx": {
    "path": "src/pages/EmailEngagementScoring.tsx",
-   "lines": 98,
+   "lines": 101,
    "exports": [
     "function EmailEngagementScoringPage"
    ]
@@ -388444,7 +388451,7 @@
   },
   "src/pages/Estoque.tsx": {
    "path": "src/pages/Estoque.tsx",
-   "lines": 841,
+   "lines": 847,
    "exports": [
     "function Estoque"
    ],
@@ -388463,7 +388470,7 @@
   },
   "src/pages/EvolutionCurvesPage.tsx": {
    "path": "src/pages/EvolutionCurvesPage.tsx",
-   "lines": 118,
+   "lines": 121,
    "exports": [
     "function EvolutionCurvesPage"
    ],
@@ -388476,7 +388483,7 @@
   },
   "src/pages/FeatureFlagsAdmin.tsx": {
    "path": "src/pages/FeatureFlagsAdmin.tsx",
-   "lines": 347,
+   "lines": 350,
    "exports": [
     "default FeatureFlagsAdmin"
    ],
@@ -388489,7 +388496,7 @@
   },
   "src/pages/FollowUpAudit.tsx": {
    "path": "src/pages/FollowUpAudit.tsx",
-   "lines": 383,
+   "lines": 380,
    "exports": [
     "default FollowUpAudit"
    ],
@@ -388617,7 +388624,7 @@
   },
   "src/pages/FonteLeads.tsx": {
    "path": "src/pages/FonteLeads.tsx",
-   "lines": 210,
+   "lines": 208,
    "exports": [
     "function FonteLeads"
    ]
@@ -388631,14 +388638,14 @@
   },
   "src/pages/Fornecedores.tsx": {
    "path": "src/pages/Fornecedores.tsx",
-   "lines": 363,
+   "lines": 365,
    "exports": [
     "function Fornecedores"
    ]
   },
   "src/pages/FunnelAnalysis.tsx": {
    "path": "src/pages/FunnelAnalysis.tsx",
-   "lines": 432,
+   "lines": 430,
    "exports": [
     "default FunnelAnalysis"
    ],
@@ -388648,7 +388655,7 @@
   },
   "src/pages/FunnelReportPage.tsx": {
    "path": "src/pages/FunnelReportPage.tsx",
-   "lines": 46,
+   "lines": 45,
    "exports": [
     "function FunnelReportPage"
    ],
@@ -388687,7 +388694,7 @@
   },
   "src/pages/HistoricalBenchmark.tsx": {
    "path": "src/pages/HistoricalBenchmark.tsx",
-   "lines": 285,
+   "lines": 283,
    "exports": [
     "default HistoricalBenchmark"
    ]
@@ -388742,7 +388749,7 @@
   },
   "src/pages/ICP.tsx": {
    "path": "src/pages/ICP.tsx",
-   "lines": 397,
+   "lines": 395,
    "exports": [
     "function ICP"
    ]
@@ -388768,7 +388775,7 @@
   },
   "src/pages/ImportExport.tsx": {
    "path": "src/pages/ImportExport.tsx",
-   "lines": 528,
+   "lines": 523,
    "exports": [
     "default ImportExport"
    ],
@@ -388826,7 +388833,7 @@
   },
   "src/pages/InactivityTriggers.tsx": {
    "path": "src/pages/InactivityTriggers.tsx",
-   "lines": 303,
+   "lines": 302,
    "exports": [
     "default InactivityTriggers"
    ],
@@ -388903,14 +388910,14 @@
   },
   "src/pages/KanbanClientes.tsx": {
    "path": "src/pages/KanbanClientes.tsx",
-   "lines": 83,
+   "lines": 84,
    "exports": [
     "function KanbanClientes"
    ]
   },
   "src/pages/LeadRoutingPage.tsx": {
    "path": "src/pages/LeadRoutingPage.tsx",
-   "lines": 320,
+   "lines": 318,
    "exports": [
     "default LeadRoutingPage"
    ]
@@ -388931,7 +388938,7 @@
   },
   "src/pages/Metas.tsx": {
    "path": "src/pages/Metas.tsx",
-   "lines": 261,
+   "lines": 263,
    "exports": [
     "function Metas"
    ],
@@ -388980,7 +388987,7 @@
   },
   "src/pages/MeuAssistente.tsx": {
    "path": "src/pages/MeuAssistente.tsx",
-   "lines": 237,
+   "lines": 238,
    "exports": [
     "function MeuAssistente"
    ],
@@ -389041,7 +389048,7 @@
   },
   "src/pages/MomentosCriticos.tsx": {
    "path": "src/pages/MomentosCriticos.tsx",
-   "lines": 375,
+   "lines": 381,
    "exports": [
     "function MomentosCriticos"
    ],
@@ -389102,7 +389109,7 @@
   },
   "src/pages/NPSDashboard.tsx": {
    "path": "src/pages/NPSDashboard.tsx",
-   "lines": 370,
+   "lines": 368,
    "exports": [
     "function NPSDashboard"
    ],
@@ -389175,7 +389182,7 @@
   },
   "src/pages/Notificacoes.tsx": {
    "path": "src/pages/Notificacoes.tsx",
-   "lines": 546,
+   "lines": 544,
    "exports": [
     "function Notificacoes"
    ],
@@ -389199,7 +389206,7 @@
   },
   "src/pages/ObjectionsLibraryPage.tsx": {
    "path": "src/pages/ObjectionsLibraryPage.tsx",
-   "lines": 178,
+   "lines": 181,
    "exports": [
     "function ObjectionsLibraryPage"
    ],
@@ -389222,7 +389229,7 @@
   },
   "src/pages/OnboardingTracking.tsx": {
    "path": "src/pages/OnboardingTracking.tsx",
-   "lines": 266,
+   "lines": 267,
    "exports": [
     "default OnboardingTracking"
    ],
@@ -389266,12 +389273,12 @@
   },
   "src/pages/Orcamentos.tsx": {
    "path": "src/pages/Orcamentos.tsx",
-   "lines": 896,
+   "lines": 925,
    "exports": [
     "function Orcamentos"
    ],
    "errors": [
-    "\n                          className="
+    "\n                              className="
    ],
    "status_values": [
     {
@@ -389295,7 +389302,7 @@
   },
   "src/pages/OrderDetailPage.tsx": {
    "path": "src/pages/OrderDetailPage.tsx",
-   "lines": 130,
+   "lines": 128,
    "exports": [
     "function OrderDetailPage"
    ],
@@ -389309,7 +389316,7 @@
   },
   "src/pages/Pipeline.tsx": {
    "path": "src/pages/Pipeline.tsx",
-   "lines": 152,
+   "lines": 151,
    "exports": [
     "function Pipeline"
    ]
@@ -389335,7 +389342,7 @@
   },
   "src/pages/PoliticaFrete.tsx": {
    "path": "src/pages/PoliticaFrete.tsx",
-   "lines": 550,
+   "lines": 546,
    "exports": [
     "function PoliticaFrete"
    ],
@@ -389373,7 +389380,7 @@
   },
   "src/pages/PoliticaPrazo.tsx": {
    "path": "src/pages/PoliticaPrazo.tsx",
-   "lines": 510,
+   "lines": 506,
    "exports": [
     "function PoliticaPrazo"
    ],
@@ -389403,7 +389410,7 @@
   },
   "src/pages/Portfolio.tsx": {
    "path": "src/pages/Portfolio.tsx",
-   "lines": 285,
+   "lines": 287,
    "exports": [
     "function Portfolio"
    ],
@@ -389436,7 +389443,7 @@
   },
   "src/pages/PowerDialer.tsx": {
    "path": "src/pages/PowerDialer.tsx",
-   "lines": 224,
+   "lines": 223,
    "exports": [
     "default PowerDialer"
    ],
@@ -389466,7 +389473,7 @@
   },
   "src/pages/PriceEvolution.tsx": {
    "path": "src/pages/PriceEvolution.tsx",
-   "lines": 356,
+   "lines": 355,
    "exports": [
     "default PriceEvolution"
    ],
@@ -389503,7 +389510,7 @@
   },
   "src/pages/Produtos.tsx": {
    "path": "src/pages/Produtos.tsx",
-   "lines": 386,
+   "lines": 389,
    "exports": [
     "default Produtos"
    ],
@@ -389520,7 +389527,7 @@
   },
   "src/pages/QuoteCadencesPage.tsx": {
    "path": "src/pages/QuoteCadencesPage.tsx",
-   "lines": 348,
+   "lines": 347,
    "exports": [
     "function QuoteCadencesPage"
    ]
@@ -389544,7 +389551,7 @@
   },
   "src/pages/ROIDashboard.tsx": {
    "path": "src/pages/ROIDashboard.tsx",
-   "lines": 452,
+   "lines": 456,
    "exports": [
     "default ROIDashboard"
    ],
@@ -389560,7 +389567,7 @@
   },
   "src/pages/RaceArenaCareer.tsx": {
    "path": "src/pages/RaceArenaCareer.tsx",
-   "lines": 47,
+   "lines": 49,
    "exports": [
     "function RaceArenaCareer"
    ]
@@ -389581,7 +389588,7 @@
   },
   "src/pages/RaceArenaHub.tsx": {
    "path": "src/pages/RaceArenaHub.tsx",
-   "lines": 285,
+   "lines": 287,
    "exports": [
     "function RaceArenaHub"
    ],
@@ -389723,7 +389730,7 @@
   },
   "src/pages/RankingCompetitivo.tsx": {
    "path": "src/pages/RankingCompetitivo.tsx",
-   "lines": 388,
+   "lines": 390,
    "exports": [
     "default RankingCompetitivo"
    ],
@@ -389768,7 +389775,7 @@
   },
   "src/pages/Relatorios.tsx": {
    "path": "src/pages/Relatorios.tsx",
-   "lines": 332,
+   "lines": 335,
    "exports": [
     "default Relatorios"
    ],
@@ -389798,7 +389805,7 @@
   },
   "src/pages/RelatoriosEmail.tsx": {
    "path": "src/pages/RelatoriosEmail.tsx",
-   "lines": 29,
+   "lines": 28,
    "exports": [
     "function RelatoriosEmail"
    ]
@@ -389953,7 +389960,7 @@
   },
   "src/pages/RevenueForecastV2.tsx": {
    "path": "src/pages/RevenueForecastV2.tsx",
-   "lines": 355,
+   "lines": 352,
    "exports": [
     "function RevenueForecastV2"
    ]
@@ -389967,7 +389974,7 @@
   },
   "src/pages/SDRDashboard.tsx": {
    "path": "src/pages/SDRDashboard.tsx",
-   "lines": 603,
+   "lines": 600,
    "exports": [
     "function SDRDashboard"
    ],
@@ -389978,7 +389985,7 @@
   },
   "src/pages/SLATrackingPage.tsx": {
    "path": "src/pages/SLATrackingPage.tsx",
-   "lines": 414,
+   "lines": 415,
    "exports": [
     "default SLATrackingPage"
    ],
@@ -390028,14 +390035,14 @@
   },
   "src/pages/ScheduledReports.tsx": {
    "path": "src/pages/ScheduledReports.tsx",
-   "lines": 180,
+   "lines": 178,
    "exports": [
     "default ScheduledReports"
    ]
   },
   "src/pages/SecurityDashboard.tsx": {
    "path": "src/pages/SecurityDashboard.tsx",
-   "lines": 281,
+   "lines": 283,
    "exports": [
     "default SecurityDashboard"
    ],
@@ -390052,7 +390059,7 @@
   },
   "src/pages/SendTimeOptimization.tsx": {
    "path": "src/pages/SendTimeOptimization.tsx",
-   "lines": 150,
+   "lines": 151,
    "exports": [
     "function SendTimeOptimizationPage"
    ]
@@ -390072,7 +390079,7 @@
   },
   "src/pages/SequencesPage.tsx": {
    "path": "src/pages/SequencesPage.tsx",
-   "lines": 295,
+   "lines": 299,
    "exports": [
     "function SequencesPage"
    ],
@@ -390082,7 +390089,7 @@
   },
   "src/pages/SmartSearch.tsx": {
    "path": "src/pages/SmartSearch.tsx",
-   "lines": 231,
+   "lines": 232,
    "exports": [
     "function SmartSearch"
    ]
@@ -390108,7 +390115,7 @@
   },
   "src/pages/TeamActivityFeed.tsx": {
    "path": "src/pages/TeamActivityFeed.tsx",
-   "lines": 221,
+   "lines": 223,
    "exports": [
     "default TeamActivityFeed"
    ],
@@ -390165,21 +390172,21 @@
   },
   "src/pages/TopProductsRanking.tsx": {
    "path": "src/pages/TopProductsRanking.tsx",
-   "lines": 109,
+   "lines": 111,
    "exports": [
     "default TopProductsRanking"
    ]
   },
   "src/pages/UsageAnalytics.tsx": {
    "path": "src/pages/UsageAnalytics.tsx",
-   "lines": 241,
+   "lines": 242,
    "exports": [
     "default UsageAnalytics"
    ]
   },
   "src/pages/Vendas.tsx": {
    "path": "src/pages/Vendas.tsx",
-   "lines": 267,
+   "lines": 270,
    "exports": [
     "default Vendas"
    ]
@@ -390280,7 +390287,7 @@
   },
   "src/pages/Vendedores.tsx": {
    "path": "src/pages/Vendedores.tsx",
-   "lines": 282,
+   "lines": 281,
    "exports": [
     "default Vendedores"
    ],
@@ -390290,14 +390297,14 @@
   },
   "src/pages/VictoryFeedPage.tsx": {
    "path": "src/pages/VictoryFeedPage.tsx",
-   "lines": 309,
+   "lines": 308,
    "exports": [
     "default VictoryFeedPage"
    ]
   },
   "src/pages/WebhooksPage.tsx": {
    "path": "src/pages/WebhooksPage.tsx",
-   "lines": 496,
+   "lines": 494,
    "exports": [
     "default WebhooksPage"
    ],
@@ -390328,7 +390335,7 @@
   },
   "src/pages/WinLossAnalysisPage.tsx": {
    "path": "src/pages/WinLossAnalysisPage.tsx",
-   "lines": 223,
+   "lines": 227,
    "exports": [
     "function WinLossAnalysisPage"
    ]
@@ -390345,7 +390352,7 @@
   },
   "src/pages/WorkflowsPage.tsx": {
    "path": "src/pages/WorkflowsPage.tsx",
-   "lines": 468,
+   "lines": 474,
    "exports": [
     "function WorkflowsPage"
    ],
@@ -390604,7 +390611,7 @@
   },
   "src/pages/admin/AdminApostasPage.tsx": {
    "path": "src/pages/admin/AdminApostasPage.tsx",
-   "lines": 197,
+   "lines": 195,
    "exports": [
     "function AdminApostasPage"
    ],
@@ -390630,7 +390637,7 @@
   },
   "src/pages/admin/AdminCalendarioFeriadosPage.tsx": {
    "path": "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
-   "lines": 387,
+   "lines": 385,
    "exports": [
     "function AdminCalendarioFeriadosPage"
    ],
@@ -390671,7 +390678,7 @@
   },
   "src/pages/admin/AdminCoachingConfigPage.tsx": {
    "path": "src/pages/admin/AdminCoachingConfigPage.tsx",
-   "lines": 46,
+   "lines": 44,
    "exports": [
     "function AdminCoachingConfigPage"
    ],
@@ -390690,7 +390697,7 @@
   },
   "src/pages/admin/AdminComercial.tsx": {
    "path": "src/pages/admin/AdminComercial.tsx",
-   "lines": 829,
+   "lines": 834,
    "exports": [
     "function AdminComercial"
    ],
@@ -390872,7 +390879,7 @@
   },
   "src/pages/admin/AdminConexoesPage.tsx": {
    "path": "src/pages/admin/AdminConexoesPage.tsx",
-   "lines": 135,
+   "lines": 136,
    "exports": [
     "function AdminConexoesPage"
    ],
@@ -390898,7 +390905,7 @@
   },
   "src/pages/admin/AdminCreditAnalysisPage.tsx": {
    "path": "src/pages/admin/AdminCreditAnalysisPage.tsx",
-   "lines": 345,
+   "lines": 344,
    "exports": [
     "function AdminCreditAnalysisPage"
    ],
@@ -390920,7 +390927,7 @@
   },
   "src/pages/admin/AdminDesignInboundPage.tsx": {
    "path": "src/pages/admin/AdminDesignInboundPage.tsx",
-   "lines": 128,
+   "lines": 132,
    "exports": [
     "function AdminDesignInboundPage"
    ],
@@ -390945,7 +390952,7 @@
   },
   "src/pages/admin/AdminExperimentosPage.tsx": {
    "path": "src/pages/admin/AdminExperimentosPage.tsx",
-   "lines": 450,
+   "lines": 451,
    "exports": [
     "function AdminExperimentosPage"
    ],
@@ -390955,7 +390962,7 @@
   },
   "src/pages/admin/AdminPlatformSLOPage.tsx": {
    "path": "src/pages/admin/AdminPlatformSLOPage.tsx",
-   "lines": 279,
+   "lines": 278,
    "exports": [
     "function AdminPlatformSLOPage"
    ],
@@ -390991,7 +390998,7 @@
   },
   "src/pages/admin/AdminQuoteConversionsPage.tsx": {
    "path": "src/pages/admin/AdminQuoteConversionsPage.tsx",
-   "lines": 421,
+   "lines": 422,
    "exports": [
     "function AdminQuoteConversionsPage"
    ],
@@ -391010,7 +391017,7 @@
   },
   "src/pages/admin/AdminQuoteSyncInboundPage.tsx": {
    "path": "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
-   "lines": 349,
+   "lines": 354,
    "exports": [
     "function AdminQuoteSyncInboundPage"
    ],
@@ -391034,7 +391041,7 @@
   },
   "src/pages/admin/AdminRankingApiPlaygroundPage.tsx": {
    "path": "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
-   "lines": 357,
+   "lines": 359,
    "exports": [
     "function AdminRankingApiPlaygroundPage"
    ],
@@ -391078,7 +391085,7 @@
   },
   "src/pages/admin/AdminRegrasDePrecoPage.tsx": {
    "path": "src/pages/admin/AdminRegrasDePrecoPage.tsx",
-   "lines": 573,
+   "lines": 572,
    "exports": [
     "function AdminRegrasDePrecoPage"
    ],
@@ -391158,7 +391165,7 @@
   },
   "src/pages/admin/AdminSaudeOperacionalPage.tsx": {
    "path": "src/pages/admin/AdminSaudeOperacionalPage.tsx",
-   "lines": 89,
+   "lines": 90,
    "exports": [
     "function AdminSaudeOperacionalPage"
    ],
@@ -391182,7 +391189,7 @@
   },
   "src/pages/admin/AdminSegurancaPage.tsx": {
    "path": "src/pages/admin/AdminSegurancaPage.tsx",
-   "lines": 75,
+   "lines": 73,
    "exports": [
     "function AdminSegurancaPage"
    ],
@@ -391194,7 +391201,7 @@
   },
   "src/pages/admin/AdminV4CallbacksPage.tsx": {
    "path": "src/pages/admin/AdminV4CallbacksPage.tsx",
-   "lines": 663,
+   "lines": 664,
    "exports": [
     "function AdminV4CallbacksPage"
    ],
@@ -391204,7 +391211,7 @@
   },
   "src/pages/admin/AdminWebVitalsPage.tsx": {
    "path": "src/pages/admin/AdminWebVitalsPage.tsx",
-   "lines": 233,
+   "lines": 231,
    "exports": [
     "function AdminWebVitalsPage"
    ],
@@ -391233,7 +391240,7 @@
   },
   "src/pages/admin/AlcadaDesconto.tsx": {
    "path": "src/pages/admin/AlcadaDesconto.tsx",
-   "lines": 592,
+   "lines": 595,
    "exports": [
     "function AlcadaDesconto"
    ],
@@ -391272,7 +391279,7 @@
   },
   "src/pages/admin/EnviosParciais.tsx": {
    "path": "src/pages/admin/EnviosParciais.tsx",
-   "lines": 129,
+   "lines": 126,
    "exports": [
     "function EnviosParciais"
    ],
@@ -391294,14 +391301,14 @@
   },
   "src/pages/admin/RaceArenaAdmin.tsx": {
    "path": "src/pages/admin/RaceArenaAdmin.tsx",
-   "lines": 95,
+   "lines": 96,
    "exports": [
     "function RaceArenaAdmin"
    ]
   },
   "src/pages/admin/RegrasDoOrcamento.tsx": {
    "path": "src/pages/admin/RegrasDoOrcamento.tsx",
-   "lines": 254,
+   "lines": 250,
    "exports": [
     "function RegrasDoOrcamento"
    ],
@@ -391336,7 +391343,7 @@
   },
   "src/pages/admin/WebhookAlertHistoryPage.tsx": {
    "path": "src/pages/admin/WebhookAlertHistoryPage.tsx",
-   "lines": 407,
+   "lines": 408,
    "exports": [
     "function WebhookAlertHistoryPage"
    ],
@@ -391346,7 +391353,7 @@
   },
   "src/pages/admin/WebhookAlertSettingsPage.tsx": {
    "path": "src/pages/admin/WebhookAlertSettingsPage.tsx",
-   "lines": 310,
+   "lines": 311,
    "exports": [
     "function WebhookAlertSettingsPage"
    ],
@@ -391366,7 +391373,7 @@
   },
   "src/pages/admin/WebhookTimelinePage.tsx": {
    "path": "src/pages/admin/WebhookTimelinePage.tsx",
-   "lines": 279,
+   "lines": 280,
    "exports": [
     "function WebhookTimelinePage"
    ],
@@ -391384,7 +391391,7 @@
   },
   "src/pages/admin/WebhooksDeadLettersAdmin.tsx": {
    "path": "src/pages/admin/WebhooksDeadLettersAdmin.tsx",
-   "lines": 299,
+   "lines": 302,
    "exports": [
     "function WebhooksDeadLettersAdmin"
    ],
@@ -426524,10 +426531,354 @@
   }
  },
  "git": {
-  "sha": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
+  "sha": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "14a90ab",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao (#2015)",
+    "files": [
+     "docs/auditoria-design/PLANO-150.md",
+     "inventario/estado/rotas.json",
+     "src/components/achievements/StreakRanking.tsx",
+     "src/components/achievements/TeamAchievementStats.tsx",
+     "src/components/activities/ActivityItemRow.tsx",
+     "src/components/activities/ActivityList.tsx",
+     "src/components/admin/AdminFilasTravadas.tsx",
+     "src/components/admin/connections/EdgeRetryEventsPanel.tsx",
+     "src/components/admin/connections/ForecastNarrativeDlqPanel.tsx",
+     "src/components/ai/BehavioralAnalysisDialog.tsx",
+     "src/components/analytics/BenchmarkPanel.tsx",
+     "src/components/analytics/ClientHealthPanel.tsx",
+     "src/components/analytics/CoachingComparison.tsx",
+     "src/components/analytics/ObjectionsLibrary.tsx",
+     "src/components/analytics/SalespersonCoaching.tsx",
+     "src/components/assistant/ChatInputArea.tsx",
+     "src/components/assistant/ConversationHistory.tsx",
+     "src/components/assistant/VoiceControls.tsx",
+     "src/components/auth/AuthFormCard.tsx",
+     "src/components/bi/BIClientList.tsx",
+     "src/components/bi/BIVendasMacro.tsx",
+     "src/components/bi/BIVendedorCharts.tsx",
+     "src/components/bi/ClientOverview360.tsx",
+     "src/components/bi/ClientSeasonalityHeatmap.tsx",
+     "src/components/cadences/CadenceStopRulesDialog.tsx",
+     "src/components/cadences/quote/QuoteCadenceMetrics.tsx",
+     "src/components/clients/Client360OrdersCard.tsx",
+     "src/components/clients/ClientChurnJustificationCard.tsx",
+     "src/components/clients/ClientKanban.tsx",
+     "src/components/clients/InsightBanner.tsx",
+     "src/components/clients/OrdersTimeline.tsx",
+     "src/components/closer/CloserStatCard.tsx",
+     "src/components/closer/TopClosersRanking.tsx",
+     "src/components/collaboration/TeamActivityFeed.tsx",
+     "src/components/competitive/ActivityHeatmap.tsx",
+     "src/components/competitive/BadgesGallery.tsx",
+     "src/components/competitive/BattleArena.tsx",
+     "src/components/competitive/BattleCardItem.tsx",
+     "src/components/competitive/Benchmarking.tsx",
+     "src/components/competitive/CreateBattleDialog.tsx",
+     "src/components/competitive/EnhancedTVMode.tsx",
+     "src/components/competitive/FeatureComparison.tsx",
+     "src/components/competitive/ImprovementPlan.tsx",
+     "src/components/competitive/LiveScoreboard.tsx",
+     "src/components/competitive/SeasonAndPowerUps.tsx",
+     "src/components/competitive/TournamentBrackets.tsx",
+     "src/components/competitive/VictoryFeedItem.tsx",
+     "src/components/competitive/WeeklyRanking.tsx",
+     "src/components/conversation-intelligence/ConversationHub.tsx",
+     "src/components/conversational/CallLibrarySearch.tsx",
+     "src/components/conversational/ConversationalIntelligenceHub.tsx",
+     "src/components/conversational/NeuralSentimentTimeline.tsx",
+     "src/components/customer-success/CS360OrdersDialog.tsx",
+     "src/components/customer-success/CS360Whitespace.tsx",
+     "src/components/customer-success/CustomerSuccessHub.tsx",
+     "src/components/dashboard/AlertsPanel.tsx",
+     "src/components/dashboard/DashboardEmptyState.tsx",
+     "src/components/dashboard/DashboardHeader.tsx",
+     "src/components/dashboard/FuturisticRanking.tsx",
+     "src/components/dashboard/FuturisticSpeedometerDashboard.tsx",
+     "src/components/dashboard/MyAssignedTasks.tsx",
+     "src/components/dashboard/MyGoalAlertCard.tsx",
+     "src/components/dashboard/PersonalAssistantSummaryCard.tsx",
+     "src/components/dashboard/RecentDeals.tsx",
+     "src/components/dashboard/SalesForecast.tsx",
+     "src/components/dashboard/StatCard.tsx",
+     "src/components/dashboard/TopProducts.tsx",
+     "src/components/dashboard/modules/IntelligenceZones.tsx",
+     "src/components/dashboard/skeletons/SpeedometerSkeletons.tsx",
+     "src/components/dashboard/widgets/ActivityQualityWidget.tsx",
+     "src/components/dashboard/widgets/CustomReportWidget.tsx",
+     "src/components/dashboard/widgets/PipelineFunnelWidget.tsx",
+     "src/components/deal-intelligence/StalledDealsTable.tsx",
+     "src/components/deal-intelligence/health/CriticalDealsTable.tsx",
+     "src/components/deal-workspace/InspecoesDePipelineCard.tsx",
+     "src/components/enablement/AssetEfficiencyPanel.tsx",
+     "src/components/enablement/PlaybookExecutionDialog.tsx",
+     "src/components/enablement/SalesEnablementHub.tsx",
+     "src/components/executive-briefing/BriefingCard.tsx",
+     "src/components/executive-briefing/BriefingHub.tsx",
+     "src/components/executive-briefing/BriefingNarrative.tsx",
+     "src/components/follow-up/FollowUpHeader.tsx",
+     "src/components/forecast/CategoryForecastCard.tsx",
+     "src/components/forecast/ForecastScenarioSimulator.tsx",
+     "src/components/forecast/RevenueForecastHub.tsx",
+     "src/components/forecast/ScenarioCard.tsx",
+     "src/components/gamification/GamificationCard.tsx",
+     "src/components/gamification/LeagueCard.tsx",
+     "src/components/gamification/LevelUpOverlay.tsx",
+     "src/components/gamification/StreakMilestoneOverlay.tsx",
+     "src/components/gamification/VictoryOverlay.tsx",
+     "src/components/gamification/WeeklyChallengesCard.tsx",
+     "src/components/goals/CommissionCalculator.tsx",
+     "src/components/goals/GoalsLeaderboard.tsx",
+     "src/components/goals/SalespersonGoalCard.tsx",
+     "src/components/goals/TeamGoalProgress.tsx",
+     "src/components/icp/ICPConfigForm.tsx",
+     "src/components/intelligence/ExecutiveSummaryReport.tsx",
+     "src/components/intelligence/IntelligenceCockpit.tsx",
+     "src/components/intelligence/ScenarioSimulator.tsx",
+     "src/components/lead-routing/RoutingHistoryPanel.tsx",
+     "src/components/lead-scoring/LeadNeuralDossier.tsx",
+     "src/components/lead-scoring/LeadRankingCard.tsx",
+     "src/components/lead-scoring/LeadScoreExplainCard.tsx",
+     "src/components/lead-scoring/LeadScoringKpis.tsx",
+     "src/components/multichannel/MultichannelDashboard.tsx",
+     "src/components/nlq/NLQInput.tsx",
+     "src/components/onboarding/OnboardingChecklist.tsx",
+     "src/components/order-tracking/OrderTrackingCard.tsx",
+     "src/components/orders/DadosDosSetoresCard.tsx",
+     "src/components/orders/DadosDosSetoresForm.tsx",
+     "src/components/pipeline/BulkSelectionControls.tsx",
+     "src/components/pipeline/DealPlaybookModal.tsx",
+     "src/components/pipeline/PipelineBoard.tsx",
+     "src/components/pipeline/PipelineColumn.tsx",
+     "src/components/playbooks/PlaybooksManager.tsx",
+     "src/components/predictive/PredictiveScenarioPlanner.tsx",
+     "src/components/pricing/MarginAlertsCard.tsx",
+     "src/components/pricing/PricingHeader.tsx",
+     "src/components/pricing/PricingHealthBanner.tsx",
+     "src/components/pricing/PricingIntelligenceHub.tsx",
+     "src/components/pricing/PricingKpiCard.tsx",
+     "src/components/pricing/ProductRecommenderCard.tsx",
+     "src/components/pricing/RevenueLeakageCard.tsx",
+     "src/components/pricing/TopDiscountersCard.tsx",
+     "src/components/purchase-intelligence/ClientPurchaseHistory.tsx",
+     "src/components/purchase-intelligence/DuplicateBlockAudit.tsx",
+     "src/components/purchase-intelligence/EmptyStateGuide.tsx",
+     "src/components/purchase-intelligence/PurchaseHeatmapGrid.tsx",
+     "src/components/purchase-intelligence/PurchasePredictionCard.tsx",
+     "src/components/purchase-intelligence/SeasonalityHeatmap.tsx",
+     "src/components/race/DailyBriefingModal.tsx",
+     "src/components/race/LeaderTakeoverCelebration.tsx",
+     "src/components/race/MonthlyChampionOverlay.tsx",
+     "src/components/race/OvertakeHighlight.tsx",
+     "src/components/ranking/RankingTab.tsx",
+     "src/components/reporting/FunnelReportView.tsx",
+     "src/components/reports/sales/SalesMarkupRankingTable.tsx",
+     "src/components/reports/sales/SalesMarkupTrendChart.tsx",
+     "src/components/reports/sales/SalesMonthlySeriesChart.tsx",
+     "src/components/reports/sales/SalesReportHeader.tsx",
+     "src/components/reports/sales/SalesReportKpis.tsx",
+     "src/components/reports/sales/SalesRevenueChart.tsx",
+     "src/components/reports/sales/SalesStatusDonut.tsx",
+     "src/components/reports/sales/SalesTeamRankingChart.tsx",
+     "src/components/reports/sales/SalesTopDealsTable.tsx",
+     "src/components/reports/sales/SalesTopProductsChart.tsx",
+     "src/components/revenue-intelligence/CoverageRatioGauge.tsx",
+     "src/components/revenue-intelligence/RevenueForecastCard.tsx",
+     "src/components/sales/SaleHUDCard.tsx",
+     "src/components/sales/cadence/ApprovalQueue.tsx",
+     "src/components/sales/cadence/CadenceTemplateManager.tsx",
+     "src/components/sales/cadence/LeadDetailedAuditLogs.tsx",
+     "src/components/sales/cadence/RuleAuditLogs.tsx",
+     "src/components/sdr/LeadScoreBreakdown.tsx",
+     "src/components/sdr/MQLQualificationForm.tsx",
+     "src/components/sdr/PerformanceCoaching.tsx",
+     "src/components/sdr/SDRAdvancedFilters.tsx",
+     "src/components/sdr/SchedulingRateGauge.tsx",
+     "src/components/sdr/TopSDRsRanking.tsx",
+     "src/components/security/GeoBlockingManager.tsx",
+     "src/components/security/PasswordResetApproval.tsx",
+     "src/components/semantic/SemanticSearchDialog.tsx",
+     "src/components/settings/AccessDeniedLogs.tsx",
+     "src/components/settings/ClientesDeTesteCard.tsx",
+     "src/components/settings/PermissionMatrix.tsx",
+     "src/components/settings/PushPreferencesCard.tsx",
+     "src/components/shared/PageHeader.tsx",
+     "src/components/tasks/ForgottenDealsInbox.tsx",
+     "src/components/templates/MainLayout.tsx",
+     "src/components/territory-optimization/TerritoryOptimizationHub.tsx",
+     "src/components/ui/alert.tsx",
+     "src/components/ui/drawer.tsx",
+     "src/components/ui/skeleton-shimmer.tsx",
+     "src/components/ui/toggle.tsx",
+     "src/components/vendedor/ClientContactAlertsWidget.tsx",
+     "src/components/vendedor/EligibleBonusesCard.tsx",
+     "src/components/vendedor/RunRateProjectionCard.tsx",
+     "src/components/vendedor/StatCard.tsx",
+     "src/components/vendedores/RankingPodium.tsx",
+     "src/components/vendedores/SummaryCards.tsx",
+     "src/components/vendedores/podium/podiumConfig.ts",
+     "src/components/win-loss/AtRiskSettingsPopover.tsx",
+     "src/components/win-loss/BroadcastSemAssinantePanel.tsx",
+     "src/components/win-loss/RiskCompareModal.tsx",
+     "src/components/win-loss/ScenarioFormulaExplainerDialog.tsx",
+     "src/components/win-loss/WebhookDeliveriesDrawer.tsx",
+     "src/components/winloss/CalibracaoPorEtapaPanel.tsx",
+     "src/components/winloss/LossCoachingPanel.tsx",
+     "src/index.css",
+     "src/pages/ABCAnalysisPage.tsx",
+     "src/pages/AIAgents.tsx",
+     "src/pages/AccountBasedEngagement.tsx",
+     "src/pages/AccountBasedSelling.tsx",
+     "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+     "src/pages/AcompanhamentoPedidos.tsx",
+     "src/pages/AdminAlertasChurn.tsx",
+     "src/pages/AdminAuditoriaPremiacoes.tsx",
+     "src/pages/AdminComissoes.tsx",
+     "src/pages/AdminDashboard.tsx",
+     "src/pages/AdminFilaTarefasAutomaticas.tsx",
+     "src/pages/AdminHistoricoAlertasChurn.tsx",
+     "src/pages/AdminPremiacoes.tsx",
+     "src/pages/AdminRegrasInatividade.tsx",
+     "src/pages/AdminSaudeSecrets.tsx",
+     "src/pages/AdminSolicitacoesTitular.tsx",
+     "src/pages/AdminSupressaoEmails.tsx",
+     "src/pages/AdminTelemetria.tsx",
+     "src/pages/Agenda.tsx",
+     "src/pages/AlteracoesDePedido.tsx",
+     "src/pages/Analytics.tsx",
+     "src/pages/ApprovalWorkflowsPage.tsx",
+     "src/pages/ArenaCompetitiva.tsx",
+     "src/pages/AskAnything.tsx",
+     "src/pages/AssinaturaDigital.tsx",
+     "src/pages/Assistente.tsx",
+     "src/pages/Atividades.tsx",
+     "src/pages/AuditLogsPage.tsx",
+     "src/pages/AutomationBuilder.tsx",
+     "src/pages/BadgesGalleryPage.tsx",
+     "src/pages/BulkComposer.tsx",
+     "src/pages/BusinessIntelligencePage.tsx",
+     "src/pages/Cadencias.tsx",
+     "src/pages/CategoryMetrics.tsx",
+     "src/pages/ClientHealthScore.tsx",
+     "src/pages/Clientes.tsx",
+     "src/pages/CloserDashboard.tsx",
+     "src/pages/ClosingTimePage.tsx",
+     "src/pages/CohortReportPage.tsx",
+     "src/pages/Comissoes.tsx",
+     "src/pages/CommissionRules.tsx",
+     "src/pages/ComparadorPrecos.tsx",
+     "src/pages/Competencias.tsx",
+     "src/pages/CompetitiveSeasonsAdmin.tsx",
+     "src/pages/Configuracoes.tsx",
+     "src/pages/ConversationalIntelligence.tsx",
+     "src/pages/CustomReports.tsx",
+     "src/pages/DealIntelligence.tsx",
+     "src/pages/DealVelocityPage.tsx",
+     "src/pages/DealsEsquecidos.tsx",
+     "src/pages/Deduplication.tsx",
+     "src/pages/DesafiosSemanais.tsx",
+     "src/pages/Docs.tsx",
+     "src/pages/EmailAnalyticsPage.tsx",
+     "src/pages/EmailEngagementScoring.tsx",
+     "src/pages/Estoque.tsx",
+     "src/pages/EvolutionCurvesPage.tsx",
+     "src/pages/FeatureFlagsAdmin.tsx",
+     "src/pages/FollowUpAudit.tsx",
+     "src/pages/FonteLeads.tsx",
+     "src/pages/Fornecedores.tsx",
+     "src/pages/FunnelAnalysis.tsx",
+     "src/pages/FunnelReportPage.tsx",
+     "src/pages/GamifiedProfilePage.tsx",
+     "src/pages/HistoricalBenchmark.tsx",
+     "src/pages/HistoricoDesafiosDiarios.tsx",
+     "src/pages/ICP.tsx",
+     "src/pages/ImportExport.tsx",
+     "src/pages/InactivityTriggers.tsx",
+     "src/pages/Index.tsx",
+     "src/pages/KanbanClientes.tsx",
+     "src/pages/LeadRoutingPage.tsx",
+     "src/pages/Metas.tsx",
+     "src/pages/MetasAtividades.tsx",
+     "src/pages/MeuAssistente.tsx",
+     "src/pages/MinhasPremiacoes.tsx",
+     "src/pages/MomentosCriticos.tsx",
+     "src/pages/NPSDashboard.tsx",
+     "src/pages/Notificacoes.tsx",
+     "src/pages/ObjectionsLibraryPage.tsx",
+     "src/pages/OnboardingTracking.tsx",
+     "src/pages/Orcamentos.tsx",
+     "src/pages/OrderDetailPage.tsx",
+     "src/pages/Pipeline.tsx",
+     "src/pages/PoliticaFrete.tsx",
+     "src/pages/PoliticaPrazo.tsx",
+     "src/pages/Portfolio.tsx",
+     "src/pages/PowerDialer.tsx",
+     "src/pages/PriceEvolution.tsx",
+     "src/pages/Produtos.tsx",
+     "src/pages/QuoteCadencesPage.tsx",
+     "src/pages/ROIDashboard.tsx",
+     "src/pages/RaceArenaCareer.tsx",
+     "src/pages/RaceArenaHub.tsx",
+     "src/pages/RankingCompetitivo.tsx",
+     "src/pages/RelatorioAtividades.tsx",
+     "src/pages/Relatorios.tsx",
+     "src/pages/RelatoriosEmail.tsx",
+     "src/pages/RelatoriosExecutivos.tsx",
+     "src/pages/RevenueForecastV2.tsx",
+     "src/pages/SDRDashboard.tsx",
+     "src/pages/SLATrackingPage.tsx",
+     "src/pages/SalesReportPage.tsx",
+     "src/pages/ScheduledReports.tsx",
+     "src/pages/SecurityDashboard.tsx",
+     "src/pages/SemanticSearch.tsx",
+     "src/pages/SendTimeOptimization.tsx",
+     "src/pages/SequencesPage.tsx",
+     "src/pages/SmartSearch.tsx",
+     "src/pages/Tarefas.tsx",
+     "src/pages/TeamActivityFeed.tsx",
+     "src/pages/Territorios.tsx",
+     "src/pages/Times.tsx",
+     "src/pages/TopProductsRanking.tsx",
+     "src/pages/UsageAnalytics.tsx",
+     "src/pages/Vendas.tsx",
+     "src/pages/Vendedores.tsx",
+     "src/pages/VictoryFeedPage.tsx",
+     "src/pages/WebhooksPage.tsx",
+     "src/pages/WinLossAnalysisPage.tsx",
+     "src/pages/WorkflowsPage.tsx",
+     "src/pages/admin/AdminApostasPage.tsx",
+     "src/pages/admin/AdminCalendarioFeriadosPage.tsx",
+     "src/pages/admin/AdminCoachingConfigPage.tsx",
+     "src/pages/admin/AdminComercial.tsx",
+     "src/pages/admin/AdminConexoesPage.tsx",
+     "src/pages/admin/AdminCreditAnalysisPage.tsx",
+     "src/pages/admin/AdminDesignInboundPage.tsx",
+     "src/pages/admin/AdminExperimentosPage.tsx",
+     "src/pages/admin/AdminPlatformSLOPage.tsx",
+     "src/pages/admin/AdminQuoteConversionsPage.tsx",
+     "src/pages/admin/AdminQuoteSyncInboundPage.tsx",
+     "src/pages/admin/AdminRankingApiPlaygroundPage.tsx",
+     "src/pages/admin/AdminRegrasDePrecoPage.tsx",
+     "src/pages/admin/AdminSaudeOperacionalPage.tsx",
+     "src/pages/admin/AdminSegurancaPage.tsx",
+     "src/pages/admin/AdminV4CallbacksPage.tsx",
+     "src/pages/admin/AdminWebVitalsPage.tsx",
+     "src/pages/admin/AlcadaDesconto.tsx",
+     "src/pages/admin/EnviosParciais.tsx",
+     "src/pages/admin/RaceArenaAdmin.tsx",
+     "src/pages/admin/RegrasDoOrcamento.tsx",
+     "src/pages/admin/WebhookAlertHistoryPage.tsx",
+     "src/pages/admin/WebhookAlertSettingsPage.tsx",
+     "src/pages/admin/WebhookTimelinePage.tsx",
+     "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+    ]
+   },
    {
     "sha": "91f0343",
     "date": "2026-12-31",
@@ -426932,15 +427283,6 @@
      "src/components/pipeline/DealCard.tsx",
      "src/hooks/usePipeline.ts"
     ]
-   },
-   {
-    "sha": "9cc14c3",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)",
-    "files": [
-     "docs/garimpo/INVENTARIO.md"
-    ]
    }
   ],
   "hot_files": [
@@ -426950,7 +427292,35 @@
    ],
    [
     "inventario/estado/rotas.json",
-    3
+    4
+   ],
+   [
+    "src/components/competitive/ActivityHeatmap.tsx",
+    2
+   ],
+   [
+    "src/components/conversational/NeuralSentimentTimeline.tsx",
+    2
+   ],
+   [
+    "src/components/lead-scoring/LeadRankingCard.tsx",
+    2
+   ],
+   [
+    "src/pages/GamifiedProfilePage.tsx",
+    2
+   ],
+   [
+    "src/pages/ImportExport.tsx",
+    2
+   ],
+   [
+    "src/pages/LeadRoutingPage.tsx",
+    2
+   ],
+   [
+    "src/pages/Vendedores.tsx",
+    2
    ],
    [
     "docs/auditoria-branches-261231.md",
@@ -426977,51 +427347,23 @@
     2
    ],
    [
-    ".github/workflows/apply-migration.yml",
+    "docs/auditoria-design/PLANO-150.md",
     1
    ],
    [
-    ".github/workflows/auto-apply-migrations.yml",
+    "src/components/achievements/StreakRanking.tsx",
     1
    ],
    [
-    "deno.lock",
+    "src/components/achievements/TeamAchievementStats.tsx",
     1
    ],
    [
-    "package-lock.json",
+    "src/components/activities/ActivityItemRow.tsx",
     1
    ],
    [
-    "package.json",
-    1
-   ],
-   [
-    "src/App.tsx",
-    1
-   ],
-   [
-    "src/components/analytics/ActivityHeatmap.tsx",
-    1
-   ],
-   [
-    "src/components/competitive/ActivityHeatmap.tsx",
-    1
-   ],
-   [
-    "src/components/dashboard/widgets/ActivitiesTodayWidget.tsx",
-    1
-   ],
-   [
-    "src/components/sdr/SDRConversionEvolution.tsx",
-    1
-   ],
-   [
-    "src/components/sdr/SDRConversionRanking.tsx",
-    1
-   ],
-   [
-    "src/hooks/activities/useActivityGoals.ts",
+    "src/components/activities/ActivityList.tsx",
     1
    ]
   ]

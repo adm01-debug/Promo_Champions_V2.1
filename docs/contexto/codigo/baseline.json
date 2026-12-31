@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
+  "commit": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
   "branch": "main",
-  "data_commit": "2026-12-31T20:07:32-03:00",
+  "data_commit": "2026-12-31T20:25:47-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "14a90ab",
+    "data": "2026-12-31",
+    "assunto": "fix: lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao (#2015)"
+   },
    {
     "sha": "91f0343",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "3b2de6e",
     "data": "2026-12-31",
     "assunto": "docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)"
-   },
-   {
-    "sha": "ccd0263",
-    "data": "2026-12-31",
-    "assunto": "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)"
    }
   ],
-  "arquivos_mudados_7d": 724,
+  "arquivos_mudados_7d": 1022,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,65 +141,65 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 134
-   },
-   {
-    "pasta": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 137
    },
    {
     "pasta": "src/components/race",
-    "mudancas": 111
+    "mudancas": 115
+   },
+   {
+    "pasta": "supabase/schema.sql",
+    "mudancas": 115
    },
    {
     "pasta": "src/components/conversational",
-    "mudancas": 87
+    "mudancas": 90
+   },
+   {
+    "pasta": "src/components/dashboard",
+    "mudancas": 83
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 77
+    "mudancas": 82
+   },
+   {
+    "pasta": "src/components/competitive",
+    "mudancas": 82
+   },
+   {
+    "pasta": "src/pages/admin",
+    "mudancas": 78
    },
    {
     "pasta": "src/components/win-loss",
-    "mudancas": 70
+    "mudancas": 75
    },
    {
     "pasta": "src/hooks/win-loss",
     "mudancas": 70
    },
    {
-    "pasta": "src/components/competitive",
-    "mudancas": 68
-   },
-   {
-    "pasta": "src/components/dashboard",
-    "mudancas": 66
-   },
-   {
     "pasta": "inventario/estado/rotas.json",
     "mudancas": 64
+   },
+   {
+    "pasta": "src/components/pipeline",
+    "mudancas": 58
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 57
    },
    {
-    "pasta": "src/components/pipeline",
-    "mudancas": 54
-   },
-   {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 54
-   },
-   {
     "pasta": "src/components/deal-intelligence",
-    "mudancas": 53
+    "mudancas": 55
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 115
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -230,6 +230,10 @@
     "mudancas": 13
    },
    {
+    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
+    "mudancas": 12
+   },
+   {
     "arquivo": ".github/workflows/pr-checks.yml",
     "mudancas": 11
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 11
    },
    {
@@ -258,6 +258,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/pages/Orcamentos.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "supabase/functions/receive-quote-webhook/index.ts",
     "mudancas": 9
    },
@@ -270,11 +274,11 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/pages/Orcamentos.tsx",
-    "mudancas": 8
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "src/pages/Configuracoes.tsx",
     "mudancas": 7
    },
    {
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/hooks/orders/useOrder.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
     "mudancas": 6
    }
   ],
@@ -318,15 +318,15 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5285,
-  "arquivos_codigo": 3650,
-  "linhas_codigo": 596792,
+  "arquivos_total": 5286,
+  "arquivos_codigo": 3651,
+  "linhas_codigo": 596972,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
   "itens_menu": 185,
   "modulos": 208,
-  "componentes": 1461,
+  "componentes": 1462,
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
@@ -659,8 +659,8 @@
    "linhas": 176
   },
   "src/components": {
-   "arquivos": 1633,
-   "linhas": 245237
+   "arquivos": 1634,
+   "linhas": 245261
   },
   "src/config": {
    "arquivos": 7,
@@ -692,7 +692,7 @@
   },
   "src/pages": {
    "arquivos": 257,
-   "linhas": 59259
+   "linhas": 59415
   },
   "src/routes": {
    "arquivos": 5,
@@ -801,12 +801,12 @@
    "linhas": 940
   },
   {
-   "arquivo": "scripts/ai-context/gerar.mjs",
-   "linhas": 924
+   "arquivo": "src/pages/Orcamentos.tsx",
+   "linhas": 925
   },
   {
-   "arquivo": "src/pages/Orcamentos.tsx",
-   "linhas": 896
+   "arquivo": "scripts/ai-context/gerar.mjs",
+   "linhas": 924
   },
   {
    "arquivo": "scripts/maintenance/lib.mjs",
@@ -814,19 +814,19 @@
   },
   {
    "arquivo": "src/pages/AccountBasedSelling.tsx",
-   "linhas": 857
+   "linhas": 859
   },
   {
    "arquivo": "src/pages/AutomationBuilder.tsx",
-   "linhas": 851
+   "linhas": 856
   },
   {
    "arquivo": "src/pages/Estoque.tsx",
-   "linhas": 841
+   "linhas": 847
   },
   {
    "arquivo": "src/pages/admin/AdminComercial.tsx",
-   "linhas": 829
+   "linhas": 834
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-health-monitor/index.ts",
@@ -837,11 +837,11 @@
    "linhas": 805
   },
   {
-   "arquivo": "scripts/maintenance/run.mjs",
-   "linhas": 792
+   "arquivo": "src/pages/ApprovalWorkflowsPage.tsx",
+   "linhas": 802
   },
   {
-   "arquivo": "src/components/activities/ActivityLogForm.tsx",
+   "arquivo": "scripts/maintenance/run.mjs",
    "linhas": 792
   }
  ],
@@ -851,7 +851,7 @@
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,
-  "arquivos_acima_500_linhas": 97
+  "arquivos_acima_500_linhas": 98
  },
  "todos": [
   {

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1461,
+ "total": 1462,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -5343,7 +5343,7 @@
     "LiveScoreboard"
    ],
    "export_default": null,
-   "linhas": 316,
+   "linhas": 317,
    "dominio": "components/competitive",
    "hooks_locais": [
     "useCompetitiveRanking"
@@ -5984,7 +5984,7 @@
     "ConversationalIntelligenceHub"
    ],
    "export_default": null,
-   "linhas": 623,
+   "linhas": 616,
    "dominio": "components/conversational",
    "hooks_locais": [
     "useConversationalIntelligence",
@@ -10537,7 +10537,7 @@
     "LeadScoreExplainCard"
    ],
    "export_default": null,
-   "linhas": 403,
+   "linhas": 398,
    "dominio": "components/lead-scoring",
    "hooks_locais": [
     "useLeadScoreExplanation",
@@ -13238,7 +13238,7 @@
     "DailyBriefingModal"
    ],
    "export_default": null,
-   "linhas": 202,
+   "linhas": 198,
    "dominio": "components/race",
    "hooks_locais": [
     "useReducedMotion"
@@ -15053,7 +15053,7 @@
     "CoverageRatioGauge"
    ],
    "export_default": null,
-   "linhas": 92,
+   "linhas": 90,
    "dominio": "components/revenue-intelligence",
    "hooks_locais": [],
    "tabelas": [],
@@ -17595,6 +17595,20 @@
    "orfao": false
   },
   {
+   "arquivo": "src/components/shared/PageHeader.tsx",
+   "exports": [
+    "PageHeader"
+   ],
+   "export_default": null,
+   "linhas": 46,
+   "dominio": "components/shared",
+   "hooks_locais": [],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 140,
+   "orfao": false
+  },
+  {
    "arquivo": "src/components/shared/StatusBadge.tsx",
    "exports": [
     "StatusBadge"
@@ -18795,7 +18809,7 @@
     "RunRateProjectionCard"
    ],
    "export_default": null,
-   "linhas": 309,
+   "linhas": 304,
    "dominio": "components/vendedor",
    "hooks_locais": [
     "useEligibleBonuses",
@@ -20249,7 +20263,7 @@
     "ABCAnalysisPage"
    ],
    "export_default": "ABCAnalysisPage",
-   "linhas": 39,
+   "linhas": 40,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -20280,7 +20294,7 @@
     "AccountBasedEngagement"
    ],
    "export_default": "AccountBasedEngagement",
-   "linhas": 99,
+   "linhas": 100,
    "dominio": "pages",
    "hooks_locais": [
     "useRecomputeAccountEngagement",
@@ -20298,7 +20312,7 @@
     "AccountBasedSelling"
    ],
    "export_default": "AccountBasedSelling",
-   "linhas": 857,
+   "linhas": 859,
    "dominio": "pages",
    "hooks_locais": [
     "useAccountContacts",
@@ -20343,7 +20357,7 @@
     "AcompanhamentoPedidoDetalhe"
    ],
    "export_default": "AcompanhamentoPedidoDetalhe",
-   "linhas": 211,
+   "linhas": 217,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder",
@@ -20361,7 +20375,7 @@
     "AcompanhamentoPedidos"
    ],
    "export_default": "AcompanhamentoPedidos",
-   "linhas": 205,
+   "linhas": 203,
    "dominio": "pages",
    "hooks_locais": [
     "useOrderTracking"
@@ -20377,7 +20391,7 @@
     "AdminApostasPage"
    ],
    "export_default": "AdminApostasPage",
-   "linhas": 197,
+   "linhas": 195,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAdminApostas",
@@ -20394,7 +20408,7 @@
     "AdminCalendarioFeriadosPage"
    ],
    "export_default": "AdminCalendarioFeriadosPage",
-   "linhas": 387,
+   "linhas": 385,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useCoberturaDoCalendario",
@@ -20414,7 +20428,7 @@
     "AdminCoachingConfigPage"
    ],
    "export_default": "AdminCoachingConfigPage",
-   "linhas": 46,
+   "linhas": 44,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20428,7 +20442,7 @@
     "AdminComercial"
    ],
    "export_default": "AdminComercial",
-   "linhas": 829,
+   "linhas": 834,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -20449,7 +20463,7 @@
     "AdminConexoesPage"
    ],
    "export_default": "AdminConexoesPage",
-   "linhas": 135,
+   "linhas": 136,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20463,7 +20477,7 @@
     "AdminCreditAnalysisPage"
    ],
    "export_default": "AdminCreditAnalysisPage",
-   "linhas": 345,
+   "linhas": 344,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useCreditAnalysis"
@@ -20479,7 +20493,7 @@
     "AdminDesignInboundPage"
    ],
    "export_default": "AdminDesignInboundPage",
-   "linhas": 128,
+   "linhas": 132,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDesignsInbound"
@@ -20495,7 +20509,7 @@
     "AdminExperimentosPage"
    ],
    "export_default": "AdminExperimentosPage",
-   "linhas": 450,
+   "linhas": 451,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlternarExperimento",
@@ -20516,7 +20530,7 @@
     "AdminPlatformSLOPage"
    ],
    "export_default": "AdminPlatformSLOPage",
-   "linhas": 279,
+   "linhas": 278,
    "dominio": "pages/admin",
    "hooks_locais": [
     "usePlatformSLO"
@@ -20532,7 +20546,7 @@
     "AdminQuoteConversionsPage"
    ],
    "export_default": "AdminQuoteConversionsPage",
-   "linhas": 421,
+   "linhas": 422,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -20549,7 +20563,7 @@
     "AdminQuoteSyncInboundPage"
    ],
    "export_default": "AdminQuoteSyncInboundPage",
-   "linhas": 349,
+   "linhas": 354,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [
@@ -20566,7 +20580,7 @@
     "AdminRankingApiPlaygroundPage"
    ],
    "export_default": "AdminRankingApiPlaygroundPage",
-   "linhas": 357,
+   "linhas": 359,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20582,7 +20596,7 @@
     "AdminRegrasDePrecoPage"
    ],
    "export_default": "AdminRegrasDePrecoPage",
-   "linhas": 573,
+   "linhas": 572,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useExcluirRegraEscalonamento",
@@ -20604,7 +20618,7 @@
     "AdminSaudeOperacionalPage"
    ],
    "export_default": "AdminSaudeOperacionalPage",
-   "linhas": 89,
+   "linhas": 90,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20618,7 +20632,7 @@
     "AdminSegurancaPage"
    ],
    "export_default": "AdminSegurancaPage",
-   "linhas": 75,
+   "linhas": 73,
    "dominio": "pages/admin",
    "hooks_locais": [],
    "tabelas": [],
@@ -20632,7 +20646,7 @@
     "AdminV4CallbacksPage"
    ],
    "export_default": "AdminV4CallbacksPage",
-   "linhas": 663,
+   "linhas": 664,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useV4AlertSettings",
@@ -20652,7 +20666,7 @@
     "AdminWebVitalsPage"
    ],
    "export_default": "AdminWebVitalsPage",
-   "linhas": 233,
+   "linhas": 231,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useWebVitalsP75"
@@ -20668,7 +20682,7 @@
     "AlcadaDesconto"
    ],
    "export_default": "AlcadaDesconto",
-   "linhas": 592,
+   "linhas": 595,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useAlcadasVigentes",
@@ -20691,7 +20705,7 @@
     "EnviosParciais"
    ],
    "export_default": "EnviosParciais",
-   "linhas": 129,
+   "linhas": 126,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDecidirEnvioParcial",
@@ -20708,7 +20722,7 @@
     "RaceArenaAdmin"
    ],
    "export_default": "RaceArenaAdmin",
-   "linhas": 95,
+   "linhas": 96,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useRaceViewTelemetry"
@@ -20724,7 +20738,7 @@
     "RegrasDoOrcamento"
    ],
    "export_default": "RegrasDoOrcamento",
-   "linhas": 254,
+   "linhas": 250,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDefinirParametroOrcamento",
@@ -20742,7 +20756,7 @@
     "WebhookAlertHistoryPage"
    ],
    "export_default": "WebhookAlertHistoryPage",
-   "linhas": 407,
+   "linhas": 408,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useWebhookAlertHistory",
@@ -20759,7 +20773,7 @@
     "WebhookAlertSettingsPage"
    ],
    "export_default": "WebhookAlertSettingsPage",
-   "linhas": 310,
+   "linhas": 311,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useToast",
@@ -20776,7 +20790,7 @@
     "WebhooksDeadLettersAdmin"
    ],
    "export_default": "WebhooksDeadLettersAdmin",
-   "linhas": 299,
+   "linhas": 302,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDeadLetterErrorGroups",
@@ -20794,7 +20808,7 @@
     "WebhookTimelinePage"
    ],
    "export_default": "WebhookTimelinePage",
-   "linhas": 279,
+   "linhas": 280,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useWebhookTimeline"
@@ -20810,7 +20824,7 @@
     "AdminAlertasChurn"
    ],
    "export_default": "AdminAlertasChurn",
-   "linhas": 574,
+   "linhas": 577,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -20848,7 +20862,7 @@
     "AdminComissoes"
    ],
    "export_default": "AdminComissoes",
-   "linhas": 522,
+   "linhas": 519,
    "dominio": "pages",
    "hooks_locais": [
     "useAllCommissions",
@@ -20881,7 +20895,7 @@
     "AdminFilaTarefasAutomaticas"
    ],
    "export_default": "AdminFilaTarefasAutomaticas",
-   "linhas": 226,
+   "linhas": 224,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -20899,7 +20913,7 @@
     "AdminHistoricoAlertasChurn"
    ],
    "export_default": "AdminHistoricoAlertasChurn",
-   "linhas": 482,
+   "linhas": 484,
    "dominio": "pages",
    "hooks_locais": [
     "useChurnPeriodPreference"
@@ -20918,7 +20932,7 @@
     "AdminPremiacoes"
    ],
    "export_default": "AdminPremiacoes",
-   "linhas": 497,
+   "linhas": 504,
    "dominio": "pages",
    "hooks_locais": [
     "useCommissionBonuses",
@@ -20937,7 +20951,7 @@
     "AdminRegrasInatividade"
    ],
    "export_default": "AdminRegrasInatividade",
-   "linhas": 233,
+   "linhas": 241,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -20953,7 +20967,7 @@
     "AdminSaudeSecrets"
    ],
    "export_default": "AdminSaudeSecrets",
-   "linhas": 149,
+   "linhas": 148,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -20969,7 +20983,7 @@
     "AdminSolicitacoesTitular"
    ],
    "export_default": "AdminSolicitacoesTitular",
-   "linhas": 493,
+   "linhas": 495,
    "dominio": "pages",
    "hooks_locais": [
     "useAnonymizeDataSubject",
@@ -20988,7 +21002,7 @@
     "AdminSupressaoEmails"
    ],
    "export_default": "AdminSupressaoEmails",
-   "linhas": 407,
+   "linhas": 410,
    "dominio": "pages",
    "hooks_locais": [
     "useAddEmailOptOut",
@@ -21022,7 +21036,7 @@
     "AdminTelemetriaPage"
    ],
    "export_default": "AdminTelemetriaPage",
-   "linhas": 426,
+   "linhas": 423,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -21059,7 +21073,7 @@
     "AIAgents"
    ],
    "export_default": "AIAgents",
-   "linhas": 127,
+   "linhas": 129,
    "dominio": "pages",
    "hooks_locais": [
     "useAgentRunDetails",
@@ -21076,7 +21090,7 @@
     "AlteracoesDePedido"
    ],
    "export_default": "AlteracoesDePedido",
-   "linhas": 217,
+   "linhas": 212,
    "dominio": "pages",
    "hooks_locais": [
     "useAlteracoesPedido",
@@ -21096,7 +21110,7 @@
     "Analytics"
    ],
    "export_default": "Analytics",
-   "linhas": 231,
+   "linhas": 232,
    "dominio": "pages",
    "hooks_locais": [
     "useWinLossAnalysis"
@@ -21112,7 +21126,7 @@
     "ApprovalWorkflowsPage"
    ],
    "export_default": "ApprovalWorkflowsPage",
-   "linhas": 786,
+   "linhas": 802,
    "dominio": "pages",
    "hooks_locais": [
     "useApprovalRequests",
@@ -21154,7 +21168,7 @@
     "AskAnything"
    ],
    "export_default": "AskAnything",
-   "linhas": 106,
+   "linhas": 108,
    "dominio": "pages",
    "hooks_locais": [
     "useNLQ"
@@ -21170,7 +21184,7 @@
     "AssinaturaDigital"
    ],
    "export_default": "AssinaturaDigital",
-   "linhas": 583,
+   "linhas": 588,
    "dominio": "pages",
    "hooks_locais": [
     "useDigitalSignatures",
@@ -21187,7 +21201,7 @@
     "Assistente"
    ],
    "export_default": "Assistente",
-   "linhas": 40,
+   "linhas": 41,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -21201,7 +21215,7 @@
     "Atividades"
    ],
    "export_default": "Atividades",
-   "linhas": 148,
+   "linhas": 146,
    "dominio": "pages",
    "hooks_locais": [
     "useActivities"
@@ -21217,7 +21231,7 @@
     "AuditLogsPage"
    ],
    "export_default": "AuditLogsPage",
-   "linhas": 307,
+   "linhas": 306,
    "dominio": "pages",
    "hooks_locais": [
     "useAuditLogs"
@@ -21277,7 +21291,7 @@
     "AutomationBuilder"
    ],
    "export_default": "AutomationBuilder",
-   "linhas": 851,
+   "linhas": 856,
    "dominio": "pages",
    "hooks_locais": [
     "useAutomationWorkflows",
@@ -21301,7 +21315,7 @@
     "BadgesGalleryPage"
    ],
    "export_default": "BadgesGalleryPage",
-   "linhas": 88,
+   "linhas": 89,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth"
@@ -21386,7 +21400,7 @@
     "BulkComposerPage"
    ],
    "export_default": "BulkComposerPage",
-   "linhas": 135,
+   "linhas": 136,
    "dominio": "pages",
    "hooks_locais": [
     "useBulkJobs"
@@ -21402,7 +21416,7 @@
     "BusinessIntelligencePage"
    ],
    "export_default": "BusinessIntelligencePage",
-   "linhas": 158,
+   "linhas": 161,
    "dominio": "pages",
    "hooks_locais": [
     "useBIDossierExport",
@@ -21422,7 +21436,7 @@
     "Cadencias"
    ],
    "export_default": "Cadencias",
-   "linhas": 619,
+   "linhas": 622,
    "dominio": "pages",
    "hooks_locais": [
     "useArchiveCadence",
@@ -21460,7 +21474,7 @@
     "CategoryMetrics"
    ],
    "export_default": "CategoryMetrics",
-   "linhas": 232,
+   "linhas": 233,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -21476,7 +21490,7 @@
     "Clientes"
    ],
    "export_default": "Clientes",
-   "linhas": 477,
+   "linhas": 482,
    "dominio": "pages",
    "hooks_locais": [
     "useClientByName",
@@ -21498,7 +21512,7 @@
     "ClientHealthScore"
    ],
    "export_default": "ClientHealthScore",
-   "linhas": 622,
+   "linhas": 624,
    "dominio": "pages",
    "hooks_locais": [
     "useAccounts"
@@ -21519,7 +21533,7 @@
     "CloserDashboard"
    ],
    "export_default": "CloserDashboard",
-   "linhas": 236,
+   "linhas": 240,
    "dominio": "pages",
    "hooks_locais": [
     "useCloserMetrics"
@@ -21549,7 +21563,7 @@
     "ClosingTimePage"
    ],
    "export_default": "ClosingTimePage",
-   "linhas": 151,
+   "linhas": 152,
    "dominio": "pages",
    "hooks_locais": [
     "useClosingTime"
@@ -21579,7 +21593,7 @@
     "CohortReportPage"
    ],
    "export_default": "CohortReportPage",
-   "linhas": 48,
+   "linhas": 47,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -21607,7 +21621,7 @@
     "Comissoes"
    ],
    "export_default": "Comissoes",
-   "linhas": 306,
+   "linhas": 308,
    "dominio": "pages",
    "hooks_locais": [
     "useMyCommissions"
@@ -21623,7 +21637,7 @@
     "CommissionRules"
    ],
    "export_default": "CommissionRules",
-   "linhas": 396,
+   "linhas": 399,
    "dominio": "pages",
    "hooks_locais": [
     "useCommissionRules",
@@ -21642,7 +21656,7 @@
     "ComparadorPrecos"
    ],
    "export_default": "ComparadorPrecos",
-   "linhas": 341,
+   "linhas": 343,
    "dominio": "pages",
    "hooks_locais": [
     "usePriceAlerts",
@@ -21661,7 +21675,7 @@
     "Competencias"
    ],
    "export_default": "Competencias",
-   "linhas": 240,
+   "linhas": 236,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -21678,7 +21692,7 @@
     "CompetitiveSeasonsAdmin"
    ],
    "export_default": "CompetitiveSeasonsAdmin",
-   "linhas": 307,
+   "linhas": 308,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -21694,7 +21708,7 @@
     "Configuracoes"
    ],
    "export_default": "Configuracoes",
-   "linhas": 449,
+   "linhas": 452,
    "dominio": "pages",
    "hooks_locais": [
     "useMFA",
@@ -21772,7 +21786,7 @@
     "CustomReports"
    ],
    "export_default": "CustomReports",
-   "linhas": 226,
+   "linhas": 233,
    "dominio": "pages",
    "hooks_locais": [
     "useCustomReport",
@@ -21804,7 +21818,7 @@
     "DealIntelligence"
    ],
    "export_default": "DealIntelligence",
-   "linhas": 145,
+   "linhas": 146,
    "dominio": "pages",
    "hooks_locais": [
     "useWeakCoverageDeals"
@@ -21820,7 +21834,7 @@
     "DealsEsquecidos"
    ],
    "export_default": "DealsEsquecidos",
-   "linhas": 22,
+   "linhas": 20,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -21834,7 +21848,7 @@
     "DealVelocityPage"
    ],
    "export_default": "DealVelocityPage",
-   "linhas": 154,
+   "linhas": 152,
    "dominio": "pages",
    "hooks_locais": [
     "useDealVelocity",
@@ -21851,7 +21865,7 @@
     "Deduplication"
    ],
    "export_default": "Deduplication",
-   "linhas": 198,
+   "linhas": 201,
    "dominio": "pages",
    "hooks_locais": [
     "useDeduplicationScan"
@@ -21886,7 +21900,7 @@
     "DocsPage"
    ],
    "export_default": "DocsPage",
-   "linhas": 222,
+   "linhas": 228,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -21900,7 +21914,7 @@
     "EmailAnalyticsPage"
    ],
    "export_default": "EmailAnalyticsPage",
-   "linhas": 111,
+   "linhas": 114,
    "dominio": "pages",
    "hooks_locais": [
     "useEmailMetrics"
@@ -21916,7 +21930,7 @@
     "EmailEngagementScoringPage"
    ],
    "export_default": "EmailEngagementScoringPage",
-   "linhas": 98,
+   "linhas": 101,
    "dominio": "pages",
    "hooks_locais": [
     "useEmailEngagementLeaderboard",
@@ -21980,7 +21994,7 @@
     "Estoque"
    ],
    "export_default": "Estoque",
-   "linhas": 841,
+   "linhas": 847,
    "dominio": "pages",
    "hooks_locais": [
     "useAddStockMovement",
@@ -21999,7 +22013,7 @@
     "EvolutionCurvesPage"
    ],
    "export_default": "EvolutionCurvesPage",
-   "linhas": 118,
+   "linhas": 121,
    "dominio": "pages",
    "hooks_locais": [
     "useEvolutionCurves"
@@ -22015,7 +22029,7 @@
     "FeatureFlagsAdmin"
    ],
    "export_default": "FeatureFlagsAdmin",
-   "linhas": 347,
+   "linhas": 350,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateFeatureFlag",
@@ -22035,7 +22049,7 @@
     "FollowUpAudit"
    ],
    "export_default": "FollowUpAudit",
-   "linhas": 383,
+   "linhas": 380,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -22076,7 +22090,7 @@
     "FonteLeads"
    ],
    "export_default": "FonteLeads",
-   "linhas": 210,
+   "linhas": 208,
    "dominio": "pages",
    "hooks_locais": [
     "useLeadSourceAnalysis"
@@ -22106,7 +22120,7 @@
     "Fornecedores"
    ],
    "export_default": "Fornecedores",
-   "linhas": 363,
+   "linhas": 365,
    "dominio": "pages",
    "hooks_locais": [
     "useSuppliers"
@@ -22122,7 +22136,7 @@
     "FunnelAnalysis"
    ],
    "export_default": "FunnelAnalysis",
-   "linhas": 432,
+   "linhas": 430,
    "dominio": "pages",
    "hooks_locais": [
     "useFunnelData"
@@ -22138,7 +22152,7 @@
     "FunnelReportPage"
    ],
    "export_default": "FunnelReportPage",
-   "linhas": 46,
+   "linhas": 45,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -22170,7 +22184,7 @@
     "HistoricalBenchmark"
    ],
    "export_default": "HistoricalBenchmark",
-   "linhas": 285,
+   "linhas": 283,
    "dominio": "pages",
    "hooks_locais": [
     "useMonthlySalesBenchmark"
@@ -22208,7 +22222,7 @@
     "ICP"
    ],
    "export_default": "ICP",
-   "linhas": 397,
+   "linhas": 395,
    "dominio": "pages",
    "hooks_locais": [
     "useClients",
@@ -22228,7 +22242,7 @@
     "ImportExport"
    ],
    "export_default": "ImportExport",
-   "linhas": 528,
+   "linhas": 523,
    "dominio": "pages",
    "hooks_locais": [
     "useLogAuditEvent"
@@ -22244,7 +22258,7 @@
     "InactivityTriggers"
    ],
    "export_default": "InactivityTriggers",
-   "linhas": 303,
+   "linhas": 302,
    "dominio": "pages",
    "hooks_locais": [
     "useInactiveDeals",
@@ -22311,7 +22325,7 @@
     "KanbanClientes"
    ],
    "export_default": "KanbanClientes",
-   "linhas": 83,
+   "linhas": 84,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -22325,7 +22339,7 @@
     "LeadRoutingPage"
    ],
    "export_default": "LeadRoutingPage",
-   "linhas": 320,
+   "linhas": 318,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteRoutingRule",
@@ -22373,7 +22387,7 @@
     "Metas"
    ],
    "export_default": "Metas",
-   "linhas": 261,
+   "linhas": 263,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22407,7 +22421,7 @@
     "MeuAssistente"
    ],
    "export_default": "MeuAssistente",
-   "linhas": 237,
+   "linhas": 238,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22441,7 +22455,7 @@
     "MomentosCriticos"
    ],
    "export_default": "MomentosCriticos",
-   "linhas": 375,
+   "linhas": 381,
    "dominio": "pages",
    "hooks_locais": [
     "useCriticalMomentActions",
@@ -22488,7 +22502,7 @@
     "Notificacoes"
    ],
    "export_default": "Notificacoes",
-   "linhas": 546,
+   "linhas": 544,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateNotificationPreference",
@@ -22508,7 +22522,7 @@
     "NPSDashboard"
    ],
    "export_default": "NPSDashboard",
-   "linhas": 370,
+   "linhas": 368,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",
@@ -22528,7 +22542,7 @@
     "ObjectionsLibraryPage"
    ],
    "export_default": "ObjectionsLibraryPage",
-   "linhas": 178,
+   "linhas": 181,
    "dominio": "pages",
    "hooks_locais": [
     "useUsoDaBiblioteca",
@@ -22545,7 +22559,7 @@
     "OnboardingTracking"
    ],
    "export_default": "OnboardingTracking",
-   "linhas": 266,
+   "linhas": 267,
    "dominio": "pages",
    "hooks_locais": [
     "useAccounts",
@@ -22564,7 +22578,7 @@
     "Orcamentos"
    ],
    "export_default": "Orcamentos",
-   "linhas": 896,
+   "linhas": 925,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22590,7 +22604,7 @@
     "OrderDetailPage"
    ],
    "export_default": "OrderDetailPage",
-   "linhas": 130,
+   "linhas": 128,
    "dominio": "pages",
    "hooks_locais": [
     "useOrder"
@@ -22606,7 +22620,7 @@
     "Pipeline"
    ],
    "export_default": "Pipeline",
-   "linhas": 152,
+   "linhas": 151,
    "dominio": "pages",
    "hooks_locais": [
     "usePipelineDeals"
@@ -22638,7 +22652,7 @@
     "PoliticaFrete"
    ],
    "export_default": "PoliticaFrete",
-   "linhas": 550,
+   "linhas": 546,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",
@@ -22659,7 +22673,7 @@
     "PoliticaPrazo"
    ],
    "export_default": "PoliticaPrazo",
-   "linhas": 510,
+   "linhas": 506,
    "dominio": "pages",
    "hooks_locais": [
     "useAvaliacoesRecentes",
@@ -22685,7 +22699,7 @@
     "Portfolio"
    ],
    "export_default": "Portfolio",
-   "linhas": 285,
+   "linhas": 287,
    "dominio": "pages",
    "hooks_locais": [
     "useClientPortfolio",
@@ -22706,7 +22720,7 @@
     "PowerDialer"
    ],
    "export_default": "PowerDialer",
-   "linhas": 224,
+   "linhas": 223,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -22741,7 +22755,7 @@
     "PriceEvolution"
    ],
    "export_default": "PriceEvolution",
-   "linhas": 356,
+   "linhas": 355,
    "dominio": "pages",
    "hooks_locais": [
     "usePriceAlerts",
@@ -22773,7 +22787,7 @@
     "Produtos"
    ],
    "export_default": "Produtos",
-   "linhas": 386,
+   "linhas": 389,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteProduct",
@@ -22805,7 +22819,7 @@
     "QuoteCadencesPage"
    ],
    "export_default": "QuoteCadencesPage",
-   "linhas": 348,
+   "linhas": 347,
    "dominio": "pages",
    "hooks_locais": [
     "useQuoteCadenceRealtime",
@@ -22823,7 +22837,7 @@
     "RaceArenaCareer"
    ],
    "export_default": "RaceArenaCareer",
-   "linhas": 47,
+   "linhas": 49,
    "dominio": "pages",
    "hooks_locais": [
     "useMyRaceCar"
@@ -22871,7 +22885,7 @@
     "RaceArenaHub"
    ],
    "export_default": "RaceArenaHub",
-   "linhas": 285,
+   "linhas": 287,
    "dominio": "pages",
    "hooks_locais": [
     "useCurrentStreak",
@@ -22982,7 +22996,7 @@
     "RankingCompetitivo"
    ],
    "export_default": "RankingCompetitivo",
-   "linhas": 388,
+   "linhas": 390,
    "dominio": "pages",
    "hooks_locais": [
     "useAllSalespeopleXP",
@@ -23019,7 +23033,7 @@
     "Relatorios"
    ],
    "export_default": "Relatorios",
-   "linhas": 332,
+   "linhas": 335,
    "dominio": "pages",
    "hooks_locais": [
     "useReportMetrics"
@@ -23035,7 +23049,7 @@
     "RelatoriosEmail"
    ],
    "export_default": "RelatoriosEmail",
-   "linhas": 29,
+   "linhas": 28,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [],
@@ -23094,7 +23108,7 @@
     "RevenueForecastV2"
    ],
    "export_default": "RevenueForecastV2",
-   "linhas": 355,
+   "linhas": 352,
    "dominio": "pages",
    "hooks_locais": [
     "useRevenueHistory"
@@ -23138,7 +23152,7 @@
     "ROIDashboard"
    ],
    "export_default": "ROIDashboard",
-   "linhas": 452,
+   "linhas": 456,
    "dominio": "pages",
    "hooks_locais": [
     "useCountUp",
@@ -23187,7 +23201,7 @@
     "ScheduledReports"
    ],
    "export_default": "ScheduledReports",
-   "linhas": 180,
+   "linhas": 178,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteScheduledReport",
@@ -23206,7 +23220,7 @@
     "SDRDashboard"
    ],
    "export_default": "SDRDashboard",
-   "linhas": 603,
+   "linhas": 600,
    "dominio": "pages",
    "hooks_locais": [
     "useDialerQueues",
@@ -23226,7 +23240,7 @@
     "SecurityDashboard"
    ],
    "export_default": "SecurityDashboard",
-   "linhas": 281,
+   "linhas": 283,
    "dominio": "pages",
    "hooks_locais": [
     "useCircuitBreakerHistory",
@@ -23259,7 +23273,7 @@
     "SendTimeOptimizationPage"
    ],
    "export_default": "SendTimeOptimizationPage",
-   "linhas": 150,
+   "linhas": 151,
    "dominio": "pages",
    "hooks_locais": [
     "useGlobalSendTimeStats",
@@ -23278,7 +23292,7 @@
     "SequencesPage"
    ],
    "export_default": "SequencesPage",
-   "linhas": 295,
+   "linhas": 299,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateSequence",
@@ -23298,7 +23312,7 @@
     "SLATrackingPage"
    ],
    "export_default": "SLATrackingPage",
-   "linhas": 414,
+   "linhas": 415,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteSLAPolicy",
@@ -23319,7 +23333,7 @@
     "SmartSearch"
    ],
    "export_default": "SmartSearch",
-   "linhas": 231,
+   "linhas": 232,
    "dominio": "pages",
    "hooks_locais": [
     "useSemanticSearch"
@@ -23352,7 +23366,7 @@
     "TeamActivityFeed"
    ],
    "export_default": "TeamActivityFeed",
-   "linhas": 221,
+   "linhas": 223,
    "dominio": "pages",
    "hooks_locais": [],
    "tabelas": [
@@ -23413,7 +23427,7 @@
     "TopProductsRanking"
    ],
    "export_default": "TopProductsRanking",
-   "linhas": 109,
+   "linhas": 111,
    "dominio": "pages",
    "hooks_locais": [
     "useTopProducts"
@@ -23429,7 +23443,7 @@
     "UsageAnalytics"
    ],
    "export_default": "UsageAnalytics",
-   "linhas": 241,
+   "linhas": 242,
    "dominio": "pages",
    "hooks_locais": [
     "useUsageAnalytics"
@@ -23445,7 +23459,7 @@
     "Vendas"
    ],
    "export_default": "Vendas",
-   "linhas": 267,
+   "linhas": 270,
    "dominio": "pages",
    "hooks_locais": [
     "useDebouncedValue",
@@ -23486,7 +23500,7 @@
     "Vendedores"
    ],
    "export_default": "Vendedores",
-   "linhas": 282,
+   "linhas": 281,
    "dominio": "pages",
    "hooks_locais": [
     "useGamificationData",
@@ -23504,7 +23518,7 @@
     "VictoryFeedPage"
    ],
    "export_default": "VictoryFeedPage",
-   "linhas": 309,
+   "linhas": 308,
    "dominio": "pages",
    "hooks_locais": [
     "useAuth",
@@ -23521,7 +23535,7 @@
     "WebhooksPage"
    ],
    "export_default": "WebhooksPage",
-   "linhas": 496,
+   "linhas": 494,
    "dominio": "pages",
    "hooks_locais": [
     "useCreateWebhook",
@@ -23542,7 +23556,7 @@
     "WinLossAnalysisPage"
    ],
    "export_default": "WinLossAnalysisPage",
-   "linhas": 223,
+   "linhas": 227,
    "dominio": "pages",
    "hooks_locais": [
     "useWinLossAnalysis"
@@ -23589,7 +23603,7 @@
     "WorkflowsPage"
    ],
    "export_default": "WorkflowsPage",
-   "linhas": 468,
+   "linhas": 474,
    "dominio": "pages",
    "hooks_locais": [
     "useDeleteWorkflow",

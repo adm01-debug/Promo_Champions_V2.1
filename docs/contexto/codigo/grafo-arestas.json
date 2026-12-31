@@ -11950,6 +11950,7 @@
   ],
   "src/pages/ABCAnalysisPage.tsx": [
    "src/components/analytics/ABCAnalysis.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/AIAgents.tsx": [
@@ -11958,6 +11959,7 @@
    "src/components/agents/AgentRunCard.tsx",
    "src/components/agents/AgentStepTimeline.tsx",
    "src/components/agents/agentHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -11972,12 +11974,14 @@
   ],
   "src/pages/AccountBasedEngagement.tsx": [
    "src/components/engagement/Account/TopAccountsLeaderboard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/engagement/useAccountEngagement.ts",
    "src/hooks/useUserRoles.ts"
   ],
   "src/pages/AccountBasedSelling.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12016,6 +12020,7 @@
    "src/components/orders/OrderTrackingBoard.tsx",
    "src/components/orders/PedirExcecaoComercial.tsx",
    "src/components/orders/orderHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12027,6 +12032,7 @@
   "src/pages/AcompanhamentoPedidos.tsx": [
    "src/components/order-tracking/OrderTrackingCard.tsx",
    "src/components/orders/orderHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12034,6 +12040,7 @@
    "src/hooks/orders/useOrderTracking.ts"
   ],
   "src/pages/AdminAlertasChurn.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12048,6 +12055,7 @@
   "src/pages/AdminAuditoriaPremiacoes.tsx": [
    "src/components/QueryErrorState.tsx",
    "src/components/admin/AwardActions.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12062,6 +12070,7 @@
   ],
   "src/pages/AdminComissoes.tsx": [
    "src/components/QueryErrorState.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12094,6 +12103,7 @@
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/debug/CircuitBreakerDashboard.tsx",
    "src/components/sdr/TestSDRAlertButton.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12101,6 +12111,7 @@
    "src/hooks/admin/useAdminStats.ts"
   ],
   "src/pages/AdminFilaTarefasAutomaticas.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
@@ -12111,6 +12122,7 @@
   ],
   "src/pages/AdminHistoricoAlertasChurn.tsx": [
    "src/components/admin/churn/ChurnHistoryChart.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12123,6 +12135,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/AdminPremiacoes.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12138,6 +12151,7 @@
    "src/lib/money.ts"
   ],
   "src/pages/AdminRegrasInatividade.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12149,6 +12163,7 @@
    "src/integrations/supabase/client.ts"
   ],
   "src/pages/AdminSaudeSecrets.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12157,6 +12172,7 @@
   ],
   "src/pages/AdminSolicitacoesTitular.tsx": [
    "src/components/admin/JsonbPiiScanPanel.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -12177,6 +12193,7 @@
    "src/components/email/FailedDraftsCard.tsx",
    "src/components/email/RecoveryRateCard.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12197,6 +12214,7 @@
    "src/components/admin/telemetry/TelemetryStatsCards.tsx",
    "src/components/admin/telemetry/TelemetryTable.tsx",
    "src/components/admin/telemetry/TelemetryTopOffenders.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/calendar.tsx",
@@ -12208,6 +12226,7 @@
   ],
   "src/pages/Agenda.tsx": [
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12225,6 +12244,7 @@
    "src/components/orders/AlteracaoPedidoResumo.tsx",
    "src/components/orders/CancelamentoResumo.tsx",
    "src/components/orders/DirecaoCard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
@@ -12255,6 +12275,7 @@
    "src/components/analytics/SalespersonCoaching.tsx",
    "src/components/analytics/WeeklyPerformanceComparison.tsx",
    "src/components/analytics/WinLossAnalysis.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12263,6 +12284,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/ApprovalWorkflowsPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -12296,12 +12318,14 @@
   "src/pages/AskAnything.tsx": [
    "src/components/nlq/NLQAnswerCard.tsx",
    "src/components/nlq/NLQInput.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/scroll-area.tsx",
    "src/hooks/nlq/useNLQ.ts"
   ],
   "src/pages/AssinaturaDigital.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/signature/SignatureStatsCards.tsx",
    "src/components/signature/statusBadge.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12318,6 +12342,7 @@
   ],
   "src/pages/Assistente.tsx": [
    "src/components/assistant/SalesAssistantChat.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/Atividades.tsx": [
@@ -12330,6 +12355,7 @@
    "src/components/activities/ActivityLogForm.tsx",
    "src/components/activities/ActivityStats.tsx",
    "src/components/activities/SDRAlertSettings.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12339,6 +12365,7 @@
   "src/pages/AuditLogsPage.tsx": [
    "src/components/QueryErrorState.tsx",
    "src/components/admin/DeletedRecordsPanel.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12366,6 +12393,7 @@
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/AutomationBuilder.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12457,6 +12485,7 @@
   ],
   "src/pages/BadgesGalleryPage.tsx": [
    "src/components/competitive/BadgesGallery.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/contexts/AuthContext.tsx"
   ],
@@ -12464,6 +12493,7 @@
    "src/components/engagement/BulkComposer/BulkComposerWizard.tsx",
    "src/components/engagement/BulkComposer/ResumoDoLote.tsx",
    "src/components/engagement/BulkComposer/bulkComposerHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12478,6 +12508,7 @@
    "src/components/bi/EmpiricalRecommendations.tsx",
    "src/components/bi/ExportDossierButton.tsx",
    "src/components/bi/IndustryTrendingProducts.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/hooks/bi/useBIDossierExport.ts",
    "src/hooks/bi/useClientBI.ts",
@@ -12507,6 +12538,7 @@
    "src/components/sales/cadence/LeadDetailedAuditLogs.tsx",
    "src/components/sales/cadence/RuleAuditLogs.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12527,6 +12559,7 @@
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/CategoryMetrics.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12537,6 +12570,7 @@
   "src/pages/ClientHealthScore.tsx": [
    "src/components/customer-success/ProductUsageEventsPanel.tsx",
    "src/components/customer-success/cs360Helpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -12557,6 +12591,7 @@
    "src/components/shared/DeleteConfirmDialog.tsx",
    "src/components/shared/FilterPopover.tsx",
    "src/components/shared/ICPBadge.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/shared/TablePagination.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
@@ -12584,6 +12619,7 @@
    "src/components/closer/CloserStatCard.tsx",
    "src/components/closer/RecentClosedDeals.tsx",
    "src/components/closer/TopClosersRanking.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12598,6 +12634,7 @@
   ],
   "src/pages/ClosingTimePage.tsx": [
    "src/components/analytics/ClosingTimeChart.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useClosingTime.ts",
@@ -12610,7 +12647,8 @@
   ],
   "src/pages/CohortReportPage.tsx": [
    "src/components/reporting/CohortAnalysesPanel.tsx",
-   "src/components/reporting/CohortHeatmap.tsx"
+   "src/components/reporting/CohortHeatmap.tsx",
+   "src/components/shared/PageHeader.tsx"
   ],
   "src/pages/ColdLeadsError.tsx": [
    "src/components/ui/button.tsx",
@@ -12619,6 +12657,7 @@
   "src/pages/Comissoes.tsx": [
    "src/components/QueryErrorState.tsx",
    "src/components/financeiro/CommissionCalculator.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12631,6 +12670,7 @@
   ],
   "src/pages/CommissionRules.tsx": [
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12649,6 +12689,7 @@
    "src/components/comparador/PriceAlertsPanel.tsx",
    "src/components/comparador/PriceHistoryTable.tsx",
    "src/components/comparador/SupplierProductActions.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12662,6 +12703,7 @@
   ],
   "src/pages/Competencias.tsx": [
    "src/components/analytics/CompetencyRadar.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -12670,6 +12712,7 @@
    "src/hooks/useCompetencyData.ts"
   ],
   "src/pages/CompetitiveSeasonsAdmin.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12709,6 +12752,7 @@
    "src/components/settings/SecurityAlertSettings.tsx",
    "src/components/settings/SoundSettingsTabs.tsx",
    "src/components/settings/ThemeCustomizer.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12729,6 +12773,7 @@
    "src/components/conversational/audioSeek.ts",
    "src/components/conversational/diarizationHelpers.ts",
    "src/components/navigation/BackButton.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -12749,6 +12794,7 @@
    "src/components/reporting/ReportLinksPanel.tsx",
    "src/components/reporting/ReportSchedulesPanel.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12784,6 +12830,7 @@
    "src/components/deal-intelligence/velocity/StageBottlenecksChart.tsx",
    "src/components/deal-intelligence/velocity/StuckDealsPanel.tsx",
    "src/components/deal-workspace/DealWorkspaceSelector.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
@@ -12791,6 +12838,7 @@
   ],
   "src/pages/DealVelocityPage.tsx": [
    "src/components/analytics/DealVelocityChart.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
@@ -12798,11 +12846,13 @@
    "src/hooks/sales/useSalespeopleMin.ts"
   ],
   "src/pages/DealsEsquecidos.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/tasks/ForgottenDealsInbox.tsx"
   ],
   "src/pages/Deduplication.tsx": [
    "src/components/QueryErrorState.tsx",
    "src/components/admin/MergeConflictsResolver.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12816,6 +12866,7 @@
   "src/pages/DesafiosSemanais.tsx": [
    "src/components/gamification/CreateChallengeDialog.tsx",
    "src/components/gamification/WeeklyChallengesCard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -12829,6 +12880,7 @@
   "src/pages/Docs.tsx": [
    "src/components/dashboard/StatCard.tsx",
    "src/components/navigation/NavItem.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton-shimmer.tsx",
@@ -12837,6 +12889,7 @@
   "src/pages/EmailAnalyticsPage.tsx": [
    "src/components/analytics/EmailMetricsDashboard.tsx",
    "src/components/analytics/emailEngagementFunnel.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12846,6 +12899,7 @@
    "src/components/engagement/EmailScore/EngagementLeaderboard.tsx",
    "src/components/engagement/EmailScore/EngagementScoreTrendCard.tsx",
    "src/components/engagement/EmailScore/engagementScoreHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -12871,6 +12925,7 @@
    "src/hooks/reporting/useReportExecution.ts"
   ],
   "src/pages/Estoque.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12887,6 +12942,7 @@
   ],
   "src/pages/EvolutionCurvesPage.tsx": [
    "src/components/competitive/EvolutionChart.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useEvolutionCurves.ts",
@@ -12894,6 +12950,7 @@
   ],
   "src/pages/FeatureFlagsAdmin.tsx": [
    "src/components/QueryErrorState.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -12909,6 +12966,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/FollowUpAudit.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
@@ -12952,6 +13010,7 @@
    "src/components/analytics/LeadSourceDistribution.tsx",
    "src/components/analytics/LeadSourceMetrics.tsx",
    "src/components/analytics/LeadSourceTrendChart.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -12966,6 +13025,7 @@
   "src/pages/Fornecedores.tsx": [
    "src/components/fornecedores/SupplierOrdersCard.tsx",
    "src/components/fornecedores/SupplierTable.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -12977,6 +13037,7 @@
    "src/lib/validators/brDocuments.ts"
   ],
   "src/pages/FunnelAnalysis.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -12988,7 +13049,8 @@
    "src/lib/utils.ts"
   ],
   "src/pages/FunnelReportPage.tsx": [
-   "src/components/reporting/FunnelReportView.tsx"
+   "src/components/reporting/FunnelReportView.tsx",
+   "src/components/shared/PageHeader.tsx"
   ],
   "src/pages/GamifiedProfilePage.tsx": [
    "src/components/competitive/BadgesGallery.tsx",
@@ -13006,6 +13068,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/HistoricalBenchmark.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
@@ -13019,6 +13082,7 @@
   "src/pages/HistoricoDesafiosDiarios.tsx": [
    "src/components/gamification/DailyChallengeCard.tsx",
    "src/components/gamification/StreakAchievementsCard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13034,6 +13098,7 @@
    "src/components/icp/ICPEditDialog.tsx",
    "src/components/icp/ICPPerformanceChart.tsx",
    "src/components/icp/ICPTable.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13045,6 +13110,7 @@
    "src/hooks/useICPData.ts"
   ],
   "src/pages/ImportExport.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
@@ -13060,6 +13126,7 @@
    "src/utils/dateHelpers.ts"
   ],
   "src/pages/InactivityTriggers.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13112,6 +13179,7 @@
   ],
   "src/pages/KanbanClientes.tsx": [
    "src/components/clients/ClientKanban.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/tasks/CreateTaskDialog.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/dialog.tsx"
@@ -13120,6 +13188,7 @@
    "src/components/lead-routing/CapacityDashboard.tsx",
    "src/components/lead-routing/RoutingRuleDialog.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13146,6 +13215,7 @@
    "src/components/goals/GoalDistributionChart.tsx",
    "src/components/goals/GoalsLeaderboard.tsx",
    "src/components/goals/TeamGoalProgress.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13191,6 +13261,7 @@
    "src/components/assistant/NudgeFeedbackCard.tsx",
    "src/components/atoms/skeleton.tsx",
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13202,6 +13273,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/MinhasPremiacoes.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13214,6 +13286,7 @@
    "src/lib/money.ts"
   ],
   "src/pages/MomentosCriticos.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13231,6 +13304,7 @@
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/NPSDashboard.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13254,6 +13328,7 @@
    "src/components/settings/BrowserPushSettings.tsx",
    "src/components/settings/PushPreferencesCard.tsx",
    "src/components/settings/SoundSettings.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13274,12 +13349,14 @@
   ],
   "src/pages/ObjectionsLibraryPage.tsx": [
    "src/components/analytics/ObjectionsLibrary.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/hooks/useObjecoesCriticas.ts",
    "src/pages/objecoesCriticas.ts"
   ],
   "src/pages/OnboardingTracking.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13296,6 +13373,7 @@
   "src/pages/Orcamentos.tsx": [
    "src/components/quotes/QuoteCard.tsx",
    "src/components/quotes/QuoteDetailDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13324,6 +13402,7 @@
    "src/components/orders/OrderStatusTimeline.tsx",
    "src/components/orders/OrderSummaryCard.tsx",
    "src/components/orders/orderHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13335,6 +13414,7 @@
    "src/components/pipeline/InactivityPanel.tsx",
    "src/components/pipeline/PipelineBoard.tsx",
    "src/components/pipeline/SLADashboard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13351,6 +13431,7 @@
   ],
   "src/pages/PoliticaFrete.tsx": [
    "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13362,6 +13443,7 @@
   ],
   "src/pages/PoliticaPrazo.tsx": [
    "src/components/comercial/HistoricoDaExcecao.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13380,6 +13462,7 @@
    "src/components/portfolio/PortfolioTable.tsx",
    "src/components/portfolio/PortfolioValueChart.tsx",
    "src/components/portfolio/RoutingHistoryTable.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13396,6 +13479,7 @@
    "src/components/dialer/CurrentCallCard.tsx",
    "src/components/dialer/DialerQueueCard.tsx",
    "src/components/dialer/QueueBuilderDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13408,6 +13492,7 @@
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/PriceEvolution.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13429,6 +13514,7 @@
    "src/components/shared/DeleteConfirmDialog.tsx",
    "src/components/shared/EmptyStateProducts.tsx",
    "src/components/shared/FilterPopover.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/shared/TablePagination.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
@@ -13459,6 +13545,7 @@
    "src/components/sales/cadence/CadenceSimulationDialog.tsx",
    "src/components/sales/cadence/CadenceTemplateManager.tsx",
    "src/components/sales/cadence/ContactFrequencyRules.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13473,6 +13560,7 @@
   ],
   "src/pages/ROIDashboard.tsx": [
    "src/components/roi/ROIRankingList.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13486,6 +13574,7 @@
   ],
   "src/pages/RaceArenaCareer.tsx": [
    "src/components/race/CareerTimeline.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/hooks/race/useMyRaceCar.ts"
   ],
@@ -13507,6 +13596,7 @@
    "src/components/race/DailyBriefingModal.tsx",
    "src/components/race/NextRaceActionCard.tsx",
    "src/components/race/RacePanelErrorBoundary.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13574,6 +13664,7 @@
    "src/components/ranking/AchievementsTab.tsx",
    "src/components/ranking/HistoryTab.tsx",
    "src/components/ranking/RankingTab.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13593,6 +13684,7 @@
    "src/components/analytics/ActivityTrendChart.tsx",
    "src/components/analytics/ActivityVolumeChart.tsx",
    "src/components/analytics/SalespersonActivityTable.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13606,6 +13698,7 @@
   "src/pages/Relatorios.tsx": [
    "src/components/analytics/ComparativoPeriodoCard.tsx",
    "src/components/reports/ReportCharts.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13619,11 +13712,13 @@
   ],
   "src/pages/RelatoriosEmail.tsx": [
    "src/components/reports/EmailReportConfig.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/RelatoriosExecutivos.tsx": [
    "src/components/reports/ExecInsightsBanner.tsx",
    "src/components/reports/QBRStoryGenerator.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13649,6 +13744,7 @@
    "src/components/transitions/PageTransition.tsx"
   ],
   "src/pages/RevenueForecastV2.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13691,6 +13787,7 @@
    "src/components/sdr/SchedulingRateGauge.tsx",
    "src/components/sdr/TargetSimulator.tsx",
    "src/components/sdr/TopSDRsRanking.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13704,6 +13801,7 @@
    "src/lib/sdrExport.ts"
   ],
   "src/pages/SLATrackingPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/sla/NovaPoliticaSLADialog.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/alert-dialog.tsx",
@@ -13746,6 +13844,7 @@
    "src/components/reporting/ScheduledReportRunsDrawer.tsx",
    "src/components/reporting/scheduledReportHelpers.ts",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13763,6 +13862,7 @@
    "src/components/security/RateLimitDashboard.tsx",
    "src/components/security/SecurityEventsPanel.tsx",
    "src/components/security/SessionManager.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13781,6 +13881,7 @@
    "src/components/engagement/SendTime/ScheduledSendsPanel.tsx",
    "src/components/engagement/SendTime/SendTimeHeatmap.tsx",
    "src/components/sequences/sendTimeHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13792,6 +13893,7 @@
    "src/components/sequences/EnrollContactsDialog.tsx",
    "src/components/sequences/SequenceBuilder.tsx",
    "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13807,6 +13909,7 @@
   ],
   "src/pages/SmartSearch.tsx": [
    "src/components/search/VisualSearchButton.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -13816,6 +13919,7 @@
    "src/lib/money.ts"
   ],
   "src/pages/Tarefas.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/tasks/NextBestAction.tsx",
@@ -13827,6 +13931,7 @@
   ],
   "src/pages/TeamActivityFeed.tsx": [
    "src/components/QueryErrorState.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/avatar.tsx",
    "src/components/ui/badge.tsx",
@@ -13837,6 +13942,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/Territorios.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/territories/TerritoriesBoard.tsx",
    "src/components/transitions/PageTransition.tsx"
   ],
@@ -13845,6 +13951,7 @@
   ],
   "src/pages/Times.tsx": [
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/teams/CreateTeamDialog.tsx",
@@ -13857,6 +13964,7 @@
    "src/hooks/useTeams.ts"
   ],
   "src/pages/TopProductsRanking.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
@@ -13867,6 +13975,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/UsageAnalytics.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -13877,6 +13986,7 @@
    "src/components/sales/CreateSaleDialog.tsx",
    "src/components/sales/SaleHUDCard.tsx",
    "src/components/shared/FilterPopover.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/shared/TablePagination.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
@@ -13921,6 +14031,7 @@
    "src/components/gamification/GamificationCard.tsx",
    "src/components/gamification/LeagueCard.tsx",
    "src/components/ranking/SendRankingNotificationsButton.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/skeletons/PageLoadingSkeleton.tsx",
    "src/components/skeletons/SkeletonTransition.tsx",
    "src/components/transitions/PageTransition.tsx",
@@ -13939,6 +14050,7 @@
   ],
   "src/pages/VictoryFeedPage.tsx": [
    "src/components/competitive/FeedCommentOwnerActions.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/avatar.tsx",
    "src/components/ui/badge.tsx",
@@ -13956,6 +14068,7 @@
    "src/components/debug/QualityReportView.tsx",
    "src/components/debug/WebhookSimulationPanel.tsx",
    "src/components/shared/DeleteConfirmDialog.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -13975,6 +14088,7 @@
   ],
   "src/pages/WinLossAnalysisPage.tsx": [
    "src/components/analytics/WinLossAnalysis.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14044,6 +14158,7 @@
    "src/hooks/win-loss/useWinLossViewPrefs.ts"
   ],
   "src/pages/WorkflowsPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14058,6 +14173,7 @@
    "src/lib/workflows/nos.ts"
   ],
   "src/pages/admin/AdminApostasPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert-dialog.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14068,6 +14184,7 @@
    "src/hooks/gamification/useAdminApostas.ts"
   ],
   "src/pages/admin/AdminCalendarioFeriadosPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14084,10 +14201,12 @@
    "src/components/coaching/config/BenchmarksPanel.tsx",
    "src/components/coaching/config/ScorecardWeightsPanel.tsx",
    "src/components/coaching/config/TriggersPanel.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/tabs.tsx"
   ],
   "src/pages/admin/AdminComercial.tsx": [
    "src/components/admin/commercial/CommercialDiffViewer.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14134,12 +14253,14 @@
    "src/components/admin/connections/TopQueriesPanel.tsx",
    "src/components/admin/connections/WebhooksTab.tsx",
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/tabs.tsx"
   ],
   "src/pages/admin/AdminCreditAnalysisPage.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
    "src/components/orders/orderHelpers.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14150,6 +14271,7 @@
   ],
   "src/pages/admin/AdminDesignInboundPage.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14159,6 +14281,7 @@
   ],
   "src/pages/admin/AdminExperimentosPage.tsx": [
    "src/components/experiments/RegistroDeDecisoesCard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14173,6 +14296,7 @@
   ],
   "src/pages/admin/AdminPlatformSLOPage.tsx": [
    "src/components/admin/PlatformDiagnosticsPanel.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
@@ -14180,6 +14304,7 @@
   ],
   "src/pages/admin/AdminQuoteConversionsPage.tsx": [
    "src/components/admin/QuoteConversionFailuresCard.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14192,6 +14317,7 @@
    "src/components/admin/BloqueiosWebhookOrcamentos.tsx",
    "src/components/admin/SellerMapPanel.tsx",
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14203,6 +14329,7 @@
   ],
   "src/pages/admin/AdminRankingApiPlaygroundPage.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14216,6 +14343,7 @@
    "src/hooks/use-toast.ts"
   ],
   "src/pages/admin/AdminRegrasDePrecoPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14239,6 +14367,7 @@
    "src/components/admin/saude-operacional/VersoesTab.tsx",
    "src/components/admin/saude-operacional/WebhooksTab.tsx",
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/tabs.tsx"
   ],
   "src/pages/admin/AdminSegurancaPage.tsx": [
@@ -14249,10 +14378,12 @@
    "src/components/admin/seguranca/MfaUsuariosPanel.tsx",
    "src/components/admin/seguranca/SimuladorRateLimitCard.tsx",
    "src/components/admin/seguranca/VisitantesPanel.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/tabs.tsx"
   ],
   "src/pages/admin/AdminV4CallbacksPage.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14269,6 +14400,7 @@
    "src/hooks/admin/useV4Callbacks.ts"
   ],
   "src/pages/admin/AdminWebVitalsPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
@@ -14278,6 +14410,7 @@
    "src/hooks/admin/useWebVitalsP75.ts"
   ],
   "src/pages/admin/AlcadaDesconto.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14291,6 +14424,7 @@
    "src/lib/pricing/margemDoDesconto.ts"
   ],
   "src/pages/admin/EnviosParciais.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14307,12 +14441,14 @@
    "src/components/race/admin/SeasonRulesPanel.tsx",
    "src/components/race/admin/SeasonsManagerTable.tsx",
    "src/components/race/index.ts",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/tabs.tsx",
    "src/hooks/race/useRaceViewTelemetry.ts"
   ],
   "src/pages/admin/RegrasDoOrcamento.tsx": [
    "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14325,6 +14461,7 @@
    "src/lib/quotes/regrasDoOrcamento.ts"
   ],
   "src/pages/admin/WebhookAlertHistoryPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
@@ -14337,6 +14474,7 @@
    "src/lib/utils.ts"
   ],
   "src/pages/admin/WebhookAlertSettingsPage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/button.tsx",
    "src/components/ui/card.tsx",
    "src/components/ui/input.tsx",
@@ -14347,6 +14485,7 @@
    "src/hooks/win-loss/useWebhookAlertSettings.ts"
   ],
   "src/pages/admin/WebhookTimelinePage.tsx": [
+   "src/components/shared/PageHeader.tsx",
    "src/components/ui/alert.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",
@@ -14359,6 +14498,7 @@
   ],
   "src/pages/admin/WebhooksDeadLettersAdmin.tsx": [
    "src/components/auth/ProtectedRoute.tsx",
+   "src/components/shared/PageHeader.tsx",
    "src/components/transitions/PageTransition.tsx",
    "src/components/ui/badge.tsx",
    "src/components/ui/button.tsx",

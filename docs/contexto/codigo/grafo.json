@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2892,
- "arestas": 11846,
+ "nos": 2893,
+ "arestas": 11986,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -59,6 +59,10 @@
   {
    "arquivo": "supabase/functions/_shared/auth-client.ts",
    "importado_por": 145
+  },
+  {
+   "arquivo": "src/components/shared/PageHeader.tsx",
+   "importado_por": 140
   },
   {
    "arquivo": "src/components/transitions/PageTransition.tsx",
@@ -158,10 +162,6 @@
   },
   {
    "arquivo": "src/hooks/use-toast.ts",
-   "importado_por": 35
-  },
-  {
-   "arquivo": "src/lib/supabase/chunkedIn.ts",
    "importado_por": 35
   }
  ],
@@ -341,7 +341,7 @@
   },
   {
    "modulo": "pages/admin",
-   "depende_de": 30,
+   "depende_de": 31,
    "importado_por": 1
   },
   {
@@ -350,14 +350,14 @@
    "importado_por": 2
   },
   {
+   "modulo": "components/shared",
+   "depende_de": 4,
+   "importado_por": 22
+  },
+  {
    "modulo": "components/admin",
    "depende_de": 19,
    "importado_por": 6
-  },
-  {
-   "modulo": "components/shared",
-   "depende_de": 4,
-   "importado_por": 21
   },
   {
    "modulo": "components/sdr",
