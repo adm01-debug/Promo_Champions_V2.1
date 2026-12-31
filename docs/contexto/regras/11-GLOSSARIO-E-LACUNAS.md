@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c999363b3a` · branch `main` · 2026-12-31 01:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db25dc1c79` · branch `main` · 2026-12-31 01:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -502,6 +502,10 @@
 | edge | edge function `send-email` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | edge | edge function `tools-edge` invocada mas não existe em supabase/functions/ | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `admin_rpc` chamada mas não definida nas migrations/types | `scripts/ci/inventario-rotas.unit.mjs` |
+| rpc | RPC `colaborador_dp_confirmar` chamada mas não definida nas migrations/types | `src/hooks/admin/useColaboradoresDp.ts` |
+| rpc | RPC `colaborador_dp_desfazer` chamada mas não definida nas migrations/types | `src/hooks/admin/useColaboradoresDp.ts` |
+| rpc | RPC `colaborador_dp_listar` chamada mas não definida nas migrations/types | `src/hooks/admin/useColaboradoresDp.ts` |
+| rpc | RPC `colaborador_dp_sem_par` chamada mas não definida nas migrations/types | `src/hooks/admin/useColaboradoresDp.ts` |
 | rpc | RPC `dashboard_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `demo` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/test_snapshot.py` |
 | rpc | RPC `fixture_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
@@ -510,7 +514,9 @@
 | rpc | RPC `is_admin` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `login_lockout` chamada mas não definida nas migrations/types | `scripts/ci/inventario-rotas.unit.mjs` |
 | rpc | RPC `nome` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
+| rpc | RPC `orcamento_confirmar_itens` chamada mas não definida nas migrations/types | `supabase/functions/receive-quote-webhook/confirmar-itens.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
 | rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.mjs`<br>`scripts/ci/inventario-rotas.unit.mjs` |
+| rpc | RPC `register_quote_client_approval` chamada mas não definida nas migrations/types | `src/hooks/useQuoteApprovalEvidence.ts` |
 | rpc | RPC `runtime_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `sync_score` chamada mas não definida nas migrations/types | `scripts/graphify/static-contracts.test.mjs` |
 | rpc | RPC `tools_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |

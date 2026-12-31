@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "c999363b3aec1973857bf55e797dcd3b2f2a96e2",
+  "sha": "db25dc1c79de0894610765aeccf559b2d30a04a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 01:19 UTC",
-  "files_total": 5242,
-  "code_files": 4774,
-  "code_lines": 695097
+  "generated_at": "2026-12-31 01:52 UTC",
+  "files_total": 5245,
+  "code_files": 4777,
+  "code_lines": 695220
  },
  "version": "1.3.2",
- "facts_hash": "e8c612be41db8a3d",
+ "facts_hash": "9ec60e792a6f3a34",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1851,
    ".ts": 1674,
-   ".sql": 1146,
+   ".sql": 1149,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -54748,15 +54748,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_quotes_avisa_valor_pendente",
-    "when": "AFTER INSERT OR UPDATE",
-    "table": "quotes",
-    "function": "tg_quotes_avisa_valor_pendente",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_quotes_guard_client_approval",
     "when": "BEFORE INSERT OR UPDATE OF STATUS",
     "table": "quotes",
@@ -62978,31 +62969,6 @@
      "v_ev"
     ]
    },
-   "register_quote_client_approval": {
-    "args": "p_quote_id uuid, p_evidence_id uuid",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; v_ja_espera boolean; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FOR …",
-    "raises": [
-     "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-     "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-     "[FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação",
-     "[ALREADY_APPROVED] Orçamento já está %",
-     "[APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento.",
-     "[FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa."
-    ],
-    "tables": [
-     "get_current_salesperson_id",
-     "p_quote_id",
-     "quote_client_approval_evidence",
-     "quotes",
-     "v_ev",
-     "v_quote"
-    ]
-   },
    "override_quote_approval_free_email": {
     "args": "p_evidence_id uuid, p_justificativa text",
     "returns": "jsonb",
@@ -66995,182 +66961,6 @@
      "private"
     ]
    },
-   "item_a_confirmar": {
-    "args": "x jsonb",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT CASE WHEN x->>'gifts_tipo' = 'frete' THEN NULL WHEN COALESCE(NULLIF(btrim(x->>'valor_situacao'), ''), 'confirmado') <> 'confirmado' THEN COALESCE(NULLIF(btrim(x->>'a_confirmar_motivo'), ''), CASE WHEN v.valor > 0 THEN 'falta_confirmar' ELSE 'sem_valor' END) WHEN v.valor > 0 THEN NULL WHEN x->'cortesia' = 'true'::jsonb AND length(btrim(COALESCE(x->>'cortesia_motivo', ''))) >= 3 THEN NULL ELSE 'sem_valor' END FROM (SELECT CASE WHEN x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (x->>'unit_price')::numeric ELSE 0 END AS valor) v",
-    "raises": [],
-    "tables": []
-   },
-   "orcamento_itens_a_confirmar": {
-    "args": "q quotes",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH linhas AS ( SELECT i.x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' UNION ALL SELECT jsonb_build_object('product_name', qi.product_name, 'unit_price', qi.unit_price) FROM public.quote_items qi WHERE qi.quote_id = q.id AND q.external_quote_id IS NULL AND qi.unit_price <= 0 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) j(y) WHERE j.y->>'product_name' = qi.product_name AND private.item_a_confirmar(j.y || jsonb_build_object('unit_price', 0)) IS NULL) ) SELECT COALESCE(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('gifts_item_i …",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements",
-     "linhas",
-     "quote_items"
-    ]
-   },
-   "orcamento_retrato": {
-    "args": "q quotes",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH linhas AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.product_name, i.quantity, i.unit_price, i.gifts_item_id, i.color_name, i.sku, COALESCE(i.discount_amount, 0)) AS x FROM public.quote_items i WHERE i.quote_id = q.id) l ), itens AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.x->>'product_name', trim_scale(CASE WHEN i.x->>'quantity' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'quantity')::numeric END), trim_scale(CASE WHEN i.x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'unit_price')::numeric ELSE 0 END), i.x->>'gifts_item_id', i.x->>'color_name', i.x->>'product_sku') AS x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.it …",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements",
-     "linhas",
-     "quote_items"
-    ]
-   },
-   "itens_marcas_do_valor": {
-    "args": "p_itens jsonb, p_do_gifts boolean",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT COALESCE(jsonb_agg(m.marca ORDER BY m.marca), '[]') FROM (SELECT jsonb_build_array(COALESCE(i.x->>'gifts_item_id', i.x->>'product_name'), i.x->>'valor_situacao', i.x->>'a_confirmar_motivo', i.x->>'gifts_tipo', private.item_a_confirmar(i.x) IS NOT NULL) AS marca FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_itens) = 'array' THEN p_itens ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' AND (i.x->>'valor_situacao' IS NOT NULL OR i.x->>'a_confirmar_motivo' IS NOT NULL OR i.x->>'gifts_tipo' IS NOT NULL OR (p_do_gifts AND private.item_a_confirmar(i.x) IS NOT NULL))) m",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements"
-    ]
-   },
-   "tg_quotes_item_sem_valor": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_espera jsonb; v_caiu boolean := false; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS ( SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(NEW.items) = 'array' THEN NEW.items ELSE '[]' END) n(x) WHERE n.x->'cortesia' = 'true'::jsonb AND NOT (TG_OP = 'UPDATE' AND COALESCE(OLD.items, '[]') @> jsonb_build_array(n.x))) THEN RAISE EXCEPTION '[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.' USING ERRCODE = '42501'; END IF; IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND ( CASE WHEN TG_OP = 'INSERT' THEN private.itens_marcas_do_va …",
-    "raises": [
-     "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
-     "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
-     "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente."
-    ],
-    "tables": [
-     "OLD",
-     "jsonb_array_elements",
-     "private",
-     "quote_client_approval_evidence"
-    ]
-   },
-   "tg_quotes_avisa_valor_pendente": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_nome text := COALESCE(NEW.quote_number, NEW.title); v_vend uuid := (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = NEW.created_by AND s.is_active); v_itens text; BEGIN IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN IF NEW.aprovacao_em_espera IS NOT NULL AND NEW.external_quote_id IS NULL AND NEW.status = 'sent' AND private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN UPDATE public.quotes SET status = NEW.aprovacao_em_espera->>'status', approved_at = now(), approved_by = NULLIF(NEW.aprovacao_em_espera->>'por', '')::uuid WHERE id = NEW.id; END IF; RETURN NULL; END IF; IF NEW.aprovacao_em_espera IS …",
-    "raises": [],
-    "tables": [
-     "alteracao_pedido_aprovador",
-     "compras",
-     "falta",
-     "jsonb_array_elements",
-     "notifications",
-     "quotes",
-     "salespeople",
-     "user_roles",
-     "v_itens",
-     "v_vend"
-    ]
-   },
-   "orcamento_confirmar_itens": {
-    "args": "p_external_quote_id text, p_itens jsonb",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE q public.quotes%ROWTYPE; v_itens jsonb; v_faltam jsonb; v_nasceu boolean := false; v_espera jsonb; BEGIN IF p_itens IS NOT NULL AND (jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) i WHERE i->>'valor_situacao' IS DISTINCT FROM 'confirmado' OR COALESCE(i->>'gifts_item_id', '') = '' OR i ?| ARRAY['unit_price', 'subtotal', 'total', 'preco', 'valor', 'cortesia'])) THEN RAISE EXCEPTION 'itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado' USING ERRCODE = '22023'; END IF; SELECT * INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDAT …",
-    "raises": [
-     "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado"
-    ],
-    "tables": [
-     "jsonb_array_elements",
-     "orders",
-     "q",
-     "quotes",
-     "v_itens"
-    ]
-   },
-   "tg_order_items_valor": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_cand jsonb; BEGIN IF TG_OP = 'UPDATE' THEN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := OLD.cortesia; END IF; ELSE IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := false; END IF; IF NEW.unit_price <= 0 AND NOT NEW.cortesia THEN v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); NEW.cortesia := COALESCE(jsonb_array_length(v_cand) = 1 AND v_cand->0->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(v_cand->0) IS NULL, false); NEW.cortesia := NEW.cortesia OR EXISTS (SELECT 1 FROM public.orders o JOIN public.quotes q ON q. …",
-    "raises": [
-     "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia."
-    ],
-    "tables": [
-     "orders",
-     "quotes"
-    ]
-   },
-   "colaborador_dp_sugestao": {
-    "args": "p_dp text",
-    "returns": "TABLE(salesperson_id uuid, auth_user_id uuid, nome text, email text, forca text)",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH alvos AS ( SELECT s.id AS sp, s.auth_user_id AS uid, s.name AS nome, COALESCE(u.email, s.email) AS email, s.email AS email2 FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT NULL, u.id, NULL, u.email, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) ) SELECT a.sp, a.uid, COALESCE(a.nome, a.email), a.email, f.forca FROM private.colaborador_dp c, alvos a, LATERAL (SELECT CASE WHEN c.email_corporativo IN (lower(a.email), lower(a.email2)) THEN 'email' WHEN lower(btrim(c.nome)) = lower(btrim(a.nome)) THEN 'nome' …",
-    "raises": [],
-    "tables": [
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_acesso": {
-    "args": "p_dp text, p_acao text, p_motivo text, p_sempre boolean DEFAULT false",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_ultima text; v_id uuid := gen_random_uuid(); BEGIN SELECT a.acao INTO v_ultima FROM private.acesso_dp a JOIN private.colaborador_dp c ON c.dp_colaborador_id = a.dp_colaborador_id WHERE a.dp_colaborador_id = p_dp AND a.origem = 'cadastro' AND (a.auth_user_id IS NULL OR a.auth_user_id = c.auth_user_id) AND NOT (p_acao = 'revogar' AND a.resultado IS NOT DISTINCT FROM 'sem_conta') ORDER BY a.ocorrido_em DESC, a.evento_id DESC LIMIT 1; IF NOT p_sempre AND COALESCE(v_ultima, 'provisionar') = p_acao THEN RETURN 'sem_mudanca'; END IF; INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em, origem) VALUES (v_id, p_dp, p_acao, now(), p_motivo, clock_t …",
-    "raises": [],
-    "tables": [
-     "private",
-     "v_ultima"
-    ]
-   },
-   "colaborador_dp_avisar_sem_par": {
-    "args": "p_dp text, p_motivo text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE s record; BEGIN SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp); IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata) SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END, 'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Con …",
-    "raises": [],
-    "tables": [
-     "notifications",
-     "private",
-     "s",
-     "user_roles"
-    ]
-   },
    "colaborador_dp_receber": {
     "args": "p_evento_id uuid",
     "returns": "jsonb",
@@ -67186,84 +66976,6 @@
      "e",
      "evento_inbox",
      "private"
-    ]
-   },
-   "colaborador_dp_listar": {
-    "args": "",
-    "returns": "TABLE(dp_colaborador_id text, nome text, email_corporativo text, cargo text, ativo boolean, situacao text, login_id uuid, vendedor_id uuid, login_nome text, sugestao_login_id uuid, sugestao_vendedor_id uuid, sugestao_nome text, sugestao_forca text, confirmado_em timestamp with time zone)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo, CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END, c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em FROM private.colaborador_dp c LEFT JOIN auth.users u ON u.id = c.auth_user_id LE …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
-    ],
-    "tables": [
-     "LATERAL",
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_sem_par": {
-    "args": "",
-    "returns": "TABLE(login_id uuid, vendedor_id uuid, nome text, email text, vendedor_ativo boolean)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT s.auth_user_id, s.id, s.name, COALESCE(u.email::text, s.email), s.is_active FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT s.eh_teste AND NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT u.id, NULL, u.email::text, u.email::text, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) AND NOT EXISTS (SELECT 1 FROM private.colaborador_dp c WHERE …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
-    ],
-    "tables": [
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_confirmar": {
-    "args": "p_dp_colaborador_id text, p_vendedor_id uuid DEFAULT NULL::uuid, p_login_id uuid DEFAULT NULL::uuid",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c private.colaborador_dp%ROWTYPE; v_login uuid := p_login_id; v_vale uuid; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador confirma o par.' USING ERRCODE = '42501'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.' USING ERRCODE = 'PT404'; END IF; IF p_vendedor_id IS NOT NULL THEN SELECT COALESCE(v_login, s.auth_user_id) INTO v_login FROM public.salespeople s WHERE s.id = p_vendedor_id; IF NOT FOUND OR EXISTS (SEL …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador confirma o par.",
-     "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
-     "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
-     "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
-     "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo."
-    ],
-    "tables": [
-     "auth",
-     "c",
-     "private",
-     "salespeople",
-     "v_login"
-    ]
-   },
-   "colaborador_dp_desfazer": {
-    "args": "p_dp_colaborador_id text, p_motivo text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c private.colaborador_dp%ROWTYPE; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador desfaz o par.' USING ERRCODE = '42501'; ELSIF length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.' USING ERRCODE = '22023'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id AND confirmado_em IS NOT NULL FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[SEM_PAR] Esta pessoa nao tem par confirmado.' USING ERRCODE = 'PT404'; END IF; INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, a …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
-     "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
-     "[SEM_PAR] Esta pessoa nao tem par confirmado."
-    ],
-    "tables": [
-     "auth",
-     "c",
-     "private",
-     "salespeople"
     ]
    },
    "handle_territory_conquest": {
@@ -87412,6 +87124,9 @@
    "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
    "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
    "supabase/tests/xp_do_admin_chega_ao_vendedor_assertions.sql",
+   "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+   "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+   "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
    "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
    "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
@@ -146339,7 +146054,7 @@
   {
    "module": "src/hooks",
    "files": 793,
-   "lines": 94797,
+   "lines": 94806,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -148100,14 +147815,17 @@
   },
   {
    "module": "supabase/volta",
-   "files": 6,
-   "lines": 492,
+   "files": 9,
+   "lines": 606,
    "tables": [],
    "exports": [],
    "docs": [],
    "deps": [],
    "imports_modules": [],
    "file_list": [
+    "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+    "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+    "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
     "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
     "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
     "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
@@ -255849,15 +255567,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "name": "trg_quotes_avisa_valor_pendente",
-    "when": "AFTER INSERT OR UPDATE",
-    "table": "quotes",
-    "function": "tg_quotes_avisa_valor_pendente",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
     "name": "trg_quotes_guard_client_approval",
     "when": "BEFORE INSERT OR UPDATE OF STATUS",
     "table": "quotes",
@@ -264079,31 +263788,6 @@
      "v_ev"
     ]
    },
-   "register_quote_client_approval": {
-    "args": "p_quote_id uuid, p_evidence_id uuid",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_quote public.quotes%ROWTYPE; v_ev public.quote_client_approval_evidence%ROWTYPE; v_ja_espera boolean; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = p_quote_id AND deleted_at IS NULL FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF NOT public.is_admin_or_manager(v_uid) AND v_quote.created_by IS DISTINCT FROM public.get_current_salesperson_id() THEN RAISE EXCEPTION '[FOR …",
-    "raises": [
-     "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-     "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-     "[FORBIDDEN] Só o vendedor do orçamento ou a gestão registram a aprovação",
-     "[ALREADY_APPROVED] Orçamento já está %",
-     "[APPROVAL_EVIDENCE_MISMATCH] A prova informada não é deste orçamento.",
-     "[FREE_EMAIL_NEEDS_OVERRIDE] E-mail gratuito (%) não formaliza aprovação; o coordenador precisa liberar com justificativa."
-    ],
-    "tables": [
-     "get_current_salesperson_id",
-     "p_quote_id",
-     "quote_client_approval_evidence",
-     "quotes",
-     "v_ev",
-     "v_quote"
-    ]
-   },
    "override_quote_approval_free_email": {
     "args": "p_evidence_id uuid, p_justificativa text",
     "returns": "jsonb",
@@ -268096,182 +267780,6 @@
      "private"
     ]
    },
-   "item_a_confirmar": {
-    "args": "x jsonb",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT CASE WHEN x->>'gifts_tipo' = 'frete' THEN NULL WHEN COALESCE(NULLIF(btrim(x->>'valor_situacao'), ''), 'confirmado') <> 'confirmado' THEN COALESCE(NULLIF(btrim(x->>'a_confirmar_motivo'), ''), CASE WHEN v.valor > 0 THEN 'falta_confirmar' ELSE 'sem_valor' END) WHEN v.valor > 0 THEN NULL WHEN x->'cortesia' = 'true'::jsonb AND length(btrim(COALESCE(x->>'cortesia_motivo', ''))) >= 3 THEN NULL ELSE 'sem_valor' END FROM (SELECT CASE WHEN x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (x->>'unit_price')::numeric ELSE 0 END AS valor) v",
-    "raises": [],
-    "tables": []
-   },
-   "orcamento_itens_a_confirmar": {
-    "args": "q quotes",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH linhas AS ( SELECT i.x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' UNION ALL SELECT jsonb_build_object('product_name', qi.product_name, 'unit_price', qi.unit_price) FROM public.quote_items qi WHERE qi.quote_id = q.id AND q.external_quote_id IS NULL AND qi.unit_price <= 0 AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.items) = 'array' THEN q.items ELSE '[]' END) j(y) WHERE j.y->>'product_name' = qi.product_name AND private.item_a_confirmar(j.y || jsonb_build_object('unit_price', 0)) IS NULL) ) SELECT COALESCE(jsonb_agg(jsonb_strip_nulls(jsonb_build_object('gifts_item_i …",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements",
-     "linhas",
-     "quote_items"
-    ]
-   },
-   "orcamento_retrato": {
-    "args": "q quotes",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH linhas AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.product_name, i.quantity, i.unit_price, i.gifts_item_id, i.color_name, i.sku, COALESCE(i.discount_amount, 0)) AS x FROM public.quote_items i WHERE i.quote_id = q.id) l ), itens AS ( SELECT jsonb_agg(l.x ORDER BY l.x) AS x FROM (SELECT jsonb_build_array(i.x->>'product_name', trim_scale(CASE WHEN i.x->>'quantity' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'quantity')::numeric END), trim_scale(CASE WHEN i.x->>'unit_price' ~ '^[0-9]+(\\.[0-9]+)?$' THEN (i.x->>'unit_price')::numeric ELSE 0 END), i.x->>'gifts_item_id', i.x->>'color_name', i.x->>'product_sku') AS x FROM jsonb_array_elements(CASE WHEN jsonb_typeof(q.it …",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements",
-     "linhas",
-     "quote_items"
-    ]
-   },
-   "itens_marcas_do_valor": {
-    "args": "p_itens jsonb, p_do_gifts boolean",
-    "returns": "jsonb",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": false,
-    "search_path": true,
-    "body": "SELECT COALESCE(jsonb_agg(m.marca ORDER BY m.marca), '[]') FROM (SELECT jsonb_build_array(COALESCE(i.x->>'gifts_item_id', i.x->>'product_name'), i.x->>'valor_situacao', i.x->>'a_confirmar_motivo', i.x->>'gifts_tipo', private.item_a_confirmar(i.x) IS NOT NULL) AS marca FROM jsonb_array_elements(CASE WHEN jsonb_typeof(p_itens) = 'array' THEN p_itens ELSE '[]' END) i(x) WHERE jsonb_typeof(i.x) = 'object' AND (i.x->>'valor_situacao' IS NOT NULL OR i.x->>'a_confirmar_motivo' IS NOT NULL OR i.x->>'gifts_tipo' IS NOT NULL OR (p_do_gifts AND private.item_a_confirmar(i.x) IS NOT NULL))) m",
-    "raises": [],
-    "tables": [
-     "jsonb_array_elements"
-    ]
-   },
-   "tg_quotes_item_sem_valor": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c_aprovados constant text[] := ARRAY['approved', 'accepted', 'won', 'converted']; v_espera jsonb; v_caiu boolean := false; BEGIN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND EXISTS ( SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(NEW.items) = 'array' THEN NEW.items ELSE '[]' END) n(x) WHERE n.x->'cortesia' = 'true'::jsonb AND NOT (TG_OP = 'UPDATE' AND COALESCE(OLD.items, '[]') @> jsonb_build_array(n.x))) THEN RAISE EXCEPTION '[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.' USING ERRCODE = '42501'; END IF; IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() AND ( CASE WHEN TG_OP = 'INSERT' THEN private.itens_marcas_do_va …",
-    "raises": [
-     "[CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia.",
-     "[CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item.",
-     "[PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente."
-    ],
-    "tables": [
-     "OLD",
-     "jsonb_array_elements",
-     "private",
-     "quote_client_approval_evidence"
-    ]
-   },
-   "tg_quotes_avisa_valor_pendente": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_nome text := COALESCE(NEW.quote_number, NEW.title); v_vend uuid := (SELECT s.auth_user_id FROM public.salespeople s WHERE s.id = NEW.created_by AND s.is_active); v_itens text; BEGIN IF NEW.aprovacao_em_espera IS NOT DISTINCT FROM (CASE WHEN TG_OP = 'UPDATE' THEN OLD.aprovacao_em_espera END) THEN IF NEW.aprovacao_em_espera IS NOT NULL AND NEW.external_quote_id IS NULL AND NEW.status = 'sent' AND private.orcamento_itens_a_confirmar(NEW) = '[]'::jsonb THEN UPDATE public.quotes SET status = NEW.aprovacao_em_espera->>'status', approved_at = now(), approved_by = NULLIF(NEW.aprovacao_em_espera->>'por', '')::uuid WHERE id = NEW.id; END IF; RETURN NULL; END IF; IF NEW.aprovacao_em_espera IS …",
-    "raises": [],
-    "tables": [
-     "alteracao_pedido_aprovador",
-     "compras",
-     "falta",
-     "jsonb_array_elements",
-     "notifications",
-     "quotes",
-     "salespeople",
-     "user_roles",
-     "v_itens",
-     "v_vend"
-    ]
-   },
-   "orcamento_confirmar_itens": {
-    "args": "p_external_quote_id text, p_itens jsonb",
-    "returns": "jsonb",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE q public.quotes%ROWTYPE; v_itens jsonb; v_faltam jsonb; v_nasceu boolean := false; v_espera jsonb; BEGIN IF p_itens IS NOT NULL AND (jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 OR EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) i WHERE i->>'valor_situacao' IS DISTINCT FROM 'confirmado' OR COALESCE(i->>'gifts_item_id', '') = '' OR i ?| ARRAY['unit_price', 'subtotal', 'total', 'preco', 'valor', 'cortesia'])) THEN RAISE EXCEPTION 'itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado' USING ERRCODE = '22023'; END IF; SELECT * INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1 FOR UPDAT …",
-    "raises": [
-     "itens_invalidos: cada item leva so gifts_item_id e valor_situacao confirmado"
-    ],
-    "tables": [
-     "jsonb_array_elements",
-     "orders",
-     "q",
-     "quotes",
-     "v_itens"
-    ]
-   },
-   "tg_order_items_valor": {
-    "args": "",
-    "returns": "trigger",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_cand jsonb; BEGIN IF TG_OP = 'UPDATE' THEN IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := OLD.cortesia; END IF; ELSE IF auth.uid() IS NOT NULL AND NOT public.pode_aprovar_comercial() THEN NEW.cortesia := false; END IF; IF NEW.unit_price <= 0 AND NOT NEW.cortesia THEN v_cand := public.fn_itens_do_orcamento_para_item(NEW.order_id, NEW.product_name, NEW.quantity, NEW.unit_price, NEW.gifts_item_id); NEW.cortesia := COALESCE(jsonb_array_length(v_cand) = 1 AND v_cand->0->'cortesia' = 'true'::jsonb AND private.item_a_confirmar(v_cand->0) IS NULL, false); NEW.cortesia := NEW.cortesia OR EXISTS (SELECT 1 FROM public.orders o JOIN public.quotes q ON q. …",
-    "raises": [
-     "[ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia."
-    ],
-    "tables": [
-     "orders",
-     "quotes"
-    ]
-   },
-   "colaborador_dp_sugestao": {
-    "args": "p_dp text",
-    "returns": "TABLE(salesperson_id uuid, auth_user_id uuid, nome text, email text, forca text)",
-    "lang": "sql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "WITH alvos AS ( SELECT s.id AS sp, s.auth_user_id AS uid, s.name AS nome, COALESCE(u.email, s.email) AS email, s.email AS email2 FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT NULL, u.id, NULL, u.email, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) ) SELECT a.sp, a.uid, COALESCE(a.nome, a.email), a.email, f.forca FROM private.colaborador_dp c, alvos a, LATERAL (SELECT CASE WHEN c.email_corporativo IN (lower(a.email), lower(a.email2)) THEN 'email' WHEN lower(btrim(c.nome)) = lower(btrim(a.nome)) THEN 'nome' …",
-    "raises": [],
-    "tables": [
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_acesso": {
-    "args": "p_dp text, p_acao text, p_motivo text, p_sempre boolean DEFAULT false",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_ultima text; v_id uuid := gen_random_uuid(); BEGIN SELECT a.acao INTO v_ultima FROM private.acesso_dp a JOIN private.colaborador_dp c ON c.dp_colaborador_id = a.dp_colaborador_id WHERE a.dp_colaborador_id = p_dp AND a.origem = 'cadastro' AND (a.auth_user_id IS NULL OR a.auth_user_id = c.auth_user_id) AND NOT (p_acao = 'revogar' AND a.resultado IS NOT DISTINCT FROM 'sem_conta') ORDER BY a.ocorrido_em DESC, a.evento_id DESC LIMIT 1; IF NOT p_sempre AND COALESCE(v_ultima, 'provisionar') = p_acao THEN RETURN 'sem_mudanca'; END IF; INSERT INTO private.acesso_dp (evento_id, dp_colaborador_id, acao, vale_de, motivo, ocorrido_em, origem) VALUES (v_id, p_dp, p_acao, now(), p_motivo, clock_t …",
-    "raises": [],
-    "tables": [
-     "private",
-     "v_ultima"
-    ]
-   },
-   "colaborador_dp_avisar_sem_par": {
-    "args": "p_dp text, p_motivo text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE s record; BEGIN SELECT * INTO s FROM private.colaborador_dp_sugestao(p_dp); IF s.forca IS NOT NULL AND NOT EXISTS (SELECT 1 FROM public.notifications n WHERE n.type = 'dp_desligado_sem_par' AND n.metadata->>'dp_colaborador_id' = p_dp AND n.metadata->>'motivo' = p_motivo) THEN INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata) SELECT r.user_id, 'dp_desligado_sem_par', 'security', 'critical', CASE p_motivo WHEN 'desligado' THEN 'Pessoa desligada no Departamento Pessoal ainda sem par aqui' ELSE 'O Departamento Pessoal retirou o acesso de quem ainda esta sem par aqui' END, 'O login sugerido e ' || COALESCE(s.nome, s.email) || '. Con …",
-    "raises": [],
-    "tables": [
-     "notifications",
-     "private",
-     "s",
-     "user_roles"
-    ]
-   },
    "colaborador_dp_receber": {
     "args": "p_evento_id uuid",
     "returns": "jsonb",
@@ -268287,84 +267795,6 @@
      "e",
      "evento_inbox",
      "private"
-    ]
-   },
-   "colaborador_dp_listar": {
-    "args": "",
-    "returns": "TABLE(dp_colaborador_id text, nome text, email_corporativo text, cargo text, ativo boolean, situacao text, login_id uuid, vendedor_id uuid, login_nome text, sugestao_login_id uuid, sugestao_vendedor_id uuid, sugestao_nome text, sugestao_forca text, confirmado_em timestamp with time zone)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT c.dp_colaborador_id, c.nome, c.email_corporativo, c.cargo, c.ativo, CASE WHEN c.confirmado_em IS NOT NULL THEN 'confirmado' WHEN NOT c.ativo AND g.forca IS NOT NULL THEN 'desligado_sem_par' WHEN f.fora AND g.forca IS NOT NULL THEN 'retirado_sem_par' ELSE 'aguardando_par' END, c.auth_user_id, v.sp, COALESCE(v.nome, u.email::text), g.auth_user_id, g.salesperson_id, g.nome, g.forca, c.confirmado_em FROM private.colaborador_dp c LEFT JOIN auth.users u ON u.id = c.auth_user_id LE …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
-    ],
-    "tables": [
-     "LATERAL",
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_sem_par": {
-    "args": "",
-    "returns": "TABLE(login_id uuid, vendedor_id uuid, nome text, email text, vendedor_ativo boolean)",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal.' USING ERRCODE = '42501'; END IF; RETURN QUERY SELECT s.auth_user_id, s.id, s.name, COALESCE(u.email::text, s.email), s.is_active FROM public.salespeople s LEFT JOIN auth.users u ON u.id = s.auth_user_id WHERE NOT s.eh_teste AND NOT EXISTS (SELECT 1 FROM private.vendedor_dp v WHERE v.salesperson_id = s.id) UNION ALL SELECT u.id, NULL, u.email::text, u.email::text, NULL FROM auth.users u WHERE NOT EXISTS (SELECT 1 FROM public.salespeople s WHERE s.auth_user_id = u.id) AND NOT EXISTS (SELECT 1 FROM private.colaborador_dp c WHERE …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador ve os pares com o Departamento Pessoal."
-    ],
-    "tables": [
-     "auth",
-     "private",
-     "salespeople"
-    ]
-   },
-   "colaborador_dp_confirmar": {
-    "args": "p_dp_colaborador_id text, p_vendedor_id uuid DEFAULT NULL::uuid, p_login_id uuid DEFAULT NULL::uuid",
-    "returns": "text",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c private.colaborador_dp%ROWTYPE; v_login uuid := p_login_id; v_vale uuid; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador confirma o par.' USING ERRCODE = '42501'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.' USING ERRCODE = 'PT404'; END IF; IF p_vendedor_id IS NOT NULL THEN SELECT COALESCE(v_login, s.auth_user_id) INTO v_login FROM public.salespeople s WHERE s.id = p_vendedor_id; IF NOT FOUND OR EXISTS (SEL …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador confirma o par.",
-     "[COLABORADOR_NAO_ENCONTRADO] O Departamento Pessoal ainda nao mandou esta pessoa.",
-     "[VENDEDOR_INVALIDO] O vendedor nao existe, ou tem outro login.",
-     "[ESCOLHA_O_LOGIN] Escolha o vendedor ou o login desta pessoa.",
-     "[JA_TEM_PAR] Este login ou esta pessoa ja tem par. Desfaca o outro antes, com o motivo."
-    ],
-    "tables": [
-     "auth",
-     "c",
-     "private",
-     "salespeople",
-     "v_login"
-    ]
-   },
-   "colaborador_dp_desfazer": {
-    "args": "p_dp_colaborador_id text, p_motivo text",
-    "returns": "void",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE c private.colaborador_dp%ROWTYPE; BEGIN IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador desfaz o par.' USING ERRCODE = '42501'; ELSIF length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.' USING ERRCODE = '22023'; END IF; SELECT * INTO c FROM private.colaborador_dp WHERE dp_colaborador_id = p_dp_colaborador_id AND confirmado_em IS NOT NULL FOR UPDATE; IF c.dp_colaborador_id IS NULL THEN RAISE EXCEPTION '[SEM_PAR] Esta pessoa nao tem par confirmado.' USING ERRCODE = 'PT404'; END IF; INSERT INTO private.colaborador_dp_trilha (dp_colaborador_id, acao, a …",
-    "raises": [
-     "[SO_ADMINISTRADOR] So o administrador desfaz o par.",
-     "[MOTIVO_OBRIGATORIO] Diga por que o par esta errado.",
-     "[SEM_PAR] Esta pessoa nao tem par confirmado."
-    ],
-    "tables": [
-     "auth",
-     "c",
-     "private",
-     "salespeople"
     ]
    },
    "handle_territory_conquest": {
@@ -287344,14 +286774,7 @@
    "cleanup_expired_narrative_cache",
    "cliente_respondeu_tratar",
    "coaching_progress_by_salesperson",
-   "colaborador_dp_acesso",
-   "colaborador_dp_avisar_sem_par",
-   "colaborador_dp_confirmar",
-   "colaborador_dp_desfazer",
-   "colaborador_dp_listar",
    "colaborador_dp_receber",
-   "colaborador_dp_sem_par",
-   "colaborador_dp_sugestao",
    "comercial_alcada_definir",
    "comercial_alcada_desconto_checa_sobreposicao",
    "comercial_alcada_desconto_registra",
@@ -287592,13 +287015,10 @@
    "notify_rank_overtake",
    "notify_sale_completion",
    "notify_salesperson_on_bonus_paid",
-   "orcamento_confirmar_itens",
    "orcamento_e_de_teste",
-   "orcamento_itens_a_confirmar",
    "orcamento_lembrar_aprovacao",
    "orcamento_preparar_envio",
    "orcamento_registrar_mudanca",
-   "orcamento_retrato",
    "orcamento_situacao_do_gifts",
    "override_quote_approval_free_email",
    "pedido_cancelamento_avisar",
@@ -287791,7 +287211,6 @@
    "tg_order_items_quem_grava",
    "tg_order_items_setores",
    "tg_order_items_sku_gifts",
-   "tg_order_items_valor",
    "tg_order_marca_primeira_venda",
    "tg_orders_copia_dados_setores",
    "tg_orders_copia_data_evento",
@@ -287804,9 +287223,7 @@
    "tg_publica_pedido_formalizado",
    "tg_publica_status_do_pedido",
    "tg_quote_items_sku_gifts",
-   "tg_quotes_avisa_valor_pendente",
    "tg_quotes_herda_marca_de_teste",
-   "tg_quotes_item_sem_valor",
    "tg_quotes_moeda_da_integracao",
    "tg_quotes_motivo_de_perda_da_lista",
    "tg_quotes_pedido_minimo",
@@ -325029,6 +324446,34 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `colaborador_dp_confirmar` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/admin/useColaboradoresDp.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `colaborador_dp_desfazer` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/admin/useColaboradoresDp.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `colaborador_dp_listar` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/admin/useColaboradoresDp.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `colaborador_dp_sem_par` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/admin/useColaboradoresDp.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `dashboard_rpc` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/gerar.unit.mjs"
@@ -325085,10 +324530,25 @@
    },
    {
     "kind": "rpc",
+    "msg": "RPC `orcamento_confirmar_itens` chamada mas não definida nas migrations/types",
+    "where": [
+     "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
+     "supabase/functions/receive-quote-webhook/index.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
     "msg": "RPC `r1` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/ai-context/cenarios.mjs",
      "scripts/ci/inventario-rotas.unit.mjs"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `register_quote_client_approval` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/useQuoteApprovalEvidence.ts"
     ]
    },
    {
@@ -377391,7 +376851,7 @@
   },
   "src/hooks/sales/useSalesChartData.ts": {
    "path": "src/hooks/sales/useSalesChartData.ts",
-   "lines": 90,
+   "lines": 99,
    "exports": [
     "function useSalesChartData"
    ],
@@ -423094,6 +422554,18 @@
    ],
    "uses_service_role": true
   },
+  "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql": {
+   "path": "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+   "lines": 59
+  },
+  "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql": {
+   "path": "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+   "lines": 28
+  },
+  "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql": {
+   "path": "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
+   "lines": 27
+  },
   "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql": {
    "path": "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
    "lines": 37
@@ -425373,10 +424845,23 @@
   }
  },
  "git": {
-  "sha": "c999363b3aec1973857bf55e797dcd3b2f2a96e2",
+  "sha": "db25dc1c79de0894610765aeccf559b2d30a04a0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "db25dc1",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "fix(banco): voltas das migrations 368, 369 e 375 (#1959)",
+    "files": [
+     "docs/garimpo/ACOES.md",
+     "src/hooks/sales/useSalesChartData.ts",
+     "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+     "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+     "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql"
+    ]
+   },
    {
     "sha": "c999363",
     "date": "2026-12-30",
@@ -425787,13 +425272,6 @@
      "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "35a6985",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "Merge pull request #1924 from adm01-debug/release-please--branches--main--components--promo-champions-v2",
-    "files": []
    }
   ],
   "hot_files": [
@@ -425818,12 +425296,12 @@
     4
    ],
    [
-    "docs/garimpo/INVENTARIO.md",
+    "docs/garimpo/ACOES.md",
     3
    ],
    [
-    "docs/garimpo/ACOES.md",
-    2
+    "docs/garimpo/INVENTARIO.md",
+    3
    ],
    [
     "docs/garimpo/F3-apagados-sem-veredito.md",
@@ -425858,23 +425336,23 @@
     2
    ],
    [
+    "src/hooks/sales/useSalesChartData.ts",
+    1
+   ],
+   [
+    "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
+    1
+   ],
+   [
     ".github/workflows/automation-local.yml",
-    1
-   ],
-   [
-    ".github/workflows/dependency-review.yml",
-    1
-   ],
-   [
-    ".github/workflows/pr-checks.yml",
-    1
-   ],
-   [
-    "src/components/pipeline/PipelineBoard.tsx",
-    1
-   ],
-   [
-    "src/components/pipeline/VendedorDaVendaDialog.test.tsx",
     1
    ]
   ]

@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `c999363b3a` · branch `main` · 2026-12-31 01:19 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db25dc1c79` · branch `main` · 2026-12-31 01:52 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -584,14 +584,7 @@
 - `cleanup_expired_narrative_cache`
 - `cliente_respondeu_tratar`
 - `coaching_progress_by_salesperson`
-- `colaborador_dp_acesso`
-- `colaborador_dp_avisar_sem_par`
-- `colaborador_dp_confirmar`
-- `colaborador_dp_desfazer`
-- `colaborador_dp_listar`
 - `colaborador_dp_receber`
-- `colaborador_dp_sem_par`
-- `colaborador_dp_sugestao`
 - `comercial_alcada_definir`
 - `comercial_alcada_desconto_checa_sobreposicao`
 - `comercial_alcada_desconto_registra`
@@ -832,13 +825,10 @@
 - `notify_rank_overtake`
 - `notify_sale_completion`
 - `notify_salesperson_on_bonus_paid`
-- `orcamento_confirmar_itens`
 - `orcamento_e_de_teste`
-- `orcamento_itens_a_confirmar`
 - `orcamento_lembrar_aprovacao`
 - `orcamento_preparar_envio`
 - `orcamento_registrar_mudanca`
-- `orcamento_retrato`
 - `orcamento_situacao_do_gifts`
 - `override_quote_approval_free_email`
 - `pedido_cancelamento_avisar`
@@ -1031,7 +1021,6 @@
 - `tg_order_items_quem_grava`
 - `tg_order_items_setores`
 - `tg_order_items_sku_gifts`
-- `tg_order_items_valor`
 - `tg_order_marca_primeira_venda`
 - `tg_orders_copia_dados_setores`
 - `tg_orders_copia_data_evento`
@@ -1044,9 +1033,7 @@
 - `tg_publica_pedido_formalizado`
 - `tg_publica_status_do_pedido`
 - `tg_quote_items_sku_gifts`
-- `tg_quotes_avisa_valor_pendente`
 - `tg_quotes_herda_marca_de_teste`
-- `tg_quotes_item_sem_valor`
 - `tg_quotes_moeda_da_integracao`
 - `tg_quotes_motivo_de_perda_da_lista`
 - `tg_quotes_pedido_minimo`

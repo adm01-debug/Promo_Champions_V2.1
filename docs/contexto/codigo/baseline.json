@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "c999363b3aec1973857bf55e797dcd3b2f2a96e2",
+  "commit": "db25dc1c79de0894610765aeccf559b2d30a04a0",
   "branch": "main",
-  "data_commit": "2026-12-30T21:44:56-03:00",
+  "data_commit": "2026-12-30T22:41:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "db25dc1",
+    "data": "2026-12-30",
+    "assunto": "fix(banco): voltas das migrations 368, 369 e 375 (#1959)"
+   },
    {
     "sha": "c999363",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "63131d8",
     "data": "2026-12-30",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)"
-   },
-   {
-    "sha": "cf9ac1c",
-    "data": "2026-12-29",
-    "assunto": "fix(xp): cadencia grava historico e reset da liga aceita o papel do servidor (#1932)"
    }
   ],
-  "arquivos_mudados_7d": 612,
+  "arquivos_mudados_7d": 614,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -193,7 +193,7 @@
    },
    {
     "pasta": "src/hooks/sales",
-    "mudancas": 54
+    "mudancas": 55
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5237,
+  "arquivos_total": 5240,
   "arquivos_codigo": 3628,
-  "linhas_codigo": 594470,
+  "linhas_codigo": 594479,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -676,7 +676,7 @@
   },
   "src/hooks": {
    "arquivos": 793,
-   "linhas": 94797
+   "linhas": 94806
   },
   "src/integrations": {
    "arquivos": 5,

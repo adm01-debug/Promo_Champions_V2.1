@@ -9174,7 +9174,7 @@
    "hooks_exportados": [
     "useSalesChartData"
    ],
-   "linhas": 90,
+   "linhas": 99,
    "dominio": "hooks/sales",
    "tabelas": [],
    "rpcs": [
