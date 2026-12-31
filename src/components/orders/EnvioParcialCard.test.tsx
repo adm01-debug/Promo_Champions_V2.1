@@ -25,6 +25,14 @@ import { EnvioParcialCard } from './EnvioParcialCard';
 
 const itens = [
   { id: 'i1', order_id: 'p1', product_name: 'Caneta', quantity: 100, unit_price: 5 },
+  {
+    id: 'i2',
+    order_id: 'p1',
+    product_name: 'Frete',
+    quantity: 1,
+    unit_price: 30,
+    eh_frete: true,
+  },
 ];
 const envio = (status: string) => ({
   id: 'e1',
@@ -52,8 +60,11 @@ describe('EnvioParcialCard', () => {
   });
 
   it('só desconta do saldo o que foi autorizado', () => {
-    expect(saldoPorItem(itens, [envio('pendente') as never])).toEqual({ i1: 100 });
-    expect(saldoPorItem(itens, [envio('autorizado') as never])).toEqual({ i1: 40 });
+    expect(saldoPorItem(itens, [envio('pendente') as never])).toEqual({ i1: 100, i2: 1 });
+    expect(saldoPorItem(itens, [envio('autorizado') as never])).toEqual({
+      i1: 40,
+      i2: 1,
+    });
   });
 
   it('envia os itens escolhidos com o motivo', async () => {
@@ -73,6 +84,15 @@ describe('EnvioParcialCard', () => {
         p_motivo: 'evento no dia 10',
       })
     );
+  });
+
+  it('frete não é peça: não aparece na lista do que pode sair', async () => {
+    renderCard();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Pedir envio parcial' })
+    );
+    expect(screen.getByLabelText(/Caneta/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/Frete/)).not.toBeInTheDocument();
   });
 
   it('não deixa enviar quantidade acima do saldo', async () => {
