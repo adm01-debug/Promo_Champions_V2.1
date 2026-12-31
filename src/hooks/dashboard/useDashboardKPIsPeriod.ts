@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { uniqueChannelTopic } from '@/lib/supabase/realtime';
 import { useEffect } from 'react';
 import {
@@ -137,11 +138,23 @@ const fetchData = async (
     }
   }
 
-  const tasksQuery = supabase
-    .from('tasks')
-    .select('id, task_type, created_at, salesperson_id')
-    .gte('created_at', allStart)
-    .lte('created_at', allEnd);
+  // tasks passa do teto de 1000 so na janela de 2 meses (medido 31/12/2026:
+  // 4.760 linhas), e o corte e silencioso. Le pagina por pagina.
+  const tasksQuery = fetchAllRows<{
+    id: string;
+    task_type: string;
+    created_at: string;
+    salesperson_id: string | null;
+  }>(
+    (from, to) =>
+      supabase
+        .from('tasks')
+        .select('id, task_type, created_at, salesperson_id')
+        .gte('created_at', allStart)
+        .lte('created_at', allEnd)
+        .range(from, to),
+    { label: 'useDashboardKPIsPeriod/tasks' }
+  );
 
   const metricsQuery = supabase
     .from('daily_metrics')
@@ -149,19 +162,17 @@ const fetchData = async (
     .gte('date', allStart)
     .lte('date', toBusinessDate(allEnd));
 
-  const [salesRes, tasksRes, metricsRes] = await Promise.all([
+  const [salesRes, allTasks, metricsRes] = await Promise.all([
     salesQuery,
     tasksQuery,
     metricsQuery,
   ]);
 
   if (salesRes.error) throw salesRes.error;
-  if (tasksRes.error) throw tasksRes.error;
   if (metricsRes.error) throw metricsRes.error;
 
   const allSales = salesRes.data ?? [];
   const allMetrics = metricsRes.data ?? [];
-  const allTasks = tasksRes.data ?? [];
 
   const processPeriod = (start: Date, end: Date): KPIData => {
     const sStr = format(start, 'yyyy-MM-dd');

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { startOfMonth, endOfMonth } from 'date-fns';
 
 // Weighted scoring: activity type × outcome
@@ -34,21 +35,28 @@ export function useActivityQualityScore() {
       const monthStart = startOfMonth(now);
       const monthEnd = endOfMonth(now);
 
-      const [spResult, activitiesResult] = await Promise.all([
+      const [spResult, activities] = await Promise.all([
         supabase.from('salespeople').select('id, name, avatar_url').eq('is_active', true),
-        supabase
-          .from('activities')
-          .select('salesperson_id, activity_type, outcome')
-          .is('deleted_at', null)
-          .gte('created_at', monthStart.toISOString())
-          .lte('created_at', monthEnd.toISOString()),
+        fetchAllRows<{
+          salesperson_id: string | null;
+          activity_type: string;
+          outcome: string;
+        }>(
+          (from, to) =>
+            supabase
+              .from('activities')
+              .select('salesperson_id, activity_type, outcome')
+              .is('deleted_at', null)
+              .gte('created_at', monthStart.toISOString())
+              .lte('created_at', monthEnd.toISOString())
+              .range(from, to),
+          { label: 'useActivityQualityScore/activities' }
+        ),
       ]);
 
       if (spResult.error) throw spResult.error;
-      if (activitiesResult.error) throw activitiesResult.error;
 
       const salespeople = spResult.data || [];
-      const activities = activitiesResult.data || [];
 
       const results: ActivityQualityData[] = salespeople.map(sp => {
         const spActivities = activities.filter(a => a.salesperson_id === sp.id);

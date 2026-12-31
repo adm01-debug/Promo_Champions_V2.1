@@ -19,6 +19,8 @@ function encadeavel(linhas: Linha[]) {
     is: () => cadeia,
     in: () => cadeia,
     gte: () => cadeia,
+    range: () => cadeia,
+    order: () => cadeia,
     then: (ok: unknown, falha: unknown) => resolvida.then(ok as never, falha as never),
   };
   return cadeia;

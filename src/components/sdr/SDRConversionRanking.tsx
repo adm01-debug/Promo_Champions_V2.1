@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import {
   startOfMonth,
   endOfMonth,
@@ -73,17 +74,26 @@ function useSDRConversionRanking(period: PeriodFilter) {
       const sdrIds = sdrs.map(s => s.id);
 
       // Fetch activities (meetings scheduled) and sales data in parallel
-      const [activitiesResult, salesResult] = await Promise.all([
-        supabase
-          .from('activities')
-          .select('salesperson_id, activity_type, outcome')
-          .is('deleted_at', null)
-          // chunked-in-safe: sdrIds vem de agregação por período (~50)
-          .in('salesperson_id', sdrIds)
-          .eq('activity_type', 'meeting')
-          .eq('outcome', 'scheduled')
-          .gte('created_at', range.start.toISOString())
-          .lte('created_at', range.end.toISOString()),
+      const [activities, salesResult] = await Promise.all([
+        fetchAllRows<{
+          salesperson_id: string | null;
+          activity_type: string;
+          outcome: string | null;
+        }>(
+          (from, to) =>
+            supabase
+              .from('activities')
+              .select('salesperson_id, activity_type, outcome')
+              .is('deleted_at', null)
+              // chunked-in-safe: sdrIds vem de agregação por período (~50)
+              .in('salesperson_id', sdrIds)
+              .eq('activity_type', 'meeting')
+              .eq('outcome', 'scheduled')
+              .gte('created_at', range.start.toISOString())
+              .lte('created_at', range.end.toISOString())
+              .range(from, to),
+          { label: 'SDRConversionRanking/activities' }
+        ),
         supabase
           .from('sales')
           .select('salesperson_id, status')
@@ -93,7 +103,6 @@ function useSDRConversionRanking(period: PeriodFilter) {
           .lte('created_at', range.end.toISOString()),
       ]);
 
-      const activities = activitiesResult.data || [];
       const sales = salesResult.data || [];
 
       // Aggregate per SDR
