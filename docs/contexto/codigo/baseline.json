@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "34b81163d77acfef337ce67bdaab6c3085e4d43d",
+  "commit": "a2c293c9e0bb4bac98a33e3ede8d4f4c01b032bb",
   "branch": "main",
-  "data_commit": "2026-12-31T07:53:37-03:00",
+  "data_commit": "2026-12-31T08:51:34-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "a2c293c",
+    "data": "2026-12-31",
+    "assunto": "chore(docs): PENDENCIAS.md diz que os 13 secrets existem e os 3 workflows estao verdes (#1978)"
+   },
    {
     "sha": "34b8116",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "ca0d671",
     "data": "2026-12-30",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)"
-   },
-   {
-    "sha": "23f674f",
-    "data": "2026-12-30",
-    "assunto": "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)"
    }
   ],
-  "arquivos_mudados_7d": 626,
+  "arquivos_mudados_7d": 627,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
