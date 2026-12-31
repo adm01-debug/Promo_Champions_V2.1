@@ -1,5 +1,6 @@
--- pre-migration: SELECT (NOT EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public' AND p.proname='create_channel_credential'))::int
--- Assercoes de 20270378000000: a funcao que so existia no banco de producao.
+-- pre-migration: SELECT (position('channel_credentials.' in COALESCE(pg_get_functiondef(to_regprocedure('public.create_channel_credential(text,text,text,text,jsonb)')), '')) > 0)::int
+-- Assercoes de 20270378000000 (a funcao que so existia no banco de producao) e de
+-- 20270392000000 (o separador da chave, que fazia todo cadastro ser recusado).
 --
 -- A guarda que ela carrega e a razao de existir: o valor sensivel NAO fica na linha
 -- de channel_credentials (que o navegador le), vai para _internal_secrets, e o
@@ -19,9 +20,17 @@ INSERT INTO r SELECT public.create_channel_credential('whatsapp', 'evolution', '
   '{"api_key":"tok-secreto","instance":"promo"}'::jsonb);
 SELECT pg_temp.exige((SELECT count(*) = 1 FROM r), 'devolveu o id da credencial');
 SELECT pg_temp.exige((SELECT bool_and(c.credentials = '{}'::jsonb AND NOT c.credentials ? 'api_key') FROM public.channel_credentials c WHERE c.id IN (SELECT id FROM r)), 'jsonb da linha fica vazio: o navegador nao recebe token');
-SELECT pg_temp.exige((SELECT count(*) = 2 FROM public._internal_secrets s WHERE s.key LIKE 'channel_credentials:%'), 'os dois campos foram para _internal_secrets');
+SELECT pg_temp.exige((SELECT count(*) = 2 FROM public._internal_secrets s, r WHERE s.key LIKE 'channel_credentials.' || r.id::text || '.%'), 'os dois campos foram para _internal_secrets');
 SELECT pg_temp.exige((SELECT count(*) = 2 FROM public.integration_secret_refs ref WHERE ref.credential_id IN (SELECT id FROM r)), 'as duas referencias foram criadas');
 SELECT pg_temp.exige((NOT EXISTS (SELECT 1 FROM public.integration_secret_refs WHERE secret_ref LIKE '%tok-secreto%')), 'a referencia nao carrega o valor');
+
+-- 1b. o envio acha o segredo pela referencia, separando no ":" como _shared/secret-refs.ts
+SELECT pg_temp.exige((SELECT s.value = 'tok-secreto' FROM public.integration_secret_refs ref JOIN public._internal_secrets s ON s.key = split_part(ref.secret_ref, ':', 2)
+  WHERE ref.credential_id IN (SELECT id FROM r) AND ref.key = 'api_key'), 'o envio le o segredo gravado');
+
+-- 1c. excluir o canal apaga o segredo do cofre
+DELETE FROM public.channel_credentials WHERE id IN (SELECT id FROM r);
+SELECT pg_temp.exige((NOT EXISTS (SELECT 1 FROM public._internal_secrets s, r WHERE s.key LIKE '%' || r.id::text || '%')), 'excluir o canal nao deixa segredo para tras');
 
 -- 2. visitao nao chama
 SELECT set_config('request.jwt.claim.sub', '', true);
