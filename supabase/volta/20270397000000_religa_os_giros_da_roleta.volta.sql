@@ -3,6 +3,8 @@
 -- tabela private.giros_creditados tambem, para reaplicar sem creditar em dobro.
 BEGIN;
 
+DROP TRIGGER IF EXISTS tr_premia_venda_criada_como_ganha ON public.sales;
+DROP FUNCTION IF EXISTS private.premiar_venda_criada_como_ganha();
 DROP TRIGGER IF EXISTS tr_premia_vencedor_batalha ON public.sales_battles;
 DROP FUNCTION IF EXISTS private.premiar_vencedor_da_batalha();
 

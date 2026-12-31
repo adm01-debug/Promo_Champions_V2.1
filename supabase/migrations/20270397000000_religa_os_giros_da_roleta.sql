@@ -7,7 +7,8 @@
 -- que nao tem gatilho. `spin_prize_wheel` so consome.
 --
 -- O que volta:
---   * venda que vira ganha a partir de R$ 5.000 (venda de teste fora): +1 giro;
+--   * venda ganha a partir de R$ 5.000 (venda de teste fora): +1 giro, tanto a
+--     que vira ganha quanto a que ja nasce ganha (conversao de orcamento);
 --   * cada 7o dia seguido de sequencia: +1 giro;
 --   * vencedor de batalha concluida: XP da batalha + 2 giros.
 --
@@ -112,7 +113,33 @@ BEGIN
 END;
 $function$;
 
--- Sequencia: definicao viva (20260815110000) + o giro a cada 7 dias.
+-- Venda que ja nasce ganha: `fn_convert_quote_to_sale` insere a venda com
+-- status 'won', e tr_victory_sale so dispara em UPDATE. Mesma chave 'venda' do
+-- caminho de UPDATE: reabrir e fechar depois nao credita de novo.
+CREATE OR REPLACE FUNCTION private.premiar_venda_criada_como_ganha()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION private.premiar_venda_criada_como_ganha() FROM PUBLIC, anon, authenticated, service_role;
+
+DROP TRIGGER IF EXISTS tr_premia_venda_criada_como_ganha ON public.sales;
+CREATE TRIGGER tr_premia_venda_criada_como_ganha
+  AFTER INSERT ON public.sales
+  FOR EACH ROW
+  WHEN (NOT NEW.eh_teste AND NEW.deal_status = 'completed' AND NEW.amount >= 5000)
+  EXECUTE FUNCTION private.premiar_venda_criada_como_ganha();
+
+-- Sequencia: definicao viva (20260815110000) + o giro a cada 7 dias. O UPDATE
+-- confere a data de novo: sem isso, atividades gravadas ao mesmo tempo somavam
+-- um dia cada na sequencia (e agora pagariam giro fora do marco).
 CREATE OR REPLACE FUNCTION public.maintain_sales_streaks()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -137,6 +164,7 @@ BEGIN
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
             WHERE salesperson_id = NEW.salesperson_id
+              AND last_sale_date = CURRENT_DATE - 1
             RETURNING current_streak INTO v_current_streak;
 
             IF v_current_streak % 7 = 0 THEN

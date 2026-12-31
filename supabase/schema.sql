@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (732)
+-- 3.1 FUNCOES ANTES DAS TABELAS (733)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -4333,6 +4333,18 @@ BEGIN
     INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
     VALUES (NEW.winner_id, NEW.xp_reward, 'battle', NEW.id::text, 'Vitória na Batalha: ' || NEW.title);
   END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.premiar_venda_criada_como_ganha()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
   RETURN NEW;
 END;
 $function$;
@@ -20190,6 +20202,7 @@ BEGIN
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
             WHERE salesperson_id = NEW.salesperson_id
+              AND last_sale_date = CURRENT_DATE - 1
             RETURNING current_streak INTO v_current_streak;
 
             IF v_current_streak % 7 = 0 THEN
@@ -37149,7 +37162,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (732)
+-- 8. FUNCOES (733)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -41318,6 +41331,18 @@ BEGIN
     INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
     VALUES (NEW.winner_id, NEW.xp_reward, 'battle', NEW.id::text, 'Vitória na Batalha: ' || NEW.title);
   END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.premiar_venda_criada_como_ganha()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+BEGIN
+  PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
   RETURN NEW;
 END;
 $function$;
@@ -57175,6 +57200,7 @@ BEGIN
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
             WHERE salesperson_id = NEW.salesperson_id
+              AND last_sale_date = CURRENT_DATE - 1
             RETURNING current_streak INTO v_current_streak;
 
             IF v_current_streak % 7 = 0 THEN
@@ -65070,7 +65096,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (403)
+-- 9. TRIGGERS (404)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -65163,6 +65189,7 @@ CREATE TRIGGER tr_on_sale_activation AFTER INSERT OR UPDATE OF status, is_first_
 CREATE TRIGGER tr_performance_update_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
 CREATE TRIGGER tr_performance_update_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
 CREATE TRIGGER tr_premia_vencedor_batalha AFTER UPDATE ON public.sales_battles FOR EACH ROW WHEN (((new.status = 'completed'::text) AND (new.winner_id IS NOT NULL) AND ((old.status IS DISTINCT FROM new.status) OR (old.winner_id IS NULL)))) EXECUTE FUNCTION private.premiar_vencedor_da_batalha();
+CREATE TRIGGER tr_premia_venda_criada_como_ganha AFTER INSERT ON public.sales FOR EACH ROW WHEN (((NOT new.eh_teste) AND (new.deal_status = 'completed'::deal_status) AND (new.amount >= (5000)::numeric))) EXECUTE FUNCTION private.premiar_venda_criada_como_ganha();
 CREATE TRIGGER tr_set_sdr_id BEFORE INSERT ON public.sales FOR EACH ROW EXECUTE FUNCTION set_sdr_id_on_insert();
 CREATE TRIGGER tr_sync_battle_score_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION sync_battle_score();
 CREATE TRIGGER tr_sync_battle_score_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION sync_battle_score();

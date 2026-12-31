@@ -73,6 +73,21 @@ BEGIN
   UPDATE public.sales SET status = 'completed' WHERE id = v_id;
   PERFORM pg_temp.confere('venda_de_teste', pg_temp.giros(v_venda), 2);
 
+  -- Venda que ja nasce ganha (conversao de orcamento) tambem credita, uma vez.
+  INSERT INTO public.sales (client_name, product_name, amount, status, salesperson_id)
+  VALUES ('teste-giros', 'teste-giros', 7000, 'won', v_venda) RETURNING id INTO v_id;
+  PERFORM pg_temp.confere('venda_nascida_ganha', pg_temp.giros(v_venda), 3);
+  UPDATE public.sales SET status = 'negotiation' WHERE id = v_id;
+  UPDATE public.sales SET status = 'won' WHERE id = v_id;
+  PERFORM pg_temp.confere('venda_nascida_ganha_reaberta', pg_temp.giros(v_venda), 3);
+
+  -- Nascida ganha abaixo do piso ou de teste nao credita.
+  INSERT INTO public.sales (client_name, product_name, amount, status, salesperson_id)
+  VALUES ('teste-giros', 'teste-giros', 4999.99, 'won', v_venda);
+  INSERT INTO public.sales (client_name, product_name, amount, status, salesperson_id, eh_teste)
+  VALUES ('teste-giros', 'teste-giros', 9000, 'won', v_venda, true);
+  PERFORM pg_temp.confere('nascida_ganha_fora_da_regra', pg_temp.giros(v_venda), 3);
+
   -- SEQUENCIA --------------------------------------------------------------
   INSERT INTO public.sales_streaks (salesperson_id, current_streak, longest_streak, last_sale_date)
   VALUES (v_seq, 5, 5, CURRENT_DATE - 1);
@@ -136,8 +151,9 @@ BEGIN
      OR has_function_privilege('service_role', 'private.creditar_giro(uuid, text, text, integer)', 'EXECUTE') THEN
     RAISE EXCEPTION 'creditar_giro_executavel_fora_do_banco';
   END IF;
-  IF has_function_privilege('authenticated', 'private.premiar_vencedor_da_batalha()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'premiar_vencedor_executavel_por_usuario';
+  IF has_function_privilege('authenticated', 'private.premiar_vencedor_da_batalha()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'private.premiar_venda_criada_como_ganha()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'gatilho_de_premio_executavel_por_usuario';
   END IF;
   IF has_table_privilege('authenticated', 'private.giros_creditados', 'SELECT, INSERT, UPDATE, DELETE')
      OR has_table_privilege('anon', 'private.giros_creditados', 'SELECT, INSERT, UPDATE, DELETE') THEN
