@@ -35,7 +35,9 @@ SELECT pg_temp.entra(NULL);
 DELETE FROM public.user_roles;
 INSERT INTO auth.users (id, email, email_confirmed_at) SELECT pg_temp.u(n), 'par' || n || '@teste.local', now() FROM generate_series(1, 5) n;
 INSERT INTO auth.sessions (id, user_id) SELECT gen_random_uuid(), pg_temp.u(n) FROM generate_series(1, 5) n;
-INSERT INTO public.user_roles (user_id, role) SELECT pg_temp.u(n), CASE WHEN n IN (1, 4) THEN 'admin' ELSE 'salesperson' END::public.app_role FROM generate_series(1, 5) n;
+-- O trigger handle_new_user_role ja cria o papel padrao ao nascer a pessoa; aqui so acerta quem e admin.
+INSERT INTO public.user_roles (user_id, role) SELECT pg_temp.u(n), CASE WHEN n IN (1, 4) THEN 'admin' ELSE 'salesperson' END::public.app_role FROM generate_series(1, 5) n
+ON CONFLICT (user_id, role) DO NOTHING;
 DELETE FROM public.salespeople WHERE auth_user_id::text LIKE 'a964%';
 INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) VALUES (pg_temp.u(2), 'Ana Lima', 'par2@teste.local', pg_temp.u(2), true), (pg_temp.u(3), 'Bruno Reis', 'par3@teste.local', pg_temp.u(3), true),
   (pg_temp.u(5), 'Caio', 'par5@teste.local', pg_temp.u(5), true);
