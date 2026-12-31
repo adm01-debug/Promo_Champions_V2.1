@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "5a46cf1547d900550faa8ee34c0e3667b4f6c1ef",
+  "sha": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 23:06 UTC",
+  "generated_at": "2026-12-31 23:09 UTC",
   "files_total": 5290,
   "code_files": 4820,
   "code_lines": 698829
@@ -426524,10 +426524,20 @@
   }
  },
  "git": {
-  "sha": "5a46cf1547d900550faa8ee34c0e3667b4f6c1ef",
+  "sha": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "91f0343",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "infra(ci): disparador de migration nao espera mais o aplicador (#2017)",
+    "files": [
+     ".github/workflows/apply-migration.yml",
+     ".github/workflows/auto-apply-migrations.yml"
+    ]
+   },
    {
     "sha": "5a46cf1",
     "date": "2026-12-31",
@@ -426931,19 +426941,6 @@
     "files": [
      "docs/garimpo/INVENTARIO.md"
     ]
-   },
-   {
-    "sha": "db25dc1",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(banco): voltas das migrations 368, 369 e 375 (#1959)",
-    "files": [
-     "docs/garimpo/ACOES.md",
-     "src/hooks/sales/useSalesChartData.ts",
-     "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
-     "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
-     "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -426980,8 +426977,12 @@
     2
    ],
    [
-    "docs/garimpo/ACOES.md",
-    2
+    ".github/workflows/apply-migration.yml",
+    1
+   ],
+   [
+    ".github/workflows/auto-apply-migrations.yml",
+    1
    ],
    [
     "deno.lock",
@@ -427021,10 +427022,6 @@
    ],
    [
     "src/hooks/activities/useActivityGoals.ts",
-    1
-   ],
-   [
-    "src/hooks/activities/useActivityQualityScore.ts",
     1
    ]
   ]

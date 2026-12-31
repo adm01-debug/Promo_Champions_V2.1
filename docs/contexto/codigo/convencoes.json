@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "infra(ci): disparador de migration nao espera mais o aplicador (#2017)",
    "fix: lote sem banco - guard de paginacao, hooks paginados e deps (substitui #2007) (#2019)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#2018)",
    "fix(bi): benchmark historico para de somar venda de teste (#2003)",
-   "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)",
-   "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)"
+   "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

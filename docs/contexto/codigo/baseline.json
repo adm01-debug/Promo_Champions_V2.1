@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5a46cf1547d900550faa8ee34c0e3667b4f6c1ef",
+  "commit": "91f0343b03168c3f6e2593d273b2be47c0acd2f3",
   "branch": "main",
-  "data_commit": "2026-12-31T20:05:17-03:00",
+  "data_commit": "2026-12-31T20:07:32-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "91f0343",
+    "data": "2026-12-31",
+    "assunto": "infra(ci): disparador de migration nao espera mais o aplicador (#2017)"
+   },
    {
     "sha": "5a46cf1",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "ccd0263",
     "data": "2026-12-31",
     "assunto": "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)"
-   },
-   {
-    "sha": "4fcadd3",
-    "data": "2026-12-30",
-    "assunto": "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)"
    }
   ],
   "arquivos_mudados_7d": 724,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 117
+    "mudancas": 116
    },
    {
     "arquivo": "inventario/estado/rotas.json",
