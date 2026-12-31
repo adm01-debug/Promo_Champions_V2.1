@@ -1053,3 +1053,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270385000000 | [20270385000000_data_do_evento_ou_sem_evento_no_pedido](migrations/20270385000000_20270385000000_data_do_evento_ou_sem_evento_no_pedido.sql) | 0 |
 | 20270386000000 | [20270386000000_nomes_e_tamanhos_do_kit_no_pedido](migrations/20270386000000_20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql) | 0 |
 | 20270387000000 | [20270387000000_destino_finance_do_pedido_formalizado](migrations/20270387000000_20270387000000_destino_finance_do_pedido_formalizado.sql) | 0 |
+| 20270388000000 | [20270388000000_confere_funcao_ausente_barra_a_conferencia](migrations/20270388000000_20270388000000_confere_funcao_ausente_barra_a_conferencia.sql) | 0 |

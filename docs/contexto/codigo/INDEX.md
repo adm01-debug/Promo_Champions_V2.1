@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b0542efd275635509b3bf71061f226951fe85235` (2026-12-31T04:16:10-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `1761b4fdf9b44f95b176e87daabeafdbb0cf2ad6` (2026-12-31T07:36:55Z).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -683,13 +683,13 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36734 nós · 103502 arestas · 1727 comunidades · grafo do commit `b0542efd`
+- 36734 nós · 103502 arestas · 1727 comunidades · grafo do commit `1761b4fd`
 - comunidades maiores: schema.sql (1309), Button (1018), react (838), Card (823), public (598), Badge (593), public.sales (525), Parcial (501) (495), public.salespeople (468), getCorsHeaders (449), public.orders (411), @tanstack/react-query (397)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (116)
+- supabase/schema.sql (117)
 - inventario/estado/rotas.json (62)
 - src/integrations/supabase/types.ts (50)
 - docs/API.md (33)
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-31 `1761b4f` chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)
 - 2026-12-31 `b0542ef` fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)
 - 2026-12-31 `057a657` chore: atualiza o grafo do Graphify [auto] (#1972)
 - 2026-12-31 `01e8a30` chore(types): sincroniza types.ts com o banco oficial [auto] (#1970)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `db25dc1` fix(banco): voltas das migrations 368, 369 e 375 (#1959)
 - 2026-12-30 `c999363` docs(garimpo): veredito dos 9 itens que so diziam 'arquivo ausente' (G030 a G038) (#1961)
 - 2026-12-30 `871affb` infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)
-- 2026-12-30 `267fcc7` docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

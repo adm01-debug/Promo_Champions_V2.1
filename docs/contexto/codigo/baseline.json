@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b0542efd275635509b3bf71061f226951fe85235",
+  "commit": "1761b4fdf9b44f95b176e87daabeafdbb0cf2ad6",
   "branch": "main",
-  "data_commit": "2026-12-31T04:16:10-03:00",
+  "data_commit": "2026-12-31T07:36:55Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1761b4f",
+    "data": "2026-12-31",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)"
+   },
    {
     "sha": "b0542ef",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "e2df2ec",
     "data": "2026-12-30",
     "assunto": "fix(migrations): data do evento passa a 20270385000000 para vir depois do kit (#1947)"
-   },
-   {
-    "sha": "a980ab3",
-    "data": "2026-12-30",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1946)"
    }
   ],
-  "arquivos_mudados_7d": 629,
+  "arquivos_mudados_7d": 623,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "pasta": "src/components/race",
@@ -180,16 +180,16 @@
     "mudancas": 62
    },
    {
-    "pasta": "src/components/pipeline",
-    "mudancas": 58
-   },
-   {
     "pasta": "src/hooks/race",
     "mudancas": 57
    },
    {
     "pasta": "src/integrations/supabase",
     "mudancas": 57
+   },
+   {
+    "pasta": "src/components/pipeline",
+    "mudancas": 55
    },
    {
     "pasta": "src/hooks/sales",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 337
+    "commits": 336
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 41
+    "commits": 42
    },
    {
     "autor": "dependabot[bot]",

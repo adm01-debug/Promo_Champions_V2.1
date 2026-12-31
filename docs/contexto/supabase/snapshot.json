@@ -112118,9 +112118,13 @@
             {
               "file": "supabase/migrations/20270372000000_evento_sem_destino_fica_na_outbox.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 7,
+          "code_total_files": 8,
           "cron": [],
           "db": [
             "private.champions_fato_publicar",
@@ -167235,6 +167239,11 @@
         "name": "20270387000000_destino_finance_do_pedido_formalizado",
         "statements": null,
         "version": "20270387000000"
+      },
+      {
+        "name": "20270388000000_confere_funcao_ausente_barra_a_conferencia",
+        "statements": null,
+        "version": "20270388000000"
       }
     ],
     "policies": [

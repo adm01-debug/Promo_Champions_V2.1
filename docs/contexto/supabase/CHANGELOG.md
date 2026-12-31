@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 08:17 UTC
+
+- **functions** alterado (1): `public.eventos_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer)`
+- **migrations** adicionado (1): `20270388000000_20270388000000_confere_funcao_ausente_barra_a_conferencia`
+
 ## 2026-12-31 06:21 UTC
 
 - **functions** alterado (1): `public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb)`

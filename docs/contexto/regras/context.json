@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "b0542efd275635509b3bf71061f226951fe85235",
+  "sha": "1761b4fdf9b44f95b176e87daabeafdbb0cf2ad6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 07:20 UTC",
+  "generated_at": "2026-12-31 08:17 UTC",
   "files_total": 5252,
   "code_files": 4784,
   "code_lines": 695596
@@ -425029,10 +425029,19 @@
   }
  },
  "git": {
-  "sha": "b0542efd275635509b3bf71061f226951fe85235",
+  "sha": "1761b4fdf9b44f95b176e87daabeafdbb0cf2ad6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1761b4f",
+    "date": "2026-12-31",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "b0542ef",
     "date": "2026-12-31",
@@ -425358,31 +425367,20 @@
      "docs/contratos/pedido-completo.md",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "80cfa0b",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "supabase/tests/descartavel/envio_parcial.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    9
+    10
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    7
+    6
    ],
    [
     "graphify-out/manifest.json",
-    7
+    6
    ],
    [
     "docs/garimpo/ACOES.md",
