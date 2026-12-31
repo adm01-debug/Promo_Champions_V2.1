@@ -1,5 +1,26 @@
 # PENDÊNCIAS — Workflows com bloqueio externo
 
+## Rodada 2026-12-31 ? medido, nada mais depende de credencial
+
+Medido com `gh secret list` e `gh run list` no reposit?rio:
+
+- **Os 13 secrets do reposit?rio existem**, inclusive os cinco que as rodadas anteriores
+  apontavam como faltando: `BACKUP_ENCRYPTION_KEY` (06/11), `SUPABASE_DB_URL` (15/12),
+  `SUPABASE_SERVICE_ROLE_KEY` (05/10), `SUPABASE_ACCESS_TOKEN` (21/12) e `RESEND_API_KEY`
+  (11/11).
+- **Os tr?s workflows que as rodadas anteriores davam como travados est?o verdes:**
+  `cron-monitoring.yml`, `release-please.yml` e `db-backup.yml`, todos com `conclusion=success`
+  em 31/12/2026.
+
+Ou seja: **nenhum item abaixo ? bloqueio de credencial hoje.** O hist?rico fica como est?,
+pela r?gua que manda anotar o que foi medido e quando. Antes de abrir tarefa a partir deste
+arquivo, reme?a com `gh secret list` e `gh run list` ? as rodadas antigas descrevem um estado
+que j? n?o existe.
+
+O que continua fora deste reposit?rio: as chaves de envio de terceiros
+(`TWILIO_*`, `ELEVENLABS_*`, `SLACK_*`) n?o est?o nos secrets do reposit?rio e vivem como
+segredo de fun??o no Supabase, n?o como secret do Actions.
+
 ## Rodada 2026-12-01 — o que saiu da lista e o que sobrou
 
 Medido nesta data, com link do run. Três dos quatro itens da rodada de 27/10 **já não
