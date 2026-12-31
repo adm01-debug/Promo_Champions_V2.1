@@ -47,7 +47,7 @@ BEGIN;
 -- migracao ja foi registrada pelo canal de DDL do dono -- a funcao existe e
 -- nao grava as colunas fantasma (event_type/description) que a versao
 -- anterior tentava. Devolve 1 quando a suite pode medir.
--- pre-migration: SELECT CASE WHEN COALESCE((SELECT pg_get_functiondef(p.oid) ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false) THEN 1 ELSE 0 END
+-- pre-migration: SELECT COALESCE((SELECT pg_get_functiondef(p.oid) NOT ILIKE '%event_type%' FROM pg_proc p WHERE p.proname = 'sincronizar_territorio' LIMIT 1), false)::int
 
 -- Serializa execuções simultâneas (CI de várias PRs no mesmo banco).
 SELECT pg_advisory_xact_lock(hashtext('supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql'));
