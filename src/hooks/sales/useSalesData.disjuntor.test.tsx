@@ -47,7 +47,9 @@ function opcoesDaCriacao(): Record<string, unknown> {
   estado.chamadas.length = 0;
   renderHook(() => useCreateSale());
   expect(estado.chamadas).toHaveLength(1);
-  return estado.chamadas[0];
+  const primeira = estado.chamadas[0];
+  if (!primeira) throw new Error('useRetryMutation nao foi chamado');
+  return primeira;
 }
 
 describe('disjuntor da cria??o de venda', () => {
