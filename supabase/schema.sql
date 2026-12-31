@@ -3888,6 +3888,56 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+begin
+  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+    return 'sinal_nao_pago';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then
+    return 'modo_fiscal_sem_decisao';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then
+    return 'modo_fiscal_a_conferir';
+  end if;
+
+  return null;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+declare
+  v_motivo text;
+begin
+  if new.status is distinct from old.status and new.status = 'preparing' then
+    v_motivo := private.pedido_pode_produzir(new);
+
+    if v_motivo = 'sinal_nao_pago' then
+      raise exception '[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_sem_decisao' then
+      raise exception '[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_a_conferir' then
+      raise exception '[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.', new.id, new.modo_fiscal_a_conferir
+        using errcode = '22023';
+    end if;
+  end if;
+
+  return new;
+end
+$function$;
 CREATE OR REPLACE FUNCTION private.pedido_material_comprado(p_order_id uuid)
  RETURNS text
  LANGUAGE sql
@@ -21678,6 +21728,16 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_pode_produzir(p_pedido_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+  select private.pedido_pode_produzir(o)
+  from public.orders o
+  where o.id = p_pedido_id;
+$function$;
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -31144,7 +31204,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "modo_fiscal_motivo" text,
     "credit_refusal_reason" text,
     "modo_fiscal_a_conferir" text,
-    "sem_evento" boolean default false not null
+    "sem_evento" boolean default false not null,
+    "sinal_pago_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -40815,6 +40876,56 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+begin
+  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+    return 'sinal_nao_pago';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then
+    return 'modo_fiscal_sem_decisao';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then
+    return 'modo_fiscal_a_conferir';
+  end if;
+
+  return null;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+declare
+  v_motivo text;
+begin
+  if new.status is distinct from old.status and new.status = 'preparing' then
+    v_motivo := private.pedido_pode_produzir(new);
+
+    if v_motivo = 'sinal_nao_pago' then
+      raise exception '[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_sem_decisao' then
+      raise exception '[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_a_conferir' then
+      raise exception '[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.', new.id, new.modo_fiscal_a_conferir
+        using errcode = '22023';
+    end if;
+  end if;
+
+  return new;
+end
+$function$;
 CREATE OR REPLACE FUNCTION private.pedido_material_comprado(p_order_id uuid)
  RETURNS text
  LANGUAGE sql
@@ -58605,6 +58716,16 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_pode_produzir(p_pedido_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+  select private.pedido_pode_produzir(o)
+  from public.orders o
+  where o.id = p_pedido_id;
+$function$;
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
