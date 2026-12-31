@@ -3888,6 +3888,56 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+begin
+  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+    return 'sinal_nao_pago';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then
+    return 'modo_fiscal_sem_decisao';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then
+    return 'modo_fiscal_a_conferir';
+  end if;
+
+  return null;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+declare
+  v_motivo text;
+begin
+  if new.status is distinct from old.status and new.status = 'preparing' then
+    v_motivo := private.pedido_pode_produzir(new);
+
+    if v_motivo = 'sinal_nao_pago' then
+      raise exception '[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_sem_decisao' then
+      raise exception '[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_a_conferir' then
+      raise exception '[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.', new.id, new.modo_fiscal_a_conferir
+        using errcode = '22023';
+    end if;
+  end if;
+
+  return new;
+end
+$function$;
 CREATE OR REPLACE FUNCTION private.pedido_material_comprado(p_order_id uuid)
  RETURNS text
  LANGUAGE sql
@@ -21678,6 +21728,16 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_pode_produzir(p_pedido_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+  select private.pedido_pode_produzir(o)
+  from public.orders o
+  where o.id = p_pedido_id;
+$function$;
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -31144,7 +31204,8 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "modo_fiscal_motivo" text,
     "credit_refusal_reason" text,
     "modo_fiscal_a_conferir" text,
-    "sem_evento" boolean default false not null
+    "sem_evento" boolean default false not null,
+    "sinal_pago_em" timestamp with time zone
 );
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -40817,6 +40878,56 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
+ RETURNS text
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+begin
+  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+    return 'sinal_nao_pago';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then
+    return 'modo_fiscal_sem_decisao';
+  end if;
+
+  if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then
+    return 'modo_fiscal_a_conferir';
+  end if;
+
+  return null;
+end
+$function$;
+
+CREATE OR REPLACE FUNCTION private.orders_exige_sinal_e_modo_fiscal()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+declare
+  v_motivo text;
+begin
+  if new.status is distinct from old.status and new.status = 'preparing' then
+    v_motivo := private.pedido_pode_produzir(new);
+
+    if v_motivo = 'sinal_nao_pago' then
+      raise exception '[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_sem_decisao' then
+      raise exception '[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.', new.id
+        using errcode = '22023';
+    elsif v_motivo = 'modo_fiscal_a_conferir' then
+      raise exception '[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.', new.id, new.modo_fiscal_a_conferir
+        using errcode = '22023';
+    end if;
+  end if;
+
+  return new;
+end
+$function$;
 CREATE OR REPLACE FUNCTION private.pedido_material_comprado(p_order_id uuid)
  RETURNS text
  LANGUAGE sql
@@ -58607,6 +58718,16 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION public.pedido_pode_produzir(p_pedido_id uuid)
+ RETURNS text
+ LANGUAGE sql
+ STABLE
+ SET search_path TO 'pg_catalog', 'public', 'private'
+AS $function$
+  select private.pedido_pode_produzir(o)
+  from public.orders o
+  where o.id = p_pedido_id;
+$function$;
 CREATE OR REPLACE FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -65004,6 +65125,7 @@ CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF 
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON private.progressive_goal_sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
+CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_alert_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -69099,6 +69221,8 @@ GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid,
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_quem_grava(p_order_id uuid) TO authenticated;
@@ -72087,6 +72211,8 @@ COMMENT ON COLUMN public.orders.quote_id IS 'Coluna quote_id da tabela public.or
 COMMENT ON COLUMN public.orders.salesperson_id IS 'Coluna salesperson_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.salespeople(id).';
 COMMENT ON COLUMN public.orders.sem_evento IS 'Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica.';
 COMMENT ON COLUMN public.orders.shipping IS 'Coluna shipping da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
+COMMENT ON FUNCTION private.pedido_pode_produzir(p_orders orders) IS 'Null quando o pedido pode ir para producao; senao o motivo que barra. Usada pelo gatilho e pela tela.';
+COMMENT ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) IS 'Null quando o pedido pode ir para producao; senao o motivo que barra. So leitura.';COMMENT ON COLUMN public.orders.sinal_pago_em IS 'Quando o Financeiro confirmou que o sinal caiu. Nulo = sinal cobrado e nao pago.';
 COMMENT ON COLUMN public.orders.sinal_percentual IS 'Sinal exigido, de 0 a 100. Definido pelo Financeiro na analise de credito.';
 COMMENT ON COLUMN public.orders.sinal_valor IS 'Valor do sinal, em reais, como o Financeiro calculou.';
 COMMENT ON COLUMN public.orders.singu_contato_id IS 'Id do contato no Singu que pediu, copiado do orçamento de origem.';
