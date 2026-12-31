@@ -190,10 +190,11 @@ grant execute on function public.pedido_pode_produzir(uuid) to authenticated, se
 --    confirmacao deixa linha em `pedido_fato` com a trilha.
 -- -----------------------------------------------------------------------------
 create or replace function public.sinal_confirmar_por_evento(
-  p_pedido_id   uuid,
-  p_valor       numeric,
+  p_pedido_id     uuid,
+  p_valor         numeric,
   p_confirmado_em timestamptz,
-  p_origem      text
+  p_origem        text,
+  p_evento_id     uuid default null
 )
 returns jsonb
 language plpgsql
@@ -238,7 +239,7 @@ begin
   -- outros fatos do Financeiro. A chave e o evento: repetir o mesmo evento nao
   -- cria fato novo (pedido_fato_uma_vez).
   insert into public.pedido_fato (evento_id, order_id, tipo, etapa, titulo, detalhe, referencia, ocorrido_em)
-  values (gen_random_uuid(), p_pedido_id, 'sinal.pago', 'financeiro',
+  values (coalesce(p_evento_id, gen_random_uuid()), p_pedido_id, 'sinal.pago', null,
           'Sinal confirmado pelo Financeiro',
           left(format('Confirmado em %s, origem %s%s.',
                       to_char(v_quando at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
@@ -256,11 +257,11 @@ begin
 end
 $fn$;
 
-comment on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) is
+comment on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid) is
   'Grava orders.sinal_pago_em a partir do evento do Finance, com trilha em pedido_fato. Repetir nao muda a data.';
 
-revoke all on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) from public, anon, authenticated;
-grant execute on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text) to service_role;
+revoke all on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid) from public, anon, authenticated;
+grant execute on function public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid) to service_role;
 
 -- -----------------------------------------------------------------------------
 -- 8. O tratador do evento do Finance que confirma o sinal.
@@ -300,7 +301,7 @@ begin
                        nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz,
                        e.ocorrido_em);
 
-  v_ret := public.sinal_confirmar_por_evento(v_pedido::uuid, v_valor, v_quando, e.origem);
+  v_ret := public.sinal_confirmar_por_evento(v_pedido::uuid, v_valor, v_quando, e.origem, p_evento_id);
 
   return v_ret || jsonb_build_object('tratador', 'champions', 'tipo', e.tipo);
 end

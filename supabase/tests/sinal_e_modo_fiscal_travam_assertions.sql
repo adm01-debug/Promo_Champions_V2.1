@@ -84,7 +84,7 @@ BEGIN
     RAISE EXCEPTION 'roteador_de_eventos_nao_chama_o_tratador_do_sinal';
   END IF;
 
-  IF position('insert into public.pedido_fato' in lower(pg_get_functiondef('public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text)'::regprocedure))) = 0 THEN
+  IF position('insert into public.pedido_fato' in lower(pg_get_functiondef('public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid)'::regprocedure))) = 0 THEN
     RAISE EXCEPTION 'confirmacao_do_sinal_nao_deixa_trilha';
   END IF;
 

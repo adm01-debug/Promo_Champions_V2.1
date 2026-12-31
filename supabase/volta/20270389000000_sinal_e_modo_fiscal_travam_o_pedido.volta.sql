@@ -11,7 +11,7 @@ delete from public.app_config where key = 'e378_trava_de_producao';
 
 -- 3. Quem gravava o sinal e quem recebia o evento do Finance.
 drop function if exists private.sinal_tratar_evento(uuid);
-drop function if exists public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text);
+drop function if exists public.sinal_confirmar_por_evento(uuid, numeric, timestamptz, text, uuid);
 drop function if exists private.trava_de_producao_ligada();
 
 -- 4. O roteador de eventos volta a NAO conhecer 'sinal.pago'/'sinal.confirmado'.
