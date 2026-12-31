@@ -81,6 +81,8 @@ export interface Deal {
   closing_date?: string; // Etapa 3: Predictive utility
   health_score?: number; // Etapa 2: Heatmap
   interaction_history?: number[]; // Etapa 4: Sparklines
+  /** Nome do responsavel, embutido pela consulta (mesmo padrao de useQuotaAttainment.ts:48). */
+  salesperson?: { name: string } | null;
 }
 
 // Status reais de `sales` (trigger sales_status_no_vocabulario_trg, que
@@ -117,7 +119,7 @@ export const usePipelineDeals = (filters?: { salespersonId?: string }) => {
     queryFn: async (): Promise<Record<PipelineStageId, Deal[]>> => {
       let query = supabase
         .from('sales')
-        .select('*')
+        .select('*, salesperson:salespeople!sales_salesperson_id_fkey(name)')
         .is('deleted_at', null)
         .order('created_at', { ascending: false });
 
