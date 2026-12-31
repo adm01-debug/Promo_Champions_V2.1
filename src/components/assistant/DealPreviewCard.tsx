@@ -32,6 +32,7 @@ import {
 } from './dealRiskCalculator';
 
 import { formatBRL } from '@/lib/money';
+import { isOpenSaleStatus } from '@/constants';
 interface DealPreviewCardProps {
   dealId: string;
   clientName: string;
@@ -214,7 +215,7 @@ const DealPreviewCardInner = function DealPreviewCard({
         ))}
       </div>
 
-      {status !== 'closed_won' && status !== 'closed_lost' && !historyUnavailable && (
+      {isOpenSaleStatus(status) && !historyUnavailable && (
         <div
           className={cn(
             'mt-3 p-2 rounded-md border text-xs',

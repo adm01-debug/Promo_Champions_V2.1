@@ -6,7 +6,12 @@ import {
   endOfMonth,
   startOfMonth,
 } from 'date-fns';
-import { isWonSaleStatus, SALE_STATUS, isLostSaleStatus } from '@/constants';
+import {
+  isWonSaleStatus,
+  SALE_STATUS,
+  isLostSaleStatus,
+  WON_SALE_STATUSES,
+} from '@/constants';
 import type { BISDRData } from '@/hooks/bi/useBISDR';
 
 interface SaleRecord {
@@ -77,7 +82,7 @@ export function transformBISDRData(params: TransformParams): BISDRData {
   // Core metrics
   const totalLeadsGenerated = currentSales.length;
   const qualifiedLeads = currentSales.filter(s =>
-    ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status)
+    ['qualified', 'proposal', 'negotiation', ...WON_SALE_STATUSES].includes(s.status)
   ).length;
   const qualificationRate =
     totalLeadsGenerated > 0 ? (qualifiedLeads / totalLeadsGenerated) * 100 : 0;
@@ -239,7 +244,7 @@ export function transformBISDRData(params: TransformParams): BISDRData {
     {
       stage: 'Proposta',
       count: currentSales.filter(s =>
-        ['proposal', 'negotiation', 'completed'].includes(s.status)
+        ['proposal', 'negotiation', ...WON_SALE_STATUSES].includes(s.status)
       ).length,
       percentage: 0,
     },

@@ -183,7 +183,7 @@ export function useCloserPipeline() {
           {
             p_salesperson_ids: closerIds,
             p_desde: sixtyDaysAgo.toISOString(),
-            p_statuses: ['proposal', 'negotiation', 'completed', 'pending'],
+            p_statuses: ['proposal', 'negotiation', 'pending', ...WON_SALE_STATUSES],
           } as never
         );
 
@@ -197,7 +197,10 @@ export function useCloserPipeline() {
         };
 
         ((agregado ?? []) as AgregadoStatus[]).forEach(row => {
-          const status = row.status as keyof typeof pipeline;
+          // Todo status ganho soma na mesma barra (chave 'completed').
+          const status = (
+            isWonSaleStatus(row.status) ? 'completed' : row.status
+          ) as keyof typeof pipeline;
           if (status in pipeline) {
             pipeline[status].count += Number(row.deals);
             pipeline[status].value += Number(row.valor);

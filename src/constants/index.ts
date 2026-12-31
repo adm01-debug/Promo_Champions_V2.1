@@ -109,8 +109,12 @@ export const isWonSaleStatus = (status?: string | null): boolean =>
 export const isLostSaleStatus = (status?: string | null): boolean =>
   !!status && (LOST_SALE_STATUSES as readonly string[]).includes(status);
 
+// 'archived' não é ganho nem perdido, mas também saiu do pipeline.
 export const isOpenSaleStatus = (status?: string | null): boolean =>
-  !!status && !isWonSaleStatus(status) && !isLostSaleStatus(status);
+  !!status &&
+  status !== 'archived' &&
+  !isWonSaleStatus(status) &&
+  !isLostSaleStatus(status);
 
 // Subconjunto rotulado de sales.status (espelha as chaves de SALE_STATUS_LABELS).
 // O domínio completo da coluna é o tipo SaleStatus acima — use os helpers

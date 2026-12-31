@@ -13,6 +13,7 @@ import {
   subDays,
 } from 'date-fns';
 import { captureException } from '@/lib/errorTracking';
+import { WON_SALE_STATUSES } from '@/constants';
 
 export type PeriodFilter = 'week' | 'month' | 'quarter';
 
@@ -147,7 +148,9 @@ export function useSDRMetrics(
         ): SDRMetrics => {
           const totalLeads = sales.length;
           const qualifiedLeads = sales.filter(s =>
-            ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status)
+            ['qualified', 'proposal', 'negotiation', ...WON_SALE_STATUSES].includes(
+              s.status
+            )
           ).length;
           const meetingsScheduled = tasks.length;
           const schedulingRate =

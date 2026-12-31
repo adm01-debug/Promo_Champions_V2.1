@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle, AlertCircle } from 'lucide-react';
+import { isOpenSaleStatus, LOST_SALE_STATUSES, WON_SALE_STATUSES } from '@/constants';
 
 export interface RiskLevel {
   level: 'low' | 'medium' | 'high';
@@ -58,7 +59,7 @@ export function calculateRiskLevel(
   const reasons: string[] = [];
   let riskScore = 0;
 
-  if (status === 'closed_won' || status === 'closed_lost') {
+  if (!isOpenSaleStatus(status)) {
     return {
       level: 'low',
       label: 'Concluído',
@@ -142,6 +143,17 @@ export function calculateRiskLevel(
   };
 }
 
+const GANHO = {
+  label: 'Fechado',
+  color: 'bg-success/20 text-success border-success/30',
+  icon: '🎉',
+};
+const PERDIDO = {
+  label: 'Perdido',
+  color: 'bg-destructive/20 text-destructive border-destructive/30',
+  icon: '❌',
+};
+
 export const STATUS_LABELS: Record<
   string,
   { label: string; color: string; icon: string }
@@ -166,15 +178,12 @@ export const STATUS_LABELS: Record<
     color: 'bg-primary/20 text-primary border-primary/30',
     icon: '🤝',
   },
-  closed_won: {
-    label: 'Fechado',
-    color: 'bg-success/20 text-success border-success/30',
-    icon: '🎉',
-  },
-  closed_lost: {
-    label: 'Perdido',
-    color: 'bg-destructive/20 text-destructive border-destructive/30',
-    icon: '❌',
+  ...Object.fromEntries(WON_SALE_STATUSES.map(s => [s, GANHO])),
+  ...Object.fromEntries(LOST_SALE_STATUSES.map(s => [s, PERDIDO])),
+  archived: {
+    label: 'Arquivado',
+    color: 'bg-muted text-muted-foreground',
+    icon: '🗄️',
   },
 };
 
