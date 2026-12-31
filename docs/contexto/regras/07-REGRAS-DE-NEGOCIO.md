@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f40963e097` · branch `main` · 2026-12-31 17:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `098f2f7c2f` · branch `main` · 2026-12-31 21:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -2487,8 +2487,8 @@ _nenhum item encontrado_
 | `v_web_vitals_p75` | `SELECT (date_trunc('day'::text, created_at))::date AS day, COALESCE(NULLIF(route, ''::text), '/'::text) AS route, CASE WHEN (viewport_width IS NULL) THEN 'unknown'::text WHEN (viewport_width < 768) THEN 'mobile'::text WHEN (viewport_width < 1024) THEN 'tablet'::text ELSE 'desktop'::text END AS devic …` |
 | `sales_with_markup` | `SELECT id, client_id, client_name, product_id, product_name, sku, amount, status, salesperson_id, sdr_id, closer_id, created_at, updated_at, markup_pct, cost_source, cost_synced_at, CASE WHEN (has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) THEN unit_cost ELSE N …` |
 | `mv_competitive_ranking` | `WITH monthly_sales AS ( SELECT sales.salesperson_id, sum(sales.amount) AS total_sales, count(*) AS deals_count FROM private.sales_reais sales WHERE ((sales.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (COALESCE(sales.closed_at, sales.updated_at) >= (date_trunc('month'::t …` |
-| `bi_abc_vendas` | `WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'clos …` |
-| `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text \|\| s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), …` |
+| `bi_abc_vendas` | `WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' \|\| s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) …` |
+| `bi_abc_janelas` | `WITH ganhas AS ( SELECT s.amount, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' \|\| s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) ), janelas AS ( …` |
 | `evento_fila_saude` | `SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELEC …` |
 | `vw_pedidos_reais` | `SELECT id, user_id, order_number, status, subtotal, shipping, total, cancellation_reason, created_at, updated_at, quote_id, client_id, salesperson_id, notes, metadata, credit_status, credit_limit_approved, credit_max_installments, credit_notes, credit_decided_at, prazo_prometido, inicio_contagem, pr …` |
 | `evento_fila_motivos` | `SELECT 'sem_destino'::text AS motivo, NULL::text AS destino, count(*) AS quantidade, min(f.criado_em) AS mais_antiga FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL)) GROUP BY 'sem_destino'::text UNION ALL SELECT 'entrega_morta'::text AS motivo, e …` |
@@ -4433,7 +4433,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +255 linhas — lista completa em `context.json` | |
+| … +261 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

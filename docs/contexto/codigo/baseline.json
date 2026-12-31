@@ -2,11 +2,26 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f40963e097e05aa638763896a67dd12326a83572",
+  "commit": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
   "branch": "main",
-  "data_commit": "2026-12-31T12:22:05-03:00",
+  "data_commit": "2026-12-31T17:59:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "098f2f7",
+    "data": "2026-12-31",
+    "assunto": "fix(bi): curva ABC para de somar venda de teste (#1987)"
+   },
+   {
+    "sha": "0b01dbb",
+    "data": "2026-12-31",
+    "assunto": "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)"
+   },
+   {
+    "sha": "d18bdf3",
+    "data": "2026-12-31",
+    "assunto": "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)"
+   },
    {
     "sha": "f40963e",
     "data": "2026-12-31",
@@ -116,24 +131,9 @@
     "sha": "c999363",
     "data": "2026-12-30",
     "assunto": "docs(garimpo): veredito dos 9 itens que so diziam 'arquivo ausente' (G030 a G038) (#1961)"
-   },
-   {
-    "sha": "871affb",
-    "data": "2026-12-30",
-    "assunto": "infra(ci): filtro de caminhos nos workflows leves e guarda do portao (#1856/#1858) (#1958)"
-   },
-   {
-    "sha": "267fcc7",
-    "data": "2026-12-30",
-    "assunto": "docs(garimpo): veredito dos 1.797 pendentes por assunto - zero vazio (#1956)"
-   },
-   {
-    "sha": "377b9fc",
-    "data": "2026-12-30",
-    "assunto": "fix(funil): venda sem vendedor pergunta quem vendeu (resgate da #1896) (#1949)"
    }
   ],
-  "arquivos_mudados_7d": 632,
+  "arquivos_mudados_7d": 644,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 136
+    "mudancas": 134
    },
    {
     "pasta": "supabase/schema.sql",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "src/components/race",
-    "mudancas": 113
+    "mudancas": 111
    },
    {
     "pasta": "src/components/conversational",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 78
+    "mudancas": 76
    },
    {
     "pasta": "src/hooks/win-loss",
@@ -177,23 +177,23 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 63
+    "mudancas": 62
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 57
    },
    {
-    "pasta": "src/hooks/sales",
-    "mudancas": 57
-   },
-   {
     "pasta": "src/integrations/supabase",
-    "mudancas": 57
+    "mudancas": 56
    },
    {
     "pasta": "src/components/pipeline",
-    "mudancas": 55
+    "mudancas": 54
+   },
+   {
+    "pasta": "src/components/deal-intelligence",
+    "mudancas": 53
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -203,11 +203,11 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 63
+    "mudancas": 62
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 50
+    "mudancas": 49
    },
    {
     "arquivo": "docs/API.md",
@@ -282,10 +282,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "supabase/functions/analyze-win-loss/index.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": ".env.example",
     "mudancas": 6
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "docs/contratos/pedido-completo.md",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 6
    }
   ],
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5252,
+  "arquivos_total": 5258,
   "arquivos_codigo": 3630,
   "linhas_codigo": 594738,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1036,
+  "migrations": 1038,
   "cron_jobs": 81,
-  "testes": 847,
+  "testes": 849,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 321

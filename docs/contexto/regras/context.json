@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f40963e097e05aa638763896a67dd12326a83572",
+  "sha": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 17:42 UTC",
-  "files_total": 5257,
-  "code_files": 4788,
-  "code_lines": 695938
+  "generated_at": "2026-12-31 21:40 UTC",
+  "files_total": 5263,
+  "code_files": 4794,
+  "code_lines": 696194
  },
  "version": "1.3.2",
- "facts_hash": "754bd24389b355b5",
+ "facts_hash": "a183c02fbe7cee10",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1853,
    ".ts": 1674,
-   ".sql": 1158,
+   ".sql": 1164,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -85987,12 +85987,12 @@
     "src": "supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql"
    },
    "bi_abc_vendas": {
-    "body": "WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ) SELECT 'produto'::text AS eixo, ganhas.product_name AS rotulo, sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita, count(*) AS vendas, max(ganhas.created_at) AS ultima_venda FROM ganhas WHERE (ganhas.product_name IS NOT NULL) GROUP BY ganhas.product_name UNION ALL SELECT 'cliente': …",
-    "src": "supabase/schema.sql"
+    "body": "WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' || s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) ) SELECT 'produto'::text AS eixo, ganhas.product_name AS rotulo, sum(COALESCE(ganhas.amount, 0)) AS receita, count(*) AS vendas, max(ganhas.created_at) AS ultima_venda FROM ganhas WHERE ganhas.product_name IS NOT NULL GROUP BY ganhas.product_name UNION ALL SELECT 'cliente'::text AS eixo, ganhas.clie …",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    },
    "bi_abc_janelas": {
-    "body": "WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), janelas AS ( SELECT 'recente'::text AS janela, ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio, (max(ganhas.created_at) + '00:00:00.001'::interval) AS fim FROM ganhas HAVING (max(ganhas.created_at) IS NOT NULL) UNION ALL SELECT 'anterior'::text AS text, ((max(g …",
-    "src": "supabase/schema.sql"
+    "body": "WITH ganhas AS ( SELECT s.amount, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' || s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) ), janelas AS ( SELECT 'recente'::text AS janela, max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio, max(ganhas.created_at) + interval '00:00:00.001' AS fim FROM ganhas HAVING max(ganhas.created_at) IS NOT NULL UNION ALL SELECT 'anterior'::text, max(ganhas.created_at) + interval '00:0 …",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    },
    "evento_fila_saude": {
     "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL))) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60. …",
@@ -87088,6 +87088,8 @@
    "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
    "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
    "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
+   "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
+   "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87108,6 +87110,7 @@
    "supabase/tests/aviso_venda_fechada_trigger_assertions.sql",
    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
    "supabase/tests/award_bonus_if_eligible_assertions.sql",
+   "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "supabase/tests/cadence_tasks_status_check_assertions.sql",
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
@@ -87139,6 +87142,7 @@
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/desfecho_da_venda_assertions.sql",
+   "supabase/tests/destino_dp_da_comissao_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
@@ -87206,6 +87210,8 @@
    "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
    "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
+   "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
+   "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103171,6 +103177,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_vendas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_janelas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
    },
    {
     "kind": "revoke",
@@ -121115,6 +121137,22 @@
     "objkind": "table",
     "roles": "anon, authenticated, service_role",
     "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_vendas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_janelas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    }
   ],
   "raises": [
@@ -147719,8 +147757,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1036,
-   "lines": 111233,
+   "files": 1038,
+   "lines": 111331,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -147837,8 +147875,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 100,
-   "lines": 11311,
+   "files": 102,
+   "lines": 11381,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147858,6 +147896,7 @@
     "supabase/tests/aviso_venda_fechada_trigger_assertions.sql",
     "supabase/tests/avisos_antigos_como_historico_assertions.sql",
     "supabase/tests/award_bonus_if_eligible_assertions.sql",
+    "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
     "supabase/tests/cadence_tasks_status_check_assertions.sql",
     "supabase/tests/cancelamento_de_pedido_assertions.sql",
@@ -147880,6 +147919,7 @@
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
     "supabase/tests/desfecho_da_venda_assertions.sql",
+    "supabase/tests/destino_dp_da_comissao_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "supabase/tests/etapas_do_pedido_assertions.sql",
     "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
@@ -147922,15 +147962,13 @@
     "supabase/tests/sales_outbox_constraint_assertions.sql",
     "supabase/tests/sales_trigger_profile_assertions.sql",
     "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
-    "supabase/tests/situacao_da_conta_assertions.sql",
-    "supabase/tests/supply_outbox_diagnostics.sql",
-    "supabase/tests/supply_outbox_estado.sql"
+    "supabase/tests/situacao_da_conta_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 11,
-   "lines": 644,
+   "files": 13,
+   "lines": 732,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147947,7 +147985,9 @@
     "supabase/volta/20270385000000_data_do_evento_ou_sem_evento_no_pedido.volta.sql",
     "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
     "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
-    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql"
+    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
+    "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
+    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    ]
   },
   {
@@ -217563,6 +217603,18 @@
     "line": "UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;"
    },
    {
+    "file": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days'"
+   },
+   {
+    "file": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio,"
+   },
+   {
+    "file": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -217609,6 +217661,18 @@
    {
     "file": "supabase/promo-tarefas/promo_tarefas_modelo.sql",
     "line": "v_resta := p_horas * interval '1 hour';"
+   },
+   {
+    "file": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days'"
+   },
+   {
+    "file": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio,"
+   },
+   {
+    "file": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+    "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
    }
   ],
   "percents": [
@@ -273316,12 +273380,12 @@
     "src": "supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql"
    },
    "bi_abc_vendas": {
-    "body": "WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ) SELECT 'produto'::text AS eixo, ganhas.product_name AS rotulo, sum(COALESCE(ganhas.amount, (0)::numeric)) AS receita, count(*) AS vendas, max(ganhas.created_at) AS ultima_venda FROM ganhas WHERE (ganhas.product_name IS NOT NULL) GROUP BY ganhas.product_name UNION ALL SELECT 'cliente': …",
-    "src": "supabase/schema.sql"
+    "body": "WITH ganhas AS ( SELECT s.amount, s.product_name, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' || s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) ) SELECT 'produto'::text AS eixo, ganhas.product_name AS rotulo, sum(COALESCE(ganhas.amount, 0)) AS receita, count(*) AS vendas, max(ganhas.created_at) AS ultima_venda FROM ganhas WHERE ganhas.product_name IS NOT NULL GROUP BY ganhas.product_name UNION ALL SELECT 'cliente'::text AS eixo, ganhas.clie …",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    },
    "bi_abc_janelas": {
-    "body": "WITH ganhas AS ( SELECT s.amount, COALESCE((s.client_id)::text, CASE WHEN (s.client_name IS NOT NULL) THEN ('name:'::text || s.client_name) ELSE NULL::text END) AS cliente_key, s.client_name, s.created_at FROM sales s WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) ), janelas AS ( SELECT 'recente'::text AS janela, ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio, (max(ganhas.created_at) + '00:00:00.001'::interval) AS fim FROM ganhas HAVING (max(ganhas.created_at) IS NOT NULL) UNION ALL SELECT 'anterior'::text AS text, ((max(g …",
-    "src": "supabase/schema.sql"
+    "body": "WITH ganhas AS ( SELECT s.amount, COALESCE(s.client_id::text, CASE WHEN s.client_name IS NOT NULL THEN 'name:' || s.client_name ELSE NULL END) AS cliente_key, s.client_name, s.created_at FROM public.sales s WHERE s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]) ), janelas AS ( SELECT 'recente'::text AS janela, max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio, max(ganhas.created_at) + interval '00:00:00.001' AS fim FROM ganhas HAVING max(ganhas.created_at) IS NOT NULL UNION ALL SELECT 'anterior'::text, max(ganhas.created_at) + interval '00:0 …",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    },
    "evento_fila_saude": {
     "body": "SELECT d.nome AS destino, d.ativo, count(*) FILTER (WHERE (e.status = 'pendente'::text)) AS pendentes, count(*) FILTER (WHERE ((e.status = ANY (ARRAY['erro'::text, 'enviando'::text])) AND (e.ultimo_erro IS NOT NULL))) AS com_erro, count(*) FILTER (WHERE (e.status = 'morto'::text)) AS mortos, ( SELECT count(*) AS count FROM evento_publicacao_falha f WHERE ((f.motivo = 'sem_destino'::text) AND (f.republicado_em IS NULL))) AS sem_destino, COALESCE(round((EXTRACT(epoch FROM (now() - min(o.ocorrido_em) FILTER (WHERE (e.status = ANY (ARRAY['pendente'::text, 'erro'::text, 'enviando'::text]))))) / 60. …",
@@ -303061,6 +303125,22 @@
     "src": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql"
    },
    {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_vendas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_janelas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "chaves_mestras_aplicar",
@@ -321003,6 +321083,22 @@
     "objkind": "table",
     "roles": "anon, authenticated, service_role",
     "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_vendas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "bi_abc_janelas",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
    }
   ],
   "guards": [
@@ -422086,6 +422182,19 @@
    "path": "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
    "lines": 63
   },
+  "supabase/migrations/20270390000000_destino_dp_da_comissao.sql": {
+   "path": "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
+   "lines": 34
+  },
+  "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql": {
+   "path": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+   "lines": 64,
+   "temporal": [
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days'",
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio,",
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
+   ]
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422226,6 +422335,11 @@
    "lines": 270,
    "is_test": true
   },
+  "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql": {
+   "path": "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+   "lines": 43,
+   "is_test": true
+  },
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql": {
    "path": "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "lines": 23,
@@ -422233,7 +422347,7 @@
   },
   "supabase/tests/cadence_tasks_status_check_assertions.sql": {
    "path": "supabase/tests/cadence_tasks_status_check_assertions.sql",
-   "lines": 40,
+   "lines": 35,
    "is_test": true
   },
   "supabase/tests/cancelamento_de_pedido_assertions.sql": {
@@ -422357,12 +422471,17 @@
   },
   "supabase/tests/dedup_updated_at_e_indices_assertions.sql": {
    "path": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-   "lines": 98,
+   "lines": 84,
    "is_test": true
   },
   "supabase/tests/desfecho_da_venda_assertions.sql": {
    "path": "supabase/tests/desfecho_da_venda_assertions.sql",
    "lines": 91,
+   "is_test": true
+  },
+  "supabase/tests/destino_dp_da_comissao_assertions.sql": {
+   "path": "supabase/tests/destino_dp_da_comissao_assertions.sql",
+   "lines": 47,
    "is_test": true
   },
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
@@ -422469,7 +422588,7 @@
   },
   "supabase/tests/jsonb_pii_varredura_assertions.sql": {
    "path": "supabase/tests/jsonb_pii_varredura_assertions.sql",
-   "lines": 103,
+   "lines": 102,
    "is_test": true
   },
   "supabase/tests/lembrete_da_aprovacao_assertions.sql": {
@@ -422514,7 +422633,7 @@
   },
   "supabase/tests/origem_de_embed_permitida_assertions.sql": {
    "path": "supabase/tests/origem_de_embed_permitida_assertions.sql",
-   "lines": 71,
+   "lines": 68,
    "is_test": true
   },
   "supabase/tests/par_com_o_dp_assertions.sql": {
@@ -422588,7 +422707,7 @@
   },
   "supabase/tests/quote_to_sale_audit_failure_assertions.sql": {
    "path": "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
-   "lines": 70,
+   "lines": 73,
    "is_test": true
   },
   "supabase/tests/retorno_de_pos_venda_assertions.sql": {
@@ -422904,6 +423023,19 @@
   "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql": {
    "path": "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
    "lines": 12
+  },
+  "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql": {
+   "path": "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
+   "lines": 32
+  },
+  "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql": {
+   "path": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+   "lines": 56,
+   "temporal": [
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days'",
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio,",
+    "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
+   ]
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -425160,10 +425292,48 @@
   }
  },
  "git": {
-  "sha": "f40963e097e05aa638763896a67dd12326a83572",
+  "sha": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "098f2f7",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(bi): curva ABC para de somar venda de teste (#1987)",
+    "files": [
+     "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+     "supabase/schema.sql",
+     "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+     "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+    ]
+   },
+   {
+    "sha": "0b01dbb",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)",
+    "files": [
+     "supabase/tests/cadence_tasks_status_check_assertions.sql",
+     "supabase/tests/conferencia_do_barramento_assertions.sql",
+     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+     "supabase/tests/jsonb_pii_varredura_assertions.sql",
+     "supabase/tests/origem_de_embed_permitida_assertions.sql",
+     "supabase/tests/quote_to_sale_audit_failure_assertions.sql"
+    ]
+   },
+   {
+    "sha": "d18bdf3",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)",
+    "files": [
+     "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
+     "supabase/tests/destino_dp_da_comissao_assertions.sql",
+     "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql"
+    ]
+   },
    {
     "sha": "f40963e",
     "date": "2026-12-31",
@@ -425452,54 +425622,12 @@
     "files": [
      "src/integrations/supabase/types.ts"
     ]
-   },
-   {
-    "sha": "77956b2",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "supabase/migrations/20270387000000_destino_finance_do_pedido_formalizado.sql",
-     "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql"
-    ]
-   },
-   {
-    "sha": "ca0d671",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)",
-    "files": [
-     "supabase/schema.sql"
-    ]
-   },
-   {
-    "sha": "23f674f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
-     "supabase/schema.sql",
-     "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    4
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    4
-   ],
-   [
-    "graphify-out/manifest.json",
-    4
+    3
    ],
    [
     "inventario/estado/rotas.json",
@@ -425514,7 +425642,19 @@
     3
    ],
    [
+    "supabase/tests/conferencia_do_barramento_assertions.sql",
+    2
+   ],
+   [
     "scripts/run-sql-tests.sh",
+    2
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
     2
    ],
    [
@@ -425522,51 +425662,47 @@
     2
    ],
    [
-    "docs/DEAD_TABLES.md",
+    "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
     1
    ],
    [
-    "docs/auditoria-branches-261231.md",
+    "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
     1
    ],
    [
-    ".env.example",
+    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
     1
    ],
    [
-    "src/hooks/sales/useSalesData.disjuntor.test.tsx",
+    "supabase/tests/cadence_tasks_status_check_assertions.sql",
     1
    ],
    [
-    "src/hooks/sales/useSalesData.ts",
+    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
     1
    ],
    [
-    "src/components/cadences/TodaysCadenceTasks.test.tsx",
+    "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
     1
    ],
    [
-    "src/components/orders/EnvioParcialCard.test.tsx",
+    "supabase/tests/jsonb_pii_varredura_assertions.sql",
     1
    ],
    [
-    "src/components/orders/EnvioParcialCard.tsx",
+    "supabase/tests/origem_de_embed_permitida_assertions.sql",
     1
    ],
    [
-    "supabase/functions/receive-credit-decision/index.ts",
+    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
     1
    ],
    [
-    "supabase/functions/receive-quote-webhook/index.ts",
+    "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
     1
    ],
    [
-    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
-    1
-   ],
-   [
-    "supabase/tests/par_com_o_dp_assertions.sql",
+    "supabase/tests/destino_dp_da_comissao_assertions.sql",
     1
    ]
   ]
