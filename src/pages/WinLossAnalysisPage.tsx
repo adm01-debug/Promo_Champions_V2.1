@@ -16,6 +16,7 @@ import { destaqueDeGanho, projecaoDeMelhoria, vulnerabilidade } from './winLossI
 import { InsightsDaLateral } from '@/components/winloss/InsightsDaLateral';
 import { LossCoachingPanel } from '@/components/winloss/LossCoachingPanel';
 import { CalibracaoPorEtapaPanel } from '@/components/winloss/CalibracaoPorEtapaPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const OUTCOME_OPTIONS = [
   { value: 'all' as const, label: 'Todos' },
@@ -89,111 +90,114 @@ export default function WinLossAnalysisPage() {
       </Helmet>
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <motion.div
-              className="flex items-center gap-3"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
-                <Trophy className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-page-title gradient-text">Win/Loss Analysis</h1>
-                <p className="text-sm text-muted-foreground/80">
-                  Inteligência competitiva baseada em desfechos de deals
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="glass gap-2 border-border/50"
-                onClick={handleExport}
-                disabled={!data || filteredDetails.length === 0}
-              >
-                <Download className="h-4 w-4" />
-                Exportar Dados
-              </Button>
-              <Popover>
-                <PopoverTrigger asChild>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PageHeader
+              icon={
+                <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
+                  <Trophy className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title="Win/Loss Analysis"
+              titleClassName="gradient-text"
+              subtitle="Inteligência competitiva baseada em desfechos de deals"
+              actions={
+                <>
                   <Button
                     variant="outline"
                     size="sm"
                     className="glass gap-2 border-border/50"
+                    onClick={handleExport}
+                    disabled={!data || filteredDetails.length === 0}
                   >
-                    <Filter className="h-4 w-4" />
-                    Filtros Avançados
-                    {activeFilters > 0 && (
-                      <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
-                        {activeFilters}
-                      </Badge>
-                    )}
+                    <Download className="h-4 w-4" />
+                    Exportar Dados
                   </Button>
-                </PopoverTrigger>
-                <PopoverContent align="end" className="w-72 space-y-3 p-3">
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-medium text-muted-foreground">Resultado</p>
-                    <div className="flex gap-1">
-                      {OUTCOME_OPTIONS.map(o => (
-                        <Button
-                          key={o.value}
-                          size="sm"
-                          variant={outcome === o.value ? 'default' : 'ghost'}
-                          className="h-7 flex-1 text-xs"
-                          onClick={() => setOutcome(o.value)}
-                        >
-                          {o.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <p className="text-xs font-medium text-muted-foreground">Vendedor</p>
-                    <div className="max-h-48 space-y-1 overflow-y-auto">
+                  <Popover>
+                    <PopoverTrigger asChild>
                       <Button
+                        variant="outline"
                         size="sm"
-                        variant={salesperson === 'all' ? 'default' : 'ghost'}
-                        className="h-7 w-full justify-start text-xs"
-                        onClick={() => setSalesperson('all')}
+                        className="glass gap-2 border-border/50"
                       >
-                        Todos
+                        <Filter className="h-4 w-4" />
+                        Filtros Avançados
+                        {activeFilters > 0 && (
+                          <Badge variant="secondary" className="h-5 px-1.5 text-[10px]">
+                            {activeFilters}
+                          </Badge>
+                        )}
                       </Button>
-                      {salespeople.map(name => (
+                    </PopoverTrigger>
+                    <PopoverContent align="end" className="w-72 space-y-3 p-3">
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Resultado
+                        </p>
+                        <div className="flex gap-1">
+                          {OUTCOME_OPTIONS.map(o => (
+                            <Button
+                              key={o.value}
+                              size="sm"
+                              variant={outcome === o.value ? 'default' : 'ghost'}
+                              className="h-7 flex-1 text-xs"
+                              onClick={() => setOutcome(o.value)}
+                            >
+                              {o.label}
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <p className="text-xs font-medium text-muted-foreground">
+                          Vendedor
+                        </p>
+                        <div className="max-h-48 space-y-1 overflow-y-auto">
+                          <Button
+                            size="sm"
+                            variant={salesperson === 'all' ? 'default' : 'ghost'}
+                            className="h-7 w-full justify-start text-xs"
+                            onClick={() => setSalesperson('all')}
+                          >
+                            Todos
+                          </Button>
+                          {salespeople.map(name => (
+                            <Button
+                              key={name}
+                              size="sm"
+                              variant={salesperson === name ? 'default' : 'ghost'}
+                              className="h-7 w-full justify-start text-xs"
+                              onClick={() => setSalesperson(name)}
+                            >
+                              <span className="truncate">{name}</span>
+                            </Button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between border-t border-border/40 pt-2">
+                        <span className="text-xs text-muted-foreground">
+                          {filteredDetails.length} de {data?.details.length ?? 0} negócios
+                        </span>
                         <Button
-                          key={name}
                           size="sm"
-                          variant={salesperson === name ? 'default' : 'ghost'}
-                          className="h-7 w-full justify-start text-xs"
-                          onClick={() => setSalesperson(name)}
+                          variant="ghost"
+                          className="h-7 text-xs"
+                          onClick={clearFilters}
+                          disabled={activeFilters === 0}
                         >
-                          <span className="truncate">{name}</span>
+                          <X className="mr-1 h-3.5 w-3.5" />
+                          Limpar
                         </Button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between border-t border-border/40 pt-2">
-                    <span className="text-xs text-muted-foreground">
-                      {filteredDetails.length} de {data?.details.length ?? 0} negócios
-                    </span>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      className="h-7 text-xs"
-                      onClick={clearFilters}
-                      disabled={activeFilters === 0}
-                    >
-                      <X className="mr-1 h-3.5 w-3.5" />
-                      Limpar
-                    </Button>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </>
+              }
+            />
+          </motion.div>
 
           <div className="grid grid-cols-1 gap-6">
             <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">

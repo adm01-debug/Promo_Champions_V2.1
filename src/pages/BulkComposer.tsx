@@ -13,6 +13,7 @@ import {
   STATUS_TONE,
   truncate,
 } from '@/components/engagement/BulkComposer/bulkComposerHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function BulkComposerPage() {
   const [params, setParams] = useSearchParams();
@@ -53,20 +54,20 @@ export default function BulkComposerPage() {
       </Helmet>
 
       <div className="container mx-auto py-6 space-y-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Sparkles className="h-6 w-6 text-primary" /> Composer IA em massa
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Gere até 50 e-mails personalizados por lote, revise individualmente e envie
-              apenas os aprovados.
-            </p>
-          </div>
-          <Button onClick={newJob}>
-            <Plus className="h-4 w-4" /> Novo lote
-          </Button>
-        </div>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Gere até 50 e-mails personalizados por lote, revise individualmente e envie apenas os aprovados."
+          actions={
+            <Button onClick={newJob}>
+              <Plus className="h-4 w-4" /> Novo lote
+            </Button>
+          }
+        />
 
         {showWizard && (
           <BulkComposerWizard

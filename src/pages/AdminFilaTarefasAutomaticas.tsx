@@ -22,6 +22,7 @@ import {
 import { toast } from 'sonner';
 import { Loader2, PlayCircle } from 'lucide-react';
 import { format } from 'date-fns';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface QueueSettings {
   id: string;
@@ -110,13 +111,10 @@ export default function AdminFilaTarefasAutomaticas() {
         />
       </Helmet>
 
-      <div>
-        <h1 className="text-page-title">Fila Diária Automática</h1>
-        <p className="text-muted-foreground mt-1">
-          Gera tarefas automaticamente para clientes com urgência alta todo dia após o
-          horário definido.
-        </p>
-      </div>
+      <PageHeader
+        title="Fila Diária Automática"
+        subtitle="Gera tarefas automaticamente para clientes com urgência alta todo dia após o horário definido."
+      />
 
       <Card>
         <CardHeader>

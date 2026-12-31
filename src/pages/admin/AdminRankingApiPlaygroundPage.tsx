@@ -31,6 +31,7 @@ import {
   resolveRoutePath,
   type RankingApiCallResult,
 } from '@/hooks/admin/rankingApiPlayground';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '';
 const FIRST_ROUTE = RANKING_API_ROUTES[0] as RankingApiRoute;
@@ -194,20 +195,21 @@ function RankingApiPlaygroundContent() {
         />
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start gap-3">
-          <div className="p-2 rounded-lg bg-primary/10">
-            <KeyRound className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-page-title gradient-text">
-              Playground da API de Ranking
-            </h1>
-            <p className="text-muted-foreground mt-1">
+        <PageHeader
+          icon={
+            <div className="p-2 rounded-lg bg-primary/10">
+              <KeyRound className="h-6 w-6 text-primary" />
+            </div>
+          }
+          title="Playground da API de Ranking"
+          titleClassName="gradient-text"
+          subtitle={
+            <>
               Testa as rota de <code>/functions/v1/ranking-api/v2</code> com o token do
               integrador. O token não é gravado — fica só nesta aba do navegador.
-            </p>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         <Card>
           <CardHeader>

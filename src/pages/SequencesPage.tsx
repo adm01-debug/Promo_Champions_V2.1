@@ -40,6 +40,7 @@ import { SequenceEnrollmentsDrawer } from '@/components/sequences/SequenceEnroll
 import { EnrollContactsDialog } from '@/components/sequences/EnrollContactsDialog';
 import { ABTestPanel } from '@/components/sequences/ABTestPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SequencesPage() {
   const { data: sequences, isLoading, isError, refetch } = useSequences();
@@ -71,46 +72,48 @@ export default function SequencesPage() {
           <title>{selected.name} | Sequências</title>
         </Helmet>
         <div className="container mx-auto p-4 md:p-6 max-w-5xl space-y-6">
-          <div className="flex items-center justify-between gap-3 flex-wrap">
-            <div className="flex items-center gap-3 min-w-0">
+          <PageHeader
+            className="sm:flex-wrap"
+            icon={
               <Button variant="ghost" size="icon-sm" onClick={() => setSelected(null)}>
                 <ArrowLeft className="h-4 w-4" />
               </Button>
-              <div className="min-w-0">
-                <h1 className="text-page-title truncate">{selected.name}</h1>
-                {selected.description && (
-                  <p className="text-sm text-muted-foreground truncate">
-                    {selected.description}
-                  </p>
-                )}
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border">
-                <Switch
-                  checked={selected.enabled}
-                  onCheckedChange={v => update.mutate({ id: selected.id, enabled: v })}
-                />
-                <span className="text-sm">{selected.enabled ? 'Ativa' : 'Pausada'}</span>
-              </div>
-              <Button variant="outline" onClick={() => setAddOpen(true)}>
-                <UserPlus className="h-4 w-4 mr-2" />
-                Inscrever contatos
-              </Button>
-              <Button variant="outline" onClick={() => setEnrollOpen(true)}>
-                <Users className="h-4 w-4 mr-2" />
-                Inscritos
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => runner.mutate()}
-                loading={runner.isPending}
-              >
-                <Play className="h-4 w-4 mr-2" />
-                Executar agora
-              </Button>
-            </div>
-          </div>
+            }
+            title={selected.name}
+            titleClassName="truncate"
+            subtitle={
+              selected.description && <p className="truncate">{selected.description}</p>
+            }
+            actions={
+              <>
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-md border">
+                  <Switch
+                    checked={selected.enabled}
+                    onCheckedChange={v => update.mutate({ id: selected.id, enabled: v })}
+                  />
+                  <span className="text-sm">
+                    {selected.enabled ? 'Ativa' : 'Pausada'}
+                  </span>
+                </div>
+                <Button variant="outline" onClick={() => setAddOpen(true)}>
+                  <UserPlus className="h-4 w-4 mr-2" />
+                  Inscrever contatos
+                </Button>
+                <Button variant="outline" onClick={() => setEnrollOpen(true)}>
+                  <Users className="h-4 w-4 mr-2" />
+                  Inscritos
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => runner.mutate()}
+                  loading={runner.isPending}
+                >
+                  <Play className="h-4 w-4 mr-2" />
+                  Executar agora
+                </Button>
+              </>
+            }
+          />
           <Tabs defaultValue="builder">
             <TabsList>
               <TabsTrigger value="builder">
@@ -154,71 +157,72 @@ export default function SequencesPage() {
         />
       </Helmet>
       <div className="container mx-auto p-4 md:p-6 max-w-6xl space-y-6">
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div>
-            <h1 className="text-page-title md: flex items-center gap-2">
+        <PageHeader
+          className="sm:flex-wrap"
+          title={
+            <>
               <Workflow className="h-7 w-7 text-primary" />
               Sequências
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Motor de engajamento avançado: A/B testing, IA personalizada e otimização de
-              envio.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => runner.mutate()}
-              loading={runner.isPending}
-            >
-              <Play className="h-4 w-4 mr-2" />
-              Executar runner
-            </Button>
-            <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-              <DialogTrigger asChild>
-                <Button>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Nova sequência
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Nova sequência</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div>
-                    <Label>Nome *</Label>
-                    <Input
-                      value={name}
-                      onChange={e => setName(e.target.value)}
-                      placeholder="Ex: Outbound C-Level"
-                    />
-                  </div>
-                  <div>
-                    <Label>Descrição</Label>
-                    <Textarea
-                      rows={3}
-                      value={desc}
-                      onChange={e => setDesc(e.target.value)}
-                    />
-                  </div>
-                </div>
-                <DialogFooter>
-                  <Button variant="outline" onClick={() => setCreateOpen(false)}>
-                    Cancelar
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Motor de engajamento avançado: A/B testing, IA personalizada e otimização de envio."
+          actions={
+            <>
+              <Button
+                variant="outline"
+                onClick={() => runner.mutate()}
+                loading={runner.isPending}
+              >
+                <Play className="h-4 w-4 mr-2" />
+                Executar runner
+              </Button>
+              <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+                <DialogTrigger asChild>
+                  <Button>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nova sequência
                   </Button>
-                  <Button
-                    onClick={handleCreate}
-                    loading={create.isPending}
-                    disabled={!name.trim()}
-                  >
-                    Criar
-                  </Button>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
-          </div>
-        </div>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Nova sequência</DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-4">
+                    <div>
+                      <Label>Nome *</Label>
+                      <Input
+                        value={name}
+                        onChange={e => setName(e.target.value)}
+                        placeholder="Ex: Outbound C-Level"
+                      />
+                    </div>
+                    <div>
+                      <Label>Descrição</Label>
+                      <Textarea
+                        rows={3}
+                        value={desc}
+                        onChange={e => setDesc(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <DialogFooter>
+                    <Button variant="outline" onClick={() => setCreateOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button
+                      onClick={handleCreate}
+                      loading={create.isPending}
+                      disabled={!name.trim()}
+                    >
+                      Criar
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </>
+          }
+        />
 
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

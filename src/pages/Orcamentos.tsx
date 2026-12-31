@@ -66,6 +66,7 @@ import {
   buscarProdutoPorNomeOuSku,
   useRegrasDoOrcamento,
 } from '@/hooks/pricing/useRegrasDoOrcamento';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const INITIAL_FORM = {
   client_name: '',
@@ -360,407 +361,435 @@ export default function Orcamentos() {
       <PageTransition>
         <div className="space-y-6">
           <motion.div
-            className="flex flex-wrap items-center justify-between gap-3"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl gradient-primary">
-                <ShoppingBag className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-page-title gradient-text">Quote-to-Cash (CPQ)</h1>
-                <p className="text-muted-foreground">
-                  Motor de orçamentos avançado, bundles e assinaturas
-                </p>
-              </div>
-            </div>
-            <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-              <DialogTrigger asChild>
-                <Button className="gap-2">
-                  <Plus className="h-4 w-4" />
-                  Novo CPQ
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-                <DialogHeader>
-                  <DialogTitle>Configurar Proposta (CPQ)</DialogTitle>
-                </DialogHeader>
+            <PageHeader
+              className="sm:flex-wrap"
+              icon={
+                <div className="p-3 rounded-xl gradient-primary">
+                  <ShoppingBag className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title="Quote-to-Cash (CPQ)"
+              titleClassName="gradient-text"
+              subtitle="Motor de orçamentos avançado, bundles e assinaturas"
+              actions={
+                <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="gap-2">
+                      <Plus className="h-4 w-4" />
+                      Novo CPQ
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl">
+                    <DialogHeader>
+                      <DialogTitle>Configurar Proposta (CPQ)</DialogTitle>
+                    </DialogHeader>
 
-                <Tabs defaultValue="general" className="mt-4">
-                  <TabsList className="grid grid-cols-2">
-                    <TabsTrigger value="general">Geral & Cliente</TabsTrigger>
-                    <TabsTrigger value="items">Configuração de Itens</TabsTrigger>
-                  </TabsList>
+                    <Tabs defaultValue="general" className="mt-4">
+                      <TabsList className="grid grid-cols-2">
+                        <TabsTrigger value="general">Geral & Cliente</TabsTrigger>
+                        <TabsTrigger value="items">Configuração de Itens</TabsTrigger>
+                      </TabsList>
 
-                  <TabsContent value="general" className="space-y-4 pt-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Moeda da Transação</Label>
-                        <Select
-                          value={form.currency}
-                          onValueChange={v => setForm(f => ({ ...f, currency: v }))}
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="BRL">BRL (R$)</SelectItem>
-                            <SelectItem value="USD">USD ($)</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Tipo de Contrato</Label>
-                        <Select
-                          value={form.subscription_type}
-                          onValueChange={v =>
-                            setForm(f => ({ ...f, subscription_type: v }))
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="one-time">
-                              Venda Única (One-time)
-                            </SelectItem>
-                            <SelectItem value="saas">SaaS / Recorrente (MRR)</SelectItem>
-                            <SelectItem value="service">Serviço Pontual</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                    </div>
+                      <TabsContent value="general" className="space-y-4 pt-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Moeda da Transação</Label>
+                            <Select
+                              value={form.currency}
+                              onValueChange={v => setForm(f => ({ ...f, currency: v }))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="BRL">BRL (R$)</SelectItem>
+                                <SelectItem value="USD">USD ($)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Tipo de Contrato</Label>
+                            <Select
+                              value={form.subscription_type}
+                              onValueChange={v =>
+                                setForm(f => ({ ...f, subscription_type: v }))
+                              }
+                            >
+                              <SelectTrigger>
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="one-time">
+                                  Venda Única (One-time)
+                                </SelectItem>
+                                <SelectItem value="saas">
+                                  SaaS / Recorrente (MRR)
+                                </SelectItem>
+                                <SelectItem value="service">Serviço Pontual</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
 
-                    <div className="space-y-2">
-                      <Label>Cliente / Empresa *</Label>
-                      <Input
-                        value={form.client_name}
-                        onChange={e =>
-                          setForm(f => ({ ...f, client_name: e.target.value }))
-                        }
-                        placeholder="Nome do cliente"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Título da Proposta *</Label>
-                      <Input
-                        value={form.title}
-                        onChange={e => setForm(f => ({ ...f, title: e.target.value }))}
-                        placeholder="Ex: Upgrade de Infraestrutura 2024"
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label>Vincular a Negociação do Pipeline</Label>
-                      <Select
-                        value={form.sale_id}
-                        onValueChange={val => {
-                          const deal = deals?.find(d => d.id === val);
-                          setForm(f => ({
-                            ...f,
-                            sale_id: val,
-                            client_name: f.client_name || deal?.client_name || '',
-                          }));
-                        }}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione um deal..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {deals?.map(deal => (
-                            <SelectItem key={deal.id} value={deal.id}>
-                              {deal.client_name} - {deal.product_name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Validade da Proposta</Label>
-                        <Input
-                          type="date"
-                          value={form.valid_until}
-                          min={validadeMaxima(0)}
-                          max={
-                            parametro
-                              ? validadeMaxima(parametro.validade_dias)
-                              : undefined
-                          }
-                          onChange={e =>
-                            setForm(f => ({ ...f, valid_until: e.target.value }))
-                          }
-                        />
-                        {parametro && (
-                          <p className="text-xs text-muted-foreground">
-                            Em branco, vale {parametro.validade_dias} dias corridos a
-                            partir do envio. Você pode reduzir, não aumentar.
-                          </p>
-                        )}
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Data do evento do cliente</Label>
-                        <Input
-                          type="date"
-                          value={form.data_evento}
-                          onChange={e =>
-                            setForm(f => ({ ...f, data_evento: e.target.value }))
-                          }
-                        />
-                        <p className="text-xs text-muted-foreground">
-                          Quando o cliente precisa receber. Define a folga de prazo.
-                        </p>
-                      </div>
-                      <div className="space-y-2">
-                        <Label>ID Externo (ERP/Ref)</Label>
-                        <Input
-                          value={form.external_reference}
-                          onChange={e =>
-                            setForm(f => ({ ...f, external_reference: e.target.value }))
-                          }
-                        />
-                      </div>
-                    </div>
-                  </TabsContent>
-
-                  <TabsContent value="items" className="space-y-4 pt-4">
-                    <div className="border rounded-xl p-4 space-y-3 bg-muted/20">
-                      <Label className="text-xs font-black uppercase text-primary tracking-widest">
-                        Adicionar Linha de Produto
-                      </Label>
-                      <div className="grid grid-cols-2 sm:grid-cols-12 gap-2">
-                        <div className="col-span-2 sm:col-span-6">
+                        <div className="space-y-2">
+                          <Label>Cliente / Empresa *</Label>
                           <Input
-                            placeholder="Produto ou SKU"
-                            value={newItem.product_name}
+                            value={form.client_name}
                             onChange={e =>
-                              setNewItem({ ...newItem, product_name: e.target.value })
+                              setForm(f => ({ ...f, client_name: e.target.value }))
                             }
+                            placeholder="Nome do cliente"
                           />
                         </div>
-                        <div className="col-span-1 sm:col-span-2">
+                        <div className="space-y-2">
+                          <Label>Título da Proposta *</Label>
                           <Input
-                            type="number"
-                            placeholder="Qtd"
-                            value={newItem.quantity}
+                            value={form.title}
                             onChange={e =>
-                              setNewItem({ ...newItem, quantity: Number(e.target.value) })
+                              setForm(f => ({ ...f, title: e.target.value }))
                             }
+                            placeholder="Ex: Upgrade de Infraestrutura 2024"
                           />
                         </div>
-                        <div className="col-span-1 sm:col-span-3">
-                          <Input
-                            type="number"
-                            placeholder="Preço"
-                            value={newItem.unit_price}
-                            onChange={e =>
-                              setNewItem({
-                                ...newItem,
-                                unit_price: Number(e.target.value),
-                              })
-                            }
-                          />
-                        </div>
-                        <div className="col-span-2 sm:col-span-1">
-                          <Button
-                            aria-label="Adicionar item ao orçamento"
-                            size="icon"
-                            onClick={addItem}
+
+                        <div className="space-y-2">
+                          <Label>Vincular a Negociação do Pipeline</Label>
+                          <Select
+                            value={form.sale_id}
+                            onValueChange={val => {
+                              const deal = deals?.find(d => d.id === val);
+                              setForm(f => ({
+                                ...f,
+                                sale_id: val,
+                                client_name: f.client_name || deal?.client_name || '',
+                              }));
+                            }}
                           >
-                            <Plus className="h-4 w-4" />
-                          </Button>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecione um deal..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {deals?.map(deal => (
+                                <SelectItem key={deal.id} value={deal.id}>
+                                  {deal.client_name} - {deal.product_name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
-                      </div>
-                    </div>
 
-                    <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1">
-                      {items.length === 0 && (
-                        <p className="text-center text-muted-foreground text-sm py-8 border border-dashed rounded-lg">
-                          Nenhum item configurado. Adicione produtos acima.
-                        </p>
-                      )}
-                      {items.map((item, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center justify-between p-3 rounded-xl border bg-card hover:border-primary/30 transition-all text-sm group"
-                        >
-                          <div className="flex-1">
-                            <p className="font-black text-primary uppercase text-[10px] tracking-tighter">
-                              LINHA #{i + 1}
-                            </p>
-                            <p className="font-bold">{item.product_name}</p>
-                            <p className="text-xs text-muted-foreground">
-                              {item.quantity} un. x {form.currency}{' '}
-                              {item.unit_price.toLocaleString('pt-BR')}
-                            </p>
-                            {avaliacao.linhas[i]?.regraEscalonamento && (
-                              <p className="text-[10px] font-bold text-status-success">
-                                Regra {avaliacao.linhas[i].regraEscalonamento?.nome}: -
-                                {avaliacao.linhas[i].descontoEscalonadoPct}% a partir de{' '}
-                                {avaliacao.linhas[i].regraEscalonamento?.quantidadeMinima}{' '}
-                                un.
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Validade da Proposta</Label>
+                            <Input
+                              type="date"
+                              value={form.valid_until}
+                              min={validadeMaxima(0)}
+                              max={
+                                parametro
+                                  ? validadeMaxima(parametro.validade_dias)
+                                  : undefined
+                              }
+                              onChange={e =>
+                                setForm(f => ({ ...f, valid_until: e.target.value }))
+                              }
+                            />
+                            {parametro && (
+                              <p className="text-xs text-muted-foreground">
+                                Em branco, vale {parametro.validade_dias} dias corridos a
+                                partir do envio. Você pode reduzir, não aumentar.
                               </p>
                             )}
                           </div>
-                          <div className="flex items-center gap-4">
-                            <span className="font-display font-black text-lg">
-                              {form.currency} {item.total_price.toLocaleString('pt-BR')}
-                            </span>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-                              onClick={() => removeItem(i)}
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="space-y-3 pt-4 border-t border-dashed">
-                      <div className="flex justify-between text-sm uppercase font-bold text-muted-foreground">
-                        <span>Subtotal Configurador</span>
-                        <span>
-                          {form.currency} {Number(form.subtotal).toLocaleString('pt-BR')}
-                        </span>
-                      </div>
-                      {avaliacao.descontoEscalonadoTotal > 0 && (
-                        <div className="flex justify-between text-sm font-bold text-status-success">
-                          <span>Desconto por quantidade (regra)</span>
-                          <span>
-                            - {form.currency}{' '}
-                            {avaliacao.descontoEscalonadoTotal.toLocaleString('pt-BR')}
-                          </span>
-                        </div>
-                      )}
-                      <div className="flex items-center justify-between gap-4">
-                        <div className="flex items-center gap-2">
-                          <Calculator className="h-4 w-4 text-primary" />
-                          <Label className="text-xs font-bold">
-                            Desconto Estratégico
-                          </Label>
-                        </div>
-                        <div className="relative">
-                          <DollarSign className="absolute left-2 top-1.5 h-3 w-3 text-muted-foreground" />
-                          <Input
-                            type="number"
-                            className="w-32 h-8 text-right pl-6"
-                            value={form.discount_amount}
-                            onChange={e => {
-                              const disc = e.target.value;
-                              setForm(f => ({
-                                ...f,
-                                discount_amount: disc,
-                                total_value: String(Number(f.subtotal) - Number(disc)),
-                              }));
-                            }}
-                          />
-                        </div>
-                      </div>
-                      {avaliacao.descontoCortado && (
-                        <p role="status" className="text-xs text-status-warning">
-                          Desconto reduzido para {form.currency}{' '}
-                          {avaliacao.descontoManualAplicado.toLocaleString('pt-BR')} pela
-                          proteção de margem mínima.
-                        </p>
-                      )}
-                      {avaliacao.alertas.map(a => (
-                        <p
-                          key={`${a.indiceLinha}-${a.tipo}`}
-                          role="alert"
-                          className="text-xs text-destructive"
-                        >
-                          Linha #{a.indiceLinha + 1}:{' '}
-                          {a.tipo === 'sem_custo'
-                            ? `produto sem custo cadastrado; a margem mínima de ${a.margemMinimaPct}% não pôde ser conferida.`
-                            : a.corrigidoAutomaticamente
-                              ? `desconto limitado para manter a margem mínima de ${a.margemMinimaPct}%.`
-                              : `margem de ${a.margemPct?.toLocaleString('pt-BR')}% abaixo do mínimo de ${a.margemMinimaPct}%.`}
-                        </p>
-                      ))}
-                      <div
-                        role="status"
-                        data-testid="previa-de-markup"
-                        className="flex items-center justify-between gap-3 pt-2"
-                      >
-                        <div className="space-y-0.5">
-                          <p className="text-[10px] font-black uppercase text-muted-foreground">
-                            Markup sobre custo (prévia)
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {previaDeMarkup.custoTotal === null
-                              ? 'Cadastre o custo dos produtos para conferir a faixa antes de gravar.'
-                              : `Custo ${form.currency} ${previaDeMarkup.custoTotal.toLocaleString(
-                                  'pt-BR',
-                                  { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-                                )} · margem ${form.currency} ${(
-                                  previaDeMarkup.margem ?? 0
-                                ).toLocaleString('pt-BR', {
-                                  minimumFractionDigits: 2,
-                                  maximumFractionDigits: 2,
-                                })}`}
-                          </p>
-                        </div>
-                        <Badge
-                          variant="outline"
-                          className={cn('h-6 font-black', previaDeMarkup.faixa.className)}
-                        >
-                          {previaDeMarkup.markupPct === null
-                            ? previaDeMarkup.faixa.label
-                            : `${previaDeMarkup.faixa.label} · ${formatMarkupPct(
-                                previaDeMarkup.markupPct
-                              )}`}
-                        </Badge>
-                      </div>
-                      {avisoMinimo && (
-                        <p role="status" className="text-xs text-status-warning">
-                          {avisoMinimo}
-                        </p>
-                      )}
-                      <div className="flex justify-between items-end pt-2">
-                        <div className="space-y-0.5">
-                          <p className="text-[10px] font-black uppercase text-muted-foreground">
-                            Valor Final da Proposta
-                          </p>
-                          <div className="flex items-center gap-2">
-                            <TrendingUp className="h-5 w-5 text-status-success" />
-                            <p className="text-3xl font-black text-primary tracking-tighter">
-                              {form.currency} {avaliacao.total.toLocaleString('pt-BR')}
+                          <div className="space-y-2">
+                            <Label>Data do evento do cliente</Label>
+                            <Input
+                              type="date"
+                              value={form.data_evento}
+                              onChange={e =>
+                                setForm(f => ({ ...f, data_evento: e.target.value }))
+                              }
+                            />
+                            <p className="text-xs text-muted-foreground">
+                              Quando o cliente precisa receber. Define a folga de prazo.
                             </p>
                           </div>
+                          <div className="space-y-2">
+                            <Label>ID Externo (ERP/Ref)</Label>
+                            <Input
+                              value={form.external_reference}
+                              onChange={e =>
+                                setForm(f => ({
+                                  ...f,
+                                  external_reference: e.target.value,
+                                }))
+                              }
+                            />
+                          </div>
                         </div>
-                        <Badge
-                          variant="outline"
-                          className="h-6 bg-status-success/10 text-status-success border-status-success/20 font-black"
-                        >
-                          CPQ READY
-                        </Badge>
-                      </div>
-                    </div>
-                  </TabsContent>
-                </Tabs>
+                      </TabsContent>
 
-                <Button
-                  onClick={handleCreate}
-                  className="w-full mt-4 h-12 text-lg font-black uppercase tracking-widest shadow-lg shadow-primary/20"
-                  disabled={
-                    createQuote.isPending ||
-                    !form.client_name ||
-                    !form.title ||
-                    avaliacao.total <= 0
-                  }
-                >
-                  {createQuote.isPending
-                    ? 'Configurando...'
-                    : 'Gerar Orçamento Inteligente'}
-                </Button>
-              </DialogContent>
-            </Dialog>
+                      <TabsContent value="items" className="space-y-4 pt-4">
+                        <div className="border rounded-xl p-4 space-y-3 bg-muted/20">
+                          <Label className="text-xs font-black uppercase text-primary tracking-widest">
+                            Adicionar Linha de Produto
+                          </Label>
+                          <div className="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                            <div className="col-span-2 sm:col-span-6">
+                              <Input
+                                placeholder="Produto ou SKU"
+                                value={newItem.product_name}
+                                onChange={e =>
+                                  setNewItem({ ...newItem, product_name: e.target.value })
+                                }
+                              />
+                            </div>
+                            <div className="col-span-1 sm:col-span-2">
+                              <Input
+                                type="number"
+                                placeholder="Qtd"
+                                value={newItem.quantity}
+                                onChange={e =>
+                                  setNewItem({
+                                    ...newItem,
+                                    quantity: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                            <div className="col-span-1 sm:col-span-3">
+                              <Input
+                                type="number"
+                                placeholder="Preço"
+                                value={newItem.unit_price}
+                                onChange={e =>
+                                  setNewItem({
+                                    ...newItem,
+                                    unit_price: Number(e.target.value),
+                                  })
+                                }
+                              />
+                            </div>
+                            <div className="col-span-2 sm:col-span-1">
+                              <Button
+                                aria-label="Adicionar item ao orçamento"
+                                size="icon"
+                                onClick={addItem}
+                              >
+                                <Plus className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 max-h-[180px] overflow-y-auto pr-1">
+                          {items.length === 0 && (
+                            <p className="text-center text-muted-foreground text-sm py-8 border border-dashed rounded-lg">
+                              Nenhum item configurado. Adicione produtos acima.
+                            </p>
+                          )}
+                          {items.map((item, i) => (
+                            <div
+                              key={i}
+                              className="flex items-center justify-between p-3 rounded-xl border bg-card hover:border-primary/30 transition-all text-sm group"
+                            >
+                              <div className="flex-1">
+                                <p className="font-black text-primary uppercase text-[10px] tracking-tighter">
+                                  LINHA #{i + 1}
+                                </p>
+                                <p className="font-bold">{item.product_name}</p>
+                                <p className="text-xs text-muted-foreground">
+                                  {item.quantity} un. x {form.currency}{' '}
+                                  {item.unit_price.toLocaleString('pt-BR')}
+                                </p>
+                                {avaliacao.linhas[i]?.regraEscalonamento && (
+                                  <p className="text-[10px] font-bold text-status-success">
+                                    Regra {avaliacao.linhas[i].regraEscalonamento?.nome}:
+                                    -{avaliacao.linhas[i].descontoEscalonadoPct}% a partir
+                                    de{' '}
+                                    {
+                                      avaliacao.linhas[i].regraEscalonamento
+                                        ?.quantidadeMinima
+                                    }{' '}
+                                    un.
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-4">
+                                <span className="font-display font-black text-lg">
+                                  {form.currency}{' '}
+                                  {item.total_price.toLocaleString('pt-BR')}
+                                </span>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-8 w-8 text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                                  onClick={() => removeItem(i)}
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="space-y-3 pt-4 border-t border-dashed">
+                          <div className="flex justify-between text-sm uppercase font-bold text-muted-foreground">
+                            <span>Subtotal Configurador</span>
+                            <span>
+                              {form.currency}{' '}
+                              {Number(form.subtotal).toLocaleString('pt-BR')}
+                            </span>
+                          </div>
+                          {avaliacao.descontoEscalonadoTotal > 0 && (
+                            <div className="flex justify-between text-sm font-bold text-status-success">
+                              <span>Desconto por quantidade (regra)</span>
+                              <span>
+                                - {form.currency}{' '}
+                                {avaliacao.descontoEscalonadoTotal.toLocaleString(
+                                  'pt-BR'
+                                )}
+                              </span>
+                            </div>
+                          )}
+                          <div className="flex items-center justify-between gap-4">
+                            <div className="flex items-center gap-2">
+                              <Calculator className="h-4 w-4 text-primary" />
+                              <Label className="text-xs font-bold">
+                                Desconto Estratégico
+                              </Label>
+                            </div>
+                            <div className="relative">
+                              <DollarSign className="absolute left-2 top-1.5 h-3 w-3 text-muted-foreground" />
+                              <Input
+                                type="number"
+                                className="w-32 h-8 text-right pl-6"
+                                value={form.discount_amount}
+                                onChange={e => {
+                                  const disc = e.target.value;
+                                  setForm(f => ({
+                                    ...f,
+                                    discount_amount: disc,
+                                    total_value: String(
+                                      Number(f.subtotal) - Number(disc)
+                                    ),
+                                  }));
+                                }}
+                              />
+                            </div>
+                          </div>
+                          {avaliacao.descontoCortado && (
+                            <p role="status" className="text-xs text-status-warning">
+                              Desconto reduzido para {form.currency}{' '}
+                              {avaliacao.descontoManualAplicado.toLocaleString('pt-BR')}{' '}
+                              pela proteção de margem mínima.
+                            </p>
+                          )}
+                          {avaliacao.alertas.map(a => (
+                            <p
+                              key={`${a.indiceLinha}-${a.tipo}`}
+                              role="alert"
+                              className="text-xs text-destructive"
+                            >
+                              Linha #{a.indiceLinha + 1}:{' '}
+                              {a.tipo === 'sem_custo'
+                                ? `produto sem custo cadastrado; a margem mínima de ${a.margemMinimaPct}% não pôde ser conferida.`
+                                : a.corrigidoAutomaticamente
+                                  ? `desconto limitado para manter a margem mínima de ${a.margemMinimaPct}%.`
+                                  : `margem de ${a.margemPct?.toLocaleString('pt-BR')}% abaixo do mínimo de ${a.margemMinimaPct}%.`}
+                            </p>
+                          ))}
+                          <div
+                            role="status"
+                            data-testid="previa-de-markup"
+                            className="flex items-center justify-between gap-3 pt-2"
+                          >
+                            <div className="space-y-0.5">
+                              <p className="text-[10px] font-black uppercase text-muted-foreground">
+                                Markup sobre custo (prévia)
+                              </p>
+                              <p className="text-xs text-muted-foreground">
+                                {previaDeMarkup.custoTotal === null
+                                  ? 'Cadastre o custo dos produtos para conferir a faixa antes de gravar.'
+                                  : `Custo ${form.currency} ${previaDeMarkup.custoTotal.toLocaleString(
+                                      'pt-BR',
+                                      {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                      }
+                                    )} · margem ${form.currency} ${(
+                                      previaDeMarkup.margem ?? 0
+                                    ).toLocaleString('pt-BR', {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}`}
+                              </p>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className={cn(
+                                'h-6 font-black',
+                                previaDeMarkup.faixa.className
+                              )}
+                            >
+                              {previaDeMarkup.markupPct === null
+                                ? previaDeMarkup.faixa.label
+                                : `${previaDeMarkup.faixa.label} · ${formatMarkupPct(
+                                    previaDeMarkup.markupPct
+                                  )}`}
+                            </Badge>
+                          </div>
+                          {avisoMinimo && (
+                            <p role="status" className="text-xs text-status-warning">
+                              {avisoMinimo}
+                            </p>
+                          )}
+                          <div className="flex justify-between items-end pt-2">
+                            <div className="space-y-0.5">
+                              <p className="text-[10px] font-black uppercase text-muted-foreground">
+                                Valor Final da Proposta
+                              </p>
+                              <div className="flex items-center gap-2">
+                                <TrendingUp className="h-5 w-5 text-status-success" />
+                                <p className="text-3xl font-black text-primary tracking-tighter">
+                                  {form.currency}{' '}
+                                  {avaliacao.total.toLocaleString('pt-BR')}
+                                </p>
+                              </div>
+                            </div>
+                            <Badge
+                              variant="outline"
+                              className="h-6 bg-status-success/10 text-status-success border-status-success/20 font-black"
+                            >
+                              CPQ READY
+                            </Badge>
+                          </div>
+                        </div>
+                      </TabsContent>
+                    </Tabs>
+
+                    <Button
+                      onClick={handleCreate}
+                      className="w-full mt-4 h-12 text-lg font-black uppercase tracking-widest shadow-lg shadow-primary/20"
+                      disabled={
+                        createQuote.isPending ||
+                        !form.client_name ||
+                        !form.title ||
+                        avaliacao.total <= 0
+                      }
+                    >
+                      {createQuote.isPending
+                        ? 'Configurando...'
+                        : 'Gerar Orçamento Inteligente'}
+                    </Button>
+                  </DialogContent>
+                </Dialog>
+              }
+            />
           </motion.div>
 
           <motion.div

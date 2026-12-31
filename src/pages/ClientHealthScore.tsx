@@ -34,6 +34,7 @@ import {
   RENEWAL_STATUS_LABEL,
   TICKET_STATUS_LABEL,
 } from '@/components/customer-success/cs360Helpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface ClientHealth {
   id: string;
@@ -164,39 +165,40 @@ const ClientHealthScore = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title flex items-center gap-2">
-                <HeartPulse className="h-8 w-8 text-primary" />
-                Customer Success 360
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Visão holística da saúde, renovações e engajamento da base.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Badge
-                variant="outline"
-                className="bg-status-success/5 text-status-success border-status-success/30"
-              >
-                {summary.healthy} Saudáveis
-              </Badge>
-              <Badge
-                variant="outline"
-                className="bg-status-warning/5 text-status-warning border-status-warning/30"
-              >
-                {summary.atRisk} Em Risco
-              </Badge>
-              <Badge
-                variant="outline"
-                className="bg-destructive/5 text-destructive border-destructive/30"
-              >
-                {summary.critical} Críticos
-              </Badge>
-            </div>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              className="sm:flex-wrap"
+              title={
+                <>
+                  <HeartPulse className="h-8 w-8 text-primary" />
+                  Customer Success 360
+                </>
+              }
+              titleClassName="flex items-center gap-2"
+              subtitle="Visão holística da saúde, renovações e engajamento da base."
+              actions={
+                <>
+                  <Badge
+                    variant="outline"
+                    className="bg-status-success/5 text-status-success border-status-success/30"
+                  >
+                    {summary.healthy} Saudáveis
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="bg-status-warning/5 text-status-warning border-status-warning/30"
+                  >
+                    {summary.atRisk} Em Risco
+                  </Badge>
+                  <Badge
+                    variant="outline"
+                    className="bg-destructive/5 text-destructive border-destructive/30"
+                  >
+                    {summary.critical} Críticos
+                  </Badge>
+                </>
+              }
+            />
           </motion.div>
 
           <Tabs defaultValue="health" className="space-y-6">

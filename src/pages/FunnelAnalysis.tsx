@@ -34,6 +34,7 @@ import {
 } from '@/components/ui/tooltip';
 
 import { formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const FunnelAnalysis = () => {
   const [timeframe, setTimeframe] = useState(30);
   const { data, isLoading } = useFunnelData(timeframe);
@@ -49,29 +50,26 @@ const FunnelAnalysis = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between"
-          >
-            <div>
-              <h1 className="text-page-title font-display">Análise de Funil</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Conversão, drop-off e gargalos por estágio
-              </p>
-            </div>
-            <Select
-              value={String(timeframe)}
-              onValueChange={v => setTimeframe(Number(v))}
-            >
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="7">Últimos 7 dias</SelectItem>
-                <SelectItem value="30">Últimos 30 dias</SelectItem>
-                <SelectItem value="90">Últimos 90 dias</SelectItem>
-              </SelectContent>
-            </Select>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Análise de Funil"
+              subtitle="Conversão, drop-off e gargalos por estágio"
+              actions={
+                <Select
+                  value={String(timeframe)}
+                  onValueChange={v => setTimeframe(Number(v))}
+                >
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="7">Últimos 7 dias</SelectItem>
+                    <SelectItem value="30">Últimos 30 dias</SelectItem>
+                    <SelectItem value="90">Últimos 90 dias</SelectItem>
+                  </SelectContent>
+                </Select>
+              }
+            />
           </motion.div>
 
           {isLoading ? (

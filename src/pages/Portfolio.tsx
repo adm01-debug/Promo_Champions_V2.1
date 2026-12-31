@@ -27,6 +27,7 @@ import { PortfolioICPFilters } from '@/components/portfolio/PortfolioICPFilters'
 import { PortfolioCloserGrid } from '@/components/portfolio/PortfolioCloserGrid';
 import { Briefcase, Plus, Search, Filter, Zap, History } from 'lucide-react';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Portfolio() {
   const [selectedSalesperson, setSelectedSalesperson] = useState<string>('all');
@@ -132,29 +133,30 @@ export default function Portfolio() {
         </Helmet>
 
         <div className="space-y-6 animate-fade-in">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h1 className="text-page-title flex items-center gap-3">
+          <PageHeader
+            titleClassName="flex items-center gap-3"
+            title={
+              <>
                 <div className="h-10 w-10 rounded-xl gradient-primary flex items-center justify-center">
                   <Briefcase className="h-5 w-5 text-primary-foreground" />
                 </div>
                 Portfólio de Clientes
-              </h1>
-              <p className="text-muted-foreground mt-1">
-                Gerencie a carteira de clientes por Closer
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setRouteDialogOpen(true)}>
-                <Zap className="mr-2 h-4 w-4" />
-                Rotear Lead
-              </Button>
-              <Button onClick={() => setAssignDialogOpen(true)}>
-                <Plus className="mr-2 h-4 w-4" />
-                Atribuir Cliente
-              </Button>
-            </div>
-          </div>
+              </>
+            }
+            subtitle="Gerencie a carteira de clientes por Closer"
+            actions={
+              <>
+                <Button variant="outline" onClick={() => setRouteDialogOpen(true)}>
+                  <Zap className="mr-2 h-4 w-4" />
+                  Rotear Lead
+                </Button>
+                <Button onClick={() => setAssignDialogOpen(true)}>
+                  <Plus className="mr-2 h-4 w-4" />
+                  Atribuir Cliente
+                </Button>
+              </>
+            }
+          />
 
           <PortfolioStatsCards stats={stats} isLoading={loadingStats} />
 

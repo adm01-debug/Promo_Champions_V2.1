@@ -25,6 +25,7 @@ import {
   statusLabel,
   statusTone,
 } from '@/components/orders/orderHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AcompanhamentoPedidoDetalhe() {
   const { id } = useParams<{ id: string }>();
@@ -91,33 +92,38 @@ export default function AcompanhamentoPedidoDetalhe() {
 
       {!isLoading && !isError && data && order && (
         <>
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="flex items-center gap-2">
+          <PageHeader
+            title={
+              <>
                 <Package className="h-5 w-5 text-primary" />
-                <h1 className="font-display text-2xl font-semibold tracking-tight">
-                  Pedido #{order.order_number}
-                </h1>
-              </div>
-              {rastreio.isLoading ? (
-                <Skeleton className="mt-1 h-4 w-44" />
-              ) : (
-                <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
-                  <User className="h-3.5 w-3.5" />
-                  {rastreio.isError
-                    ? 'Cliente não carregado'
-                    : (rastreio.data?.clientName ?? 'Cliente não informado')}
+                Pedido #{order.order_number}
+              </>
+            }
+            titleClassName="flex items-center gap-2 font-display"
+            subtitle={
+              <>
+                {rastreio.isLoading ? (
+                  <Skeleton className="mt-1 h-4 w-44" />
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-1 flex items-center gap-1.5">
+                    <User className="h-3.5 w-3.5" />
+                    {rastreio.isError
+                      ? 'Cliente não carregado'
+                      : (rastreio.data?.clientName ?? 'Cliente não informado')}
+                  </p>
+                )}
+                <p className="text-sm text-muted-foreground mt-1">
+                  Criado em {formatDateTime(order.created_at)} · Última atualização em{' '}
+                  {formatDateTime(order.updated_at)}
                 </p>
-              )}
-              <p className="text-sm text-muted-foreground mt-1">
-                Criado em {formatDateTime(order.created_at)} · Última atualização em{' '}
-                {formatDateTime(order.updated_at)}
-              </p>
-            </div>
-            <Badge variant={statusTone(order.status)} size="lg">
-              {statusLabel(order.status)}
-            </Badge>
-          </header>
+              </>
+            }
+            actions={
+              <Badge variant={statusTone(order.status)} size="lg">
+                {statusLabel(order.status)}
+              </Badge>
+            }
+          />
 
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <div className="space-y-6">

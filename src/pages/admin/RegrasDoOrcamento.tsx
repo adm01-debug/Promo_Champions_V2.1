@@ -22,6 +22,7 @@ import {
   useHistoricoParametroOrcamento,
   useParametroOrcamento,
 } from '@/hooks/comercial/useParametroOrcamento';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 /** Teto decidido pelo dono (14/12/2026); o banco recusa valor maior. */
 const VALIDADE_TETO = 7;
@@ -188,16 +189,11 @@ export default function RegrasDoOrcamento() {
       <Helmet>
         <title>Regras do orçamento | Promo Champions</title>
       </Helmet>
-      <header className="flex items-center gap-3">
-        <FileClock className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Regras do orçamento</h1>
-          <p className="text-sm text-muted-foreground">
-            Validade da proposta, pedido mínimo e prazo das aprovações, definidos pelo
-            Coordenador Comercial.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<FileClock className="h-6 w-6 text-primary" />}
+        title="Regras do orçamento"
+        subtitle="Validade da proposta, pedido mínimo e prazo das aprovações, definidos pelo Coordenador Comercial."
+      />
 
       {vigente.isLoading && <Skeleton className="h-56 w-full" />}
       {!vigente.isLoading && !vigente.data && (

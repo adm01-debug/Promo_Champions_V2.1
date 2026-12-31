@@ -25,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function formatValue(metric: string, value: number | null): string {
   if (value === null || value === undefined) return '—';
@@ -75,13 +76,10 @@ export default function AdminWebVitalsPage() {
 
   return (
     <div className="container mx-auto space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Web Vitals P75</h1>
-        <p className="text-sm text-muted-foreground">
-          Métricas de performance do frontend agregadas em 30 dias. Alerta quando o P75
-          exceder o budget (LCP 2500ms, CLS 0.1, INP 200ms, FCP 1800ms, TTFB 800ms).
-        </p>
-      </header>
+      <PageHeader
+        title="Web Vitals P75"
+        subtitle="Métricas de performance do frontend agregadas em 30 dias. Alerta quando o P75 exceder o budget (LCP 2500ms, CLS 0.1, INP 200ms, FCP 1800ms, TTFB 800ms)."
+      />
 
       {isError && (
         <Card className="border-destructive">

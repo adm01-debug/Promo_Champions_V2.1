@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { OrderTrackingCard } from '@/components/order-tracking/OrderTrackingCard';
 import { useOrderTracking } from '@/hooks/orders/useOrderTracking';
 import { formatBRL } from '@/components/orders/orderHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type FilterKey = 'all' | 'active' | 'delivered' | 'cancelled';
 
@@ -57,21 +58,18 @@ export default function AcompanhamentoPedidos() {
         />
       </Helmet>
 
-      <motion.header
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="space-y-1"
-      >
-        <div className="flex items-center gap-2">
-          <Package className="h-6 w-6 text-primary" />
-          <h1 className="font-display text-2xl font-semibold tracking-tight">
-            Acompanhamento de Pedidos
-          </h1>
-        </div>
-        <p className="text-sm text-muted-foreground">
-          Status, valores e histórico dos pedidos registrados no sistema.
-        </p>
-      </motion.header>
+      <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+        <PageHeader
+          title={
+            <>
+              <Package className="h-6 w-6 text-primary" />
+              Acompanhamento de Pedidos
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Status, valores e histórico dos pedidos registrados no sistema."
+        />
+      </motion.div>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
         <KPICard

@@ -24,6 +24,7 @@ import {
 import { PlatformDiagnosticsPanel } from '@/components/admin/PlatformDiagnosticsPanel';
 import { format, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface SLODefinition {
   key: 'webhook' | 'v4' | 'circuit' | 'error';
@@ -119,12 +120,10 @@ export default function AdminPlatformSLOPage() {
 
   return (
     <div className="container mx-auto space-y-6 p-6">
-      <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">SLO da Plataforma</h1>
-        <p className="text-sm text-muted-foreground">
-          Consolidação dos SLOs operacionais dos últimos 30 dias. Atualiza a cada 60 s.
-        </p>
-      </header>
+      <PageHeader
+        title="SLO da Plataforma"
+        subtitle="Consolidação dos SLOs operacionais dos últimos 30 dias. Atualiza a cada 60 s."
+      />
 
       {isError && (
         <Card className="border-destructive">

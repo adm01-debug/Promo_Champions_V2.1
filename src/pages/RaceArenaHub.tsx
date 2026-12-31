@@ -32,6 +32,7 @@ import { RacePanelErrorBoundary } from '@/components/race/RacePanelErrorBoundary
 import { RaceCalmProvider } from '@/contexts/RaceCalmContext';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const ROLES: {
   role: RoleType;
@@ -210,23 +211,24 @@ export default function RaceArenaHub() {
       </RacePanelErrorBoundary>
 
       <div className="container mx-auto p-4 space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-page-title flex items-center gap-3">
+        <PageHeader
+          title={
+            <>
               <Flag className="w-9 h-9 text-primary" /> Race Arena
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Duas corridas simultâneas — escolha a sua pista e acelere.
-            </p>
-          </div>
-          {isAdmin && (
-            <Button asChild variant="outline">
-              <Link to="/admin/race-arena">
-                <Settings className="w-4 h-4 mr-2" /> Admin Race
-              </Link>
-            </Button>
-          )}
-        </header>
+            </>
+          }
+          titleClassName="flex items-center gap-3"
+          subtitle="Duas corridas simultâneas — escolha a sua pista e acelere."
+          actions={
+            isAdmin && (
+              <Button asChild variant="outline">
+                <Link to="/admin/race-arena">
+                  <Settings className="w-4 h-4 mr-2" /> Admin Race
+                </Link>
+              </Button>
+            )
+          }
+        />
 
         <RacePanelErrorBoundary panelName="Próxima ação">
           <NextRaceActionCard salespersonId={myCar?.salesperson_id} />

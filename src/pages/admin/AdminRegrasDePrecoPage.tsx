@@ -52,6 +52,7 @@ import {
   type PricingRuleRow,
   type ProdutoOpcao,
 } from '@/hooks/pricing/useRegrasDePreco';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const GLOBAL = '__global__';
 
@@ -543,12 +544,10 @@ export default function AdminRegrasDePrecoPage() {
       <Helmet>
         <title>Regras de preço | Promo Champions</title>
       </Helmet>
-      <div>
-        <h1 className="text-2xl font-bold">Regras de preço</h1>
-        <p className="text-sm text-muted-foreground">
-          Desconto por quantidade e margem mínima aplicados no cálculo do orçamento.
-        </p>
-      </div>
+      <PageHeader
+        title="Regras de preço"
+        subtitle="Desconto por quantidade e margem mínima aplicados no cálculo do orçamento."
+      />
       {produtos.isError && (
         <p role="alert" className="text-sm text-destructive">
           Não foi possível carregar o catálogo de produtos; só regras globais podem ser

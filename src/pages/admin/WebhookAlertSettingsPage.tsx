@@ -21,6 +21,7 @@ import {
   useWebhookAlertSettings,
   type WebhookAlertSettingsInput,
 } from '@/hooks/win-loss/useWebhookAlertSettings';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const DEFAULTS: WebhookAlertSettingsInput = {
   consecutive_failures: 5,
@@ -188,16 +189,16 @@ export default function WebhookAlertSettingsPage() {
               Admin
             </Link>
           </Button>
-          <div className="flex items-center gap-2">
-            <Settings2 className="h-6 w-6 text-primary" />
-            <h1 className="text-page-title gradient-text">
-              Alertas de Webhooks — Configurações
-            </h1>
-          </div>
-          <p className="text-muted-foreground">
-            Ajuste os limites usados pelo monitor de saúde sem precisar mexer em variáveis
-            de ambiente. Mudanças entram em vigor na próxima execução do monitor.
-          </p>
+          <PageHeader
+            title={
+              <>
+                <Settings2 className="h-6 w-6 text-primary" />
+                <span className="gradient-text">Alertas de Webhooks — Configurações</span>
+              </>
+            }
+            titleClassName="flex items-center gap-2"
+            subtitle="Ajuste os limites usados pelo monitor de saúde sem precisar mexer em variáveis de ambiente. Mudanças entram em vigor na próxima execução do monitor."
+          />
         </div>
 
         <Card>

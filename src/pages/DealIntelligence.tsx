@@ -27,6 +27,7 @@ import { useSearchParams } from 'react-router-dom';
 import { DealWorkspaceSelector } from '@/components/deal-workspace/DealWorkspaceSelector';
 import { useWeakCoverageDeals } from '@/hooks/deal-intelligence/useCommitteeCoverage';
 import WinLossIntelligence from './WinLossIntelligence';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function DealIntelligence() {
   const { data: weakDeals } = useWeakCoverageDeals();
@@ -51,20 +52,20 @@ export default function DealIntelligence() {
       <PageTransition>
         <div className="space-y-6">
           <motion.div
-            className="flex items-center gap-3"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="p-3 rounded-xl gradient-primary">
-              <Sparkles className="h-6 w-6 text-primary-foreground" />
-            </div>
-            <div className="flex-1">
-              <h1 className="text-page-title gradient-text">Inteligência de Deals</h1>
-              <p className="text-muted-foreground">
-                Saúde, comitê de compra e ações recomendadas por IA
-              </p>
-            </div>
+            <PageHeader
+              icon={
+                <div className="p-3 rounded-xl gradient-primary">
+                  <Sparkles className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title="Inteligência de Deals"
+              titleClassName="gradient-text"
+              subtitle="Saúde, comitê de compra e ações recomendadas por IA"
+            />
           </motion.div>
 
           <motion.div

@@ -848,7 +848,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rl '<h1' src/pages --include=*.tsx | wc -l cai de 151 para <=5 (apenas vitrine); existe src/components/shared/PageHeader.tsx importado por >=100 paginas
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [~] 140 páginas migradas em 2026-12-31; 14 ficaram de fora (banners de BI, arena e perfil, telas de TV, públicas, login e erro), acima do aceite de 5
 
 ### E058 — Alinhar o titulo da pagina ao nome que aparece no menu
 

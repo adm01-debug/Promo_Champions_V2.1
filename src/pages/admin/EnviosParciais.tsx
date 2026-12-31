@@ -13,6 +13,7 @@ import {
   useFilaEnvioParcial,
   type EnvioParcialNaFila,
 } from '@/hooks/orders/useEnvioParcial';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function Linha({ envio }: { envio: EnvioParcialNaFila }) {
   const [observacao, setObservacao] = useState('');
@@ -99,15 +100,11 @@ export default function EnviosParciais() {
       <Helmet>
         <title>Envios parciais | Promo Champions</title>
       </Helmet>
-      <header className="flex items-center gap-3">
-        <PackageOpen className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Envios parciais</h1>
-          <p className="text-sm text-muted-foreground">
-            O vendedor pede; o Coordenador Comercial autoriza antes do despacho.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<PackageOpen className="h-6 w-6 text-primary" />}
+        title="Envios parciais"
+        subtitle="O vendedor pede; o Coordenador Comercial autoriza antes do despacho."
+      />
       {fila.isLoading && <Skeleton className="h-40 w-full" />}
       {fila.isError && (
         <div role="alert" className="space-y-2 text-sm">

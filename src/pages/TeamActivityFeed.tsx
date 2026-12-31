@@ -16,6 +16,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const activityIcons: Record<
   string,
@@ -104,10 +105,11 @@ const TeamActivityFeed = () => {
       <PageTransition>
         <div className="container max-w-3xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">📡 Feed da Equipe</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Atividades recentes de todos os vendedores
-            </p>
+            <PageHeader
+              title="📡 Feed da Equipe"
+              titleClassName="font-display"
+              subtitle="Atividades recentes de todos os vendedores"
+            />
           </motion.div>
 
           {isLoading ? (

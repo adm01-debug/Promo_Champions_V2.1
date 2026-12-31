@@ -16,6 +16,7 @@ import { useIndustryTrends, useClientSeasonality } from '@/hooks/bi/useIndustryT
 import { useBIDossierExport } from '@/hooks/bi/useBIDossierExport';
 import { ExportDossierButton } from '@/components/bi/ExportDossierButton';
 import { toast } from 'sonner';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function BusinessIntelligencePage() {
   const [selectedClient, setSelectedClient] = useState<{
@@ -78,29 +79,31 @@ export default function BusinessIntelligencePage() {
       </Helmet>
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8 pb-16">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <motion.div
-              className="flex items-center gap-3"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-            >
-              <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
-                <Sparkles className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-page-title uppercase italic">
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <PageHeader
+              icon={
+                <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
+                  <Sparkles className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title={
+                <>
                   Business <span className="text-primary">Intelligence</span>
-                </h1>
-                <p className="text-sm text-muted-foreground/80 font-medium">
+                </>
+              }
+              titleClassName="uppercase italic"
+              subtitle={
+                <p className="text-muted-foreground/80 font-medium">
                   Análise avançada 360°, benchmarking e insights preditivos.
                 </p>
-              </div>
-            </motion.div>
-
-            {selectedClient && (
-              <ExportDossierButton onClick={handleExport} isLoading={isExporting} />
-            )}
-          </div>
+              }
+              actions={
+                selectedClient && (
+                  <ExportDossierButton onClick={handleExport} isLoading={isExporting} />
+                )
+              }
+            />
+          </motion.div>
 
           <div className="max-w-2xl">
             <ClientSelector

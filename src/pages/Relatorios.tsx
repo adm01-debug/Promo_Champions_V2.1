@@ -37,6 +37,7 @@ import { ComparativoPeriodoCard } from '@/components/analytics/ComparativoPeriod
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 type DateRange = { from: Date | undefined; to: Date | undefined };
 
 const reportsData = [
@@ -112,22 +113,24 @@ const Relatorios = () => {
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
               {/* Header */}
-              <div className="opacity-0 animate-fade-in-up flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-3">
+              <PageHeader
+                className="opacity-0 animate-fade-in-up"
+                icon={
                   <div className="p-2.5 rounded-xl gradient-primary">
                     <BarChart3 className="h-6 w-6 text-primary-foreground" />
                   </div>
-                  <div>
-                    <h1 className="text-page-title gradient-text">Relatórios</h1>
-                    <p className="text-sm text-muted-foreground">
-                      Análises e métricas do negócio
-                      {isLoading && (
-                        <Loader2 className="inline ml-2 h-3 w-3 animate-spin" />
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                }
+                title="Relatórios"
+                titleClassName="gradient-text"
+                subtitle={
+                  <>
+                    Análises e métricas do negócio
+                    {isLoading && (
+                      <Loader2 className="inline ml-2 h-3 w-3 animate-spin" />
+                    )}
+                  </>
+                }
+              />
 
               {/* Period Filters */}
               <div

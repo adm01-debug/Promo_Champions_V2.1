@@ -43,6 +43,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -91,30 +92,30 @@ const SLATrackingPage = () => {
           animate="visible"
           className="container max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Timer className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-page-title font-display">SLA Tracking</h1>
-                <p className="text-sm text-muted-foreground">
-                  Monitoramento de tempo por estágio do funil
-                </p>
-              </div>
-            </div>
-            <Button
-              size="sm"
-              className="gap-2"
-              onClick={() => scan.mutate()}
-              disabled={scan.isPending}
-            >
-              <RefreshCw className={cn('h-4 w-4', scan.isPending && 'animate-spin')} />
-              Escanear violações
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              icon={
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Timer className="h-5 w-5 text-primary" />
+                </div>
+              }
+              title="SLA Tracking"
+              titleClassName="font-display"
+              subtitle="Monitoramento de tempo por estágio do funil"
+              actions={
+                <Button
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => scan.mutate()}
+                  disabled={scan.isPending}
+                >
+                  <RefreshCw
+                    className={cn('h-4 w-4', scan.isPending && 'animate-spin')}
+                  />
+                  Escanear violações
+                </Button>
+              }
+            />
           </motion.div>
 
           <motion.div

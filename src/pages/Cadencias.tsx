@@ -64,6 +64,7 @@ import { useProspectCadences } from '@/hooks/cadences/useCadenceQueries';
 import { EliteCadenceAnalytics } from '@/components/sales/cadence/EliteCadenceAnalytics';
 import { CadenceMetricsPanel } from '@/components/cadences/CadenceMetricsPanel';
 import { ProspectCadenceControls } from '@/components/cadences/ProspectCadenceControls';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Cadencias() {
   const [mostrarArquivadas, setMostrarArquivadas] = useState(false);
@@ -133,25 +134,27 @@ export default function Cadencias() {
                 className="opacity-0 animate-fade-in-up"
                 style={{ animationDelay: '0ms' }}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h1 className="text-page-title gradient-text">Gestão de Cadências</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Crie sequências automáticas de contato para seus prospects
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                      <Zap className="h-4 w-4 text-primary" />
-                      <span className="text-xs font-medium text-primary">Automação</span>
-                    </div>
-                    <CadenceSimulationDialog />
-                    <EnrollmentRulesDialog />
-                    <ContactRulesDialog />
-                    <ABTestDialog />
-                    <CreateCadenceDialog />
-                  </div>
-                </div>
+                <PageHeader
+                  className="sm:flex-wrap"
+                  title="Gestão de Cadências"
+                  titleClassName="gradient-text"
+                  subtitle="Crie sequências automáticas de contato para seus prospects"
+                  actions={
+                    <>
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                        <Zap className="h-4 w-4 text-primary" />
+                        <span className="text-xs font-medium text-primary">
+                          Automação
+                        </span>
+                      </div>
+                      <CadenceSimulationDialog />
+                      <EnrollmentRulesDialog />
+                      <ContactRulesDialog />
+                      <ABTestDialog />
+                      <CreateCadenceDialog />
+                    </>
+                  }
+                />
               </div>
 
               {/* Tabs System */}

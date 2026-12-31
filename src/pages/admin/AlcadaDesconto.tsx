@@ -26,6 +26,7 @@ import {
 } from '@/hooks/comercial/useAlcadaDesconto';
 import { margemDoDesconto } from '@/lib/pricing/margemDoDesconto';
 import { Percent, Clock, AlertTriangle, Check, X, ShieldCheck } from 'lucide-react';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PADRAO_DO_DONO = 10;
 
@@ -537,22 +538,24 @@ export default function AlcadaDesconto() {
 
   return (
     <div className="space-y-6 p-6">
-      <header className="flex flex-wrap items-center gap-3">
-        <Percent className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Alcada de desconto</h1>
-          <p className="text-sm text-muted-foreground">
+      <PageHeader
+        icon={<Percent className="h-6 w-6 text-primary" />}
+        title="Alcada de desconto"
+        subtitle={
+          <>
             Padrao da empresa {pct(alcadaGeral)} · acima disso o orcamento trava e o
             Coordenador Comercial decide em ate 2h uteis, sem teto e sem segunda
             instancia.
-          </p>
-        </div>
-        {podeDecidir && (
-          <Badge variant="secondary" className="ml-auto gap-1">
-            <ShieldCheck className="h-3 w-3" /> voce decide a fila
-          </Badge>
-        )}
-      </header>
+          </>
+        }
+        actions={
+          podeDecidir && (
+            <Badge variant="secondary" className="ml-auto gap-1">
+              <ShieldCheck className="h-3 w-3" /> voce decide a fila
+            </Badge>
+          )
+        }
+      />
 
       <Tabs defaultValue="parametros">
         <TabsList>

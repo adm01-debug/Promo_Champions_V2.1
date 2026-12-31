@@ -37,6 +37,7 @@ import {
   Legend,
   CartesianGrid,
 } from 'recharts';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface MetricRow {
   day: string;
@@ -194,15 +195,15 @@ export default function AdminQuoteConversionsPage() {
 
   return (
     <div className="container mx-auto space-y-6 p-6">
-      <header>
-        <h1 className="text-3xl font-bold tracking-tight">
-          Conversões Orçamento → Venda
-        </h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Observabilidade da RPC <code>fn_convert_quote_to_sale</code> — sucesso, erro,
-          latência e correlação por <code>X-Request-Id</code>.
-        </p>
-      </header>
+      <PageHeader
+        title="Conversões Orçamento → Venda"
+        subtitle={
+          <>
+            Observabilidade da RPC <code>fn_convert_quote_to_sale</code> — sucesso, erro,
+            latência e correlação por <code>X-Request-Id</code>.
+          </>
+        }
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">

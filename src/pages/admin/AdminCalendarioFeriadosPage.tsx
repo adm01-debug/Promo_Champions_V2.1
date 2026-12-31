@@ -58,6 +58,7 @@ import {
   type FeriadoRow,
 } from '@/hooks/calendario/useCalendarioFeriados';
 import { toBusinessDate } from '@/lib/date';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const NACIONAL = '__nacional__';
 
@@ -263,13 +264,10 @@ export default function AdminCalendarioFeriadosPage() {
         <title>Calendário de feriados | Promo Champions</title>
       </Helmet>
 
-      <div>
-        <h1 className="text-2xl font-bold">Calendário de feriados</h1>
-        <p className="text-sm text-muted-foreground">
-          Base de dias não úteis usada no prazo do pedido e na pontualidade. Feriado que
-          falta aqui é contado como dia útil e encurta o prazo prometido ao cliente.
-        </p>
-      </div>
+      <PageHeader
+        title="Calendário de feriados"
+        subtitle="Base de dias não úteis usada no prazo do pedido e na pontualidade. Feriado que falta aqui é contado como dia útil e encurta o prazo prometido ao cliente."
+      />
 
       {primeiroAnoVazio !== null && (
         <Card role="alert" className="border-destructive/40">

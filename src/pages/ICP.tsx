@@ -36,6 +36,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ICPConfigForm } from '@/components/icp/ICPConfigForm';
 import { ICPPerformanceChart } from '@/components/icp/ICPPerformanceChart';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function ICP() {
   const { data: icpData, isLoading: isLoadingICP } = useICPData();
@@ -197,14 +198,11 @@ export default function ICP() {
           }
         >
           <div className="space-y-6 animate-fade-in">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-page-title gradient-text">Ideal Customer Profile</h1>
-                <p className="text-muted-foreground mt-1">
-                  Inteligência e qualificação de perfil ideal de clientes
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title="Ideal Customer Profile"
+              titleClassName="gradient-text"
+              subtitle="Inteligência e qualificação de perfil ideal de clientes"
+            />
 
             <Tabs defaultValue="analytics" className="w-full space-y-6">
               <TabsList className="bg-muted/50 p-1 border border-border/40">

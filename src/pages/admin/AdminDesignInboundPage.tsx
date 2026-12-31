@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Palette, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function AdminDesignInboundContent() {
   const { data = [], isLoading, refetch, isFetching } = useDesignsInbound();
@@ -23,28 +24,31 @@ function AdminDesignInboundContent() {
         />
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-start gap-3">
+        <PageHeader
+          icon={
             <div className="p-2 rounded-lg bg-primary/10">
               <Palette className="h-6 w-6 text-primary" />
             </div>
-            <div>
-              <h1 className="text-page-title gradient-text">Designs do Promo Design</h1>
-              <p className="text-muted-foreground mt-1">
-                Ultimos 100 designs recebidos em <code>/receive-design-sync</code>.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
-        </div>
+          }
+          title="Designs do Promo Design"
+          titleClassName="gradient-text"
+          subtitle={
+            <>
+              Ultimos 100 designs recebidos em <code>/receive-design-sync</code>.
+            </>
+          }
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          }
+        />
 
         <Card>
           <CardHeader>

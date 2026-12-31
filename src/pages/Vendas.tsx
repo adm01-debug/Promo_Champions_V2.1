@@ -19,6 +19,7 @@ import {
   MARKUP_TIER_LABELS,
   type MarkupTier,
 } from '@/lib/markupHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const sortOptions: SortOption[] = [
   { label: 'Mais recente', value: 'date_desc', direction: 'desc' },
@@ -116,25 +117,27 @@ const Vendas = () => {
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
               {/* Header */}
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/10">
-                <div className="flex items-center gap-4">
+              <PageHeader
+                className="pb-6 border-b border-border/10"
+                icon={
                   <div className="relative">
                     <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary-rgb),0.1)]">
                       <ShoppingCart className="h-7 w-7 text-primary animate-pulse" />
                     </div>
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
                   </div>
-                  <div>
-                    <h1 className="text-page-title uppercase italic">Vendas</h1>
-                    <div className="flex items-center gap-3 mt-1">
-                      <p className="text-xs text-primary font-bold uppercase tracking-wider">
-                        {totalItems} DEALS ATIVOS
-                      </p>
-                    </div>
+                }
+                title="Vendas"
+                titleClassName="uppercase italic"
+                subtitle={
+                  <div className="flex items-center gap-3">
+                    <p className="text-xs text-primary font-bold uppercase tracking-wider">
+                      {totalItems} DEALS ATIVOS
+                    </p>
                   </div>
-                </div>
-                <CreateSaleDialog />
-              </div>
+                }
+                actions={<CreateSaleDialog />}
+              />
 
               {/* Filters */}
               <div

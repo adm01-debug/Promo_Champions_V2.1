@@ -32,6 +32,7 @@ import { useLogAuditEvent } from '@/hooks/admin/useAuditLogs';
 import { sanitizeCsvCell } from '@/utils/csvExport';
 import { exportToExcel } from '@/lib/excelExporter';
 import { parseImportCsv } from '@/lib/csvImportParser';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type ExportFormat = 'csv' | 'xlsx' | 'json';
 
@@ -283,18 +284,12 @@ const ImportExport = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between"
-          >
-            <div>
-              <h1 className="text-page-title font-display">Import / Export</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Importe clientes via CSV/XLSX ou exporte sua base em CSV, XLSX ou JSON
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {(['csv', 'xlsx', 'json'] as ExportFormat[]).map(fmt => (
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Import / Export"
+              titleClassName="font-display"
+              subtitle="Importe clientes via CSV/XLSX ou exporte sua base em CSV, XLSX ou JSON"
+              actions={(['csv', 'xlsx', 'json'] as ExportFormat[]).map(fmt => (
                 <Button
                   key={fmt}
                   variant="outline"
@@ -304,7 +299,7 @@ const ImportExport = () => {
                   <Download className="h-4 w-4" /> {fmt.toUpperCase()}
                 </Button>
               ))}
-            </div>
+            />
           </motion.div>
 
           {/* Step indicator */}
