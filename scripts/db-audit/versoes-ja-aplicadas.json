@@ -33,5 +33,10 @@
     "versao": "20270377000000",
     "sha256": "5d5aeeea31ee8c8debee2ae7b078563ebf633e839d2fe3aa54450216f7ac07b2",
     "motivo": "envio_parcial_autorizado_chega_a_logistica — aplicada em producao antes do arquivo entrar no repo"
+  },
+  {
+    "versao": "20270378000000",
+    "sha256": "c72083b5d06797e4c85df317fbdceb00b06ad3cd37f2b70539ebb36249942187",
+    "motivo": "create_channel_credential_do_banco — a funcao ja rodava em producao (20270378 ocupado pela 20270379) antes do arquivo entrar no repo"
   }
 ]
