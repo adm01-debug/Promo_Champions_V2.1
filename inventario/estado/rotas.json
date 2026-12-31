@@ -472,7 +472,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 58,
       "hooks": [
         {
           "nome": "useAdminStats",
@@ -3944,7 +3944,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 88,
+      "arquivos_lidos": 89,
       "hooks": [
         {
           "nome": "useAuth",
@@ -4908,7 +4908,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useBIGestor",
@@ -5229,7 +5229,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 74,
+      "arquivos_lidos": 75,
       "hooks": [
         {
           "nome": "useABTestResults",
@@ -5908,7 +5908,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 33,
+      "arquivos_lidos": 34,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -6373,7 +6373,7 @@
           "rotulo": "Configurações"
         }
       ],
-      "arquivos_lidos": 105,
+      "arquivos_lidos": 106,
       "hooks": [
         {
           "nome": "useAdminFeatureFlags",
@@ -7582,7 +7582,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 229,
+      "arquivos_lidos": 230,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -8083,7 +8083,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 44,
+      "arquivos_lidos": 45,
       "hooks": [
         {
           "nome": "useAuth",
@@ -8208,7 +8208,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 229,
+      "arquivos_lidos": 230,
       "hooks": [
         {
           "nome": "useActivityQualityScore",
@@ -10958,7 +10958,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 20,
+      "arquivos_lidos": 21,
       "hooks": [
         {
           "nome": "useDashboardKPIsPeriod",
@@ -11344,7 +11344,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 21,
+      "arquivos_lidos": 22,
       "hooks": [
         {
           "nome": "useExplainBatch",
@@ -12061,7 +12061,7 @@
           "rotulo": "Notificações"
         }
       ],
-      "arquivos_lidos": 45,
+      "arquivos_lidos": 46,
       "hooks": [
         {
           "nome": "useArchiveNotification",
@@ -13280,7 +13280,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 40,
+      "arquivos_lidos": 41,
       "hooks": [
         {
           "nome": "useAuth",
@@ -15444,7 +15444,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 10,
+      "arquivos_lidos": 11,
       "hooks": [
         {
           "nome": "useCommissionRates",
@@ -15632,7 +15632,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 94,
+      "arquivos_lidos": 95,
       "hooks": [
         {
           "nome": "useAllSalespeopleXP",
@@ -16232,7 +16232,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 52,
+      "arquivos_lidos": 53,
       "hooks": [
         {
           "nome": "useAuth",
@@ -16813,7 +16813,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 64,
+      "arquivos_lidos": 65,
       "hooks": [
         {
           "nome": "useAuth",
