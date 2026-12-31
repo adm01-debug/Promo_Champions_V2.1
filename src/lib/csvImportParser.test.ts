@@ -102,6 +102,33 @@ describe('parseImportCsv (etapa 129 / A-129)', () => {
     expect(rows).toHaveLength(2);
     expect(rows[1]).toEqual({ nome: 'Beta', email: '', telefone: '' });
   });
+
+  // Linha torta (virgula sem aspas ou coluna a mais): o excedente era cortado e o
+  // cadastro entrava com nome ou empresa pela metade, sem aviso nenhum.
+  it('recusa a linha com texto sobrando e devolve o numero do registro', () => {
+    const csv = 'nome,empresa\nBeta,Beta SA\nAcme, Ltda,Acme';
+
+    const { rows, linhasComSobra } = parseImportCsv(csv);
+
+    expect(rows).toEqual([{ nome: 'Beta', empresa: 'Beta SA' }]);
+    expect(linhasComSobra).toEqual([3]);
+  });
+
+  it('aceita sobra so de vazios (separadores no fim da linha)', () => {
+    const { rows, linhasComSobra } = parseImportCsv(
+      'nome;email\nAcme;contato@acme.com;; \n'
+    );
+
+    expect(rows).toEqual([{ nome: 'Acme', email: 'contato@acme.com' }]);
+    expect(linhasComSobra).toEqual([]);
+  });
+
+  it('aceita arquivo de uma coluna, sem delimitador para detectar', () => {
+    const { rows, linhasComSobra } = parseImportCsv('nome\nAcme\nBeta');
+
+    expect(rows).toEqual([{ nome: 'Acme' }, { nome: 'Beta' }]);
+    expect(linhasComSobra).toEqual([]);
+  });
 });
 
 describe('validateImportRecord (etapa 129 / A-129)', () => {
