@@ -14,7 +14,7 @@ import type { GamifiedProfile } from '@/hooks/gamification/useGamifiedProfile';
 const AUTH_USER_ID = 'auth-user-0000-0000';
 const SALESPERSON_ID = 'sp-1111-2222';
 
-const perfilState = { isError: false };
+const perfilState = { isError: false, totalXp: 400 };
 
 const authState: {
   salesperson: { id: string } | null;
@@ -84,7 +84,7 @@ vi.mock('@/hooks/gamification/useGamifiedProfile', () => ({
               leagueTier: 3,
               leaguePoints: 120,
               badgeCount: 5,
-              totalXp: 400,
+              totalXp: perfilState.totalXp,
               kudosReceived: 9,
               h2hWins: 2,
               h2hLosses: 1,
@@ -143,6 +143,7 @@ describe('GamifiedProfilePage', () => {
     authState.salesperson = { id: SALESPERSON_ID };
     authState.isLoading = false;
     perfilState.isError = false;
+    perfilState.totalXp = 400;
     idsRecebidos.perfil = [];
     idsRecebidos.xp = [];
     idsRecebidos.historicoXP = [];
@@ -215,6 +216,15 @@ describe('GamifiedProfilePage', () => {
 
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar');
     expect(screen.queryByTestId('badges-gallery')).not.toBeInTheDocument();
+  });
+
+  it('no nível máximo não promete próximo nível nem mostra "x / 0 XP"', () => {
+    perfilState.totalXp = 75000;
+    renderPage();
+
+    expect(screen.getByText('Nível máximo')).toBeInTheDocument();
+    expect(screen.queryByText('Próximo Nível')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 / 0 XP')).not.toBeInTheDocument();
   });
 
   it('usuario sem vendedor vinculado ve o motivo, nao um perfil em branco', () => {

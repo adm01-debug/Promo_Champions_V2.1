@@ -6,6 +6,7 @@ import {
   useGamifiedProfile,
 } from '@/hooks/gamification/useGamifiedProfile';
 import {
+  LEVEL_THRESHOLDS,
   calculateLevelFromXP,
   useSalespersonXP,
 } from '@/hooks/gamification/useSalespersonXP';
@@ -242,6 +243,7 @@ function ProfileHero({
   const { data: registroXP } = useSalespersonXP(salespersonId);
   const totalXP = registroXP?.total_xp ?? profile?.totalXp ?? 0;
   const faixa = calculateLevelFromXP(totalXP);
+  const isMaxLevel = faixa.level >= LEVEL_THRESHOLDS.length;
   const nivel = registroXP?.current_level ?? faixa.level;
   return (
     <div className="relative overflow-hidden rounded-3xl bg-linear-to-br from-primary/20 via-accent/10 to-primary/5 border border-primary/20 p-8 shadow-2xl">
@@ -303,10 +305,14 @@ function ProfileHero({
 
       <div className="mt-8 relative z-10 max-w-2xl">
         <div className="flex justify-between text-sm mb-2">
-          <span className="text-muted-foreground font-semibold">Próximo Nível</span>
-          <span className="text-primary font-bold">
-            {faixa.xpInLevel} / {faixa.xpToNext} XP
+          <span className="text-muted-foreground font-semibold">
+            {isMaxLevel ? 'Nível máximo' : 'Próximo Nível'}
           </span>
+          {!isMaxLevel && (
+            <span className="text-primary font-bold">
+              {faixa.xpInLevel} / {faixa.xpToNext} XP
+            </span>
+          )}
         </div>
         <Progress value={faixa.progress} className="h-3 bg-primary/10" />
       </div>

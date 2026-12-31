@@ -32,6 +32,12 @@ describe('getLevelFromXP', () => {
     expect(l.level).toBe(18); // faixa 40000–55000
   });
 
+  it('no nível máximo o progresso é 100%, não 0%', () => {
+    const l = getLevelFromXP(75000);
+    expect(l.level).toBe(20);
+    expect(l.progressPercent).toBe(100);
+  });
+
   it('lida com XP negativo devolvendo nível 1', () => {
     const l = getLevelFromXP(-50);
     expect(l.level).toBe(1);
