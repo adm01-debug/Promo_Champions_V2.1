@@ -9237,8 +9237,10 @@ BEGIN
     PERFORM public.enroll_quote_in_cadence(NEW.id, v_cadence_id);
   END IF;
 
-  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa.
-  IF NEW.cadencia_id IS NULL THEN
+  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa. Com uma só em uso não há
+  --    o que escolher, e a tarefa seria só ruído. Sem nenhuma, a tarefa continua avisando.
+  IF NEW.cadencia_id IS NULL
+     AND (SELECT count(*) FROM public.cadences WHERE cadence_type = 'quote_followup' AND is_active) <> 1 THEN
     -- quotes.created_by ja e salespeople.id.
     v_salesperson_id := NEW.created_by;
 
@@ -46164,8 +46166,10 @@ BEGIN
     PERFORM public.enroll_quote_in_cadence(NEW.id, v_cadence_id);
   END IF;
 
-  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa.
-  IF NEW.cadencia_id IS NULL THEN
+  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa. Com uma só em uso não há
+  --    o que escolher, e a tarefa seria só ruído. Sem nenhuma, a tarefa continua avisando.
+  IF NEW.cadencia_id IS NULL
+     AND (SELECT count(*) FROM public.cadences WHERE cadence_type = 'quote_followup' AND is_active) <> 1 THEN
     -- quotes.created_by ja e salespeople.id.
     v_salesperson_id := NEW.created_by;
 
