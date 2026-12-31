@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (pg_get_functiondef('private.compute_cohort_retention(uuid,integer)'::regprocedure) LIKE '%deal_status%')::int
--- Asserções da migration 20270394000000 (coorte, batalha e aposta contam toda venda ganha:
+-- Asserções da migration 20270400000000 (coorte, batalha e aposta contam toda venda ganha:
 -- 'completed', 'won' e 'closed').
 --
 -- Transacional (BEGIN ... ROLLBACK): não deixa dado. Feito para Postgres DESCARTÁVEL

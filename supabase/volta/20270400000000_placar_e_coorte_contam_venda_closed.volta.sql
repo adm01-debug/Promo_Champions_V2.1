@@ -1,4 +1,4 @@
--- Desfazer de 20270394000000_placar_e_coorte_contam_venda_closed.sql
+-- Desfazer de 20270400000000_placar_e_coorte_contam_venda_closed.sql
 -- Devolve as quatro funções ao corpo que estava em produção antes da migration.
 BEGIN;
 
