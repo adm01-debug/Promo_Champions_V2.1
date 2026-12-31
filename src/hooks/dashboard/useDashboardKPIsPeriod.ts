@@ -153,7 +153,7 @@ const fetchData = async (
         .gte('created_at', allStart)
         .lte('created_at', allEnd)
         .range(from, to),
-    { label: 'useDashboardKPIsPeriod/tasks' },
+    { label: 'useDashboardKPIsPeriod/tasks' }
   );
 
   const metricsQuery = supabase

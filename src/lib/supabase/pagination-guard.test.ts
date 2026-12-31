@@ -69,14 +69,21 @@ function temEscape(linhas: string[], i: number): boolean {
 /** Texto da cadeia, do `.from(...)` até o primeiro `;`. */
 function cadeiaDesde(linhas: string[], i: number): string {
   const trecho: string[] = [];
+  // O runner de fetchAllRows fecha no `.range(from, to)`, que vem depois do
+  // `;` do callback; a leitura para no fim da sentenca, nao no `;`.
   for (let k = i; k < Math.min(i + 20, linhas.length); k++) {
     trecho.push(linhas[k] ?? '');
-    if ((linhas[k] ?? '').includes(';')) break;
-  }
-  // O runner de fetchAllRows termina em `return query.range(from, to);` fora
-  // da cadeia; sem incluir essa linha o guard acusa uma falsa infracao.
-  for (let k = i; k < Math.min(i + 20, linhas.length); k++) {
-    if (/\.range\(\s*from\s*,/.test(linhas[k] ?? '')) trecho.push(linhas[k] ?? '');
+    const fim = (linhas[k] ?? '').indexOf(';');
+    if (fim >= 0) {
+      // Fecha no `;` da sentenca, nao no `;` do callback do runner
+      // (`.range(from, to)` aparece depois dele).
+      if (/\breturn\b|\.range\(\s*from\s*,/.test((linhas[k] ?? '').slice(0, fim))) break;
+      const resto = linhas.slice(k + 1, Math.min(k + 20, linhas.length));
+      const fecha = resto.find(l => /\breturn\b|\.range\(\s*from\s*,/.test(l));
+      if (!fecha) break;
+      continue;
+    }
+    if (/\.range\(\s*from\s*,/.test(linhas[k] ?? '')) break;
   }
   return trecho.join('\n');
 }
@@ -118,17 +125,9 @@ function infratoresEm(arquivo: string): string[] {
  *   deal_stage_history   4 leituras (1.437 linhas)
  */
 const DIVIDA_CONHECIDA = new Set<string>([
-  'src/components/analytics/ActivityHeatmap.tsx',
-  'src/components/competitive/ActivityHeatmap.tsx',
-  'src/components/dashboard/widgets/ActivitiesTodayWidget.tsx',
-  'src/components/sdr/SDRConversionEvolution.tsx',
-  'src/components/sdr/SDRConversionRanking.tsx',
   'src/hooks/activities/useActivities.ts',
-  'src/hooks/activities/useActivityGoals.ts',
-  'src/hooks/activities/useActivityQualityScore.ts',
   'src/hooks/bi/useBISDR.ts',
   'src/hooks/dashboard/useFunnelData.ts',
-  'src/hooks/dashboard/useROIDashboard.ts',
   'src/hooks/reporting/useFunnelComparison.ts',
   'src/hooks/sales/useLimiteDeLigacoes.ts',
   'src/hooks/usePerformanceComparison.ts',
@@ -146,7 +145,7 @@ describe('guard-rail de paginação (fetchAllRows)', () => {
   it('nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows', () => {
     const infratores = arquivosFonte('src').flatMap(infratoresEm);
     const novos = infratores.filter(
-      (achado) => !DIVIDA_CONHECIDA.has(achado.split(':')[0] ?? '')
+      achado => !DIVIDA_CONHECIDA.has(achado.split(':')[0] ?? '')
     );
     expect(novos).toEqual([]);
   });
@@ -155,9 +154,9 @@ describe('guard-rail de paginação (fetchAllRows)', () => {
     const comInfracao = new Set(
       arquivosFonte('src')
         .flatMap(infratoresEm)
-        .map((achado) => achado.split(':')[0] ?? '')
+        .map(achado => achado.split(':')[0] ?? '')
     );
-    const quitadas = [...DIVIDA_CONHECIDA].filter((arq) => !comInfracao.has(arq));
+    const quitadas = [...DIVIDA_CONHECIDA].filter(arq => !comInfracao.has(arq));
     // Arquivo da divida que ficou limpo: remova-o de DIVIDA_CONHECIDA.
     expect(quitadas).toEqual([]);
   });

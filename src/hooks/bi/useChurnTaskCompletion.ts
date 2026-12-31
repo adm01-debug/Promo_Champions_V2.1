@@ -48,7 +48,7 @@ export function useChurnTaskCompletion(days = 30, salespersonId?: string | null)
           if (salespersonId) query = query.eq('salesperson_id', salespersonId);
           return query.range(from, to);
         },
-        { label: 'useChurnTaskCompletion/tasks' },
+        { label: 'useChurnTaskCompletion/tasks' }
       );
       const total = rows.length;
       const completed = rows.filter(t => t.status === 'completed').length;
