@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { isWonSaleStatus } from '@/constants';
+import { isLostSaleStatus, isOpenSaleStatus, isWonSaleStatus } from '@/constants';
 import { Clock, CheckCircle2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { differenceInDays, parseISO } from 'date-fns';
@@ -47,15 +47,18 @@ export const VendedorBottomRow = memo(function VendedorBottomRow({
                     className={cn(
                       'text-xs px-2 py-0.5 rounded-full',
                       isWonSaleStatus(deal.status) && 'bg-success/20 text-success',
-                      deal.status === 'pending' && 'bg-warning/20 text-warning',
-                      deal.status === 'cancelled' && 'bg-destructive/20 text-destructive'
+                      isOpenSaleStatus(deal.status) && 'bg-warning/20 text-warning',
+                      isLostSaleStatus(deal.status) &&
+                        'bg-destructive/20 text-destructive'
                     )}
                   >
                     {isWonSaleStatus(deal.status)
                       ? 'Fechado'
-                      : deal.status === 'pending'
-                        ? 'Pendente'
-                        : 'Cancelado'}
+                      : isLostSaleStatus(deal.status)
+                        ? 'Perdido'
+                        : isOpenSaleStatus(deal.status)
+                          ? 'Em andamento'
+                          : 'Arquivado'}
                   </span>
                 </div>
               </div>

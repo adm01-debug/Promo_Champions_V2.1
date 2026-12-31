@@ -46,8 +46,12 @@ export const isWonSaleStatus = (status: string | null | undefined): boolean =>
 export const isLostSaleStatus = (status: string | null | undefined): boolean =>
   !!status && (LOST_SALE_STATUSES as readonly string[]).includes(status);
 
+// "archived" não é ganho nem perdido, mas também saiu do pipeline.
 export const isOpenSaleStatus = (status: string | null | undefined): boolean =>
-  !!status && !isWonSaleStatus(status) && !isLostSaleStatus(status);
+  !!status &&
+  status !== "archived" &&
+  !isWonSaleStatus(status) &&
+  !isLostSaleStatus(status);
 
 export const isDecidedSaleStatus = (
   status: string | null | undefined,
