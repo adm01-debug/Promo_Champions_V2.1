@@ -1429,7 +1429,7 @@ BEGIN
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
       FROM private.sales_visiveis
-      WHERE status = 'completed'
+      WHERE deal_status = 'completed'
       GROUP BY client_name
     ),
     activity AS (
@@ -1439,7 +1439,7 @@ BEGIN
         s.client_name
       FROM cohorts c
       JOIN private.sales_visiveis s ON s.client_name = c.client_name
-      WHERE s.status = 'completed'
+      WHERE s.deal_status = 'completed'
     ),
     cohort_size AS (
       SELECT first_period, COUNT(DISTINCT client_name)::INT AS total
@@ -2515,7 +2515,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
@@ -2523,7 +2523,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO v_bet.current_value 
@@ -6181,7 +6181,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
@@ -6189,7 +6189,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO progress_val 
@@ -24812,7 +24812,7 @@ CREATE OR REPLACE FUNCTION public.sync_battle_score()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
+AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
 
 CREATE OR REPLACE FUNCTION public.sync_challenge_progress(p_salesperson_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
@@ -38356,7 +38356,7 @@ BEGIN
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
       FROM private.sales_visiveis
-      WHERE status = 'completed'
+      WHERE deal_status = 'completed'
       GROUP BY client_name
     ),
     activity AS (
@@ -38366,7 +38366,7 @@ BEGIN
         s.client_name
       FROM cohorts c
       JOIN private.sales_visiveis s ON s.client_name = c.client_name
-      WHERE s.status = 'completed'
+      WHERE s.deal_status = 'completed'
     ),
     cohort_size AS (
       SELECT first_period, COUNT(DISTINCT client_name)::INT AS total
@@ -39442,7 +39442,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
@@ -39450,7 +39450,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO v_bet.current_value 
@@ -43108,7 +43108,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
@@ -43116,7 +43116,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO progress_val 
@@ -61739,7 +61739,7 @@ CREATE OR REPLACE FUNCTION public.sync_battle_score()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
+AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
 
 CREATE OR REPLACE FUNCTION public.sync_challenge_progress(p_salesperson_id uuid DEFAULT NULL::uuid)
  RETURNS jsonb
