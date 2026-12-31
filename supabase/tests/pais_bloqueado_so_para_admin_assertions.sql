@@ -1,4 +1,4 @@
--- Asserções da migration 20270394000000 (o bloqueio de pais so para admin).
+-- Asserções da migration 20270401000000 (o bloqueio de pais so para admin).
 --
 -- Transacional (BEGIN ... ROLLBACK): nao deixa dado. Feito para Postgres
 -- DESCART?VEL (supabase/postgres + supabase/schema.sql).
