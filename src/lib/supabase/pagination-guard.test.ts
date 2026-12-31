@@ -127,14 +127,6 @@ function infratoresEm(arquivo: string): string[] {
  *   deal_stage_history   4 leituras (1.437 linhas)
  */
 const DIVIDA_CONHECIDA = new Set<string>([
-  'src/components/analytics/ActivityHeatmap.tsx',
-  'src/components/competitive/ActivityHeatmap.tsx',
-  'src/components/dashboard/widgets/ActivitiesTodayWidget.tsx',
-  'src/components/sdr/SDRConversionEvolution.tsx',
-  'src/components/sdr/SDRConversionRanking.tsx',
-  'src/hooks/activities/useActivityGoals.ts',
-  'src/hooks/activities/useActivityQualityScore.ts',
-  'src/hooks/dashboard/useROIDashboard.ts',
   'src/hooks/activities/useActivities.ts',
   'src/hooks/bi/useBISDR.ts',
   'src/hooks/dashboard/useFunnelData.ts',
