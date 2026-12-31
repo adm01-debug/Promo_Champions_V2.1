@@ -65,6 +65,7 @@ import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.06 } },
@@ -266,206 +267,221 @@ const ApprovalWorkflowsPage = () => {
           animate="visible"
           className="container max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <ShieldCheck className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-page-title font-display">Aprovações</h1>
-                <p className="text-sm text-muted-foreground">
-                  Fluxos de aprovação de descontos e propostas
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <Dialog open={newRequestOpen} onOpenChange={setNewRequestOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm" className="gap-2">
-                    <Plus className="h-4 w-4" /> Nova Solicitação
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Nova Solicitação de Aprovação</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Workflow</Label>
-                      <Select
-                        value={reqForm.workflow_id}
-                        onValueChange={v => setReqForm(p => ({ ...p, workflow_id: v }))}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione o fluxo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {workflows
-                            ?.filter(w => w.is_active)
-                            .map(w => (
-                              <SelectItem key={w.id} value={w.id}>
-                                {w.name} ({TYPE_LABELS[w.workflow_type]})
-                              </SelectItem>
-                            ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Deal / Cliente</Label>
-                      <Input
-                        value={reqForm.deal_name}
-                        onChange={e =>
-                          setReqForm(p => ({ ...p, deal_name: e.target.value }))
-                        }
-                        placeholder="Nome do deal ou cliente"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Valor Original (R$)</Label>
-                        <Input
-                          type="number"
-                          value={reqForm.original_value}
-                          onChange={e =>
-                            setReqForm(p => ({ ...p, original_value: e.target.value }))
-                          }
-                          placeholder="0.00"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Valor Solicitado (R$)</Label>
-                        <Input
-                          type="number"
-                          value={reqForm.requested_value}
-                          onChange={e =>
-                            setReqForm(p => ({ ...p, requested_value: e.target.value }))
-                          }
-                          placeholder="0.00"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Justificativa</Label>
-                      <Textarea
-                        value={reqForm.justification}
-                        onChange={e =>
-                          setReqForm(p => ({ ...p, justification: e.target.value }))
-                        }
-                        placeholder="Por que esta aprovação é necessária?"
-                        rows={3}
-                      />
-                    </div>
-                    <Button
-                      onClick={handleSubmitRequest}
-                      className="w-full"
-                      disabled={createRequest.isPending}
-                    >
-                      {createRequest.isPending ? 'Enviando...' : 'Enviar Solicitação'}
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-
-              {isAdminOrManager && (
-                <Dialog open={newWorkflowOpen} onOpenChange={handleWorkflowDialogChange}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" variant="outline" className="gap-2">
-                      <FileCheck className="h-4 w-4" /> Novo Workflow
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent>
-                    <DialogHeader>
-                      <DialogTitle>
-                        {editingWorkflowId
-                          ? 'Editar Workflow de Aprovação'
-                          : 'Criar Workflow de Aprovação'}
-                      </DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                      <div className="space-y-2">
-                        <Label>Nome</Label>
-                        <Input
-                          value={wfForm.name}
-                          onChange={e => setWfForm(p => ({ ...p, name: e.target.value }))}
-                          placeholder="Ex: Desconto acima de 15%"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-4">
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              icon={
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                </div>
+              }
+              title="Aprovações"
+              subtitle="Fluxos de aprovação de descontos e propostas"
+              actions={
+                <>
+                  <Dialog open={newRequestOpen} onOpenChange={setNewRequestOpen}>
+                    <DialogTrigger asChild>
+                      <Button size="sm" className="gap-2">
+                        <Plus className="h-4 w-4" /> Nova Solicitação
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Nova Solicitação de Aprovação</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-4">
                         <div className="space-y-2">
-                          <Label>Tipo</Label>
+                          <Label>Workflow</Label>
                           <Select
-                            value={wfForm.workflow_type}
+                            value={reqForm.workflow_id}
                             onValueChange={v =>
-                              setWfForm(p => ({ ...p, workflow_type: v }))
+                              setReqForm(p => ({ ...p, workflow_id: v }))
                             }
                           >
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Selecione o fluxo" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="discount">Desconto</SelectItem>
-                              <SelectItem value="proposal">Proposta</SelectItem>
-                              <SelectItem value="exception">Exceção</SelectItem>
-                              <SelectItem value="refund">Reembolso</SelectItem>
+                              {workflows
+                                ?.filter(w => w.is_active)
+                                .map(w => (
+                                  <SelectItem key={w.id} value={w.id}>
+                                    {w.name} ({TYPE_LABELS[w.workflow_type]})
+                                  </SelectItem>
+                                ))}
                             </SelectContent>
                           </Select>
                         </div>
                         <div className="space-y-2">
-                          <Label>Aprovadores</Label>
+                          <Label>Deal / Cliente</Label>
                           <Input
-                            type="number"
-                            min="1"
-                            max="5"
-                            value={wfForm.required_approvers}
+                            value={reqForm.deal_name}
                             onChange={e =>
-                              setWfForm(p => ({
-                                ...p,
-                                required_approvers: e.target.value,
-                              }))
+                              setReqForm(p => ({ ...p, deal_name: e.target.value }))
                             }
+                            placeholder="Nome do deal ou cliente"
                           />
                         </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label>Valor Original (R$)</Label>
+                            <Input
+                              type="number"
+                              value={reqForm.original_value}
+                              onChange={e =>
+                                setReqForm(p => ({
+                                  ...p,
+                                  original_value: e.target.value,
+                                }))
+                              }
+                              placeholder="0.00"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Valor Solicitado (R$)</Label>
+                            <Input
+                              type="number"
+                              value={reqForm.requested_value}
+                              onChange={e =>
+                                setReqForm(p => ({
+                                  ...p,
+                                  requested_value: e.target.value,
+                                }))
+                              }
+                              placeholder="0.00"
+                            />
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Justificativa</Label>
+                          <Textarea
+                            value={reqForm.justification}
+                            onChange={e =>
+                              setReqForm(p => ({ ...p, justification: e.target.value }))
+                            }
+                            placeholder="Por que esta aprovação é necessária?"
+                            rows={3}
+                          />
+                        </div>
+                        <Button
+                          onClick={handleSubmitRequest}
+                          className="w-full"
+                          disabled={createRequest.isPending}
+                        >
+                          {createRequest.isPending ? 'Enviando...' : 'Enviar Solicitação'}
+                        </Button>
                       </div>
-                      <div className="space-y-2">
-                        <Label>Threshold (R$)</Label>
-                        <Input
-                          type="number"
-                          value={wfForm.threshold_amount}
-                          onChange={e =>
-                            setWfForm(p => ({ ...p, threshold_amount: e.target.value }))
-                          }
-                          placeholder="Acima deste valor requer aprovação"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Descrição</Label>
-                        <Textarea
-                          value={wfForm.description}
-                          onChange={e =>
-                            setWfForm(p => ({ ...p, description: e.target.value }))
-                          }
-                          rows={2}
-                        />
-                      </div>
-                      <Button
-                        onClick={handleCreateWorkflow}
-                        className="w-full"
-                        disabled={createWorkflow.isPending || updateWorkflow.isPending}
-                      >
-                        {editingWorkflowId
-                          ? updateWorkflow.isPending
-                            ? 'Salvando...'
-                            : 'Salvar Alterações'
-                          : 'Criar Workflow'}
-                      </Button>
-                    </div>
-                  </DialogContent>
-                </Dialog>
-              )}
-            </div>
+                    </DialogContent>
+                  </Dialog>
+
+                  {isAdminOrManager && (
+                    <Dialog
+                      open={newWorkflowOpen}
+                      onOpenChange={handleWorkflowDialogChange}
+                    >
+                      <DialogTrigger asChild>
+                        <Button size="sm" variant="outline" className="gap-2">
+                          <FileCheck className="h-4 w-4" /> Novo Workflow
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>
+                            {editingWorkflowId
+                              ? 'Editar Workflow de Aprovação'
+                              : 'Criar Workflow de Aprovação'}
+                          </DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <Label>Nome</Label>
+                            <Input
+                              value={wfForm.name}
+                              onChange={e =>
+                                setWfForm(p => ({ ...p, name: e.target.value }))
+                              }
+                              placeholder="Ex: Desconto acima de 15%"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-2">
+                              <Label>Tipo</Label>
+                              <Select
+                                value={wfForm.workflow_type}
+                                onValueChange={v =>
+                                  setWfForm(p => ({ ...p, workflow_type: v }))
+                                }
+                              >
+                                <SelectTrigger>
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="discount">Desconto</SelectItem>
+                                  <SelectItem value="proposal">Proposta</SelectItem>
+                                  <SelectItem value="exception">Exceção</SelectItem>
+                                  <SelectItem value="refund">Reembolso</SelectItem>
+                                </SelectContent>
+                              </Select>
+                            </div>
+                            <div className="space-y-2">
+                              <Label>Aprovadores</Label>
+                              <Input
+                                type="number"
+                                min="1"
+                                max="5"
+                                value={wfForm.required_approvers}
+                                onChange={e =>
+                                  setWfForm(p => ({
+                                    ...p,
+                                    required_approvers: e.target.value,
+                                  }))
+                                }
+                              />
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Threshold (R$)</Label>
+                            <Input
+                              type="number"
+                              value={wfForm.threshold_amount}
+                              onChange={e =>
+                                setWfForm(p => ({
+                                  ...p,
+                                  threshold_amount: e.target.value,
+                                }))
+                              }
+                              placeholder="Acima deste valor requer aprovação"
+                            />
+                          </div>
+                          <div className="space-y-2">
+                            <Label>Descrição</Label>
+                            <Textarea
+                              value={wfForm.description}
+                              onChange={e =>
+                                setWfForm(p => ({ ...p, description: e.target.value }))
+                              }
+                              rows={2}
+                            />
+                          </div>
+                          <Button
+                            onClick={handleCreateWorkflow}
+                            className="w-full"
+                            disabled={
+                              createWorkflow.isPending || updateWorkflow.isPending
+                            }
+                          >
+                            {editingWorkflowId
+                              ? updateWorkflow.isPending
+                                ? 'Salvando...'
+                                : 'Salvar Alterações'
+                              : 'Criar Workflow'}
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  )}
+                </>
+              }
+            />
           </motion.div>
 
           {/* Stats */}

@@ -60,6 +60,7 @@ import {
 import { useSalespeopleList } from '@/hooks/sales/useSalespeopleList';
 import { useSalesData } from '@/hooks/sales/useSalesData';
 import { ESTAGIOS_DE_VENDA } from '@/lib/workflows/nos';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const triggerLabel: Record<TriggerType, string> = {
   deal_created: 'Quando deal criado',
@@ -370,242 +371,246 @@ export default function AutomationBuilder() {
       </Helmet>
 
       <div className="container mx-auto p-6 space-y-6">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-page-title font-bold flex items-center gap-2">
+        <PageHeader
+          titleClassName="flex items-center gap-2"
+          title={
+            <>
               <Workflow className="h-7 w-7 text-primary" />
               Automation Builder
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Crie automações no-code conectando gatilhos, condições e ações.
-            </p>
-          </div>
-          <Dialog
-            open={newOpen}
-            onOpenChange={open => {
-              setNewOpen(open);
-              if (!open) resetForm();
-            }}
-          >
-            <DialogTrigger asChild>
-              <Button onClick={resetForm}>
-                <Plus className="h-4 w-4 mr-2" />
-                Novo Workflow
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>
-                  {editingId ? 'Editar Workflow' : 'Criar Workflow'}
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-4">
-                <div>
-                  <Label>Nome *</Label>
-                  <Input
-                    value={form.name}
-                    onChange={e => setForm({ ...form, name: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Descrição</Label>
-                  <Textarea
-                    rows={2}
-                    value={form.description}
-                    onChange={e => setForm({ ...form, description: e.target.value })}
-                  />
-                </div>
-                <div>
-                  <Label>Gatilho</Label>
-                  <Select
-                    value={form.trigger_type}
-                    onValueChange={v => {
-                      const tipo = v as TriggerType;
-                      setForm({ ...form, trigger_type: tipo });
-                      setParamDoGatilho(
-                        valorDoParametroDoGatilho(tipo, form.trigger_config)
-                      );
-                    }}
-                  >
-                    <SelectTrigger aria-label="Gatilho">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(triggerLabel) as TriggerType[]).map(t => (
-                        <SelectItem key={t} value={t}>
-                          {triggerLabel[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {metaDoGatilho && (
+            </>
+          }
+          subtitle="Crie automações no-code conectando gatilhos, condições e ações."
+          actions={
+            <Dialog
+              open={newOpen}
+              onOpenChange={open => {
+                setNewOpen(open);
+                if (!open) resetForm();
+              }}
+            >
+              <DialogTrigger asChild>
+                <Button onClick={resetForm}>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Novo Workflow
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl">
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingId ? 'Editar Workflow' : 'Criar Workflow'}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4">
                   <div>
-                    <Label htmlFor="parametro-do-gatilho">{metaDoGatilho.rotulo}</Label>
+                    <Label>Nome *</Label>
                     <Input
-                      id="parametro-do-gatilho"
-                      inputMode={metaDoGatilho.chave === 'days' ? 'numeric' : 'text'}
-                      value={paramDoGatilho}
-                      onChange={e => setParamDoGatilho(e.target.value)}
-                      aria-invalid={!!erroDoGatilho}
-                      aria-describedby="parametro-do-gatilho-ajuda"
+                      value={form.name}
+                      onChange={e => setForm({ ...form, name: e.target.value })}
                     />
-                    <p
-                      id="parametro-do-gatilho-ajuda"
-                      className={`text-xs mt-1 ${erroDoGatilho ? 'text-destructive' : 'text-muted-foreground'}`}
-                    >
-                      {erroDoGatilho ?? metaDoGatilho.dica}
-                    </p>
                   </div>
-                )}
-
-                <div className="border rounded-lg p-3 space-y-3">
-                  <Label className="flex items-center gap-2">
-                    <Zap className="h-4 w-4" />
-                    Ações
-                  </Label>
-                  <div className="grid grid-cols-[1fr_2fr_auto] gap-2">
+                  <div>
+                    <Label>Descrição</Label>
+                    <Textarea
+                      rows={2}
+                      value={form.description}
+                      onChange={e => setForm({ ...form, description: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>Gatilho</Label>
                     <Select
-                      value={actionType}
-                      onValueChange={v => setActionType(v as ActionType)}
+                      value={form.trigger_type}
+                      onValueChange={v => {
+                        const tipo = v as TriggerType;
+                        setForm({ ...form, trigger_type: tipo });
+                        setParamDoGatilho(
+                          valorDoParametroDoGatilho(tipo, form.trigger_config)
+                        );
+                      }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger aria-label="Gatilho">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {(Object.keys(actionLabel) as ActionType[]).map(a => (
-                          <SelectItem key={a} value={a}>
-                            {actionLabel[a]}
+                        {(Object.keys(triggerLabel) as TriggerType[]).map(t => (
+                          <SelectItem key={t} value={t}>
+                            {triggerLabel[t]}
                           </SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
-                    {actionType === 'assign_owner' ? (
-                      <Select
-                        value={actionSalespersonId}
-                        onValueChange={setActionSalespersonId}
-                        disabled={
-                          salespeople.isLoading ||
-                          !!salespeople.error ||
-                          (salespeople.data?.length ?? 0) === 0
-                        }
-                      >
-                        <SelectTrigger aria-label="Vendedor de destino">
-                          <SelectValue
-                            placeholder={
-                              salespeople.isLoading
-                                ? 'Carregando vendedores…'
-                                : salespeople.error
-                                  ? 'Erro ao carregar vendedores'
-                                  : (salespeople.data?.length ?? 0) === 0
-                                    ? 'Nenhum vendedor ativo'
-                                    : 'Novo responsável'
-                            }
-                          />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {salespeople.data?.map(s => (
-                            <SelectItem key={s.id} value={s.id}>
-                              {s.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : actionType === 'update_stage' ? (
-                      <Select value={actionStage} onValueChange={setActionStage}>
-                        <SelectTrigger aria-label="Estágio de destino">
-                          <SelectValue placeholder="Estágio de destino" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {ESTAGIOS_DE_VENDA.map(e => (
-                            <SelectItem key={e} value={e}>
-                              {e}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input
-                        placeholder={
-                          actionType === 'send_notification'
-                            ? 'Título da notificação'
-                            : 'Título / parâmetro'
-                        }
-                        value={actionTitle}
-                        onChange={e => setActionTitle(e.target.value)}
-                      />
-                    )}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={addAction}
-                      disabled={!podeAdicionarAcao}
-                    >
-                      Add
-                    </Button>
                   </div>
-                  {actionType === 'send_notification' && (
+
+                  {metaDoGatilho && (
                     <div>
-                      <Label htmlFor="mensagem-da-notificacao">
-                        Mensagem da notificação *
-                      </Label>
-                      <Textarea
-                        id="mensagem-da-notificacao"
-                        rows={2}
-                        placeholder="O que o vendedor vai ler na notificação"
-                        value={actionMessage}
-                        onChange={e => setActionMessage(e.target.value)}
+                      <Label htmlFor="parametro-do-gatilho">{metaDoGatilho.rotulo}</Label>
+                      <Input
+                        id="parametro-do-gatilho"
+                        inputMode={metaDoGatilho.chave === 'days' ? 'numeric' : 'text'}
+                        value={paramDoGatilho}
+                        onChange={e => setParamDoGatilho(e.target.value)}
+                        aria-invalid={!!erroDoGatilho}
+                        aria-describedby="parametro-do-gatilho-ajuda"
                       />
+                      <p
+                        id="parametro-do-gatilho-ajuda"
+                        className={`text-xs mt-1 ${erroDoGatilho ? 'text-destructive' : 'text-muted-foreground'}`}
+                      >
+                        {erroDoGatilho ?? metaDoGatilho.dica}
+                      </p>
                     </div>
                   )}
-                  <div className="space-y-1">
-                    {form.actions.length === 0 && (
-                      <p className="text-xs text-muted-foreground">
-                        Nenhuma ação adicionada.
-                      </p>
-                    )}
-                    {form.actions.map((a, i) => (
-                      <div
-                        key={i}
-                        className="flex items-center justify-between bg-muted/50 rounded p-2 text-sm"
+
+                  <div className="border rounded-lg p-3 space-y-3">
+                    <Label className="flex items-center gap-2">
+                      <Zap className="h-4 w-4" />
+                      Ações
+                    </Label>
+                    <div className="grid grid-cols-[1fr_2fr_auto] gap-2">
+                      <Select
+                        value={actionType}
+                        onValueChange={v => setActionType(v as ActionType)}
                       >
-                        <span>
-                          <Badge variant="outline" className="mr-2">
-                            {actionLabel[a.type]}
-                          </Badge>
-                          {String(a.params.title)}
-                        </span>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Remover ação"
-                          onClick={() => removeAction(i)}
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {(Object.keys(actionLabel) as ActionType[]).map(a => (
+                            <SelectItem key={a} value={a}>
+                              {actionLabel[a]}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      {actionType === 'assign_owner' ? (
+                        <Select
+                          value={actionSalespersonId}
+                          onValueChange={setActionSalespersonId}
+                          disabled={
+                            salespeople.isLoading ||
+                            !!salespeople.error ||
+                            (salespeople.data?.length ?? 0) === 0
+                          }
                         >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                          <SelectTrigger aria-label="Vendedor de destino">
+                            <SelectValue
+                              placeholder={
+                                salespeople.isLoading
+                                  ? 'Carregando vendedores…'
+                                  : salespeople.error
+                                    ? 'Erro ao carregar vendedores'
+                                    : (salespeople.data?.length ?? 0) === 0
+                                      ? 'Nenhum vendedor ativo'
+                                      : 'Novo responsável'
+                              }
+                            />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {salespeople.data?.map(s => (
+                              <SelectItem key={s.id} value={s.id}>
+                                {s.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : actionType === 'update_stage' ? (
+                        <Select value={actionStage} onValueChange={setActionStage}>
+                          <SelectTrigger aria-label="Estágio de destino">
+                            <SelectValue placeholder="Estágio de destino" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ESTAGIOS_DE_VENDA.map(e => (
+                              <SelectItem key={e} value={e}>
+                                {e}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      ) : (
+                        <Input
+                          placeholder={
+                            actionType === 'send_notification'
+                              ? 'Título da notificação'
+                              : 'Título / parâmetro'
+                          }
+                          value={actionTitle}
+                          onChange={e => setActionTitle(e.target.value)}
+                        />
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={addAction}
+                        disabled={!podeAdicionarAcao}
+                      >
+                        Add
+                      </Button>
+                    </div>
+                    {actionType === 'send_notification' && (
+                      <div>
+                        <Label htmlFor="mensagem-da-notificacao">
+                          Mensagem da notificação *
+                        </Label>
+                        <Textarea
+                          id="mensagem-da-notificacao"
+                          rows={2}
+                          placeholder="O que o vendedor vai ler na notificação"
+                          value={actionMessage}
+                          onChange={e => setActionMessage(e.target.value)}
+                        />
                       </div>
-                    ))}
+                    )}
+                    <div className="space-y-1">
+                      {form.actions.length === 0 && (
+                        <p className="text-xs text-muted-foreground">
+                          Nenhuma ação adicionada.
+                        </p>
+                      )}
+                      {form.actions.map((a, i) => (
+                        <div
+                          key={i}
+                          className="flex items-center justify-between bg-muted/50 rounded p-2 text-sm"
+                        >
+                          <span>
+                            <Badge variant="outline" className="mr-2">
+                              {actionLabel[a.type]}
+                            </Badge>
+                            {String(a.params.title)}
+                          </span>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label="Remover ação"
+                            onClick={() => removeAction(i)}
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={editingId ? handleUpdate : handleCreate}
-                  disabled={
-                    !form.name || form.actions.length === 0 || isSaving || !!erroDoGatilho
-                  }
-                >
-                  {editingId
-                    ? updateWf.isPending
-                      ? 'Salvando…'
-                      : 'Salvar alterações'
-                    : 'Criar Workflow'}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </header>
+                <DialogFooter>
+                  <Button
+                    onClick={editingId ? handleUpdate : handleCreate}
+                    disabled={
+                      !form.name ||
+                      form.actions.length === 0 ||
+                      isSaving ||
+                      !!erroDoGatilho
+                    }
+                  >
+                    {editingId
+                      ? updateWf.isPending
+                        ? 'Salvando…'
+                        : 'Salvar alterações'
+                      : 'Criar Workflow'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-1">

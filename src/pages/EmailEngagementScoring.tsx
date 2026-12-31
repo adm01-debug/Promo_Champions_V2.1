@@ -14,6 +14,7 @@ import {
   type EngagementTier,
 } from '@/components/engagement/EmailScore/engagementScoreHelpers';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function EmailEngagementScoringPage() {
   const { data, isLoading } = useEmailEngagementLeaderboard(100);
@@ -40,24 +41,26 @@ export default function EmailEngagementScoringPage() {
       </Helmet>
 
       <div className="container mx-auto py-6 space-y-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Sparkles className="h-6 w-6 text-primary" /> Email Engagement Scoring
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Score 0–100 por contato baseado em aberturas, cliques, respostas e recência
-              (últimos 90 dias).
-            </p>
-          </div>
-          <Button
-            onClick={() => recompute.mutate({ recompute_all: true })}
-            disabled={recompute.isPending}
-          >
-            <RefreshCw className={cn('h-4 w-4', recompute.isPending && 'animate-spin')} />
-            Recalcular tudo
-          </Button>
-        </div>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Score 0–100 por contato baseado em aberturas, cliques, respostas e recência (últimos 90 dias)."
+          actions={
+            <Button
+              onClick={() => recompute.mutate({ recompute_all: true })}
+              disabled={recompute.isPending}
+            >
+              <RefreshCw
+                className={cn('h-4 w-4', recompute.isPending && 'animate-spin')}
+              />
+              Recalcular tudo
+            </Button>
+          }
+        />
 
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {(Object.keys(TIER_META) as EngagementTier[]).map(tier => {

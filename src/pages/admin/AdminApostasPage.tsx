@@ -40,6 +40,7 @@ import {
   xpDaLiquidacao,
   type SituacaoDaAposta,
 } from '@/hooks/gamification/apostasHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const ROTULO: Record<SituacaoDaAposta, string> = {
   em_andamento: 'Em andamento',
@@ -67,23 +68,20 @@ export default function AdminApostasPage() {
       <Helmet>
         <title>Apostas de Performance | Promo Champions</title>
       </Helmet>
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-bold tracking-tight">Apostas de Performance</h1>
-          <p className="text-sm text-muted-foreground">
-            Apostas de XP dos vendedores. Liquidar credita o XP das ganhas e debita o das
-            vencidas sem meta.
-          </p>
-        </div>
-        <Button
-          onClick={() => setConfirmando(true)}
-          disabled={liquidar.isPending || isLoading || resumo.pendentes === 0}
-        >
-          {liquidar.isPending
-            ? 'Liquidando…'
-            : `Liquidar pendentes (${resumo.pendentes})`}
-        </Button>
-      </header>
+      <PageHeader
+        title="Apostas de Performance"
+        subtitle="Apostas de XP dos vendedores. Liquidar credita o XP das ganhas e debita o das vencidas sem meta."
+        actions={
+          <Button
+            onClick={() => setConfirmando(true)}
+            disabled={liquidar.isPending || isLoading || resumo.pendentes === 0}
+          >
+            {liquidar.isPending
+              ? 'Liquidando…'
+              : `Liquidar pendentes (${resumo.pendentes})`}
+          </Button>
+        }
+      />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[

@@ -58,6 +58,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const DEFAULT_PREF: {
   email: string;
   frequency: 'realtime' | 'daily' | 'weekly';
@@ -134,14 +135,11 @@ export default function Notificacoes() {
           duration={400}
         >
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-page-title gradient-text">Notificações</h1>
-                <p className="text-muted-foreground mt-1">
-                  Central de notificações e configurações de alertas
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title="Notificações"
+              titleClassName="gradient-text"
+              subtitle="Central de notificações e configurações de alertas"
+            />
 
             <Tabs defaultValue="central" className="space-y-6">
               <TabsList className="bg-muted/30 border border-border/40 p-1">

@@ -30,6 +30,7 @@ import { DeadLetterIngestPanel } from '@/components/admin/connections/DeadLetter
 import { ForecastNarrativeDlqPanel } from '@/components/admin/connections/ForecastNarrativeDlqPanel';
 import { EdgeRetryEventsPanel } from '@/components/admin/connections/EdgeRetryEventsPanel';
 import { EdgeRetryThresholdCard } from '@/components/admin/connections/EdgeRetryThresholdCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function AdminConexoesContent() {
   const [, setRefreshTick] = useState(0);
@@ -45,24 +46,24 @@ function AdminConexoesContent() {
         />
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-start gap-3">
+        <PageHeader
+          className="sm:flex-wrap"
+          icon={
             <div className="p-2 rounded-lg bg-primary/10">
               <Plug className="h-6 w-6 text-primary" />
             </div>
-            <div>
-              <h1 className="text-page-title gradient-text">Conexões</h1>
-              <p className="text-muted-foreground mt-1">
-                Hub central de integrações externas e credenciais do sistema.
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <CredentialsSourceFilter />
-            <HealthStatusFilter />
-            <GlobalRefreshFromDbButton onRefreshed={handleGlobalRefreshed} />
-          </div>
-        </div>
+          }
+          title="Conexões"
+          titleClassName="gradient-text"
+          subtitle="Hub central de integrações externas e credenciais do sistema."
+          actions={
+            <>
+              <CredentialsSourceFilter />
+              <HealthStatusFilter />
+              <GlobalRefreshFromDbButton onRefreshed={handleGlobalRefreshed} />
+            </>
+          }
+        />
 
         <IntegrationsHealthCard />
 

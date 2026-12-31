@@ -26,6 +26,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const Competencias = () => {
   const { salesperson } = useAuth();
@@ -61,22 +62,17 @@ const Competencias = () => {
       </Helmet>
       <PageTransition>
         <div className="container mx-auto p-4 md:p-6 lg:p-8 space-y-8">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title">Mapa de Competências</h1>
-              <p className="text-muted-foreground">
-                Análise de skills, gaps e plano de evolução contínua.
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="px-3 py-1">
-                <Brain className="h-3.5 w-3.5 mr-2 text-primary" />
-                IA Analítica Ativa
-              </Badge>
-            </div>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Mapa de Competências"
+              subtitle="Análise de skills, gaps e plano de evolução contínua."
+              actions={
+                <Badge variant="outline" className="px-3 py-1">
+                  <Brain className="h-3.5 w-3.5 mr-2 text-primary" />
+                  IA Analítica Ativa
+                </Badge>
+              }
+            />
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

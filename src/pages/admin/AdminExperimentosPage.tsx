@@ -52,6 +52,7 @@ import {
 } from '@/hooks/experiments/useExperiments';
 import { RegistroDeDecisoesCard } from '@/components/experiments/RegistroDeDecisoesCard';
 import { escolherVariante } from '@/lib/experiments/atribuicao';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface VarianteForm {
   name: string;
@@ -328,20 +329,20 @@ export default function AdminExperimentosPage() {
       <Helmet>
         <title>Experimentos | Promo Champions</title>
       </Helmet>
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
+      <PageHeader
+        title={
+          <>
             <FlaskConical className="h-6 w-6 text-primary" /> Experimentos
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Variantes com peso, atribuição estável por usuário e relatório de
-            distribuição.
-          </p>
-        </div>
-        <Button onClick={() => setNovoAberto(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Novo experimento
-        </Button>
-      </div>
+          </>
+        }
+        titleClassName="flex items-center gap-2"
+        subtitle="Variantes com peso, atribuição estável por usuário e relatório de distribuição."
+        actions={
+          <Button onClick={() => setNovoAberto(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Novo experimento
+          </Button>
+        }
+      />
 
       {experimentos.isLoading ? (
         <Skeleton className="h-40 w-full" />

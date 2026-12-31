@@ -44,6 +44,7 @@ import {
   isLegacyPercentageAward,
   sumAwardsInBrl,
 } from '@/lib/awardTotals';
+import { PageHeader } from '@/components/shared/PageHeader';
 const brl = (n: number) => formatBRL(n, { decimals: 2 });
 
 const statusMeta: Record<AwardStatus, { label: string; className: string }> = {
@@ -277,82 +278,81 @@ export default function AdminAuditoriaPremiacoes() {
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+      <PageHeader
+        className="sm:flex-wrap"
+        icon={
           <div className="p-2 rounded-lg bg-amber-500/15 text-amber-500">
             <Trophy className="h-5 w-5" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Auditoria de Premiações</h1>
-            <p className="text-sm text-muted-foreground">
-              Histórico de bônus concedidos, controle de pagamento e cancelamentos.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border bg-background/60 p-0.5 h-8">
-            <Button
-              size="sm"
-              variant={viewMode === 'detailed' ? 'default' : 'ghost'}
-              className="h-7 px-2 text-xs"
-              onClick={() => setViewMode('detailed')}
+        }
+        title="Auditoria de Premiações"
+        subtitle="Histórico de bônus concedidos, controle de pagamento e cancelamentos."
+        actions={
+          <>
+            <div className="inline-flex rounded-md border bg-background/60 p-0.5 h-8">
+              <Button
+                size="sm"
+                variant={viewMode === 'detailed' ? 'default' : 'ghost'}
+                className="h-7 px-2 text-xs"
+                onClick={() => setViewMode('detailed')}
+              >
+                <LayoutList className="h-3.5 w-3.5 mr-1" /> Detalhado
+              </Button>
+              <Button
+                size="sm"
+                variant={viewMode === 'consolidated' ? 'default' : 'ghost'}
+                className="h-7 px-2 text-xs"
+                onClick={() => setViewMode('consolidated')}
+              >
+                <Layers className="h-3.5 w-3.5 mr-1" /> Consolidado
+              </Button>
+            </div>
+            <Select
+              value={statusFilter}
+              onValueChange={v => setStatusFilter(v as AwardStatus | 'all')}
             >
-              <LayoutList className="h-3.5 w-3.5 mr-1" /> Detalhado
+              <SelectTrigger className="w-44 h-8">
+                <SelectValue placeholder="Filtrar status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os status</SelectItem>
+                <SelectItem value="pending">Pendentes</SelectItem>
+                <SelectItem value="paid">Pagos</SelectItem>
+                <SelectItem value="cancelled">Cancelados</SelectItem>
+              </SelectContent>
+            </Select>
+            <Select value={periodFilter} onValueChange={setPeriodFilter}>
+              <SelectTrigger className="w-40 h-8">
+                <SelectValue placeholder="Período" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os períodos</SelectItem>
+                {periodOptions.map(p => (
+                  <SelectItem key={p} value={p}>
+                    {format(parseISO(`${p}-01`), 'MMM/yy', { locale: ptBR })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select value={salespersonFilter} onValueChange={setSalespersonFilter}>
+              <SelectTrigger className="w-52 h-8">
+                <SelectValue placeholder="Vendedor" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos os vendedores</SelectItem>
+                {salespersonOptions.map(s => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button size="sm" variant="outline" className="h-8" onClick={handleExport}>
+              <Download className="h-3.5 w-3.5 mr-1" /> Exportar CSV
             </Button>
-            <Button
-              size="sm"
-              variant={viewMode === 'consolidated' ? 'default' : 'ghost'}
-              className="h-7 px-2 text-xs"
-              onClick={() => setViewMode('consolidated')}
-            >
-              <Layers className="h-3.5 w-3.5 mr-1" /> Consolidado
-            </Button>
-          </div>
-          <Select
-            value={statusFilter}
-            onValueChange={v => setStatusFilter(v as AwardStatus | 'all')}
-          >
-            <SelectTrigger className="w-44 h-8">
-              <SelectValue placeholder="Filtrar status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os status</SelectItem>
-              <SelectItem value="pending">Pendentes</SelectItem>
-              <SelectItem value="paid">Pagos</SelectItem>
-              <SelectItem value="cancelled">Cancelados</SelectItem>
-            </SelectContent>
-          </Select>
-          <Select value={periodFilter} onValueChange={setPeriodFilter}>
-            <SelectTrigger className="w-40 h-8">
-              <SelectValue placeholder="Período" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os períodos</SelectItem>
-              {periodOptions.map(p => (
-                <SelectItem key={p} value={p}>
-                  {format(parseISO(`${p}-01`), 'MMM/yy', { locale: ptBR })}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={salespersonFilter} onValueChange={setSalespersonFilter}>
-            <SelectTrigger className="w-52 h-8">
-              <SelectValue placeholder="Vendedor" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Todos os vendedores</SelectItem>
-              {salespersonOptions.map(s => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button size="sm" variant="outline" className="h-8" onClick={handleExport}>
-            <Download className="h-3.5 w-3.5 mr-1" /> Exportar CSV
-          </Button>
-        </div>
-      </header>
+          </>
+        }
+      />
 
       {(salespersonFilter !== 'all' || periodFilter !== 'all') && (
         <div className="flex flex-wrap items-center gap-2 text-xs">

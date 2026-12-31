@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { formatBRL } from '@/lib/money';
 import { SellerMapPanel } from '@/components/admin/SellerMapPanel';
 import { BloqueiosWebhookOrcamentos } from '@/components/admin/BloqueiosWebhookOrcamentos';
+import { PageHeader } from '@/components/shared/PageHeader';
 type LogRow = {
   id: string;
   correlation_key: string | null;
@@ -93,28 +94,32 @@ function AdminQuoteSyncInboundContent() {
         />
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-start gap-3">
+        <PageHeader
+          className="sm:flex-wrap"
+          icon={
             <div className="p-2 rounded-lg bg-primary/10">
               <Inbox className="h-6 w-6 text-primary" />
             </div>
-            <div>
-              <h1 className="text-page-title gradient-text">Sync V4 · Inbound</h1>
-              <p className="text-muted-foreground mt-1">
-                Últimos 100 eventos recebidos em <code>/receive-quote-sync</code>.
-              </p>
-            </div>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
-        </div>
+          }
+          title="Sync V4 · Inbound"
+          titleClassName="gradient-text"
+          subtitle={
+            <>
+              Últimos 100 eventos recebidos em <code>/receive-quote-sync</code>.
+            </>
+          }
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          }
+        />
 
         <div className="grid gap-4 md:grid-cols-3">
           <Card>

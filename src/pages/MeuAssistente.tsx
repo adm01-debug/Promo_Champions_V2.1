@@ -16,6 +16,7 @@ import { RunRateProjectionCard } from '@/components/vendedor/RunRateProjectionCa
 import { BriefingHistoryTimeline } from '@/components/assistant/BriefingHistoryTimeline';
 import { NudgeFeedbackCard } from '@/components/assistant/NudgeFeedbackCard';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SUGGESTED = [
   'Quais deals eu deveria priorizar hoje?',
@@ -69,36 +70,36 @@ const HubInner: FC = () => {
       </Helmet>
 
       <div className="max-w-[1400px] mx-auto space-y-4">
-        <motion.header
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center gap-3"
-        >
-          <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
-            <Sparkles className="h-5 w-5 text-primary" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <h1 className="text-xl font-bold text-foreground">Meu Assistente</h1>
-            <p className="text-xs text-muted-foreground">
-              Secretário executivo + Coach de vendas · {displayName}
-            </p>
-          </div>
-          <Badge variant="outline" className="border-primary/30 text-primary">
-            IA em streaming
-          </Badge>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => void refreshBriefing()}
-            disabled={isBriefingLoading}
-            className="gap-1.5"
-          >
-            <RefreshCw
-              className={cn('h-3.5 w-3.5', isBriefingLoading && 'animate-spin')}
-            />
-            Atualizar
-          </Button>
-        </motion.header>
+        <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }}>
+          <PageHeader
+            icon={
+              <div className="h-10 w-10 rounded-xl bg-primary/15 flex items-center justify-center">
+                <Sparkles className="h-5 w-5 text-primary" />
+              </div>
+            }
+            title="Meu Assistente"
+            subtitle={<>Secretário executivo + Coach de vendas · {displayName}</>}
+            actions={
+              <>
+                <Badge variant="outline" className="border-primary/30 text-primary">
+                  IA em streaming
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void refreshBriefing()}
+                  disabled={isBriefingLoading}
+                  className="gap-1.5"
+                >
+                  <RefreshCw
+                    className={cn('h-3.5 w-3.5', isBriefingLoading && 'animate-spin')}
+                  />
+                  Atualizar
+                </Button>
+              </>
+            }
+          />
+        </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Coluna esquerda — Briefing + Run Rate */}

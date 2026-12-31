@@ -53,6 +53,7 @@ import {
   useUpdateDataSubjectRequest,
 } from '@/hooks/admin/useDataSubjectRequests';
 import { JsonbPiiScanPanel } from '@/components/admin/JsonbPiiScanPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PAGE_SIZE = 25;
 
@@ -173,26 +174,27 @@ function AdminSolicitacoesTitular() {
       </Helmet>
 
       <div className="p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
-        <header className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <ShieldCheck className="h-6 w-6 text-primary" aria-hidden />
               Solicitações do titular
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Direitos do titular (LGPD art. 18) com SLA legal de 15 dias por solicitação.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-          >
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
-        </header>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Direitos do titular (LGPD art. 18) com SLA legal de 15 dias por solicitação."
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          }
+        />
 
         <Card>
           <CardHeader>

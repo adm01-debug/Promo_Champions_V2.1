@@ -21,6 +21,7 @@ import {
 import { StreakAchievementsCard } from '@/components/gamification/StreakAchievementsCard';
 import { useCheckAndAwardStreakMilestone } from '@/hooks/gamification/useDailyStreakAchievements';
 import { DailyChallengeCard } from '@/components/gamification/DailyChallengeCard';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface DailyChallengeWithProgress {
   id: string;
@@ -178,28 +179,27 @@ export default function HistoricoDesafiosDiarios() {
   return (
     <PageTransition>
       <div className="min-h-screen bg-background p-6 lg:p-8 space-y-8">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="flex items-center justify-between"
-        >
-          <div>
-            <h1 className="text-page-title flex items-center gap-3">
-              <Zap className="h-8 w-8 text-rank-gold" />
-              Histórico de Desafios Diários
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Acompanhe seu progresso nos desafios dos últimos 30 dias
-            </p>
-          </div>
-          <Button
-            onClick={handleGenerateDailyChallenges}
-            disabled={isGenerating}
-            className="gap-2"
-          >
-            <RefreshCw className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
-            Gerar Desafios (Teste)
-          </Button>
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }}>
+          <PageHeader
+            titleClassName="flex items-center gap-3"
+            title={
+              <>
+                <Zap className="h-8 w-8 text-rank-gold" />
+                Histórico de Desafios Diários
+              </>
+            }
+            subtitle="Acompanhe seu progresso nos desafios dos últimos 30 dias"
+            actions={
+              <Button
+                onClick={handleGenerateDailyChallenges}
+                disabled={isGenerating}
+                className="gap-2"
+              >
+                <RefreshCw className={`h-4 w-4 ${isGenerating ? 'animate-spin' : ''}`} />
+                Gerar Desafios (Teste)
+              </Button>
+            }
+          />
         </motion.div>
 
         <motion.div

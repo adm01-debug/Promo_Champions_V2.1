@@ -12,6 +12,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Pipeline() {
   const { isLoading } = usePipelineDeals();
@@ -31,24 +32,22 @@ export default function Pipeline() {
         <PageTransition>
           <div className="space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <motion.div
-                className="flex items-center gap-3"
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-              >
-                <div className="p-3 rounded-xl gradient-primary">
-                  <Kanban className="h-6 w-6 text-primary-foreground" />
-                </div>
-                <div className="flex-1">
-                  <h1 className="text-page-title gradient-text">Pipeline de Vendas</h1>
-                  <p className="text-muted-foreground">
-                    Arraste os deals entre as colunas para atualizar o status
-                  </p>
-                </div>
-              </motion.div>
-            </div>
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+            >
+              <PageHeader
+                icon={
+                  <div className="p-3 rounded-xl gradient-primary">
+                    <Kanban className="h-6 w-6 text-primary-foreground" />
+                  </div>
+                }
+                title="Pipeline de Vendas"
+                titleClassName="gradient-text"
+                subtitle="Arraste os deals entre as colunas para atualizar o status"
+              />
+            </motion.div>
 
             {/* Content */}
             <motion.div

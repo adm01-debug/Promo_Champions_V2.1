@@ -26,6 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PowerDialer = () => {
   const [activeQueueId, setActiveQueueId] = useState<string | null>(null);
@@ -93,17 +94,15 @@ const PowerDialer = () => {
       </Helmet>
 
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-page-title">Power Dialer</h1>
-            <p className="text-muted-foreground">
-              Fila inteligente de chamadas com priorização automática
-            </p>
-          </div>
-          <Button onClick={() => setDialogOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Nova fila
-          </Button>
-        </div>
+        <PageHeader
+          title="Power Dialer"
+          subtitle="Fila inteligente de chamadas com priorização automática"
+          actions={
+            <Button onClick={() => setDialogOpen(true)}>
+              <Plus className="h-4 w-4 mr-2" /> Nova fila
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-1 space-y-3">

@@ -1631,7 +1631,8 @@ layer(base);
 }
 
 @utility focus-dim-inactive {
-  & header:not(:focus-within) {
+  /* O cabeçalho da página é conteúdo, não moldura: não escurece no modo foco. */
+  & header:not([data-page-header]):not(:focus-within) {
     opacity: 0.4;
     transition: opacity 0.3s ease;
   }

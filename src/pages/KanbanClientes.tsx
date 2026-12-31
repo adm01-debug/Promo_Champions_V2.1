@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { CreateTaskDialog } from '@/components/tasks/CreateTaskDialog';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function KanbanClientes() {
   const [taskModal, setTaskModal] = useState<{
@@ -43,10 +44,10 @@ export default function KanbanClientes() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
           >
-            <h1 className="text-page-title text-xl sm:">Kanban de Clientes</h1>
-            <p className="text-sm text-muted-foreground">
-              Gerencie o relacionamento arrastando clientes entre estágios
-            </p>
+            <PageHeader
+              title="Kanban de Clientes"
+              subtitle="Gerencie o relacionamento arrastando clientes entre estágios"
+            />
           </motion.div>
           <motion.div
             initial={{ opacity: 0, y: 20 }}

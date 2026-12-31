@@ -14,6 +14,7 @@ import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SDRAlertSettings } from '@/components/activities/SDRAlertSettings';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Atividades() {
   const { isLoading } = useActivities();
@@ -40,22 +41,19 @@ export default function Atividades() {
                 className="opacity-0 animate-fade-in-up"
                 style={{ animationDelay: '0ms' }}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h1 className="text-page-title gradient-text">SDR & Prospecção</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Ecossistema de alta performance para qualificação e atividades
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
+                <PageHeader
+                  titleClassName="gradient-text"
+                  title="SDR & Prospecção"
+                  subtitle="Ecossistema de alta performance para qualificação e atividades"
+                  actions={
                     <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
                       <ClipboardList className="h-4 w-4 text-primary" />
                       <span className="text-xs font-medium text-primary">
                         Modo Registro
                       </span>
                     </div>
-                  </div>
-                </div>
+                  }
+                />
               </div>
 
               {/* Stats */}

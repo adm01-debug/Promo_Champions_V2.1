@@ -35,6 +35,7 @@ import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: { opacity: 1, transition: { staggerChildren: 0.05 } },
@@ -90,27 +91,24 @@ const LeadRoutingPage = () => {
           animate="visible"
           className="container max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Route className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-page-title font-display">Lead Routing</h1>
-                <p className="text-sm text-muted-foreground">
-                  Distribuição automática de leads para vendedores
-                </p>
-              </div>
-            </div>
-            {podeEditar && (
-              <Button onClick={abrirNova}>
-                <Plus className="h-4 w-4 mr-2" />
-                Nova regra
-              </Button>
-            )}
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              icon={
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Route className="h-5 w-5 text-primary" />
+                </div>
+              }
+              title="Lead Routing"
+              subtitle="Distribuição automática de leads para vendedores"
+              actions={
+                podeEditar && (
+                  <Button onClick={abrirNova}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Nova regra
+                  </Button>
+                )
+              }
+            />
           </motion.div>
 
           <motion.div

@@ -11,22 +11,28 @@ import { StatCard } from '@/components/dashboard/StatCard';
 import { Home, TrendingUp, BookOpen, Layers, Zap } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SkeletonStatCard, SkeletonCard } from '@/components/ui/skeleton-shimmer';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const DocsPage = () => {
   return (
     <PageTransition>
       <div className="container max-w-7xl mx-auto py-8 px-4 space-y-8">
-        <header className="space-y-2">
+        <div className="space-y-2">
           <div className="flex items-center gap-2 text-primary font-mono text-xs font-bold uppercase tracking-widest">
             <BookOpen className="h-4 w-4" />
             System Documentation
           </div>
-          <h1 className="text-page-title text-foreground">Guidelines de Componentes</h1>
-          <p className="text-muted-foreground text-lg max-w-2xl">
-            Manual de excelência visual e funcional para os principais blocos de
-            construção do ecossistema Promo Champions.
-          </p>
-        </header>
+          <PageHeader
+            title="Guidelines de Componentes"
+            titleClassName="text-foreground"
+            subtitle={
+              <p className="text-lg max-w-2xl">
+                Manual de excelência visual e funcional para os principais blocos de
+                construção do ecossistema Promo Champions.
+              </p>
+            }
+          />
+        </div>
 
         <Tabs defaultValue="navitem" className="w-full">
           <TabsList className="grid w-full grid-cols-3 lg:w-[400px]">

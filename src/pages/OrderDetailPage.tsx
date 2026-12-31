@@ -16,6 +16,7 @@ import {
   creditStatusTone,
   formatDateTime,
 } from '@/components/orders/orderHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -59,27 +60,24 @@ export default function OrderDetailPage() {
 
       {!isLoading && data?.order && (
         <>
-          <header className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <h1 className="font-display text-2xl font-semibold tracking-tight">
-                Pedido #{data.order.order_number}
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Criado em {formatDateTime(data.order.created_at)}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {data.order.credit_status &&
-                data.order.credit_status !== 'nao_aplicavel' && (
-                  <Badge variant={creditStatusTone(data.order.credit_status)} size="lg">
-                    {creditStatusLabel(data.order.credit_status)}
-                  </Badge>
-                )}
-              <Badge variant={statusTone(data.order.status)} size="lg">
-                {statusLabel(data.order.status)}
-              </Badge>
-            </div>
-          </header>
+          <PageHeader
+            className="sm:flex-wrap"
+            title={<>Pedido #{data.order.order_number}</>}
+            subtitle={<>Criado em {formatDateTime(data.order.created_at)}</>}
+            actions={
+              <>
+                {data.order.credit_status &&
+                  data.order.credit_status !== 'nao_aplicavel' && (
+                    <Badge variant={creditStatusTone(data.order.credit_status)} size="lg">
+                      {creditStatusLabel(data.order.credit_status)}
+                    </Badge>
+                  )}
+                <Badge variant={statusTone(data.order.status)} size="lg">
+                  {statusLabel(data.order.status)}
+                </Badge>
+              </>
+            }
+          />
 
           <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
             <Card>

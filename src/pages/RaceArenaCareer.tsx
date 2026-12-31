@@ -4,6 +4,7 @@ import { ArrowLeft, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useMyRaceCar } from '@/hooks/race/useMyRaceCar';
 import { CareerTimeline } from '@/components/race/CareerTimeline';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function RaceArenaCareer() {
   const { data: myCar, isLoading } = useMyRaceCar();
@@ -19,21 +20,22 @@ export default function RaceArenaCareer() {
       </Helmet>
 
       <div className="container mx-auto p-4 space-y-4 max-w-3xl">
-        <header className="flex items-center justify-between gap-3">
-          <div>
-            <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
-              <Link to="/race-arena">
-                <ArrowLeft className="w-4 h-4 mr-1" /> Voltar ao Hub
-              </Link>
-            </Button>
-            <h1 className="text-page-title flex items-center gap-3">
-              <Trophy className="w-8 h-8 text-warning" /> Sua Carreira
-            </h1>
-            <p className="text-muted-foreground mt-1 text-sm">
-              Cada season conta. Cada pódio é eterno.
-            </p>
-          </div>
-        </header>
+        <div>
+          <Button asChild variant="ghost" size="sm" className="mb-2 -ml-2">
+            <Link to="/race-arena">
+              <ArrowLeft className="w-4 h-4 mr-1" /> Voltar ao Hub
+            </Link>
+          </Button>
+          <PageHeader
+            title={
+              <>
+                <Trophy className="w-8 h-8 text-warning" /> Sua Carreira
+              </>
+            }
+            titleClassName="flex items-center gap-3"
+            subtitle="Cada season conta. Cada pódio é eterno."
+          />
+        </div>
 
         {isLoading ? (
           <p className="text-sm text-muted-foreground">Carregando…</p>

@@ -12,6 +12,7 @@ import { useUserRoles } from '@/hooks/useUserRoles';
 import { ScheduledSendsPanel } from '@/components/engagement/SendTime/ScheduledSendsPanel';
 import { SendTimeHeatmap } from '@/components/engagement/SendTime/SendTimeHeatmap';
 import { formatWindow } from '@/components/sequences/sendTimeHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SendTimeOptimizationPage() {
   const { data: globalStats } = useGlobalSendTimeStats();
@@ -30,27 +31,27 @@ export default function SendTimeOptimizationPage() {
       </Helmet>
 
       <div className="container mx-auto py-6 space-y-6">
-        <div className="flex items-start justify-between">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Clock className="h-6 w-6 text-primary" /> Send Time IA
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Calcula o melhor horário e dia para falar com cada lead, com base em
-              aberturas históricas.
-            </p>
-          </div>
-          {isAdminOrManager && (
-            <Button
-              onClick={() => optimize.mutate({ recompute_all: true })}
-              loading={optimize.isPending}
-              loadingText="Recalculando…"
-              variant="outline"
-            >
-              <RefreshCw className="h-4 w-4" /> Recalcular todos
-            </Button>
-          )}
-        </div>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Calcula o melhor horário e dia para falar com cada lead, com base em aberturas históricas."
+          actions={
+            isAdminOrManager && (
+              <Button
+                onClick={() => optimize.mutate({ recompute_all: true })}
+                loading={optimize.isPending}
+                loadingText="Recalculando…"
+                variant="outline"
+              >
+                <RefreshCw className="h-4 w-4" /> Recalcular todos
+              </Button>
+            )
+          }
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card>

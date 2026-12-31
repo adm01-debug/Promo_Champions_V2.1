@@ -25,6 +25,7 @@ import { VendedoresLoadingSkeleton } from '@/components/skeletons/PageLoadingSke
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const _roleLabels: Record<SalespersonRole, { label: string; color: string }> = {
   sdr: { label: 'SDR', color: 'bg-info/10 text-info border-info/20' },
@@ -77,27 +78,25 @@ const Vendedores = () => {
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
               {/* Header */}
-              <div className="opacity-0 animate-fade-in-up flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-3">
+              <PageHeader
+                className="opacity-0 animate-fade-in-up"
+                icon={
                   <div className="p-2.5 rounded-xl gradient-primary">
                     <Trophy className="h-6 w-6 text-primary-foreground" />
                   </div>
-                  <div>
-                    <h1 className="text-page-title gradient-text">
-                      Ranking de Vendedores
-                    </h1>
-                    <p className="text-sm text-muted-foreground">
-                      Competição acirrada - {periodLabels[period]}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <PeriodFilterButtons value={period} onChange={setPeriod} />
-                  <SendRankingNotificationsButton />
-                  {isAdmin && <InviteUserDialog />}
-                  <SalespersonForm />
-                </div>
-              </div>
+                }
+                title="Ranking de Vendedores"
+                titleClassName="gradient-text"
+                subtitle={<>Competição acirrada - {periodLabels[period]}</>}
+                actions={
+                  <>
+                    <PeriodFilterButtons value={period} onChange={setPeriod} />
+                    <SendRankingNotificationsButton />
+                    {isAdmin && <InviteUserDialog />}
+                    <SalespersonForm />
+                  </>
+                }
+              />
 
               {/* Podium - replaces old leader spotlight */}
               {salespeople && salespeople.length >= 3 && (

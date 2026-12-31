@@ -22,6 +22,7 @@ import {
   type TimelineSource,
 } from '@/hooks/win-loss/useWebhookTimeline';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SOURCE_LABEL: Record<TimelineSource, string> = {
   delivery: 'Entrega',
@@ -86,10 +87,10 @@ export default function WebhookTimelinePage() {
       </Helmet>
 
       <div className="container mx-auto p-4 md:p-6 space-y-4 max-w-5xl">
-        <header className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-primary" aria-hidden />
-          <h1 className="text-page-title">Timeline de webhooks</h1>
-        </header>
+        <PageHeader
+          icon={<Activity className="h-5 w-5 text-primary" aria-hidden />}
+          title="Timeline de webhooks"
+        />
 
         <Card>
           <CardHeader className="pb-2">
