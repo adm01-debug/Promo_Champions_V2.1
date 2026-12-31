@@ -14,8 +14,8 @@ declare
 begin
   delete from public.sales where product_name = v_produto or client_name = v_cliente;
 
-  insert into public.sales (amount, status, deal_status, product_name, client_name, eh_teste, created_at)
-  values (9876.54, 'won', 'completed', v_produto, v_cliente, true, now());
+  insert into public.sales (amount, status, product_name, client_name, eh_teste, created_at)
+  values (9876.54, 'won', v_produto, v_cliente, true, now());
 
   v_j := public.get_historical_benchmark(null, v_ini, v_fim);
   if (v_j->'current'->>'deals')::int <> 0 then
