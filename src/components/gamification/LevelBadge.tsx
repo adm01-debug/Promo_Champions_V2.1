@@ -83,8 +83,10 @@ export const LevelBadge: FC<LevelBadgeProps> = ({
               {levelInfo.emoji} {levelInfo.title}
             </p>
             <p className="text-xs text-muted-foreground">
-              Nível {levelInfo.level} • {Math.round(levelInfo.progressPercent)}% para o
-              próximo
+              Nível {levelInfo.level} •{' '}
+              {Number.isFinite(levelInfo.maxXP)
+                ? `${Math.round(levelInfo.progressPercent)}% para o próximo`
+                : 'Nível máximo'}
             </p>
           </div>
         </TooltipContent>

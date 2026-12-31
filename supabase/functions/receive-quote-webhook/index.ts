@@ -15,6 +15,7 @@ import { garantirVinculoVendedorGifts } from "./vendedor-gifts.ts";
 import { vinculoSinguDoOrcamento } from "./vinculo-singu.ts";
 import { dadosDoPedido, dataDoEvento } from "./dados-pedido.ts";
 import { espelharInbound } from "./mirror-inbound.ts";
+import { ACAO_LISTAR_CADENCIAS, aplicarCadenciaEscolhida, listarCadencias } from "./cadencia-escolhida.ts";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -56,6 +57,7 @@ interface IncomingQuote {
   total: number;
   notes?: string | null;
   valid_until?: string | null;
+  champions_cadencia_id?: string | null;
   items: IncomingQuoteItem[];
   created_at?: string;
 }
@@ -128,6 +130,15 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
     // Confirmação de valor de um orçamento que já está aqui: não traz o orçamento, só os itens.
     if ((rawBody as { action?: unknown } | null)?.action === ACAO_CONFIRMAR) {
       const r = await confirmarItens(supabase, rawBody);
+      return new Response(JSON.stringify(r.corpo), {
+        status: r.status,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // O Gifts pede as cadências para o vendedor escolher antes de enviar.
+    if ((rawBody as { action?: unknown } | null)?.action === ACAO_LISTAR_CADENCIAS) {
+      const r = await listarCadencias(supabase);
       return new Response(JSON.stringify(r.corpo), {
         status: r.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -341,6 +352,12 @@ Deno.serve(comRegistroDeEntradaWebhook({ source: "gift_store" }, withRequestId("
           avisos.push(`quote.pedido: ${Object.keys(dados).join(", ")} não foi gravado`);
           console.warn(`[receive-quote-webhook] dados do pedido não gravados (quote ${quoteId}): ${pedErr.message}`);
         }
+      }
+
+      // ── Cadência escolhida pelo vendedor ──────────────────────
+      if (quote.champions_cadencia_id) {
+        const aviso = await aplicarCadenciaEscolhida(supabase, quoteId, quote.champions_cadencia_id);
+        if (aviso) avisos.push(aviso);
       }
 
       // ── Upload de PDF com limite ──────────────────────────────

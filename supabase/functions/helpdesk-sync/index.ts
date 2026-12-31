@@ -5,7 +5,9 @@ import { fetchWithTimeout } from "../_shared/fetch-with-timeout.ts";
 import { getUserClient, UnauthorizedError } from "../_shared/auth-client.ts";
 import { isAuthorizedCronRequest } from "../_shared/cron-request-auth.ts";
 import { chunkedIn } from "../_shared/chunked-in.ts";
+import { errorEnvelope, validationErrorEnvelope } from "../_shared/http-envelope.ts";
 import {
+  ehProvider,
   emailsDosTickets,
   paginar,
   paginarPorCursor,
@@ -122,6 +124,7 @@ async function sincronizar(
   provider: Provider,
   account_id: string | undefined,
   corsHeaders: Record<string, string>,
+  requestId: string,
 ): Promise<Response> {
   let coletado: { tickets: TicketBruto[]; truncado: boolean; paginas: number } = {
     tickets: [],
@@ -171,10 +174,7 @@ async function sincronizar(
       // A mensagem do erro fica so no log do servidor: devolve-la no corpo
       // expoe nome de tabela, coluna e texto do Postgres para quem chama
       // (CodeQL js/stack-trace-exposure) — e o repo e publico.
-      return new Response(
-        JSON.stringify({ error: "account_lookup_failed" }),
-        { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      return errorEnvelope("INTERNAL_ERROR", "account_lookup_failed", { status: 503, requestId });
     }
     for (const c of contatos) {
       const chave = (c.email ?? "").trim().toLowerCase();
@@ -197,12 +197,9 @@ async function sincronizar(
     // indice (42P10) e o sync nao gravava nada "com sucesso".
     if (upsertError) {
       console.error("helpdesk-sync upsert failed:", upsertError);
-      return new Response(
-        // Sem `detail`: ver o comentario do account_lookup_failed acima. O
-        // `fetched` fica, porque e contagem, nao texto do banco.
-        JSON.stringify({ error: "upsert_failed", fetched: tickets.length }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
-      );
+      // Sem a mensagem do banco: ver o comentario do account_lookup_failed
+      // acima. O `fetched` fica, porque e contagem, nao texto do banco.
+      return errorEnvelope("INTERNAL_ERROR", "upsert_failed", { requestId, details: { fetched: tickets.length } });
     }
     upserted = (gravadas ?? []).length;
   }
@@ -222,7 +219,7 @@ async function sincronizar(
   );
 }
 
-Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
+Deno.serve(withRequestId("helpdesk-sync", async (req, { requestId }) => {
   const corsHeaders = getCorsHeaders(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
@@ -246,7 +243,7 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
       });
     } catch (authError) {
       console.error("helpdesk-sync cron authorization unavailable:", authError);
-      return new Response(JSON.stringify({ error: "authorization_unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return errorEnvelope("INTERNAL_ERROR", "authorization_unavailable", { status: 503, requestId });
     }
 
     if (!authorizedByCron) {
@@ -258,52 +255,56 @@ Deno.serve(withRequestId("helpdesk-sync", async (req, _ctx) => {
         );
         if (roleError) throw roleError;
         if (!allowed) {
-          return new Response(JSON.stringify({ error: "forbidden" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          return errorEnvelope("FORBIDDEN", "forbidden", { requestId });
         }
       } catch (authError) {
         if (authError instanceof UnauthorizedError) {
-          return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+          return errorEnvelope("UNAUTHORIZED", "unauthorized", { requestId });
         }
         console.error("helpdesk-sync authorization failed:", authError);
-        return new Response(JSON.stringify({ error: "authorization_unavailable" }), { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+        return errorEnvelope("INTERNAL_ERROR", "authorization_unavailable", { status: 503, requestId });
       }
     }
 
     const body = (await req.json().catch(() => ({}))) as SyncRequest;
     const { provider, account_id } = body;
-    if (!provider && !authorizedByCron) return new Response(JSON.stringify({ error: "provider required" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    if (!provider && !authorizedByCron) return errorEnvelope("BAD_REQUEST", "provider required", { requestId });
+    // Provedor fora da lista não casava com nenhum ramo e respondia ok com zero tickets.
+    if (provider && !ehProvider(provider)) {
+      return validationErrorEnvelope(
+        [{ field: "provider", message: "provider deve ser zendesk, intercom ou freshdesk" }],
+        { requestId },
+      );
+    }
     // `account_id` vira a conta de TODOS os tickets da chamada; valor torto
     // gravaria o lote inteiro no lugar errado, então é recusado antes de bater
     // no provedor externo.
     const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
     if (account_id !== undefined && (typeof account_id !== "string" || !UUID_RE.test(account_id))) {
-      return new Response(JSON.stringify({ error: "account_id_invalido" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+      return errorEnvelope("BAD_REQUEST", "account_id_invalido", { requestId });
     }
 
-    if (provider) return await sincronizar(supabase, provider, account_id, corsHeaders);
+    if (provider) return await sincronizar(supabase, provider, account_id, corsHeaders, requestId);
 
     // Rotina diaria: chega sem provedor e sincroniza todos os que tem credencial.
     const configurados = provedoresConfigurados((nome) => Deno.env.get(nome));
     const resultados = [];
     for (const p of configurados) {
-      const r = await sincronizar(supabase, p, undefined, corsHeaders).catch((err) => {
+      const r = await sincronizar(supabase, p, undefined, corsHeaders, requestId).catch((err) => {
         console.error(`helpdesk-sync ${p} falhou:`, err);
-        return new Response(JSON.stringify({ error: "internal_error" }), { status: 500 });
+        return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId });
       });
       resultados.push({ provider: p, status: r.status, ...(await r.json()) });
     }
+    if (resultados.some((r) => r.status !== 200)) {
+      return errorEnvelope("UPSTREAM_ERROR", "sincronizacao_com_falha", { requestId, details: { configurados, resultados } });
+    }
     return new Response(
-      JSON.stringify({ ok: resultados.every((r) => r.status === 200), configurados, resultados }),
-      {
-        status: resultados.some((r) => r.status !== 200) ? 502 : 200,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      },
+      JSON.stringify({ ok: true, configurados, resultados }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
   } catch (err) {
     console.error('helpdesk-sync error:', err);
-    return new Response(JSON.stringify({ error: "internal_error" }), {
-      status: 500,
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+    return errorEnvelope("INTERNAL_ERROR", "internal_error", { requestId });
   }
 }));

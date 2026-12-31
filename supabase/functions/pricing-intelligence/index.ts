@@ -2,7 +2,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { getCorsHeaders } from '../_shared/cors.ts';
 import { withRequestId } from '../_shared/request-id.ts';
 import { getUserClient, UnauthorizedError } from '../_shared/auth-client.ts';
+import { errorEnvelope } from '../_shared/http-envelope.ts';
 import {
+  isDecidedSaleStatus,
   isLostSaleStatus,
   isWonSaleStatus,
 } from '../_shared/sale-statuses.ts';
@@ -76,7 +78,7 @@ function pricingHealth(avgDiscount: number, alertRatio: number): string {
 }
 
 Deno.serve(
-  withRequestId('pricing-intelligence', async (req, _ctx) => {
+  withRequestId('pricing-intelligence', async (req, ctx) => {
     const corsHeaders = getCorsHeaders(req);
     if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
 
@@ -90,22 +92,16 @@ Deno.serve(
         );
         if (roleError) throw roleError;
         if (!allowed) {
-          return new Response(JSON.stringify({ error: 'forbidden' }), {
-            status: 403,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          return errorEnvelope('FORBIDDEN', 'forbidden', { requestId: ctx.requestId });
         }
       } catch (error) {
         if (error instanceof UnauthorizedError) {
-          return new Response(JSON.stringify({ error: 'unauthorized' }), {
-            status: 401,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-          });
+          return errorEnvelope('UNAUTHORIZED', 'unauthorized', { requestId: ctx.requestId });
         }
         console.error('pricing-intelligence authorization failed:', error);
-        return new Response(JSON.stringify({ error: 'authorization_unavailable' }), {
+        return errorEnvelope('INTERNAL_ERROR', 'authorization_unavailable', {
+          requestId: ctx.requestId,
           status: 503,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
         });
       }
 
@@ -157,6 +153,13 @@ Deno.serve(
       // 'Fechado' nao existe no CHECK e 'closed' (sync Bitrix24) faltava.
       const wonRows = rows.filter(r => isWonSaleStatus(r.status));
       const consideredRows = wonRows.length > 0 ? wonRows : rows;
+      // Taxa de ganho só conta negócio decidido (mesma regra de src/lib/winRate.ts).
+      const decidedRows = rows.filter(r => isDecidedSaleStatus(r.status));
+      const decidedByProduct = new Map<string, SaleRow[]>();
+      decidedRows.forEach(r => {
+        if (!decidedByProduct.has(r.product_name)) decidedByProduct.set(r.product_name, []);
+        decidedByProduct.get(r.product_name)!.push(r);
+      });
 
       let totalRevenue = 0;
       let totalDiscountPct = 0;
@@ -236,7 +239,8 @@ Deno.serve(
           const med = median(arr);
           const avg = arr.reduce((s, n) => s + n, 0) / arr.length;
           const won = wonProducts.get(name) ?? 0;
-          const winRate = won / arr.length;
+          const decided = decidedByProduct.get(name)?.length ?? 0;
+          const winRate = decided ? won / decided : 0;
           // Recommend price = midpoint between current median and reference (if win-rate is healthy)
           const recommended = winRate >= 0.5 ? (med + ref) / 2 : med * 1.05;
           const uplift = med > 0 ? (recommended - med) / med : 0;
@@ -329,7 +333,7 @@ Deno.serve(
 
       // Win-rate por faixa de desconto → slope linear (elasticidade medida).
       const discWinBuckets = [0, 0.1, 0.2, 0.3].map(min => ({ min, n: 0, won: 0 }));
-      rows.forEach(s => {
+      decidedRows.forEach(s => {
         const ref = productRefPrice.get(s.product_name) ?? Number(s.amount);
         const d = ref > 0 ? Math.max(0, (ref - Number(s.amount)) / ref) : 0;
         let b = discWinBuckets[0];
@@ -356,21 +360,20 @@ Deno.serve(
       const baseWinRate =
         discWinBuckets[0].n > 0
           ? discWinBuckets[0].won / discWinBuckets[0].n
-          : rows.length
-            ? wonRows.length / rows.length
+          : decidedRows.length
+            ? wonRows.length / decidedRows.length
             : 0;
 
-      // Curva real preço × win-rate do produto com mais deals (≥10).
+      // Curva real preço × win-rate do produto com mais deals decididos (≥10).
       let elasticityProduct: string | null = null;
       const elasticityPoints: { price: number; win_rate: number; volume: number }[] = [];
       let optimalPrice: number | null = null;
-      const topProduct = Array.from(productPrices.entries()).sort(
+      const topProduct = Array.from(decidedByProduct.entries()).sort(
         (a, b) => b[1].length - a[1].length
       )[0];
       if (topProduct && topProduct[1].length >= 10) {
         elasticityProduct = topProduct[0];
-        const productRows = rows
-          .filter(r => r.product_name === topProduct[0])
+        const productRows = [...topProduct[1]]
           .sort((a, b) => Number(a.amount) - Number(b.amount));
         const BUCKETS = 8;
         for (let i = 0; i < BUCKETS; i++) {
@@ -433,13 +436,9 @@ Deno.serve(
       );
     } catch (e) {
       console.error('pricing-intelligence error:', e);
-      return new Response(
-        JSON.stringify({ error: e instanceof Error ? e.message : 'Unknown' }),
-        {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        }
-      );
+      return errorEnvelope('INTERNAL_ERROR', e instanceof Error ? e.message : 'Unknown', {
+        requestId: ctx.requestId,
+      });
     }
   })
 );

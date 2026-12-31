@@ -16,7 +16,6 @@
     "supabase/functions/deal-probability/index.ts | TS2769 | No overload matches this call.",
     "supabase/functions/execute-workflow/index.ts | TS2339 | Property 'trigger_payload' does not exist on type '{ workflow_id: string; trigger_payload: Record<string, unknown>; } | undefined'.",
     "supabase/functions/execute-workflow/index.ts | TS2339 | Property 'workflow_id' does not exist on type '{ workflow_id: string; trigger_payload: Record<string, unknown>; } | undefined'.",
-    "supabase/functions/external-db-bridge/index.ts | TS18046 | 'err' is of type 'unknown'.",
     "supabase/functions/external-db-bridge/index.ts | TS2589 | Type instantiation is excessively deep and possibly infinite.",
     "supabase/functions/extract-committee-from-call/index.ts | TS2345 | Argument of type 'PostgrestFilterBuilder<any, any, null, \"deal_stakeholders\", unknown>' is not assignable to parameter of type 'Promise<unknown>'.",
     "supabase/functions/generate-loss-coaching/index.ts | TS2339 | Property 'catch' does not exist on type 'PromiseLike<null>'.",
