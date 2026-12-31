@@ -54,10 +54,14 @@ const TARGET_FIELDS = [
   { value: 'skip', label: '— Ignorar —' },
 ];
 
+const avisoColunasSobrando = (registros: number[]) =>
+  `${registros.length} linha(s) com colunas sobrando (registros ${registros.slice(0, 10).join(', ')}${registros.length > 10 ? '…' : ''})`;
+
 const ImportExport = () => {
   const [step, setStep] = useState<ImportStep>('upload');
   const [_headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<ParsedRow[]>([]);
+  const [linhasComSobra, setLinhasComSobra] = useState<number[]>([]);
   const [mappings, setMappings] = useState<FieldMapping[]>([]);
   const [importedCount, setImportedCount] = useState(0);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -65,33 +69,34 @@ const ImportExport = () => {
   const queryClient = useQueryClient();
   const { mutate: logAudit } = useLogAuditEvent();
 
-  const applyParsedRows = useCallback((hdrs: string[], data: ParsedRow[]) => {
-    if (!hdrs.length || !data.length) {
-      toast.error('Arquivo vazio ou inválido');
-      return;
-    }
-    setHeaders(hdrs);
-    setRows(data);
-    setMappings(
-      hdrs.map(h => ({
-        source: h,
-        target: suggestTarget(h),
-      }))
-    );
-    setStep('mapping');
-  }, []);
+  const applyParsedRows = useCallback(
+    (hdrs: string[], data: ParsedRow[], sobra: number[] = []) => {
+      if (!hdrs.length || !data.length) {
+        toast.error(
+          sobra.length ? avisoColunasSobrando(sobra) : 'Arquivo vazio ou inválido'
+        );
+        return;
+      }
+      setHeaders(hdrs);
+      setRows(data);
+      setLinhasComSobra(sobra);
+      setMappings(
+        hdrs.map(h => ({
+          source: h,
+          target: suggestTarget(h),
+        }))
+      );
+      setStep('mapping');
+    },
+    []
+  );
 
   const parseCsv = useCallback(
     (text: string) => {
       // Parser real (etapa 129 / A-129): o split por linha deslocava colunas
       // sempre que um campo entre aspas tinha o delimitador dentro.
-      const { headers: hdrs, rows: data } = parseImportCsv(text);
-      if (!hdrs.length || !data.length) {
-        toast.error('Arquivo vazio ou inválido');
-        return;
-      }
-
-      applyParsedRows(hdrs, data);
+      const parsed = parseImportCsv(text);
+      applyParsedRows(parsed.headers, parsed.rows, parsed.linhasComSobra);
     },
     [applyParsedRows]
   );
@@ -179,7 +184,7 @@ const ImportExport = () => {
   const triage = useMemo(() => triageImportRows(rows.map(mapRow)), [rows, mapRow]);
 
   const acceptedCount = triage.accepted.length;
-  const rejectedCount = triage.rejected;
+  const rejectedCount = triage.rejected + linhasComSobra.length;
 
   const importMutation = useMutation({
     mutationFn: async () => await clientService.importClients(triage.accepted),
@@ -440,6 +445,11 @@ const ImportExport = () => {
                         inválido
                       </p>
                     )}
+                    {linhasComSobra.length > 0 && (
+                      <p className="text-[11px] text-muted-foreground">
+                        {avisoColunasSobrando(linhasComSobra)}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex gap-2 justify-end">
@@ -468,6 +478,8 @@ const ImportExport = () => {
                         desfeita pela tela.
                         {rejectedCount > 0 &&
                           ` ${rejectedCount} linha(s) serão descartadas: ${triage.semNome} sem nome e ${triage.contatoInvalido} com e-mail ou telefone inválido.`}
+                        {linhasComSobra.length > 0 &&
+                          ` Entre elas, ${avisoColunasSobrando(linhasComSobra)}.`}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

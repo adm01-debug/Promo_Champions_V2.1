@@ -29,6 +29,8 @@ export const isValidImportPhone = (value: string): boolean => {
 export interface ParsedImportCsv {
   headers: string[];
   rows: ImportRow[];
+  /** Registros recusados por terem texto além do cabeçalho (1 = cabeçalho). */
+  linhasComSobra: number[];
 }
 
 export function parseImportCsv(text: string): ParsedImportCsv {
@@ -45,7 +47,17 @@ export function parseImportCsv(text: string): ParsedImportCsv {
   });
 
   const headers = (result.meta.fields ?? []).filter(h => h.length > 0);
+  const linhasComSobra: number[] = [];
   const rows = (result.data ?? [])
+    .filter((row, idx) => {
+      // O PapaParse guarda em `__parsed_extra` o que passou do cabecalho. Sobra
+      // com texto e linha torta: importar cortaria nome ou empresa. Sobra so de
+      // vazios (separadores no fim, comum no Excel) continua aceita.
+      const extra: unknown = row.__parsed_extra;
+      if (!Array.isArray(extra) || !extra.some(v => String(v).trim() !== '')) return true;
+      linhasComSobra.push(idx + 2);
+      return false;
+    })
     .map(row => {
       const clean: ImportRow = {};
       headers.forEach(h => {
@@ -55,7 +67,7 @@ export function parseImportCsv(text: string): ParsedImportCsv {
     })
     .filter(row => headers.some(h => row[h] !== ''));
 
-  return { headers, rows };
+  return { headers, rows, linhasComSobra };
 }
 
 /**
