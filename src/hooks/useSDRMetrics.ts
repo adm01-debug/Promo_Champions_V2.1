@@ -302,7 +302,7 @@ export function useHourlySuccessProbability() {
           if (task.status === 'completed') hours[hour].success++;
         });
 
-        return hours
+        const pontos = hours
           .filter(h => h.total > 0 || (parseInt(h.hour) >= 8 && parseInt(h.hour) <= 18))
           .map(h => {
             const ratio = h.total > 0 ? h.success / h.total : 0;
@@ -318,6 +318,12 @@ export function useHourlySuccessProbability() {
                     : 'low') as 'critical' | 'high' | 'medium' | 'low',
             };
           });
+        // Sem nenhuma chamada nao existe probabilidade nem "melhor horario":
+        // a tela passa a mostrar o vazio em vez de numero inventado (N007).
+        if (!pontos.length) {
+          throw new Error('Sem chamadas registradas para calcular o horario de sucesso.');
+        }
+        return pontos;
       } catch (error) {
         captureException(error, 'useHourlySuccessProbability');
         throw error;
