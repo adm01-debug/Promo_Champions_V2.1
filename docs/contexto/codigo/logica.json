@@ -1,11 +1,11 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 125,
+ "total": 126,
  "por_camada": {
   "config": 4,
   "integrations": 4,
-  "lib": 103,
+  "lib": 104,
   "python": 4,
   "services": 6,
   "utils": 4
@@ -1278,6 +1278,29 @@
    "orfao": false
   },
   {
+   "arquivo": "src/lib/erroLegivel.ts",
+   "camada": "lib",
+   "exports": [
+    "erroLegivel"
+   ],
+   "export_default": null,
+   "linhas": 26,
+   "tabelas": [],
+   "rpcs": [],
+   "edges": [],
+   "env": [],
+   "externos": [],
+   "zod_schemas": 0,
+   "flags": [],
+   "papeis": [],
+   "usado_por": 2,
+   "usado_por_modulos": [
+    "lib"
+   ],
+   "coberto_por_testes": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/lib/errorTracking.ts",
    "camada": "lib",
    "exports": [
@@ -1286,7 +1309,7 @@
     "initErrorTracking"
    ],
    "export_default": null,
-   "linhas": 335,
+   "linhas": 332,
    "tabelas": [
     "error_logs"
    ],
@@ -3085,11 +3108,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 19,
+   "usado_por": 31,
    "usado_por_modulos": [
     "components/analytics",
+    "components/competitive",
     "components/dashboard",
+    "components/sdr",
     "hooks",
+    "hooks/activities",
     "hooks/bi",
     "hooks/crm",
     "hooks/dashboard",

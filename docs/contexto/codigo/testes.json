@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 861,
+ "total": 862,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 688
+  "unit": 689
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 670
+   "arquivos": 671
   },
   {
    "padrao": "tests/",
@@ -2952,7 +2952,7 @@
   {
    "arquivo": "src/hooks/bi/useChurnOverdueBySeller.test.tsx",
    "tipo": "unit",
-   "linhas": 64,
+   "linhas": 71,
    "testa": [
     "src/hooks/bi/useChurnOverdueBySeller.ts"
    ],
@@ -3175,7 +3175,7 @@
   {
    "arquivo": "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
    "tipo": "unit",
-   "linhas": 79,
+   "linhas": 82,
    "testa": [
     "src/hooks/dashboard/useDashboardKPIsPeriod.ts",
     "src/integrations/supabase/client.ts"
@@ -3194,7 +3194,7 @@
   {
    "arquivo": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
    "tipo": "unit",
-   "linhas": 129,
+   "linhas": 131,
    "testa": [
     "src/hooks/dashboard/useROIDashboard.ts"
    ],
@@ -4082,11 +4082,11 @@
   {
    "arquivo": "src/hooks/useLeadScoring.test.tsx",
    "tipo": "unit",
-   "linhas": 141,
+   "linhas": 188,
    "testa": [
     "src/hooks/useLeadScoring.ts"
    ],
-   "casos": 2
+   "casos": 3
   },
   {
    "arquivo": "src/hooks/useLoginRateLimiter.test.tsx",
@@ -4572,6 +4572,15 @@
    "casos": 7
   },
   {
+   "arquivo": "src/lib/erroLegivel.test.ts",
+   "tipo": "unit",
+   "linhas": 31,
+   "testa": [
+    "src/lib/erroLegivel.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/lib/excelExporter.zipslip.test.ts",
    "tipo": "unit",
    "linhas": 87,
@@ -5013,9 +5022,9 @@
   {
    "arquivo": "src/lib/supabase/pagination-guard.test.ts",
    "tipo": "unit",
-   "linhas": 112,
+   "linhas": 170,
    "testa": [],
-   "casos": 11
+   "casos": 14
   },
   {
    "arquivo": "src/lib/usageAnalytics.test.ts",
@@ -7482,6 +7491,7 @@
   "src/lib/date.ts": 1,
   "src/lib/demonstracao.ts": 2,
   "src/lib/draftMigration.ts": 1,
+  "src/lib/erroLegivel.ts": 1,
   "src/lib/experiments/atribuicao.ts": 2,
   "src/lib/experiments/registroDeDecisao.ts": 1,
   "src/lib/gamification.ts": 4,

@@ -102,7 +102,7 @@
     "App"
    ],
    "export_default": "App",
-   "linhas": 175,
+   "linhas": 176,
    "dominio": null,
    "hooks_locais": [],
    "tabelas": [],
@@ -1998,7 +1998,7 @@
     "ActivityHeatmap"
    ],
    "export_default": null,
-   "linhas": 286,
+   "linhas": 291,
    "dominio": "components/analytics",
    "hooks_locais": [
     "useAuth"
@@ -5009,7 +5009,7 @@
     "ActivityHeatmap"
    ],
    "export_default": null,
-   "linhas": 189,
+   "linhas": 194,
    "dominio": "components/competitive",
    "hooks_locais": [],
    "tabelas": [
@@ -7495,7 +7495,7 @@
     "ActivitiesTodayWidget"
    ],
    "export_default": null,
-   "linhas": 60,
+   "linhas": 69,
    "dominio": "components/dashboard",
    "hooks_locais": [
     "useAuth"
@@ -16107,7 +16107,7 @@
     "SDRConversionEvolution"
    ],
    "export_default": null,
-   "linhas": 315,
+   "linhas": 325,
    "dominio": "components/sdr",
    "hooks_locais": [],
    "tabelas": [
@@ -16125,7 +16125,7 @@
     "SDRConversionRanking"
    ],
    "export_default": null,
-   "linhas": 319,
+   "linhas": 328,
    "dominio": "components/sdr",
    "hooks_locais": [],
    "tabelas": [

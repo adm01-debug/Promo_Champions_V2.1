@@ -3,7 +3,7 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3546)",
+   "TypeScript (3548)",
    "SQL (1170)",
    "Markdown (322)",
    "JavaScript (98)",
@@ -1917,7 +1917,7 @@
    {
     "pacote": "@sentry/react",
     "servico": "Sentry",
-    "versao": "^11.27.0"
+    "versao": "^11.29.0"
    },
    {
     "pacote": "@supabase/supabase-js",

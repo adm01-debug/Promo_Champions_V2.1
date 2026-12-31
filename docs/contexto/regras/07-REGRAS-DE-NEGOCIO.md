@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d9c8466ea0` · branch `main` · 2026-12-31 22:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `5a46cf1547` · branch `main` · 2026-12-31 23:06 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5172,7 +5172,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5329 testes em 723 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5335 testes em 724 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5476,7 +5476,7 @@ _nenhum item encontrado_
 | `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 6 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
-| … +423 linhas — lista completa em `context.json` | | |
+| … +424 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

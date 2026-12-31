@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d9c8466ea0f1fbc51106da5c0591dd77b7030268",
+  "commit": "5a46cf1547d900550faa8ee34c0e3667b4f6c1ef",
   "branch": "main",
-  "data_commit": "2026-12-31T22:30:29Z",
+  "data_commit": "2026-12-31T20:05:17-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5a46cf1",
+    "data": "2026-12-31",
+    "assunto": "fix: lote sem banco - guard de paginacao, hooks paginados e deps (substitui #2007) (#2019)"
+   },
+   {
+    "sha": "f71642f",
+    "data": "2026-12-31",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2018)"
+   },
    {
     "sha": "d9c8466",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "4fcadd3",
     "data": "2026-12-30",
     "assunto": "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)"
-   },
-   {
-    "sha": "6fc14cb",
-    "data": "2026-12-30",
-    "assunto": "fix(conversacional): recomendação da objeção usa a categoria real (#1965)"
-   },
-   {
-    "sha": "4db5984",
-    "data": "2026-12-30",
-    "assunto": "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)"
    }
   ],
-  "arquivos_mudados_7d": 707,
+  "arquivos_mudados_7d": 724,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "pasta": "src/components/race",
@@ -157,7 +157,7 @@
    },
    {
     "pasta": "src/components/analytics",
-    "mudancas": 76
+    "mudancas": 77
    },
    {
     "pasta": "src/components/win-loss",
@@ -169,26 +169,26 @@
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 67
+    "mudancas": 68
    },
    {
     "pasta": "src/components/dashboard",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 57
    },
    {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 56
+    "pasta": "src/components/pipeline",
+    "mudancas": 54
    },
    {
-    "pasta": "src/components/pipeline",
+    "pasta": "src/integrations/supabase",
     "mudancas": 54
    },
    {
@@ -199,15 +199,15 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 118
+    "mudancas": 117
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 63
+    "mudancas": 64
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 49
+    "mudancas": 47
    },
    {
     "arquivo": "docs/API.md",
@@ -215,15 +215,15 @@
    },
    {
     "arquivo": "package.json",
-    "mudancas": 25
+    "mudancas": 26
    },
    {
     "arquivo": "package-lock.json",
-    "mudancas": 24
+    "mudancas": 25
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 17
+    "mudancas": 18
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
@@ -278,10 +278,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/routes/AppRoutes.tsx",
-    "mudancas": 7
-   },
-   {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
@@ -290,22 +286,26 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
+    "arquivo": "src/hooks/orders/useOrder.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.test.tsx",
     "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 336
+    "commits": 335
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 42
+    "commits": 43
    },
    {
     "autor": "dependabot[bot]",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5283,
-  "arquivos_codigo": 3648,
-  "linhas_codigo": 596514,
+  "arquivos_total": 5285,
+  "arquivos_codigo": 3650,
+  "linhas_codigo": 596792,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,7 +332,7 @@
   "tabelas": 470,
   "migrations": 1040,
   "cron_jobs": 81,
-  "testes": 861,
+  "testes": 862,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -656,11 +656,11 @@
   },
   "src/App.tsx": {
    "arquivos": 1,
-   "linhas": 175
+   "linhas": 176
   },
   "src/components": {
    "arquivos": 1633,
-   "linhas": 245199
+   "linhas": 245237
   },
   "src/config": {
    "arquivos": 7,
@@ -676,15 +676,15 @@
   },
   "src/hooks": {
    "arquivos": 797,
-   "linhas": 95303
+   "linhas": 95430
   },
   "src/integrations": {
    "arquivos": 5,
    "linhas": 29462
   },
   "src/lib": {
-   "arquivos": 182,
-   "linhas": 19512
+   "arquivos": 184,
+   "linhas": 19624
   },
   "src/main.tsx": {
    "arquivos": 1,
@@ -880,7 +880,7 @@
   },
   {
    "arquivo": "src/App.tsx",
-   "linha": 118,
+   "linha": 119,
    "tipo": "TODO",
    "texto": "componente motion respeitar o"
   },

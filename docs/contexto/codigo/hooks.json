@@ -594,7 +594,7 @@
     "useActivityGoals",
     "useUpsertActivityGoal"
    ],
-   "linhas": 206,
+   "linhas": 213,
    "dominio": "hooks/activities",
    "tabelas": [
     "activities",
@@ -628,7 +628,7 @@
    "hooks_exportados": [
     "useActivityQualityScore"
    ],
-   "linhas": 117,
+   "linhas": 125,
    "dominio": "hooks/activities",
    "tabelas": [
     "activities",
@@ -2049,7 +2049,7 @@
    "hooks_exportados": [
     "useChurnOverdueBySeller"
    ],
-   "linhas": 78,
+   "linhas": 88,
    "dominio": "hooks/bi",
    "tabelas": [
     "salespeople",
@@ -2093,7 +2093,7 @@
    "hooks_exportados": [
     "useChurnTaskCompletion"
    ],
-   "linhas": 70,
+   "linhas": 81,
    "dominio": "hooks/bi",
    "tabelas": [
     "tasks"
@@ -4313,7 +4313,7 @@
    "hooks_exportados": [
     "useDashboardKPIsPeriod"
    ],
-   "linhas": 389,
+   "linhas": 400,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "daily_metrics",
@@ -4522,7 +4522,7 @@
    "hooks_exportados": [
     "useROIDashboard"
    ],
-   "linhas": 275,
+   "linhas": 284,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "activities",
@@ -12007,7 +12007,7 @@
     "useLeadScores",
     "useLeadScoring"
    ],
-   "linhas": 325,
+   "linhas": 337,
    "dominio": "hooks",
    "tabelas": [
     "clients",

@@ -87,6 +87,7 @@
    "src/contexts/GamificationProvider.tsx",
    "src/contexts/I18nContext.tsx",
    "src/hooks/useQueryPerformance.ts",
+   "src/lib/erroLegivel.ts",
    "src/lib/errorTracking.ts",
    "src/routes/AppRoutes.tsx"
   ],
@@ -1023,6 +1024,7 @@
    "src/components/ui/tooltip.tsx",
    "src/contexts/AuthContext.tsx",
    "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts",
    "src/lib/utils.ts"
   ],
   "src/components/analytics/ActivityOutcomesChart.tsx": [
@@ -2463,6 +2465,7 @@
    "src/components/ui/card.tsx",
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts",
    "src/lib/utils.ts"
   ],
   "src/components/competitive/ArenaCategoryHub.tsx": [
@@ -3717,7 +3720,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/skeleton.tsx",
    "src/contexts/AuthContext.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/components/dashboard/widgets/ActivityQualityWidget.tsx": [
    "src/components/ui/card.tsx",
@@ -7746,7 +7750,8 @@
    "src/components/ui/card.tsx",
    "src/components/ui/select.tsx",
    "src/components/ui/skeleton.tsx",
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/components/sdr/SDRConversionRanking.tsx": [
    "src/components/ui/avatar.tsx",
@@ -7757,6 +7762,7 @@
    "src/constants/index.ts",
    "src/hooks/useSDRMetrics.ts",
    "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts",
    "src/lib/utils.ts"
   ],
   "src/components/sdr/SDRDashboard.tsx": [
@@ -9532,10 +9538,12 @@
    "src/utils/dateHelpers.ts"
   ],
   "src/hooks/activities/useActivityGoals.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/activities/useActivityQualityScore.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/activities/useSDRAlertConfigs.ts": [
    "src/hooks/activities/sdrAlertConfigsHelpers.ts",
@@ -9753,10 +9761,12 @@
   ],
   "src/hooks/bi/useChurnOverdueBySeller.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/supabase/chunkedIn.ts"
+   "src/lib/supabase/chunkedIn.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/bi/useChurnTaskCompletion.ts": [
-   "src/integrations/supabase/client.ts"
+   "src/integrations/supabase/client.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/bi/useClientBI.ts": [
    "src/integrations/supabase/client.ts",
@@ -10072,6 +10082,7 @@
    "src/constants/index.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/date.ts",
+   "src/lib/supabase/fetchAllRows.ts",
    "src/lib/supabase/realtime.ts"
   ],
   "src/hooks/dashboard/useDashboardLayout.ts": [
@@ -10110,7 +10121,8 @@
    "src/hooks/sales/useCommissionRate.ts",
    "src/integrations/supabase/client.ts",
    "src/lib/comissao.ts",
-   "src/lib/roiPremissas.ts"
+   "src/lib/roiPremissas.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/deal-intelligence/useAtRiskDeals.ts": [
    "src/constants/index.ts",
@@ -11202,7 +11214,8 @@
   ],
   "src/hooks/useLeadScoring.ts": [
    "src/integrations/supabase/client.ts",
-   "src/lib/supabase/chunkedIn.ts"
+   "src/lib/supabase/chunkedIn.ts",
+   "src/lib/supabase/fetchAllRows.ts"
   ],
   "src/hooks/useLeadSourceAnalysis.ts": [
    "src/constants/index.ts",
@@ -11819,6 +11832,7 @@
   "src/lib/errorTracking.ts": [
    "src/integrations/supabase/client.ts",
    "src/integrations/supabase/types.ts",
+   "src/lib/erroLegivel.ts",
    "src/lib/sentryPrivacidade.ts"
   ],
   "src/lib/excelExporter.ts": [

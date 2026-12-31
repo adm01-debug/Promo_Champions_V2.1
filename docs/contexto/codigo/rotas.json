@@ -839,7 +839,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 80
+   "arquivos_puxados": 81
   },
   {
    "protegida": false,
@@ -4684,7 +4684,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 120
+   "arquivos_puxados": 121
   },
   {
    "protegida": false,
@@ -5524,7 +5524,7 @@
    "canais_realtime": [],
    "flags": [],
    "papeis": [],
-   "arquivos_puxados": 62
+   "arquivos_puxados": 63
   },
   {
    "protegida": false,
@@ -5977,7 +5977,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 103
+   "arquivos_puxados": 104
   },
   {
    "protegida": false,
@@ -6992,7 +6992,7 @@
     "sdr",
     "status"
    ],
-   "arquivos_puxados": 134
+   "arquivos_puxados": 135
   },
   {
    "protegida": false,
@@ -10147,7 +10147,7 @@
     "closer",
     "sdr"
    ],
-   "arquivos_puxados": 31
+   "arquivos_puxados": 33
   },
   {
    "protegida": false,
@@ -10558,7 +10558,7 @@
     "button",
     "status"
    ],
-   "arquivos_puxados": 42
+   "arquivos_puxados": 43
   },
   {
    "protegida": false,
@@ -11390,7 +11390,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 66
+   "arquivos_puxados": 67
   },
   {
    "protegida": false,
@@ -12849,7 +12849,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 60
+   "arquivos_puxados": 61
   },
   {
    "protegida": false,
@@ -14931,7 +14931,7 @@
    "papeis": [
     "sdr"
    ],
-   "arquivos_puxados": 21
+   "arquivos_puxados": 23
   },
   {
    "protegida": false,
@@ -15530,7 +15530,7 @@
     "salesperson",
     "sdr"
    ],
-   "arquivos_puxados": 79
+   "arquivos_puxados": 80
   },
   {
    "protegida": false,

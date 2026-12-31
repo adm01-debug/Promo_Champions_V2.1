@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2891,
- "arestas": 11832,
+ "nos": 2892,
+ "arestas": 11846,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -315,14 +315,14 @@
    "importado_por": 111
   },
   {
+   "modulo": "lib/supabase",
+   "depende_de": 1,
+   "importado_por": 48
+  },
+  {
    "modulo": "contexts",
    "depende_de": 6,
    "importado_por": 42
-  },
-  {
-   "modulo": "lib/supabase",
-   "depende_de": 1,
-   "importado_por": 45
   },
   {
    "modulo": "hooks/sales",
@@ -360,14 +360,14 @@
    "importado_por": 21
   },
   {
+   "modulo": "components/sdr",
+   "depende_de": 21,
+   "importado_por": 2
+  },
+  {
    "modulo": "components/analytics",
    "depende_de": 17,
    "importado_por": 5
-  },
-  {
-   "modulo": "components/sdr",
-   "depende_de": 20,
-   "importado_por": 2
   },
   {
    "modulo": "types",
@@ -385,7 +385,7 @@
    "importado_por": 12
   },
   {
-   "modulo": "components/conversational",
+   "modulo": "components/competitive",
    "depende_de": 14,
    "importado_por": 4
   }
