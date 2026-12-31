@@ -8,8 +8,23 @@ name: Automação local
 on:
   pull_request:
     branches: [main]
+    # Só o que os contratos leem. Não é check obrigatório: fora daqui a execução nem nasce.
+    paths:
+      - 'scripts/**'
+      - '.github/**'
+      - '.husky/**'
+      - 'package.json'
+      - '*lock*'
+      - 'graphify.local.json'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '**/promo-tarefas/**'
   push:
     branches: [main]
+  # No push NAO se filtra por paths: este workflow tambem cria/atualiza a
+  # etiqueta `automacao-local-falhou` e fecha a issue de acompanhamento, entao
+  # o merge que conserta o defeito precisa roda-lo. Filtrando, o vermelho da
+  # main ficaria congelado, porque o arquivo do defeito raramente esta na lista.
   workflow_dispatch:
 
 permissions:
