@@ -1,6 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { subDays, format, startOfWeek, startOfMonth, parseISO } from 'date-fns';
+import {
+  subDays,
+  subMonths,
+  format,
+  startOfWeek,
+  startOfMonth,
+  parseISO,
+} from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 type Period = '7d' | '30d' | '90d';
@@ -70,7 +77,9 @@ export function useSalesChartData(period: Period) {
       } else {
         // Group by month (last 3 months)
         for (let i = 2; i >= 0; i--) {
-          const d = startOfMonth(subDays(now, i * 30));
+          // Recuar pelo calendario, nao em blocos de 30 dias: no dia 31 dois
+          // blocos caiam no mesmo mes e a serie perdia um ponto (CI da #1959).
+          const d = startOfMonth(subMonths(now, i));
           grouped.set(format(d, 'MMM', { locale: ptBR }), 0);
         }
         rows.forEach(r => {
