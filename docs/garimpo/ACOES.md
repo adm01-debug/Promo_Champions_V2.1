@@ -77,3 +77,22 @@ useSalesAssistantHelpers. Detalhe em `F3-apagados-sem-veredito.md` (grupo `G50-E
 
 Restam como `C`: item 2 (workflows `edge-functions-*`, dependem do dono) e as ordens de banco 1 e 3
 (as voltas foram na #1959; as duas copias identicas de migration seguem sem decisao).
+
+## Rodada de 31/12 (3) - cobertura de tela por perfil: medido, nao e C nem A
+
+`e2e/rls-policies.spec.ts` (28 testes de UI por perfil) foi apagado sem substituto; hoje provavelmente
+falharia, porque a UI de papel mudou (os 4 specs de RLS da main provam **dado**, nao **tela**). Antes de
+resgatar, medi o que aconteceria se o job de E2E de `.github/workflows/pr-checks.yml:594` fosse religado:
+o comentario ali registra "12 falhas reais" em `chromium-desktop` (18/12/2026, sem credencial).
+
+Medicao de 31/12/2026, banco descartavel com `supabase/schema.sql` (0 erros em duas passadas) e
+`npx playwright test --project=page-smoke` contra `vite` local:
+
+| Projeto | Resultado | Causa dominante |
+|---|---|---|
+| `page-smoke` | **151 passaram, 62 falharam, 3 pulados** | **37** `page.goto: Timeout 20000ms exceeded`; **16** `toBeVisible` sobre elemento inexistente; **6** `ERR_ABORTED`. Carga do computador no momento: **51,8** (pico 80) em 11 nucleos - 5 a 7x o normal |
+
+O numero de 18/12 (12 falhas) **nao se reproduz hoje**, mas a medicao nao e conclusiva: com essa carga o
+tempo de navegacao estoura e a contagem infla. **Religar o job exige repetir esta medicao com a carga
+normal** e corrigir o que sobrar. Nao e trabalho de codigo isolado; e medicao.
+
