@@ -33,7 +33,7 @@
    "scripts/inventario (5)"
   ],
   "docs": [
-   "docs (55)",
+   "docs (56)",
    "(raiz) (12)",
    ".github (2)"
   ]
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "docs: relatório da auditoria de branches de 31/12/2026 (#1981)",
    "feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)",
    "fix: traz o que só existia em branches antigas antes da limpeza (#1980)",
    "chore(docs): PENDENCIAS.md diz que os 13 secrets existem e os 3 workflows estao verdes (#1978)",
-   "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)",
-   "fix(teste): resgata o teste do envio parcial que sobrou fora da main (E376) (#1976)"
+   "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

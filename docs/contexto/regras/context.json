@@ -1,10 +1,10 @@
 {
  "meta": {
-  "sha": "571b9fca7a0073fb870713d453d249f945047486",
+  "sha": "72300c23c8e0829655a7f005f07efc7e0df97d10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 13:32 UTC",
-  "files_total": 5256,
+  "generated_at": "2026-12-31 14:25 UTC",
+  "files_total": 5257,
   "code_files": 4788,
   "code_lines": 695938
  },
@@ -425160,10 +425160,19 @@
   }
  },
  "git": {
-  "sha": "571b9fca7a0073fb870713d453d249f945047486",
+  "sha": "72300c23c8e0829655a7f005f07efc7e0df97d10",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "72300c2",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "docs: relatório da auditoria de branches de 31/12/2026 (#1981)",
+    "files": [
+     "docs/auditoria-branches-261231.md"
+    ]
+   },
    {
     "sha": "571b9fc",
     "date": "2026-12-31",
@@ -425479,22 +425488,12 @@
      "docs/garimpo/F3-apagados-sem-veredito.md",
      "docs/garimpo/INVENTARIO.md"
     ]
-   },
-   {
-    "sha": "45c3d16",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1950)",
-    "files": [
-     "src/integrations/supabase/types.ts",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    5
+    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425525,8 +425524,8 @@
     2
    ],
    [
-    "src/integrations/supabase/types.ts",
-    2
+    "docs/auditoria-branches-261231.md",
+    1
    ],
    [
     ".env.example",

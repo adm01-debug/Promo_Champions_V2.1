@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "571b9fca7a0073fb870713d453d249f945047486",
+  "commit": "72300c23c8e0829655a7f005f07efc7e0df97d10",
   "branch": "main",
-  "data_commit": "2026-12-31T10:14:09-03:00",
+  "data_commit": "2026-12-31T10:17:14-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "72300c2",
+    "data": "2026-12-31",
+    "assunto": "docs: relatório da auditoria de branches de 31/12/2026 (#1981)"
+   },
    {
     "sha": "571b9fc",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "f80f56b",
     "data": "2026-12-30",
     "assunto": "Nomes e tamanhos do kit personalizado no pedido (#1944)"
-   },
-   {
-    "sha": "a0d4af8",
-    "data": "2026-12-30",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)"
    }
   ],
-  "arquivos_mudados_7d": 630,
+  "arquivos_mudados_7d": 631,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5251,
+  "arquivos_total": 5252,
   "arquivos_codigo": 3630,
   "linhas_codigo": 594738,
   "rotas": 189,
@@ -335,7 +335,7 @@
   "testes": 847,
   "workflows": 35,
   "scripts": 91,
-  "docs_md": 320
+  "docs_md": 321
  },
  "por_pasta": {
   "commitlint.config.js": {

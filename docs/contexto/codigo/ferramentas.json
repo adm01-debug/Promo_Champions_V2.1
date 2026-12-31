@@ -5,7 +5,7 @@
   "linguagens": [
    "TypeScript (3528)",
    "SQL (1158)",
-   "Markdown (320)",
+   "Markdown (321)",
    "JavaScript (98)",
    "JSON (41)",
    "YAML (37)",
@@ -1587,6 +1587,11 @@
    "arquivo": "docs/accessibility-checklist.md",
    "titulo": "♿ Accessibility Checklist — Promo Champions v2",
    "linhas": 100
+  },
+  {
+   "arquivo": "docs/auditoria-branches-261231.md",
+   "titulo": "Auditoria de branches — 31/12/2026",
+   "linhas": 228
   },
   {
    "arquivo": "docs/auditoria_enterprise_v5.md",
