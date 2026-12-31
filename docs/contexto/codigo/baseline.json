@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db25dc1c79de0894610765aeccf559b2d30a04a0",
+  "commit": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
   "branch": "main",
-  "data_commit": "2026-12-30T22:41:34-03:00",
+  "data_commit": "2026-12-30T22:54:54-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "9cc14c3",
+    "data": "2026-12-30",
+    "assunto": "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)"
+   },
    {
     "sha": "db25dc1",
     "data": "2026-12-30",
@@ -126,11 +131,6 @@
     "sha": "2376ac0",
     "data": "2026-12-30",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#1936)"
-   },
-   {
-    "sha": "63131d8",
-    "data": "2026-12-30",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1934)"
    }
   ],
   "arquivos_mudados_7d": 614,

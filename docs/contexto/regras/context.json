@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "db25dc1c79de0894610765aeccf559b2d30a04a0",
+  "sha": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 01:52 UTC",
+  "generated_at": "2026-12-31 02:17 UTC",
   "files_total": 5245,
   "code_files": 4777,
   "code_lines": 695220
@@ -424845,10 +424845,19 @@
   }
  },
  "git": {
-  "sha": "db25dc1c79de0894610765aeccf559b2d30a04a0",
+  "sha": "9cc14c3fbaadbf48b96be3152c4f28b71c485cb9",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "9cc14c3",
+    "date": "2026-12-30",
+    "author": "adm01-debug",
+    "subject": "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)",
+    "files": [
+     "docs/garimpo/INVENTARIO.md"
+    ]
+   },
    {
     "sha": "db25dc1",
     "date": "2026-12-30",
@@ -425256,28 +425265,12 @@
      "src/integrations/supabase/types.ts",
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "21b124c",
-    "date": "2026-12-29",
-    "author": "adm01-debug",
-    "subject": "[DDL] fix(seguranca): ninguem troca nem anonimiza dado de pessoa, nem administrador (379) (#1926)",
-    "files": [
-     "docs/API.md",
-     "inventario/estado/rotas.json",
-     "src/components/admin/JsonbPiiScanPanel.test.tsx",
-     "src/components/admin/JsonbPiiScanPanel.tsx",
-     "src/pages/AdminSolicitacoesTitular.execucaoDesligada.test.tsx",
-     "src/pages/AdminSolicitacoesTitular.tsx",
-     "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    15
+    14
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425292,7 +425285,7 @@
     5
    ],
    [
-    "inventario/estado/rotas.json",
+    "docs/garimpo/INVENTARIO.md",
     4
    ],
    [
@@ -425300,7 +425293,7 @@
     3
    ],
    [
-    "docs/garimpo/INVENTARIO.md",
+    "inventario/estado/rotas.json",
     3
    ],
    [
@@ -425332,10 +425325,6 @@
     2
    ],
    [
-    "docs/API.md",
-    2
-   ],
-   [
     "src/hooks/sales/useSalesChartData.ts",
     1
    ],
@@ -425353,6 +425342,10 @@
    ],
    [
     ".github/workflows/automation-local.yml",
+    1
+   ],
+   [
+    ".github/workflows/dependency-review.yml",
     1
    ]
   ]
