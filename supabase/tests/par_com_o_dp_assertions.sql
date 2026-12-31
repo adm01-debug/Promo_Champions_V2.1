@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (to_regclass('private.colaborador_dp') IS NOT NULL)::int
--- Asserções da migration 20270369000000 (o par com o Departamento Pessoal é confirmado pelo administrador).
+-- Asserções da migration 20270373000000 (o par com o Departamento Pessoal é confirmado pelo administrador).
 --
 -- Transacional (BEGIN ... ROLLBACK): não deixa dado. Feito para Postgres DESCARTÁVEL
 -- (supabase/postgres + supabase/schema.sql, duas passadas).
