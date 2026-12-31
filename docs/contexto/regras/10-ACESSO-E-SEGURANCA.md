@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `098f2f7c2f` · branch `main` · 2026-12-31 21:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da1a200552` · branch `main` · 2026-12-31 22:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -1248,7 +1248,7 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated, service_role | all | `r` |
 | grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir`, `pg_temp.tenta` |
 | grant | authenticated | all | `ids`, `resposta` |
-| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +491 |
+| grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +496 |
 | grant | authenticated | insert | `email_opt_outs` |
 | grant | authenticated | insert, update, delete, maintain | `channel_credentials` |
 | grant | authenticated | select | `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `salespeople_public`, `client_purchase_seasonality`, `coaching_impact_metrics`, `revenue_forecast_view`, `conversation_insights_summary`, `race_rivalries_view`, `mv_competitive_ranking`, `competitive_ranking`, `web_vitals_samples`, `web_vitals_p75_last7d` … +90 |

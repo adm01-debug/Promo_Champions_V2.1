@@ -1987,7 +1987,7 @@
   {
    "arquivo": "src/hooks/bi/useBISDRTransformers.ts",
    "hooks_exportados": [],
-   "linhas": 308,
+   "linhas": 313,
    "dominio": "hooks/bi",
    "tabelas": [],
    "rpcs": [],
@@ -1998,7 +1998,7 @@
    "usado_por_arquivos": [
     "src/hooks/bi/useBISDR.ts"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/bi/useBITopClients.ts",
@@ -4434,7 +4434,7 @@
    "hooks_exportados": [
     "useFunnelStatusCounts"
    ],
-   "linhas": 42,
+   "linhas": 58,
    "dominio": "hooks/dashboard",
    "tabelas": [
     "sales"
@@ -4449,7 +4449,7 @@
    "usado_por_arquivos": [
     "src/components/dashboard/FunnelChart.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/dashboard/useGoalsDashboard.ts",
@@ -6267,7 +6267,7 @@
     "src/pages/GamifiedProfilePage.tsx",
     "src/pages/RankingCompetitivo.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/gamification/useWeeklyChallenges.ts",
@@ -10794,7 +10794,7 @@
     "useRecentClosedDeals",
     "useTopClosers"
    ],
-   "linhas": 301,
+   "linhas": 304,
    "dominio": "hooks",
    "tabelas": [
     "sales",
@@ -10817,7 +10817,7 @@
     "src/components/closer/TopClosersRanking.tsx",
     "src/pages/CloserDashboard.tsx"
    ],
-   "coberto_por_testes": 1
+   "coberto_por_testes": 2
   },
   {
    "arquivo": "src/hooks/useClosingTime.ts",
@@ -11019,7 +11019,7 @@
     "src/components/dashboard/modules/IntelligenceModule.tsx",
     "src/pages/Competencias.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useCompetitiveChat.ts",
@@ -13225,7 +13225,7 @@
    "hooks_exportados": [
     "useRegistrarPerda"
    ],
-   "linhas": 132,
+   "linhas": 148,
    "dominio": "hooks",
    "tabelas": [
     "sales"
@@ -13529,7 +13529,7 @@
     "useProspectingFunnel",
     "useSDRMetrics"
    ],
-   "linhas": 335,
+   "linhas": 338,
    "dominio": "hooks",
    "tabelas": [
     "lead_scores",
@@ -13553,7 +13553,7 @@
     "src/lib/sdrExport.ts",
     "src/pages/SDRDashboard.tsx"
    ],
-   "coberto_por_testes": 2
+   "coberto_por_testes": 3
   },
   {
    "arquivo": "src/hooks/useSecurityAlertNotifications.ts",
@@ -13688,7 +13688,7 @@
    "hooks_exportados": [
     "useSessionManagement"
    ],
-   "linhas": 391,
+   "linhas": 422,
    "dominio": "hooks",
    "tabelas": [
     "active_sessions"
@@ -14816,7 +14816,7 @@
    "hooks_exportados": [
     "useInsightsImpact"
    ],
-   "linhas": 97,
+   "linhas": 99,
    "dominio": "hooks/win-loss",
    "tabelas": [
     "win_loss_analyses",

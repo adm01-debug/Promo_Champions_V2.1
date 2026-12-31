@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 849,
+ "total": 858,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 678
+  "unit": 686
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 660
+   "arquivos": 668
   },
   {
    "padrao": "tests/",
@@ -782,6 +782,16 @@
    "linhas": 64,
    "testa": [
     "src/components/assistant/DealChatHistory.tsx"
+   ],
+   "casos": 2
+  },
+  {
+   "arquivo": "src/components/assistant/negocioEncerrado.test.tsx",
+   "tipo": "unit",
+   "linhas": 45,
+   "testa": [
+    "src/components/assistant/DealPreviewCard.tsx",
+    "src/components/assistant/dealRiskCalculator.ts"
    ],
    "casos": 2
   },
@@ -1561,6 +1571,18 @@
    "linhas": 76,
    "testa": [
     "src/components/gamification/LeagueHistoryCard.tsx"
+   ],
+   "casos": 3
+  },
+  {
+   "arquivo": "src/components/gamification/nivelMaximo.test.tsx",
+   "tipo": "unit",
+   "linhas": 60,
+   "testa": [
+    "src/components/competitive/GamifiedProfile.tsx",
+    "src/components/gamification/LevelBadge.tsx",
+    "src/components/sdr/SDRAchievementTracker.tsx",
+    "src/hooks/gamification/useSalespersonXP.ts"
    ],
    "casos": 3
   },
@@ -2584,6 +2606,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/components/vendedor/VendedorBottomRow.test.tsx",
+   "tipo": "unit",
+   "linhas": 30,
+   "testa": [
+    "src/components/vendedor/VendedorBottomRow.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/components/vendedores/GoalEditDialog.test.tsx",
    "tipo": "unit",
    "linhas": 88,
@@ -2627,6 +2658,15 @@
    "linhas": 49,
    "testa": [
     "src/components/win-loss/InsightCreateTaskModal.tsx"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/components/win-loss/InsightsImpactPanel.test.tsx",
+   "tipo": "unit",
+   "linhas": 64,
+   "testa": [
+    "src/components/win-loss/InsightsImpactPanel.tsx"
    ],
    "casos": 1
   },
@@ -2731,9 +2771,9 @@
   {
    "arquivo": "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
    "tipo": "unit",
-   "linhas": 77,
+   "linhas": 81,
    "testa": [],
-   "casos": 5
+   "casos": 6
   },
   {
    "arquivo": "src/hooks/activities/useActivities.test.tsx",
@@ -2774,7 +2814,7 @@
   {
    "arquivo": "src/hooks/admin/useDeletedRecords.test.tsx",
    "tipo": "unit",
-   "linhas": 151,
+   "linhas": 166,
    "testa": [
     "src/hooks/admin/useDeletedRecords.ts"
    ],
@@ -3129,6 +3169,15 @@
    "testa": [
     "src/hooks/dashboard/useDashboardKPIsPeriod.ts",
     "src/integrations/supabase/client.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/hooks/dashboard/useFunnelStatusCounts.test.tsx",
+   "tipo": "unit",
+   "linhas": 74,
+   "testa": [
+    "src/hooks/dashboard/useFunnelStatusCounts.ts"
    ],
    "casos": 1
   },
@@ -3837,6 +3886,17 @@
    "casos": 4
   },
   {
+   "arquivo": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+   "tipo": "unit",
+   "linhas": 84,
+   "testa": [
+    "src/hooks/bi/useBISDRTransformers.ts",
+    "src/hooks/useCompetencyData.ts",
+    "src/hooks/useSDRMetrics.ts"
+   ],
+   "casos": 3
+  },
+  {
    "arquivo": "src/hooks/useAutoAwardBonuses.test.tsx",
    "tipo": "unit",
    "linhas": 121,
@@ -3870,6 +3930,15 @@
    "linhas": 70,
    "testa": [
     "src/hooks/useClientsNeedingContact.ts"
+   ],
+   "casos": 1
+  },
+  {
+   "arquivo": "src/hooks/useCloserMetrics.test.tsx",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/hooks/useCloserMetrics.ts"
    ],
    "casos": 1
   },
@@ -4163,11 +4232,11 @@
   {
    "arquivo": "src/hooks/useRegistrarPerda.test.ts",
    "tipo": "unit",
-   "linhas": 180,
+   "linhas": 202,
    "testa": [
     "src/hooks/useRegistrarPerda.ts"
    ],
-   "casos": 9
+   "casos": 10
   },
   {
    "arquivo": "src/hooks/useRunRateProjection.test.ts",
@@ -4190,9 +4259,9 @@
   {
    "arquivo": "src/hooks/useSessionManagement.sessao.test.ts",
    "tipo": "unit",
-   "linhas": 87,
+   "linhas": 110,
    "testa": [],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/hooks/useSLATracking.test.ts",
@@ -4459,11 +4528,11 @@
   {
    "arquivo": "src/lib/csvImportParser.test.ts",
    "tipo": "unit",
-   "linhas": 140,
+   "linhas": 167,
    "testa": [
     "src/lib/csvImportParser.ts"
    ],
-   "casos": 13
+   "casos": 16
   },
   {
    "arquivo": "src/lib/customerSuccess/saudeDoClienteV2.test.ts",
@@ -4520,11 +4589,11 @@
   {
    "arquivo": "src/lib/gamification.test.ts",
    "tipo": "unit",
-   "linhas": 100,
+   "linhas": 106,
    "testa": [
     "src/lib/gamification.ts"
    ],
-   "casos": 15
+   "casos": 16
   },
   {
    "arquivo": "src/lib/helloWeb.test.ts",
@@ -5425,22 +5494,22 @@
   {
    "arquivo": "src/pages/GamifiedProfilePage.test.tsx",
    "tipo": "unit",
-   "linhas": 241,
+   "linhas": 251,
    "testa": [
     "src/hooks/gamification/useGamifiedProfile.ts",
     "src/hooks/gamification/useSalespersonXP.ts",
     "src/pages/GamifiedProfilePage.tsx"
    ],
-   "casos": 7
+   "casos": 8
   },
   {
    "arquivo": "src/pages/ImportExport.test.tsx",
    "tipo": "unit",
-   "linhas": 144,
+   "linhas": 186,
    "testa": [
     "src/pages/ImportExport.tsx"
    ],
-   "casos": 6
+   "casos": 8
   },
   {
    "arquivo": "src/pages/InactivityTriggers.test.tsx",
@@ -5619,6 +5688,15 @@
    "casos": 3
   },
   {
+   "arquivo": "src/pages/Vendedores.test.tsx",
+   "tipo": "unit",
+   "linhas": 54,
+   "testa": [
+    "src/pages/Vendedores.tsx"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/pages/WinLossAnalysisPage.test.tsx",
    "tipo": "unit",
    "linhas": 140,
@@ -5687,11 +5765,11 @@
   {
    "arquivo": "src/services/salesService.test.ts",
    "tipo": "unit",
-   "linhas": 291,
+   "linhas": 359,
    "testa": [
     "src/services/salesService.ts"
    ],
-   "casos": 13
+   "casos": 17
   },
   {
    "arquivo": "src/test/action-items-viram-tarefas.test.ts",
@@ -5867,11 +5945,12 @@
   {
    "arquivo": "src/test/sale-status.test.ts",
    "tipo": "unit",
-   "linhas": 44,
+   "linhas": 76,
    "testa": [
-    "src/constants/index.ts"
+    "src/constants/index.ts",
+    "supabase/functions/_shared/sale-statuses.ts"
    ],
-   "casos": 4
+   "casos": 5
   },
   {
    "arquivo": "src/test/security/accounts-delete-policy.test.ts",
@@ -6759,6 +6838,7 @@
   "supabase/tests/avisos_antigos_como_historico_assertions.sql",
   "supabase/tests/award_bonus_if_eligible_assertions.sql",
   "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+  "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
   "supabase/tests/cadence_tasks_status_check_assertions.sql",
   "supabase/tests/cancelamento_de_pedido_assertions.sql",
@@ -6928,7 +7008,9 @@
   "src/components/arena/EnhancedActivityCard.tsx": 1,
   "src/components/arena/progressoDaArena.ts": 1,
   "src/components/assistant/DealChatHistory.tsx": 1,
+  "src/components/assistant/DealPreviewCard.tsx": 1,
   "src/components/assistant/NudgeFeedbackCard.tsx": 1,
+  "src/components/assistant/dealRiskCalculator.ts": 1,
   "src/components/auth/AuthBackground.tsx": 1,
   "src/components/auth/AuthBrandPanel.tsx": 1,
   "src/components/auth/ProtectedRoute.tsx": 2,
@@ -6956,6 +7038,7 @@
   "src/components/competitive/BattleArena.tsx": 1,
   "src/components/competitive/EnhancedTVMode.tsx": 1,
   "src/components/competitive/FeatureComparison.tsx": 1,
+  "src/components/competitive/GamifiedProfile.tsx": 1,
   "src/components/competitive/GerenciarLigas.tsx": 1,
   "src/components/competitive/GerenciarPremios.tsx": 1,
   "src/components/competitive/ImprovementPlan.tsx": 1,
@@ -7015,6 +7098,7 @@
   "src/components/filters/nomeDoFiltro.ts": 1,
   "src/components/gamification/CelebrationOverlayProvider.tsx": 1,
   "src/components/gamification/LeagueHistoryCard.tsx": 1,
+  "src/components/gamification/LevelBadge.tsx": 1,
   "src/components/gamification/decidirCelebracao.ts": 1,
   "src/components/goals/TeamGoalProgress.tsx": 1,
   "src/components/intelligence/PipelineStrategicReview.tsx": 1,
@@ -7102,6 +7186,7 @@
   "src/components/sales/cadence/ContactFrequencyRules.tsx": 1,
   "src/components/sales/cadence/EliteCadenceAnalytics.tsx": 1,
   "src/components/sales/territorioDaVenda.ts": 1,
+  "src/components/sdr/SDRAchievementTracker.tsx": 1,
   "src/components/sdr/SDRAlertHistory.tsx": 1,
   "src/components/sdr/SDRCommandBar.tsx": 1,
   "src/components/security/BlockedRegionsPanel.tsx": 1,
@@ -7127,12 +7212,14 @@
   "src/components/vendedor/ClientContactAlertsWidget.tsx": 1,
   "src/components/vendedor/EligibleBonusesCard.tsx": 1,
   "src/components/vendedor/TelemetriaDoVendedorCard.tsx": 1,
+  "src/components/vendedor/VendedorBottomRow.tsx": 1,
   "src/components/vendedor/telemetriaHelpers.ts": 1,
   "src/components/vendedores/GoalEditDialog.tsx": 1,
   "src/components/webhooks/DominiosLiberadosPanel.tsx": 1,
   "src/components/win-loss/BroadcastSemAssinantePanel.tsx": 1,
   "src/components/win-loss/ExportPdfButton.tsx": 1,
   "src/components/win-loss/InsightCreateTaskModal.tsx": 1,
+  "src/components/win-loss/InsightsImpactPanel.tsx": 1,
   "src/components/win-loss/winLossFiltersHelpers.ts": 1,
   "src/components/winloss/CalibracaoPorEtapaPanel.tsx": 1,
   "src/components/winloss/LossCoachingPanel.tsx": 1,
@@ -7164,6 +7251,7 @@
   "src/hooks/auth/useMfaEnforcement.ts": 1,
   "src/hooks/automation/useAutomationWorkflows.ts": 2,
   "src/hooks/bi/useABCAnalysis.ts": 1,
+  "src/hooks/bi/useBISDRTransformers.ts": 1,
   "src/hooks/bi/useBITopClients.ts": 1,
   "src/hooks/bi/useChurnOverdueBySeller.ts": 1,
   "src/hooks/bi/useClientVsIndustry.ts": 1,
@@ -7199,6 +7287,7 @@
   "src/hooks/customer-success/useRenewalsQbr.ts": 2,
   "src/hooks/dashboard/useDashboardKPIs.ts": 1,
   "src/hooks/dashboard/useDashboardKPIsPeriod.ts": 2,
+  "src/hooks/dashboard/useFunnelStatusCounts.ts": 1,
   "src/hooks/dashboard/useGoalsDashboard.ts": 1,
   "src/hooks/dashboard/useROIDashboard.ts": 1,
   "src/hooks/dashboard/velocidadeDoFunil.ts": 1,
@@ -7223,7 +7312,7 @@
   "src/hooks/gamification/useIncrementGoalProgress.ts": 2,
   "src/hooks/gamification/useLeagues.ts": 2,
   "src/hooks/gamification/usePrizeWheel.ts": 1,
-  "src/hooks/gamification/useSalespersonXP.ts": 1,
+  "src/hooks/gamification/useSalespersonXP.ts": 2,
   "src/hooks/gamification/useWeeklyChallenges.ts": 1,
   "src/hooks/gamification/useWeeklyRanking.ts": 1,
   "src/hooks/intelligence/useClientIntelligenceAlerts.ts": 1,
@@ -7291,10 +7380,11 @@
   "src/hooks/useAutoAwardBonuses.ts": 1,
   "src/hooks/useBackNavigation.ts": 1,
   "src/hooks/useClientsNeedingContact.ts": 1,
-  "src/hooks/useCloserMetrics.ts": 1,
+  "src/hooks/useCloserMetrics.ts": 2,
   "src/hooks/useCommissionBonuses.ts": 1,
   "src/hooks/useCommissionRules.ts": 1,
   "src/hooks/useCommissions.ts": 1,
+  "src/hooks/useCompetencyData.ts": 1,
   "src/hooks/useCriticalMoments.ts": 1,
   "src/hooks/useCustomerSuccess.ts": 2,
   "src/hooks/useDealProbability.ts": 1,
@@ -7330,7 +7420,7 @@
   "src/hooks/useRankNotifications.ts": 1,
   "src/hooks/useRegistrarPerda.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
-  "src/hooks/useSDRMetrics.ts": 2,
+  "src/hooks/useSDRMetrics.ts": 3,
   "src/hooks/useSLATracking.ts": 1,
   "src/hooks/useScrollRestoration.ts": 1,
   "src/hooks/useSyncedSetting.ts": 1,
@@ -7471,6 +7561,7 @@
   "src/pages/SequencesPage.tsx": 1,
   "src/pages/TeamActivityFeed.tsx": 1,
   "src/pages/VendedorDashboard.tsx": 1,
+  "src/pages/Vendedores.tsx": 1,
   "src/pages/WinLossAnalysisPage.tsx": 1,
   "src/pages/admin/AdminApostasPage.tsx": 1,
   "src/pages/admin/AdminCalendarioFeriadosPage.tsx": 1,
@@ -7516,6 +7607,7 @@
   "supabase/functions/_shared/promo-tarefas/versionamento.ts": 1,
   "supabase/functions/_shared/retry-policy.ts": 1,
   "supabase/functions/_shared/retry.ts": 1,
+  "supabase/functions/_shared/sale-statuses.ts": 1,
   "supabase/functions/_shared/webhook-validator.ts": 4,
   "supabase/functions/_shared/winloss-contract.ts": 1,
   "supabase/functions/analyze-win-loss/index.ts": 1,
@@ -7657,7 +7749,6 @@
    "src/pages/TopProductsRanking.tsx",
    "src/pages/UsageAnalytics.tsx",
    "src/pages/Vendas.tsx",
-   "src/pages/Vendedores.tsx",
    "src/pages/VictoryFeedPage.tsx",
    "src/pages/WebhooksPage.tsx",
    "src/pages/WinLossIntelligence.tsx",
@@ -7728,7 +7819,6 @@
    "src/hooks/bi/useBIFilters.ts",
    "src/hooks/bi/useBIGestor.ts",
    "src/hooks/bi/useBISDR.ts",
-   "src/hooks/bi/useBISDRTransformers.ts",
    "src/hooks/bi/useBIVendedor.ts",
    "src/hooks/bi/useChurnPeriodPreference.ts",
    "src/hooks/bi/useChurnTaskCompletion.ts",
@@ -7787,7 +7877,6 @@
    "src/hooks/dashboard/useDashboardPriorities.ts",
    "src/hooks/dashboard/useDashboardRedirect.ts",
    "src/hooks/dashboard/useFunnelData.ts",
-   "src/hooks/dashboard/useFunnelStatusCounts.ts",
    "src/hooks/dashboard/useIntelligenceZones.ts",
    "src/hooks/deal-intelligence/useAtRiskDeals.ts",
    "src/hooks/deal-intelligence/useCommitteeCoverage.ts",
@@ -7953,7 +8042,6 @@
    "src/hooks/useCoachingIntelligence.ts",
    "src/hooks/useCombo.ts",
    "src/hooks/useCommissionBonusAwards.ts",
-   "src/hooks/useCompetencyData.ts",
    "src/hooks/useCompetitiveChat.ts",
    "src/hooks/useCompetitiveRanking.ts",
    "src/hooks/useCompetitiveSeasons.ts",

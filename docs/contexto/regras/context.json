@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
+  "sha": "da1a200552466839f1ca9b09556da288ac719c54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 21:40 UTC",
-  "files_total": 5263,
-  "code_files": 4794,
-  "code_lines": 696194
+  "generated_at": "2026-12-31 22:20 UTC",
+  "files_total": 5274,
+  "code_files": 4805,
+  "code_lines": 697505
  },
  "version": "1.3.2",
- "facts_hash": "a183c02fbe7cee10",
+ "facts_hash": "64e1b70d8f721537",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1853,
+   ".tsx": 1861,
    ".ts": 1674,
-   ".sql": 1164,
+   ".sql": 1167,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -59447,7 +59447,7 @@
     "args": "start_date date, end_date date",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE result jsonb; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; WITH period_sales AS ( SELECT amount, is_first_sale FROM public.sales WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC' AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC' AND deal_status = 'completed' ), period_metrics AS ( SELECT new_clients, conversion_rate FROM public.daily_metrics WHERE date >= start_date AND date <= end_date ) SELECT jsonb_build_object( 'totalRevenue', COALESCE(SUM(amount), 0), 'totalSales', COUNT(*), 'firstSaleRevenue', COALESCE(SUM(CASE WHEN is_first_sale THEN amount ELSE 0 END), 0), 'recurringRevenue', COALES …",
@@ -62720,7 +62720,7 @@
     "args": "p_desde timestamp with time zone",
     "returns": "TABLE(dia date, semana date, mes date, receita numeric, vendas bigint)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.created_at::date AS dia, date_trunc('week', s.created_at)::date AS semana, date_trunc('month', s.created_at)::date AS mes, sum(COALESCE(s.amount, 0)) AS receita, count(*) AS vendas FROM public.sales s WHERE s.status IN ('completed', 'won', 'closed') AND s.created_at >= p_desde GROUP BY 1, 2, 3",
@@ -62733,7 +62733,7 @@
     "args": "p_desde timestamp with time zone, p_ate timestamp with time zone, p_limit integer DEFAULT 10",
     "returns": "TABLE(tipo text, rotulo text, empresa text, receita numeric, pedidos bigint)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "WITH ganhas AS ( SELECT s.client_name, s.amount, lower(s.client_name) AS nome_normalizado FROM public.sales s WHERE s.status IN ('completed', 'won', 'closed') AND s.created_at >= p_desde AND s.created_at <= p_ate AND s.client_name IS NOT NULL ), por_cliente AS ( SELECT g.client_name AS rotulo, max(NULLIF(c.company, '')) AS empresa, sum(COALESCE(g.amount, 0)) AS receita, count(*) AS pedidos FROM ganhas g LEFT JOIN public.clients c ON lower(c.name) = g.nome_normalizado GROUP BY g.client_name ), por_empresa AS ( SELECT COALESCE(max(NULLIF(c.company, '')), 'Sem empresa') AS rotulo, NULL::text AS empresa, sum(COALESCE(g.amount, 0)) AS receita, count(*) AS pedidos FROM ganhas g LEFT JOIN public.cl …",
@@ -62944,7 +62944,7 @@
     "args": "p_salesperson_ids uuid[] DEFAULT NULL::uuid[], p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuse …",
     "returns": "TABLE(vendedor_id uuid, status text, deals bigint, valor numeric)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.salesperson_id AS vendedor_id, s.status, count(*)::bigint AS deals, coalesce(sum(s.amount), 0)::numeric AS valor FROM public.sales s WHERE s.created_at >= coalesce(p_desde, '-infinity'::timestamptz) AND s.created_at <= coalesce(p_ate, 'infinity'::timestamptz) AND (p_salesperson_ids IS NULL OR s.salesperson_id = ANY (p_salesperson_ids)) AND (p_statuses IS NULL OR s.status = ANY (p_statuses)) GROUP BY s.salesperson_id, s.status;",
@@ -62957,7 +62957,7 @@
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.client_name AS cliente, s.salesperson_id AS vendedor_id, count(*)::bigint AS compras, coalesce(sum(s.amount), 0)::numeric AS valor FROM public.sales s WHERE s.closed_at >= coalesce(p_desde, '-infinity'::timestamptz) AND s.closed_at <= coalesce(p_ate, 'infinity'::timestamptz) AND s.status = ANY (p_statuses) AND s.client_name IS NOT NULL GROUP BY s.client_name, s.salesperson_id;",
@@ -87090,6 +87090,7 @@
    "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
    "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
    "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+   "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87111,6 +87112,7 @@
    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
    "supabase/tests/award_bonus_if_eligible_assertions.sql",
    "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+   "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
    "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
    "supabase/tests/cadence_tasks_status_check_assertions.sql",
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
@@ -87212,6 +87214,7 @@
    "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
    "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+   "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103193,6 +103196,46 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_por_periodo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_ganhas_por_cliente",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_por_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_top_clientes_do_periodo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
    },
    {
     "kind": "revoke",
@@ -122872,11 +122915,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "get_dashboard_kpis",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "get_deleted_records",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -123905,6 +123943,11 @@
     "function": "pedido_setores_ler",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "get_dashboard_kpis",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
    }
   ],
   "seed": [
@@ -131110,6 +131153,42 @@
      "record_successful_login_attempt"
     ],
     "deps_count": 86
+   },
+   {
+    "path": "",
+    "file": "src/pages/Vendedores.test.tsx",
+    "component": "Vendedores.test",
+    "tables_transitive": [
+     "achievements",
+     "blocked_ips",
+     "ip_whitelist",
+     "known_devices",
+     "league_members",
+     "leagues",
+     "login_attempts",
+     "ranking_notifications",
+     "rate_limit_logs",
+     "sales_goals",
+     "salespeople",
+     "salesperson_xp",
+     "user_roles",
+     "xp_history"
+    ],
+    "invokes_transitive": [
+     "admin-invite-user",
+     "ip-gate",
+     "notify-ranking-position",
+     "registrar-dispositivo-login"
+    ],
+    "rpc_transitive": [
+     "bi_vendas_por_status",
+     "fn_commission_rates_for_salespeople",
+     "is_ip_blocked",
+     "is_ip_whitelisted",
+     "record_failed_login_attempt",
+     "record_successful_login_attempt"
+    ],
+    "deps_count": 72
    },
    {
     "path": "",
@@ -140627,7 +140706,7 @@
     "file": ".github/workflows/types-sync.yml"
    }
   ],
-  "components_count": 1627,
+  "components_count": 1631,
   "hooks": [
    {
     "name": "useContacts",
@@ -145856,8 +145935,8 @@
   },
   {
    "module": "src/components",
-   "files": 1627,
-   "lines": 244754,
+   "files": 1631,
+   "lines": 245014,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146142,7 +146221,7 @@
   {
    "module": "src/constants",
    "files": 1,
-   "lines": 159,
+   "lines": 163,
    "tables": [],
    "exports": [
     "index.ts: CACHE_TIMES, PAGINATION, DEAL_STATUS, SaleStatus, SALE_STATUS_LABELS, WON_SALE_STATUSES"
@@ -146205,8 +146284,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 794,
-   "lines": 94922,
+   "files": 797,
+   "lines": 95269,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -146659,6 +146738,7 @@
     "src/hooks/salesRealtimeUtils.test.ts",
     "src/hooks/salesRealtimeUtils.ts",
     "src/hooks/sessionHelpers.ts",
+    "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
     "src/hooks/use-toast.ts",
     "src/hooks/useApiTokens.ts",
     "src/hooks/useAutoAwardBonuses.test.tsx",
@@ -146676,6 +146756,7 @@
     "src/hooks/useCircuitBreakerHistory.ts",
     "src/hooks/useClientsNeedingContact.test.tsx",
     "src/hooks/useClientsNeedingContact.ts",
+    "src/hooks/useCloserMetrics.test.tsx",
     "src/hooks/useCloserMetrics.ts",
     "src/hooks/useClosingTime.ts",
     "src/hooks/useCoachingIntelligence.ts",
@@ -146730,9 +146811,7 @@
     "src/hooks/useInventory.ts",
     "src/hooks/useKudos.ts",
     "src/hooks/useLeadAssignment.test.ts",
-    "src/hooks/useLeadAssignment.ts",
-    "src/hooks/useLeadEnrichment.ts",
-    "src/hooks/useLeadRouting.test.tsx"
+    "src/hooks/useLeadAssignment.ts"
    ]
   },
   {
@@ -146774,7 +146853,7 @@
   {
    "module": "src/lib",
    "files": 182,
-   "lines": 19464,
+   "lines": 19512,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -146948,8 +147027,8 @@
   },
   {
    "module": "src/pages",
-   "files": 256,
-   "lines": 59135,
+   "files": 257,
+   "lines": 59259,
    "tables": [
     "achievements",
     "activities",
@@ -147184,7 +147263,7 @@
   {
    "module": "src/services",
    "files": 11,
-   "lines": 1624,
+   "lines": 1699,
    "tables": [
     "achievements",
     "activities",
@@ -147241,7 +147320,7 @@
   {
    "module": "src/test",
    "files": 30,
-   "lines": 2832,
+   "lines": 2864,
    "tables": [
     "quotes",
     "sales"
@@ -147279,7 +147358,8 @@
     "src/integrations",
     "src/lib",
     "src/types",
-    "src/utils"
+    "src/utils",
+    "supabase/functions"
    ],
    "file_list": [
     "src/test/action-items-viram-tarefas.test.ts",
@@ -147394,7 +147474,7 @@
   {
    "module": "supabase/functions",
    "files": 498,
-   "lines": 97282,
+   "lines": 97286,
    "tables": [
     "_internal_secrets",
     "access_denied_logs",
@@ -147757,8 +147837,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1038,
-   "lines": 111331,
+   "files": 1039,
+   "lines": 111515,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -147875,8 +147955,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 102,
-   "lines": 11381,
+   "files": 103,
+   "lines": 11454,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147897,6 +147977,7 @@
     "supabase/tests/avisos_antigos_como_historico_assertions.sql",
     "supabase/tests/award_bonus_if_eligible_assertions.sql",
     "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+    "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
     "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
     "supabase/tests/cadence_tasks_status_check_assertions.sql",
     "supabase/tests/cancelamento_de_pedido_assertions.sql",
@@ -147961,14 +148042,13 @@
     "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
     "supabase/tests/sales_outbox_constraint_assertions.sql",
     "supabase/tests/sales_trigger_profile_assertions.sql",
-    "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
-    "supabase/tests/situacao_da_conta_assertions.sql"
+    "supabase/tests/sinal_e_modo_fiscal_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 13,
-   "lines": 732,
+   "files": 14,
+   "lines": 892,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147987,7 +148067,8 @@
     "supabase/volta/20270387000000_destino_finance_do_pedido_formalizado.volta.sql",
     "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql",
     "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
-    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
+    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
    ]
   },
   {
@@ -163550,10 +163631,6 @@
     "msg": ";\nimport { useReauthentication } from "
    },
    {
-    "file": "src/components/security/SessionManager.tsx",
-    "msg": ";\nimport { useSessionManagement } from "
-   },
-   {
     "file": "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
     "msg": " className="
    },
@@ -163680,6 +163757,10 @@
    {
     "file": "src/components/win-loss/ExportPdfButton.tsx",
     "msg": "A função não devolveu o relatório"
+   },
+   {
+    "file": "src/components/win-loss/InsightsImpactPanel.tsx",
+    "msg": " className="
    },
    {
     "file": "src/components/win-loss/ReplayInvocationsPanel.tsx",
@@ -165756,10 +165837,6 @@
    {
     "file": "src/pages/ImportExport.tsx",
     "msg": "${report.published} cadastrados no Singu, ${report.failed} falharam, ${report.skipped} ignorados"
-   },
-   {
-    "file": "src/pages/ImportExport.tsx",
-    "msg": "Arquivo vazio ou inválido"
    },
    {
     "file": "src/pages/ImportExport.tsx",
@@ -169342,6 +169419,10 @@
     "text": "agregações e campos de negócio."
    },
    {
+    "file": "src/lib/gamification.ts",
+    "text": "No nível máximo `maxXP` é Infinity: não há faixa a percorrer."
+   },
+   {
     "file": "src/lib/navigationGuard.ts",
     "text": "Deve ser instalada uma única vez pelo `NavigationGuardBridge`."
    },
@@ -169888,10 +169969,6 @@
    {
     "file": "src/services/knownDeviceService.ts",
     "text": "* NUNCA lança. É chamada no caminho do login, e falhar aqui não pode"
-   },
-   {
-    "file": "src/services/salesService.ts",
-    "text": "* ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */"
    },
    {
     "file": "src/types/index.ts",
@@ -171972,6 +172049,22 @@
    {
     "file": "supabase/migrations/20270368000000_item_sem_valor_nao_vira_pedido.sql",
     "text": "INTO q FROM public.quotes WHERE external_quote_id = p_external_quote_id AND deleted_at IS NULL LIMIT 1;"
+   },
+   {
+    "file": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+    "text": "FROM por_cliente ORDER BY receita DESC LIMIT p_limit"
+   },
+   {
+    "file": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+    "text": "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
+   },
+   {
+    "file": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+    "text": "FROM por_cliente ORDER BY receita DESC LIMIT p_limit"
+   },
+   {
+    "file": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+    "text": "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
    },
    {
     "file": "tests/migrations/authz_hardening_contract_test.ts",
@@ -198687,18 +198780,6 @@
     "kind": "filtra"
    },
    {
-    "file": "src/components/assistant/DealPreviewCard.tsx",
-    "field": "status",
-    "value": "closed_won",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/assistant/DealPreviewCard.tsx",
-    "field": "status",
-    "value": "closed_lost",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/assistant/MessageBubble.tsx",
     "field": "role",
     "value": "user",
@@ -198787,18 +198868,6 @@
     "field": "type",
     "value": "objections",
     "kind": "escreve"
-   },
-   {
-    "file": "src/components/assistant/dealRiskCalculator.ts",
-    "field": "status",
-    "value": "closed_won",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/assistant/dealRiskCalculator.ts",
-    "field": "status",
-    "value": "closed_lost",
-    "kind": "compara"
    },
    {
     "file": "src/components/atoms/SystemHealthBadge.tsx",
@@ -202287,24 +202356,6 @@
     "kind": "compara"
    },
    {
-    "file": "src/components/vendedor/VendedorBottomRow.tsx",
-    "field": "status",
-    "value": "pending",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/vendedor/VendedorBottomRow.tsx",
-    "field": "status",
-    "value": "cancelled",
-    "kind": "compara"
-   },
-   {
-    "file": "src/components/vendedor/VendedorBottomRow.tsx",
-    "field": "status",
-    "value": "pending",
-    "kind": "compara"
-   },
-   {
     "file": "src/components/vendedores/RankingGridItem.tsx",
     "field": "role",
     "value": "sdr",
@@ -202506,6 +202557,12 @@
     "file": "src/components/workflows/InspetorDeNo.tsx",
     "field": "tipo",
     "value": "action",
+    "kind": "compara"
+   },
+   {
+    "file": "src/constants/index.ts",
+    "field": "status",
+    "value": "archived",
     "kind": "compara"
    },
    {
@@ -204204,6 +204261,18 @@
     "file": "src/hooks/dashboard/useDashboardRedirect.ts",
     "field": "role",
     "value": "hybrid",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/dashboard/useFunnelStatusCounts.ts",
+    "field": "status",
+    "value": "lead",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/dashboard/useFunnelStatusCounts.ts",
+    "field": "status",
+    "value": "prospecting",
     "kind": "compara"
    },
    {
@@ -206729,6 +206798,18 @@
    {
     "file": "src/services/salesService.ts",
     "field": "status",
+    "value": "completed",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/salesService.ts",
+    "field": "status",
+    "value": "lost",
+    "kind": "compara"
+   },
+   {
+    "file": "src/services/salesService.ts",
+    "field": "status",
     "value": "lost",
     "kind": "filtra"
    },
@@ -207541,6 +207622,12 @@
     "field": "role",
     "value": "anon",
     "kind": "escreve"
+   },
+   {
+    "file": "supabase/functions/_shared/sale-statuses.ts",
+    "field": "status",
+    "value": "archived",
+    "kind": "compara"
    },
    {
     "file": "supabase/functions/_shared/sale-statuses.ts",
@@ -213968,7 +214055,7 @@
     "file": "src/components/assistant/dealRiskCalculator.ts",
     "name": "calculateRiskLevel",
     "params": "daysWithoutActivity: number | null, daysInStage: number | null, status: string",
-    "body": "const reasons: string[] = []; let riskScore = 0; if (status === 'closed_won' || status === 'closed_lost') { return { level: 'low', label: 'Concluído', color: 'text-muted-foreground', bgColor: 'bg-muted/50', icon: React.createElement(CheckCircle, { className: 'h-3.5 w-3.5' }), reasons: ['Deal já foi concluído'], action: { text: 'Deal finalizado - nenhuma ação necessária', icon: '✅' }, }; } if (daysWithoutActivity !== null) { if (daysWithoutActivity >= 14) { riskScore += 3; reasons.push(`${daysWit …"
+    "body": "const reasons: string[] = []; let riskScore = 0; if (!isOpenSaleStatus(status)) { return { level: 'low', label: 'Concluído', color: 'text-muted-foreground', bgColor: 'bg-muted/50', icon: React.createElement(CheckCircle, { className: 'h-3.5 w-3.5' }), reasons: ['Deal já foi concluído'], action: { text: 'Deal finalizado - nenhuma ação necessária', icon: '✅' }, }; } if (daysWithoutActivity !== null) { if (daysWithoutActivity >= 14) { riskScore += 3; reasons.push(`${daysWithoutActivity} dias sem ati …"
    },
    {
     "file": "src/components/bi/BIMetricCard.tsx",
@@ -214484,7 +214571,7 @@
     "file": "src/hooks/useSDRMetrics.ts",
     "name": "calculateMetrics",
     "params": "sales: Array<{ id: string; status: string }>, tasks: Array<{ id: string }>",
-    "body": "const totalLeads = sales.length; const qualifiedLeads = sales.filter(s => ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status) ).length; const meetingsScheduled = tasks.length; const schedulingRate = totalLeads > 0 ? (meetingsScheduled / totalLeads) * 100 : 0; let coldLeads = 0, warmLeads = 0, hotLeads = 0; sales.forEach(sale => { const score = scoreMap.get(sale.id) || 0; if (score >= 75) hotLeads++; else if (score >= 50) warmLeads++; else coldLeads++; }); const activeProspec …"
+    "body": "const totalLeads = sales.length; const qualifiedLeads = sales.filter(s => ['qualified', 'proposal', 'negotiation', ...WON_SALE_STATUSES].includes( s.status ) ).length; const meetingsScheduled = tasks.length; const schedulingRate = totalLeads > 0 ? (meetingsScheduled / totalLeads) * 100 : 0; let coldLeads = 0, warmLeads = 0, hotLeads = 0; sales.forEach(sale => { const score = scoreMap.get(sale.id) || 0; if (score >= 75) hotLeads++; else if (score >= 50) warmLeads++; else coldLeads++; }); const ac …"
    },
    {
     "file": "src/hooks/useSDRMetrics.ts",
@@ -217615,6 +217702,10 @@
     "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
    },
    {
+    "file": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+    "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -217673,6 +217764,10 @@
    {
     "file": "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
     "line": "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
+   },
+   {
+    "file": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+    "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    }
   ],
   "percents": [
@@ -221199,6 +221294,18 @@
     "name": "estado vazio explica quando a taxa vai aparecer"
    },
    {
+    "file": "src/components/assistant/negocioEncerrado.test.tsx",
+    "name": "assistente de vendas — negócio encerrado"
+   },
+   {
+    "file": "src/components/assistant/negocioEncerrado.test.tsx",
+    "name": "%s não recebe alerta de risco nem ação"
+   },
+   {
+    "file": "src/components/assistant/negocioEncerrado.test.tsx",
+    "name": "negócio aberto continua recebendo análise de risco"
+   },
+   {
     "file": "src/components/auth/reducedMotionAuth.test.tsx",
     "name": "prefers-reduced-motion na tela de login"
    },
@@ -223341,6 +223448,22 @@
    {
     "file": "src/components/gamification/decidirCelebracao.test.ts",
     "name": "NAO avisa sem vendedor identificado"
+   },
+   {
+    "file": "src/components/gamification/nivelMaximo.test.tsx",
+    "name": "nível máximo"
+   },
+   {
+    "file": "src/components/gamification/nivelMaximo.test.tsx",
+    "name": "perfil gamificado da arena mostra "
+   },
+   {
+    "file": "src/components/gamification/nivelMaximo.test.tsx",
+    "name": "destaque de SDR não fala em nível 21"
+   },
+   {
+    "file": "src/components/gamification/nivelMaximo.test.tsx",
+    "name": "selo do ranking não diz "
    },
    {
     "file": "src/components/goals/TeamGoalProgress.test.tsx",
@@ -225807,6 +225930,14 @@
     "name": "erro"
    },
    {
+    "file": "src/components/vendedor/VendedorBottomRow.test.tsx",
+    "name": "VendedorBottomRow — rótulo das vendas recentes"
+   },
+   {
+    "file": "src/components/vendedor/VendedorBottomRow.test.tsx",
+    "name": "%s aparece como %s"
+   },
+   {
     "file": "src/components/vendedor/telemetriaHelpers.test.ts",
     "name": "agruparSeries"
    },
@@ -225925,6 +226056,14 @@
    {
     "file": "src/components/win-loss/InsightCreateTaskModal.test.tsx",
     "name": "envia a prioridade escolhida no Select, não a derivada da severidade"
+   },
+   {
+    "file": "src/components/win-loss/InsightsImpactPanel.test.tsx",
+    "name": "InsightsImpactPanel"
+   },
+   {
+    "file": "src/components/win-loss/InsightsImpactPanel.test.tsx",
+    "name": "falha ao ler %s mostra erro e deixa tentar de novo"
    },
    {
     "file": "src/components/winloss/CalibracaoPorEtapaPanel.test.tsx",
@@ -226183,6 +226322,22 @@
     "name": "erro da RPC não estoura para o chamador"
    },
    {
+    "file": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+    "name": "vendas ganhas contam na qualificação"
+   },
+   {
+    "file": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+    "name": "useSDRMetrics"
+   },
+   {
+    "file": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+    "name": "useCompetencyData: qualificação e negociação"
+   },
+   {
+    "file": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+    "name": "transformBISDRData: qualificados e etapa Proposta do funil"
+   },
+   {
     "file": "src/hooks/useAutoAwardBonuses.test.tsx",
     "name": "useAutoAwardBonuses"
    },
@@ -226253,6 +226408,14 @@
    {
     "file": "src/hooks/useClientsNeedingContact.test.tsx",
     "name": "particiona a busca de contatos para carteiras grandes"
+   },
+   {
+    "file": "src/hooks/useCloserMetrics.test.tsx",
+    "name": "useCloserPipeline"
+   },
+   {
+    "file": "src/hooks/useCloserMetrics.test.tsx",
+    "name": "soma completed, won e closed na barra Fechados"
    },
    {
     "file": "src/hooks/useCriticalMoments.test.tsx",
@@ -226964,6 +227127,10 @@
    },
    {
     "file": "src/hooks/useRegistrarPerda.test.ts",
+    "name": "mantém a observação que a venda já tinha"
+   },
+   {
+    "file": "src/hooks/useRegistrarPerda.test.ts",
     "name": "zero linha com error null vira SEM_PERMISSAO"
    },
    {
@@ -227105,6 +227272,14 @@
    {
     "file": "src/hooks/useSessionManagement.sessao.test.ts",
     "name": "sem sessão a verificação cria, não desloga"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "encerrar a sessão atual ou invalidada sai só deste aparelho"
+   },
+   {
+    "file": "src/hooks/useSessionManagement.sessao.test.ts",
+    "name": "encerrar todas apaga as linhas antes de revogar no servidor"
    },
    {
     "file": "src/hooks/useSessionManagement.sessao.test.ts",
@@ -228633,6 +228808,14 @@
    {
     "file": "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
     "name": "deve buscar KPIs corretamente"
+   },
+   {
+    "file": "src/hooks/dashboard/useFunnelStatusCounts.test.tsx",
+    "name": "useFunnelStatusCounts"
+   },
+   {
+    "file": "src/hooks/dashboard/useFunnelStatusCounts.test.tsx",
+    "name": "agrupa topo e ganhas, ignora excluídas e lê além de 1000 linhas"
    },
    {
     "file": "src/hooks/dashboard/useROIDashboard.taxaDeComissao.test.tsx",
@@ -231464,6 +231647,18 @@
    },
    {
     "file": "src/lib/csvImportParser.test.ts",
+    "name": "recusa a linha com texto sobrando e devolve o numero do registro"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "aceita sobra so de vazios (separadores no fim da linha)"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
+    "name": "aceita arquivo de uma coluna, sem delimitador para detectar"
+   },
+   {
+    "file": "src/lib/csvImportParser.test.ts",
     "name": "validateImportRecord (etapa 129 / A-129)"
    },
    {
@@ -231573,6 +231768,10 @@
    {
     "file": "src/lib/gamification.test.ts",
     "name": "nível 20 (Onipotente) trata maxXP infinito"
+   },
+   {
+    "file": "src/lib/gamification.test.ts",
+    "name": "no nível máximo o progresso é 100%, não 0%"
    },
    {
     "file": "src/lib/gamification.test.ts",
@@ -235224,6 +235423,10 @@
    },
    {
     "file": "src/pages/GamifiedProfilePage.test.tsx",
+    "name": "no nível máximo não promete próximo nível nem mostra "
+   },
+   {
+    "file": "src/pages/GamifiedProfilePage.test.tsx",
     "name": "usuario sem vendedor vinculado ve o motivo, nao um perfil em branco"
    },
    {
@@ -235265,6 +235468,18 @@
    {
     "file": "src/pages/ImportExport.test.tsx",
     "name": "separa descarte por falta de nome e por contato invalido"
+   },
+   {
+    "file": "src/pages/ImportExport.test.tsx",
+    "name": "ImportExport - linha com colunas sobrando"
+   },
+   {
+    "file": "src/pages/ImportExport.test.tsx",
+    "name": "nao importa a linha torta e avisa na previa e na confirmacao"
+   },
+   {
+    "file": "src/pages/ImportExport.test.tsx",
+    "name": "diz o motivo quando todas as linhas sao recusadas"
    },
    {
     "file": "src/pages/InactivityTriggers.test.tsx",
@@ -235581,6 +235796,14 @@
    {
     "file": "src/pages/VendedorDashboard.test.tsx",
     "name": "com UUID válido consulta o vendedor e mostra "
+   },
+   {
+    "file": "src/pages/Vendedores.test.tsx",
+    "name": "Vendedores"
+   },
+   {
+    "file": "src/pages/Vendedores.test.tsx",
+    "name": "no nível máximo repassa xpToNext 0 ao cartão, sem trocar por 100"
    },
    {
     "file": "src/pages/WinLossAnalysisPage.test.tsx",
@@ -236417,6 +236640,18 @@
    {
     "file": "src/services/salesService.test.ts",
     "name": "usa sale.status como statusLabel quando status não está no mapa"
+   },
+   {
+    "file": "src/services/salesService.test.ts",
+    "name": "salesService.getSalesPage — filtro de status"
+   },
+   {
+    "file": "src/services/salesService.test.ts",
+    "name": "lista padrão esconde só as perdidas; canceladas continuam visíveis"
+   },
+   {
+    "file": "src/services/salesService.test.ts",
+    "name": "demais filtros continuam por igualdade"
    },
    {
     "file": "src/test/action-items-viram-tarefas.test.ts",
@@ -260437,7 +260672,7 @@
     "args": "start_date date, end_date date",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "DECLARE result jsonb; BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; WITH period_sales AS ( SELECT amount, is_first_sale FROM public.sales WHERE created_at >= start_date::timestamp AT TIME ZONE 'UTC' AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC' AND deal_status = 'completed' ), period_metrics AS ( SELECT new_clients, conversion_rate FROM public.daily_metrics WHERE date >= start_date AND date <= end_date ) SELECT jsonb_build_object( 'totalRevenue', COALESCE(SUM(amount), 0), 'totalSales', COUNT(*), 'firstSaleRevenue', COALESCE(SUM(CASE WHEN is_first_sale THEN amount ELSE 0 END), 0), 'recurringRevenue', COALES …",
@@ -263710,7 +263945,7 @@
     "args": "p_desde timestamp with time zone",
     "returns": "TABLE(dia date, semana date, mes date, receita numeric, vendas bigint)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.created_at::date AS dia, date_trunc('week', s.created_at)::date AS semana, date_trunc('month', s.created_at)::date AS mes, sum(COALESCE(s.amount, 0)) AS receita, count(*) AS vendas FROM public.sales s WHERE s.status IN ('completed', 'won', 'closed') AND s.created_at >= p_desde GROUP BY 1, 2, 3",
@@ -263723,7 +263958,7 @@
     "args": "p_desde timestamp with time zone, p_ate timestamp with time zone, p_limit integer DEFAULT 10",
     "returns": "TABLE(tipo text, rotulo text, empresa text, receita numeric, pedidos bigint)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "WITH ganhas AS ( SELECT s.client_name, s.amount, lower(s.client_name) AS nome_normalizado FROM public.sales s WHERE s.status IN ('completed', 'won', 'closed') AND s.created_at >= p_desde AND s.created_at <= p_ate AND s.client_name IS NOT NULL ), por_cliente AS ( SELECT g.client_name AS rotulo, max(NULLIF(c.company, '')) AS empresa, sum(COALESCE(g.amount, 0)) AS receita, count(*) AS pedidos FROM ganhas g LEFT JOIN public.clients c ON lower(c.name) = g.nome_normalizado GROUP BY g.client_name ), por_empresa AS ( SELECT COALESCE(max(NULLIF(c.company, '')), 'Sem empresa') AS rotulo, NULL::text AS empresa, sum(COALESCE(g.amount, 0)) AS receita, count(*) AS pedidos FROM ganhas g LEFT JOIN public.cl …",
@@ -263934,7 +264169,7 @@
     "args": "p_salesperson_ids uuid[] DEFAULT NULL::uuid[], p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuse …",
     "returns": "TABLE(vendedor_id uuid, status text, deals bigint, valor numeric)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.salesperson_id AS vendedor_id, s.status, count(*)::bigint AS deals, coalesce(sum(s.amount), 0)::numeric AS valor FROM public.sales s WHERE s.created_at >= coalesce(p_desde, '-infinity'::timestamptz) AND s.created_at <= coalesce(p_ate, 'infinity'::timestamptz) AND (p_salesperson_ids IS NULL OR s.salesperson_id = ANY (p_salesperson_ids)) AND (p_statuses IS NULL OR s.status = ANY (p_statuses)) GROUP BY s.salesperson_id, s.status;",
@@ -263947,7 +264182,7 @@
     "args": "p_desde timestamp with time zone DEFAULT NULL::timestamp with time zone, p_ate timestamp with time zone DEFAULT NULL::timestamp with time zone, p_statuses text[] DEFAULT ARRAY['completed'::text, 'won' …",
     "returns": "TABLE(cliente text, vendedor_id uuid, compras bigint, valor numeric)",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "SELECT s.client_name AS cliente, s.salesperson_id AS vendedor_id, count(*)::bigint AS compras, coalesce(sum(s.amount), 0)::numeric AS valor FROM public.sales s WHERE s.closed_at >= coalesce(p_desde, '-infinity'::timestamptz) AND s.closed_at <= coalesce(p_ate, 'infinity'::timestamptz) AND s.status = ANY (p_statuses) AND s.client_name IS NOT NULL GROUP BY s.client_name, s.salesperson_id;",
@@ -272180,11 +272415,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "get_dashboard_kpis",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "get_deleted_records",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -273213,6 +273443,11 @@
     "function": "pedido_setores_ler",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
+   },
+   {
+    "function": "get_dashboard_kpis",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
    }
   ],
   "db_generated": [
@@ -277868,7 +278103,6 @@
       "compara:src/components/orders/orderHelpers.ts",
       "compara:src/components/security/PasswordResetApproval.tsx",
       "compara:src/components/security/password/PasswordResetRequestList.tsx",
-      "compara:src/components/vendedor/VendedorBottomRow.tsx",
       "compara:src/components/win-loss/ReplayStatusByIdPanel.tsx",
       "compara:src/hooks/admin/useV4Callbacks.ts",
       "compara:src/hooks/follow-up/useFollowUpData.ts",
@@ -278090,6 +278324,7 @@
       "compara:src/pages/AdminSolicitacoesTitular.tsx",
       "compara:src/pages/Agenda.tsx",
       "compara:src/pages/OnboardingTracking.tsx",
+      "compara:src/services/salesService.ts",
       "compara:supabase/functions/automation-suggestions/index.ts",
       "compara:supabase/functions/customer-success-360/index.ts",
       "compara:supabase/functions/predict-deal-velocity/index.ts",
@@ -278140,14 +278375,6 @@
       "filtra:supabase/functions/personal-assistant-stream/index.ts",
       "filtra:supabase/functions/process-cadence-tasks/index.ts"
      ],
-     "closed_won": [
-      "compara:src/components/assistant/DealPreviewCard.tsx",
-      "compara:src/components/assistant/dealRiskCalculator.ts"
-     ],
-     "closed_lost": [
-      "compara:src/components/assistant/DealPreviewCard.tsx",
-      "compara:src/components/assistant/dealRiskCalculator.ts"
-     ],
      "healthy": [
       "compara:src/components/atoms/SystemHealthBadge.tsx",
       "compara:src/components/pipeline-pulse/pulseHelpers.ts",
@@ -278190,7 +278417,6 @@
       "compara:src/components/cadences/quote/QuoteCadenceCard.tsx",
       "compara:src/components/customer-success/cs360HubUtils.ts",
       "compara:src/components/orders/orderHelpers.ts",
-      "compara:src/components/vendedor/VendedorBottomRow.tsx",
       "compara:src/hooks/cadences/useQuoteCadenceComparison.ts",
       "compara:src/hooks/useCommissions.ts",
       "compara:src/lib/comissaoProvisoria.ts",
@@ -278462,6 +278688,7 @@
       "compara:src/components/pipeline/DealSummaryCard.tsx",
       "compara:src/components/sdr/RecentProspects.tsx",
       "compara:src/components/sdr/TopSDRsRanking.tsx",
+      "compara:src/hooks/dashboard/useFunnelStatusCounts.ts",
       "escreve:src/lib/winloss/atRiskFixtures.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
       "escreve:supabase/functions/detect-stuck-deals/cron_e_botoes_auth_test.ts",
@@ -278469,7 +278696,8 @@
       "escreve:supabase/functions/detect-winloss-at-risk/scoring_test.ts"
      ],
      "prospecting": [
-      "compara:src/components/pipeline/DealSummaryCard.tsx"
+      "compara:src/components/pipeline/DealSummaryCard.tsx",
+      "compara:src/hooks/dashboard/useFunnelStatusCounts.ts"
      ],
      "proposal": [
       "compara:src/components/pipeline/DealSummaryCard.tsx",
@@ -278595,6 +278823,8 @@
      ],
      "archived": [
       "compara:src/components/win-loss/ReplayStatusByIdPanel.tsx",
+      "compara:src/constants/index.ts",
+      "compara:supabase/functions/_shared/sale-statuses.ts",
       "escreve:src/hooks/win-loss/useWebhookDeadLetters.ts"
      ],
      "signed": [
@@ -278690,6 +278920,7 @@
      ],
      "lost": [
       "compara:src/pages/ClientHealthScore.tsx",
+      "compara:src/services/salesService.ts",
       "compara:supabase/functions/predict-deal-velocity/index.ts",
       "compara:supabase/migrations/20260517113746_ba2cd7eb-24e5-40ef-a0e6-2b2a233dedb2.sql",
       "filtra:src/services/salesService.ts",
@@ -303141,6 +303372,46 @@
     "src": "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql"
    },
    {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_por_periodo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_ganhas_por_cliente",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_vendas_por_status",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "bi_top_clientes_do_periodo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "get_dashboard_kpis",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql"
+   },
+   {
     "kind": "revoke",
     "privs": "all",
     "object": "chaves_mestras_aplicar",
@@ -323655,22 +323926,6 @@
    },
    {
     "kind": "status",
-    "msg": "valor `closed_won` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/assistant/DealPreviewCard.tsx",
-     "compara:src/components/assistant/dealRiskCalculator.ts"
-    ]
-   },
-   {
-    "kind": "status",
-    "msg": "valor `closed_lost` para `status` usado no código não existe em nenhum enum do banco/TS",
-    "where": [
-     "compara:src/components/assistant/DealPreviewCard.tsx",
-     "compara:src/components/assistant/dealRiskCalculator.ts"
-    ]
-   },
-   {
-    "kind": "status",
     "msg": "valor `overdue` para `status` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "escreve:src/components/bi/ChurnTaskCompletionCard.tsx"
@@ -332438,7 +332693,7 @@
   },
   "src/components/assistant/DealContextSelector.tsx": {
    "path": "src/components/assistant/DealContextSelector.tsx",
-   "lines": 230,
+   "lines": 222,
    "exports": [
     "function DealContextSelector"
    ],
@@ -332465,7 +332720,7 @@
   },
   "src/components/assistant/DealPreviewCard.tsx": {
    "path": "src/components/assistant/DealPreviewCard.tsx",
-   "lines": 299,
+   "lines": 300,
    "exports": [
     "const DealPreviewCard"
    ],
@@ -332501,18 +332756,6 @@
      "stage"
     ]
    },
-   "status_values": [
-    {
-     "field": "status",
-     "value": "closed_won",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "closed_lost",
-     "kind": "compara"
-    }
-   ],
    "pagination": [
     "1"
    ]
@@ -332691,34 +332934,32 @@
   },
   "src/components/assistant/dealRiskCalculator.ts": {
    "path": "src/components/assistant/dealRiskCalculator.ts",
-   "lines": 189,
+   "lines": 198,
    "exports": [
     "interface RiskLevel",
     "function calculateRiskLevel",
     "const STATUS_LABELS",
     "const ACTIVITY_TYPE_LABELS"
    ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "closed_won",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "closed_lost",
-     "kind": "compara"
-    }
-   ],
    "calc_fns": [
     {
      "name": "calculateRiskLevel",
      "params": "daysWithoutActivity: number | null, daysInStage: number | null, status: string",
-     "body": "const reasons: string[] = []; let riskScore = 0; if (status === 'closed_won' || status === 'closed_lost') { return { level: 'low', label: 'Concluído', color: 'text-muted-foreground', bgColor: 'bg-muted/50', icon: React.createElement(CheckCircle, { className: 'h-3.5 w-3.5' }), reasons: ['Deal já foi concluído'], action: { text: 'Deal finalizado - nenhuma ação necessária', icon: '✅' }, }; } if (daysWithoutActivity !== null) { if (daysWithoutActivity >= 14) { riskScore += 3; reasons.push(`${daysWit …"
+     "body": "const reasons: string[] = []; let riskScore = 0; if (!isOpenSaleStatus(status)) { return { level: 'low', label: 'Concluído', color: 'text-muted-foreground', bgColor: 'bg-muted/50', icon: React.createElement(CheckCircle, { className: 'h-3.5 w-3.5' }), reasons: ['Deal já foi concluído'], action: { text: 'Deal finalizado - nenhuma ação necessária', icon: '✅' }, }; } if (daysWithoutActivity !== null) { if (daysWithoutActivity >= 14) { riskScore += 3; reasons.push(`${daysWithoutActivity} dias sem ati …"
     }
    ],
    "percents": [
     "} else if (daysInStage >= threshold * 0.7) {"
+   ]
+  },
+  "src/components/assistant/negocioEncerrado.test.tsx": {
+   "path": "src/components/assistant/negocioEncerrado.test.tsx",
+   "lines": 45,
+   "is_test": true,
+   "tests": [
+    "assistente de vendas — negócio encerrado",
+    "%s não recebe alerta de risco nem ação",
+    "negócio aberto continua recebendo análise de risco"
    ]
   },
   "src/components/atoms/LanguageToggle.tsx": {
@@ -335310,7 +335551,7 @@
   },
   "src/components/competitive/GamifiedProfile.tsx": {
    "path": "src/components/competitive/GamifiedProfile.tsx",
-   "lines": 237,
+   "lines": 240,
    "exports": [
     "const GamifiedProfile"
    ],
@@ -340854,7 +341095,7 @@
   },
   "src/components/gamification/LevelBadge.tsx": {
    "path": "src/components/gamification/LevelBadge.tsx",
-   "lines": 95,
+   "lines": 97,
    "exports": [
     "const LevelBadge"
    ]
@@ -341117,6 +341358,17 @@
     "* Quando a tela PODE celebrar — e quando não pode.",
     "`payload.old` **somente a chave primária** — `total_xp` vem `undefined`.",
     "* Mesma regra de falha fechada do level-up: sem o valor antigo (REPLICA"
+   ]
+  },
+  "src/components/gamification/nivelMaximo.test.tsx": {
+   "path": "src/components/gamification/nivelMaximo.test.tsx",
+   "lines": 60,
+   "is_test": true,
+   "tests": [
+    "nível máximo",
+    "perfil gamificado da arena mostra ",
+    "destaque de SDR não fala em nível 21",
+    "selo do ranking não diz "
    ]
   },
   "src/components/goals/CommissionCalculator.tsx": {
@@ -348767,7 +349019,7 @@
   },
   "src/components/sdr/SDRAchievementTracker.tsx": {
    "path": "src/components/sdr/SDRAchievementTracker.tsx",
-   "lines": 125,
+   "lines": 129,
    "exports": [
     "const SDRAchievementTracker"
    ]
@@ -349701,12 +349953,9 @@
   },
   "src/components/security/SessionManager.tsx": {
    "path": "src/components/security/SessionManager.tsx",
-   "lines": 204,
+   "lines": 241,
    "exports": [
     "const SessionManager"
-   ],
-   "errors": [
-    ";\nimport { useSessionManagement } from "
    ]
   },
   "src/components/security/geo/GeoAccessLogs.tsx": {
@@ -351556,28 +351805,20 @@
     "function TelemetriaDoVendedorCard"
    ]
   },
+  "src/components/vendedor/VendedorBottomRow.test.tsx": {
+   "path": "src/components/vendedor/VendedorBottomRow.test.tsx",
+   "lines": 30,
+   "is_test": true,
+   "tests": [
+    "VendedorBottomRow — rótulo das vendas recentes",
+    "%s aparece como %s"
+   ]
+  },
   "src/components/vendedor/VendedorBottomRow.tsx": {
    "path": "src/components/vendedor/VendedorBottomRow.tsx",
-   "lines": 108,
+   "lines": 111,
    "exports": [
     "const VendedorBottomRow"
-   ],
-   "status_values": [
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "cancelled",
-     "kind": "compara"
-    },
-    {
-     "field": "status",
-     "value": "pending",
-     "kind": "compara"
-    }
    ]
   },
   "src/components/vendedor/VendedorCharts.tsx": {
@@ -352232,11 +352473,26 @@
     "function InsightPinCard"
    ]
   },
+  "src/components/win-loss/InsightsImpactPanel.test.tsx": {
+   "path": "src/components/win-loss/InsightsImpactPanel.test.tsx",
+   "lines": 64,
+   "is_test": true,
+   "errors": [
+    ")).toHaveTextContent(\n        "
+   ],
+   "tests": [
+    "InsightsImpactPanel",
+    "falha ao ler %s mostra erro e deixa tentar de novo"
+   ]
+  },
   "src/components/win-loss/InsightsImpactPanel.tsx": {
    "path": "src/components/win-loss/InsightsImpactPanel.tsx",
-   "lines": 67,
+   "lines": 77,
    "exports": [
     "function InsightsImpactPanel"
+   ],
+   "errors": [
+    " className="
    ]
   },
   "src/components/win-loss/LossReasonFlow.tsx": {
@@ -352934,7 +353190,7 @@
   },
   "src/constants/index.ts": {
    "path": "src/constants/index.ts",
-   "lines": 159,
+   "lines": 163,
    "exports": [
     "const CACHE_TIMES",
     "const PAGINATION",
@@ -352980,6 +353236,13 @@
     {
      "name": "PROSPECT_SALE_STATUSES",
      "values": "'lead', 'pending', 'qualified', 'prospecting',"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "status",
+     "value": "archived",
+     "kind": "compara"
     }
    ],
    "rule_comments": [
@@ -353343,6 +353606,20 @@
     "function getStoredSessionId",
     "function setStoredSessionId",
     "function clearStoredSessionId"
+   ]
+  },
+  "src/hooks/taxaDeQualificacao.ganhas.test.tsx": {
+   "path": "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+   "lines": 84,
+   "is_test": true,
+   "rule_comments": [
+    "Um negócio de cada: os três ganhos têm de contar como qualificados."
+   ],
+   "tests": [
+    "vendas ganhas contam na qualificação",
+    "useSDRMetrics",
+    "useCompetencyData: qualificação e negociação",
+    "transformBISDRData: qualificados e etapa Proposta do funil"
    ]
   },
   "src/hooks/use-toast.ts": {
@@ -353793,9 +354070,18 @@
     "useClientsNeedingContact"
    ]
   },
+  "src/hooks/useCloserMetrics.test.tsx": {
+   "path": "src/hooks/useCloserMetrics.test.tsx",
+   "lines": 49,
+   "is_test": true,
+   "tests": [
+    "useCloserPipeline",
+    "soma completed, won e closed na barra Fechados"
+   ]
+  },
   "src/hooks/useCloserMetrics.ts": {
    "path": "src/hooks/useCloserMetrics.ts",
-   "lines": 301,
+   "lines": 304,
    "exports": [
     "type PeriodFilter",
     "function useCloserMetrics",
@@ -358616,7 +358902,7 @@
   },
   "src/hooks/useRegistrarPerda.test.ts": {
    "path": "src/hooks/useRegistrarPerda.test.ts",
-   "lines": 180,
+   "lines": 202,
    "is_test": true,
    "errors": [
     "update nao foi chamado"
@@ -358627,6 +358913,7 @@
    "tests": [
     "useRegistrarPerda",
     "grava motivo, concorrente e nota, e confirma a linha",
+    "mantém a observação que a venda já tinha",
     "zero linha com error null vira SEM_PERMISSAO",
     "data null com error null tambem vira SEM_PERMISSAO",
     "motivo fora do vocabulario nao chega ao banco",
@@ -358639,7 +358926,7 @@
   },
   "src/hooks/useRegistrarPerda.ts": {
    "path": "src/hooks/useRegistrarPerda.ts",
-   "lines": 132,
+   "lines": 148,
    "exports": [
     "interface EntradaDoRegistro",
     "interface EntradaDoRegistroEmMassa",
@@ -358651,12 +358938,17 @@
    "tables": [
     {
      "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "sales",
      "op": "select,update"
     }
    ],
    "table_cols": {
     "sales": [
-     "id"
+     "id",
+     "notes"
     ]
    },
    "errors": [
@@ -358930,7 +359222,7 @@
   },
   "src/hooks/useSDRMetrics.ts": {
    "path": "src/hooks/useSDRMetrics.ts",
-   "lines": 335,
+   "lines": 338,
    "exports": [
     "type PeriodFilter",
     "function useSDRMetrics",
@@ -359025,7 +359317,7 @@
     {
      "name": "calculateMetrics",
      "params": "sales: Array<{ id: string; status: string }>, tasks: Array<{ id: string }>",
-     "body": "const totalLeads = sales.length; const qualifiedLeads = sales.filter(s => ['qualified', 'proposal', 'negotiation', 'completed'].includes(s.status) ).length; const meetingsScheduled = tasks.length; const schedulingRate = totalLeads > 0 ? (meetingsScheduled / totalLeads) * 100 : 0; let coldLeads = 0, warmLeads = 0, hotLeads = 0; sales.forEach(sale => { const score = scoreMap.get(sale.id) || 0; if (score >= 75) hotLeads++; else if (score >= 50) warmLeads++; else coldLeads++; }); const activeProspec …"
+     "body": "const totalLeads = sales.length; const qualifiedLeads = sales.filter(s => ['qualified', 'proposal', 'negotiation', ...WON_SALE_STATUSES].includes( s.status ) ).length; const meetingsScheduled = tasks.length; const schedulingRate = totalLeads > 0 ? (meetingsScheduled / totalLeads) * 100 : 0; let coldLeads = 0, warmLeads = 0, hotLeads = 0; sales.forEach(sale => { const score = scoreMap.get(sale.id) || 0; if (score >= 75) hotLeads++; else if (score >= 50) warmLeads++; else coldLeads++; }); const ac …"
     },
     {
      "name": "calcChange",
@@ -359450,7 +359742,7 @@
   },
   "src/hooks/useSessionManagement.sessao.test.ts": {
    "path": "src/hooks/useSessionManagement.sessao.test.ts",
-   "lines": 87,
+   "lines": 110,
    "is_test": true,
    "tests": [
     "useSessionManagement — contrato de segurança",
@@ -359458,13 +359750,15 @@
     "a revogação acusa erro em vez de dizer sucesso",
     "validateSession separa ",
     "sem sessão a verificação cria, não desloga",
+    "encerrar a sessão atual ou invalidada sai só deste aparelho",
+    "encerrar todas apaga as linhas antes de revogar no servidor",
     "encerra a sessão após 30 minutos sem atividade",
     "atividade é gravada nos eventos de interação, não só no clique"
    ]
   },
   "src/hooks/useSessionManagement.ts": {
    "path": "src/hooks/useSessionManagement.ts",
-   "lines": 391,
+   "lines": 422,
    "exports": [
     "const IDLE_TIMEOUT_MS",
     "const IDLE_WARNING_MS",
@@ -359483,6 +359777,10 @@
     {
      "table": "active_sessions",
      "op": "update"
+    },
+    {
+     "table": "active_sessions",
+     "op": "delete"
     },
     {
      "table": "active_sessions",
@@ -361144,7 +361442,7 @@
   },
   "src/hooks/activities/activitiesSoftDelete.guard.test.ts": {
    "path": "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
-   "lines": 77,
+   "lines": 81,
    "is_test": true,
    "tables": [
     {
@@ -361948,7 +362246,7 @@
   },
   "src/hooks/admin/useDeletedRecords.test.tsx": {
    "path": "src/hooks/admin/useDeletedRecords.test.tsx",
-   "lines": 151,
+   "lines": 166,
    "is_test": true,
    "tests": [
     "useDeletedRecords",
@@ -364081,7 +364379,7 @@
   },
   "src/hooks/bi/useBISDRTransformers.ts": {
    "path": "src/hooks/bi/useBISDRTransformers.ts",
-   "lines": 308,
+   "lines": 313,
    "exports": [
     "function transformBISDRData"
    ],
@@ -368702,9 +369000,18 @@
     "useFunnelData"
    ]
   },
+  "src/hooks/dashboard/useFunnelStatusCounts.test.tsx": {
+   "path": "src/hooks/dashboard/useFunnelStatusCounts.test.tsx",
+   "lines": 74,
+   "is_test": true,
+   "tests": [
+    "useFunnelStatusCounts",
+    "agrupa topo e ganhas, ignora excluídas e lê além de 1000 linhas"
+   ]
+  },
   "src/hooks/dashboard/useFunnelStatusCounts.ts": {
    "path": "src/hooks/dashboard/useFunnelStatusCounts.ts",
-   "lines": 42,
+   "lines": 58,
    "exports": [
     "function useFunnelStatusCounts"
    ],
@@ -368716,9 +369023,22 @@
    ],
    "table_cols": {
     "sales": [
+     "deleted_at",
      "status"
     ]
    },
+   "status_values": [
+    {
+     "field": "status",
+     "value": "lead",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "prospecting",
+     "kind": "compara"
+    }
+   ],
    "hooks": [
     "useFunnelStatusCounts"
    ]
@@ -380048,7 +380368,7 @@
   },
   "src/hooks/win-loss/useInsightsImpact.ts": {
    "path": "src/hooks/win-loss/useInsightsImpact.ts",
-   "lines": 97,
+   "lines": 99,
    "exports": [
     "function useInsightsImpact"
    ],
@@ -381795,7 +382115,7 @@
   },
   "src/lib/csvImportParser.test.ts": {
    "path": "src/lib/csvImportParser.test.ts",
-   "lines": 140,
+   "lines": 167,
    "is_test": true,
    "rule_comments": [
     "Etapa 148: linha com colunas a menos nao pode deslocar nem inventar valor"
@@ -381811,6 +382131,9 @@
     "ignora linha so com separadores",
     "mantem o cabecalho do arquivo quando ele vem com outros nomes",
     "preenche com vazio as colunas que a linha nao trouxe em registros seguintes",
+    "recusa a linha com texto sobrando e devolve o numero do registro",
+    "aceita sobra so de vazios (separadores no fim da linha)",
+    "aceita arquivo de uma coluna, sem delimitador para detectar",
     "validateImportRecord (etapa 129 / A-129)",
     "aceita contato valido e campo opcional vazio",
     "recusa e-mail e telefone em formato invalido antes de gravar",
@@ -381821,7 +382144,7 @@
   },
   "src/lib/csvImportParser.ts": {
    "path": "src/lib/csvImportParser.ts",
-   "lines": 76,
+   "lines": 88,
    "exports": [
     "type ImportRow",
     "const isValidImportEmail",
@@ -382007,7 +382330,7 @@
   },
   "src/lib/gamification.test.ts": {
    "path": "src/lib/gamification.test.ts",
-   "lines": 100,
+   "lines": 106,
    "is_test": true,
    "tests": [
     "getLevelFromXP",
@@ -382015,6 +382338,7 @@
     "retorna nível correto no limiar inferior",
     "progressPercent aumenta dentro do nível",
     "nível 20 (Onipotente) trata maxXP infinito",
+    "no nível máximo o progresso é 100%, não 0%",
     "lida com XP negativo devolvendo nível 1",
     "getLevelInfo",
     "retorna info sem progressPercent",
@@ -382034,7 +382358,7 @@
   },
   "src/lib/gamification.ts": {
    "path": "src/lib/gamification.ts",
-   "lines": 95,
+   "lines": 98,
    "exports": [
     "function refreshLevels",
     "const LEVELS",
@@ -382042,6 +382366,9 @@
     "function getLevelInfo",
     "function getXPForNextLevel",
     "function formatXP"
+   ],
+   "rule_comments": [
+    "No nível máximo `maxXP` é Infinity: não há faixa a percorrer."
    ],
    "doc": "Gamification utility functions Etapa 228 (A-133): as faixas de nivel viviam aqui duplicadas (0/100/300/600...) e divergiam das faixas que o banco usa para liga e premiacao (`public.app_config.xp.level_thresholds`, aplicadas por `award_bonus_if_eligible`). Agora tudo deriva de `src/lib/xpLevels.ts`, …"
   },
@@ -387830,7 +388157,7 @@
   },
   "src/pages/GamifiedProfilePage.test.tsx": {
    "path": "src/pages/GamifiedProfilePage.test.tsx",
-   "lines": 241,
+   "lines": 251,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -387842,13 +388169,14 @@
     "mostra os ultimos lancamentos de XP do vendedor logado na barra lateral",
     "vendedor sem lancamento de XP ve o aviso de extrato vazio, nao uma lista em branco",
     "falha na leitura do perfil mostra o erro, não um perfil zerado",
+    "no nível máximo não promete próximo nível nem mostra ",
     "usuario sem vendedor vinculado ve o motivo, nao um perfil em branco",
     "enquanto o vendedor carrega mostra esqueleto, nao o estado vazio"
    ]
   },
   "src/pages/GamifiedProfilePage.tsx": {
    "path": "src/pages/GamifiedProfilePage.tsx",
-   "lines": 316,
+   "lines": 322,
    "exports": [
     "function GamifiedProfilePage"
    ],
@@ -387920,7 +388248,7 @@
   },
   "src/pages/ImportExport.test.tsx": {
    "path": "src/pages/ImportExport.test.tsx",
-   "lines": 144,
+   "lines": 186,
    "is_test": true,
    "tests": [
     "ImportExport - formatos de exportacao",
@@ -387931,19 +388259,21 @@
     "ImportExport - leitura do CSV (etapa 129 / A-129)",
     "campo com vírgula entre aspas não desloca as colunas seguintes",
     "ImportExport - motivo do descarte na triagem",
-    "separa descarte por falta de nome e por contato invalido"
+    "separa descarte por falta de nome e por contato invalido",
+    "ImportExport - linha com colunas sobrando",
+    "nao importa a linha torta e avisa na previa e na confirmacao",
+    "diz o motivo quando todas as linhas sao recusadas"
    ]
   },
   "src/pages/ImportExport.tsx": {
    "path": "src/pages/ImportExport.tsx",
-   "lines": 516,
+   "lines": 528,
    "exports": [
     "default ImportExport"
    ],
    "errors": [
     "${report.mirrorFailed} cliente(s) entraram no Singu mas nao apareceram na lista de clientes",
     "${report.published} cadastrados no Singu, ${report.failed} falharam, ${report.skipped} ignorados",
-    "Arquivo vazio ou inválido",
     "Erro ao publicar cadastro no Singu",
     "Nenhum dado para exportar",
     "Não foi possível ler a planilha",
@@ -389436,6 +389766,15 @@
    "temporal": [
     "const prevMonthEnd = endOfMonth(subMonths(new Date(), 1));",
     "const prevMonthStart = startOfMonth(subMonths(new Date(), 1));"
+   ]
+  },
+  "src/pages/Vendedores.test.tsx": {
+   "path": "src/pages/Vendedores.test.tsx",
+   "lines": 54,
+   "is_test": true,
+   "tests": [
+    "Vendedores",
+    "no nível máximo repassa xpToNext 0 ao cartão, sem trocar por 100"
    ]
   },
   "src/pages/Vendedores.tsx": {
@@ -392250,7 +392589,7 @@
   },
   "src/services/salesService.test.ts": {
    "path": "src/services/salesService.test.ts",
-   "lines": 291,
+   "lines": 359,
    "is_test": true,
    "rule_comments": [
     "limit é o terminal awaitable no getSales sem searchTerm",
@@ -392274,12 +392613,15 @@
     "propaga erro do insert",
     "salesService.getSales — branch gaps",
     "retorna cliente vazio quando client e client_name são nulos",
-    "usa sale.status como statusLabel quando status não está no mapa"
+    "usa sale.status como statusLabel quando status não está no mapa",
+    "salesService.getSalesPage — filtro de status",
+    "lista padrão esconde só as perdidas; canceladas continuam visíveis",
+    "demais filtros continuam por igualdade"
    ]
   },
   "src/services/salesService.ts": {
    "path": "src/services/salesService.ts",
-   "lines": 287,
+   "lines": 294,
    "exports": [
     "type SalesSortKey",
     "interface SalesPageQuery",
@@ -392325,12 +392667,19 @@
    "status_values": [
     {
      "field": "status",
+     "value": "completed",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
+     "value": "lost",
+     "kind": "compara"
+    },
+    {
+     "field": "status",
      "value": "lost",
      "kind": "filtra"
     }
-   ],
-   "rule_comments": [
-    "* ''/undefined = todas exceto 'lost'; 'lost' = apenas perdidas; demais = eq. */"
    ],
    "pagination": [
     "100"
@@ -392752,7 +393101,7 @@
   },
   "src/test/sale-status.test.ts": {
    "path": "src/test/sale-status.test.ts",
-   "lines": 44,
+   "lines": 76,
    "is_test": true,
    "tests": [
     "sale status helpers",
@@ -395648,7 +395997,7 @@
   },
   "supabase/functions/_shared/sale-statuses.ts": {
    "path": "supabase/functions/_shared/sale-statuses.ts",
-   "lines": 55,
+   "lines": 59,
    "exports": [
     "const WON_SALE_STATUSES",
     "const LOST_SALE_STATUSES",
@@ -395683,6 +396032,11 @@
     }
    ],
    "status_values": [
+    {
+     "field": "status",
+     "value": "archived",
+     "kind": "compara"
+    },
     {
      "field": "status",
      "value": "completed",
@@ -422195,6 +422549,17 @@
     "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
    ]
   },
+  "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql": {
+   "path": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+   "lines": 184,
+   "rule_comments": [
+    "FROM por_cliente ORDER BY receita DESC LIMIT p_limit",
+    "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
+   ],
+   "temporal": [
+    "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
+   ]
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -422339,6 +422704,15 @@
    "path": "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
    "lines": 43,
    "is_test": true
+  },
+  "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql": {
+   "path": "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
+   "lines": 73,
+   "is_test": true,
+   "temporal": [
+    "v_ate timestamptz := now() + interval '1 day';",
+    "v_desde timestamptz := now() - interval '1 day';"
+   ]
   },
   "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql": {
    "path": "supabase/tests/bitrix_fora_do_ecossistema_assertions.sql",
@@ -423035,6 +423409,17 @@
     "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days'",
     "max(ganhas.created_at) + interval '00:00:00.001' - interval '365 days' AS inicio,",
     "max(ganhas.created_at) + interval '00:00:00.001' - interval '730 days',"
+   ]
+  },
+  "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql": {
+   "path": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
+   "lines": 160,
+   "rule_comments": [
+    "FROM por_cliente ORDER BY receita DESC LIMIT p_limit",
+    "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
+   ],
+   "temporal": [
+    "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    ]
   },
   "tests/a11y/axe-sweep.spec.ts": {
@@ -425292,10 +425677,74 @@
   }
  },
  "git": {
-  "sha": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
+  "sha": "da1a200552466839f1ca9b09556da288ac719c54",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "da1a200",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)",
+    "files": [
+     "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
+     "supabase/schema.sql",
+     "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
+     "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
+    ]
+   },
+   {
+    "sha": "7acc494",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)",
+    "files": [
+     "src/components/assistant/DealContextSelector.tsx",
+     "src/components/assistant/DealPreviewCard.tsx",
+     "src/components/assistant/dealRiskCalculator.ts",
+     "src/components/assistant/negocioEncerrado.test.tsx",
+     "src/components/competitive/GamifiedProfile.tsx",
+     "src/components/gamification/LevelBadge.tsx",
+     "src/components/gamification/nivelMaximo.test.tsx",
+     "src/components/sdr/SDRAchievementTracker.tsx",
+     "src/components/security/SessionManager.tsx",
+     "src/components/vendedor/VendedorBottomRow.test.tsx",
+     "src/components/vendedor/VendedorBottomRow.tsx",
+     "src/components/win-loss/InsightsImpactPanel.test.tsx",
+     "src/components/win-loss/InsightsImpactPanel.tsx",
+     "src/constants/index.ts",
+     "src/hooks/activities/activitiesSoftDelete.guard.test.ts",
+     "src/hooks/admin/useDeletedRecords.test.tsx",
+     "src/hooks/admin/useDeletedRecords.ts",
+     "src/hooks/bi/useBISDRTransformers.ts",
+     "src/hooks/dashboard/useFunnelStatusCounts.test.tsx",
+     "src/hooks/dashboard/useFunnelStatusCounts.ts",
+     "src/hooks/taxaDeQualificacao.ganhas.test.tsx",
+     "src/hooks/useCloserMetrics.test.tsx",
+     "src/hooks/useCloserMetrics.ts",
+     "src/hooks/useCompetencyData.ts",
+     "src/hooks/useRegistrarPerda.test.ts",
+     "src/hooks/useRegistrarPerda.ts",
+     "src/hooks/useSDRMetrics.ts",
+     "src/hooks/useSessionManagement.sessao.test.ts",
+     "src/hooks/useSessionManagement.ts",
+     "src/hooks/win-loss/useInsightsImpact.ts",
+     "src/lib/csvImportParser.test.ts",
+     "src/lib/csvImportParser.ts",
+     "src/lib/gamification.test.ts",
+     "src/lib/gamification.ts",
+     "src/pages/GamifiedProfilePage.test.tsx",
+     "src/pages/GamifiedProfilePage.tsx",
+     "src/pages/ImportExport.test.tsx",
+     "src/pages/ImportExport.tsx",
+     "src/pages/Vendedores.test.tsx",
+     "src/pages/Vendedores.tsx",
+     "src/services/salesService.test.ts",
+     "src/services/salesService.ts",
+     "src/test/sale-status.test.ts",
+     "supabase/functions/_shared/sale-statuses.ts"
+    ]
+   },
    {
     "sha": "098f2f7",
     "date": "2026-12-31",
@@ -425598,40 +426047,12 @@
      "src/components/pipeline/useBoardInteractions.ts",
      "src/hooks/useBulkTransitionSales.ts"
     ]
-   },
-   {
-    "sha": "f80f56b",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "Nomes e tamanhos do kit personalizado no pedido (#1944)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/orders/DadosDosSetoresCard.test.tsx",
-     "src/components/orders/DadosDosSetoresCard.tsx",
-     "src/components/orders/DadosDosSetoresForm.tsx",
-     "src/components/orders/NomesETamanhosDoItem.test.tsx",
-     "src/components/orders/NomesETamanhosDoItem.tsx",
-     "src/hooks/orders/usePedidoSetores.ts"
-    ]
-   },
-   {
-    "sha": "a0d4af8",
-    "date": "2026-12-30",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)",
-    "files": [
-     "src/integrations/supabase/types.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    3
-   ],
-   [
-    "inventario/estado/rotas.json",
-    3
+    4
    ],
    [
     "docs/garimpo/ACOES.md",
@@ -425642,7 +426063,15 @@
     3
    ],
    [
+    "src/hooks/useSDRMetrics.ts",
+    2
+   ],
+   [
     "supabase/tests/conferencia_do_barramento_assertions.sql",
+    2
+   ],
+   [
+    "inventario/estado/rotas.json",
     2
    ],
    [
@@ -425662,47 +426091,43 @@
     2
    ],
    [
-    "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
+    "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
     1
    ],
    [
-    "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
+    "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
     1
    ],
    [
-    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
+    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     1
    ],
    [
-    "supabase/tests/cadence_tasks_status_check_assertions.sql",
+    "src/components/assistant/DealContextSelector.tsx",
     1
    ],
    [
-    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+    "src/components/assistant/DealPreviewCard.tsx",
     1
    ],
    [
-    "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+    "src/components/assistant/dealRiskCalculator.ts",
     1
    ],
    [
-    "supabase/tests/jsonb_pii_varredura_assertions.sql",
+    "src/components/assistant/negocioEncerrado.test.tsx",
     1
    ],
    [
-    "supabase/tests/origem_de_embed_permitida_assertions.sql",
+    "src/components/competitive/GamifiedProfile.tsx",
     1
    ],
    [
-    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
+    "src/components/gamification/LevelBadge.tsx",
     1
    ],
    [
-    "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
-    1
-   ],
-   [
-    "supabase/tests/destino_dp_da_comissao_assertions.sql",
+    "src/components/gamification/nivelMaximo.test.tsx",
     1
    ]
   ]

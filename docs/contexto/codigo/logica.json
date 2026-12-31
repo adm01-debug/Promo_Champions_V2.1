@@ -1079,7 +1079,7 @@
     "validateImportRecord"
    ],
    "export_default": null,
-   "linhas": 76,
+   "linhas": 88,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -1436,7 +1436,7 @@
     "refreshLevels"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 98,
    "tabelas": [],
    "rpcs": [],
    "edges": [],
@@ -3085,13 +3085,14 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 18,
+   "usado_por": 19,
    "usado_por_modulos": [
     "components/analytics",
     "components/dashboard",
     "hooks",
     "hooks/bi",
     "hooks/crm",
+    "hooks/dashboard",
     "hooks/deal-intelligence",
     "hooks/follow-up",
     "hooks/forecast",
@@ -4039,7 +4040,7 @@
     "salesService"
    ],
    "export_default": null,
-   "linhas": 287,
+   "linhas": 294,
    "tabelas": [
     "sales",
     "sales_with_markup"

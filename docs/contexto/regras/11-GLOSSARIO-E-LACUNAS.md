@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `098f2f7c2f` · branch `main` · 2026-12-31 21:40 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `da1a200552` · branch `main` · 2026-12-31 22:20 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -341,8 +341,6 @@
 | status | valor `inativo` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/AdminSystemStatus.tsx` |
 | status | valor `fail` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/connections/SmokeTestChecklist.tsx`<br>`compara:src/components/admin/connections/smokeTestHelpers.ts`<br>`escreve:src/components/admin/connections/SmokeTestChecklist.tsx` |
 | status | valor `online` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/arena/ArenaStatusBadge.tsx` |
-| status | valor `closed_won` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/assistant/DealPreviewCard.tsx`<br>`compara:src/components/assistant/dealRiskCalculator.ts` |
-| status | valor `closed_lost` para `status` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/assistant/DealPreviewCard.tsx`<br>`compara:src/components/assistant/dealRiskCalculator.ts` |
 | status | valor `overdue` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/bi/ChurnTaskCompletionCard.tsx` |
 | status | valor `Pendente` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |
 | status | valor `Cancelado` para `status` usado no código não existe em nenhum enum do banco/TS | `escreve:src/components/customer-success/cs360HubUtils.ts` |

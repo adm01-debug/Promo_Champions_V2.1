@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (660)",
+   "co-localizado (*.test) (668)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)",
+   "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)",
    "fix(bi): curva ABC para de somar venda de teste (#1987)",
    "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)",
-   "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)",
-   "docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)",
-   "docs: relatório da auditoria de branches de 31/12/2026 (#1981)"
+   "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

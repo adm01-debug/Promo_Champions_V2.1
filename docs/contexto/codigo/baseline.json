@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "098f2f7c2f399c9db5c1b14df9baf2128cb119f8",
+  "commit": "da1a200552466839f1ca9b09556da288ac719c54",
   "branch": "main",
-  "data_commit": "2026-12-31T17:59:59-03:00",
+  "data_commit": "2026-12-31T21:46:41Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "da1a200",
+    "data": "2026-12-31",
+    "assunto": "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)"
+   },
+   {
+    "sha": "7acc494",
+    "data": "2026-12-31",
+    "assunto": "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)"
+   },
    {
     "sha": "098f2f7",
     "data": "2026-12-31",
@@ -121,23 +131,13 @@
     "sha": "9cc14c3",
     "data": "2026-12-30",
     "assunto": "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)"
-   },
-   {
-    "sha": "db25dc1",
-    "data": "2026-12-30",
-    "assunto": "fix(banco): voltas das migrations 368, 369 e 375 (#1959)"
-   },
-   {
-    "sha": "c999363",
-    "data": "2026-12-30",
-    "assunto": "docs(garimpo): veredito dos 9 itens que so diziam 'arquivo ausente' (G030 a G038) (#1961)"
    }
   ],
-  "arquivos_mudados_7d": 644,
+  "arquivos_mudados_7d": 686,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
-    "mudancas": 199
+    "mudancas": 200
    },
    {
     "pasta": "src/components/admin",
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "pasta": "src/components/race",
@@ -160,16 +160,16 @@
     "mudancas": 76
    },
    {
-    "pasta": "src/hooks/win-loss",
-    "mudancas": 69
+    "pasta": "src/components/win-loss",
+    "mudancas": 70
    },
    {
-    "pasta": "src/components/win-loss",
-    "mudancas": 68
+    "pasta": "src/hooks/win-loss",
+    "mudancas": 70
    },
    {
     "pasta": "src/components/competitive",
-    "mudancas": 66
+    "mudancas": 67
    },
    {
     "pasta": "src/components/dashboard",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 117
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -282,10 +282,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": ".env.example",
-    "mudancas": 6
-   },
-   {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/orders/useOrder.ts",
     "mudancas": 6
    }
   ],
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5258,
-  "arquivos_codigo": 3630,
-  "linhas_codigo": 594738,
+  "arquivos_total": 5269,
+  "arquivos_codigo": 3638,
+  "linhas_codigo": 595632,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1038,
+  "migrations": 1039,
   "cron_jobs": 81,
-  "testes": 849,
+  "testes": 858,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 321
@@ -659,8 +659,8 @@
    "linhas": 175
   },
   "src/components": {
-   "arquivos": 1627,
-   "linhas": 244755
+   "arquivos": 1631,
+   "linhas": 245015
   },
   "src/config": {
    "arquivos": 7,
@@ -668,15 +668,15 @@
   },
   "src/constants": {
    "arquivos": 1,
-   "linhas": 159
+   "linhas": 163
   },
   "src/contexts": {
    "arquivos": 12,
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 794,
-   "linhas": 94922
+   "arquivos": 797,
+   "linhas": 95269
   },
   "src/integrations": {
    "arquivos": 5,
@@ -684,15 +684,15 @@
   },
   "src/lib": {
    "arquivos": 182,
-   "linhas": 19464
+   "linhas": 19512
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 256,
-   "linhas": 59135
+   "arquivos": 257,
+   "linhas": 59259
   },
   "src/routes": {
    "arquivos": 5,
@@ -700,11 +700,11 @@
   },
   "src/services": {
    "arquivos": 11,
-   "linhas": 1624
+   "linhas": 1699
   },
   "src/test": {
    "arquivos": 30,
-   "linhas": 2832
+   "linhas": 2864
   },
   "src/types": {
    "arquivos": 4,
@@ -716,7 +716,7 @@
   },
   "supabase/functions": {
    "arquivos": 498,
-   "linhas": 97282
+   "linhas": 97286
   },
   "tailwind.config.ts": {
    "arquivos": 1,
