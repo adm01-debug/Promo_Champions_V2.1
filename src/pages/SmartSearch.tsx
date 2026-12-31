@@ -14,6 +14,7 @@ import {
 } from '@/components/search/VisualSearchButton';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 function ProductCard({ p }: { p: SemanticProduct | VisualSearchProduct }) {
   return (
     <Card className="hover-scale transition-shadow hover:shadow-md">
@@ -60,16 +61,16 @@ export default function SmartSearch() {
         />
       </Helmet>
 
-      <header className="space-y-1">
-        <h1 className="text-page-title flex items-center gap-2">
-          <Sparkles className="h-7 w-7 text-primary" />
-          Busca Inteligente
-        </h1>
-        <p className="text-muted-foreground">
-          Descreva o produto em linguagem natural ou envie uma foto. A IA encontra os
-          itens mais relevantes do catálogo.
-        </p>
-      </header>
+      <PageHeader
+        title={
+          <>
+            <Sparkles className="h-7 w-7 text-primary" />
+            Busca Inteligente
+          </>
+        }
+        titleClassName="flex items-center gap-2"
+        subtitle="Descreva o produto em linguagem natural ou envie uma foto. A IA encontra os itens mais relevantes do catálogo."
+      />
 
       <Tabs defaultValue="semantic" className="space-y-4">
         <TabsList className="grid grid-cols-2 w-full max-w-md">

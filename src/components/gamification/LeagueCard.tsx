@@ -16,7 +16,7 @@ function LeagueCardImpl() {
 
   if (isLoading) {
     return (
-      <div className="glass rounded-xl p-5 animate-pulse">
+      <div className="glass rounded-xl p-4 animate-pulse">
         <div className="h-6 bg-muted/50 rounded w-40 mb-4" />
         <div className="space-y-3">
           {[1, 2, 3].map(i => (
@@ -42,7 +42,7 @@ function LeagueCardImpl() {
   return (
     <div className="glass rounded-xl border border-border/30 overflow-hidden">
       {/* Header */}
-      <div className="p-5 border-b border-border/40 bg-linear-to-r from-primary/3 to-transparent">
+      <div className="p-4 border-b border-border/40 bg-linear-to-r from-primary/3 to-transparent">
         <div className="flex items-center gap-2.5">
           <div className="p-2 rounded-xl bg-primary/10">
             <Shield className="h-5 w-5 text-primary" />

@@ -107,7 +107,7 @@ export const CriticalDealsTable: FC<Props> = ({ rows }) => {
       </CardHeader>
       <CardContent className="p-0">
         {filtered.length === 0 ? (
-          <div className="text-center py-10 text-sm text-muted-foreground">
+          <div className="text-center py-8 text-sm text-muted-foreground">
             🎉 Nenhum deal em risco no momento
           </div>
         ) : (

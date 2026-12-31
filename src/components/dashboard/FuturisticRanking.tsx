@@ -169,7 +169,7 @@ const RankingRowCard = ({
               </span>
               <span
                 className={cn(
-                  'font-display font-black text-4xl tabular-nums',
+                  'font-display font-black text-3xl leading-none tabular-nums',
                   accent.color
                 )}
                 style={{ textShadow: `0 0 45px ${accent.glow}` }}
@@ -198,7 +198,7 @@ export const FuturisticRanking = () => {
       className="relative"
     >
       {/* Header */}
-      <div className="flex items-center justify-between mb-5">
+      <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-3">
           <div className="relative">
             <div className="absolute inset-0 bg-warning/40 blur-lg rounded-full animate-pulse" />
@@ -237,7 +237,7 @@ export const FuturisticRanking = () => {
             ))}
           </div>
         ) : rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-10 text-center">
+          <div className="flex flex-col items-center justify-center py-8 text-center">
             <Trophy className="h-10 w-10 text-muted-foreground/40 mb-2" />
             <p className="text-sm text-muted-foreground">
               Nenhum vendedor ranqueado ainda este mês.

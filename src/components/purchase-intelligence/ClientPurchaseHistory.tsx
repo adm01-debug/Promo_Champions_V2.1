@@ -270,7 +270,7 @@ export function ClientPurchaseHistory({ clientId }: Props) {
             ))}
           </div>
         ) : filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-muted-foreground space-y-3">
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground space-y-3">
             <Package className="h-12 w-12 opacity-10" />
             <p className="text-sm font-medium">Nenhuma transação encontrada.</p>
           </div>

@@ -33,7 +33,7 @@ export const SalesMonthlySeriesChart: FC<{ habilitado?: boolean }> = ({
 
   if (error) {
     return (
-      <Card className="p-5" role="alert">
+      <Card className="p-4" role="alert">
         <h3 className="text-section-title mb-1">Série mensal</h3>
         <p className="text-sm text-muted-foreground">
           Não foi possível carregar a série mensal: {mensagemDeErro(error)}
@@ -44,7 +44,7 @@ export const SalesMonthlySeriesChart: FC<{ habilitado?: boolean }> = ({
 
   if (!data || data.length === 0) {
     return (
-      <Card className="p-5">
+      <Card className="p-4">
         <h3 className="text-section-title mb-1">Série mensal</h3>
         <p className="text-sm text-muted-foreground">Sem meses consolidados ainda.</p>
       </Card>
@@ -54,7 +54,7 @@ export const SalesMonthlySeriesChart: FC<{ habilitado?: boolean }> = ({
   const totais = totalizarSerie(data);
 
   return (
-    <Card className="p-5" data-report-chart="monthly-series">
+    <Card className="p-4" data-report-chart="monthly-series">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-section-title">Série mensal — receita, ganhos e perdidos</h3>
         <p className="text-xs text-muted-foreground">

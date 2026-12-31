@@ -21,6 +21,7 @@ import {
 import { CalendarClock, Copy, Save, Rocket, Check, X } from 'lucide-react';
 import { HistoricoDaExcecao } from '@/components/comercial/HistoricoDaExcecao';
 import { toast } from 'sonner';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SITUACAO_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -312,16 +313,11 @@ export default function PoliticaPrazo() {
 
   return (
     <div className="space-y-6 p-6">
-      <header className="flex items-center gap-3">
-        <CalendarClock className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Política de prazo de entrega</h1>
-          <p className="text-sm text-muted-foreground">
-            O prazo é a soma das etapas em dias úteis mais a folga da política — nunca um
-            número fixo.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<CalendarClock className="h-6 w-6 text-primary" />}
+        title="Política de prazo de entrega"
+        subtitle="O prazo é a soma das etapas em dias úteis mais a folga da política — nunca um número fixo."
+      />
 
       {isLoading && <p className="text-sm text-muted-foreground">Carregando…</p>}
 

@@ -189,7 +189,7 @@ export function ClientesDeTesteCard() {
             </DialogTitle>
             <DialogDescription>{pedido?.nome}</DialogDescription>
           </DialogHeader>
-          <ul className="list-disc space-y-1 pl-5 text-sm">
+          <ul className="list-disc space-y-1 pl-6 text-sm">
             {pedido?.avisos.map(a => (
               <li key={a}>{a}</li>
             ))}

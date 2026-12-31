@@ -173,7 +173,7 @@ const BadgesGalleryComponent: FC<BadgesGalleryProps> = ({ salespersonId }) => {
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder="Buscar badge por nome ou descrição..."
-            className="pl-9"
+            className="pl-8"
             aria-label="Buscar badge"
           />
         </div>
@@ -324,7 +324,7 @@ const BadgesGalleryComponent: FC<BadgesGalleryProps> = ({ salespersonId }) => {
                     }
                     transition={{ duration: 1.1 }}
                     className={cn(
-                      'h-28 w-28 rounded-2xl border-2 flex items-center justify-center text-6xl',
+                      'h-28 w-28 rounded-2xl border-2 flex items-center justify-center text-3xl',
                       RARITY_STYLES[selected.rarity] || RARITY_STYLES.common,
                       !selected.earned && 'opacity-40 grayscale'
                     )}

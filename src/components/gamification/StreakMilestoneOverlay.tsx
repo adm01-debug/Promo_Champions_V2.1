@@ -89,7 +89,7 @@ export function StreakMilestoneOverlay({
 
             <div
               className={cn(
-                'relative glass-card p-10 rounded-3xl text-center',
+                'relative glass-card p-8 rounded-3xl text-center',
                 'border-2 border-streak/50 shadow-2xl',
                 'min-w-[320px] bg-linear-to-b from-background/95 to-background/80'
               )}
@@ -97,14 +97,14 @@ export function StreakMilestoneOverlay({
               <motion.div
                 animate={{ y: [-5, 5, -5], rotate: [-5, 5, -5] }}
                 transition={{ duration: 1.5, repeat: Infinity }}
-                className="absolute -top-6 -left-6 text-4xl"
+                className="absolute -top-6 -left-6 text-3xl"
               >
                 🔥
               </motion.div>
               <motion.div
                 animate={{ y: [5, -5, 5], rotate: [5, -5, 5] }}
                 transition={{ duration: 1.5, repeat: Infinity, delay: 0.3 }}
-                className="absolute -top-6 -right-6 text-4xl"
+                className="absolute -top-6 -right-6 text-3xl"
               >
                 🔥
               </motion.div>
@@ -126,7 +126,7 @@ export function StreakMilestoneOverlay({
                         scale: { duration: 0.8, repeat: Infinity, repeatDelay: 0.5 },
                         rotate: { duration: 0.5, type: 'spring' },
                       }}
-                      className="text-7xl mb-4 drop-shadow-lg"
+                      className="text-3xl mb-4 drop-shadow-lg"
                     >
                       {milestoneIcon}
                     </motion.div>
@@ -148,7 +148,7 @@ export function StreakMilestoneOverlay({
                       transition={{ delay: 0.4, type: 'spring', bounce: 0.6 }}
                       className="relative mb-2"
                     >
-                      <span className="text-6xl font-display font-bold bg-linear-to-b from-streak to-destructive bg-clip-text text-transparent">
+                      <span className="text-metric-lg bg-linear-to-b from-streak to-destructive bg-clip-text text-transparent">
                         {streakDays}
                       </span>
                       <span className="text-2xl font-bold text-streak ml-2">dias</span>
@@ -182,7 +182,7 @@ export function StreakMilestoneOverlay({
                       initial={{ opacity: 0 }}
                       animate={{ opacity: [0, 1, 0.5, 1] }}
                       transition={{ delay: 1.5, duration: 2, repeat: Infinity }}
-                      className="text-xs text-muted-foreground mt-5"
+                      className="text-xs text-muted-foreground mt-4"
                     >
                       Clique para continuar
                     </motion.p>

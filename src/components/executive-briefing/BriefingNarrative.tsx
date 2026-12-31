@@ -27,7 +27,7 @@ export function BriefingNarrative({ narrative }: Props) {
         <ReactMarkdown
           components={{
             h2: ({ children }) => (
-              <h2 className="text-lg font-semibold text-foreground mt-5 mb-2">
+              <h2 className="text-lg font-semibold text-foreground mt-4 mb-2">
                 {children}
               </h2>
             ),
@@ -42,7 +42,7 @@ export function BriefingNarrative({ narrative }: Props) {
               </p>
             ),
             ul: ({ children }) => (
-              <ul className="list-disc pl-5 space-y-1 my-2">{children}</ul>
+              <ul className="list-disc pl-6 space-y-1 my-2">{children}</ul>
             ),
             strong: ({ children }) => (
               <strong className="text-foreground font-semibold">{children}</strong>

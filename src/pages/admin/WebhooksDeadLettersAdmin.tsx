@@ -24,6 +24,7 @@ import { useWebhookSubscriptions } from '@/hooks/win-loss/useWebhookSubscription
 import { useDeadLettersCounts } from '@/hooks/win-loss/useDeadLettersCounts';
 import { useDeadLetterErrorGroups } from '@/hooks/win-loss/useDeadLetterErrorGroups';
 import { useQueryClient } from '@tanstack/react-query';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type DateRange = 'all' | '24h' | '7d' | '30d';
 
@@ -98,29 +99,31 @@ function WebhooksDeadLettersAdminContent() {
       </Helmet>
 
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm" className="-ml-2 h-8">
-                <Link to="/admin">
-                  <ArrowLeft className="h-4 w-4 mr-1" />
-                  Voltar
-                </Link>
-              </Button>
-            </div>
-            <h1 className="text-page-title gradient-text flex items-center gap-2">
-              <AlertTriangle className="h-7 w-7 text-amber-500" aria-hidden />
-              Dead-Letters de Webhooks
-            </h1>
-            <p className="text-muted-foreground text-sm">
-              Webhooks que esgotaram retries. Filtre, inspecione o payload e reprocesse em
-              lote.
-            </p>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="-ml-2 h-8">
+              <Link to="/admin">
+                <ArrowLeft className="h-4 w-4 mr-1" />
+                Voltar
+              </Link>
+            </Button>
           </div>
-          <Button variant="outline" size="sm" onClick={refresh} className="gap-2">
-            <RefreshCw className="h-4 w-4" />
-            Atualizar
-          </Button>
+          <PageHeader
+            title={
+              <>
+                <AlertTriangle className="h-7 w-7 text-amber-500" aria-hidden />
+                Dead-Letters de Webhooks
+              </>
+            }
+            titleClassName="gradient-text flex items-center gap-2"
+            subtitle="Webhooks que esgotaram retries. Filtre, inspecione o payload e reprocesse em lote."
+            actions={
+              <Button variant="outline" size="sm" onClick={refresh} className="gap-2">
+                <RefreshCw className="h-4 w-4" />
+                Atualizar
+              </Button>
+            }
+          />
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

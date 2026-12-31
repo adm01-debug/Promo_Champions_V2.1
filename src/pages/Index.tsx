@@ -168,7 +168,7 @@ const Index = () => {
   const hasConversion = (kpis?.current.conversionRate ?? 0) > 0;
 
   return (
-    <PageTransition className="pb-10 overflow-x-hidden">
+    <PageTransition className="pb-8 overflow-x-hidden">
       <DevKpiDebugPanel />
       <Helmet>
         <title>Dashboard | Circuito de Vencedores</title>

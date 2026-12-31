@@ -58,6 +58,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const DEFAULT_PREF: {
   email: string;
   frequency: 'realtime' | 'daily' | 'weekly';
@@ -134,14 +135,11 @@ export default function Notificacoes() {
           duration={400}
         >
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-page-title gradient-text">Notificações</h1>
-                <p className="text-muted-foreground mt-1">
-                  Central de notificações e configurações de alertas
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title="Notificações"
+              titleClassName="gradient-text"
+              subtitle="Central de notificações e configurações de alertas"
+            />
 
             <Tabs defaultValue="central" className="space-y-6">
               <TabsList className="bg-muted/30 border border-border/40 p-1">
@@ -438,7 +436,7 @@ export default function Notificacoes() {
                         /* Mesmo caso do bloco de configuracoes: sem este ramo
                            a trilha de eventos ficava em branco e parecia que
                            nenhum alerta de venda foi disparado. */
-                        <div className="p-20 text-center space-y-3">
+                        <div className="p-16 text-center space-y-3">
                           <AlertTriangle className="h-12 w-12 mx-auto text-destructive/50" />
                           <p className="text-sm font-black uppercase tracking-widest text-destructive">
                             Não foi possível carregar os eventos
@@ -456,7 +454,7 @@ export default function Notificacoes() {
                           </Button>
                         </div>
                       ) : audits?.length === 0 ? (
-                        <div className="p-20 text-center opacity-40">
+                        <div className="p-16 text-center opacity-40">
                           <ShieldCheck className="h-12 w-12 mx-auto mb-4" />
                           <p className="text-sm font-black uppercase tracking-widest">
                             Nenhum evento registrado

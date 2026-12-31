@@ -41,6 +41,7 @@ import type { AwardStatus } from '@/hooks/useCommissionBonusAwards';
 import { buildCsv, downloadCsv } from '@/lib/csv';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const PAGE_SIZE = 10;
 
 const brl = (v: number) => formatBRL(v, { decimals: 2 });
@@ -157,33 +158,32 @@ export default function MinhasPremiacoes() {
       </Helmet>
 
       <div className="container mx-auto px-4 py-6 space-y-6">
-        <header className="flex items-center gap-3">
-          <div className="rounded-lg bg-primary/10 p-2">
-            <Trophy className="h-6 w-6 text-primary" />
-          </div>
-          <div className="flex-1">
-            <h1 className="text-page-title">Minhas Premiações</h1>
-            <p className="text-sm text-muted-foreground">
-              Histórico de conquistas e pagamentos com filtros e atualização em tempo
-              real.
-            </p>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleExport}
-            disabled={exporting}
-            className="gap-2"
-            aria-label="Exportar premiações em CSV"
-          >
-            {exporting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Download className="h-4 w-4" />
-            )}
-            Exportar CSV
-          </Button>
-        </header>
+        <PageHeader
+          icon={
+            <div className="rounded-lg bg-primary/10 p-2">
+              <Trophy className="h-6 w-6 text-primary" />
+            </div>
+          }
+          title="Minhas Premiações"
+          subtitle="Histórico de conquistas e pagamentos com filtros e atualização em tempo real."
+          actions={
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExport}
+              disabled={exporting}
+              className="gap-2"
+              aria-label="Exportar premiações em CSV"
+            >
+              {exporting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+              Exportar CSV
+            </Button>
+          }
+        />
 
         {/* KPIs (baseados na página atual) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -312,7 +312,7 @@ export default function MinhasPremiacoes() {
                 {error instanceof Error ? error.message : 'desconhecido'}
               </div>
             ) : (data?.rows ?? []).length === 0 ? (
-              <div className="p-10 text-center">
+              <div className="p-8 text-center">
                 <Trophy className="mx-auto h-10 w-10 text-muted-foreground/40 mb-2" />
                 <p className="text-sm text-muted-foreground">
                   Nenhuma premiação encontrada com os filtros atuais.

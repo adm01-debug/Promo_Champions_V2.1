@@ -8,6 +8,7 @@ import {
 } from '@/hooks/engagement/useAccountEngagement';
 import { TopAccountsLeaderboard } from '@/components/engagement/Account/TopAccountsLeaderboard';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AccountBasedEngagement() {
   const { data: top = [] } = useTopAccounts(50);
@@ -46,29 +47,29 @@ export default function AccountBasedEngagement() {
       </Helmet>
 
       <div className="container mx-auto px-4 py-6 space-y-6">
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Users className="h-6 w-6 text-primary" />
               Account-Based Engagement
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Engajamento consolidado por conta, com buying committee e cobertura de
-              comitê.
-            </p>
-          </div>
-          {canRecompute && (
-            <Button
-              onClick={() => recompute.mutate({ recompute_all: true })}
-              loading={recompute.isPending}
-              loadingText="Recalculando..."
-              variant="default"
-            >
-              <RefreshCw className="h-4 w-4" />
-              Recalcular contas
-            </Button>
-          )}
-        </header>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Engajamento consolidado por conta, com buying committee e cobertura de comitê."
+          actions={
+            canRecompute && (
+              <Button
+                onClick={() => recompute.mutate({ recompute_all: true })}
+                loading={recompute.isPending}
+                loadingText="Recalculando..."
+                variant="default"
+              >
+                <RefreshCw className="h-4 w-4" />
+                Recalcular contas
+              </Button>
+            )
+          }
+        />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {stats.map(s => {

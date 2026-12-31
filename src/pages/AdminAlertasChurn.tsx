@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Textarea } from '@/components/ui/textarea';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type Level = 'low' | 'medium' | 'high' | 'critical';
 type TaskPriority = 'low' | 'medium' | 'high' | 'urgent';
@@ -190,33 +191,35 @@ const AdminAlertasChurn = () => {
       </Helmet>
 
       <div className="p-6 space-y-6 max-w-5xl mx-auto">
-        <motion.div variants={itemVariants} className="flex items-center justify-between">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
-              <AlertTriangle className="h-6 w-6 text-primary" />
-              Alertas de Churn
-            </h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Notifica automaticamente o vendedor quando um cliente ultrapassa o limite de
-              risco.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="outline">
-              <Link to="/admin/alertas-churn/historico">
-                <History className="h-4 w-4 mr-2" />
-                Histórico
-              </Link>
-            </Button>
-            <Button onClick={runNow} disabled={running} variant="outline">
-              <Play className="h-4 w-4 mr-2" />
-              {running ? 'Executando...' : 'Executar agora'}
-            </Button>
-          </div>
+        <motion.div variants={itemVariants}>
+          <PageHeader
+            title={
+              <>
+                <AlertTriangle className="h-6 w-6 text-primary" />
+                Alertas de Churn
+              </>
+            }
+            titleClassName="flex items-center gap-2"
+            subtitle="Notifica automaticamente o vendedor quando um cliente ultrapassa o limite de risco."
+            actions={
+              <>
+                <Button asChild variant="outline">
+                  <Link to="/admin/alertas-churn/historico">
+                    <History className="h-4 w-4 mr-2" />
+                    Histórico
+                  </Link>
+                </Button>
+                <Button onClick={runNow} disabled={running} variant="outline">
+                  <Play className="h-4 w-4 mr-2" />
+                  {running ? 'Executando...' : 'Executar agora'}
+                </Button>
+              </>
+            }
+          />
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             {isLoading || !draft ? (
               <Skeleton className="h-32 w-full" />
             ) : (
@@ -289,7 +292,7 @@ const AdminAlertasChurn = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             <div className="flex items-center gap-2">
               <Mail className="h-4 w-4 text-primary" />
               <h2 className="text-lg font-semibold">Envio por e-mail</h2>
@@ -418,7 +421,7 @@ const AdminAlertasChurn = () => {
         </motion.div>
 
         <motion.div variants={itemVariants}>
-          <Card className="p-6 space-y-5">
+          <Card className="p-6 space-y-4">
             <div className="flex items-center gap-2">
               <ListChecks className="h-4 w-4 text-primary" />
               <h2 className="text-lg font-semibold">Tarefa automática de follow-up</h2>

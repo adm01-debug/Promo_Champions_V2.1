@@ -96,7 +96,7 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.35 }}
-      className="glass rounded-xl p-5 sm:p-6 border border-border/40"
+      className="glass rounded-xl p-4 sm:p-6 border border-border/40"
       aria-label="Clientes que precisam de contato"
     >
       <header className="flex flex-wrap items-start justify-between gap-3 mb-4">
@@ -168,7 +168,7 @@ export const ClientContactAlertsWidget = memo(function ClientContactAlertsWidget
           ))}
         </div>
       ) : alerts.length === 0 ? (
-        <div className="text-center py-10 text-sm text-muted-foreground">
+        <div className="text-center py-8 text-sm text-muted-foreground">
           <TrendingDown className="h-8 w-8 mx-auto mb-2 opacity-40" />
           <p className="font-medium">Sua carteira está em dia</p>
           <p className="text-xs">Nenhum cliente precisa de contato imediato.</p>

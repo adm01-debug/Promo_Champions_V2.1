@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
 import { Save, RotateCcw, Timer } from 'lucide-react';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface RuleRow {
   id: string;
@@ -114,23 +115,30 @@ const AdminRegrasInatividade = () => {
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display flex items-center gap-2">
-              <Timer className="h-6 w-6 text-primary" /> Regras de Inatividade
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Defina, por estágio do pipeline, quantos dias sem atividade caracterizam
-              alerta{' '}
-              <Badge variant="outline" className="mx-1">
-                leve
-              </Badge>
-              <Badge variant="outline" className="mx-1">
-                moderado
-              </Badge>
-              <Badge variant="outline" className="mx-1">
-                crítico
-              </Badge>
-              .
-            </p>
+            <PageHeader
+              title={
+                <>
+                  <Timer className="h-6 w-6 text-primary" /> Regras de Inatividade
+                </>
+              }
+              titleClassName="flex items-center gap-2"
+              subtitle={
+                <>
+                  Defina, por estágio do pipeline, quantos dias sem atividade caracterizam
+                  alerta{' '}
+                  <Badge variant="outline" className="mx-1">
+                    leve
+                  </Badge>
+                  <Badge variant="outline" className="mx-1">
+                    moderado
+                  </Badge>
+                  <Badge variant="outline" className="mx-1">
+                    crítico
+                  </Badge>
+                  .
+                </>
+              }
+            />
           </motion.div>
 
           {isLoading ? (
@@ -142,7 +150,7 @@ const AdminRegrasInatividade = () => {
           ) : (
             <motion.div variants={itemVariants} className="space-y-3">
               {rows.map(row => (
-                <Card key={row.id} className="p-4 md:p-5 glass border-border/40">
+                <Card key={row.id} className="p-4 md:p-4 glass border-border/40">
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div className="flex items-center gap-3">
                       <span className="font-display font-semibold text-base">

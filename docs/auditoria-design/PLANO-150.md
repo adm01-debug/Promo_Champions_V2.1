@@ -480,7 +480,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rohE '\b(p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|space-x|space-y)-(5|7|9|10|11|14|20|24|32)\b' src --include=*.tsx | wc -l -> 0
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** E030
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-31
 
 ### E032 — Padronizar o respiro lateral das seis telas do cluster
 
@@ -692,7 +692,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rnoE '\b((sm|md|lg|xl|2xl):)?text-(4xl|5xl|6xl|7xl|8xl|9xl)\b' src --include=_.tsx --include=_.ts | grep -v 'auth/AuthBrandPanel\|reporting/EmbeddedReportView' | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E045
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-31 (LiveScoreboard mantém 36px só no modo TV)
 
 ### E047 — Reduzir os titulos e numeros gigantes de /metas-atividades e dos cenarios
 
@@ -848,7 +848,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rl '<h1' src/pages --include=*.tsx | wc -l cai de 151 para <=5 (apenas vitrine); existe src/components/shared/PageHeader.tsx importado por >=100 paginas
 - **Impacto:** A · **Esforço:** G · **Risco:** M
 - **Depende de:** —
-- **Status:** [ ]
+- **Status:** [~] 140 páginas migradas em 2026-12-31; 14 ficaram de fora (banners de BI, arena e perfil, telas de TV, públicas, login e erro), acima do aceite de 5
 
 ### E058 — Alinhar o titulo da pagina ao nome que aparece no menu
 

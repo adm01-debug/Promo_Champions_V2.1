@@ -397,7 +397,7 @@ export const RevenueForecastHub: FC = () => {
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-5 relative overflow-hidden group"
+              className="rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-4 relative overflow-hidden group"
             >
               <div className="absolute top-0 right-0 p-2 opacity-10 group-hover:scale-110 transition-transform">
                 <ShieldCheck className="h-12 w-12" />
@@ -479,7 +479,7 @@ function ForecastKpiCard({
             <CountUp
               value={value}
               isCompact
-              className="text-4xl font-black font-display tracking-tighter"
+              className="text-metric-lg font-black tracking-tighter"
             />
           </div>
           {subtitle && (

@@ -148,12 +148,7 @@ export const RunRateProjectionCard = memo(function RunRateProjectionCard({
         <CardContent className="space-y-4">
           <div className="flex items-end gap-3 flex-wrap">
             <div>
-              <p
-                className={cn(
-                  'text-3xl md:text-4xl font-black tabular-nums',
-                  statusColor
-                )}
-              >
+              <p className={cn('text-3xl font-black tabular-nums', statusColor)}>
                 {formatBRL(projectedEOM)}
               </p>
               <p className="text-xs text-muted-foreground">

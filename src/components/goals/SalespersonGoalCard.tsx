@@ -57,7 +57,7 @@ function SalespersonGoalCardImpl({
 
   return (
     <div
-      className={`group p-5 rounded-2xl border transition-all duration-500 hover:scale-[1.02] cursor-pointer relative overflow-hidden ${
+      className={`group p-4 rounded-2xl border transition-all duration-500 hover:scale-[1.02] cursor-pointer relative overflow-hidden ${
         hasExceededGoal
           ? 'bg-linear-to-br from-status-success/10 via-background to-background border-status-success/40 shadow-xl shadow-status-success/10'
           : onTrack

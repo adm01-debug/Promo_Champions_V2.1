@@ -61,6 +61,7 @@ import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { FollowUpSettings } from '@/components/settings/FollowUpSettings';
 import { MFASetup } from '@/components/security/MFASetup';
 import { FollowUpTerritoryRules } from '@/components/settings/FollowUpTerritoryRules';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Configuracoes() {
   const { isAdmin } = useUserRoles();
@@ -89,28 +90,30 @@ export default function Configuracoes() {
       <PageTransition>
         <div className="space-y-8 p-4 lg:p-8">
           {/* Header with High-Tech Command Style */}
-          <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/10">
-            <div className="flex items-center gap-4">
+          <PageHeader
+            className="relative pb-6 border-b border-border/10"
+            icon={
               <div className="relative">
                 <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary-rgb),0.1)]">
                   <Settings className="h-7 w-7 text-primary animate-pulse" />
                 </div>
                 <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
               </div>
-              <div>
-                <h1 className="text-page-title uppercase italic">Configurações</h1>
-                <div className="flex items-center gap-3 mt-1">
-                  <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none">
-                    Settings Engine v5.0
-                  </span>
-                  <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                  <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
-                    CENTRAL COMMAND ACCESS GRANTED
-                  </p>
-                </div>
+            }
+            title="Configurações"
+            titleClassName="uppercase italic"
+            subtitle={
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-none">
+                  Settings Engine v5.0
+                </span>
+                <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
+                <p className="text-[10px] text-primary font-bold uppercase tracking-wider">
+                  CENTRAL COMMAND ACCESS GRANTED
+                </p>
               </div>
-            </div>
-          </div>
+            }
+          />
 
           {mfaObrigatorio && (
             <div
@@ -387,7 +390,7 @@ export default function Configuracoes() {
                     <PasswordResetApproval />
                   ) : (
                     <Card className="glass border-border/40">
-                      <CardContent className="flex flex-col items-center gap-4 py-10">
+                      <CardContent className="flex flex-col items-center gap-4 py-8">
                         <div className="p-3 rounded-full bg-primary/10">
                           <Lock className="h-6 w-6 text-primary" />
                         </div>

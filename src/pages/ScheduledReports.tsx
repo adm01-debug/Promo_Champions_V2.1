@@ -22,6 +22,7 @@ import {
   formatScheduleSummary,
   FREQUENCY_LABELS,
 } from '@/components/reporting/scheduledReportHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const ScheduledReports = () => {
   const { data: reports, isLoading } = useScheduledReports();
@@ -53,20 +54,17 @@ const ScheduledReports = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between"
-          >
-            <div>
-              <h1 className="text-page-title font-display">Relatórios Agendados</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Automatize a geração e entrega dos seus relatórios
-              </p>
-            </div>
-            <Button onClick={() => setShowForm(true)} size="sm" className="gap-2">
-              <Plus className="h-4 w-4" />
-              Novo Agendamento
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Relatórios Agendados"
+              subtitle="Automatize a geração e entrega dos seus relatórios"
+              actions={
+                <Button onClick={() => setShowForm(true)} size="sm" className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Novo Agendamento
+                </Button>
+              }
+            />
           </motion.div>
 
           <motion.div variants={itemVariants} className="space-y-3">

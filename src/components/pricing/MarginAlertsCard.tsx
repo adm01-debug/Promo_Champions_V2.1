@@ -72,7 +72,7 @@ export function MarginAlertsCard({ days }: { days: number }) {
                 key={alert.id}
                 className="flex flex-col sm:flex-row sm:items-center justify-between p-6 hover:bg-white/5 transition-all group gap-4"
               >
-                <div className="flex items-center gap-5">
+                <div className="flex items-center gap-4">
                   <div className="w-1.5 h-12 rounded-full bg-destructive shadow-[0_0_15px_rgba(239,68,68,0.6)]" />
                   <div>
                     <div className="text-lg font-black group-hover:text-primary transition-colors">
@@ -83,7 +83,7 @@ export function MarginAlertsCard({ days }: { days: number }) {
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center justify-between sm:justify-end gap-10">
+                <div className="flex items-center justify-between sm:justify-end gap-8">
                   <div className="text-right">
                     <div className="text-[10px] text-muted-foreground uppercase font-black tracking-widest mb-0.5">
                       Valor da Venda

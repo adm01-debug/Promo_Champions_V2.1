@@ -75,6 +75,7 @@ import {
   type AccountPlan,
 } from '@/hooks/abm/useAccounts';
 import { useUserRoles } from '@/hooks/useUserRoles';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const tierLabel: Record<AccountTier, string> = {
   strategic: 'Estratégica',
@@ -285,100 +286,101 @@ export default function AccountBasedSelling() {
       </Helmet>
 
       <div className="container mx-auto p-6 space-y-6">
-        <header className="flex items-center justify-between">
-          <div>
-            <h1 className="text-page-title font-bold flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Building2 className="h-7 w-7 text-primary" />
               Account-Based Selling
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Estratégia de venda em contas-chave com multi-threading e buying committee.
-            </p>
-          </div>
-          <Dialog open={newAccountOpen} onOpenChange={handleAccountDialogChange}>
-            <DialogTrigger asChild>
-              <Button>
-                <Plus className="h-4 w-4 mr-2" />
-                Nova Conta
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>
-                  {editingAccountId ? 'Editar Conta' : 'Nova Conta Estratégica'}
-                </DialogTitle>
-              </DialogHeader>
-              <div className="space-y-3">
-                <div>
-                  <Label>Nome *</Label>
-                  <Input
-                    value={accForm.name}
-                    onChange={e => setAccForm({ ...accForm, name: e.target.value })}
-                  />
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Estratégia de venda em contas-chave com multi-threading e buying committee."
+          actions={
+            <Dialog open={newAccountOpen} onOpenChange={handleAccountDialogChange}>
+              <DialogTrigger asChild>
+                <Button>
+                  <Plus className="h-4 w-4 mr-2" />
+                  Nova Conta
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    {editingAccountId ? 'Editar Conta' : 'Nova Conta Estratégica'}
+                  </DialogTitle>
+                </DialogHeader>
+                <div className="space-y-3">
+                  <div>
+                    <Label>Nome *</Label>
+                    <Input
+                      value={accForm.name}
+                      onChange={e => setAccForm({ ...accForm, name: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <Label>Tier</Label>
+                    <Select
+                      value={accForm.tier}
+                      onValueChange={v =>
+                        setAccForm({ ...accForm, tier: v as AccountTier })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {(Object.keys(tierLabel) as AccountTier[]).map(t => (
+                          <SelectItem key={t} value={t}>
+                            {tierLabel[t]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Indústria</Label>
+                    <Input
+                      value={accForm.industry}
+                      onChange={e => setAccForm({ ...accForm, industry: e.target.value })}
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <Label>Receita Anual (R$)</Label>
+                      <Input
+                        type="number"
+                        value={accForm.annual_revenue}
+                        onChange={e =>
+                          setAccForm({ ...accForm, annual_revenue: e.target.value })
+                        }
+                      />
+                    </div>
+                    <div>
+                      <Label>Funcionários</Label>
+                      <Input
+                        type="number"
+                        value={accForm.employee_count}
+                        onChange={e =>
+                          setAccForm({ ...accForm, employee_count: e.target.value })
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <Label>Tier</Label>
-                  <Select
-                    value={accForm.tier}
-                    onValueChange={v =>
-                      setAccForm({ ...accForm, tier: v as AccountTier })
+                <DialogFooter>
+                  <Button
+                    onClick={handleSaveAccount}
+                    disabled={
+                      !accForm.name || createAccount.isPending || updateAccount.isPending
                     }
                   >
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {(Object.keys(tierLabel) as AccountTier[]).map(t => (
-                        <SelectItem key={t} value={t}>
-                          {tierLabel[t]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Indústria</Label>
-                  <Input
-                    value={accForm.industry}
-                    onChange={e => setAccForm({ ...accForm, industry: e.target.value })}
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <Label>Receita Anual (R$)</Label>
-                    <Input
-                      type="number"
-                      value={accForm.annual_revenue}
-                      onChange={e =>
-                        setAccForm({ ...accForm, annual_revenue: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <Label>Funcionários</Label>
-                    <Input
-                      type="number"
-                      value={accForm.employee_count}
-                      onChange={e =>
-                        setAccForm({ ...accForm, employee_count: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-              </div>
-              <DialogFooter>
-                <Button
-                  onClick={handleSaveAccount}
-                  disabled={
-                    !accForm.name || createAccount.isPending || updateAccount.isPending
-                  }
-                >
-                  {editingAccountId ? 'Salvar' : 'Criar'}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
-        </header>
+                    {editingAccountId ? 'Salvar' : 'Criar'}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          }
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-1">

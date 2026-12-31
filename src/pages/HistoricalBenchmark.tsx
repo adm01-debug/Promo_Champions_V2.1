@@ -30,6 +30,7 @@ import { ptBR } from 'date-fns/locale';
 import type { RechartsTooltipProps } from '@/types/recharts';
 
 import { formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 type Period = 'mom' | 'qoq' | 'yoy';
 
 const CustomTooltip = ({ active, payload, label }: RechartsTooltipProps) => {
@@ -175,26 +176,23 @@ const HistoricalBenchmark = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title font-display">📊 Benchmarking Histórico</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Comparação de KPIs entre períodos
-              </p>
-            </div>
-            <Select value={period} onValueChange={v => setPeriod(v as Period)}>
-              <SelectTrigger className="w-[200px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="mom">Mês a Mês (MoM)</SelectItem>
-                <SelectItem value="qoq">Trimestre (QoQ)</SelectItem>
-                <SelectItem value="yoy">Ano a Ano (YoY)</SelectItem>
-              </SelectContent>
-            </Select>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="📊 Benchmarking Histórico"
+              subtitle="Comparação de KPIs entre períodos"
+              actions={
+                <Select value={period} onValueChange={v => setPeriod(v as Period)}>
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mom">Mês a Mês (MoM)</SelectItem>
+                    <SelectItem value="qoq">Trimestre (QoQ)</SelectItem>
+                    <SelectItem value="yoy">Ano a Ano (YoY)</SelectItem>
+                  </SelectContent>
+                </Select>
+              }
+            />
           </motion.div>
 
           {isLoading ? (

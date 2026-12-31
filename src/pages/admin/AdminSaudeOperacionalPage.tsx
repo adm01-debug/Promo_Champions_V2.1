@@ -19,6 +19,7 @@ import { TransacoesTab } from '@/components/admin/saude-operacional/TransacoesTa
 import { VersoesTab } from '@/components/admin/saude-operacional/VersoesTab';
 import { WebhooksTab } from '@/components/admin/saude-operacional/WebhooksTab';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function AdminSaudeOperacionalContent() {
   return (
@@ -27,16 +28,16 @@ function AdminSaudeOperacionalContent() {
         <title>Saúde operacional | Admin · Promo Champions</title>
       </Helmet>
       <div className="container mx-auto space-y-6 p-6">
-        <header className="space-y-1">
-          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
-            <Activity className="h-7 w-7" aria-hidden />
-            Saúde operacional
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Cron, banco, webhooks, replays, migrações, jobs internos, versões de registros
-            e rotinas de manutenção. Exclusivo de administradores.
-          </p>
-        </header>
+        <PageHeader
+          title={
+            <>
+              <Activity className="h-7 w-7" aria-hidden />
+              Saúde operacional
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Cron, banco, webhooks, replays, migrações, jobs internos, versões de registros e rotinas de manutenção. Exclusivo de administradores."
+        />
 
         <Tabs defaultValue="cron" className="space-y-4">
           <TabsList className="h-auto flex-wrap justify-start">

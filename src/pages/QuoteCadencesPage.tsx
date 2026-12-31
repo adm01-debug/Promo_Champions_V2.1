@@ -34,6 +34,7 @@ import { ApprovalQueue } from '@/components/sales/cadence/ApprovalQueue';
 import { CadenceOutcomeConfig } from '@/components/sales/cadence/CadenceOutcomeConfig';
 import { CadenceAlertConfig } from '@/components/sales/cadence/CadenceAlertConfig';
 import { CadenceSimulationDialog } from '@/components/sales/cadence/CadenceSimulationDialog';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type Filter = 'all' | 'active' | 'paused' | 'completed';
 type ViewMode = 'monitoring' | 'strategy';
@@ -145,53 +146,51 @@ export default function QuoteCadencesPage() {
         animate={{ opacity: 1, y: 0 }}
         className="space-y-6 p-4 md:p-6"
       >
-        <header className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-3">
+        <PageHeader
+          icon={
             <div className="p-2.5 rounded-xl bg-linear-to-br from-primary/20 to-accent/10 border border-primary/20">
               <Send className="h-5 w-5 text-primary" />
             </div>
-            <div>
-              <h1 className="font-display text-page-title">Cadências de Orçamento</h1>
-              <p className="text-sm text-muted-foreground">
-                Follow-up automatizado de propostas enviadas
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Tabs
-              value={viewMode}
-              onValueChange={v => setViewMode(v as ViewMode)}
-              className="bg-muted p-1 rounded-lg"
-            >
-              <TabsList className="bg-transparent h-8">
-                <TabsTrigger
-                  value="monitoring"
-                  className="text-xs data-[state=active]:bg-background"
-                >
-                  <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" />
-                  Monitoramento
-                </TabsTrigger>
-                <TabsTrigger
-                  value="strategy"
-                  className="text-xs data-[state=active]:bg-background"
-                >
-                  <Settings2 className="h-3.5 w-3.5 mr-1.5" />
-                  Estratégia e Regras
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleExport}
-              disabled={rows.length === 0}
-              aria-label="Exportar cadências filtradas para CSV"
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar CSV
-            </Button>
-          </div>
-        </header>
+          }
+          title="Cadências de Orçamento"
+          subtitle="Follow-up automatizado de propostas enviadas"
+          actions={
+            <>
+              <Tabs
+                value={viewMode}
+                onValueChange={v => setViewMode(v as ViewMode)}
+                className="bg-muted p-1 rounded-lg"
+              >
+                <TabsList className="bg-transparent h-8">
+                  <TabsTrigger
+                    value="monitoring"
+                    className="text-xs data-[state=active]:bg-background"
+                  >
+                    <LayoutDashboard className="h-3.5 w-3.5 mr-1.5" />
+                    Monitoramento
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="strategy"
+                    className="text-xs data-[state=active]:bg-background"
+                  >
+                    <Settings2 className="h-3.5 w-3.5 mr-1.5" />
+                    Estratégia e Regras
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExport}
+                disabled={rows.length === 0}
+                aria-label="Exportar cadências filtradas para CSV"
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Exportar CSV
+              </Button>
+            </>
+          }
+        />
 
         <AnimatePresence mode="wait">
           {viewMode === 'monitoring' ? (

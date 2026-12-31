@@ -40,6 +40,7 @@ import { BackButton } from '@/components/navigation/BackButton';
 import { Helmet } from 'react-helmet-async';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SENTIMENT_COLORS: Record<string, string> = {
   very_positive: 'text-status-success',
@@ -107,17 +108,16 @@ export default function ConversationalIntelligence() {
           label="Voltar para Inteligência de Chamadas"
           fallbackPath="/conversational-intelligence"
         />
-        <header className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <Sparkles className="h-6 w-6 text-primary" />
               Conversational Intelligence
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Transcreva, analise e melhore suas calls de vendas com IA
-            </p>
-          </div>
-        </header>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Transcreva, analise e melhore suas calls de vendas com IA"
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Coluna 1: Upload + Nova análise */}

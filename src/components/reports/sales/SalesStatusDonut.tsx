@@ -22,7 +22,7 @@ const TT: FC<RechartsTooltipProps> = ({ active, payload }) =>
   ) : null;
 
 export const SalesStatusDonut: FC<{ data: StatusSlice[] }> = ({ data }) => (
-  <Card className="p-5" data-report-chart="status">
+  <Card className="p-4" data-report-chart="status">
     <h3 className="text-section-title mb-4">Distribuição por status</h3>
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">

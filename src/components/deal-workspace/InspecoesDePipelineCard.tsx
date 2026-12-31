@@ -163,7 +163,7 @@ export function InspecoesDePipelineCard({ saleId }: { saleId: string }) {
                   )}
                   {i.notes && <p className="mt-2">{i.notes}</p>}
                   {(i.next_steps_agreed ?? []).length > 0 && (
-                    <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-muted-foreground">
+                    <ul className="mt-2 list-disc space-y-0.5 pl-6 text-xs text-muted-foreground">
                       {(i.next_steps_agreed ?? []).map(p => (
                         <li key={p}>{p}</li>
                       ))}

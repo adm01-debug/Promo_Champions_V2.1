@@ -37,6 +37,7 @@ import { toast } from 'sonner';
 import { Helmet } from 'react-helmet-async';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const actionIcons: Record<
   string,
@@ -161,20 +162,16 @@ const FollowUpAudit = () => {
       </Helmet>
 
       <div className="container mx-auto p-6 space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h1 className="text-page-title">Auditoria de Follow-up</h1>
-            <p className="text-muted-foreground text-sm">
-              Rastreie cada interação e ação realizada nos seus leads.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
+        <PageHeader
+          title="Auditoria de Follow-up"
+          subtitle="Rastreie cada interação e ação realizada nos seus leads."
+          actions={
             <Badge variant="outline" className="gap-1 font-medium">
               <History className="h-3 w-3" />
               {logs.length} registros recentes
             </Badge>
-          </div>
-        </div>
+          }
+        />
 
         <Card>
           <CardHeader className="pb-3">
@@ -185,7 +182,7 @@ const FollowUpAudit = () => {
                   placeholder="Lead..."
                   value={searchLead}
                   onChange={e => setSearchLead(e.target.value)}
-                  className="pl-9 h-9 text-xs"
+                  className="pl-8 h-9 text-xs"
                 />
               </div>
               <div className="relative">
@@ -194,7 +191,7 @@ const FollowUpAudit = () => {
                   placeholder="Vendedor..."
                   value={searchSalesperson}
                   onChange={e => setSearchSalesperson(e.target.value)}
-                  className="pl-9 h-9 text-xs"
+                  className="pl-8 h-9 text-xs"
                 />
               </div>
               <Select value={filterAction} onValueChange={setFilterAction}>

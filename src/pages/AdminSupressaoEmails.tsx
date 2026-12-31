@@ -48,6 +48,7 @@ import {
   useEmailOptOuts,
   useRemoveEmailOptOut,
 } from '@/hooks/email/useEmailOptOuts';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PAGE_SIZE = 25;
 
@@ -179,38 +180,40 @@ function AdminSupressaoEmails() {
       </Helmet>
 
       <div className="p-6 lg:p-8 space-y-6 max-w-6xl mx-auto">
-        <header className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          titleClassName="flex items-center gap-2"
+          title={
+            <>
               <BellOff className="h-6 w-6 text-primary" aria-hidden />
               Supressão de e-mails
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Endereços bloqueados para qualquer envio: descadastros, hard bounces e
-              reclamações de spam.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void refetch()}
-              disabled={isFetching}
-            >
-              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-              Atualizar
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => void handleExport()}
-              disabled={exporting}
-            >
-              <Download className="h-4 w-4 mr-2" />
-              Exportar CSV
-            </Button>
-          </div>
-        </header>
+            </>
+          }
+          subtitle="Endereços bloqueados para qualquer envio: descadastros, hard bounces e reclamações de spam."
+          actions={
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+              >
+                <RefreshCw
+                  className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`}
+                />
+                Atualizar
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void handleExport()}
+                disabled={exporting}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Exportar CSV
+              </Button>
+            </>
+          }
+        />
 
         <EmailSuppressionMetricsCard />
 
@@ -312,7 +315,7 @@ function AdminSupressaoEmails() {
                 message="Falha ao carregar lista de supressão. A ausência de registros não significa que ninguém optou por sair."
               />
             ) : rows.length === 0 ? (
-              <p className="py-10 text-center text-sm text-muted-foreground">
+              <p className="py-8 text-center text-sm text-muted-foreground">
                 Nenhum endereço suprimido com os filtros atuais.
               </p>
             ) : (

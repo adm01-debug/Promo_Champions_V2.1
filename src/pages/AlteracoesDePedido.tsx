@@ -20,6 +20,7 @@ import {
   type AprovadorDeAlteracao,
   type AreaAprovadora,
 } from '@/hooks/orders/useAlteracaoPedido';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function AreaDeAprovacao({
   area,
@@ -167,17 +168,11 @@ export default function AlteracoesDePedido() {
       <Helmet>
         <title>Alterações de pedido | Promo Champions</title>
       </Helmet>
-      <header className="flex items-center gap-3">
-        <FilePenLine className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Alterações de pedido</h1>
-          <p className="text-sm text-muted-foreground">
-            Pedido formalizado só muda com quatro aprovações internas e nova aprovação do
-            cliente por e-mail. Cancelamento passa pela gestão ou, com o material já
-            comprado, pela direção.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<FilePenLine className="h-6 w-6 text-primary" />}
+        title="Alterações de pedido"
+        subtitle="Pedido formalizado só muda com quatro aprovações internas e nova aprovação do cliente por e-mail. Cancelamento passa pela gestão ou, com o material já comprado, pela direção."
+      />
 
       <CancelamentosAbertos />
 

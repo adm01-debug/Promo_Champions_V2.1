@@ -158,7 +158,7 @@ export const PlaybookExecutionDialog = ({ playbook }: { playbook: Playbook }) =>
               </ScrollArea>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-20 border-2 border-dashed rounded-3xl opacity-40">
+            <div className="flex flex-col items-center justify-center py-16 border-2 border-dashed rounded-3xl opacity-40">
               <PlayCircle className="size-12 mb-4 text-primary" />
               <p className="text-sm font-bold">Aguardando seleção de deal</p>
             </div>

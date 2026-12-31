@@ -18,6 +18,7 @@ import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
 import { propsClicavel } from '@/lib/a11y/clicavel';
+import { PageHeader } from '@/components/shared/PageHeader';
 const REACTION_EMOJIS = ['🔥', '👏', '🎉', '💪', '❤️', '🏆'];
 
 const EVENT_ICONS: Record<string, { icon: React.ElementType; color: string }> = {
@@ -58,19 +59,17 @@ const VictoryFeedPage = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-2xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title font-display flex items-center gap-2">
-                <Trophy className="h-8 w-8 text-rank-gold" />
-                Feed de Vitórias
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Celebrações e conquistas em tempo real
-              </p>
-            </div>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              titleClassName="flex items-center gap-2"
+              title={
+                <>
+                  <Trophy className="h-8 w-8 text-rank-gold" />
+                  Feed de Vitórias
+                </>
+              }
+              subtitle="Celebrações e conquistas em tempo real"
+            />
           </motion.div>
 
           {isLoading ? (

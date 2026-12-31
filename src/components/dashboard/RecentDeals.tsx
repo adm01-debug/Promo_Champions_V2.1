@@ -141,7 +141,7 @@ export const RecentDeals = React.memo(() => {
             );
           })
         ) : (
-          <div className="flex flex-col items-center justify-center py-10 opacity-30">
+          <div className="flex flex-col items-center justify-center py-8 opacity-30">
             <div className="relative mb-3">
               <Clock className="h-8 w-8 text-muted-foreground animate-pulse" />
               <div className="absolute inset-0 blur-md bg-muted-foreground/20 rounded-full" />

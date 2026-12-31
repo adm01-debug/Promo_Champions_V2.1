@@ -43,6 +43,7 @@ import {
   type MomentSeverity,
   type MomentStatus,
 } from '@/hooks/useCriticalMoments';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const RECORDINGS_PATH = '/conversational-intelligence/gravacoes';
 
@@ -113,39 +114,44 @@ export default function MomentosCriticos() {
         />
       </Helmet>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-display font-semibold text-foreground flex items-center gap-2">
+      <PageHeader
+        title={
+          <>
             <ShieldAlert className="h-6 w-6 text-primary" />
             Momentos Críticos
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+          </>
+        }
+        titleClassName="flex items-center gap-2 text-foreground"
+        subtitle={
+          <p className="max-w-2xl">
             Trechos de risco e de oportunidade detectados automaticamente nas gravações de
             chamada. Cada alerta aponta o instante do áudio, a fala registrada e a ação
             sugerida.
           </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() => markRead.mutate(unreadIds)}
-            disabled={unreadCount === 0 || markRead.isPending}
-          >
-            <CheckCheck className="h-4 w-4 mr-2" />
-            Marcar todos como lidos
-          </Button>
-          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
-          <Button asChild>
-            <Link to={RECORDINGS_PATH}>
-              <Phone className="h-4 w-4 mr-2" />
-              Gravações
-            </Link>
-          </Button>
-        </div>
-      </header>
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              onClick={() => markRead.mutate(unreadIds)}
+              disabled={unreadCount === 0 || markRead.isPending}
+            >
+              <CheckCheck className="h-4 w-4 mr-2" />
+              Marcar todos como lidos
+            </Button>
+            <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+            <Button asChild>
+              <Link to={RECORDINGS_PATH}>
+                <Phone className="h-4 w-4 mr-2" />
+                Gravações
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi
@@ -216,7 +222,7 @@ export default function MomentosCriticos() {
         <div className="space-y-3">
           {[0, 1, 2].map(index => (
             <Card key={index}>
-              <CardContent className="p-5 space-y-3">
+              <CardContent className="p-4 space-y-3">
                 <Skeleton className="h-5 w-1/3" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-2/3" />
@@ -244,7 +250,7 @@ export default function MomentosCriticos() {
 
       {!isLoading && !isError && moments.length === 0 && (
         <Card>
-          <CardContent className="p-10 text-center space-y-3">
+          <CardContent className="p-8 text-center space-y-3">
             <CheckCircle2 className="h-10 w-10 text-primary mx-auto" />
             <p className="font-medium text-foreground">
               Nenhum momento crítico neste filtro
@@ -269,7 +275,7 @@ export default function MomentosCriticos() {
                 key={moment.id}
                 className={moment.isUnread ? 'border-primary/40' : undefined}
               >
-                <CardContent className="p-5 space-y-3">
+                <CardContent className="p-4 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className={severityInfo.tone}>{severityInfo.label}</Badge>
                     <Badge variant="outline">{momentTypeLabel(moment.moment_type)}</Badge>

@@ -100,7 +100,7 @@ export function ExecutiveSummaryReport({ isOpen, onClose }: Props) {
         </div>
 
         {/* Content - Scrollable */}
-        <div className="flex-1 overflow-y-auto p-8 space-y-10 custom-scrollbar">
+        <div className="flex-1 overflow-y-auto p-8 space-y-8 custom-scrollbar">
           {/* Executive Overview */}
           <section className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <div className="lg:col-span-2 space-y-6">
@@ -207,7 +207,7 @@ export function ExecutiveSummaryReport({ isOpen, onClose }: Props) {
               <h4 className="font-bold text-sm flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-500" /> Saúde da Receita
               </h4>
-              <div className="space-y-4 p-5 rounded-xl border border-border/30 bg-card">
+              <div className="space-y-4 p-4 rounded-xl border border-border/30 bg-card">
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs font-medium">
                     <span>Taxa de Conversão no Trimestre</span>
@@ -242,7 +242,7 @@ export function ExecutiveSummaryReport({ isOpen, onClose }: Props) {
               <h4 className="font-bold text-sm flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-blue-500" /> Principais Riscos
               </h4>
-              <div className="space-y-4 p-5 rounded-xl border border-border/30 bg-card">
+              <div className="space-y-4 p-4 rounded-xl border border-border/30 bg-card">
                 <div className="space-y-3">
                   {risks.length === 0 && (
                     <p className="text-xs text-muted-foreground">

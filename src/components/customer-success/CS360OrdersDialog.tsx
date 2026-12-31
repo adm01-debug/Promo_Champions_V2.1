@@ -99,7 +99,7 @@ export function CS360OrdersDialog({
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Buscar por número, cliente ou motivo..."
-              className="pl-10 h-10 bg-muted/30 border-primary/20"
+              className="pl-12 h-10 bg-muted/30 border-primary/20"
               value={orderSearch}
               onChange={e => setOrderSearch(e.target.value)}
             />

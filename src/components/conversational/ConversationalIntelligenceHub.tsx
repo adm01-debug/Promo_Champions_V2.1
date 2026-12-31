@@ -71,7 +71,7 @@ export const ConversationalIntelligenceHub = () => {
   }, [data, search]);
 
   return (
-    <div className="space-y-12 relative pb-20">
+    <div className="space-y-12 relative pb-16">
       {/* Background Neural Matrix Decor */}
       <div className="fixed inset-0 -z-10 pointer-events-none">
         <div className="absolute top-[10%] left-[5%] w-[600px] h-[600px] bg-primary/5 blur-[120px] rounded-full animate-pulse" />
@@ -82,7 +82,7 @@ export const ConversationalIntelligenceHub = () => {
       </div>
 
       {/* Header Premium 10/10 */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 border-b border-white/5 pb-10">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8 border-b border-white/5 pb-8">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-2xl bg-primary/10 border border-primary/20 shadow-inner group hover:scale-110 transition-transform">
@@ -102,7 +102,7 @@ export const ConversationalIntelligenceHub = () => {
               </div>
             </div>
           </div>
-          <h1 className="text-5xl font-black font-sora tracking-tight bg-linear-to-br from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent sm:text-6xl">
+          <h1 className="text-page-title bg-linear-to-br from-foreground via-foreground to-foreground/40 bg-clip-text text-transparent">
             Conversational <span className="text-primary/80">Intelligence</span>{' '}
             <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase ml-2 align-middle">
               10/10
@@ -146,7 +146,7 @@ export const ConversationalIntelligenceHub = () => {
               </TabsTrigger>
               <TabsTrigger
                 value="live"
-                className="text-xs font-black px-5 bg-destructive/10 text-destructive data-[state=active]:bg-destructive data-[state=active]:text-white transition-all gap-2"
+                className="text-xs font-black px-4 bg-destructive/10 text-destructive data-[state=active]:bg-destructive data-[state=active]:text-white transition-all gap-2"
               >
                 <div className="h-1.5 w-1.5 rounded-full bg-current" />
                 LIVE
@@ -195,7 +195,7 @@ export const ConversationalIntelligenceHub = () => {
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <Card className="glass border-white/5 shadow-2xl overflow-hidden group">
               <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Brain className="size-24" />
@@ -206,7 +206,7 @@ export const ConversationalIntelligenceHub = () => {
                   Distribuição de Sentimento
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-5 pt-8">
+              <CardContent className="space-y-4 pt-8">
                 {(['positive', 'neutral', 'negative'] as const).map(k => {
                   const v = data.sentiment_distribution[k];
                   const total =
@@ -259,7 +259,7 @@ export const ConversationalIntelligenceHub = () => {
               </CardHeader>
               <CardContent className="space-y-4 pt-6">
                 {data.top_objections.length === 0 ? (
-                  <p className="text-sm text-muted-foreground italic text-center py-10">
+                  <p className="text-sm text-muted-foreground italic text-center py-8">
                     Nenhuma barreira crítica registrada.
                   </p>
                 ) : (
@@ -289,7 +289,7 @@ export const ConversationalIntelligenceHub = () => {
               </CardHeader>
               <CardContent className="space-y-4 pt-6">
                 {data.top_topics.length === 0 ? (
-                  <p className="text-sm text-muted-foreground italic text-center py-10">
+                  <p className="text-sm text-muted-foreground italic text-center py-8">
                     Processando tópicos neurais...
                   </p>
                 ) : (
@@ -322,8 +322,8 @@ export const ConversationalIntelligenceHub = () => {
                   <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(var(--primary-rgb),0.05),transparent)]" />
                   <div className="absolute inset-0 bg-grid-white/[0.02] bg-size-[40px_40px]" />
 
-                  <div className="relative z-10 flex flex-col items-center text-center px-10">
-                    <div className="mb-10 relative">
+                  <div className="relative z-10 flex flex-col items-center text-center px-8">
+                    <div className="mb-8 relative">
                       <div className="absolute inset-0 bg-primary/20 blur-3xl rounded-full scale-150 animate-pulse" />
                       <NeuralSoundwave
                         active={true}
@@ -333,7 +333,7 @@ export const ConversationalIntelligenceHub = () => {
 
                     <div className="mt-8 space-y-4">
                       <div className="flex items-center justify-center gap-3">
-                        <Badge className="bg-primary text-primary-foreground border-none animate-pulse font-black text-xs px-5 py-1.5 shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
+                        <Badge className="bg-primary text-primary-foreground border-none animate-pulse font-black text-xs px-4 py-1.5 shadow-[0_0_15px_rgba(var(--primary-rgb),0.3)]">
                           NEURAL LINK ACTIVE
                         </Badge>
                         <span className="text-xs font-black text-primary tabular-nums tracking-widest bg-primary/10 px-3 py-1 rounded-md border border-primary/20">
@@ -341,7 +341,7 @@ export const ConversationalIntelligenceHub = () => {
                         </span>
                       </div>
 
-                      <h3 className="text-4xl font-black font-sora tracking-tighter uppercase italic text-white">
+                      <h3 className="text-page-title uppercase italic text-white">
                         Neural <span className="text-primary">Coaching</span> Copilot
                       </h3>
                       <p className="text-sm text-muted-foreground max-w-md leading-relaxed font-medium">
@@ -355,7 +355,7 @@ export const ConversationalIntelligenceHub = () => {
                       <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="p-5 rounded-2xl bg-white/3 border border-white/10 text-left backdrop-blur-md relative group/box shadow-2xl"
+                        className="p-4 rounded-2xl bg-white/3 border border-white/10 text-left backdrop-blur-md relative group/box shadow-2xl"
                       >
                         <div className="absolute top-0 left-0 w-1 h-0 group-hover:h-full bg-primary transition-all duration-500" />
                         <p className="text-[10px] font-black uppercase text-primary mb-2 tracking-widest flex items-center gap-2">
@@ -381,7 +381,7 @@ export const ConversationalIntelligenceHub = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.2 }}
-                        className="p-5 rounded-2xl bg-white/3 border border-white/10 text-left backdrop-blur-md relative group/box shadow-2xl"
+                        className="p-4 rounded-2xl bg-white/3 border border-white/10 text-left backdrop-blur-md relative group/box shadow-2xl"
                       >
                         <div className="absolute top-0 right-0 w-1 h-0 group-hover:h-full bg-warning transition-all duration-500" />
                         <p className="text-[10px] font-black uppercase text-warning mb-2 tracking-widest flex items-center gap-2">
@@ -454,7 +454,7 @@ export const ConversationalIntelligenceHub = () => {
                     placeholder="Buscar chamadas..."
                     value={search}
                     onChange={e => setSearch(e.target.value)}
-                    className="pl-9"
+                    className="pl-8"
                   />
                 </div>
               </div>
@@ -579,14 +579,7 @@ const KPICard = ({
             {label}
           </p>
           <div className="flex items-baseline gap-2">
-            <p
-              className={cn(
-                'text-4xl font-black font-display tracking-tighter drop-shadow-sm',
-                accent
-              )}
-            >
-              {value}
-            </p>
+            <p className={`text-metric-lg drop-shadow-sm ${accent}`}>{value}</p>
             {trend && (
               <span
                 className={cn(

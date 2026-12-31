@@ -19,6 +19,7 @@ import { Plus, FileBarChart2, Trash2, ArrowLeft, Users } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ReportSchedulesPanel } from '@/components/reporting/ReportSchedulesPanel';
 import { ReportLinksPanel } from '@/components/reporting/ReportLinksPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function CustomReports() {
   const { id } = useParams<{ id: string }>();
@@ -42,18 +43,21 @@ export default function CustomReports() {
         </Helmet>
         <PageTransition>
           <div className="container max-w-7xl mx-auto p-4 md:p-6 space-y-4">
-            <motion.div variants={itemVariants} className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => navigate('/relatorios-custom')}
-                className="gap-2"
-              >
-                <ArrowLeft className="h-4 w-4" /> Voltar
-              </Button>
-              <h1 className="text-page-title font-display">
-                {single.data?.name ?? 'Carregando…'}
-              </h1>
+            <motion.div variants={itemVariants}>
+              <PageHeader
+                icon={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => navigate('/relatorios-custom')}
+                    className="gap-2"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Voltar
+                  </Button>
+                }
+                title={single.data?.name ?? 'Carregando…'}
+                titleClassName="font-display"
+              />
             </motion.div>
             {single.data && (
               <ReportBuilder
@@ -77,16 +81,21 @@ export default function CustomReports() {
         </Helmet>
         <PageTransition>
           <div className="container max-w-7xl mx-auto p-4 md:p-6 space-y-4">
-            <motion.div variants={itemVariants} className="flex items-center gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setCreating(false)}
-                className="gap-2"
-              >
-                <ArrowLeft className="h-4 w-4" /> Voltar
-              </Button>
-              <h1 className="text-page-title font-display">Novo Relatório</h1>
+            <motion.div variants={itemVariants}>
+              <PageHeader
+                icon={
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setCreating(false)}
+                    className="gap-2"
+                  >
+                    <ArrowLeft className="h-4 w-4" /> Voltar
+                  </Button>
+                }
+                title="Novo Relatório"
+                titleClassName="font-display"
+              />
             </motion.div>
             <ReportBuilder onSaved={r => navigate(`/relatorios-custom/${r.id}`)} />
           </div>
@@ -107,19 +116,17 @@ export default function CustomReports() {
       </Helmet>
       <PageTransition>
         <div className="container max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between"
-          >
-            <div>
-              <h1 className="text-page-title font-display">Relatórios Personalizados</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Crie relatórios sem código sobre vendas, contas, atividades e mais
-              </p>
-            </div>
-            <Button onClick={() => setCreating(true)} size="sm" className="gap-2">
-              <Plus className="h-4 w-4" /> Novo relatório
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Relatórios Personalizados"
+              titleClassName="font-display"
+              subtitle="Crie relatórios sem código sobre vendas, contas, atividades e mais"
+              actions={
+                <Button onClick={() => setCreating(true)} size="sm" className="gap-2">
+                  <Plus className="h-4 w-4" /> Novo relatório
+                </Button>
+              }
+            />
           </motion.div>
 
           <Tabs defaultValue="relatorios">

@@ -74,6 +74,7 @@ import { toast } from 'sonner';
 import { exportSdrReport } from '@/lib/sdrExport';
 import { useSDRPerformanceSettings } from '@/hooks/sdr/useSDRPerformanceSettings';
 import { deveAlertarRejeicao } from '@/hooks/sdr/sdrPerformanceSettingsHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function SDRDashboard() {
   const [period, setPeriod] = useState<PeriodFilter>('month');
@@ -163,15 +164,14 @@ export default function SDRDashboard() {
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                      <div>
-                        <h1 className="text-page-title gradient-text">Dashboard SDR</h1>
-                        <p className="text-sm text-muted-foreground mt-1">
-                          Inicie sua jornada de prospecção
-                        </p>
-                      </div>
-                      <PeriodFilterButtons value={period} onChange={setPeriod} />
-                    </div>
+                    <PageHeader
+                      title="Dashboard SDR"
+                      titleClassName="gradient-text"
+                      subtitle="Inicie sua jornada de prospecção"
+                      actions={
+                        <PeriodFilterButtons value={period} onChange={setPeriod} />
+                      }
+                    />
                   </motion.div>
 
                   <div className="h-[60vh] min-h-[400px]">
@@ -186,63 +186,60 @@ export default function SDRDashboard() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
                   >
-                    <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-8">
-                      <div>
-                        <div className="flex items-center gap-3 mb-1">
-                          <h1 className="text-page-title gradient-text">Dashboard SDR</h1>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Análise preditiva de prospecção e taxa de agendamento
-                        </p>
-                      </div>
+                    <PageHeader
+                      className="md:items-end gap-6 mb-8"
+                      title="Dashboard SDR"
+                      titleClassName="gradient-text"
+                      subtitle="Análise preditiva de prospecção e taxa de agendamento"
+                      actions={
+                        <>
+                          <PeriodFilterButtons value={period} onChange={setPeriod} />
 
-                      <div className="flex flex-wrap items-center gap-3">
-                        <PeriodFilterButtons value={period} onChange={setPeriod} />
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-9 gap-2 border-primary/20 hover:bg-primary/5"
+                              >
+                                <Download className="h-4 w-4" />
+                                Exportar
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="glass">
+                              <DropdownMenuItem
+                                onClick={() => handleExport('csv')}
+                                className="gap-2"
+                              >
+                                <FileJson className="h-4 w-4 text-green-500" />
+                                Exportar CSV
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleExport('excel')}
+                                className="gap-2"
+                              >
+                                <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
+                                Exportar Excel
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => handleExport('pdf')}
+                                className="gap-2"
+                              >
+                                <FileText className="h-4 w-4 text-red-500" />
+                                Exportar PDF
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
 
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="h-9 gap-2 border-primary/20 hover:bg-primary/5"
-                            >
-                              <Download className="h-4 w-4" />
-                              Exportar
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end" className="glass">
-                            <DropdownMenuItem
-                              onClick={() => handleExport('csv')}
-                              className="gap-2"
-                            >
-                              <FileJson className="h-4 w-4 text-green-500" />
-                              Exportar CSV
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => handleExport('excel')}
-                              className="gap-2"
-                            >
-                              <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
-                              Exportar Excel
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              onClick={() => handleExport('pdf')}
-                              className="gap-2"
-                            >
-                              <FileText className="h-4 w-4 text-red-500" />
-                              Exportar PDF
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-
-                        <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                          <Zap className="h-4 w-4 text-primary" />
-                          <span className="text-xs font-medium text-primary">
-                            Modo Alta Performance
-                          </span>
-                        </div>
-                      </div>
-                    </div>
+                          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                            <Zap className="h-4 w-4 text-primary" />
+                            <span className="text-xs font-medium text-primary">
+                              Modo Alta Performance
+                            </span>
+                          </div>
+                        </>
+                      }
+                    />
 
                     <div className="mb-6">
                       <SDRAdvancedFilters

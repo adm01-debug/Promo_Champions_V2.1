@@ -69,7 +69,7 @@ export const RankingTab = memo(function RankingTab({
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-10"
+          className="mb-8"
         >
           <RankingPodium top3={top3} />
         </motion.div>

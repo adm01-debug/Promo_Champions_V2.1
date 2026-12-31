@@ -69,7 +69,7 @@ export function SemanticSearchDialog({ open, onOpenChange }: Props) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0 gap-0 overflow-hidden">
-        <DialogHeader className="px-5 pt-5 pb-3 border-b">
+        <DialogHeader className="px-4 pt-4 pb-3 border-b">
           <DialogTitle className="text-section-title flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-primary" />
             Busca Semântica Universal
@@ -84,7 +84,7 @@ export function SemanticSearchDialog({ open, onOpenChange }: Props) {
               value={query}
               onChange={e => setQuery(e.target.value)}
               placeholder="Pergunte ou busque qualquer coisa…  ex: clientes que falaram em desconto"
-              className="pl-9 h-11 text-base"
+              className="pl-8 h-11 text-base"
             />
             {loading && (
               <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />
@@ -112,7 +112,7 @@ export function SemanticSearchDialog({ open, onOpenChange }: Props) {
 
         <div className="max-h-[55vh] overflow-y-auto">
           {data?.answer && (
-            <div className="px-5 py-4 bg-primary/5 border-b">
+            <div className="px-4 py-4 bg-primary/5 border-b">
               <div className="flex items-center gap-1.5 mb-2">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
                 <span className="text-xs font-semibold uppercase tracking-wide text-primary">
@@ -125,12 +125,12 @@ export function SemanticSearchDialog({ open, onOpenChange }: Props) {
 
           <div className="py-2">
             {!loading && query.trim().length >= 3 && data?.results.length === 0 && (
-              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
                 Nenhum resultado. Tente outras palavras-chave.
               </p>
             )}
             {query.trim().length < 3 && (
-              <p className="px-5 py-8 text-center text-sm text-muted-foreground">
+              <p className="px-4 py-8 text-center text-sm text-muted-foreground">
                 Digite pelo menos 3 caracteres. Use linguagem natural — a IA encontra por
                 significado.
               </p>

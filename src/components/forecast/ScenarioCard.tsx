@@ -106,7 +106,7 @@ export const ScenarioCard: FC<Props> = ({ scenario, value, goal, index }) => {
           )}
         />
 
-        <CardContent className="p-7 relative z-10">
+        <CardContent className="p-6 relative z-10">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <div
@@ -161,7 +161,7 @@ export const ScenarioCard: FC<Props> = ({ scenario, value, goal, index }) => {
               <span className="text-2xl font-black opacity-20">R$</span>
               <CountUp
                 value={value}
-                className="text-5xl font-black font-display tracking-tighter leading-none"
+                className="text-metric-lg font-black font-display tracking-tighter leading-none"
               />
             </div>
           </div>

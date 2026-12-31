@@ -29,6 +29,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { sanitizeCsvCell } from '@/utils/csvExport';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface TelemetryRow {
   id: string;
@@ -281,52 +282,48 @@ export default function AdminTelemetriaPage() {
         </Helmet>
         <>
           <div className="space-y-6 p-6 max-w-7xl mx-auto">
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div className="flex items-center gap-3">
-                <Activity className="h-7 w-7 text-primary" />
-                <div>
-                  <h1 className="text-page-title">Telemetria de Queries</h1>
-                  <p className="text-sm text-muted-foreground">
-                    Monitoramento de performance do banco externo
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportCSV}
-                  disabled={rows.length === 0}
-                >
-                  <Download className="h-3.5 w-3.5 mr-1.5" />
-                  CSV
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportPDF}
-                  disabled={rows.length === 0}
-                >
-                  <FileText className="h-3.5 w-3.5 mr-1.5" />
-                  PDF
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleCleanup}>
-                  <Trash2 className="h-3.5 w-3.5 mr-1.5" />
-                  Limpar +7d
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => refetch()}
-                  disabled={isRefetching}
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 mr-1.5 ${isRefetching ? 'animate-spin' : ''}`}
-                  />
-                  Atualizar
-                </Button>
-              </div>
-            </div>
+            <PageHeader
+              icon={<Activity className="h-7 w-7 text-primary" />}
+              title="Telemetria de Queries"
+              subtitle="Monitoramento de performance do banco externo"
+              actions={
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportCSV}
+                    disabled={rows.length === 0}
+                  >
+                    <Download className="h-3.5 w-3.5 mr-1.5" />
+                    CSV
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportPDF}
+                    disabled={rows.length === 0}
+                  >
+                    <FileText className="h-3.5 w-3.5 mr-1.5" />
+                    PDF
+                  </Button>
+                  <Button variant="outline" size="sm" onClick={handleCleanup}>
+                    <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                    Limpar +7d
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => refetch()}
+                    disabled={isRefetching}
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 mr-1.5 ${isRefetching ? 'animate-spin' : ''}`}
+                    />
+                    Atualizar
+                  </Button>
+                </>
+              }
+            />
 
             <TelemetryStatsCards {...statsValues} />
             <TelemetryTopOffenders offenders={topOffenders} />

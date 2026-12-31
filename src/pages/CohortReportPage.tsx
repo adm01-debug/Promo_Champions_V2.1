@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Grid3x3 } from 'lucide-react';
 import { CohortHeatmap } from '@/components/reporting/CohortHeatmap';
 import { CohortAnalysesPanel } from '@/components/reporting/CohortAnalysesPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PageTransition = ({ children }: { children: React.ReactNode }) => (
   <motion.div
@@ -26,18 +27,16 @@ export default function CohortReportPage() {
         <link rel="canonical" href="/relatorios/cohort" />
       </Helmet>
       <PageTransition>
-        <div className="container max-w-7xl mx-auto p-4 md:p-6 space-y-5">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-primary/10 p-2">
-              <Grid3x3 className="h-5 w-5 text-primary" />
-            </div>
-            <div>
-              <h1 className="text-page-title font-display">Cohort Heatmap</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">
-                Retenção por mês de aquisição — pedidos ou receita
-              </p>
-            </div>
-          </div>
+        <div className="container max-w-7xl mx-auto p-4 md:p-6 space-y-4">
+          <PageHeader
+            icon={
+              <div className="rounded-lg bg-primary/10 p-2">
+                <Grid3x3 className="h-5 w-5 text-primary" />
+              </div>
+            }
+            title="Cohort Heatmap"
+            subtitle="Retenção por mês de aquisição — pedidos ou receita"
+          />
           <CohortHeatmap defaultPeriods={12} defaultMetric="orders" />
           <CohortAnalysesPanel />
         </div>

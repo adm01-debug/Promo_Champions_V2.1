@@ -46,6 +46,7 @@ import { cn } from '@/lib/utils';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const sortOptions: SortOption[] = [
   { label: 'Nome (A-Z)', value: 'name_asc', direction: 'asc' },
   { label: 'Nome (Z-A)', value: 'name_desc', direction: 'desc' },
@@ -134,42 +135,46 @@ const Clientes = () => {
         <PageTransition>
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-border/10">
-                <div className="flex items-center gap-4">
+              <PageHeader
+                className="md:items-end gap-6 pb-6 border-b border-border/10"
+                icon={
                   <div className="relative">
                     <div className="p-3 rounded-2xl bg-primary/10 ring-1 ring-primary/20 shadow-[0_0_20px_rgba(var(--primary-rgb),0.1)]">
                       <Users className="h-7 w-7 text-primary animate-pulse" />
                     </div>
                     <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-background" />
                   </div>
-                  <div>
-                    <h1 className="text-page-title uppercase italic">Clientes</h1>
-                    <div className="flex items-center gap-3 mt-1">
-                      <p className="text-xs text-primary font-bold uppercase tracking-wider">
-                        {totalItems} UNIDADES CADASTRADAS
+                }
+                title="Clientes"
+                titleClassName="uppercase italic"
+                subtitle={
+                  <div className="flex items-center gap-3">
+                    <p className="text-xs text-primary font-bold uppercase tracking-wider">
+                      {totalItems} UNIDADES CADASTRADAS
+                    </p>
+                    <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
+                    <div className="flex items-center gap-1">
+                      <Zap className="h-2.5 w-2.5 text-amber-500 fill-amber-500" />
+                      <p className="text-xs text-amber-500 font-bold uppercase tracking-wider">
+                        {
+                          Object.values(predictions).filter(p => p.urgency === 'high')
+                            .length
+                        }{' '}
+                        EM JANELA CRÍTICA
                       </p>
-                      <div className="h-1 w-1 rounded-full bg-muted-foreground/30" />
-                      <div className="flex items-center gap-1">
-                        <Zap className="h-2.5 w-2.5 text-amber-500 fill-amber-500" />
-                        <p className="text-xs text-amber-500 font-bold uppercase tracking-wider">
-                          {
-                            Object.values(predictions).filter(p => p.urgency === 'high')
-                              .length
-                          }{' '}
-                          EM JANELA CRÍTICA
-                        </p>
-                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="flex flex-wrap gap-3">
-                  <AIEmailComposerButton
-                    variant="outline"
-                    className="h-11 px-5 rounded-xl border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
-                  />
-                  <CreateClientDialog />
-                </div>
-              </div>
+                }
+                actions={
+                  <>
+                    <AIEmailComposerButton
+                      variant="outline"
+                      className="h-11 px-4 rounded-xl border-primary/20 bg-primary/5 text-xs font-black uppercase tracking-widest hover:bg-primary/10 transition-all duration-300"
+                    />
+                    <CreateClientDialog />
+                  </>
+                }
+              />
 
               <div
                 className="opacity-0 animate-fade-in-up glass rounded-xl p-4"
@@ -180,7 +185,7 @@ const Clientes = () => {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="Buscar clientes..."
-                      className="pl-10 bg-muted/50 border-border/50"
+                      className="pl-12 bg-muted/50 border-border/50"
                       value={searchTerm}
                       onChange={e => setSearchTerm(e.target.value)}
                     />

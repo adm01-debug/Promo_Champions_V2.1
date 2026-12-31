@@ -17,6 +17,7 @@ import {
   Pie,
   Cell,
 } from 'recharts';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const COLORS = [
   'hsl(var(--primary))',
@@ -49,10 +50,10 @@ const UsageAnalytics = () => {
       <PageTransition>
         <div className="container max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">Usage Analytics</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Métricas de adoção e uso da plataforma
-            </p>
+            <PageHeader
+              title="Usage Analytics"
+              subtitle="Métricas de adoção e uso da plataforma"
+            />
           </motion.div>
 
           {/* Summary Cards */}

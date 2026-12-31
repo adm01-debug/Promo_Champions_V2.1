@@ -24,7 +24,7 @@ const CustomTooltip: FC<RechartsTooltipProps> = ({ active, payload, label }) => 
 };
 
 export const SalesRevenueChart: FC<{ data: ChartPoint[] }> = ({ data }) => (
-  <Card className="p-5" data-report-chart="revenue">
+  <Card className="p-4" data-report-chart="revenue">
     <h3 className="text-section-title mb-4">Receita ao longo do período</h3>
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">

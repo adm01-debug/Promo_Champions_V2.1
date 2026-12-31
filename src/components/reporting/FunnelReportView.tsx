@@ -165,7 +165,7 @@ export const FunnelReportView = memo(
     }
 
     return (
-      <div className="space-y-5">
+      <div className="space-y-4">
         {showTimeframeSelector && (
           <div className="flex items-center justify-between gap-3">
             <Badge variant="outline" className="text-xs">
@@ -220,7 +220,7 @@ export const FunnelReportView = memo(
         </div>
 
         {/* Visual funnel */}
-        <Card className="p-5 glass border-border/40 space-y-3">
+        <Card className="p-4 glass border-border/40 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-display font-semibold">Funil Visual</h3>
             <Badge variant="secondary" className="text-xs">

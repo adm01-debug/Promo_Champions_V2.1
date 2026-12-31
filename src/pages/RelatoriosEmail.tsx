@@ -1,6 +1,7 @@
 import { Helmet } from 'react-helmet-async';
 import { EmailReportConfig } from '@/components/reports/EmailReportConfig';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function RelatoriosEmail() {
   return (
@@ -14,12 +15,10 @@ export default function RelatoriosEmail() {
           />
         </Helmet>
         <div className="space-y-6">
-          <div>
-            <h1 className="text-page-title">Relatórios por Email</h1>
-            <p className="text-muted-foreground">
-              Configure relatórios automáticos de vendas e performance
-            </p>
-          </div>
+          <PageHeader
+            title="Relatórios por Email"
+            subtitle="Configure relatórios automáticos de vendas e performance"
+          />
           <EmailReportConfig />
         </div>
       </>

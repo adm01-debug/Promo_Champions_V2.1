@@ -70,7 +70,7 @@ export function LeadRankingCard({
                 placeholder="LOCALIZAR COMBATANTE..."
                 value={searchTerm}
                 onChange={e => onSearchChange(e.target.value)}
-                className="h-9 pl-9 bg-background/50 border-white/5 text-[10px] font-black uppercase tracking-widest focus-visible:ring-primary/20"
+                className="h-9 pl-8 bg-background/50 border-white/5 text-[10px] font-black uppercase tracking-widest focus-visible:ring-primary/20"
               />
             </div>
 
@@ -147,7 +147,7 @@ export function LeadRankingCard({
       </CardHeader>
       <CardContent className="p-0">
         {leads.length === 0 ? (
-          <div className="text-center py-20 text-muted-foreground">
+          <div className="text-center py-16 text-muted-foreground">
             <div className="relative inline-block mb-4">
               <Target className="h-16 w-16 mx-auto opacity-10" />
               <div className="absolute inset-0 bg-primary/5 blur-3xl rounded-full" />
@@ -171,7 +171,7 @@ export function LeadRankingCard({
                   key={lead.id}
                   {...propsClicavel(() => onSelectLead(lead.id))}
                   className={cn(
-                    'group relative flex items-center gap-6 p-5 transition-all duration-500 cursor-pointer',
+                    'group relative flex items-center gap-6 p-4 transition-all duration-500 cursor-pointer',
                     'hover:bg-primary/4 hover:backdrop-blur-md',
                     idx === 0 &&
                       'bg-primary/3 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-1 before:bg-primary'

@@ -34,6 +34,7 @@ import { exportToCSV } from '@/utils/csvExport';
 import { getLocalISODate } from '@/utils/dateHelpers';
 import { toast } from 'sonner';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type OutcomeFilter =
   'all' | 'connected' | 'scheduled' | 'qualified' | 'no_answer' | 'not_interested';
@@ -172,50 +173,49 @@ export default function RelatorioAtividades() {
         <div className="space-y-6">
           {/* Header */}
           <div className="animate-fade-in" style={{ animationDelay: '0ms' }}>
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <h1 className="text-page-title gradient-text">Relatório de Atividades</h1>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Volume de atividades vs resultados por vendedor
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                {filteredTeamSummary.top_performer_name && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                    <span className="text-lg">🏆</span>
-                    <span className="text-xs font-medium text-primary">
-                      Top: {filteredTeamSummary.top_performer_name}
-                    </span>
-                  </div>
-                )}
-                <Select
-                  value={outcomeFilter}
-                  onValueChange={v => setOutcomeFilter(v as OutcomeFilter)}
-                >
-                  <SelectTrigger className="w-[180px] gap-2">
-                    <Filter className="h-4 w-4" />
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {Object.entries(outcomeLabels).map(([value, label]) => (
-                      <SelectItem key={value} value={value}>
-                        {label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleExportCSV}
-                  disabled={!filteredSalespeople.length}
-                  className="gap-2"
-                >
-                  <Download className="h-4 w-4" />
-                  Exportar CSV
-                </Button>
-              </div>
-            </div>
+            <PageHeader
+              title="Relatório de Atividades"
+              titleClassName="gradient-text"
+              subtitle="Volume de atividades vs resultados por vendedor"
+              actions={
+                <>
+                  {filteredTeamSummary.top_performer_name && (
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                      <span className="text-lg">🏆</span>
+                      <span className="text-xs font-medium text-primary">
+                        Top: {filteredTeamSummary.top_performer_name}
+                      </span>
+                    </div>
+                  )}
+                  <Select
+                    value={outcomeFilter}
+                    onValueChange={v => setOutcomeFilter(v as OutcomeFilter)}
+                  >
+                    <SelectTrigger className="w-[180px] gap-2">
+                      <Filter className="h-4 w-4" />
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(outcomeLabels).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleExportCSV}
+                    disabled={!filteredSalespeople.length}
+                    className="gap-2"
+                  >
+                    <Download className="h-4 w-4" />
+                    Exportar CSV
+                  </Button>
+                </>
+              }
+            />
           </div>
 
           {/* Stats Grid */}

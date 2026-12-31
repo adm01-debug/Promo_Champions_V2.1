@@ -48,6 +48,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { toast } from 'sonner';
 import { WebhookSimulationPanel } from '@/components/debug/WebhookSimulationPanel';
 import { QualityReportView } from '@/components/debug/QualityReportView';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -129,98 +130,95 @@ const WebhooksPage = () => {
           animate="visible"
           className="container max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Webhook className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-page-title font-display">Webhooks</h1>
-                <p className="text-sm text-muted-foreground">
-                  Integre eventos do CRM com sistemas externos
-                </p>
-              </div>
-            </div>
-            <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="gap-2">
-                  <Plus className="h-4 w-4" /> Novo Webhook
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-lg">
-                <DialogHeader>
-                  <DialogTitle>Criar Webhook</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4">
-                  <div className="space-y-2">
-                    <Label>Nome</Label>
-                    <Input
-                      value={form.name}
-                      onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
-                      placeholder="Ex: Slack notificações"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>URL de destino</Label>
-                    <Input
-                      value={form.url}
-                      onChange={e => setForm(p => ({ ...p, url: e.target.value }))}
-                      placeholder="https://hooks.example.com/..."
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <Label>Secret (HMAC SHA-256)</Label>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              icon={
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <Webhook className="h-5 w-5 text-primary" />
+                </div>
+              }
+              title="Webhooks"
+              subtitle="Integre eventos do CRM com sistemas externos"
+              actions={
+                <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+                  <DialogTrigger asChild>
+                    <Button size="sm" className="gap-2">
+                      <Plus className="h-4 w-4" /> Novo Webhook
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-lg">
+                    <DialogHeader>
+                      <DialogTitle>Criar Webhook</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label>Nome</Label>
+                        <Input
+                          value={form.name}
+                          onChange={e => setForm(p => ({ ...p, name: e.target.value }))}
+                          placeholder="Ex: Slack notificações"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>URL de destino</Label>
+                        <Input
+                          value={form.url}
+                          onChange={e => setForm(p => ({ ...p, url: e.target.value }))}
+                          placeholder="https://hooks.example.com/..."
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label>Secret (HMAC SHA-256)</Label>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            onClick={generateSecret}
+                          >
+                            Gerar
+                          </Button>
+                        </div>
+                        <Input
+                          value={form.secret}
+                          onChange={e => setForm(p => ({ ...p, secret: e.target.value }))}
+                          placeholder="Opcional - usado para assinar payloads"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Eventos ({form.events.length} selecionados)</Label>
+                        <ScrollArea className="h-48 rounded-md border border-border p-3">
+                          <div className="space-y-2">
+                            {WEBHOOK_EVENTS.map(ev => (
+                              <label
+                                key={ev.value}
+                                className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded px-2 py-1"
+                              >
+                                <Checkbox
+                                  checked={form.events.includes(ev.value)}
+                                  onCheckedChange={() => toggleEvent(ev.value)}
+                                />
+                                <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
+                                  {ev.value}
+                                </code>
+                                <span>{ev.label}</span>
+                              </label>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                      </div>
                       <Button
-                        type="button"
-                        size="sm"
-                        variant="ghost"
-                        onClick={generateSecret}
+                        onClick={handleCreate}
+                        className="w-full"
+                        disabled={createWh.isPending}
                       >
-                        Gerar
+                        {createWh.isPending ? 'Criando...' : 'Criar Webhook'}
                       </Button>
                     </div>
-                    <Input
-                      value={form.secret}
-                      onChange={e => setForm(p => ({ ...p, secret: e.target.value }))}
-                      placeholder="Opcional - usado para assinar payloads"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Eventos ({form.events.length} selecionados)</Label>
-                    <ScrollArea className="h-48 rounded-md border border-border p-3">
-                      <div className="space-y-2">
-                        {WEBHOOK_EVENTS.map(ev => (
-                          <label
-                            key={ev.value}
-                            className="flex items-center gap-2 text-sm cursor-pointer hover:bg-muted/50 rounded px-2 py-1"
-                          >
-                            <Checkbox
-                              checked={form.events.includes(ev.value)}
-                              onCheckedChange={() => toggleEvent(ev.value)}
-                            />
-                            <code className="text-xs bg-muted px-1.5 py-0.5 rounded">
-                              {ev.value}
-                            </code>
-                            <span>{ev.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </ScrollArea>
-                  </div>
-                  <Button
-                    onClick={handleCreate}
-                    className="w-full"
-                    disabled={createWh.isPending}
-                  >
-                    {createWh.isPending ? 'Criando...' : 'Criar Webhook'}
-                  </Button>
-                </div>
-              </DialogContent>
-            </Dialog>
+                  </DialogContent>
+                </Dialog>
+              }
+            />
           </motion.div>
 
           {/* Stats */}

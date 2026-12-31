@@ -67,9 +67,7 @@ export const CoverageRatioGauge: FC<Props> = ({
       </CardHeader>
       <CardContent>
         <div className="flex items-end gap-2 mb-3">
-          <span className={`text-5xl font-display font-bold ${cfg.color}`}>
-            {ratio.toFixed(1)}x
-          </span>
+          <span className={`text-metric-lg ${cfg.color}`}>{ratio.toFixed(1)}x</span>
           <span className="text-sm text-muted-foreground mb-2">
             do target (ideal: 3x-4x)
           </span>

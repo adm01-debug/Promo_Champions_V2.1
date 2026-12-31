@@ -43,7 +43,7 @@ export const SalesReportHeader: FC<Props> = ({
       : format(refDate, 'MMMM yyyy', { locale: ptBR });
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card p-5 sm:p-6 shadow-sm">
+    <div className="rounded-2xl border border-border/50 bg-card p-4 sm:p-6 shadow-sm">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex items-start gap-3">
           <Button variant="ghost" size="icon" onClick={goBack} aria-label="Voltar">

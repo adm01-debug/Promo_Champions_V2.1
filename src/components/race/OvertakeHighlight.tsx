@@ -103,7 +103,7 @@ export function OvertakeHighlight({
                 className="pointer-events-auto"
               >
                 <div
-                  className={`relative flex items-center gap-3 px-5 py-3 rounded-2xl border bg-card/95 backdrop-blur-xl shadow-2xl max-w-md ${
+                  className={`relative flex items-center gap-3 px-4 py-3 rounded-2xl border bg-card/95 backdrop-blur-xl shadow-2xl max-w-md ${
                     involvesMe
                       ? meIsOvertaker
                         ? 'border-primary shadow-primary/50'

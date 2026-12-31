@@ -26,6 +26,7 @@ import { ptBR } from 'date-fns/locale';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { DeletedRecordsPanel } from '@/components/admin/DeletedRecordsPanel';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -86,29 +87,27 @@ const AuditLogsPage = () => {
           animate="visible"
           className="container max-w-7xl mx-auto p-4 md:p-6 lg:p-8 space-y-6"
         >
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <ScrollText className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <h1 className="text-page-title font-display">Audit Trail</h1>
-                <p className="text-sm text-muted-foreground">
-                  Histórico completo de ações no sistema
-                </p>
-              </div>
-            </div>
-            <Button
-              size="sm"
-              className="gap-2"
-              onClick={() => exportAuditLogsToCSV(filtered)}
-              disabled={!filtered.length}
-            >
-              <Download className="h-4 w-4" /> Exportar CSV ({filtered.length})
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              icon={
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <ScrollText className="h-5 w-5 text-primary" />
+                </div>
+              }
+              title="Audit Trail"
+              titleClassName="font-display"
+              subtitle="Histórico completo de ações no sistema"
+              actions={
+                <Button
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => exportAuditLogsToCSV(filtered)}
+                  disabled={!filtered.length}
+                >
+                  <Download className="h-4 w-4" /> Exportar CSV ({filtered.length})
+                </Button>
+              }
+            />
           </motion.div>
 
           {/* Stats */}

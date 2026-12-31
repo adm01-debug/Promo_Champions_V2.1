@@ -63,7 +63,7 @@ export const StatCard = ({
   return (
     <div
       className={cn(
-        'glass rounded-xl p-5 relative overflow-hidden group transition-all duration-300',
+        'glass rounded-xl p-4 relative overflow-hidden group transition-all duration-300',
         variant === 'primary' && 'gradient-border glow-primary',
         variant === 'success' && 'border-success/30 bg-success/5',
         isHero && 'sm:col-span-2 lg:col-span-2 p-8'
@@ -89,7 +89,7 @@ export const StatCard = ({
         <p
           className={cn(
             'font-black tracking-tighter',
-            isHero ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-2xl',
+            isHero ? 'text-metric-lg' : 'text-2xl',
             variant === 'primary' && 'gradient-text'
           )}
         >

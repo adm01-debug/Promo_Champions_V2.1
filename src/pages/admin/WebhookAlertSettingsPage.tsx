@@ -21,6 +21,7 @@ import {
   useWebhookAlertSettings,
   type WebhookAlertSettingsInput,
 } from '@/hooks/win-loss/useWebhookAlertSettings';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const DEFAULTS: WebhookAlertSettingsInput = {
   consecutive_failures: 5,
@@ -188,16 +189,16 @@ export default function WebhookAlertSettingsPage() {
               Admin
             </Link>
           </Button>
-          <div className="flex items-center gap-2">
-            <Settings2 className="h-6 w-6 text-primary" />
-            <h1 className="text-page-title gradient-text">
-              Alertas de Webhooks — Configurações
-            </h1>
-          </div>
-          <p className="text-muted-foreground">
-            Ajuste os limites usados pelo monitor de saúde sem precisar mexer em variáveis
-            de ambiente. Mudanças entram em vigor na próxima execução do monitor.
-          </p>
+          <PageHeader
+            title={
+              <>
+                <Settings2 className="h-6 w-6 text-primary" />
+                <span className="gradient-text">Alertas de Webhooks — Configurações</span>
+              </>
+            }
+            titleClassName="flex items-center gap-2"
+            subtitle="Ajuste os limites usados pelo monitor de saúde sem precisar mexer em variáveis de ambiente. Mudanças entram em vigor na próxima execução do monitor."
+          />
         </div>
 
         <Card>
@@ -210,7 +211,7 @@ export default function WebhookAlertSettingsPage() {
               <code className="text-xs">attempts_exhausted</code> disparam.
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-4">
             {query.isLoading ? (
               <div className="space-y-3">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -224,7 +225,7 @@ export default function WebhookAlertSettingsPage() {
               </p>
             ) : (
               <>
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="grid gap-4 md:grid-cols-2">
                   {FIELDS.map(f => (
                     <div key={f.key} className="space-y-1.5">
                       <Label htmlFor={f.key} className="text-sm">

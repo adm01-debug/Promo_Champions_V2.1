@@ -74,7 +74,7 @@ export const ConversationHub = () => {
               <Skeleton key={i} className="h-32 w-full" />
             ))
           ) : items.length === 0 ? (
-            <div className="text-center py-10 text-sm text-muted-foreground">
+            <div className="text-center py-8 text-sm text-muted-foreground">
               Nenhuma conversa analisada ainda. Cole uma transcrição para começar.
             </div>
           ) : (
@@ -96,7 +96,7 @@ const Kpi = ({
   value: number | string;
 }) => (
   <Card>
-    <CardContent className="pt-5">
+    <CardContent className="pt-4">
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         {icon}
         {label}

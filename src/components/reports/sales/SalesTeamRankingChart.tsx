@@ -21,7 +21,7 @@ const TT: FC<RechartsTooltipProps> = ({ active, payload, label }) =>
   ) : null;
 
 export const SalesTeamRankingChart: FC<{ data: TeamRanking[] }> = ({ data }) => (
-  <Card className="p-5" data-report-chart="team">
+  <Card className="p-4" data-report-chart="team">
     <h3 className="text-section-title mb-4">Ranking de vendedores</h3>
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">

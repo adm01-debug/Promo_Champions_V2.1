@@ -40,6 +40,7 @@ import {
 } from '@/hooks/win-loss/useWebhookAlertHistory';
 import type { WebhookAlertKind } from '@/hooks/win-loss/useWebhookAlerts';
 import { cn } from '@/lib/utils';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const KIND_OPTIONS: Array<{ value: WebhookAlertKind | 'all'; label: string }> = [
   { value: 'all', label: 'Todos os tipos' },
@@ -111,34 +112,34 @@ export default function WebhookAlertHistoryPage() {
 
       <div className="p-6 space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Button asChild variant="ghost" size="sm" className="h-8 -ml-2">
-                <Link to="/admin">
-                  <ArrowLeft className="h-4 w-4 mr-1" />
-                  Admin
-                </Link>
-              </Button>
-            </div>
-            <h1 className="text-page-title gradient-text">
-              Histórico de Alertas de Webhooks
-            </h1>
-            <p className="text-muted-foreground">
-              Auditoria completa: cada disparo (e cada supressão) ficou registrado para
-              investigação.
-            </p>
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm" className="h-8 -ml-2">
+              <Link to="/admin">
+                <ArrowLeft className="h-4 w-4 mr-1" />
+                Admin
+              </Link>
+            </Button>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => history.refetch()}
-            className="gap-2"
-            disabled={history.isFetching}
-          >
-            <RefreshCw className={cn('h-4 w-4', history.isFetching && 'animate-spin')} />
-            Atualizar
-          </Button>
+          <PageHeader
+            title="Histórico de Alertas de Webhooks"
+            titleClassName="gradient-text"
+            subtitle="Auditoria completa: cada disparo (e cada supressão) ficou registrado para investigação."
+            actions={
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => history.refetch()}
+                className="gap-2"
+                disabled={history.isFetching}
+              >
+                <RefreshCw
+                  className={cn('h-4 w-4', history.isFetching && 'animate-spin')}
+                />
+                Atualizar
+              </Button>
+            }
+          />
         </div>
 
         {/* Filters */}
@@ -277,7 +278,7 @@ export default function WebhookAlertHistoryPage() {
                   : 'erro desconhecido'}
               </p>
             ) : (history.data ?? []).length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-10 text-center">
+              <div className="flex flex-col items-center justify-center py-8 text-center">
                 <CheckCircle2 className="h-10 w-10 text-success/60 mb-2" />
                 <p className="text-sm text-muted-foreground">
                   Nenhum alerta nesse filtro. Sistema em dia. 🎉

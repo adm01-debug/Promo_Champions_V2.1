@@ -290,7 +290,7 @@ export const CreateBattleDialog: FC<CreateBattleDialogProps> = ({
                   type="number"
                   value={xpReward}
                   onChange={e => setXpReward(e.target.value)}
-                  className="pl-9 font-black italic text-rank-gold"
+                  className="pl-8 font-black italic text-rank-gold"
                 />
               </div>
             </div>
@@ -304,7 +304,7 @@ export const CreateBattleDialog: FC<CreateBattleDialogProps> = ({
                   type="datetime-local"
                   value={endsAt}
                   onChange={e => setEndsAt(e.target.value)}
-                  className="pl-9 font-black text-xs"
+                  className="pl-8 font-black text-xs"
                 />
               </div>
             </div>

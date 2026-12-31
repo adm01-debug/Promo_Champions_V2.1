@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ScorecardWeightsPanel } from '@/components/coaching/config/ScorecardWeightsPanel';
 import { BenchmarksPanel } from '@/components/coaching/config/BenchmarksPanel';
 import { TriggersPanel } from '@/components/coaching/config/TriggersPanel';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AdminCoachingConfigPage() {
   return (
@@ -17,13 +18,10 @@ export default function AdminCoachingConfigPage() {
       <Helmet>
         <title>Configuração de Coaching | Promo Champions</title>
       </Helmet>
-      <header className="space-y-1">
-        <h1 className="text-3xl font-bold tracking-tight">Configuração de Coaching</h1>
-        <p className="text-sm text-muted-foreground">
-          Defina como a nota das chamadas é ponderada, as referências da equipe e quais
-          materiais sugerir quando um tema aparece na conversa.
-        </p>
-      </header>
+      <PageHeader
+        title="Configuração de Coaching"
+        subtitle="Defina como a nota das chamadas é ponderada, as referências da equipe e quais materiais sugerir quando um tema aparece na conversa."
+      />
       <Tabs defaultValue="scorecard">
         <TabsList>
           <TabsTrigger value="scorecard">Scorecard</TabsTrigger>

@@ -45,6 +45,7 @@ import InspetorDeNo from '@/components/workflows/InspetorDeNo';
 import { rotuloDoNo, tipoDoNo, type DadosDoNo } from '@/lib/workflows/nos';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const NODE_PALETTE = [
   { type: 'trigger', label: 'Trigger', icon: Zap, color: 'hsl(var(--primary))' },
@@ -201,20 +202,25 @@ export default function WorkflowsPage() {
       </Helmet>
 
       <div className="container mx-auto p-6 space-y-6 animate-fade-in">
-        <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          titleClassName="flex items-center gap-2"
+          title={
+            <>
               <WorkflowIcon className="h-7 w-7 text-primary" />
               Workflows
-            </h1>
-            <p className="text-muted-foreground">
+            </>
+          }
+          subtitle={
+            <>
               Builder visual de automações: <strong>Quando → Se → Então</strong>.
-            </p>
-          </div>
-          <Button onClick={openNew} className="gap-2">
-            <Plus className="h-4 w-4" /> Novo workflow
-          </Button>
-        </header>
+            </>
+          }
+          actions={
+            <Button onClick={openNew} className="gap-2">
+              <Plus className="h-4 w-4" /> Novo workflow
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <Card>
@@ -243,7 +249,7 @@ export default function WorkflowsPage() {
             <Skeleton className="h-24" />
           </div>
         ) : !workflows?.length ? (
-          <Card className="p-10 text-center border-dashed">
+          <Card className="p-8 text-center border-dashed">
             <WorkflowIcon className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
             <p className="font-semibold">Nenhum workflow ainda</p>
             <p className="text-sm text-muted-foreground mb-4">

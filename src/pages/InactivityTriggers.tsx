@@ -21,6 +21,7 @@ import {
 import { toast } from 'sonner';
 import { formatDistanceToNow } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const severityConfig = {
   mild: {
@@ -113,19 +114,17 @@ const InactivityTriggers = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title font-display">⏰ Gatilhos de Inatividade</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Deals sem atividade detectados automaticamente • {total} alerta
-                {total !== 1 ? 's' : ''}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              {Object.entries(grouped).map(([key, deals]) => (
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="⏰ Gatilhos de Inatividade"
+              titleClassName="font-display"
+              subtitle={
+                <>
+                  Deals sem atividade detectados automaticamente • {total} alerta
+                  {total !== 1 ? 's' : ''}
+                </>
+              }
+              actions={Object.entries(grouped).map(([key, deals]) => (
                 <Badge
                   key={key}
                   variant="outline"
@@ -142,7 +141,7 @@ const InactivityTriggers = () => {
                   {severityConfig[key as keyof typeof severityConfig].label}
                 </Badge>
               ))}
-            </div>
+            />
           </motion.div>
 
           {/* Rules Reference */}

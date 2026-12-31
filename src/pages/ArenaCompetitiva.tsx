@@ -186,7 +186,7 @@ const ArenaCompetitiva = () => {
             <div className="absolute top-[20%] right-[10%] w-[30%] h-[30%] bg-blue-500/5 rounded-full blur-[100px] animate-pulse" />
           </div>
 
-          <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-10 relative z-10">
+          <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-8 relative z-10">
             <div className="animate-fade-in-up">
               <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
                 <div className="space-y-4">
@@ -196,7 +196,7 @@ const ArenaCompetitiva = () => {
                       Arena ao vivo
                     </span>
                   </div>
-                  <h1 className="text-6xl sm:text-8xl font-display font-black tracking-tighter gradient-text uppercase italic leading-[0.8]">
+                  <h1 className="text-page-title font-black tracking-tighter gradient-text uppercase italic">
                     Circuito <br /> <span className="text-foreground">de Vencedores</span>
                   </h1>
                   <div className="flex items-center gap-4">

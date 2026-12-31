@@ -157,7 +157,7 @@ const BenchmarkingComponent: FC = () => {
             </div>
 
             <div className="hidden md:flex flex-col items-center gap-1 relative z-10">
-              <div className="text-4xl font-black italic tracking-tighter opacity-10">
+              <div className="text-3xl font-black italic tracking-tighter opacity-10">
                 VS
               </div>
               <div className="h-px w-20 bg-linear-to-r from-transparent via-white/20 to-transparent" />

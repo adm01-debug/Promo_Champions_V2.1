@@ -29,6 +29,7 @@ import { CloserHandoffs } from '@/components/closer/CloserHandoffs';
 
 import { formatBRL } from '@/lib/money';
 import { CloserMetricsError } from './CloserMetricsError';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const PERIOD_LABELS: Record<PeriodFilter, string> = {
   week: 'Esta semana',
@@ -55,7 +56,11 @@ export default function CloserDashboard() {
         </Helmet>
         <div className="min-h-screen bg-background">
           <div className="max-w-[1600px] mx-auto p-6 lg:p-8">
-            <h1 className="text-page-title gradient-text mb-6">Dashboard Closer</h1>
+            <PageHeader
+              className="mb-6"
+              title="Dashboard Closer"
+              titleClassName="gradient-text"
+            />
             <CloserMetricsError onRetry={() => refetch()} />
           </div>
         </div>
@@ -83,23 +88,22 @@ export default function CloserDashboard() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h1 className="text-page-title gradient-text">Dashboard Closer</h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Métricas de fechamento e conversão
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <PeriodFilterButtons value={period} onChange={setPeriod} />
-                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 border border-success/20">
-                      <Handshake className="h-4 w-4 text-success" />
-                      <span className="text-xs font-medium text-success">
-                        Modo Fechamento
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <PageHeader
+                  title="Dashboard Closer"
+                  titleClassName="gradient-text"
+                  subtitle="Métricas de fechamento e conversão"
+                  actions={
+                    <>
+                      <PeriodFilterButtons value={period} onChange={setPeriod} />
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-success/10 border border-success/20">
+                        <Handshake className="h-4 w-4 text-success" />
+                        <span className="text-xs font-medium text-success">
+                          Modo Fechamento
+                        </span>
+                      </div>
+                    </>
+                  }
+                />
               </motion.div>
 
               {/* Stats Row */}

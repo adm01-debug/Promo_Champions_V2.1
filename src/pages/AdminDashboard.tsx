@@ -33,6 +33,7 @@ import { useAdminStats } from '@/hooks/admin/useAdminStats';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { motion } from 'framer-motion';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function AdminDashboardContent() {
   const { data: stats, isLoading: statsLoading, refetch: refetchStats } = useAdminStats();
@@ -63,47 +64,46 @@ function AdminDashboardContent() {
       </Helmet>
 
       {/* Header HUD Style */}
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          className="space-y-1"
-        >
-          <div className="flex items-center gap-2">
+      <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+        <PageHeader
+          className="sm:flex-wrap"
+          icon={
             <div className="p-2 rounded-lg bg-primary/10">
               <Shield className="h-6 w-6 text-primary" />
             </div>
-            <h1 className="text-page-title gradient-text uppercase italic">
-              Central de Controle
-            </h1>
-          </div>
-          <p className="text-muted-foreground text-xs font-bold uppercase tracking-[0.2em] ml-10">
-            System Operations & Business Integrity Dashboard
-          </p>
-        </motion.div>
-
-        <div className="flex items-center gap-3">
-          <TestSDRAlertButton />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetchStats()}
-            className="gap-2 bg-background/40 backdrop-blur-sm border-border/40 hover:bg-muted/50 transition-all font-bold uppercase text-[10px]"
-          >
-            <RefreshCw className="h-3.5 w-3.5" /> Atualizar Telemetria
-          </Button>
-          <Button
-            asChild
-            variant="default"
-            size="sm"
-            className="gap-2 shadow-lg shadow-primary/20 font-bold uppercase text-[10px]"
-          >
-            <Link to="/configuracoes">
-              <Settings className="h-3.5 w-3.5" /> Configurações
-            </Link>
-          </Button>
-        </div>
-      </div>
+          }
+          title="Central de Controle"
+          titleClassName="gradient-text uppercase italic"
+          subtitle={
+            <p className="text-xs font-bold uppercase tracking-[0.2em]">
+              System Operations & Business Integrity Dashboard
+            </p>
+          }
+          actions={
+            <>
+              <TestSDRAlertButton />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => refetchStats()}
+                className="gap-2 bg-background/40 backdrop-blur-sm border-border/40 hover:bg-muted/50 transition-all font-bold uppercase text-[10px]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Atualizar Telemetria
+              </Button>
+              <Button
+                asChild
+                variant="default"
+                size="sm"
+                className="gap-2 shadow-lg shadow-primary/20 font-bold uppercase text-[10px]"
+              >
+                <Link to="/configuracoes">
+                  <Settings className="h-3.5 w-3.5" /> Configurações
+                </Link>
+              </Button>
+            </>
+          }
+        />
+      </motion.div>
 
       {/* Quick Stats Grid */}
       {stats && <AdminQuickStats stats={stats} />}

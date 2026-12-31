@@ -26,6 +26,7 @@ import { Truck, Plus, Save, Rocket, Ban, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import { FilaDeExcecoesDeFrete } from '@/components/comercial/FilaDeExcecoesDeFrete';
 import { brCepField } from '@/lib/validators/brSchemas';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SITUACAO_LABEL: Record<string, string> = {
   rascunho: 'Rascunho',
@@ -171,16 +172,11 @@ export default function PoliticaFrete() {
 
   return (
     <div className="space-y-6 p-6">
-      <header className="flex items-center gap-3">
-        <Truck className="h-6 w-6 text-primary" />
-        <div>
-          <h1 className="text-2xl font-semibold">Política de frete</h1>
-          <p className="text-sm text-muted-foreground">
-            Quanto o cliente paga e quanto a Promo assume. Publicar cria uma versão que
-            não muda mais.
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        icon={<Truck className="h-6 w-6 text-primary" />}
+        title="Política de frete"
+        subtitle="Quanto o cliente paga e quanto a Promo assume. Publicar cria uma versão que não muda mais."
+      />
 
       {isLoading && (
         <p className="text-sm text-muted-foreground">Carregando políticas…</p>
@@ -188,7 +184,7 @@ export default function PoliticaFrete() {
 
       {!isLoading && versoes.length === 0 && (
         <Card>
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+          <CardContent className="py-8 text-center text-sm text-muted-foreground">
             Nenhuma política de frete cadastrada.
           </CardContent>
         </Card>

@@ -136,7 +136,7 @@ export function LossCoachingPanel() {
                   )}
                 </div>
                 {generated && (
-                  <ul className="list-decimal pl-5 space-y-1 text-sm">
+                  <ul className="list-decimal pl-6 space-y-1 text-sm">
                     {generated.map((licao, i) => (
                       <li key={`${loss.id}-${i}`}>{licao}</li>
                     ))}

@@ -102,7 +102,7 @@ export function RankingPodium({ top3 }: RankingPodiumProps) {
       </div>
 
       {/* Podium */}
-      <div className="relative flex items-end justify-center gap-4 sm:gap-8 px-4 sm:px-10 pb-0 pt-8">
+      <div className="relative flex items-end justify-center gap-4 sm:gap-8 px-4 sm:px-8 pb-0 pt-8">
         {podiumConfig.map(config => {
           const person = top3[config.index];
           if (!person) return null;

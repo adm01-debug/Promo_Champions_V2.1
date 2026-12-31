@@ -123,7 +123,7 @@ export const TeamActivityFeed = React.memo(() => {
         <div className="absolute top-2 right-2 w-1.5 h-1.5 border-t border-r border-primary/20 group-hover:border-primary/40 transition-colors" />
       </div>
 
-      <div className="flex items-center justify-between p-5 relative z-10">
+      <div className="flex items-center justify-between p-4 relative z-10">
         <div className="flex items-center gap-3">
           <div className="relative">
             <motion.div
@@ -156,7 +156,7 @@ export const TeamActivityFeed = React.memo(() => {
 
       <div className="relative z-10">
         {isLoading ? (
-          <div className="space-y-4 p-5">
+          <div className="space-y-4 p-4">
             {Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex items-start gap-4">
                 <div className="h-10 w-10 rounded-xl bg-white/5 animate-pulse shrink-0" />
@@ -168,7 +168,7 @@ export const TeamActivityFeed = React.memo(() => {
             ))}
           </div>
         ) : !feed?.length ? (
-          <div className="py-20 flex flex-col items-center justify-center text-center px-6 opacity-30">
+          <div className="py-16 flex flex-col items-center justify-center text-center px-6 opacity-30">
             <Radio className="h-10 w-10 text-muted-foreground animate-pulse mb-4" />
             <p className="font-mono text-[10px] uppercase tracking-[0.4em]">
               Listening for transmissions...

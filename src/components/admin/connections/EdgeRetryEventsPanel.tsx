@@ -120,7 +120,7 @@ export function EdgeRetryEventsPanel() {
             value={fnFilter}
             onChange={e => setFnFilter(e.target.value)}
             placeholder="Filtrar por função (ex.: forecast-narrative)"
-            className="pl-7 h-8"
+            className="pl-8 h-8"
             aria-label="Filtrar por nome da função"
           />
         </div>

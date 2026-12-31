@@ -85,7 +85,7 @@ export function ProductRecommenderCard({
                   key={p.product_name}
                   className="border-white/5 hover:bg-white/3 transition-all group/row"
                 >
-                  <TableCell className="pl-8 py-5">
+                  <TableCell className="pl-8 py-4">
                     <div className="flex flex-col">
                       <span className="font-black text-sm tracking-tight group-hover/row:text-primary transition-colors">
                         {p.product_name}
@@ -95,10 +95,10 @@ export function ProductRecommenderCard({
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell className="text-right py-5 font-mono font-black text-sm text-foreground/90">
+                  <TableCell className="text-right py-4 font-mono font-black text-sm text-foreground/90">
                     {fmtCurrency(p.recommended_price)}
                   </TableCell>
-                  <TableCell className="text-right pr-8 py-5">
+                  <TableCell className="text-right pr-8 py-4">
                     <div className="flex flex-col items-end">
                       <Badge className="bg-success text-white border-none font-black text-[10px] px-2 py-0.5 rounded-sm">
                         +{fmtPct(p.uplift_pct)}

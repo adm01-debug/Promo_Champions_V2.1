@@ -40,8 +40,8 @@ export function NLQInput({ loading, onAsk, autoFocus, compact }: NLQInputProps) 
           placeholder='Pergunte algo: "Quanto vendi em março?"'
           className={
             compact
-              ? 'min-h-[64px] pr-14 resize-none text-sm'
-              : 'min-h-[96px] pr-14 resize-none text-base'
+              ? 'min-h-[64px] pr-12 resize-none text-sm'
+              : 'min-h-[96px] pr-12 resize-none text-base'
           }
           maxLength={1000}
           disabled={loading}

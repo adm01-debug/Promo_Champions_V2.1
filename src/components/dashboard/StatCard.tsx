@@ -152,7 +152,7 @@ export const StatCard = React.memo(
             <div className="absolute top-[-20%] right-[-10%] w-[60%] h-[60%] bg-primary/10 blur-[60px] rounded-full pointer-events-none" />
           )}
 
-          <CardContent className={cn('relative z-10 p-4 sm:p-5', hero && 'sm:p-7')}>
+          <CardContent className={cn('relative z-10 p-4 sm:p-4', hero && 'sm:p-6')}>
             <div className="flex items-start justify-between">
               <div
                 className={cn(
@@ -172,7 +172,7 @@ export const StatCard = React.memo(
                   className={cn(
                     'text-lg sm:text-2xl font-black tabular-nums font-display tracking-tighter truncate',
                     hero &&
-                      'text-2xl sm:text-4xl md:text-5xl lg:text-6xl 2xl:text-7xl font-black text-primary bg-clip-text text-transparent bg-linear-to-br from-primary via-primary-glow to-primary selection:bg-primary/30 py-2 sm:py-4 lg:py-6 drop-shadow-[0_0_80px_rgba(14,165,233,0.6)] animate-pulse-gentle transition-all duration-500 truncate',
+                      'text-2xl sm:text-3xl font-black text-primary bg-clip-text text-transparent bg-linear-to-br from-primary via-primary-glow to-primary selection:bg-primary/30 py-2 sm:py-4 lg:py-6 drop-shadow-[0_0_80px_rgba(14,165,233,0.6)] animate-pulse-gentle transition-all duration-500 truncate',
                     !hero && variant === 'primary' && 'text-primary',
                     !hero && variant === 'success' && 'text-success',
                     !hero && variant === 'warning' && 'text-warning'
@@ -261,7 +261,7 @@ export const StatCard = React.memo(
                     'p-2 sm:p-2.5 rounded-xl border transition-all duration-300 group-hover:scale-110',
                     iconColors[variant],
                     hero &&
-                      'p-3 sm:p-5 rounded-2xl bg-primary/20 border-primary/40 shadow-[0_0_20px_rgba(14,165,233,0.3)]'
+                      'p-3 sm:p-4 rounded-2xl bg-primary/20 border-primary/40 shadow-[0_0_20px_rgba(14,165,233,0.3)]'
                   )}
                 >
                   <Icon

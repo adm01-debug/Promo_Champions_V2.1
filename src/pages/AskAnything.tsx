@@ -6,6 +6,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { NLQInput } from '@/components/nlq/NLQInput';
 import { NLQAnswerCard } from '@/components/nlq/NLQAnswerCard';
 import { useNLQ } from '@/hooks/nlq/useNLQ';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AskAnything() {
   const { loading, response, history, ask, clearHistory, restore } = useNLQ();
@@ -22,15 +23,16 @@ export default function AskAnything() {
       </Helmet>
 
       <div className="container mx-auto px-4 py-6 max-w-7xl">
-        <header className="mb-6">
-          <h1 className="text-page-title flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-primary" /> Perguntar à IA
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            Linguagem natural sobre seus dados de CRM. A IA consulta o banco em tempo real
-            respeitando suas permissões.
-          </p>
-        </header>
+        <PageHeader
+          className="mb-6"
+          title={
+            <>
+              <Sparkles className="h-6 w-6 text-primary" /> Perguntar à IA
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Linguagem natural sobre seus dados de CRM. A IA consulta o banco em tempo real respeitando suas permissões."
+        />
 
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-6">
           <div className="space-y-6">
@@ -44,7 +46,7 @@ export default function AskAnything() {
 
             {!response && !loading && (
               <Card className="border-dashed">
-                <CardContent className="py-10 text-center text-sm text-muted-foreground">
+                <CardContent className="py-8 text-center text-sm text-muted-foreground">
                   Comece com uma pergunta acima ou escolha uma das sugestões.
                 </CardContent>
               </Card>

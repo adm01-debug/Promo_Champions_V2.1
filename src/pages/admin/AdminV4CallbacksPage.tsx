@@ -57,6 +57,7 @@ import {
   type V4DeadLetter,
   type V4DeadLetterStatus,
 } from '@/hooks/admin/useV4Callbacks';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function Kpi({
   icon: Icon,
@@ -121,37 +122,37 @@ function AdminV4CallbacksContent() {
         <title>Callbacks V4 | Promo Champions</title>
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-page-title gradient-text">Callbacks V4</h1>
-            <p className="text-muted-foreground mt-1">
-              Fila de notificações do CRM para o Promo Gifts V4.
-            </p>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                listQ.refetch();
-                kpisQ.refetch();
-                alertsQ.refetch();
-              }}
-            >
-              <RefreshCw className="h-4 w-4 mr-2" />
-              Atualizar
-            </Button>
-            <AlertSettingsDialog settings={alertSettings} />
-            <Button
-              size="sm"
-              onClick={() => runDispatcher.mutate()}
-              disabled={runDispatcher.isPending}
-            >
-              <PlayCircle className="h-4 w-4 mr-2" />
-              Executar dispatcher
-            </Button>
-          </div>
-        </div>
+        <PageHeader
+          className="sm:flex-wrap"
+          title="Callbacks V4"
+          titleClassName="gradient-text"
+          subtitle="Fila de notificações do CRM para o Promo Gifts V4."
+          actions={
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  listQ.refetch();
+                  kpisQ.refetch();
+                  alertsQ.refetch();
+                }}
+              >
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Atualizar
+              </Button>
+              <AlertSettingsDialog settings={alertSettings} />
+              <Button
+                size="sm"
+                onClick={() => runDispatcher.mutate()}
+                disabled={runDispatcher.isPending}
+              >
+                <PlayCircle className="h-4 w-4 mr-2" />
+                Executar dispatcher
+              </Button>
+            </>
+          }
+        />
 
         <AlertsPanel
           alerts={alertsQ.data ?? []}

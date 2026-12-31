@@ -105,7 +105,7 @@ const WeeklyRankingComponent: FC<WeeklyRankingProps> = ({ className }) => {
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.1 }}
                     className={cn(
-                      'relative flex items-center gap-6 p-5 rounded-2xl border transition-all duration-500 group/row overflow-hidden',
+                      'relative flex items-center gap-6 p-4 rounded-2xl border transition-all duration-500 group/row overflow-hidden',
                       i === 0
                         ? 'bg-rank-gold/10 border-rank-gold/30 shadow-2xl shadow-rank-gold/10'
                         : i === 1
