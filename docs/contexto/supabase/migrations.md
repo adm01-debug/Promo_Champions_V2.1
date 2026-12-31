@@ -1044,6 +1044,7 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270375000000 | [acertos_depois_da_ordem_trocada](migrations/20270375000000_acertos_depois_da_ordem_trocada.sql) | 0 |
 | 20270376000000 | [varredura_de_pii_fecha_para_anon](migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql) | 0 |
 | 20270377000000 | [envio_parcial_autorizado_chega_a_logistica](migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql) | 0 |
+| 20270378000000 | [20270378000000_create_channel_credential_do_banco](migrations/20270378000000_20270378000000_create_channel_credential_do_banco.sql) | 0 |
 | 20270379000000 | [20270379000000_ninguem_troca_dado_de_pessoa](migrations/20270379000000_20270379000000_ninguem_troca_dado_de_pessoa.sql) | 0 |
 | 20270380000000 | [20270380000000_xp_da_cadencia_grava_historico](migrations/20270380000000_20270380000000_xp_da_cadencia_grava_historico.sql) | 0 |
 | 20270381000000 | [20270381000000_registra_xp_da_cadencia_sem_historico](migrations/20270381000000_20270381000000_registra_xp_da_cadencia_sem_historico.sql) | 0 |

@@ -2,6 +2,11 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2026-12-31 06:21 UTC
+
+- **functions** alterado (1): `public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb)`
+- **migrations** adicionado (1): `20270378000000_20270378000000_create_channel_credential_do_banco`
+
 ## 2026-12-30 21:11 UTC
 
 - **colunas** adicionado (2): `public.order_items.grade_tamanhos`, `public.order_items.pessoas`

@@ -110824,7 +110824,7 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.",
+        "comment": "Cadastra canal e guarda os campos sensiveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.",
         "config": [
           "search_path=public"
         ],
@@ -167190,6 +167190,11 @@
         "name": "envio_parcial_autorizado_chega_a_logistica",
         "statements": [],
         "version": "20270377000000"
+      },
+      {
+        "name": "20270378000000_create_channel_credential_do_banco",
+        "statements": null,
+        "version": "20270378000000"
       },
       {
         "name": "20270379000000_ninguem_troca_dado_de_pessoa",

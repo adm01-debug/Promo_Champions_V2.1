@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "920b7e417f0974a99eab6bced783cc28bde470f0",
+  "commit": "01e8a30cc917054cfae66c732e268f16ae4aded4",
   "branch": "main",
-  "data_commit": "2026-12-31T02:54:39-03:00",
+  "data_commit": "2026-12-31T06:13:52Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "01e8a30",
+    "data": "2026-12-31",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1970)"
+   },
    {
     "sha": "920b7e4",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "dbba1fa",
     "data": "2026-12-30",
     "assunto": "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)"
-   },
-   {
-    "sha": "9c3480f",
-    "data": "2026-12-30",
-    "assunto": "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)"
    }
   ],
   "arquivos_mudados_7d": 626,
@@ -145,7 +145,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 116
    },
    {
     "pasta": "src/components/race",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 116
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 339
+    "commits": 338
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 39
+    "commits": 40
    },
    {
     "autor": "dependabot[bot]",
