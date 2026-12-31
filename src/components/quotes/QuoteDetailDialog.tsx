@@ -23,6 +23,7 @@ import {
 import { format, differenceInCalendarDays } from 'date-fns';
 import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
 import { ExcecaoDePedidoMinimo } from './ExcecaoDePedidoMinimo';
+import { CadenciaDoOrcamento } from './CadenciaDoOrcamento';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { generateQuotePDF } from '@/lib/quotePdfExporter';
@@ -344,6 +345,8 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
         </Card>
 
         <ExcecaoDePedidoMinimo quote={quote} />
+
+        {quote.status === 'draft' && <CadenciaDoOrcamento key={quote.id} quote={quote} />}
 
         {/* Notes */}
         {quote.notes && (
