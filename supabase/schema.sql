@@ -34997,6 +34997,7 @@ CREATE OR REPLACE VIEW public.bi_abc_janelas WITH (security_invoker = true) AS
             s.created_at
            FROM sales s
           WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
+          AND NOT s.eh_teste
         ), janelas AS (
          SELECT 'recente'::text AS janela,
             ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio,
@@ -35034,6 +35035,7 @@ CREATE OR REPLACE VIEW public.bi_abc_vendas WITH (security_invoker = true) AS
             s.created_at
            FROM sales s
           WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
+          AND NOT s.eh_teste
         )
  SELECT 'produto'::text AS eixo,
     ganhas.product_name AS rotulo,
