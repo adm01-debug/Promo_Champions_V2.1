@@ -16,11 +16,16 @@ const taskRows = Array.from({ length: 201 }, (_, index) => ({
 vi.mock('@/integrations/supabase/client', () => {
   const builder = (initialData: unknown[]) => {
     let data = initialData;
+    let corte = { from: 0, to: Math.min(initialData.length, 1000) - 1 };
     const query = {
       select: () => query,
       ilike: () => query,
       gte: () => query,
       not: () => query,
+      range: (from: number, to: number) => {
+        corte = { from, to };
+        return query;
+      },
       in: (column: string, values: string[]) => {
         if (column === 'id') {
           sellerChunks.push([...values]);
@@ -29,7 +34,9 @@ vi.mock('@/integrations/supabase/client', () => {
         return query;
       },
       then: (resolve: (value: { data: unknown[]; error: null }) => unknown) =>
-        Promise.resolve({ data, error: null }).then(resolve),
+        Promise.resolve({ data: data.slice(corte.from, corte.to + 1), error: null }).then(
+          resolve,
+        ),
     };
     return query;
   };
