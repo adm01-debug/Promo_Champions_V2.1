@@ -13,6 +13,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { useAuth } from '@/contexts/AuthContext';
 
 interface ActivityData {
@@ -83,13 +84,15 @@ export function ActivityHeatmap({
     queryFn: async () => {
       if (!salesperson?.id) return [];
       const startDate = subDays(new Date(), DAYS_TO_SHOW);
-      const { data, error } = await supabase
-        .from('activities')
-        .select('created_at')
-        .is('deleted_at', null)
-        .eq('salesperson_id', salesperson.id)
-        .gte('created_at', startDate.toISOString());
-      if (error) throw error;
+      const data = await fetchAllRows<{ created_at: string }>((from, to) =>
+        supabase
+          .from('activities')
+          .select('created_at')
+          .is('deleted_at', null)
+          .eq('salesperson_id', salesperson.id)
+          .gte('created_at', startDate.toISOString())
+          .range(from, to),
+      { label: 'ActivityHeatmap/activities' });
       const countMap = new Map<string, number>();
       data.forEach(a => {
         const key = format(new Date(a.created_at), 'yyyy-MM-dd');
