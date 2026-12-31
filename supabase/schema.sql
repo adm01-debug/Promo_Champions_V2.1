@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-30. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2026-12-31. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -65123,6 +65123,7 @@ CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF 
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON private.progressive_goal_sales FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
+CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.available_spins FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.buying_committee FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
 CREATE TRIGGER set_updated_at BEFORE UPDATE ON public.cadence_alert_templates FOR EACH ROW EXECUTE FUNCTION handle_updated_at();
@@ -69218,6 +69219,8 @@ GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid,
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_prazo_registrar(_order_id uuid, _avaliacao_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_quem_grava(p_order_id uuid) TO authenticated;
@@ -72206,6 +72209,8 @@ COMMENT ON COLUMN public.orders.quote_id IS 'Coluna quote_id da tabela public.or
 COMMENT ON COLUMN public.orders.salesperson_id IS 'Coluna salesperson_id da tabela public.orders. Tipo PostgreSQL: uuid. Aceita NULL. Referência FK: public.salespeople(id).';
 COMMENT ON COLUMN public.orders.sem_evento IS 'Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica.';
 COMMENT ON COLUMN public.orders.shipping IS 'Coluna shipping da tabela public.orders. Tipo PostgreSQL: numeric(12,2). Não aceita NULL. Valor padrão: 0.';
+COMMENT ON FUNCTION private.pedido_pode_produzir(p_orders orders) IS 'Null quando o pedido pode ir para producao; senao o motivo que barra. Usada pelo gatilho e pela tela.';
+COMMENT ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) IS 'Null quando o pedido pode ir para producao; senao o motivo que barra. So leitura.';COMMENT ON COLUMN public.orders.sinal_pago_em IS 'Quando o Financeiro confirmou que o sinal caiu. Nulo = sinal cobrado e nao pago.';
 COMMENT ON COLUMN public.orders.sinal_percentual IS 'Sinal exigido, de 0 a 100. Definido pelo Financeiro na analise de credito.';
 COMMENT ON COLUMN public.orders.sinal_valor IS 'Valor do sinal, em reais, como o Financeiro calculou.';
 COMMENT ON COLUMN public.orders.singu_contato_id IS 'Id do contato no Singu que pediu, copiado do orçamento de origem.';
@@ -74239,7 +74244,7 @@ COMMENT ON FUNCTION public.compute_cohort_retention(_cohort_id uuid, _periods in
 COMMENT ON FUNCTION public.compute_customer_health_v2(_account_id uuid) IS 'Wrapper público de private.compute_customer_health_v2: valida acesso à conta (admin/manager ou dono) e devolve o health score v2 com os fatores.';
 COMMENT ON FUNCTION public.conta_ativa() IS 'A conta de quem chama esta ativa. Usada nas regras de arquivo.';
 COMMENT ON FUNCTION public.conta_conferir() IS 'Roda antes de cada chamada da API. Conta desativada recebe 403.';
-COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensíveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
+COMMENT ON FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb) IS 'Cadastra canal e guarda os campos sensiveis em _internal_secrets; devolve o id. O jsonb credentials fica vazio e o navegador nunca recebe o token.';
 COMMENT ON FUNCTION public.create_winloss_webhook_subscription(p_url text, p_events text[]) IS 'Etapa 093 (04-PLANO.md, A-102): cria assinatura de webhook winloss com segredo gerado no servidor, devolvido uma única vez. Checa admin no corpo (SECURITY DEFINER).';
 COMMENT ON FUNCTION public.decide_commercial_approval(p_request_id uuid, p_status text, p_justification text) IS 'Etapa 047: aplica a mudanca da solicitacao e marca a decisao na mesma transacao; falha aplicando = nada marcado.';
 COMMENT ON FUNCTION public.enqueue_v4_callback() IS 'Enfileira em v4_callback_dead_letters a mudança de status de orçamento vindo do Gifts (external_quote_id) para o retorno ao Gifts. Corpo do contrato montado na edge notify-v4-quote-status (contrato-gifts.ts).';
