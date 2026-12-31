@@ -1177,6 +1177,7 @@ grant usage on sequence public.evento_publicacao_falha_id_seq to service_role;
 do $confere$
 declare
   v       text;
+  v_oid   regprocedure;
   v_antes jsonb := nullif(current_setting('barramento_kit_0231.antes', true), '')::jsonb;
   v_agora jsonb;
 begin
@@ -1202,7 +1203,14 @@ begin
     'private.champions_outbox_enfileirar_sem_entrega(text,timestamptz,integer)',
     'public.eventos_reprocessar_sem_tratador(text,timestamptz,integer)'
   ] loop
-    if has_function_privilege('authenticated', v, 'execute') or has_function_privilege('anon', v, 'execute') then
+    -- Funcao ausente tem de barrar a conferencia com nome, nao estourar
+    -- 'function does not exist' no meio da lista (guarda da 0230, perdida na
+    -- passagem para a 0231).
+    v_oid := to_regprocedure(v);
+    if v_oid is null then
+      raise exception 'barramento_kit_0231: a funcao % nao existe; o kit nao esta inteiro', v;
+    end if;
+    if has_function_privilege('authenticated', v_oid, 'execute') or has_function_privilege('anon', v_oid, 'execute') then
       raise exception 'barramento_kit_0231: % ficou executavel por usuario logado ou anonimo', v;
     end if;
   end loop;
