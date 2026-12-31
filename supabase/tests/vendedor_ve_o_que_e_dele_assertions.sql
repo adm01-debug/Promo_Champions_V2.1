@@ -58,6 +58,8 @@ BEGIN
   VALUES ('VVQ follow-up', 'quote_followup', true) RETURNING id INTO v_cad;
   INSERT INTO public.cadence_steps (cadence_id, action_type, title, step_order)
   VALUES (v_cad, 'call', 'VVQ ligar', 1);
+  -- A tarefa de escolher so nasce com mais de uma cadencia em uso (20270393000000).
+  INSERT INTO public.cadences (name, cadence_type, is_active) VALUES ('VVQ outra', 'quote_followup', true);
 
   INSERT INTO public.quotes (id, client_name, title, status, created_by)
   VALUES (v_quote, 'VVQ cliente', 'VVQ orcamento', 'sent', sp_a);
