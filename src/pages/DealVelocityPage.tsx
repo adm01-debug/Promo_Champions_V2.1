@@ -14,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function DealVelocityPage() {
   const [timeframe, setTimeframe] = useState(90);
@@ -42,42 +43,39 @@ export default function DealVelocityPage() {
       </Helmet>
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <motion.div
-              className="flex items-center gap-3"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
-                <Clock className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-page-title gradient-text">Velocidade de Pipeline</h1>
-                <p className="text-sm text-muted-foreground/80">
-                  Monitoramento histórico de fluidez e tempo de conversão
-                </p>
-              </div>
-            </motion.div>
-
-            <div className="flex items-center gap-2">
-              <Select
-                value={String(timeframe)}
-                onValueChange={v => setTimeframe(Number(v))}
-              >
-                <SelectTrigger className="w-[180px] glass border-border/50">
-                  <Calendar className="h-4 w-4 mr-2" />
-                  <SelectValue placeholder="Período" />
-                </SelectTrigger>
-                <SelectContent className="glass border-border/50">
-                  <SelectItem value="30">Últimos 30 dias</SelectItem>
-                  <SelectItem value="90">Últimos 90 dias</SelectItem>
-                  <SelectItem value="180">Últimos 180 dias</SelectItem>
-                  <SelectItem value="365">Último ano</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PageHeader
+              icon={
+                <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
+                  <Clock className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title="Velocidade de Pipeline"
+              titleClassName="gradient-text"
+              subtitle="Monitoramento histórico de fluidez e tempo de conversão"
+              actions={
+                <Select
+                  value={String(timeframe)}
+                  onValueChange={v => setTimeframe(Number(v))}
+                >
+                  <SelectTrigger className="w-[180px] glass border-border/50">
+                    <Calendar className="h-4 w-4 mr-2" />
+                    <SelectValue placeholder="Período" />
+                  </SelectTrigger>
+                  <SelectContent className="glass border-border/50">
+                    <SelectItem value="30">Últimos 30 dias</SelectItem>
+                    <SelectItem value="90">Últimos 90 dias</SelectItem>
+                    <SelectItem value="180">Últimos 180 dias</SelectItem>
+                    <SelectItem value="365">Último ano</SelectItem>
+                  </SelectContent>
+                </Select>
+              }
+            />
+          </motion.div>
 
           <div className="grid grid-cols-1 gap-6">
             <DealVelocityChart />

@@ -40,8 +40,8 @@ export function ClientSeasonalityHeatmap({ data }: ClientSeasonalityHeatmapProps
 
   return (
     <Card className="p-8 border-border/40 bg-card/30 backdrop-blur-xl relative overflow-hidden group rounded-3xl">
-      <div className="absolute bottom-0 right-0 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[100px] -mr-64 -mb-32" />
-      <h3 className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2 mb-10">
+      <div className="absolute bottom-0 right-0 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[100px] -mr-64 -mb-16" />
+      <h3 className="text-xl font-black uppercase italic tracking-tighter flex items-center gap-2 mb-8">
         <CalendarDays className="size-6 text-primary" /> Sazonalidade{' '}
         <span className="text-primary">Estratégica</span>
       </h3>

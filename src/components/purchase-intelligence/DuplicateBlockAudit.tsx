@@ -86,7 +86,7 @@ export const DuplicateBlockAudit = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder="Buscar por entidade ou tipo..."
-            className="pl-9 bg-black/20 border-white/10"
+            className="pl-8 bg-black/20 border-white/10"
             value={search}
             onChange={event => setSearch(event.target.value)}
           />
@@ -153,7 +153,7 @@ export const DuplicateBlockAudit = () => {
             {error instanceof Error ? error.message : 'desconhecido'}
           </div>
         ) : filteredLogs.length === 0 ? (
-          <div className="p-10 text-center">
+          <div className="p-8 text-center">
             <Search className="mx-auto h-10 w-10 text-muted-foreground/40 mb-2" />
             <p className="text-sm text-muted-foreground">
               {normalizedSearch || statusFilter !== 'all'

@@ -33,7 +33,7 @@ export function BriefingCard({ briefing }: Props) {
             {briefing.headline}
           </h2>
           <div className="flex items-center gap-4 pt-2">
-            <div className={`text-5xl font-bold font-sora ${tone.color}`}>
+            <div className={`text-metric-lg font-sora ${tone.color}`}>
               {briefing.pulse_score}
             </div>
             <div>

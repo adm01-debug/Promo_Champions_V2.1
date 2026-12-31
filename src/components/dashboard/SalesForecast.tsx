@@ -84,7 +84,7 @@ export const SalesForecast = React.memo(() => {
   if (isLoading) {
     return (
       <Card className="h-full bg-black/40 border-white/5 backdrop-blur-md">
-        <div className="p-10 flex flex-col items-center justify-center gap-4">
+        <div className="p-8 flex flex-col items-center justify-center gap-4">
           <Radio className="h-8 w-8 text-primary/40 animate-pulse" />
           <span className="text-[9px] font-mono uppercase tracking-[0.3em] text-primary/40 animate-pulse">
             Running Neural Forecast
@@ -151,7 +151,7 @@ export const SalesForecast = React.memo(() => {
           </div>
         </div>
 
-        <div className="space-y-4 p-5 rounded-xl bg-white/3 border border-white/5 shadow-inner">
+        <div className="space-y-4 p-4 rounded-xl bg-white/3 border border-white/5 shadow-inner">
           <div className="flex justify-between items-center">
             <div className="flex items-center gap-2">
               <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground/80">

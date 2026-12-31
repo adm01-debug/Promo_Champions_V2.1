@@ -123,8 +123,8 @@ export const AuthFormCard = React.memo(function AuthFormCard(props: AuthFormCard
           }
         />
 
-        <div className="relative rounded-2xl bg-[#0a0b1a]/95 backdrop-blur-xl p-7 sm:p-9 border border-white/5">
-          <div className="mb-7">
+        <div className="relative rounded-2xl bg-[#0a0b1a]/95 backdrop-blur-xl p-6 sm:p-8 border border-white/5">
+          <div className="mb-6">
             <div className="flex items-center gap-2 mb-2">
               <Zap
                 className="h-4 w-4 text-cyan-400"
@@ -321,7 +321,7 @@ export const AuthFormCard = React.memo(function AuthFormCard(props: AuthFormCard
                       placeholder="••••••••"
                       value={loginPassword}
                       onChange={e => setLoginPassword(e.target.value)}
-                      className="bg-white/5 border-white/10 focus:border-cyan-400/50 focus:ring-cyan-400/20 h-11 motion-safe:transition-all rounded-xl pr-10"
+                      className="bg-white/5 border-white/10 focus:border-cyan-400/50 focus:ring-cyan-400/20 h-11 motion-safe:transition-all rounded-xl pr-12"
                       required
                     />
                     <button

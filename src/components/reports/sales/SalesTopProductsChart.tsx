@@ -21,7 +21,7 @@ const TT: FC<RechartsTooltipProps> = ({ active, payload, label }) =>
   ) : null;
 
 export const SalesTopProductsChart: FC<{ data: TopProduct[] }> = ({ data }) => (
-  <Card className="p-5" data-report-chart="top-products">
+  <Card className="p-4" data-report-chart="top-products">
     <h3 className="text-section-title mb-4">Top 5 produtos</h3>
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">

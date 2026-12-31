@@ -239,7 +239,7 @@ export function SeasonalityHeatmap() {
         </TooltipProvider>
 
         {/* Tactical Note */}
-        <div className="mt-10 p-5 rounded-2xl bg-muted/30 border border-border/50 flex gap-4 items-start">
+        <div className="mt-8 p-4 rounded-2xl bg-muted/30 border border-border/50 flex gap-4 items-start">
           <div className="p-3 rounded-xl bg-background border border-border/50 text-primary">
             <Info className="h-5 w-5" />
           </div>

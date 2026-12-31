@@ -4,6 +4,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { Trophy, Award, Sparkles, Star } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAuth } from '@/contexts/AuthContext';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function BadgesGalleryPage() {
   // salesperson_badges aponta para salespeople.id, não para o id de login.
@@ -21,20 +22,20 @@ export default function BadgesGalleryPage() {
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
           <motion.div
-            className="flex items-center gap-3"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="p-2.5 rounded-xl bg-linear-to-br from-rank-gold to-coins shadow-lg shadow-rank-gold/20">
-              <Trophy className="h-6 w-6 text-white" />
-            </div>
-            <div>
-              <h1 className="text-page-title gradient-text">Coleção de Elite</h1>
-              <p className="text-sm text-muted-foreground/80">
-                Desbloqueie conquistas lendárias e aumente seu prestígio
-              </p>
-            </div>
+            <PageHeader
+              icon={
+                <div className="p-2.5 rounded-xl bg-linear-to-br from-rank-gold to-coins shadow-lg shadow-rank-gold/20">
+                  <Trophy className="h-6 w-6 text-white" />
+                </div>
+              }
+              title="Coleção de Elite"
+              titleClassName="gradient-text"
+              subtitle="Desbloqueie conquistas lendárias e aumente seu prestígio"
+            />
           </motion.div>
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-8">

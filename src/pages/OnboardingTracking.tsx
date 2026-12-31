@@ -35,6 +35,7 @@ import {
   useToggleOnboardingStep,
   type OnboardingJourneyStatus,
 } from '@/hooks/customer-success/useOnboardingJourneys';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const STATUS_LABELS: Record<OnboardingJourneyStatus, string> = {
   not_started: 'Não iniciado',
@@ -93,10 +94,10 @@ const OnboardingTracking = () => {
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">Onboarding Tracking</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Acompanhe milestones de implementação de clientes
-            </p>
+            <PageHeader
+              title="Onboarding Tracking"
+              subtitle="Acompanhe milestones de implementação de clientes"
+            />
           </motion.div>
 
           {/* Summary */}

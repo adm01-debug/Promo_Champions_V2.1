@@ -26,6 +26,7 @@ import { HistoryTab } from '@/components/ranking/HistoryTab';
 import { AchievementsTab } from '@/components/ranking/AchievementsTab';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const RankingCompetitivo = () => {
   const { data: ranking, isLoading } = useCompetitiveRanking();
   const { data: xpData } = useAllSalespeopleXP();
@@ -120,24 +121,25 @@ const RankingCompetitivo = () => {
         <PageTransition>
           <div className="p-6 space-y-6">
             {/* Header */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <h1 className="text-page-title flex items-center gap-3">
+            <PageHeader
+              titleClassName="flex items-center gap-3"
+              title={
+                <>
                   <Trophy className="h-8 w-8 text-rank-gold" />
                   Circuito <span className="gradient-text">de Vencedores</span>
-                </h1>
-                <p className="text-muted-foreground mt-1">
-                  Acompanhe a competição entre vendedores em tempo real
-                </p>
-              </div>
-              <Badge
-                variant="outline"
-                className="self-start md:self-auto text-sm px-4 py-2"
-              >
-                <Calendar className="h-4 w-4 mr-2" />
-                {format(new Date(), 'MMMM yyyy', { locale: ptBR })}
-              </Badge>
-            </div>
+                </>
+              }
+              subtitle="Acompanhe a competição entre vendedores em tempo real"
+              actions={
+                <Badge
+                  variant="outline"
+                  className="self-start md:self-auto text-sm px-4 py-2"
+                >
+                  <Calendar className="h-4 w-4 mr-2" />
+                  {format(new Date(), 'MMMM yyyy', { locale: ptBR })}
+                </Badge>
+              }
+            />
 
             {/* Stats Overview */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

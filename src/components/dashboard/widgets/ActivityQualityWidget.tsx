@@ -44,7 +44,7 @@ export const ActivityQualityWidget = React.memo(function ActivityQualityWidget()
               <Progress
                 value={sp.qualityScore}
                 className={cn(
-                  'h-1 ml-7',
+                  'h-1 ml-6',
                   sp.qualityScore >= 70 && '[&>div]:bg-success',
                   sp.qualityScore >= 40 && sp.qualityScore < 70 && '[&>div]:bg-warning',
                   sp.qualityScore < 40 && '[&>div]:bg-destructive'

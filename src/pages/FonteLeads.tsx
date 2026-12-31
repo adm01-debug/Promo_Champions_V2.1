@@ -11,6 +11,7 @@ import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 export default function FonteLeads() {
   const { data, isLoading } = useLeadSourceAnalysis(3);
 
@@ -41,22 +42,19 @@ export default function FonteLeads() {
                 className="opacity-0 animate-fade-in-up"
                 style={{ animationDelay: '0ms' }}
               >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div>
-                    <h1 className="text-page-title gradient-text">
-                      Análise de Fonte de Leads
-                    </h1>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      Identifique quais canais geram mais conversão e ROI
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
-                    <Target className="h-4 w-4 text-primary" />
-                    <span className="text-xs font-medium text-primary">
-                      Últimos 3 meses
-                    </span>
-                  </div>
-                </div>
+                <PageHeader
+                  title="Análise de Fonte de Leads"
+                  titleClassName="gradient-text"
+                  subtitle="Identifique quais canais geram mais conversão e ROI"
+                  actions={
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/10 border border-primary/20">
+                      <Target className="h-4 w-4 text-primary" />
+                      <span className="text-xs font-medium text-primary">
+                        Últimos 3 meses
+                      </span>
+                    </div>
+                  }
+                />
               </div>
 
               {/* Quick Stats */}

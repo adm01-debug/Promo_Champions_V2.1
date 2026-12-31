@@ -41,7 +41,7 @@ export function QuoteCadenceMetrics() {
     >
       {items.map(it => (
         <Card key={it.label} className="glass border-border/50">
-          <CardContent className="p-5">
+          <CardContent className="p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
                 {it.label}

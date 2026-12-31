@@ -12,6 +12,7 @@ import { useTeams, useDeleteTeam, Team } from '@/hooks/useTeams';
 import { TimesLoadingSkeleton } from '@/components/skeletons/PageLoadingSkeleton';
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Times() {
   const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -49,23 +50,22 @@ export default function Times() {
         >
           <div className="space-y-6 animate-fade-in">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <PageHeader
+              icon={
                 <div className="p-3 rounded-xl gradient-primary">
                   <GitBranch className="h-6 w-6 text-primary-foreground" />
                 </div>
-                <div>
-                  <h1 className="text-page-title gradient-text">Atribuições SDR</h1>
-                  <p className="text-muted-foreground">
-                    Configure qual SDR atende quais Closers (1:2)
-                  </p>
-                </div>
-              </div>
-              <Button onClick={() => setCreateDialogOpen(true)} className="gap-2">
-                <Plus className="h-4 w-4" />
-                Nova Atribuição
-              </Button>
-            </div>
+              }
+              titleClassName="gradient-text"
+              title="Atribuições SDR"
+              subtitle="Configure qual SDR atende quais Closers (1:2)"
+              actions={
+                <Button onClick={() => setCreateDialogOpen(true)} className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Nova Atribuição
+                </Button>
+              }
+            />
 
             {/* Stats Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

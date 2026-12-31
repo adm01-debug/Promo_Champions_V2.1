@@ -9,6 +9,7 @@ import { TarefasLoadingSkeleton } from '@/components/skeletons/PageLoadingSkelet
 import { SkeletonTransition } from '@/components/skeletons/SkeletonTransition';
 import { motion } from 'framer-motion';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function Tarefas() {
   const createStagnantTasks = useCreateStagnantTasks();
@@ -29,36 +30,35 @@ export default function Tarefas() {
           <div className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
             {/* Header */}
             <motion.div
-              className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
             >
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl gradient-primary">
-                  <ListTodo className="h-6 w-6 text-primary-foreground" />
-                </div>
-                <div>
-                  <h1 className="text-page-title gradient-text">Fila de Tarefas</h1>
-                  <p className="text-muted-foreground">
-                    Gerencie as tarefas diárias da sua equipe de vendas
-                  </p>
-                </div>
-              </div>
-
-              <Button
-                variant="outline"
-                onClick={() => createStagnantTasks.mutate()}
-                disabled={createStagnantTasks.isPending}
-                className="gap-2 border-primary/30 hover:border-primary/50 hover:bg-primary/10"
-              >
-                {createStagnantTasks.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <AlertTriangle className="h-4 w-4" />
-                )}
-                Gerar Tarefas de Follow-up
-              </Button>
+              <PageHeader
+                icon={
+                  <div className="p-3 rounded-xl gradient-primary">
+                    <ListTodo className="h-6 w-6 text-primary-foreground" />
+                  </div>
+                }
+                title="Fila de Tarefas"
+                titleClassName="gradient-text"
+                subtitle="Gerencie as tarefas diárias da sua equipe de vendas"
+                actions={
+                  <Button
+                    variant="outline"
+                    onClick={() => createStagnantTasks.mutate()}
+                    disabled={createStagnantTasks.isPending}
+                    className="gap-2 border-primary/30 hover:border-primary/50 hover:bg-primary/10"
+                  >
+                    {createStagnantTasks.isPending ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <AlertTriangle className="h-4 w-4" />
+                    )}
+                    Gerar Tarefas de Follow-up
+                  </Button>
+                }
+              />
             </motion.div>
 
             {/* Next Best Action with AI */}

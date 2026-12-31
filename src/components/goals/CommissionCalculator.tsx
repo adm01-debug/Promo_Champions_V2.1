@@ -59,7 +59,7 @@ export function CommissionCalculator({
   return (
     <Card className="glass border border-border/40 dark:border-glow card-elevated overflow-hidden relative group">
       {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-40 h-40 bg-status-success/5 blur-[100px] rounded-full -mr-20 -mt-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-40 h-40 bg-status-success/5 blur-[100px] rounded-full -mr-16 -mt-16 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
 
       <CardHeader className="pb-3 border-b border-border/30 relative z-10">
         <div className="flex items-center justify-between">
@@ -79,10 +79,10 @@ export function CommissionCalculator({
           </Badge>
         </div>
       </CardHeader>
-      <CardContent className="space-y-4 pt-5 relative z-10">
+      <CardContent className="space-y-4 pt-4 relative z-10">
         {/* Team Totals */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-5 rounded-2xl glass border border-status-success/20 hover-lift cursor-pointer transition-all bg-linear-to-br from-status-success/5 to-transparent relative overflow-hidden group/stats">
+          <div className="p-4 rounded-2xl glass border border-status-success/20 hover-lift cursor-pointer transition-all bg-linear-to-br from-status-success/5 to-transparent relative overflow-hidden group/stats">
             <div className="absolute inset-0 bg-status-success/5 opacity-0 group-hover/stats:opacity-100 transition-opacity" />
             <div className="flex items-center gap-2 mb-3 relative z-10">
               <div className="p-2 rounded-xl bg-status-success/20 shadow-sm">
@@ -96,7 +96,7 @@ export function CommissionCalculator({
               {formatBRL(totalCurrentCommission, { decimals: 2 })}
             </p>
           </div>
-          <div className="p-5 rounded-2xl glass border border-primary/20 hover-lift cursor-pointer transition-all bg-linear-to-br from-primary/5 to-transparent relative overflow-hidden group/stats">
+          <div className="p-4 rounded-2xl glass border border-primary/20 hover-lift cursor-pointer transition-all bg-linear-to-br from-primary/5 to-transparent relative overflow-hidden group/stats">
             <div className="absolute inset-0 bg-primary/5 opacity-0 group-hover/stats:opacity-100 transition-opacity" />
             <div className="flex items-center gap-2 mb-3 relative z-10">
               <div className="p-2 rounded-xl bg-primary/20 shadow-sm">
@@ -214,7 +214,7 @@ export function CommissionCalculator({
             })}
 
             {sortedSalespeople.length === 0 && (
-              <div className="text-center py-10 text-muted-foreground">
+              <div className="text-center py-8 text-muted-foreground">
                 <div className="p-4 rounded-full bg-muted/30 w-fit mx-auto mb-3">
                   <DollarSign className="h-8 w-8 opacity-50" />
                 </div>

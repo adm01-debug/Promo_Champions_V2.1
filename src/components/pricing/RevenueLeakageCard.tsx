@@ -134,7 +134,7 @@ export const RevenueLeakageCard = memo(function RevenueLeakageCard({
             <span className="text-xl font-bold text-destructive/60">R$</span>
             <CountUp
               value={totalLost}
-              className="text-5xl font-black font-display tracking-tighter text-destructive drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]"
+              className="text-metric-lg font-black tracking-tighter text-destructive drop-shadow-[0_0_15px_rgba(239,68,68,0.3)]"
             />
           </div>
 

@@ -38,5 +38,10 @@
     "versao": "20270378000000",
     "sha256": "c72083b5d06797e4c85df317fbdceb00b06ad3cd37f2b70539ebb36249942187",
     "motivo": "create_channel_credential_do_banco — a funcao ja rodava em producao (20270378 ocupado pela 20270379) antes do arquivo entrar no repo"
+  },
+  {
+    "versao": "20270388000000",
+    "sha256": "03acfd08793061c4b48c571b0d884d3c3546e44a63e48f8a986c8b00ed6ffc8f",
+    "motivo": "confere_funcao_ausente_barra_a_conferencia — aplicada em producao (run 52922153898) antes de o PR #1971 juntar; so confere, nao muda objeto"
   }
 ]

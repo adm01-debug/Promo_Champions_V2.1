@@ -152,7 +152,7 @@ export function TeamAchievementStats() {
                 <div className="text-right">
                   <div className="flex items-center gap-2 text-rank-gold justify-end">
                     <Flame className="h-8 w-8 animate-fire-pulse" />
-                    <span className="text-5xl font-display font-black tracking-tighter drop-shadow-glow">
+                    <span className="text-metric-lg font-black tracking-tighter drop-shadow-glow">
                       {stats.teamBestStreak}
                     </span>
                   </div>
@@ -169,7 +169,7 @@ export function TeamAchievementStats() {
             {statCards.map((stat, index) => (
               <div
                 key={index}
-                className={`p-5 rounded-2xl ${stat.bgColor} border ${stat.borderColor} transition-all duration-500 hover:scale-[1.05] hover:shadow-lg glass-morphism group cursor-help`}
+                className={`p-4 rounded-2xl ${stat.bgColor} border ${stat.borderColor} transition-all duration-500 hover:scale-[1.05] hover:shadow-lg glass-morphism group cursor-help`}
               >
                 <div
                   className={`flex items-center gap-2 mb-3 ${stat.color} transition-transform group-hover:translate-x-1`}

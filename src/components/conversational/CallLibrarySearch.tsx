@@ -65,7 +65,7 @@ export function CallLibrarySearch({ onSelectRecording }: Props) {
           value={query}
           onChange={e => setQuery(e.target.value)}
           placeholder="Buscar por palavras, objeções, concorrentes nas calls…"
-          className="pl-10 h-11"
+          className="pl-12 h-11"
         />
       </div>
 

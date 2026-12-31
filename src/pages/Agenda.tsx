@@ -49,6 +49,7 @@ import { useClients } from '@/hooks/crm/useClients';
 import { useSalesData } from '@/hooks/sales/useSalesData';
 import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const typeIcon: Record<AgendaEventType, React.ReactNode> = {
   reminder: <Bell className="h-4 w-4" />,
@@ -363,18 +364,17 @@ export default function Agenda() {
       </Helmet>
 
       <main className="max-w-[1600px] mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-        <header className="flex items-center justify-between flex-wrap gap-3">
-          <div>
-            <h1 className="text-page-title flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <CalendarClock className="h-7 w-7 text-primary" />
               Agenda Comercial
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Lembretes, follow-ups e reuniões
-            </p>
-          </div>
-          <NewEventDialog />
-        </header>
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Lembretes, follow-ups e reuniões"
+          actions={<NewEventDialog />}
+        />
 
         {isLoading ? (
           <div className="grid gap-4 lg:grid-cols-2">

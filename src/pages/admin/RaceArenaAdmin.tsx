@@ -11,6 +11,7 @@ import { RaceAuditFeed } from '@/components/race/admin/RaceAuditFeed';
 import { OverlayTelemetryPanel } from '@/components/race/admin/OverlayTelemetryPanel';
 import { RaceBadgeShowcase } from '@/components/race';
 import { useRaceViewTelemetry } from '@/hooks/race/useRaceViewTelemetry';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function RaceArenaAdmin() {
   useRaceViewTelemetry('/admin/race-arena', true);
@@ -25,36 +26,36 @@ export default function RaceArenaAdmin() {
       </Helmet>
 
       <div className="container mx-auto p-4 space-y-4">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        <PageHeader
+          icon={
             <Button asChild size="icon" variant="ghost">
               <Link to="/race-arena" aria-label="Voltar">
                 <ArrowLeft className="w-5 h-5" />
               </Link>
             </Button>
-            <div>
-              <h1 className="text-page-title flex items-center gap-2">
-                <Settings className="w-7 h-7 text-primary" /> Admin Race Arena
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Curadoria total da gamificação de corrida — temporadas, regras e
-                auditoria.
-              </p>
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm">
-              <Link to="/race-arena/closer">
-                <Flag className="w-4 h-4 mr-1.5" /> Pista Closers
-              </Link>
-            </Button>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/race-arena/sdr">
-                <Flag className="w-4 h-4 mr-1.5" /> Pista SDRs
-              </Link>
-            </Button>
-          </div>
-        </header>
+          }
+          title={
+            <>
+              <Settings className="w-7 h-7 text-primary" /> Admin Race Arena
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle="Curadoria total da gamificação de corrida — temporadas, regras e auditoria."
+          actions={
+            <>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/race-arena/closer">
+                  <Flag className="w-4 h-4 mr-1.5" /> Pista Closers
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/race-arena/sdr">
+                  <Flag className="w-4 h-4 mr-1.5" /> Pista SDRs
+                </Link>
+              </Button>
+            </>
+          }
+        />
 
         <Tabs defaultValue="seasons" className="w-full">
           <TabsList className="flex flex-wrap h-auto">

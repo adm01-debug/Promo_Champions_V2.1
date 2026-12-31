@@ -45,6 +45,7 @@ import { PageTransition } from '@/components/transitions/PageTransition';
 import { isWonSaleStatus, isLostSaleStatus, isOpenSaleStatus } from '@/constants';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const CHART_COLORS = [
   'hsl(var(--primary))',
   'hsl(var(--accent))',
@@ -280,25 +281,24 @@ const RelatoriosExecutivos = () => {
           <title>Relatórios Executivos | PROMO CHAMPIONS</title>
         </Helmet>
         <div className="space-y-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-page-title gradient-text">📊 Relatórios Executivos</h1>
-              <p className="text-muted-foreground mt-1">
-                Visão executiva com insights automáticos por IA
-              </p>
-            </div>
-            <Select value={period} onValueChange={v => setPeriod(v as typeof period)}>
-              <SelectTrigger className="w-36">
-                <Calendar className="h-4 w-4 mr-2" />
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="week">Semanal</SelectItem>
-                <SelectItem value="month">Mensal</SelectItem>
-                <SelectItem value="quarter">Trimestral</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <PageHeader
+            title="📊 Relatórios Executivos"
+            titleClassName="gradient-text"
+            subtitle="Visão executiva com insights automáticos por IA"
+            actions={
+              <Select value={period} onValueChange={v => setPeriod(v as typeof period)}>
+                <SelectTrigger className="w-36">
+                  <Calendar className="h-4 w-4 mr-2" />
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="week">Semanal</SelectItem>
+                  <SelectItem value="month">Mensal</SelectItem>
+                  <SelectItem value="quarter">Trimestral</SelectItem>
+                </SelectContent>
+              </Select>
+            }
+          />
 
           <ExecInsightsBanner insights={insights} periodLabel={periodLabel} />
 

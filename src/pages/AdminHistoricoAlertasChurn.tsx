@@ -22,6 +22,7 @@ import { format, subDays } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 import { ChurnHistoryChart } from '@/components/admin/churn/ChurnHistoryChart';
 import { useChurnPeriodPreference } from '@/hooks/bi/useChurnPeriodPreference';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 type Level = 'low' | 'medium' | 'high' | 'critical' | 'all';
 
@@ -257,21 +258,22 @@ const AdminHistoricoAlertasChurn = () => {
       </Helmet>
 
       <div className="p-6 space-y-6">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight flex items-center gap-2">
+        <PageHeader
+          title={
+            <>
               <History className="h-6 w-6 text-primary" />
               Histórico de Alertas de Churn
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Todos os alertas disparados, com filtros e exportação CSV.
-            </p>
-          </div>
-          <Button onClick={handleExport} disabled={isFetching || rows.length === 0}>
-            <Download className="h-4 w-4 mr-2" />
-            Exportar CSV
-          </Button>
-        </header>
+            </>
+          }
+          titleClassName="font-black flex items-center gap-2"
+          subtitle="Todos os alertas disparados, com filtros e exportação CSV."
+          actions={
+            <Button onClick={handleExport} disabled={isFetching || rows.length === 0}>
+              <Download className="h-4 w-4 mr-2" />
+              Exportar CSV
+            </Button>
+          }
+        />
 
         <Card className="p-4">
           <div className="flex items-center gap-2 mb-3 text-xs font-black uppercase tracking-widest text-muted-foreground">
@@ -395,7 +397,7 @@ const AdminHistoricoAlertasChurn = () => {
                   <tr>
                     <td
                       colSpan={7}
-                      className="px-4 py-10 text-center text-muted-foreground text-sm"
+                      className="px-4 py-8 text-center text-muted-foreground text-sm"
                     >
                       Nenhum alerta encontrado no período/filtro selecionado.
                     </td>

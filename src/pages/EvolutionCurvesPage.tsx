@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useEvolutionCurves } from '@/hooks/useEvolutionCurves';
 import { formatBRL } from '@/lib/money';
 import { useMemo } from 'react';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const LEADERS_PERIOD_DAYS = 30;
 
@@ -36,24 +37,26 @@ export default function EvolutionCurvesPage() {
       </Helmet>
       <PageTransition>
         <div className="space-y-6 p-6 lg:p-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <motion.div
-              className="flex items-center gap-3"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
-                <TrendingUp className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <div>
-                <h1 className="text-page-title gradient-text">Curvas de Evolução</h1>
-                <p className="text-sm text-muted-foreground/80">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <PageHeader
+              icon={
+                <div className="p-2.5 rounded-xl bg-linear-to-br from-primary to-accent shadow-lg shadow-primary/20">
+                  <TrendingUp className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              title="Curvas de Evolução"
+              titleClassName="gradient-text"
+              subtitle={
+                <p className="text-muted-foreground/80">
                   Análise histórica comparativa de performance acumulada
                 </p>
-              </div>
-            </motion.div>
-          </div>
+              }
+            />
+          </motion.div>
 
           <div className="grid grid-cols-1 gap-6">
             <div className="grid grid-cols-1 xl:grid-cols-4 gap-6">

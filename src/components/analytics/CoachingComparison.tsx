@@ -231,7 +231,7 @@ export function CoachingComparison() {
           <CardContent className="py-12">
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="relative">
-                <div className="p-5 rounded-2xl bg-linear-to-br from-secondary/20 to-secondary/5 animate-pulse">
+                <div className="p-4 rounded-2xl bg-linear-to-br from-secondary/20 to-secondary/5 animate-pulse">
                   <Users className="h-10 w-10 text-secondary" />
                 </div>
                 <Sparkles className="h-5 w-5 text-status-warning absolute -top-1 -right-1 animate-pulse" />

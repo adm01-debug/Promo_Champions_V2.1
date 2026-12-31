@@ -77,7 +77,7 @@ const IntelligenceCockpit = () => {
       {/* CEO Level Executive Summary */}
       <div className="relative p-8 rounded-3xl bg-black/40 border border-white/5 overflow-hidden group/hero">
         <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[120px] -mr-64 -mt-64 animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-blue-500/10 rounded-full blur-[100px] -ml-32 -mb-32" />
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-blue-500/10 rounded-full blur-[100px] -ml-16 -mb-16" />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-center relative z-10">
           <div className="lg:col-span-3 space-y-4">
@@ -97,7 +97,7 @@ const IntelligenceCockpit = () => {
               </div>
             </div>
 
-            <h1 className="text-5xl lg:text-7xl font-black tracking-tighter text-foreground uppercase italic leading-[0.9]">
+            <h1 className="text-page-title font-black tracking-tighter text-foreground uppercase italic">
               Intelligence{' '}
               <span className="text-primary drop-shadow-[0_0_15px_rgba(var(--primary),0.3)]">
                 Cockpit
@@ -180,7 +180,7 @@ const IntelligenceCockpit = () => {
             <ScenarioSimulator />
           </div>
           <Card className="p-6 border-border/40 bg-linear-to-br from-card to-primary/5 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16" />
             <div className="flex items-center justify-between mb-8 relative z-10">
               <h3 className="text-section-title flex items-center gap-2 uppercase italic tracking-tighter">
                 <Zap className="w-5 h-5 text-primary" />
@@ -266,7 +266,7 @@ const IntelligenceCockpit = () => {
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-black/40 p-5 border border-primary/10 relative overflow-hidden group/insight">
+              <div className="rounded-2xl bg-black/40 p-4 border border-primary/10 relative overflow-hidden group/insight">
                 <div className="absolute top-0 right-0 p-4 opacity-10 group-hover/insight:rotate-12 transition-transform">
                   <Brain className="size-12" />
                 </div>

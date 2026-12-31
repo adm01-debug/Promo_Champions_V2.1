@@ -83,7 +83,7 @@ export const SkeletonCard: React.FC<{ className?: string }> = ({ className }) =>
 );
 
 export const SkeletonStatCard: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('p-5 rounded-xl border border-border bg-card space-y-3', className)}>
+  <div className={cn('p-4 rounded-xl border border-border bg-card space-y-3', className)}>
     <div className="flex items-center justify-between">
       <SkeletonShimmer width={100} height={12} />
       <SkeletonShimmer variant="circle" width={32} height={32} />

@@ -26,6 +26,14 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
     ['Análise', creditStatusLabel(credito)],
     ['Sinal', sinal.length > 0 ? sinal.join(' · ') : null],
     [
+      'Sinal pago',
+      pedido.sinal_valor != null && Number(pedido.sinal_valor) > 0
+        ? pedido.sinal_pago_em
+          ? `Confirmado em ${formatDateTime(pedido.sinal_pago_em)}`
+          : 'Ainda nao confirmado pelo Financeiro'
+        : null,
+    ],
+    [
       'Modo fiscal',
       pedido.modo_fiscal ? (MODO_FISCAL[pedido.modo_fiscal] ?? pedido.modo_fiscal) : null,
     ],
@@ -65,6 +73,14 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
           <p className="text-status-warning">
             Modo fiscal a conferir com o Financeiro: veio como "
             {pedido.modo_fiscal_a_conferir}".
+          </p>
+        )}
+        {(!pedido.modo_fiscal ||
+          (pedido.sinal_valor != null &&
+            Number(pedido.sinal_valor) > 0 &&
+            !pedido.sinal_pago_em)) && (
+          <p className="text-status-warning">
+            Este pedido nao vai para producao enquanto o que falta aqui nao for resolvido.
           </p>
         )}
         {credito === 'aprovado' && !pedido.modo_fiscal && sinal.length === 0 && (

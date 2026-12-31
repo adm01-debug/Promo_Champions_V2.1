@@ -19,6 +19,7 @@ import { toast } from 'sonner';
 import { MergeConflictsResolver } from '@/components/admin/MergeConflictsResolver';
 
 import { formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const Deduplication = () => {
   const queryClient = useQueryClient();
@@ -75,12 +76,14 @@ const Deduplication = () => {
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">Deduplicação Inteligente</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              {isLoading
-                ? 'Escaneando...'
-                : `${activeDuplicates.length} grupo(s) de possíveis duplicatas encontrados`}
-            </p>
+            <PageHeader
+              title="Deduplicação Inteligente"
+              subtitle={
+                isLoading
+                  ? 'Escaneando...'
+                  : `${activeDuplicates.length} grupo(s) de possíveis duplicatas encontrados`
+              }
+            />
           </motion.div>
 
           {isLoading ? (

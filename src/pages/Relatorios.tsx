@@ -37,6 +37,7 @@ import { ComparativoPeriodoCard } from '@/components/analytics/ComparativoPeriod
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 type DateRange = { from: Date | undefined; to: Date | undefined };
 
 const reportsData = [
@@ -112,22 +113,24 @@ const Relatorios = () => {
           <div className="min-h-screen bg-background p-6 lg:p-8">
             <div className="max-w-[1400px] mx-auto space-y-6">
               {/* Header */}
-              <div className="opacity-0 animate-fade-in-up flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div className="flex items-center gap-3">
+              <PageHeader
+                className="opacity-0 animate-fade-in-up"
+                icon={
                   <div className="p-2.5 rounded-xl gradient-primary">
                     <BarChart3 className="h-6 w-6 text-primary-foreground" />
                   </div>
-                  <div>
-                    <h1 className="text-page-title gradient-text">Relatórios</h1>
-                    <p className="text-sm text-muted-foreground">
-                      Análises e métricas do negócio
-                      {isLoading && (
-                        <Loader2 className="inline ml-2 h-3 w-3 animate-spin" />
-                      )}
-                    </p>
-                  </div>
-                </div>
-              </div>
+                }
+                title="Relatórios"
+                titleClassName="gradient-text"
+                subtitle={
+                  <>
+                    Análises e métricas do negócio
+                    {isLoading && (
+                      <Loader2 className="inline ml-2 h-3 w-3 animate-spin" />
+                    )}
+                  </>
+                }
+              />
 
               {/* Period Filters */}
               <div
@@ -217,7 +220,7 @@ const Relatorios = () => {
                 {metricsData.map((metric, index) => (
                   <div
                     key={metric.title}
-                    className="opacity-0 animate-fade-in-up glass rounded-xl p-5 border border-border/40 dark:border-glow hover-lift cursor-pointer group"
+                    className="opacity-0 animate-fade-in-up glass rounded-xl p-4 border border-border/40 dark:border-glow hover-lift cursor-pointer group"
                     style={{ animationDelay: `${100 + index * 50}ms` }}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -266,7 +269,7 @@ const Relatorios = () => {
                 className="opacity-0 animate-fade-in-up glass rounded-xl"
                 style={{ animationDelay: '450ms' }}
               >
-                <div className="p-5 border-b border-border/50">
+                <div className="p-4 border-b border-border/50">
                   <h2 className="text-section-title">Relatórios Disponíveis</h2>
                   <p className="text-sm text-muted-foreground">
                     Baixe relatórios detalhados
@@ -276,7 +279,7 @@ const Relatorios = () => {
                   {reportsData.map((report, index) => (
                     <div
                       key={index}
-                      className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
+                      className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
                     >
                       <div className="flex-1">
                         <h3 className="font-medium">{report.nome}</h3>

@@ -38,6 +38,7 @@ import { format } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 interface TooltipEntry {
   color?: string;
   name?: string;
@@ -117,42 +118,40 @@ const PriceEvolution = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center md:justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title font-display">📈 Evolução de Preços</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Histórico de variações de preço por produto e fornecedor
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              {unreadCount > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  onClick={() => markAllAsRead.mutate()}
-                  disabled={markAllAsRead.isPending}
-                >
-                  <Bell className="h-4 w-4 text-status-warning" />
-                  {unreadCount} alerta{unreadCount > 1 ? 's' : ''}
-                </Button>
-              )}
-              <Select value={selectedProduct} onValueChange={setSelectedProduct}>
-                <SelectTrigger className="w-[240px]">
-                  <SelectValue placeholder="Selecione um produto" />
-                </SelectTrigger>
-                <SelectContent>
-                  {products?.map(p => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              className="sm:flex-wrap"
+              title="📈 Evolução de Preços"
+              subtitle="Histórico de variações de preço por produto e fornecedor"
+              actions={
+                <>
+                  {unreadCount > 0 && (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-2"
+                      onClick={() => markAllAsRead.mutate()}
+                      disabled={markAllAsRead.isPending}
+                    >
+                      <Bell className="h-4 w-4 text-status-warning" />
+                      {unreadCount} alerta{unreadCount > 1 ? 's' : ''}
+                    </Button>
+                  )}
+                  <Select value={selectedProduct} onValueChange={setSelectedProduct}>
+                    <SelectTrigger className="w-[240px]">
+                      <SelectValue placeholder="Selecione um produto" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {products?.map(p => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </>
+              }
+            />
           </motion.div>
 
           {/* Price Alerts */}

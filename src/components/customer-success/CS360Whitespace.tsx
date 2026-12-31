@@ -136,7 +136,7 @@ export function CS360Whitespace({ analysis }: CS360WhitespaceProps) {
                 value={busca}
                 onChange={e => setBusca(e.target.value)}
                 placeholder="Buscar conta..."
-                className="h-8 pl-7 w-48 text-xs"
+                className="h-8 pl-8 w-48 text-xs"
                 aria-label="Buscar conta na matriz de whitespace"
               />
             </div>

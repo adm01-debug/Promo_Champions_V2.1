@@ -26,7 +26,7 @@ export function RoutingHistoryPanel() {
             ))}
           </div>
         ) : !data || data.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground">
+          <div className="text-center py-8 text-muted-foreground">
             <History className="h-10 w-10 mx-auto mb-2 opacity-50" />
             <p className="text-sm">Sem atribuições recentes</p>
           </div>

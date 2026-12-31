@@ -39,6 +39,7 @@ import { useCountUp } from '@/hooks/useCountUp';
 import { descreverPremissas } from '@/lib/roiPremissas';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const formatPercent = (v: number) => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
 const periodOptions = [
   { label: '1 mês', value: 1 },
@@ -84,7 +85,7 @@ const ROIDashboard = () => {
           <title>ROI por Vendedor | PROMO CHAMPIONS</title>
         </Helmet>
         <div className="p-4 lg:p-8 space-y-6">
-          <h1 className="text-page-title lg: gradient-text">ROI por Vendedor</h1>
+          <PageHeader title="ROI por Vendedor" titleClassName="gradient-text" />
           <Card className="border-dashed border-destructive/40">
             <CardContent className="p-8 text-center space-y-3">
               <AlertTriangle className="h-10 w-10 mx-auto text-destructive/50" />
@@ -129,51 +130,54 @@ const ROIDashboard = () => {
         />
       </Helmet>
       <div className="p-4 lg:p-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-page-title lg: gradient-text">ROI por Vendedor</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Análise de retorno sobre investimento, CAC, LTV e payback
-            </p>
-            {premissas ? (
-              <p
-                className="text-xs text-muted-foreground/80 mt-1"
-                data-testid="roi-premissas"
-              >
-                {descreverPremissas(premissas)}
-              </p>
-            ) : null}
-            {/* O custo do ROI inclui comissao. Quando a taxa nao veio da regra
+        <PageHeader
+          title="ROI por Vendedor"
+          titleClassName="gradient-text"
+          subtitle={
+            <>
+              <p>Análise de retorno sobre investimento, CAC, LTV e payback</p>
+              {premissas ? (
+                <p
+                  className="text-xs text-muted-foreground/80 mt-1"
+                  data-testid="roi-premissas"
+                >
+                  {descreverPremissas(premissas)}
+                </p>
+              ) : null}
+              {/* O custo do ROI inclui comissao. Quando a taxa nao veio da regra
                 vigente, o dono precisa saber antes de ler o numero como "esta e
                 a comissao que eu pago". */}
-            {comissao.falhou || comissao.semRegra > 0 ? (
-              <p
-                className="text-xs text-amber-600 dark:text-amber-500 mt-1"
-                data-testid="roi-aviso-comissao"
-              >
-                {comissao.falhou
-                  ? 'Não foi possível ler a regra de comissão vigente: o custo usa o padrão de 4%.'
-                  : `Comissão pela regra vigente em ${comissao.total - comissao.semRegra} de ${comissao.total} vendedores; ${comissao.semRegra} sem regra ativa entraram com o padrão de 4%.`}
-              </p>
-            ) : null}
-          </div>
-          <div className="flex gap-1 bg-muted/50 rounded-lg p-1 border border-border/50">
-            {periodOptions.map(p => (
-              <button
-                key={p.value}
-                onClick={() => setPeriod(p.value)}
-                className={cn(
-                  'px-3 py-1.5 text-sm rounded-md font-bold transition-all',
-                  period === p.value
-                    ? 'bg-primary text-primary-foreground shadow-lg'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-        </div>
+              {comissao.falhou || comissao.semRegra > 0 ? (
+                <p
+                  className="text-xs text-amber-600 dark:text-amber-500 mt-1"
+                  data-testid="roi-aviso-comissao"
+                >
+                  {comissao.falhou
+                    ? 'Não foi possível ler a regra de comissão vigente: o custo usa o padrão de 4%.'
+                    : `Comissão pela regra vigente em ${comissao.total - comissao.semRegra} de ${comissao.total} vendedores; ${comissao.semRegra} sem regra ativa entraram com o padrão de 4%.`}
+                </p>
+              ) : null}
+            </>
+          }
+          actions={
+            <div className="flex gap-1 bg-muted/50 rounded-lg p-1 border border-border/50">
+              {periodOptions.map(p => (
+                <button
+                  key={p.value}
+                  onClick={() => setPeriod(p.value)}
+                  className={cn(
+                    'px-3 py-1.5 text-sm rounded-md font-bold transition-all',
+                    period === p.value
+                      ? 'bg-primary text-primary-foreground shadow-lg'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          }
+        />
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <motion.div
@@ -185,7 +189,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
                 <DollarSign className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-primary/20">
                     <DollarSign className="h-4 w-4 text-primary" />
@@ -223,7 +227,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Target className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-secondary/20">
                     <Target className="h-4 w-4 text-secondary" />
@@ -248,7 +252,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <TrendingUp className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-accent/20">
                     <TrendingUp className="h-4 w-4 text-accent" />
@@ -273,7 +277,7 @@ const ROIDashboard = () => {
               <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
                 <Timer className="h-12 w-12" />
               </div>
-              <CardContent className="p-5 relative z-10">
+              <CardContent className="p-4 relative z-10">
                 <div className="flex items-center justify-between mb-2">
                   <div className="p-2 rounded-lg bg-warning/20">
                     <Timer className="h-4 w-4 text-warning" />

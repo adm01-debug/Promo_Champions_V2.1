@@ -122,7 +122,7 @@ export default function SalesReportPage() {
             <Skeleton className="h-64 rounded-xl" />
           </div>
         ) : data.isEmpty ? (
-          <Card className="p-10 text-center">
+          <Card className="p-8 text-center">
             <Inbox className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
             <h2 className="text-section-title mb-1">Sem vendas no período</h2>
             <p className="text-sm text-muted-foreground mb-4">

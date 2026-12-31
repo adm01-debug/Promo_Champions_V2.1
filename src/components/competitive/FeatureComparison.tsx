@@ -34,7 +34,7 @@ export const FeatureComparison = () => {
           <Badge className="bg-primary/20 text-primary border-primary/30 px-3 py-1 text-[10px] font-bold uppercase tracking-widest mb-2">
             Market Intel
           </Badge>
-          <h2 className="text-4xl font-black italic tracking-tighter uppercase gradient-text leading-none">
+          <h2 className="text-page-title font-black italic tracking-tighter uppercase gradient-text">
             Concorrentes no radar
           </h2>
           <p className="text-muted-foreground text-sm font-medium">

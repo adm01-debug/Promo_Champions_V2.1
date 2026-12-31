@@ -37,6 +37,7 @@ import { SupplierProductActions } from '@/components/comparador/SupplierProductA
 import { PageTransition } from '@/components/transitions/PageTransition';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 export default function ComparadorPrecos() {
   const { supplierProducts, productsLoading, getPriceComparison, getBestSupplier } =
     useSuppliers();
@@ -93,34 +94,35 @@ export default function ComparadorPrecos() {
 
         <div className="min-h-screen bg-background">
           <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-page-title flex items-center gap-2">
+            <PageHeader
+              title={
+                <>
                   <Scale className="h-6 w-6 text-primary" />
                   Comparador de Preços
-                </h1>
-                <p className="text-muted-foreground">
-                  Compare preços entre fornecedores e otimize suas compras
-                </p>
-              </div>
-              <Button
-                variant={showAlerts ? 'default' : 'outline'}
-                onClick={() => setShowAlerts(!showAlerts)}
-                className="gap-2"
-              >
-                {unreadCount > 0 ? (
-                  <>
-                    <Bell className="h-4 w-4" />
-                    {unreadCount} Alertas
-                  </>
-                ) : (
-                  <>
-                    <BellOff className="h-4 w-4" />
-                    Alertas
-                  </>
-                )}
-              </Button>
-            </div>
+                </>
+              }
+              titleClassName="flex items-center gap-2"
+              subtitle="Compare preços entre fornecedores e otimize suas compras"
+              actions={
+                <Button
+                  variant={showAlerts ? 'default' : 'outline'}
+                  onClick={() => setShowAlerts(!showAlerts)}
+                  className="gap-2"
+                >
+                  {unreadCount > 0 ? (
+                    <>
+                      <Bell className="h-4 w-4" />
+                      {unreadCount} Alertas
+                    </>
+                  ) : (
+                    <>
+                      <BellOff className="h-4 w-4" />
+                      Alertas
+                    </>
+                  )}
+                </Button>
+              }
+            />
 
             {showAlerts && (
               <PriceAlertsPanel

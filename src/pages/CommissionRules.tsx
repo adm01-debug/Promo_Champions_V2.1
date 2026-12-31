@@ -40,6 +40,7 @@ import { useSalespeople } from '@/hooks/sales/useSalespeople';
 import { PageTransition, itemVariants } from '@/components/transitions/PageTransition';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { motion } from 'framer-motion';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function CommissionRules() {
   const { data: rules = [] } = useCommissionRules();
@@ -78,27 +79,29 @@ export default function CommissionRules() {
 
       <PageTransition>
         <div className="container max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-col md:flex-row md:items-center justify-between gap-4"
-          >
-            <div>
-              <h1 className="text-page-title font-display italic uppercase tracking-tighter">
-                Regras de Comissão
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Configure os percentuais de comissão por categoria, vendedor e valor
-              </p>
-              <p role="note" className="text-sm text-amber-600 dark:text-amber-500 mt-1">
-                {AVISO_COMISSAO_DP} As regras desta tela não entram mais no cálculo.
-              </p>
-            </div>
-            <Button
-              onClick={() => handleEdit()}
-              className="gradient-primary text-xs font-black uppercase tracking-widest gap-2"
-            >
-              <Plus className="h-4 w-4" /> Nova Regra
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Regras de Comissão"
+              titleClassName="italic uppercase tracking-tighter"
+              subtitle={
+                <>
+                  <p>
+                    Configure os percentuais de comissão por categoria, vendedor e valor
+                  </p>
+                  <p role="note" className="text-amber-600 dark:text-amber-500 mt-1">
+                    {AVISO_COMISSAO_DP} As regras desta tela não entram mais no cálculo.
+                  </p>
+                </>
+              }
+              actions={
+                <Button
+                  onClick={() => handleEdit()}
+                  className="gradient-primary text-xs font-black uppercase tracking-widest gap-2"
+                >
+                  <Plus className="h-4 w-4" /> Nova Regra
+                </Button>
+              }
+            />
           </motion.div>
 
           <motion.div variants={itemVariants}>

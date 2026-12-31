@@ -97,7 +97,7 @@ export function DadosDosSetoresForm({ pedidoId, dados, aoTerminar }: Props) {
     );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
           <Label htmlFor="setores-tipo">Tipo do pedido</Label>

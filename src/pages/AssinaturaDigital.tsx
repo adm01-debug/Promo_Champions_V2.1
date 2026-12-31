@@ -55,6 +55,7 @@ import { useUserRoles } from '@/hooks/useUserRoles';
 import { SignatureStatsCards } from '@/components/signature/SignatureStatsCards';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { getStatusBadge } from '@/components/signature/statusBadge';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AssinaturaDigital() {
   const {
@@ -129,95 +130,99 @@ export default function AssinaturaDigital() {
         <div className="min-h-screen bg-background">
           <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
             {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h1 className="text-page-title flex items-center gap-2">
+            <PageHeader
+              title={
+                <>
                   <PenTool className="h-6 w-6 text-primary" />
                   Assinatura Digital
-                </h1>
-                <p className="text-muted-foreground">
-                  Crie e organize rascunhos internos de documentos
-                </p>
-              </div>
-              <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                <DialogTrigger asChild>
-                  <Button className="gap-2">
-                    <Plus className="h-4 w-4" />
-                    Novo Documento
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Criar rascunho de documento</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Título do Documento *</Label>
-                      <Input
-                        value={newDoc.title}
-                        onChange={e =>
-                          setNewDoc(prev => ({ ...prev, title: e.target.value }))
-                        }
-                        placeholder="Ex: Contrato de Vendas"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Descrição</Label>
-                      <Textarea
-                        value={newDoc.description}
-                        onChange={e =>
-                          setNewDoc(prev => ({ ...prev, description: e.target.value }))
-                        }
-                        placeholder="Descrição do documento..."
-                        rows={3}
-                      />
-                    </div>
-                    <div className="border-t pt-4">
-                      <Label className="text-sm text-muted-foreground">
-                        Signatário previsto (opcional)
-                      </Label>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
+                </>
+              }
+              titleClassName="flex items-center gap-2"
+              subtitle="Crie e organize rascunhos internos de documentos"
+              actions={
+                <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="gap-2">
+                      <Plus className="h-4 w-4" />
+                      Novo Documento
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Criar rascunho de documento</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
                       <div className="space-y-2">
-                        <Label>Nome</Label>
+                        <Label>Título do Documento *</Label>
                         <Input
-                          value={newDoc.signerName}
+                          value={newDoc.title}
                           onChange={e =>
-                            setNewDoc(prev => ({ ...prev, signerName: e.target.value }))
+                            setNewDoc(prev => ({ ...prev, title: e.target.value }))
                           }
-                          placeholder="Nome do signatário"
+                          placeholder="Ex: Contrato de Vendas"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>Email</Label>
-                        <Input
-                          type="email"
-                          value={newDoc.signerEmail}
+                        <Label>Descrição</Label>
+                        <Textarea
+                          value={newDoc.description}
                           onChange={e =>
-                            setNewDoc(prev => ({ ...prev, signerEmail: e.target.value }))
+                            setNewDoc(prev => ({ ...prev, description: e.target.value }))
                           }
-                          placeholder="email@exemplo.com"
+                          placeholder="Descrição do documento..."
+                          rows={3}
                         />
                       </div>
+                      <div className="border-t pt-4">
+                        <Label className="text-sm text-muted-foreground">
+                          Signatário previsto (opcional)
+                        </Label>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Nome</Label>
+                          <Input
+                            value={newDoc.signerName}
+                            onChange={e =>
+                              setNewDoc(prev => ({ ...prev, signerName: e.target.value }))
+                            }
+                            placeholder="Nome do signatário"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Email</Label>
+                          <Input
+                            type="email"
+                            value={newDoc.signerEmail}
+                            onChange={e =>
+                              setNewDoc(prev => ({
+                                ...prev,
+                                signerEmail: e.target.value,
+                              }))
+                            }
+                            placeholder="email@exemplo.com"
+                          />
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsOpen(false)}>
-                      Cancelar
-                    </Button>
-                    <Button
-                      onClick={handleCreateDocument}
-                      disabled={!newDoc.title || createDocument.isPending}
-                    >
-                      {createDocument.isPending && (
-                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      )}
-                      Salvar rascunho
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsOpen(false)}>
+                        Cancelar
+                      </Button>
+                      <Button
+                        onClick={handleCreateDocument}
+                        disabled={!newDoc.title || createDocument.isPending}
+                      >
+                        {createDocument.isPending && (
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                        )}
+                        Salvar rascunho
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              }
+            />
 
             <Card className="border-warning/40 bg-warning/5" role="alert">
               <CardContent className="pt-6 flex items-start gap-3">

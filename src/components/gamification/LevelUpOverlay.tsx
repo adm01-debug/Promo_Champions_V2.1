@@ -116,7 +116,7 @@ export function LevelUpOverlay({
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       transition={{ delay: 0.4, type: 'spring', bounce: 0.5 }}
-                      className="text-6xl mb-2"
+                      className="text-3xl mb-2"
                     >
                       {levelEmoji}
                     </motion.div>
@@ -125,7 +125,7 @@ export function LevelUpOverlay({
                       animate={{ y: 0, opacity: 1 }}
                       transition={{ delay: 0.6 }}
                     >
-                      <div className="text-4xl font-display font-bold gradient-text mb-1">
+                      <div className="text-metric-lg gradient-text mb-1">
                         Nível {level}
                       </div>
                       <div className="text-lg text-muted-foreground font-medium">

@@ -167,7 +167,7 @@ const BattleArenaComponent: FC<BattleArenaProps> = ({ className }) => {
                 bg
               )}
             />
-            <CardContent className="p-6 flex items-center gap-5 relative z-10">
+            <CardContent className="p-6 flex items-center gap-4 relative z-10">
               <div
                 className={cn(
                   'h-14 w-14 rounded-2xl flex items-center justify-center shrink-0 shadow-2xl transition-all duration-500 group-hover/stat:rotate-12 border border-white/10',

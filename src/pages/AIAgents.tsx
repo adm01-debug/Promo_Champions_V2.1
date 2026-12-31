@@ -12,6 +12,7 @@ import { AgentStepTimeline } from '@/components/agents/AgentStepTimeline';
 import { AgentApprovalBar } from '@/components/agents/AgentApprovalBar';
 import { AGENT_META, STATUS_META, type AgentRun } from '@/components/agents/agentHelpers';
 import { Badge } from '@/components/ui/badge';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AIAgents() {
   const [launcherOpen, setLauncherOpen] = useState(false);
@@ -29,20 +30,21 @@ export default function AIAgents() {
         />
       </Helmet>
 
-      <header className="flex items-center justify-between">
-        <div>
-          <h1 className="text-page-title flex items-center gap-2">
+      <PageHeader
+        title={
+          <>
             <Sparkles className="h-7 w-7 text-primary" />
             Agentes IA
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Orquestre tarefas multi-step com auditoria e aprovação humana.
-          </p>
-        </div>
-        <Button onClick={() => setLauncherOpen(true)}>
-          <Plus className="h-4 w-4 mr-2" /> Novo agente
-        </Button>
-      </header>
+          </>
+        }
+        titleClassName="flex items-center gap-2"
+        subtitle="Orquestre tarefas multi-step com auditoria e aprovação humana."
+        actions={
+          <Button onClick={() => setLauncherOpen(true)}>
+            <Plus className="h-4 w-4 mr-2" /> Novo agente
+          </Button>
+        }
+      />
 
       <Card>
         <CardHeader>

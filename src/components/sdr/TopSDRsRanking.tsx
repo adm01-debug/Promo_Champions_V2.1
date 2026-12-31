@@ -127,7 +127,7 @@ function TopSDRsRankingImpl() {
         <ScrollArea className="h-[280px] pr-2">
           <div className="space-y-2.5">
             {ranking?.length === 0 && (
-              <div className="flex flex-col items-center justify-center py-10 text-muted-foreground glass rounded-xl border border-dashed border-border/50 animate-fade-in">
+              <div className="flex flex-col items-center justify-center py-8 text-muted-foreground glass rounded-xl border border-dashed border-border/50 animate-fade-in">
                 <div className="p-4 rounded-full bg-linear-to-br from-rank-gold/10 to-rank-gold/5 mb-3 shadow-lg">
                   <Trophy className="h-10 w-10 text-rank-gold/50 animate-pulse" />
                 </div>

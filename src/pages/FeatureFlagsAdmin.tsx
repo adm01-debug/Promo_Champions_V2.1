@@ -35,6 +35,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const FeatureFlagsAdmin = () => {
   const [showAdd, setShowAdd] = useState(false);
@@ -86,27 +87,29 @@ const FeatureFlagsAdmin = () => {
       </Helmet>
       <PageTransition>
         <div className="container max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
-          <motion.div
-            variants={itemVariants}
-            className="flex items-center justify-between"
-          >
-            <div>
-              <h1 className="text-page-title font-display">Feature Flags</h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                Controle de funcionalidades com rollout progressivo
-              </p>
-              {testFlag && (
-                <Badge
-                  variant="outline"
-                  className="mt-2 bg-primary/10 border-primary/20 text-primary animate-pulse"
-                >
-                  Modo Experimental Ativado
-                </Badge>
-              )}
-            </div>
-            <Button onClick={() => setShowAdd(!showAdd)} size="sm" className="gap-2">
-              <Plus className="h-4 w-4" /> Nova Flag
-            </Button>
+          <motion.div variants={itemVariants}>
+            <PageHeader
+              title="Feature Flags"
+              titleClassName="font-display"
+              subtitle={
+                <>
+                  <p>Controle de funcionalidades com rollout progressivo</p>
+                  {testFlag && (
+                    <Badge
+                      variant="outline"
+                      className="mt-2 bg-primary/10 border-primary/20 text-primary animate-pulse"
+                    >
+                      Modo Experimental Ativado
+                    </Badge>
+                  )}
+                </>
+              }
+              actions={
+                <Button onClick={() => setShowAdd(!showAdd)} size="sm" className="gap-2">
+                  <Plus className="h-4 w-4" /> Nova Flag
+                </Button>
+              }
+            />
           </motion.div>
 
           {showAdd && (

@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { PageTransition } from '@/components/transitions/PageTransition';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface SecretStatus {
   name: string;
@@ -49,20 +50,18 @@ export default function AdminSaudeSecrets() {
         <title>Saúde dos secrets · Promo Champions</title>
       </Helmet>
       <div className="container mx-auto space-y-6 py-6">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl font-semibold">Saúde dos secrets</h1>
-            <p className="text-sm text-muted-foreground">
-              Presença das chaves de IA e integrações. O valor nunca é exposto.
-            </p>
-          </div>
-          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw
-              className={isFetching ? 'mr-2 h-4 w-4 animate-spin' : 'mr-2 h-4 w-4'}
-            />
-            Verificar agora
-          </Button>
-        </header>
+        <PageHeader
+          title="Saúde dos secrets"
+          subtitle="Presença das chaves de IA e integrações. O valor nunca é exposto."
+          actions={
+            <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw
+                className={isFetching ? 'mr-2 h-4 w-4 animate-spin' : 'mr-2 h-4 w-4'}
+              />
+              Verificar agora
+            </Button>
+          }
+        />
 
         {isLoading && (
           <Card>

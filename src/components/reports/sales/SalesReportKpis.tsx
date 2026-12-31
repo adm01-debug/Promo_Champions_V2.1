@@ -34,7 +34,7 @@ const KpiCard: FC<KpiCardProps> = ({ label, value, delta, Icon, index }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.07, duration: 0.35 }}
     >
-      <Card className="p-5 hover:shadow-md transition-shadow">
+      <Card className="p-4 hover:shadow-md transition-shadow">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
             <p className="text-xs text-muted-foreground">{label}</p>

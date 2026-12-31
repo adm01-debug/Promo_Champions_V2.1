@@ -65,14 +65,14 @@ export const RevenueForecastCard: FC<Props> = ({
           </div>
         </div>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
         {isLoading ? (
           <div className="space-y-3">
             <Skeleton className="h-24" />
             <Skeleton className="h-12" />
           </div>
         ) : !data ? (
-          <div className="text-center py-10 space-y-3">
+          <div className="text-center py-8 space-y-3">
             <p className="text-sm text-muted-foreground">
               Nenhum forecast gerado para este período. Clique em "Recalcular" para gerar
               com IA.

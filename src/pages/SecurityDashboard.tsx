@@ -31,6 +31,7 @@ import { RateLimitDashboard } from '@/components/security/RateLimitDashboard';
 import { SessionManager } from '@/components/security/SessionManager';
 import { SecurityEventsPanel } from '@/components/security/SecurityEventsPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const SecurityDashboard = () => {
   const navigate = useNavigate();
@@ -53,10 +54,11 @@ const SecurityDashboard = () => {
       <PageTransition>
         <div className="container max-w-6xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">🛡️ Dashboard de Segurança</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Monitoramento de IPs, logins e circuit breakers
-            </p>
+            <PageHeader
+              title="🛡️ Dashboard de Segurança"
+              titleClassName="font-display"
+              subtitle="Monitoramento de IPs, logins e circuit breakers"
+            />
           </motion.div>
 
           {/* Stats Cards */}

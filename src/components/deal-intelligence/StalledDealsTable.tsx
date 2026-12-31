@@ -81,7 +81,7 @@ export function StalledDealsTable() {
             ))}
           </div>
         ) : !data || data.length === 0 ? (
-          <div className="text-center py-10 text-muted-foreground glass rounded-lg border border-dashed border-border/40">
+          <div className="text-center py-8 text-muted-foreground glass rounded-lg border border-dashed border-border/40">
             <AlertTriangle className="h-10 w-10 mx-auto mb-2 opacity-50" />
             <p className="font-display">Nenhum deal nesta faixa</p>
           </div>

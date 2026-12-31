@@ -31,6 +31,7 @@ import { motion } from 'framer-motion';
 import { format, parseISO } from 'date-fns';
 import { useCountUp } from '@/hooks/useCountUp';
 import { VirtualizedList } from '@/components/ui/virtualized-list';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 const NPSGauge = React.memo(({ nps }: { nps: number }) => {
   const color =
@@ -39,7 +40,7 @@ const NPSGauge = React.memo(({ nps }: { nps: number }) => {
 
   return (
     <div className="text-center">
-      <p className={cn('text-5xl font-display font-bold', color)}>{nps}</p>
+      <p className={`text-metric-lg ${color}`}>{nps}</p>
       <p className="text-xs text-muted-foreground mt-1">{label}</p>
     </div>
   );
@@ -118,20 +119,17 @@ export default function NPSDashboard() {
       </Helmet>
       <PageTransition>
         <div className="space-y-6">
-          <motion.div
-            className="flex items-center gap-3"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-          >
-            <div className="p-3 rounded-xl gradient-primary shadow-lg shadow-primary/20">
-              <MessageSquare className="h-6 w-6 text-primary-foreground" />
-            </div>
-            <div className="flex-1">
-              <h1 className="text-page-title gradient-text">NPS & Satisfação</h1>
-              <p className="text-muted-foreground text-sm">
-                Acompanhe a satisfação dos seus clientes em tempo real
-              </p>
-            </div>
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }}>
+            <PageHeader
+              icon={
+                <div className="p-3 rounded-xl gradient-primary shadow-lg shadow-primary/20">
+                  <MessageSquare className="h-6 w-6 text-primary-foreground" />
+                </div>
+              }
+              titleClassName="gradient-text"
+              title="NPS & Satisfação"
+              subtitle="Acompanhe a satisfação dos seus clientes em tempo real"
+            />
           </motion.div>
 
           {/* Stats */}

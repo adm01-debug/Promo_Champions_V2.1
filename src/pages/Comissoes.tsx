@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 import { formatBRL } from '@/lib/money';
 import { totalizarComissoes } from '@/lib/comissoesTotais';
 import { rotuloProvisao } from '@/lib/comissaoProvisoria';
+import { PageHeader } from '@/components/shared/PageHeader';
 const statusBadge: Record<
   CommissionStatus,
   { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }
@@ -150,22 +151,23 @@ export default function Comissoes() {
       </Helmet>
 
       <main className="container max-w-7xl py-6 space-y-8 animate-in fade-in duration-500">
-        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-page-title italic uppercase gradient-text">
-              Minhas Comissões
-            </h1>
-            <p className="text-sm text-muted-foreground uppercase tracking-widest font-bold">
+        <PageHeader
+          titleClassName="italic uppercase gradient-text"
+          title="Minhas Comissões"
+          subtitle={
+            <span className="uppercase tracking-widest font-bold">
               Relatório Financeiro de Performance
-            </p>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
-            <DollarSign className="h-4 w-4 text-primary" />
-            <span className="text-xs font-black uppercase tracking-widest text-primary">
-              Live Payout Tracking
             </span>
-          </div>
-        </header>
+          }
+          actions={
+            <div className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 border border-primary/20">
+              <DollarSign className="h-4 w-4 text-primary" />
+              <span className="text-xs font-black uppercase tracking-widest text-primary">
+                Live Payout Tracking
+              </span>
+            </div>
+          }
+        />
 
         {/* KPIs */}
         <section

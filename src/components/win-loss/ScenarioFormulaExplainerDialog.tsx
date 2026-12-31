@@ -143,7 +143,7 @@ export const ScenarioFormulaExplainerDialog = memo(
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-5 mt-2">
+          <div className="space-y-4 mt-2">
             <Section icon={TrendingUp} step={1} title="Ajustamos uma reta (OLS)">
               <p>
                 Sobre a série histórica de winRate, encontramos a reta que minimiza a soma

@@ -104,7 +104,7 @@ export const ScenarioSimulator = () => {
       </CardHeader>
 
       <CardContent className="space-y-6 pt-4">
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Pipeline Volume */}
           <div className="space-y-3">
             <div className="flex justify-between items-center">
@@ -202,7 +202,7 @@ export const ScenarioSimulator = () => {
                 <p className="text-[10px] font-black text-primary/70 uppercase tracking-widest">
                   Projected Gross Revenue (Q2)
                 </p>
-                <div className="text-5xl font-black tracking-tighter text-foreground drop-shadow-sm italic">
+                <div className="text-metric-lg font-black tracking-tighter text-foreground drop-shadow-sm italic">
                   {calculateRevenue()}
                 </div>
                 <div className="flex gap-3 mt-4">

@@ -132,7 +132,7 @@ export function PricingHealthBanner({
         )}
       />
 
-      <div className="flex items-center gap-5 relative z-10">
+      <div className="flex items-center gap-4 relative z-10">
         <div
           className={cn(
             'p-4 rounded-2xl bg-white/10 border border-white/20 shadow-inner',

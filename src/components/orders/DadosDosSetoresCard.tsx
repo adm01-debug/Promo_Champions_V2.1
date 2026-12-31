@@ -61,7 +61,7 @@ export function DadosDosSetoresCard({ pedidoId }: { pedidoId: string }) {
                 ? 'O pedido ainda não chegou aos outros setores. Falta:'
                 : 'Antes de formalizar, falta:'}
             </p>
-            <ul className="list-disc pl-5 text-muted-foreground">
+            <ul className="list-disc pl-6 text-muted-foreground">
               {data.faltas.map(f => (
                 <li key={f}>{FALTAS[f] ?? f}</li>
               ))}

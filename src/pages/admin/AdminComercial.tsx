@@ -53,6 +53,7 @@ import type { Json } from '@/integrations/supabase/types';
 import { parseRows } from '@/lib/supabase/parseRows';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 export default function AdminComercial() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState('metas');
@@ -288,34 +289,38 @@ export default function AdminComercial() {
   return (
     <PageTransition>
       <div className="p-6 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-border/10 pb-6">
-          <div>
-            <h1 className="text-page-title gradient-text uppercase italic">
-              Gestão Comercial
-            </h1>
-            <p className="text-muted-foreground mt-1 uppercase text-[10px] font-bold tracking-widest">
-              Configuração de Metas, Pontuações e Comissões
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="flex flex-col">
-              <label className="text-[10px] font-bold uppercase text-muted-foreground mb-1">
-                Mês de Referência
-              </label>
-              <Input
-                type="month"
-                value={selectedMonth}
-                onChange={e => setSelectedMonth(e.target.value)}
-                className="w-44 bg-background/50 border-border/40 h-9"
-              />
-            </div>
-            <Badge
-              variant="outline"
-              className="bg-primary/5 border-primary/20 text-primary uppercase text-[10px] py-2 px-3 self-end"
-            >
-              {format(new Date(currentMonthDate), 'MMMM / yyyy', { locale: ptBR })}
-            </Badge>
-          </div>
+        <div className="border-b border-border/10 pb-6">
+          <PageHeader
+            className="md:items-end"
+            title="Gestão Comercial"
+            titleClassName="gradient-text uppercase italic"
+            subtitle={
+              <p className="uppercase text-[10px] font-bold tracking-widest">
+                Configuração de Metas, Pontuações e Comissões
+              </p>
+            }
+            actions={
+              <div className="flex items-center gap-3">
+                <div className="flex flex-col">
+                  <label className="text-[10px] font-bold uppercase text-muted-foreground mb-1">
+                    Mês de Referência
+                  </label>
+                  <Input
+                    type="month"
+                    value={selectedMonth}
+                    onChange={e => setSelectedMonth(e.target.value)}
+                    className="w-44 bg-background/50 border-border/40 h-9"
+                  />
+                </div>
+                <Badge
+                  variant="outline"
+                  className="bg-primary/5 border-primary/20 text-primary uppercase text-[10px] py-2 px-3 self-end"
+                >
+                  {format(new Date(currentMonthDate), 'MMMM / yyyy', { locale: ptBR })}
+                </Badge>
+              </div>
+            }
+          />
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
@@ -762,7 +767,7 @@ export default function AdminComercial() {
                       <TableRow>
                         <TableCell
                           colSpan={4}
-                          className="text-center py-10 text-[10px] uppercase text-muted-foreground"
+                          className="text-center py-8 text-[10px] uppercase text-muted-foreground"
                         >
                           {auditSearch.trim()
                             ? 'Nenhum registro corresponde ao filtro'

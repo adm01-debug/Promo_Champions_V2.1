@@ -206,7 +206,7 @@ export function AccessDeniedLogs() {
                 placeholder="Buscar por email..."
                 value={searchEmail}
                 onChange={e => setSearchEmail(e.target.value)}
-                className="pl-9"
+                className="pl-8"
               />
             </div>
           </div>

@@ -161,7 +161,7 @@ export const MyGoalAlertCard = () => {
 
       <div
         className={cn(
-          'relative rounded-2xl border-2 backdrop-blur-xl p-5 overflow-hidden bg-linear-to-br',
+          'relative rounded-2xl border-2 backdrop-blur-xl p-4 overflow-hidden bg-linear-to-br',
           alert.bgGradient,
           alert.border
         )}
@@ -175,7 +175,7 @@ export const MyGoalAlertCard = () => {
           }}
         />
 
-        <div className="relative flex flex-col sm:flex-row items-center gap-5">
+        <div className="relative flex flex-col sm:flex-row items-center gap-4">
           {/* Progress Ring */}
           <div className="relative shrink-0" style={{ width: size, height: size }}>
             <svg width={size} height={size} className="-rotate-90">

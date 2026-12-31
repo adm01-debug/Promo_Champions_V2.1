@@ -27,6 +27,7 @@ import { SupplierTable } from '@/components/fornecedores/SupplierTable';
 import { SupplierOrdersCard } from '@/components/fornecedores/SupplierOrdersCard';
 import { PageTransition } from '@/components/transitions/PageTransition';
 import { isValidCNPJ, isValidPhoneBR } from '@/lib/validators/brDocuments';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 interface SupplierFormState {
   cnpj: string;
@@ -109,135 +110,136 @@ export default function Fornecedores() {
 
         <div className="min-h-screen bg-background">
           <div className="max-w-[1600px] mx-auto p-6 lg:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div>
-                <h1 className="text-page-title flex items-center gap-2">
+            <PageHeader
+              title={
+                <>
                   <Truck className="h-6 w-6 text-primary" />
                   Gestão de Fornecedores
-                </h1>
-                <p className="text-muted-foreground">
-                  Cadastre, compare e analise seus fornecedores
-                </p>
-              </div>
-              <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                <DialogTrigger asChild>
-                  <Button className="gap-2">
-                    <Plus className="h-4 w-4" />
-                    Novo Fornecedor
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-md">
-                  <DialogHeader>
-                    <DialogTitle>Adicionar Fornecedor</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div className="space-y-2">
-                      <Label>Nome da Empresa *</Label>
-                      <Input
-                        value={newSupplier.name}
-                        onChange={e =>
-                          setNewSupplier(prev => ({ ...prev, name: e.target.value }))
-                        }
-                        placeholder="Nome do fornecedor"
-                      />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Contato</Label>
-                        <Input
-                          value={newSupplier.contact_name}
-                          onChange={e =>
-                            setNewSupplier(prev => ({
-                              ...prev,
-                              contact_name: e.target.value,
-                            }))
-                          }
-                          placeholder="Nome do contato"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>CNPJ</Label>
-                        <Input
-                          value={newSupplier.cnpj}
-                          onChange={e =>
-                            setNewSupplier(prev => ({ ...prev, cnpj: e.target.value }))
-                          }
-                          placeholder="00.000.000/0000-00"
-                        />
-                        {cnpjError && (
-                          <p className="text-xs text-destructive">{cnpjError}</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Email</Label>
-                        <Input
-                          type="email"
-                          value={newSupplier.email}
-                          onChange={e =>
-                            setNewSupplier(prev => ({ ...prev, email: e.target.value }))
-                          }
-                          placeholder="email@empresa.com"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Telefone</Label>
-                        <Input
-                          value={newSupplier.phone}
-                          onChange={e =>
-                            setNewSupplier(prev => ({ ...prev, phone: e.target.value }))
-                          }
-                          placeholder="(00) 00000-0000"
-                        />
-                        {phoneError && (
-                          <p className="text-xs text-destructive">{phoneError}</p>
-                        )}
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Prazo de Pagamento</Label>
-                        <Input
-                          value={newSupplier.payment_terms}
-                          onChange={e =>
-                            setNewSupplier(prev => ({
-                              ...prev,
-                              payment_terms: e.target.value,
-                            }))
-                          }
-                          placeholder="30 dias"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>Lead Time (dias)</Label>
-                        <Input
-                          type="number"
-                          value={newSupplier.lead_time_days}
-                          onChange={e =>
-                            setNewSupplier(prev => ({
-                              ...prev,
-                              lead_time_days: parseInt(e.target.value),
-                            }))
-                          }
-                        />
-                      </div>
-                    </div>
-                  </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsOpen(false)}>
-                      Cancelar
+                </>
+              }
+              titleClassName="flex items-center gap-2"
+              subtitle="Cadastre, compare e analise seus fornecedores"
+              actions={
+                <Dialog open={isOpen} onOpenChange={setIsOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="gap-2">
+                      <Plus className="h-4 w-4" />
+                      Novo Fornecedor
                     </Button>
-                    <Button
-                      onClick={handleCreate}
-                      disabled={!newSupplier.name || isCreating || hasErrors}
-                    >
-                      {isCreating ? 'Salvando...' : 'Salvar'}
-                    </Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
-            </div>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-md">
+                    <DialogHeader>
+                      <DialogTitle>Adicionar Fornecedor</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label>Nome da Empresa *</Label>
+                        <Input
+                          value={newSupplier.name}
+                          onChange={e =>
+                            setNewSupplier(prev => ({ ...prev, name: e.target.value }))
+                          }
+                          placeholder="Nome do fornecedor"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Contato</Label>
+                          <Input
+                            value={newSupplier.contact_name}
+                            onChange={e =>
+                              setNewSupplier(prev => ({
+                                ...prev,
+                                contact_name: e.target.value,
+                              }))
+                            }
+                            placeholder="Nome do contato"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>CNPJ</Label>
+                          <Input
+                            value={newSupplier.cnpj}
+                            onChange={e =>
+                              setNewSupplier(prev => ({ ...prev, cnpj: e.target.value }))
+                            }
+                            placeholder="00.000.000/0000-00"
+                          />
+                          {cnpjError && (
+                            <p className="text-xs text-destructive">{cnpjError}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Email</Label>
+                          <Input
+                            type="email"
+                            value={newSupplier.email}
+                            onChange={e =>
+                              setNewSupplier(prev => ({ ...prev, email: e.target.value }))
+                            }
+                            placeholder="email@empresa.com"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Telefone</Label>
+                          <Input
+                            value={newSupplier.phone}
+                            onChange={e =>
+                              setNewSupplier(prev => ({ ...prev, phone: e.target.value }))
+                            }
+                            placeholder="(00) 00000-0000"
+                          />
+                          {phoneError && (
+                            <p className="text-xs text-destructive">{phoneError}</p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Prazo de Pagamento</Label>
+                          <Input
+                            value={newSupplier.payment_terms}
+                            onChange={e =>
+                              setNewSupplier(prev => ({
+                                ...prev,
+                                payment_terms: e.target.value,
+                              }))
+                            }
+                            placeholder="30 dias"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Lead Time (dias)</Label>
+                          <Input
+                            type="number"
+                            value={newSupplier.lead_time_days}
+                            onChange={e =>
+                              setNewSupplier(prev => ({
+                                ...prev,
+                                lead_time_days: parseInt(e.target.value),
+                              }))
+                            }
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button variant="outline" onClick={() => setIsOpen(false)}>
+                        Cancelar
+                      </Button>
+                      <Button
+                        onClick={handleCreate}
+                        disabled={!newSupplier.name || isCreating || hasErrors}
+                      >
+                        {isCreating ? 'Salvando...' : 'Salvar'}
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              }
+            />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <Card className="glass border-border/40 hover-lift-sm">

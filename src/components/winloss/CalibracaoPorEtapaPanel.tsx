@@ -83,7 +83,7 @@ export function CalibracaoPorEtapaPanel() {
           </Button>
         )}
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-4">
         {carregando ? (
           <div className="space-y-2" data-testid="calibracao-carregando">
             <Skeleton className="h-10 w-full" />

@@ -12,6 +12,7 @@ import { Trophy, Users, Zap, Target, Crown, Medal, Award } from 'lucide-react';
 import { useChallengesWithProgress } from '@/hooks/gamification/useWeeklyChallenges';
 import { useAuth } from '@/contexts/AuthContext';
 import { motion } from 'framer-motion';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function DesafiosSemanais() {
   const { data: gamificationData, isLoading: loadingGamification } =
@@ -54,18 +55,17 @@ export default function DesafiosSemanais() {
       <PageTransition>
         <div className="container mx-auto py-6 space-y-6">
           {/* Header */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-page-title flex items-center gap-2">
+          <PageHeader
+            title={
+              <>
                 <Trophy className="h-8 w-8 text-primary" />
                 Desafios Semanais
-              </h1>
-              <p className="text-muted-foreground">
-                Complete desafios para ganhar XP bonus e subir no ranking!
-              </p>
-            </div>
-            {canCreateChallenges && <CreateChallengeDialog />}
-          </div>
+              </>
+            }
+            titleClassName="flex items-center gap-2"
+            subtitle="Complete desafios para ganhar XP bonus e subir no ranking!"
+            actions={canCreateChallenges && <CreateChallengeDialog />}
+          />
 
           {/* Stats Overview */}
           <div className="grid gap-4 md:grid-cols-4">

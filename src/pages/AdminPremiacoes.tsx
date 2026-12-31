@@ -42,6 +42,7 @@ import {
 } from '@/hooks/useCommissionBonuses';
 
 import { formatBRL } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const bonusTypeLabels: Record<BonusType, string> = {
   first_sale: 'Primeira Venda',
   milestone: 'Marco de Faturamento',
@@ -160,22 +161,28 @@ export default function AdminPremiacoes() {
       </Helmet>
 
       <div className="p-6 space-y-6 max-w-7xl mx-auto">
-        <header className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-2xl font-black tracking-tight flex items-center gap-2">
+        <PageHeader
+          className="sm:flex-wrap"
+          title={
+            <>
               <Trophy className="h-6 w-6 text-primary" />
               Premiações e Bônus
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+            </>
+          }
+          titleClassName="flex items-center gap-2"
+          subtitle={
+            <p className="max-w-2xl">
               Cadastro de prêmios, bônus por marcos, ranking e sequências que complementam
               o percentual de comissão. Ativos aparecem para os vendedores elegíveis.
             </p>
-          </div>
-          <Button onClick={openNew} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Nova Premiação
-          </Button>
-        </header>
+          }
+          actions={
+            <Button onClick={openNew} className="gap-2">
+              <Plus className="h-4 w-4" />
+              Nova Premiação
+            </Button>
+          }
+        />
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <Card className="p-4">

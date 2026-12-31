@@ -10,6 +10,7 @@ import { useTopProducts } from '@/hooks/useProducts';
 import { Package, Star, Crown, Medal } from 'lucide-react';
 
 import { formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const RANK_ICONS = [Crown, Medal, Medal];
 const RANK_COLORS = ['text-rank-gold', 'text-slate-400', 'text-amber-700'];
 
@@ -26,10 +27,11 @@ const TopProductsRanking = () => {
       <PageTransition>
         <div className="container max-w-4xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">🏆 Ranking de Produtos</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Top produtos por volume de vendas
-            </p>
+            <PageHeader
+              title="🏆 Ranking de Produtos"
+              titleClassName="font-display"
+              subtitle="Top produtos por volume de vendas"
+            />
           </motion.div>
 
           {isLoading ? (

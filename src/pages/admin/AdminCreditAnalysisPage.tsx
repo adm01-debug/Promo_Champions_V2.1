@@ -32,6 +32,7 @@ import {
   type PendingCreditOrder,
 } from '@/hooks/admin/useCreditAnalysis';
 import { formatBRL, formatDateTime } from '@/components/orders/orderHelpers';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 function Kpi({
   icon: Icon,
@@ -97,19 +98,17 @@ function AdminCreditAnalysisContent() {
         <title>Análise de Crédito | Promo Champions</title>
       </Helmet>
       <div className="p-6 space-y-6">
-        <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div>
-            <h1 className="text-page-title gradient-text">Análise de Crédito</h1>
-            <p className="text-muted-foreground mt-1">
-              Pedidos da primeira venda parados aguardando o parecer do Financeiro e o
-              estado do envio da solicitação.
-            </p>
-          </div>
-          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
-            Atualizar
-          </Button>
-        </div>
+        <PageHeader
+          title="Análise de Crédito"
+          titleClassName="gradient-text"
+          subtitle="Pedidos da primeira venda parados aguardando o parecer do Financeiro e o estado do envio da solicitação."
+          actions={
+            <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
+              <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? 'animate-spin' : ''}`} />
+              Atualizar
+            </Button>
+          }
+        />
 
         <CreditKpis totals={totals} awaitingFallback={orders.length} semDado={semTotal} />
 

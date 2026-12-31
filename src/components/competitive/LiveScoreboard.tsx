@@ -145,7 +145,8 @@ const LiveScoreboardComponent: FC<LiveScoreboardProps> = ({ className }) => {
                   </div>
                   <p
                     className={cn(
-                      'text-4xl font-black italic tracking-tighter mb-1',
+                      isFullscreen ? 'text-4xl' : 'text-3xl',
+                      'font-black italic tracking-tighter mb-1',
                       kpi.color
                     )}
                   >

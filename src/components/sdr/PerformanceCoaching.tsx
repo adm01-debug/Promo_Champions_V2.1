@@ -82,7 +82,7 @@ export function PerformanceCoaching() {
       <CardContent className="p-0">
         <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-border/50">
           {/* Strengths */}
-          <div className="p-5 space-y-4">
+          <div className="p-4 space-y-4">
             <div className="flex items-center gap-2 text-success">
               <TrendingUp className="h-4 w-4" />
               <h4 className="text-xs font-bold uppercase tracking-wider">
@@ -106,7 +106,7 @@ export function PerformanceCoaching() {
           </div>
 
           {/* Opportunities */}
-          <div className="p-5 space-y-4 bg-warning/5">
+          <div className="p-4 space-y-4 bg-warning/5">
             <div className="flex items-center gap-2 text-warning">
               <Lightbulb className="h-4 w-4" />
               <h4 className="text-xs font-bold uppercase tracking-wider">

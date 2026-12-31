@@ -21,6 +21,7 @@ import { BarChart3, Package, TrendingUp } from 'lucide-react';
 import type { RechartsTooltipProps } from '@/types/recharts';
 
 import { formatBRL, formatBRLCompact } from '@/lib/money';
+import { PageHeader } from '@/components/shared/PageHeader';
 const COLORS = [
   'hsl(var(--primary))',
   'hsl(var(--accent))',
@@ -97,10 +98,10 @@ const CategoryMetrics = () => {
       <PageTransition>
         <div className="container max-w-5xl mx-auto p-4 md:p-6 lg:p-8 space-y-6">
           <motion.div variants={itemVariants}>
-            <h1 className="text-page-title font-display">📊 Métricas por Categoria</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Breakdown de vendas e receita por categoria de produto
-            </p>
+            <PageHeader
+              title="📊 Métricas por Categoria"
+              subtitle="Breakdown de vendas e receita por categoria de produto"
+            />
           </motion.div>
 
           {isLoading ? (

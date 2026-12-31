@@ -69,7 +69,7 @@ export const PipelineFunnelWidget = React.memo(function PipelineFunnelWidget() {
           Funil de Pipeline
         </CardTitle>
       </CardHeader>
-      <CardContent className="pt-5 pb-5 space-y-4">
+      <CardContent className="pt-4 pb-4 space-y-4">
         {error && (
           <div className="flex flex-col items-center justify-center py-8 space-y-2">
             <BarChart3 className="h-8 w-8 text-destructive/40" />

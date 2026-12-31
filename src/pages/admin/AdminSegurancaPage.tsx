@@ -21,6 +21,7 @@ import { MfaUsuariosPanel } from '@/components/admin/seguranca/MfaUsuariosPanel'
 import { SimuladorRateLimitCard } from '@/components/admin/seguranca/SimuladorRateLimitCard';
 import { VisitantesPanel } from '@/components/admin/seguranca/VisitantesPanel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PageHeader } from '@/components/shared/PageHeader';
 
 export default function AdminSegurancaPage() {
   return (
@@ -33,13 +34,10 @@ export default function AdminSegurancaPage() {
         />
       </Helmet>
       <div className="space-y-6 p-4 lg:p-8">
-        <div>
-          <h1 className="text-page-title">Segurança</h1>
-          <p className="text-sm text-muted-foreground">
-            Acompanhe tentativas de acesso, bloqueios, visitantes identificados e a adesão
-            ao segundo fator.
-          </p>
-        </div>
+        <PageHeader
+          title="Segurança"
+          subtitle="Acompanhe tentativas de acesso, bloqueios, visitantes identificados e a adesão ao segundo fator."
+        />
 
         <Tabs defaultValue="login" className="w-full">
           <TabsList className="flex h-auto flex-wrap justify-start gap-1">
