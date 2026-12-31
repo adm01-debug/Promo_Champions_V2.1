@@ -35,7 +35,7 @@ export function useChurnOverdueBySeller(days = 30, limit = 5) {
             .gte('created_at', since)
             .not('salesperson_id', 'is', null)
             .range(from, to),
-        { label: 'useChurnOverdueBySeller/tasks' },
+        { label: 'useChurnOverdueBySeller/tasks' }
       );
 
       const now = Date.now();

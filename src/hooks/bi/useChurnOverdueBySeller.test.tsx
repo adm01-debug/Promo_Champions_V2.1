@@ -35,7 +35,7 @@ vi.mock('@/integrations/supabase/client', () => {
       },
       then: (resolve: (value: { data: unknown[]; error: null }) => unknown) =>
         Promise.resolve({ data: data.slice(corte.from, corte.to + 1), error: null }).then(
-          resolve,
+          resolve
         ),
     };
     return query;
