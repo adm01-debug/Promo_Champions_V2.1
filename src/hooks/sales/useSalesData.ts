@@ -46,6 +46,24 @@ export const useSalesMarkupSummary = (filters: SalesListFilters) => {
   });
 };
 
+/**
+ * Liga o disjuntor da cria??o de venda.
+ *
+ * Por que existe: `useRetryMutation` j? aceita `circuitBreaker`, e
+ * `CircuitBreakerDashboard` j? est? montado em `/admin` e em `/configuracoes`,
+ * mas nenhum chamador em `src/` passava a configura??o ? o painel s? podia
+ * mostrar o estado vazio e `circuit_breaker_events` ficava com 0 linhas
+ * (medido em 31/12/2026). Este ? o primeiro chamador.
+ *
+ * Nasce DESLIGADO (`false`) porque a cria??o de venda ? caminho de dinheiro:
+ * ligar muda o comportamento em produ??o e isso ? decis?o do dono. Para ligar,
+ * defina `VITE_DISJUNTOR_VENDA=on` (`.env.example`).
+ */
+export const disjuntorDaVendaLigado = (): boolean =>
+  (import.meta.env.VITE_DISJUNTOR_VENDA ?? '').toString().toLowerCase() === 'on';
+
+export const CIRCUITO_CRIACAO_DE_VENDA = 'criacao-de-venda';
+
 export const useCreateSale = () => {
   const queryClient = useQueryClient();
   const { playSoundForCategory } = useSystemSoundSettings();
@@ -53,6 +71,10 @@ export const useCreateSale = () => {
 
   return useRetryMutation((input: CreateSaleInput) => salesService.createSale(input), {
     retryConfig: { maxRetries: 3, baseDelay: 1000 },
+    circuitBreaker: {
+      enabled: disjuntorDaVendaLigado(),
+      name: CIRCUITO_CRIACAO_DE_VENDA,
+    },
     onSuccess: data => {
       queryClient.invalidateQueries({ queryKey: ['sales-list'] });
       queryClient.invalidateQueries({ queryKey: ['sales'] });
