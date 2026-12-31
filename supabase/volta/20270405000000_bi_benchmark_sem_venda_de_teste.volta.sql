@@ -1,4 +1,4 @@
--- Desfaz 20270394000000: get_historical_benchmark volta a somar venda de teste.
+-- Desfaz 20270405000000: get_historical_benchmark volta a somar venda de teste.
 -- Restaura a funcao exatamente como estava em producao antes da migration
 -- (bloco copiado do supabase/schema.sql da main).
 -- Aplicar em transacao: BEGIN; <arquivo>; COMMIT;

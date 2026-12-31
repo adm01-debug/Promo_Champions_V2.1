@@ -1,5 +1,5 @@
 -- Prova que get_historical_benchmark nao soma venda de teste.
--- Roda depois da migration 20270394000000.
+-- Roda depois da migration 20270405000000.
 --   metade 1: venda eh_teste nao entra no benchmark
 --   metade 2 (contraprova): desmarcando eh_teste, a venda entra
 -- Sem a contraprova o teste passaria mesmo com a funcao quebrada por outro motivo.
