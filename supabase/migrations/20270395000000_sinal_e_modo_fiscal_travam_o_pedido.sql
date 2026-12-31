@@ -4,8 +4,7 @@
 -- Causa (etapa E378): o Financeiro ja manda `sinal_percentual`, `sinal_valor` e
 -- `modo_fiscal`, e o card "Definido pelo Financeiro" ja mostra os tres. Mas nada
 -- impedia um pedido de seguir para producao sem o sinal pago e sem o modo fiscal
--- decidido: em producao hoje sao 988 pedidos, 26 em `preparing`, e nenhum com
--- sinal pago ou modo fiscal gravado.
+-- decidido: ha pedidos em producao sem sinal pago e sem modo fiscal gravado.
 --
 -- O que esta migration faz:
 --   1. `orders.sinal_pago_em` - o Financeiro confirma que o sinal caiu. Sem ela,
@@ -34,7 +33,7 @@ set local lock_timeout = '10s';
 
 -- -----------------------------------------------------------------------------
 -- 1. O sinal pago passa a ser um fato com data.
---    Fica nulo para o historico: os 988 pedidos de hoje nunca tiveram sinal
+--    Fica nulo para o historico: os pedidos existentes nunca tiveram sinal
 --    confirmado, e inventar data para eles seria mentir sobre o pagamento.
 -- -----------------------------------------------------------------------------
 alter table public.orders
