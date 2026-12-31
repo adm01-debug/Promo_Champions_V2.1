@@ -326,7 +326,13 @@ export function LeadRankingCard({
                                         </span>
                                         <span>{String(val)}</span>
                                       </div>
-                                      <Progress value={70} className="h-1" />
+                                      <Progress
+                                        value={Math.min(
+                                          100,
+                                          Math.max(0, Number(val) || 0)
+                                        )}
+                                        className="h-1"
+                                      />
                                     </div>
                                   ))}
                                 {!lead.labels && (

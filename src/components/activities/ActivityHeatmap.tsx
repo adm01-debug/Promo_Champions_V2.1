@@ -54,6 +54,19 @@ export const ActivityHeatmap: React.FC = () => {
     });
   }, [activities]);
 
+  // Compara a media dos ultimos 7 dias com a media dos 7 dias anteriores.
+  // Antes a tela estampava '15% superior' fixo para todo mundo (N009 da
+  // auditoria de 05/12); sem dia no ciclo anterior nao ha o que comparar.
+  const comparacaoDoCiclo = useMemo(() => {
+    const ultimos7 = last35Days.slice(-7);
+    const anteriores7 = last35Days.slice(-14, -7);
+    const media = (dias: typeof ultimos7) =>
+      dias.length ? dias.reduce((soma, d) => soma + d.count, 0) / dias.length : 0;
+    const mediaAnterior = media(anteriores7);
+    if (mediaAnterior === 0) return null;
+    return Math.round(((media(ultimos7) - mediaAnterior) / mediaAnterior) * 100);
+  }, [last35Days]);
+
   const getIntensityColor = (intensity: number) => {
     switch (intensity) {
       case 0:
@@ -197,9 +210,25 @@ export const ActivityHeatmap: React.FC = () => {
             </div>
 
             <p className="text-[9px] text-muted-foreground font-medium leading-relaxed italic opacity-80 group-hover/heatmap:opacity-100 transition-opacity">
-              Sua consistência está{' '}
-              <span className="text-primary font-black uppercase">15% superior</span> à
-              média do ciclo anterior. Mantenha o fogo aceso!
+              {comparacaoDoCiclo === null ? (
+                'Ainda sem atividade no período para comparar com o ciclo anterior.'
+              ) : comparacaoDoCiclo >= 0 ? (
+                <>
+                  Sua consistência está{' '}
+                  <span className="text-primary font-black uppercase">
+                    {comparacaoDoCiclo}% superior
+                  </span>{' '}
+                  à média do ciclo anterior. Mantenha o fogo aceso!
+                </>
+              ) : (
+                <>
+                  Sua consistência está{' '}
+                  <span className="text-warning font-black uppercase">
+                    {Math.abs(comparacaoDoCiclo)}% abaixo
+                  </span>{' '}
+                  da média do ciclo anterior. Bora retomar!
+                </>
+              )}
             </p>
           </div>
         </div>
