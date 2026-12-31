@@ -110,4 +110,44 @@ BEGIN
 END
 $t$;
 
+-- (6) edicao feita pelo proprio vendedor, com a RLS valendo: ele nao atualiza
+-- products, entao o cancelamento nao devolve a unidade. A marca tem de ficar,
+-- senao cada reabertura baixa mais uma.
+INSERT INTO auth.users (id, email)
+VALUES ('5e570000-0000-4000-8000-000000000001', 'vendedor-estoque@teste.invalid');
+INSERT INTO public.salespeople (id, name, email, auth_user_id)
+VALUES ('5e570000-0000-4000-8000-000000000002', 'Vendedor do teste de estoque',
+        'vendedor-estoque@teste.invalid', '5e570000-0000-4000-8000-000000000001');
+INSERT INTO public.products (id, name, stock_quantity, sales_count)
+VALUES ('5e570000-0000-4000-8000-000000000003', 'Produto do vendedor de teste', 10, 0);
+INSERT INTO public.sales (id, client_name, product_name, amount, status, product_id, salesperson_id, eh_teste)
+VALUES ('5e570000-0000-4000-8000-000000000004', 'Cliente do teste de estoque',
+        'Produto do vendedor de teste', 100, 'pending',
+        '5e570000-0000-4000-8000-000000000003', '5e570000-0000-4000-8000-000000000002', false);
+
+SELECT set_config('request.jwt.claims',
+  '{"sub":"5e570000-0000-4000-8000-000000000001","role":"authenticated"}', true);
+SELECT set_config('request.jwt.claim.sub', '5e570000-0000-4000-8000-000000000001', true);
+SET LOCAL ROLE authenticated;
+
+DO $v$
+DECLARE
+  v_passo text;
+  v_linhas int;
+BEGIN
+  FOREACH v_passo IN ARRAY ARRAY['completed', 'cancelled', 'pending', 'completed', 'cancelled', 'pending', 'completed'] LOOP
+    UPDATE public.sales SET status = v_passo WHERE id = '5e570000-0000-4000-8000-000000000004';
+    GET DIAGNOSTICS v_linhas = ROW_COUNT;
+    IF v_linhas <> 1 THEN
+      RAISE EXCEPTION 'estoque [vendedor -> %]: a RLS nao deixou editar a propria venda', v_passo;
+    END IF;
+  END LOOP;
+END
+$v$;
+
+RESET ROLE;
+
+SELECT pg_temp.confere('5e570000-0000-4000-8000-000000000004', 9, 1, true,
+  'vendedor alternando completed/cancelled baixa uma vez so');
+
 ROLLBACK;

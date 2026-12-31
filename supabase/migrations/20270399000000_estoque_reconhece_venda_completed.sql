@@ -15,6 +15,14 @@
 -- baixa dupla (OLD.status + sales.stock_reduced), o SECURITY DEFINER, o
 -- search_path e os grants ficam como estavam (CREATE OR REPLACE preserva o ACL).
 -- Sem backfill: nenhum dado e alterado.
+--
+-- Junto vai uma correcao na saida: handle_stock_management so libera
+-- sales.stock_reduced quando o estorno atualizou o produto. Ela nao e SECURITY
+-- DEFINER e a RLS de products so deixa admin/gerente atualizar: no cancelamento
+-- feito por vendedor o estorno nao pegava linha, a marca era limpa e cada
+-- reabertura baixava mais uma unidade (com 'completed' no predicado, isso
+-- passaria a valer tambem para ele). Agora a unidade continua marcada como
+-- fora do estoque; devolve-la no cancelamento do vendedor segue nao acontecendo.
 
 CREATE OR REPLACE FUNCTION public.handle_stock_management()
  RETURNS trigger
@@ -45,7 +53,12 @@ BEGIN
         -- Libera a marca para que uma eventual reabertura da venda volte a
         -- debitar. Este trigger e AFTER e uma atribuicao em NEW nao persiste,
         -- entao a coluna e gravada pelo proprio UPDATE.
-        UPDATE public.sales SET stock_reduced = FALSE WHERE id = NEW.id;
+        -- So quando a unidade voltou de fato: a funcao roda com a RLS de quem
+        -- editou e vendedor nao atualiza products (0 linhas, sem erro). Limpar a
+        -- marca nesse caso faria a reabertura baixar uma segunda unidade.
+        IF FOUND THEN
+            UPDATE public.sales SET stock_reduced = FALSE WHERE id = NEW.id;
+        END IF;
     END IF;
     RETURN NEW;
 END;
