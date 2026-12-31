@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "6f764754f617dc3b7e6ca049e97caa8b5ef04b35",
+  "sha": "84a4a5d71543b1369184de87aab35ad7dfda5d1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 09:34 UTC",
-  "files_total": 5253,
-  "code_files": 4785,
-  "code_lines": 695644
+  "generated_at": "2026-12-31 10:08 UTC",
+  "files_total": 5254,
+  "code_files": 4786,
+  "code_lines": 695727
  },
  "version": "1.3.2",
- "facts_hash": "ec6f67d7f138f5b1",
+ "facts_hash": "912e66ae3ce8a283",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1852,
    ".ts": 1674,
-   ".sql": 1156,
+   ".sql": 1157,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -40536,6 +40536,28 @@
     "comment": "",
     "origin": "migration"
    },
+   "pedidos": {
+    "columns": [
+     {
+      "name": "n",
+      "type": "int",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql"
+     },
+     {
+      "name": "id",
+      "type": "uuid",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "resposta": {
     "columns": [
      {
@@ -68685,15 +68707,17 @@
     ]
    },
    "pede": {
-    "args": "n int",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/cancelamento_de_pedido_assertions.sql",
+    "args": "p_pedido int, p_itens text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT public.pedido_cancelamento_solicitar(pg_temp.o(n), 'cliente mudou de ideia', 'pode cancelar, por favor')",
+    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento'); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
     "raises": [],
-    "tables": []
+    "tables": [
+     "unnest"
+    ]
    },
    "avisados": {
     "args": "n int",
@@ -87115,6 +87139,7 @@
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/desfecho_da_venda_assertions.sql",
+   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
@@ -147811,8 +147836,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 98,
-   "lines": 11149,
+   "files": 99,
+   "lines": 11232,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147854,6 +147879,7 @@
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
     "supabase/tests/desfecho_da_venda_assertions.sql",
+    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "supabase/tests/etapas_do_pedido_assertions.sql",
     "supabase/tests/follow_up_rotina_diaria_assertions.sql",
     "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
@@ -147897,8 +147923,7 @@
     "supabase/tests/situacao_da_conta_assertions.sql",
     "supabase/tests/supply_outbox_diagnostics.sql",
     "supabase/tests/supply_outbox_estado.sql",
-    "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
-    "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql"
+    "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql"
    ]
   },
   {
@@ -159225,6 +159250,7 @@
    "pedido_cancelamento",
    "pedido_direcao",
    "pedido_teste_saida",
+   "pedidos",
    "person_intelligence",
    "pii_probe_events",
    "pii_probe_leads",
@@ -269570,15 +269596,17 @@
     ]
    },
    "pede": {
-    "args": "n int",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/cancelamento_de_pedido_assertions.sql",
+    "args": "p_pedido int, p_itens text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT public.pedido_cancelamento_solicitar(pg_temp.o(n), 'cliente mudou de ideia', 'pode cancelar, por favor')",
+    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento'); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
     "raises": [],
-    "tables": []
+    "tables": [
+     "unnest"
+    ]
    },
    "avisados": {
     "args": "n int",
@@ -283221,6 +283249,13 @@
     "SELECT": [
      "authenticated: public.pode_aprovar_comercial() OR EXISTS (SELECT 1 FROM public.orders o WHERE o.id = pedido_fato.order_id)"
     ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "pedidos": {
+    "rls": "não encontrado",
+    "SELECT": [],
     "INSERT": [],
     "UPDATE": [],
     "DELETE": []
@@ -322901,6 +322936,7 @@
    "private.territorios_antes_20270348": [],
    "ids": [],
    "r": [],
+   "pedidos": [],
    "resposta": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
@@ -325092,7 +325128,7 @@
    "`private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "54/497 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "55/498 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -422265,6 +422301,11 @@
    "lines": 91,
    "is_test": true
   },
+  "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
+   "path": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+   "lines": 83,
+   "is_test": true
+  },
   "supabase/tests/etapas_do_pedido_assertions.sql": {
    "path": "supabase/tests/etapas_do_pedido_assertions.sql",
    "lines": 136,
@@ -425047,10 +425088,19 @@
   }
  },
  "git": {
-  "sha": "6f764754f617dc3b7e6ca049e97caa8b5ef04b35",
+  "sha": "84a4a5d71543b1369184de87aab35ad7dfda5d1a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "84a4a5d",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(teste): resgata o teste do envio parcial que sobrou fora da main (E376) (#1976)",
+    "files": [
+     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql"
+    ]
+   },
    {
     "sha": "6f76475",
     "date": "2026-12-31",
@@ -425377,21 +425427,12 @@
      "src/pages/admin/AdminCreditAnalysisPage.tsx",
      "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
     ]
-   },
-   {
-    "sha": "9c3480f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)",
-    "files": [
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    9
+    8
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -425438,6 +425479,10 @@
     2
    ],
    [
+    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+    1
+   ],
+   [
     "src/components/lead-routing/CapacityDashboard.test.tsx",
     1
    ],
@@ -425463,10 +425508,6 @@
    ],
    [
     "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
-    1
-   ],
-   [
-    "supabase/tests/create_channel_credential_assertions.sql",
     1
    ]
   ]

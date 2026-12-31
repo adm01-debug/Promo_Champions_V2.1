@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6f764754f6` · branch `main` · 2026-12-31 09:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `84a4a5d715` · branch `main` · 2026-12-31 10:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -278,6 +278,7 @@
 | `password_reset_requests` | enabled | authenticated: auth.uid() IS NOT NULL AND user_email = get_current_user_email()<br>authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: user_id = auth.uid() AND user_email = public.get_current_user_email() AND status = 'pending'<br>authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: has_role(auth.uid(), 'admin'::app_role) | authenticated: has_role(auth.uid(), 'admin'::app_role) |
 | `pedido_envio_parcial` | enabled | authenticated: solicitado_por = (SELECT auth.uid()) OR public.pode_aprovar_comercial() OR EXISTS ( SELECT 1 FROM public.orders o WHERE o.id  | — | — | — |
 | `pedido_fato` | enabled | authenticated: public.pode_aprovar_comercial() OR EXISTS (SELECT 1 FROM public.orders o WHERE o.id = pedido_fato.order_id) | — | — | — |
+| `pedidos` | não encontrado | sem RLS | sem RLS | sem RLS | sem RLS |
 | `performance_bets` | enabled | authenticated: salesperson_id = (SELECT id FROM public.salespeople WHERE auth_user_id = auth.uid() LIMIT 1) OR public.is_admin_or_manager(au | authenticated: salesperson_id = public.get_current_salesperson_id() | authenticated: salesperson_id = public.get_current_salesperson_id() | — |
 | `performance_impact_factors` | enabled | public: (auth.role() = 'authenticated'::text) | — | — | — |
 | `permissions` | enabled | authenticated: public.is_admin_or_manager(auth.uid())<br>public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) | public: has_role(auth.uid(), 'admin'::app_role) |
@@ -315,8 +316,7 @@
 | `private.pedido_teste_saida` | enabled | — | — | — | — |
 | `private.progressive_goal_sales` | enabled | — | — | — | — |
 | `private.territorios_antes_20270348` | enabled | — | — | — | — |
-| `private.vendedor_dp` | enabled | — | — | — | — |
-| … +197 linhas — lista completa em `context.json` | | | | | |
+| … +198 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 

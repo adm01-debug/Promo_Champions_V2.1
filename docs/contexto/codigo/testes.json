@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 844,
+ "total": 845,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -6780,6 +6780,7 @@
   "supabase/tests/descartavel/sete_motivos_de_perda.sql",
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
   "supabase/tests/desfecho_da_venda_assertions.sql",
+  "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
   "supabase/tests/etapas_do_pedido_assertions.sql",
   "supabase/tests/follow_up_rotina_diaria_assertions.sql",
   "supabase/tests/funcoes_internas_sem_execute_assertions.sql",

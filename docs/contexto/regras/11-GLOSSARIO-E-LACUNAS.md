@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `6f764754f6` · branch `main` · 2026-12-31 09:34 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `84a4a5d715` · branch `main` · 2026-12-31 10:08 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -269,6 +269,7 @@
 | `password_reset_requests` | Solicitações de redefinição de senha e seu fluxo de revisão. | 13 colunas | migration |
 | `pedido_envio_parcial` | Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026). | 10 colunas | migration |
 | `pedido_fato` | O que os outros setores avisaram sobre o pedido, um registro por aviso e item. So cresce: nao tem updated_at. | 12 colunas | migration |
+| `pedidos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `performance_bets` | Tabela public.performance_bets. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, bet_type text NOT NULL, target_value numeric NOT NULL, xp_wagered integer NOT NULL DEFAULT 100, xp_multiplier numeric NOT NULL DEFAULT 2.0, current_value numeric NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'active'::text, description text NULLABLE, starts_at timestamp with time zone NOT NULL DEFAULT now(), ends_at timestamp with time zone NOT NULL, resolved_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id). | 14 colunas | migration |
 | `performance_impact_factors` | Tabela public.performance_impact_factors. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, factor_name text NULLABLE, impact_score numeric(5,2) NULLABLE, description text NULLABLE, recorded_at timestamp with time zone NULLABLE DEFAULT now(). | 6 colunas | migration |
 | `permissions` | Catálogo de permissões identificadas por recurso e ação. | 6 colunas | migration |
@@ -306,8 +307,7 @@
 | `private.pedido_teste_saida` | Pedido de teste que pode sair para os outros sistemas, quem abriu e ate quando. Um por vez, uma vez na vida. | 8 colunas | migration |
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
 | `private.territorios_antes_20270348` | Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar. | 6 colunas | migration |
-| `private.vendedor_dp` | Vendedor do Champions = colaborador do DP. So os eventos do DP gravam. | 5 colunas | migration |
-| … +549 linhas — lista completa em `context.json` | | | |
+| … +550 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -662,7 +662,7 @@
 - `private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 54/497 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
+- 55/498 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes
