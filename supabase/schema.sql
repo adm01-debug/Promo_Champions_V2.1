@@ -18203,8 +18203,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_start_date AND p_end_date
-    AND deal_status = 'completed'
-  AND NOT eh_teste;
+    AND deal_status = 'completed';
 
     -- Previous Period
     SELECT COALESCE(SUM(amount), 0), COUNT(*)
@@ -18212,8 +18211,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_prev_start AND p_prev_end
-    AND deal_status = 'completed'
-  AND NOT eh_teste;
+    AND deal_status = 'completed';
 
     RETURN jsonb_build_object(
         'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),
@@ -35003,8 +35001,7 @@ CREATE OR REPLACE VIEW public.bi_abc_janelas WITH (security_invoker = true) AS
             s.client_name,
             s.created_at
            FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-          AND NOT s.eh_teste
+          WHERE ((s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (NOT s.eh_teste))
         ), janelas AS (
          SELECT 'recente'::text AS janela,
             ((max(ganhas.created_at) + '00:00:00.001'::interval) - '365 days'::interval) AS inicio,
@@ -35041,8 +35038,7 @@ CREATE OR REPLACE VIEW public.bi_abc_vendas WITH (security_invoker = true) AS
             s.client_name,
             s.created_at
            FROM sales s
-          WHERE (s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text]))
-          AND NOT s.eh_teste
+          WHERE ((s.status = ANY (ARRAY['completed'::text, 'won'::text, 'closed'::text])) AND (NOT s.eh_teste))
         )
  SELECT 'produto'::text AS eixo,
     ganhas.product_name AS rotulo,
@@ -55139,8 +55135,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_start_date AND p_end_date
-    AND deal_status = 'completed'
-  AND NOT eh_teste;
+    AND deal_status = 'completed';
 
     -- Previous Period
     SELECT COALESCE(SUM(amount), 0), COUNT(*)
@@ -55148,8 +55143,7 @@ BEGIN
     FROM public.sales
     WHERE (p_salesperson_id IS NULL OR salesperson_id = p_salesperson_id)
     AND created_at BETWEEN p_prev_start AND p_prev_end
-    AND deal_status = 'completed'
-  AND NOT eh_teste;
+    AND deal_status = 'completed';
 
     RETURN jsonb_build_object(
         'current', jsonb_build_object('revenue', current_period_revenue, 'deals', current_period_deals),
