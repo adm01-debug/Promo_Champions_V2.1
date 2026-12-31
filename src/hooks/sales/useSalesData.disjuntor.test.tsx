@@ -41,10 +41,7 @@ vi.mock('@/lib/triggerRaceEvent', () => ({ triggerRaceEvent: vi.fn() }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 import { renderHook } from '@testing-library/react';
-import {
-  CIRCUITO_CRIACAO_DE_VENDA,
-  useCreateSale,
-} from '@/hooks/sales/useSalesData';
+import { CIRCUITO_CRIACAO_DE_VENDA, useCreateSale } from '@/hooks/sales/useSalesData';
 
 function opcoesDaCriacao(): Record<string, unknown> {
   estado.chamadas.length = 0;
