@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#1972)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#1970)",
    "fix(banco): devolve ao repositorio a funcao create_channel_credential que so existia em producao (#1969)",
    "docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)",
-   "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)",
-   "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)"
+   "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

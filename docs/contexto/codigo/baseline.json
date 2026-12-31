@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "01e8a30cc917054cfae66c732e268f16ae4aded4",
+  "commit": "057a657e094d37a0b5b2c051d8124f04e070eaa7",
   "branch": "main",
-  "data_commit": "2026-12-31T06:13:52Z",
+  "data_commit": "2026-12-31T06:46:47Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "057a657",
+    "data": "2026-12-31",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1972)"
+   },
    {
     "sha": "01e8a30",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "0c92f2e",
     "data": "2026-12-30",
     "assunto": "feat: pedido so formaliza com a data do evento ou com a marca \"sem evento\" (E732) (#1943)"
-   },
-   {
-    "sha": "dbba1fa",
-    "data": "2026-12-30",
-    "assunto": "fix(admin): contagem de credito e dead-letters deixa de mostrar zero quando nao ha dado (E442) (#1945)"
    }
   ],
   "arquivos_mudados_7d": 626,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 338
+    "commits": 337
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 40
+    "commits": 41
    },
    {
     "autor": "dependabot[bot]",
