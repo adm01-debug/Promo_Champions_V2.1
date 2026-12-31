@@ -6,7 +6,8 @@
 -- Uso: psql -v ON_ERROR_STOP=1 -f supabase/tests/data_do_evento_no_pedido_assertions.sql
 --
 -- Falha se uma migration recriar as 3 funções sem a regra: pedido sem data e sem a marca "sem evento"
--- tem a falta data_evento; gravar e ler levam os dois campos, junto com os nomes e tamanhos do kit.
+-- tem a falta data_evento (no tipo evento, mesmo com a marca); gravar e ler levam os dois campos, junto
+-- com os nomes e tamanhos do kit.
 BEGIN;
 CREATE FUNCTION pg_temp.exige(ok boolean, m text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN IF ok IS NOT TRUE THEN RAISE EXCEPTION 'falhou: %', m; END IF; END $$;
@@ -67,7 +68,11 @@ SELECT pg_temp.gravar(1, '{"data_evento":null,"sem_evento":true}');
 SELECT pg_temp.exige(pg_temp.ler(1)->>'data_evento' = (current_date + 30)::text AND pg_temp.ler(1)->'sem_evento' = 'false'::jsonb, 'com data, a marca nao volta');
 SELECT pg_temp.exige(pg_temp.ler(1)->'itens'->0->'pessoas'->0->>'nome' = 'Ana', 'gravar sem itens nao apaga os nomes');
 
--- (5) pedido do tipo evento destrava pela tela do pedido
+-- (5) no tipo evento a marca nao dispensa a data (contrato do pedido.formalizado@2)
+SELECT pg_temp.gravar(2, '{"data_evento":null,"sem_evento":true}');
+SELECT pg_temp.exige(pg_temp.ler(2)->'faltas' ? 'data_evento', 'evento marcado sem evento continua com a falta');
+
+-- (6) pedido do tipo evento destrava pela tela do pedido
 SELECT pg_temp.gravar(2, jsonb_build_object('data_evento', (current_date + 10)::text, 'sem_evento', false));
 SELECT pg_temp.exige(pg_temp.ler(2)->>'data_evento' = (current_date + 10)::text AND NOT pg_temp.ler(2)->'faltas' ? 'data_evento', 'evento destravado');
 

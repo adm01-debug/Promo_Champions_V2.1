@@ -5,7 +5,8 @@
 -- sem_evento, o banco descartava os dois sem erro, e pedido sem data e sem marca saia para os setores.
 --
 -- Cada funcao abaixo e o corpo da 20270386000000 (igual ao de producao, com pessoas e
--- grade_tamanhos) mais os trechos da 20270385000000. Assinatura, SECURITY DEFINER, search_path,
+-- grade_tamanhos) mais os trechos da 20270385000000. Unica diferenca em relacao a ela: pedido do tipo
+-- evento continua exigindo a data, como ja faz a producao. Assinatura, SECURITY DEFINER, search_path,
 -- permissoes e comentarios nao mudam. As colunas orders.data_evento e orders.sem_evento ja existem.
 
 CREATE OR REPLACE FUNCTION private.pedido_formalizado_montar(p_order_id uuid)
@@ -126,8 +127,9 @@ BEGIN
   IF v_cnpj IS NULL THEN v_falta := v_falta || 'cnpj'::text; END IF;
   IF o.prazo_prometido IS NULL THEN v_falta := v_falta || 'prazo'::text; END IF;
   -- Regra do dono (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento":
-  -- e ela que abre a conta do prazo e chega a logistica.
-  IF o.data_evento IS NULL AND NOT o.sem_evento THEN v_falta := v_falta || 'data_evento'::text; END IF;
+  -- e ela que abre a conta do prazo e chega a logistica. No tipo evento a marca nao dispensa a data:
+  -- o contrato do pedido.formalizado@2 a exige e o validador nao cruza campos.
+  IF o.data_evento IS NULL AND (v_tipo = 'evento' OR NOT o.sem_evento) THEN v_falta := v_falta || 'data_evento'::text; END IF;
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
