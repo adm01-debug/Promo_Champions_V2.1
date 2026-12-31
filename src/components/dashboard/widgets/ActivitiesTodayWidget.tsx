@@ -1,6 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Activity } from 'lucide-react';
@@ -14,15 +15,23 @@ export const ActivitiesTodayWidget = React.memo(function ActivitiesTodayWidget()
   const { data, isLoading } = useQuery({
     queryKey: ['activities-today-widget', salesperson?.id, today],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from('activities')
-        .select('id, activity_type, outcome')
-        .is('deleted_at', null)
-        .eq('salesperson_id', salesperson!.id)
-        .gte('created_at', `${today}T00:00:00`)
-        .lte('created_at', `${today}T23:59:59`);
-      if (error) throw error;
-      return data || [];
+      const data = await fetchAllRows<{
+        id: string;
+        activity_type: string;
+        outcome: string | null;
+      }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('id, activity_type, outcome')
+            .is('deleted_at', null)
+            .eq('salesperson_id', salesperson!.id)
+            .gte('created_at', `${today}T00:00:00`)
+            .lte('created_at', `${today}T23:59:59`)
+            .range(from, to),
+        { label: 'ActivitiesTodayWidget/activities' }
+      );
+      return data;
     },
     enabled: !!salesperson?.id,
   });

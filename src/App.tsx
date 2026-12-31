@@ -25,6 +25,7 @@ import { PerformanceMonitor } from '@/components/performance/PerformanceMonitor'
 import { DevOnly } from '@/components/auth/DevOnly';
 import { initErrorTracking, captureError, captureException } from '@/lib/errorTracking';
 import { monitorQueryCache } from '@/hooks/useQueryPerformance';
+import { erroLegivel } from '@/lib/erroLegivel';
 
 // Initialize error tracking on app load
 initErrorTracking();
@@ -48,7 +49,7 @@ interface AppQueryError {
  */
 const queryCache = new QueryCache({
   onError: (error, query) => {
-    captureError(error instanceof Error ? error : String(error), {
+    captureError(erroLegivel(error), {
       component: 'GlobalQueryError',
       metadata: { queryKey: JSON.stringify(query.queryKey).slice(0, 200) },
     });

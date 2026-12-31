@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { chunkedIn } from '@/lib/supabase/chunkedIn';
 import { subDays } from 'date-fns';
 
@@ -20,13 +21,22 @@ export function useChurnOverdueBySeller(days = 30, limit = 5) {
     queryKey: ['bi', 'churn-overdue-by-seller', days, limit],
     queryFn: async () => {
       const since = subDays(new Date(), days).toISOString();
-      const { data, error } = await supabase
-        .from('tasks')
-        .select('id,status,due_date,salesperson_id')
-        .ilike('description', '%[auto:churn]%')
-        .gte('created_at', since)
-        .not('salesperson_id', 'is', null);
-      if (error) throw error;
+      const data = await fetchAllRows<{
+        id: string;
+        status: string;
+        due_date: string | null;
+        salesperson_id: string | null;
+      }>(
+        (from, to) =>
+          supabase
+            .from('tasks')
+            .select('id,status,due_date,salesperson_id')
+            .ilike('description', '%[auto:churn]%')
+            .gte('created_at', since)
+            .not('salesperson_id', 'is', null)
+            .range(from, to),
+        { label: 'useChurnOverdueBySeller/tasks' }
+      );
 
       const now = Date.now();
       const map = new Map<

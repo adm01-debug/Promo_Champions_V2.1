@@ -85,31 +85,25 @@ jobs:
               *) echo "::warning::ignorando nome fora do padrao: $file"; continue ;;
             esac
             echo "disparando apply-migration para $file"
-            gh workflow run apply-migration.yml --ref main \
-              -f "migration_file=$file" -f dry_run=false
-
-            # Aguarda ESTE run terminar antes de disparar o seguinte. So o
-            # concurrency nao basta: ele enfileira na ordem de chegada e o
-            # job pai seguia para o proximo arquivo em milissegundos.
-            sleep 5
-            run_id=""
-            for _ in 1 2 3 4 5 6 7 8 9 10; do
-              run_id="$(gh run list --workflow apply-migration.yml --branch main \
-                --limit 1 --json databaseId --jq '.[0].databaseId' || true)"
-              [ -n "$run_id" ] && break
-              sleep 3
-            done
-            if [ -z "$run_id" ]; then
-              echo "::error::nao consegui descobrir o run de apply-migration para $file"
-              exit 1
-            fi
-            echo "aguardando run $run_id de $file"
-            if ! gh run watch "$run_id" --exit-status > /dev/null; then
-              conclusion="$(gh run view "$run_id" --json conclusion --jq '.conclusion' || true)"
-              echo "::error::$file nao foi aplicada (run $run_id: $conclusion) — abortando as seguintes"
-              gh run view "$run_id" >&2 || true
-              exit 1
+            # A anterior do mesmo push (em ordem de versao) precisa estar no
+            # ledger antes desta: o apply-migration nao olha a anterior e, sem
+            # esperar, as seguintes entrariam na fila mesmo se a primeira
+            # falhasse. A primeira do push nao exige nada.
+            if [ "$n" -eq 0 ]; then
+              gh workflow run apply-migration.yml --ref main \
+                -f "migration_file=$file" -f dry_run=false
+            else
+              gh workflow run apply-migration.yml --ref main \
+                -f "migration_file=$file" -f dry_run=false -f "exige_antes=$anterior"
             fi
             n=$((n + 1))
+            anterior="$file"
+            # So um respiro para o disparo entrar na fila antes do proximo:
+            # o apply-migration.yml tem concurrency propria (apply-migration-prod,
+            # queue: max) e aplica na ordem em que foi disparado. Nao esperamos o
+            # aplicador aqui: esperar prendia este job por 10 min, parecia falha
+            # e nao liberava a vaga (medido em 2026-12-31, #1983: o disparador
+            # desistiu e o aplicador 53033375733 so subiu depois).
+            sleep 5
           done <<< "$sorted_files"
-          echo "aplicadas: $n migration(s)" >> "$GITHUB_STEP_SUMMARY"
+          echo "disparadas: $n migration(s) - cada uma pela fila do apply-migration" >> "$GITHUB_STEP_SUMMARY"

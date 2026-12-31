@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { toast } from 'sonner';
 import { startOfDay, endOfDay } from 'date-fns';
 
@@ -81,14 +82,20 @@ export function useActivityGoalProgress() {
       if (goalsError) throw goalsError;
 
       // Fetch today's activities
-      const { data: activities, error: actError } = await supabase
-        .from('activities')
-        .select('salesperson_id, activity_type')
-        .is('deleted_at', null)
-        .gte('created_at', dayStart)
-        .lte('created_at', dayEnd);
-
-      if (actError) throw actError;
+      const activities = await fetchAllRows<{
+        salesperson_id: string | null;
+        activity_type: string;
+      }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('salesperson_id, activity_type')
+            .is('deleted_at', null)
+            .gte('created_at', dayStart)
+            .lte('created_at', dayEnd)
+            .range(from, to),
+        { label: 'useActivityGoals/activities' }
+      );
 
       // Calculate progress for each salesperson
       const progressData: ActivityGoalProgress[] = (salespeople || []).map(sp => {

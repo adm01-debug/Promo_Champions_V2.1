@@ -5,12 +5,16 @@
 // menos do que existe e parece certa. Medido em produção (projeto
 // usyxfpqlsspldubptrdl) em 01/12/2026:
 //
-//   activities ............. 2.229 linhas vivas
-//   tasks .................. 1.554 linhas vivas
-//   deal_stage_history ..... 1.429 linhas
+//   activities ............. 2.229 linhas vivas (1 vendedor tem 2.000)
+//   tasks .................. 6.314 linhas vivas (4.760 nos ultimos 2 meses)
+//   deal_stage_history ..... 1.437 linhas
 //
-// Consulta com janela de data continua abaixo do teto hoje, e por isso não é
-// cobrada aqui — o gatilho é ler a tabela inteira.
+// ATE 31/12/2026 uma janela de data escapava do guard, por supor que o recorte
+// mantinha o resultado abaixo de 1000. Medido no banco, nao mantem: tasks
+// nos ultimos 2 meses tem 4.760 e activities desde 2025-01-01 tem 2.229.
+// O corte continua silencioso nesses casos, entao a janela deixou de ser
+// escape: quem estourar precisa de .limit(), .range(), .single() ou
+// // paginacao-safe:<razao medida>.
 //
 // Caso legítimo escapa com `// paginacao-safe: <razão>` na linha imediatamente
 // acima do `.from(...)`. Mesmo mecanismo do guard-rail irmão em
@@ -30,8 +34,8 @@ const RE_FROM = new RegExp(
 const RE_EQ_REGISTRO = /\.eq\(\s*['"](id|sale_id|client_id|deal_id|quote_id)['"]/;
 
 /** Janela de data: o recorte já mantém o resultado abaixo do teto. */
-const RE_JANELA_DATA =
-  /\.(gte|gt|lte|lt)\(\s*['"](created_at|entered_at|exited_at|due_date|completed_at|occurred_at|updated_at|date)['"]/;
+// Janela de data NAO e mais escape: medido, `tasks` em 2 meses tem 4.760
+// linhas. Restringir a UM registro (.eq('id'|'sale_id'|...)) continua seguro.
 
 /** Encerra a cadeia sem risco de truncar. */
 const RE_SEGURO =
@@ -65,9 +69,23 @@ function temEscape(linhas: string[], i: number): boolean {
 /** Texto da cadeia, do `.from(...)` até o primeiro `;`. */
 function cadeiaDesde(linhas: string[], i: number): string {
   const trecho: string[] = [];
+  // O runner de fetchAllRows fecha no `.range(from, to)`, que vem depois do
+  // `;` do callback; a leitura para no fim da sentenca, nao no `;`.
   for (let k = i; k < Math.min(i + 20, linhas.length); k++) {
-    trecho.push(linhas[k] ?? '');
-    if ((linhas[k] ?? '').includes(';')) break;
+    const linha = linhas[k] ?? '';
+    trecho.push(linha);
+    const fim = linha.indexOf(';');
+    if (fim >= 0) {
+      if (/\breturn\b|\.range\(\s*from\s*,/.test(linha.slice(0, fim))) break;
+      // `;` do callback: so continua se o MESMO runner fecha em `.range`.
+      // Senao a outra sentenca e outra consulta e nao pode ser colada aqui.
+      const fechaNoRunner = linhas
+        .slice(k + 1, Math.min(k + 6, linhas.length))
+        .some(l => /\.range\(\s*from\s*,/.test(l));
+      if (!fechaNoRunner) break;
+      continue;
+    }
+    if (/\.range\(\s*from\s*,/.test(linha)) break;
   }
   return trecho.join('\n');
 }
@@ -77,7 +95,6 @@ function leTabelaInteira(txt: string): boolean {
   if (!txt.includes('.select(')) return false;
   if (RE_ESCRITA.test(txt)) return false;
   if (RE_SEGURO.test(txt)) return false;
-  if (RE_JANELA_DATA.test(txt)) return false;
   if (RE_EQ_REGISTRO.test(txt)) return false;
   return true;
 }
@@ -99,10 +116,51 @@ function infratoresEm(arquivo: string): string[] {
   return achados;
 }
 
+/**
+ * Divida conhecida em 31/12/2026: leituras acima do teto que ja existiam
+ * quando o guard foi endurecido. Ficam listadas uma unica vez, com prazo
+ * para sumirem (cada uma precisa de `fetchAllRows`). O objetivo do baseline
+ * e barrar leitura NOVA sem esconder a antiga: a lista so pode encolher.
+ *
+ *   activities ........ 20 leituras (2.229 linhas vivas; 1 vendedor com 2.000)
+ *   tasks .............  2 leituras (6.314 linhas; 4.760 nos ultimos 2 meses)
+ *   deal_stage_history   4 leituras (1.437 linhas)
+ */
+const DIVIDA_CONHECIDA = new Set<string>([
+  'src/hooks/activities/useActivities.ts',
+  'src/hooks/bi/useBISDR.ts',
+  'src/hooks/dashboard/useFunnelData.ts',
+  'src/hooks/reporting/useFunnelComparison.ts',
+  'src/hooks/sales/useLimiteDeLigacoes.ts',
+  'src/hooks/usePerformanceComparison.ts',
+  'src/hooks/usePipelineVelocity.ts',
+  'src/hooks/useSDRActivityTrend.ts',
+  'src/hooks/useSDRMetrics.ts',
+  'src/hooks/useSelfBenchmark.ts',
+  'src/hooks/useWeeklyComparison.ts',
+  'src/hooks/useWeightedForecast.ts',
+  'src/pages/RelatoriosExecutivos.tsx',
+  'src/services/biService.ts',
+]);
+
 describe('guard-rail de paginação (fetchAllRows)', () => {
   it('nenhuma leitura de tabela inteira acima de 1000 linhas fica sem fetchAllRows', () => {
     const infratores = arquivosFonte('src').flatMap(infratoresEm);
-    expect(infratores).toEqual([]);
+    const novos = infratores.filter(
+      achado => !DIVIDA_CONHECIDA.has(achado.split(':')[0] ?? '')
+    );
+    expect(novos).toEqual([]);
+  });
+
+  it('a divida de paginacao so encolhe', () => {
+    const comInfracao = new Set(
+      arquivosFonte('src')
+        .flatMap(infratoresEm)
+        .map(achado => achado.split(':')[0] ?? '')
+    );
+    const quitadas = [...DIVIDA_CONHECIDA].filter(arq => !comInfracao.has(arq));
+    // Arquivo da divida que ficou limpo: remova-o de DIVIDA_CONHECIDA.
+    expect(quitadas).toEqual([]);
   });
 
   it('a lista de tabelas vigiadas não ficou vazia por acidente', () => {
