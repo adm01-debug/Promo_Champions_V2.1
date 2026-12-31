@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
+  "sha": "920b7e417f0974a99eab6bced783cc28bde470f0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 05:15 UTC",
-  "files_total": 5246,
-  "code_files": 4778,
-  "code_lines": 695338
+  "generated_at": "2026-12-31 05:55 UTC",
+  "files_total": 5249,
+  "code_files": 4781,
+  "code_lines": 695486
  },
  "version": "1.3.2",
- "facts_hash": "419d120c6e676f5e",
+ "facts_hash": "11b362803c3ba394",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1851,
    ".ts": 1674,
-   ".sql": 1150,
+   ".sql": 1153,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -40507,6 +40507,35 @@
     "comment": "",
     "origin": "migration"
    },
+   "r": {
+    "columns": [
+     {
+      "name": "quem",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
+     },
+     {
+      "name": "previa",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
+     },
+     {
+      "name": "valendo",
+      "type": "text",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
+    "comment": "",
+    "origin": "migration"
+   },
    "resposta": {
     "columns": [
      {
@@ -40606,35 +40635,6 @@
     ],
     "constraints": [],
     "src": "supabase/tests/situacao_da_conta_assertions.sql",
-    "comment": "",
-    "origin": "migration"
-   },
-   "r": {
-    "columns": [
-     {
-      "name": "quem",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
-     },
-     {
-      "name": "previa",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
-     },
-     {
-      "name": "valendo",
-      "type": "text",
-      "fk": "",
-      "generated": "",
-      "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
-     }
-    ],
-    "constraints": [],
-    "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
     "comment": "",
     "origin": "migration"
    }
@@ -67029,6 +67029,27 @@
     "raises": [],
     "tables": []
    },
+   "create_channel_credential": {
+    "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
+    "raises": [
+     "not_authenticated",
+     "p_secrets precisa ser um objeto com ao menos um campo"
+    ],
+    "tables": [
+     "SET",
+     "_internal_secrets",
+     "channel_credentials",
+     "integration_secret_refs",
+     "jsonb_each_text",
+     "v_id"
+    ]
+   },
    "chaves_mestras_aplicar": {
     "args": "",
     "returns": "table (tabela text, coluna text, acao text)",
@@ -68368,27 +68389,6 @@
     "tables": [
      "p_ligar",
      "regras_tarefa"
-    ]
-   },
-   "create_channel_credential": {
-    "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
-    "raises": [
-     "not_authenticated",
-     "p_secrets precisa ser um objeto com ao menos um campo"
-    ],
-    "tables": [
-     "SET",
-     "_internal_secrets",
-     "channel_credentials",
-     "integration_secret_refs",
-     "jsonb_each_text",
-     "v_id"
     ]
    },
    "varredura_de_pii_recusa_provar": {
@@ -87055,6 +87055,7 @@
    "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
    "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
    "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
+   "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/migrations/20270380000000_xp_da_cadencia_grava_historico.sql",
    "supabase/migrations/20270381000000_registra_xp_da_cadencia_sem_historico.sql",
@@ -87095,6 +87096,7 @@
    "supabase/tests/commission_status_transitions_assertions.sql",
    "supabase/tests/concede_badges_assertions.sql",
    "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+   "supabase/tests/create_channel_credential_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/csp_violation_reports_assertions.sql",
@@ -87168,6 +87170,7 @@
    "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
    "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
    "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
+   "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql",
    "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
    "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
    "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
@@ -103091,6 +103094,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql"
    },
    {
     "kind": "revoke",
@@ -120947,6 +120966,14 @@
     "objkind": "table",
     "roles": "authenticated",
     "src": "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/tests/create_channel_credential_assertions.sql"
    },
    {
     "kind": "grant",
@@ -147662,8 +147689,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1034,
-   "lines": 111092,
+   "files": 1035,
+   "lines": 111170,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -147780,8 +147807,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 96,
-   "lines": 11070,
+   "files": 97,
+   "lines": 11114,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147814,6 +147841,7 @@
     "supabase/tests/commission_status_transitions_assertions.sql",
     "supabase/tests/concede_badges_assertions.sql",
     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
+    "supabase/tests/create_channel_credential_assertions.sql",
     "supabase/tests/credenciais_grants_diagnostics.sql",
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/csp_violation_reports_assertions.sql",
@@ -147866,14 +147894,13 @@
     "supabase/tests/supply_outbox_estado.sql",
     "supabase/tests/supply_outbox_leva_empresa_do_singu_assertions.sql",
     "supabase/tests/sync_quote_rejection_loss_reason_assertions.sql",
-    "supabase/tests/sync_quote_status_oficial_assertions.sql",
-    "supabase/tests/sync_weekly_xp_assertions.sql"
+    "supabase/tests/sync_quote_status_oficial_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 9,
-   "lines": 606,
+   "files": 10,
+   "lines": 632,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -147883,6 +147910,7 @@
     "supabase/volta/20270368000000_item_sem_valor_nao_vira_pedido.volta.sql",
     "supabase/volta/20270369000000_par_com_o_dp_confirmado_pelo_administrador.volta.sql",
     "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
+    "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql",
     "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
     "supabase/volta/20270381000000_registra_xp_da_cadencia_sem_historico.volta.sql",
     "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql",
@@ -267873,6 +267901,27 @@
     "raises": [],
     "tables": []
    },
+   "create_channel_credential": {
+    "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/schema.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
+    "raises": [
+     "not_authenticated",
+     "p_secrets precisa ser um objeto com ao menos um campo"
+    ],
+    "tables": [
+     "SET",
+     "_internal_secrets",
+     "channel_credentials",
+     "integration_secret_refs",
+     "jsonb_each_text",
+     "v_id"
+    ]
+   },
    "chaves_mestras_aplicar": {
     "args": "",
     "returns": "table (tabela text, coluna text, acao text)",
@@ -269212,27 +269261,6 @@
     "tables": [
      "p_ligar",
      "regras_tarefa"
-    ]
-   },
-   "create_channel_credential": {
-    "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
-    "raises": [
-     "not_authenticated",
-     "p_secrets precisa ser um objeto com ao menos um campo"
-    ],
-    "tables": [
-     "SET",
-     "_internal_secrets",
-     "channel_credentials",
-     "integration_secret_refs",
-     "jsonb_each_text",
-     "v_id"
     ]
    },
    "varredura_de_pii_recusa_provar": {
@@ -286692,6 +286720,7 @@
    "supabase/migrations/20270374000000_varredura_de_dado_pessoal_so_pelo_servidor.sql",
    "supabase/migrations/20270375000000_acertos_depois_da_ordem_trocada.sql",
    "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql",
+   "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
@@ -302897,6 +302926,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270376000000_varredura_de_pii_fecha_para_anon.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql"
    },
    {
     "kind": "revoke",
@@ -320756,6 +320801,14 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "create_channel_credential",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/tests/create_channel_credential_assertions.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "all",
     "object": "resposta",
     "objkind": "table",
@@ -322834,11 +322887,11 @@
    ],
    "private.territorios_antes_20270348": [],
    "ids": [],
+   "r": [],
    "resposta": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
-   "resultado": [],
-   "r": []
+   "resultado": []
   },
   "pii": [
    [
@@ -421873,6 +421926,11 @@
    "path": "supabase/migrations/20270377000000_envio_parcial_autorizado_chega_a_logistica.sql",
    "lines": 168
   },
+  "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql": {
+   "path": "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
+   "lines": 78,
+   "uses_service_role": true
+  },
   "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql": {
    "path": "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "lines": 20,
@@ -422130,6 +422188,11 @@
     "VALUES ('Cliente Pre deal_status', 'Produto Pre', 1000.00, 'closed', 'subscription', v_salesperson_id, now() - interval '20 days');",
     "VALUES (v_salesperson_id, v_coach_id, now() - interval '15 days', 'completed', now() - interval '15 days', 4)"
    ]
+  },
+  "supabase/tests/create_channel_credential_assertions.sql": {
+   "path": "supabase/tests/create_channel_credential_assertions.sql",
+   "lines": 44,
+   "is_test": true
   },
   "supabase/tests/credenciais_grants_diagnostics.sql": {
    "path": "supabase/tests/credenciais_grants_diagnostics.sql",
@@ -422665,6 +422728,10 @@
   "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql": {
    "path": "supabase/volta/20270375000000_acertos_depois_da_ordem_trocada.volta.sql",
    "lines": 27
+  },
+  "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql": {
+   "path": "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql",
+   "lines": 26
   },
   "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql": {
    "path": "supabase/volta/20270380000000_xp_da_cadencia_grava_historico.volta.sql",
@@ -424945,10 +425012,23 @@
   }
  },
  "git": {
-  "sha": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
+  "sha": "920b7e417f0974a99eab6bced783cc28bde470f0",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "920b7e4",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "fix(banco): devolve ao repositorio a funcao create_channel_credential que so existia em producao (#1969)",
+    "files": [
+     "scripts/db-audit/versoes-ja-aplicadas.json",
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
+     "supabase/tests/create_channel_credential_assertions.sql",
+     "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql"
+    ]
+   },
    {
     "sha": "3b2de6e",
     "date": "2026-12-31",
@@ -425271,87 +425351,6 @@
     "files": [
      "package-lock.json"
     ]
-   },
-   {
-    "sha": "56e17d0",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "Resgata as 6 PRs travadas (#1859 #1860 #1882 #1888 #1893 #1917) num lote unico (#1935)",
-    "files": [
-     ".dependency-cruiser.cjs",
-     ".prettierignore",
-     "docs/API.md",
-     "docs/contratos/pedido-completo.md",
-     "docs/inventario-branches-prs.md",
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json",
-     "inventario/estado/rotas.json",
-     "package.json",
-     "scripts/db/generate-schema-sql.py",
-     "scripts/run-sql-tests.sh",
-     "scripts/service-role-baseline.json",
-     "sql-coverage-matrix.md",
-     "src/components/activities/ActivityLogForm.tsx",
-     "src/components/cadences/ContactRulesDialog.tsx",
-     "src/components/cadences/TodaysCadenceTasks.test.tsx",
-     "src/components/cadences/TodaysCadenceTasks.tsx",
-     "src/components/dialer/CurrentCallCard.test.tsx",
-     "src/components/dialer/CurrentCallCard.tsx",
-     "src/components/sales/cadence/ContactFrequencyRules.test.tsx",
-     "src/components/sales/cadence/ContactFrequencyRules.tsx",
-     "src/components/sales/territorioDaVenda.ts",
-     "src/components/sequences/SequenceEnrollmentsDrawer.test.tsx",
-     "src/components/sequences/SequenceEnrollmentsDrawer.tsx",
-     "src/components/settings/FollowUpTerritoryRules.test.tsx",
-     "src/components/settings/FollowUpTerritoryRules.tsx",
-     "src/components/shared/AvisoLimiteLigacoes.tsx",
-     "src/hooks/activities/useActivities.ts",
-     "src/hooks/cadences/useCadenceTaskMutations.ts",
-     "src/hooks/dialer/useClickToCall.ts",
-     "src/hooks/sales/useLimiteDeLigacoes.test.tsx",
-     "src/hooks/sales/useLimiteDeLigacoes.ts",
-     "src/lib/territorio.ts",
-     "src/pages/SequencesPage.test.tsx",
-     "src/pages/SequencesPage.tsx",
-     "src/pages/admin/AdminExperimentosPage.test.tsx",
-     "src/pages/admin/AdminExperimentosPage.tsx",
-     "supabase/functions/_shared/contract-registry.ts",
-     "supabase/functions/_shared/contratos-de-entrada_422_contract_test.ts",
-     "supabase/functions/_shared/contratos-de-entrada_cobertura_contract_test.ts",
-     "supabase/functions/_shared/contratos-de-entrada_paridade_contract_test.ts",
-     "supabase/functions/_shared/contratos-de-entrada_versionamento_contract_test.ts",
-     "supabase/functions/_shared/entrada-interna.ts",
-     "supabase/functions/_shared/entrada-interna_contract_test.ts",
-     "supabase/functions/_shared/http-envelope.ts",
-     "supabase/functions/_shared/webhook-validator.ts",
-     "supabase/functions/ai-copilot/index.ts",
-     "supabase/functions/analyze-stage-conversion/index.ts",
-     "supabase/functions/analyze-win-loss/index.ts",
-     "supabase/functions/auto-enroll-cadence/index.ts",
-     "supabase/functions/behavioral-analysis/index.ts",
-     "supabase/functions/broadcast-sale-notification/index.ts",
-     "supabase/functions/create-stagnant-tasks/index.ts",
-     "supabase/functions/detect-stuck-deals/cron-e-botoes-auth_test.ts",
-     "supabase/functions/detect-winloss-at-risk/index.ts",
-     "supabase/functions/email-engagement-scorer/index.ts",
-     "supabase/functions/engagement-score-recompute/index.ts",
-     "supabase/functions/execute-workflow/index.ts",
-     "supabase/functions/extract-coaching-actions/index.ts",
-     "supabase/functions/generate-executive-briefing/index.ts",
-     "supabase/functions/helpdesk-sync/index.ts",
-     "supabase/functions/helpdesk-sync/rotina_test.ts",
-     "supabase/functions/helpdesk-sync/vinculo.ts",
-     "supabase/functions/inbound-email-webhook/index.ts",
-     "supabase/functions/lead-scoring/index.ts",
-     "supabase/functions/predictive-intelligence/index.ts",
-     "supabase/functions/receive-design-sync/index.ts",
-     "supabase/functions/send-alert-notifications/index.ts",
-     "supabase/functions/sequence-runner/index.ts",
-     "supabase/functions/sequence-runner/integrity_test.ts",
-     "supabase/functions/sequence-runner/territory-rules.ts",
-     "supabase/functions/sequence-runner/territory-rules_test.ts",
-     "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -425361,11 +425360,11 @@
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
-    7
+    6
    ],
    [
     "graphify-out/manifest.json",
-    7
+    6
    ],
    [
     "docs/garimpo/ACOES.md",
@@ -425385,7 +425384,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    3
+    2
    ],
    [
     "src/components/orders/DadosDosSetoresCard.tsx",
@@ -425400,16 +425399,28 @@
     2
    ],
    [
-    "docs/contratos/pedido-completo.md",
-    2
-   ],
-   [
     "package-lock.json",
     2
    ],
    [
-    "package.json",
-    2
+    "scripts/db-audit/versoes-ja-aplicadas.json",
+    1
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    1
+   ],
+   [
+    "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
+    1
+   ],
+   [
+    "supabase/tests/create_channel_credential_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270378000000_create_channel_credential_do_banco.volta.sql",
+    1
    ],
    [
     "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
@@ -425421,18 +425432,6 @@
    ],
    [
     "src/components/lead-scoring/LeadRankingCard.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/NeuralSentimentTimeline.tsx",
-    1
-   ],
-   [
-    "src/components/conversational/intentHelpers.ts",
-    1
-   ],
-   [
-    "src/components/competitive/DailyMissions.tsx",
     1
    ]
   ]

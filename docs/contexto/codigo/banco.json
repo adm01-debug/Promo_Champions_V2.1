@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1034,
+ "migrations": 1035,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -409,6 +409,7 @@
   "count_reset_requests_24h",
   "create_activities_from_action_items",
   "create_agent_run",
+  "create_channel_credential",
   "create_version",
   "create_winloss_webhook_subscription",
   "data_subject_requests_guard_payload",

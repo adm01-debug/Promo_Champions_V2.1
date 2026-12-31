@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3b2de6ecfdd925d5cea1a82ace176cace08ceba1",
+  "commit": "920b7e417f0974a99eab6bced783cc28bde470f0",
   "branch": "main",
-  "data_commit": "2026-12-31T01:49:36-03:00",
+  "data_commit": "2026-12-31T02:54:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "920b7e4",
+    "data": "2026-12-31",
+    "assunto": "fix(banco): devolve ao repositorio a funcao create_channel_credential que so existia em producao (#1969)"
+   },
    {
     "sha": "3b2de6e",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "9c3480f",
     "data": "2026-12-30",
     "assunto": "fix(schema): schema.sql com os corpos novos das funcoes da #1932 (#1941)"
-   },
-   {
-    "sha": "2f7c9db",
-    "data": "2026-12-30",
-    "assunto": "feat(pedido): sinal e modo fiscal do Financeiro viajam no pedido.formalizado (#1940)"
    }
   ],
-  "arquivos_mudados_7d": 623,
+  "arquivos_mudados_7d": 626,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -242,15 +242,15 @@
     "mudancas": 11
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 10
+   },
+   {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 9
    },
    {
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5241,
+  "arquivos_total": 5244,
   "arquivos_codigo": 3628,
   "linhas_codigo": 594558,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1034,
+  "migrations": 1035,
   "cron_jobs": 81,
-  "testes": 841,
+  "testes": 842,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
