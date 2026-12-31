@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   LineChart,
@@ -82,15 +83,24 @@ const useSDRConversionEvolution = (period: PeriodFilter) => {
       if (!sdrs?.length) return { chartData: [], sdrs: [], overallAverage: 0 };
 
       // chunked-in-safe: salesperson_id agregado; not .in on high-card (falso-positivo do regex — filtro por data)
-      const { data: activities } = await supabase
-        .from('activities')
-        .select('salesperson_id, created_at, outcome')
-        .is('deleted_at', null)
-        .gte('created_at', startDate.toISOString())
-        .in(
-          'salesperson_id',
-          sdrs.map(s => s.id)
-        );
+      const activities = await fetchAllRows<{
+        salesperson_id: string | null;
+        created_at: string;
+        outcome: string | null;
+      }>(
+        (from, to) =>
+          supabase
+            .from('activities')
+            .select('salesperson_id, created_at, outcome')
+            .is('deleted_at', null)
+            .gte('created_at', startDate.toISOString())
+            .in(
+              'salesperson_id',
+              sdrs.map(s => s.id)
+            )
+            .range(from, to),
+        { label: 'SDRConversionEvolution/activities' },
+      );
       // chunked-in-safe: salesperson_id agregado; not .in on high-card
       const { data: sales } = await supabase
         .from('sales')
