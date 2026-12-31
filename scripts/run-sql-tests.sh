@@ -322,6 +322,14 @@ remote_checks() {
   echo "[sql-tests] remote — quote_to_sale_audit_failure_assertions.sql (falha de auditoria na conversao fica visivel)"
   remote_suite_psql quote_to_sale_audit_failure_assertions.sql --single-transaction || rc=1
 
+  # 31/12/2026: `public.create_channel_credential` existia so no banco de producao
+  # (nenhuma migration a criava; o schema.sql era retrato de la). A migration
+  # 20270378000000 devolve a funcao ao repo com o corpo de producao; a suite
+  # prende as duas guardas que ela carrega (segredo fora do jsonb da linha,
+  # visitante sem EXECUTE).
+  echo "[sql-tests] remote ? create_channel_credential_assertions.sql (canal multichannel grava segredo no cofre, nao na linha)"
+  remote_suite_psql create_channel_credential_assertions.sql --single-transaction || rc=1
+
   # Etapa 164 (auditoria 2026-12-26): 31 tabelas de public tem dado real e nao
   # tinham nenhuma suite. A suite cobre as invariantes que quebram o produto
   # quando violam: FK orfa, data no futuro, par de data invertido, score fora
