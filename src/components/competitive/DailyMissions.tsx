@@ -41,6 +41,17 @@ interface DailyMissionsProps {
 }
 
 const DailyMissionsComponent: FC<DailyMissionsProps> = ({ salespersonId, className }) => {
+  // O reset e a meia-noite local; antes a tela estampava '14h 22m' fixo para
+  // todo mundo (N016 da auditoria de 05/12).
+  const agora = new Date();
+  const meiaNoite = new Date(agora);
+  meiaNoite.setHours(24, 0, 0, 0);
+  const minutosRestantes = Math.max(
+    0,
+    Math.floor((meiaNoite.getTime() - agora.getTime()) / 60000)
+  );
+  const horasAteMeiaNoite = Math.floor(minutosRestantes / 60);
+  const minutosAteMeiaNoite = minutosRestantes % 60;
   const { missions, isLoading, claimXP, completedCount, totalCount } =
     useDailyMissions(salespersonId);
 
@@ -116,7 +127,7 @@ const DailyMissionsComponent: FC<DailyMissionsProps> = ({ salespersonId, classNa
                   <div className="flex items-center gap-2 mt-1">
                     <Clock className="size-3 text-muted-foreground/60" />
                     <span className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.2em]">
-                      Reseta em 14h 22m
+                      {`Reseta em ${horasAteMeiaNoite}h ${minutosAteMeiaNoite}m`}
                     </span>
                   </div>
                 </div>

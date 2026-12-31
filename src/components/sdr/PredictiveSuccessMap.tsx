@@ -10,6 +10,13 @@ import { supabase } from '@/integrations/supabase/client';
 export function PredictiveSuccessMap() {
   const { data: hourlySuccessData, isLoading } = useHourlySuccessProbability();
 
+  // O melhor horario sai do dado medido (useSDRMetrics.ts:280); antes a tela
+  // estampava '2.4k interacoes' e '+24% conversao esperada' fixos (N007).
+  const melhor =
+    hourlySuccessData?.reduce((prev, curr) =>
+      prev.probability >= curr.probability ? prev : curr
+    ) ?? null;
+
   const handleScheduleBlock = async () => {
     const bestHour = hourlySuccessData?.reduce((prev, current) =>
       prev.probability > current.probability ? prev : current
@@ -89,7 +96,7 @@ export function PredictiveSuccessMap() {
               <span className="text-xs font-medium">Melhores horários para hoje</span>
             </div>
             <span className="text-[10px] text-muted-foreground italic">
-              Baseado em 2.4k interações
+              Baseado em {hourlySuccessData?.length ?? 0} faixas de horário com chamadas
             </span>
           </div>
 
@@ -152,20 +159,13 @@ export function PredictiveSuccessMap() {
           </div>
           <p className="text-xs leading-relaxed text-foreground/80">
             Baseado em seus dados reais, o melhor horário para converter é às{' '}
-            <span className="font-bold text-primary">
-              {
-                hourlySuccessData?.reduce((prev, curr) =>
-                  prev.probability > curr.probability ? prev : curr
-                ).hour
-              }
-            </span>
-            .
+            <span className="font-bold text-primary">{melhor?.hour ?? '--:--'}</span>.
           </p>
           <div className="flex items-center gap-4 pt-1">
             <div className="flex items-center gap-1">
               <TrendingUp className="h-3 w-3 text-success" />
               <span className="text-[10px] text-success font-medium">
-                +24% conversão esperada
+                {melhor?.probability ?? 0}% de sucesso no melhor horário
               </span>
             </div>
             <Button
