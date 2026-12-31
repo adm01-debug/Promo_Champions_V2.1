@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1040,
+ "migrations": 1041,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -654,6 +654,7 @@
   "pedido_envio_parcial_fila",
   "pedido_envio_parcial_solicitar",
   "pedido_item_definir_gravacao",
+  "pedido_pode_produzir",
   "pedido_prazo_registrar",
   "pedido_quem_grava",
   "pedido_setores_gravar",
@@ -725,6 +726,7 @@
   "set_updated_at",
   "settle_performance_bets",
   "setup_sms_mfa",
+  "sinal_confirmar_por_evento",
   "snapshot_committee_coverage",
   "snapshot_engagement_score",
   "snapshot_race_daily",
@@ -1972,6 +1974,13 @@
    "evento": "insert",
    "tabela": "order_items",
    "funcao": "tg_supply_enqueue_from_order_item"
+  },
+  {
+   "nome": "orders_exige_sinal_e_modo_fiscal",
+   "quando": "before",
+   "evento": "insert or update of status",
+   "tabela": "orders",
+   "funcao": "private"
   },
   {
    "nome": "trg_confere_minimo_na_confirmacao",
@@ -31893,6 +31902,13 @@
      "default": "0",
      "ref": null
     },
+    "sinal_pago_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "sinal_percentual": {
      "tipo": "numeric(5,2)",
      "nn": false,
@@ -32056,6 +32072,7 @@
     "customer-success-360"
    ],
    "triggers": [
+    "orders_exige_sinal_e_modo_fiscal",
     "trg_confere_minimo_na_confirmacao",
     "trg_credit_enqueue_from_order",
     "trg_estorno_comissao_no_cancelamento",

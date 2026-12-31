@@ -11272,7 +11272,7 @@
     "CondicoesDoFinanceiroCard"
    ],
    "export_default": null,
-   "linhas": 79,
+   "linhas": 95,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
+  "commit": "968be4bb0f85f9b7bc82283270aeb0a605338ebb",
   "branch": "main",
-  "data_commit": "2026-12-31T20:25:47-03:00",
+  "data_commit": "2026-12-31T20:41:07-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "968be4b",
+    "data": "2026-12-31",
+    "assunto": "feat(pedido): barra a producao sem sinal pago e sem modo fiscal (E378) (#1974)"
+   },
    {
     "sha": "14a90ab",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "920b7e4",
     "data": "2026-12-31",
     "assunto": "fix(banco): devolve ao repositorio a funcao create_channel_credential que so existia em producao (#1969)"
-   },
-   {
-    "sha": "3b2de6e",
-    "data": "2026-12-31",
-    "assunto": "docs(garimpo): prova o destino real do e2e e mede a cobertura por perfil (#1968)"
    }
   ],
-  "arquivos_mudados_7d": 1022,
+  "arquivos_mudados_7d": 1025,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -230,6 +230,10 @@
     "mudancas": 13
    },
    {
+    "arquivo": "scripts/run-sql-tests.sh",
+    "mudancas": 12
+   },
+   {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 12
    },
@@ -239,10 +243,6 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 11
-   },
-   {
-    "arquivo": "scripts/run-sql-tests.sh",
     "mudancas": 11
    },
    {
@@ -270,11 +270,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
-    "mudancas": 8
+    "arquivo": "scripts/automation.config.json",
+    "mudancas": 7
    },
    {
-    "arquivo": "scripts/automation.config.json",
+    "arquivo": "src/hooks/orders/useOrder.ts",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
     "mudancas": 7
    },
    {
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/orders/useOrder.ts",
     "mudancas": 6
    }
   ],
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5286,
+  "arquivos_total": 5289,
   "arquivos_codigo": 3651,
-  "linhas_codigo": 596972,
+  "linhas_codigo": 597032,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 470,
-  "migrations": 1040,
+  "migrations": 1041,
   "cron_jobs": 81,
-  "testes": 862,
+  "testes": 863,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1634,
-   "linhas": 245261
+   "linhas": 245316
   },
   "src/config": {
    "arquivos": 7,
@@ -676,11 +676,11 @@
   },
   "src/hooks": {
    "arquivos": 797,
-   "linhas": 95430
+   "linhas": 95432
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29462
+   "linhas": 29465
   },
   "src/lib": {
    "arquivos": 184,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29048
+   "linhas": 29051
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

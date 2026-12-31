@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 862,
+ "total": 863,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -1676,12 +1676,12 @@
   {
    "arquivo": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
    "tipo": "unit",
-   "linhas": 51,
+   "linhas": 90,
    "testa": [
     "src/components/orders/CondicoesDoFinanceiroCard.tsx",
     "src/hooks/orders/useOrder.ts"
    ],
-   "casos": 5
+   "casos": 8
   },
   {
    "arquivo": "src/components/orders/DadosDosSetoresCard.test.tsx",
@@ -6943,6 +6943,7 @@
   "supabase/tests/sales_outbox_constraint_assertions.sql",
   "supabase/tests/sales_trigger_profile_assertions.sql",
   "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
+  "supabase/tests/sinal_e_modo_fiscal_travam_assertions.sql",
   "supabase/tests/situacao_da_conta_assertions.sql",
   "supabase/tests/supply_outbox_diagnostics.sql",
   "supabase/tests/supply_outbox_estado.sql",

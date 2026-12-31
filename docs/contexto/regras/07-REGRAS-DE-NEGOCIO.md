@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `14a90ab2ac` · branch `main` · 2026-12-31 23:26 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `968be4bb0f` · branch `main` · 2026-12-31 23:42 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -929,6 +929,11 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Função | Mensagem | Origem |
 |---|---|---|
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
+| `sinal_confirmar_por_evento` | [SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
+| `sinal_confirmar_por_evento` | [SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
 | `acesso_pode` | acesso_pode_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_pode` | acesso_pode_escopo_invalido: % | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_auditar` | auditoria_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
@@ -993,6 +998,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_envio_parcial_conferir` | [ITENS_INVALIDOS] Item repetido, de outro pedido ou com quantidade invalida. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [QUANTIDADE_MAIOR_QUE_O_SALDO] % tem saldo de % para envio. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial. | `supabase/schema.sql` |
+| `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
+| `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [PRAZO_INVALIDO] De 1 a 24 horas. | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [PEDIDO_NAO_ENCONTRADO] % | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [NAO_E_TESTE] O pedido % nao esta marcado como teste. | `supabase/schema.sql` |
@@ -1222,14 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
 | `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
 | `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
-| `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
-| `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
-| `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
-| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
-| `eventos_rota_testar` | origem_obrigatoria | `supabase/schema.sql` |
-| `eventos_rota_testar` | destino_inexistente: % | `supabase/schema.sql` |
-| … +250 linhas — lista completa em `context.json` | | |
+| … +257 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -5172,7 +5172,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5335 testes em 724 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5338 testes em 724 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5341,6 +5341,7 @@ _nenhum item encontrado_
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/orders/AlteracaoPedidoCard.test.tsx` | 9 | AlteracaoPedidoCard · manda só o que mudou e mostra o total novo antes de enviar · mostra até quando as áreas decidem e avisa quando passou · sem mudança, ou com quantidade apagada, não envia … |
+| `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 9 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/EnvioParcialCard.test.tsx` | 9 | EnvioParcialCard · só desconta do saldo o que foi autorizado · envia os itens escolhidos com o motivo · frete não é peça: não aparece na lista do que pode sair … |
 | `src/components/orders/PedirExcecaoComercial.test.tsx` | 9 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · pedido mínimo fala em orçamento, não em pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
@@ -5473,7 +5474,6 @@ _nenhum item encontrado_
 | `src/components/deal-workspace/InspecoesDePipelineCard.test.tsx` | 6 | InspecoesDePipelineCard · lista o histórico com snapshot, variação e próximos passos · mostra o estado vazio · mostra o erro da consulta … |
 | `src/components/engagement/MoodTrackerWidget.test.tsx` | 6 | MoodTrackerWidget · mostra que está verificando, sem dizer que já registrou · sem vendedor, avisa do cadastro e não consulta nem grava · com a consulta falhando, mostra o erro e permite tentar de novo … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
-| `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 6 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
 | … +424 linhas — lista completa em `context.json` | | |

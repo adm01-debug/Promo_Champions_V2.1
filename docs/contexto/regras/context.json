@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
+  "sha": "968be4bb0f85f9b7bc82283270aeb0a605338ebb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 23:26 UTC",
-  "files_total": 5291,
-  "code_files": 4821,
-  "code_lines": 699009
+  "generated_at": "2026-12-31 23:42 UTC",
+  "files_total": 5294,
+  "code_files": 4824,
+  "code_lines": 699755
  },
  "version": "1.3.2",
- "facts_hash": "7290d722c2f6f7a7",
+ "facts_hash": "501b51a2ec06f253",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1864,
    ".ts": 1684,
-   ".sql": 1170,
+   ".sql": 1173,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -26323,6 +26323,13 @@
      {
       "name": "sem_evento",
       "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "sinal_pago_em",
+      "type": "timestamp with time zone",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -64618,7 +64625,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -87092,6 +87099,7 @@
    "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
    "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
+   "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87189,6 +87197,7 @@
    "supabase/tests/sales_outbox_constraint_assertions.sql",
    "supabase/tests/sales_trigger_profile_assertions.sql",
    "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
+   "supabase/tests/sinal_e_modo_fiscal_travam_assertions.sql",
    "supabase/tests/situacao_da_conta_assertions.sql",
    "supabase/tests/supply_outbox_diagnostics.sql",
    "supabase/tests/supply_outbox_estado.sql",
@@ -87218,6 +87227,7 @@
    "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
+   "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103259,6 +103269,70 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -104767,6 +104841,70 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
    },
    {
     "kind": "grant",
@@ -118811,6 +118949,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pedido_prazo_registrar",
     "objkind": "function",
     "roles": "authenticated",
@@ -121231,9 +121385,50 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
    }
   ],
   "raises": [
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
    {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
@@ -121552,6 +121747,16 @@
    {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -122732,31 +122937,6 @@
    {
     "function": "eventos_rota_testar",
     "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
     "src": "supabase/schema.sql"
    },
    {
@@ -123983,6 +124163,31 @@
     "function": "get_dashboard_kpis",
     "msg": "not_authenticated",
     "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
    }
   ],
   "seed": [
@@ -124260,6 +124465,7 @@
    "column:orders.sem_evento": "Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica.",
    "column:order_items.pessoas": "Nomes do kit personalizado deste item: [{\"nome\",\"modelo\",\"tamanho\"}]. Vazio quando o item nao tem lista.",
    "column:order_items.grade_tamanhos": "Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou \"8 ao 12 anos\").",
+   "column:orders.sinal_pago_em": "Trava desfeita (20270389). O campo segue guardando quando o Financeiro confirmou o sinal.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -145980,7 +146186,7 @@
   {
    "module": "src/components",
    "files": 1634,
-   "lines": 245260,
+   "lines": 245315,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146329,7 +146535,7 @@
   {
    "module": "src/hooks",
    "files": 797,
-   "lines": 95430,
+   "lines": 95432,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -147882,8 +148088,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1040,
-   "lines": 111587,
+   "files": 1041,
+   "lines": 112020,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148000,8 +148206,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 104,
-   "lines": 11492,
+   "files": 105,
+   "lines": 11613,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148092,8 +148298,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 15,
-   "lines": 946,
+   "files": 16,
+   "lines": 1081,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148114,7 +148320,8 @@
     "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql",
     "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
     "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
-    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
+    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
    ]
   },
   {
@@ -223927,6 +224134,18 @@
     "name": "pedido sem análise de crédito não mostra o cartão"
    },
    {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "name": "sinal cobrado e ainda nao pago avisa que o pedido nao produz"
+   },
+   {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "name": "sinal confirmado mostra a data e nao avisa de trava"
+   },
+   {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "name": "sem modo fiscal avisa que o pedido nao produz"
+   },
+   {
     "file": "src/components/orders/DadosDosSetoresCard.test.tsx",
     "name": "DadosDosSetoresCard"
    },
@@ -266196,7 +266415,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -271053,6 +271272,31 @@
   },
   "db_raises": [
    {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -271370,6 +271614,16 @@
    {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -272550,31 +272804,6 @@
    {
     "function": "eventos_rota_testar",
     "msg": "destino_inexistente: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
     "src": "supabase/schema.sql"
    },
    {
@@ -273801,6 +274030,31 @@
     "function": "get_dashboard_kpis",
     "msg": "not_authenticated",
     "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
    }
   ],
   "db_generated": [
@@ -287484,6 +287738,7 @@
    "supabase/migrations/20270378000000_create_channel_credential_do_banco.sql",
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
+   "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -287527,6 +287782,7 @@
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
+   "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
@@ -303813,6 +304069,70 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "public, anon",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -305321,6 +305641,70 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.trava_de_producao_ligada",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/schema.sql"
    },
    {
     "kind": "grant",
@@ -319365,6 +319749,22 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pedido_prazo_registrar",
     "objkind": "function",
     "roles": "authenticated",
@@ -321785,6 +322185,22 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_tratador_do_sistema",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
    }
   ],
   "guards": [
@@ -343074,7 +343490,7 @@
   },
   "src/components/orders/CondicoesDoFinanceiroCard.test.tsx": {
    "path": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
-   "lines": 51,
+   "lines": 90,
    "is_test": true,
    "tests": [
     "condições definidas pelo Financeiro",
@@ -343082,12 +343498,15 @@
     "modo fiscal desconhecido aparece como a conferir",
     "pedido reprovado mostra o motivo",
     "aprovado no formato antigo diz que faltam as condições",
-    "pedido sem análise de crédito não mostra o cartão"
+    "pedido sem análise de crédito não mostra o cartão",
+    "sinal cobrado e ainda nao pago avisa que o pedido nao produz",
+    "sinal confirmado mostra a data e nao avisa de trava",
+    "sem modo fiscal avisa que o pedido nao produz"
    ]
   },
   "src/components/orders/CondicoesDoFinanceiroCard.tsx": {
    "path": "src/components/orders/CondicoesDoFinanceiroCard.tsx",
-   "lines": 79,
+   "lines": 95,
    "exports": [
     "function CondicoesDoFinanceiroCard"
    ]
@@ -373588,7 +374007,7 @@
   },
   "src/hooks/orders/useOrder.ts": {
    "path": "src/hooks/orders/useOrder.ts",
-   "lines": 112,
+   "lines": 114,
    "exports": [
     "interface OrderRow",
     "interface OrderItemRow",
@@ -423401,6 +423820,11 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql": {
+   "path": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+   "lines": 433,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424006,6 +424430,11 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/sinal_e_modo_fiscal_travam_assertions.sql": {
+   "path": "supabase/tests/sinal_e_modo_fiscal_travam_assertions.sql",
+   "lines": 121,
+   "is_test": true
+  },
   "supabase/tests/situacao_da_conta_assertions.sql": {
    "path": "supabase/tests/situacao_da_conta_assertions.sql",
    "lines": 61,
@@ -424274,6 +424703,11 @@
   "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql": {
    "path": "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "lines": 54,
+   "uses_service_role": true
+  },
+  "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql": {
+   "path": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+   "lines": 135,
    "uses_service_role": true
   },
   "tests/a11y/axe-sweep.spec.ts": {
@@ -426531,10 +426965,28 @@
   }
  },
  "git": {
-  "sha": "14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2",
+  "sha": "968be4bb0f85f9b7bc82283270aeb0a605338ebb",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "968be4b",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(pedido): barra a producao sem sinal pago e sem modo fiscal (E378) (#1974)",
+    "files": [
+     "scripts/db-audit/versoes-ja-aplicadas.json",
+     "scripts/run-sql-tests.sh",
+     "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+     "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+     "src/hooks/orders/useOrder.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+     "supabase/schema.sql",
+     "supabase/tests/sinal_e_modo_fiscal_travam_assertions.sql",
+     "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+    ]
+   },
    {
     "sha": "14a90ab",
     "date": "2026-12-31",
@@ -427273,26 +427725,24 @@
      "src/components/sdr/PredictiveSuccessMap.tsx",
      "src/hooks/useSDRMetrics.ts"
     ]
-   },
-   {
-    "sha": "6e8dd1f",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)",
-    "files": [
-     "src/components/pipeline/DealCard.tsx",
-     "src/hooks/usePipeline.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    6
+    7
    ],
    [
     "inventario/estado/rotas.json",
     4
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    3
+   ],
+   [
+    "scripts/db-audit/versoes-ja-aplicadas.json",
+    2
    ],
    [
     "src/components/competitive/ActivityHeatmap.tsx",
@@ -427343,27 +427793,19 @@
     2
    ],
    [
-    "scripts/run-sql-tests.sh",
-    2
-   ],
-   [
-    "docs/auditoria-design/PLANO-150.md",
+    "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
     1
    ],
    [
-    "src/components/achievements/StreakRanking.tsx",
+    "src/components/orders/CondicoesDoFinanceiroCard.tsx",
     1
    ],
    [
-    "src/components/achievements/TeamAchievementStats.tsx",
+    "src/hooks/orders/useOrder.ts",
     1
    ],
    [
-    "src/components/activities/ActivityItemRow.tsx",
-    1
-   ],
-   [
-    "src/components/activities/ActivityList.tsx",
+    "src/integrations/supabase/types.ts",
     1
    ]
   ]
