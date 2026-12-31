@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { chunkedIn } from '@/lib/supabase/chunkedIn';
+import { fetchAllRows } from '@/lib/supabase/fetchAllRows';
 
 interface LeadScoreFactors {
   companySize: number;
@@ -62,10 +63,17 @@ export const useLeadScoring = (leadId?: string) => {
     queryKey: ['lead-scoring', leadId],
     queryFn: async (): Promise<ScoredLead[]> => {
       // Get clients
-      const { data: trends } = await supabase
-        .from('lead_score_history')
-        .select('sale_id, score, recorded_at')
-        .order('recorded_at', { ascending: true });
+      // lead_score_history passa de 2.000 linhas: sem paginar, o PostgREST corta
+      // em 1.000 e os leads mais recentes ficam sem nenhum ponto de tendencia.
+      const trends = await fetchAllRows<{ sale_id: string; score: number; recorded_at: string }>(
+        (from, to) =>
+          supabase
+            .from('lead_score_history')
+            .select('sale_id, score, recorded_at')
+            .order('recorded_at', { ascending: true })
+            .range(from, to),
+        { label: 'useLeadScoring/lead_score_history' }
+      );
       const trendMap = new Map<string, number[]>();
       (trends || []).forEach(t => {
         const existing = trendMap.get(t.sale_id) || [];
