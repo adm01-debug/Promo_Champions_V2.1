@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4fcadd3413` · branch `main` · 2026-12-31 02:43 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ccd0263078` · branch `main` · 2026-12-31 03:27 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -316,11 +316,11 @@
 | `private.progressive_goal_sales` | enabled | — | — | — | — |
 | `private.territorios_antes_20270348` | enabled | — | — | — | — |
 | `private.vendedor_dp` | enabled | — | — | — | — |
-| … +196 linhas — lista completa em `context.json` | | | | | |
+| … +197 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 560 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 561 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/receive-design-sync/index.ts`
 - `supabase/functions/receive-quote-sync/index.ts`
 - `supabase/functions/receive-quote-sync/reaberto_test.ts`
-- … +410 (lista completa em `context.json`)
+- … +411 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1245,7 +1245,8 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | all | `resultado` |
 | grant | anon, authenticated | execute | `get_embedded_report_by_token`, `get_current_salesperson_id`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `indicadores_360_champions`, `pg_temp` |
 | grant | anon, authenticated | select | `race_spectator_view`, `mv_competitive_ranking`, `race_spectator_view` |
-| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir` |
+| grant | anon, authenticated, service_role | all | `r` |
+| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir`, `pg_temp.tenta` |
 | grant | authenticated | all | `ids`, `resposta` |
 | grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +490 |
 | grant | authenticated | insert | `email_opt_outs` |

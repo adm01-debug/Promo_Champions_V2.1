@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)",
    "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)",
    "fix(conversacional): recomendação da objeção usa a categoria real (#1965)",
    "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)",
-   "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)",
-   "docs(garimpo): veredito da #1957 e da #1960 (F1 fecha sem sem-veredito) (#1966)"
+   "fix(pipeline): tarja do card mostra o closer real, não texto fixo (#1962)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

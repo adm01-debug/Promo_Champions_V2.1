@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `4fcadd34133b53a2a4ce72ef0b31eb45eaaa7611` (2026-12-30T23:42:24-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `ccd026307859bd456f2fd5ce7cd50a1f4dc56d34` (2026-12-31T00:26:39-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -14,7 +14,7 @@ Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR
 Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua tarefa; não carregue tudo.
 
 ## Stack
-- linguagens: TypeScript (3526), SQL (1149), Markdown (320), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
+- linguagens: TypeScript (3526), SQL (1150), Markdown (320), JavaScript (98), JSON (41), YAML (37), Shell (8), Python (6)
 - linguagem_principal: TypeScript
 - framework: React
 - backend_http: n/d
@@ -34,7 +34,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 ## Números
 | item | qtd |
 |---|---|
-| arquivos_total | 5240 |
+| arquivos_total | 5241 |
 | arquivos_codigo | 3628 |
 | linhas_codigo | 594558 |
 | rotas | 189 |
@@ -48,7 +48,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 | tabelas | 470 |
 | migrations | 1034 |
 | cron_jobs | 81 |
-| testes | 840 |
+| testes | 841 |
 | workflows | 35 |
 | scripts | 91 |
 | docs_md | 320 |
@@ -683,8 +683,8 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 36720 nós · 103484 arestas · 1713 comunidades · grafo do commit `4fcadd34`
-- comunidades maiores: schema.sql (1263), Card (998), Button (841), vitest (633), public (619), Parcial (501) (495), @tanstack/react-query (447), public.sales (441), getCorsHeaders (401), Índice (394), public.salespeople (391), Badge (387)
+- 36723 nós · 103488 arestas · 1723 comunidades · grafo do commit `ccd02630`
+- comunidades maiores: schema.sql (1346), public.salespeople (681), public (611), public.sales (515), CardContent (514), Parcial (501) (495), Badge (463), getCorsHeaders (419), lucide-react (400), cn (397), Índice (394), SelectContent (358)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
@@ -892,6 +892,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-31 `ccd0263` test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)
 - 2026-12-30 `4fcadd3` fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)
 - 2026-12-30 `6fc14cb` fix(conversacional): recomendação da objeção usa a categoria real (#1965)
 - 2026-12-30 `4db5984` fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)
@@ -906,7 +907,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-30 `a0d4af8` chore(types): sincroniza types.ts com o banco oficial [auto] (#1955)
 - 2026-12-30 `77956b2` feat(eventos): destino do Finance para pedido formalizado nasce desligado (#1952)
 - 2026-12-30 `ca0d671` chore(types): sincroniza types.ts com o banco oficial [auto] (#1954)
-- 2026-12-30 `23f674f` feat(db): nomes e tamanhos do kit no pedido, depois da data do evento (#1951)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

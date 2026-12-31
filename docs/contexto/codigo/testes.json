@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 840,
+ "total": 841,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -6818,6 +6818,7 @@
   "supabase/tests/sync_weekly_xp_assertions.sql",
   "supabase/tests/telas_so_dado_real_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
+  "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
   "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
   "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
   "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",

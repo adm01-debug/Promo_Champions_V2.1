@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4fcadd34133b53a2a4ce72ef0b31eb45eaaa7611",
+  "commit": "ccd026307859bd456f2fd5ce7cd50a1f4dc56d34",
   "branch": "main",
-  "data_commit": "2026-12-30T23:42:24-03:00",
+  "data_commit": "2026-12-31T00:26:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "ccd0263",
+    "data": "2026-12-31",
+    "assunto": "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)"
+   },
    {
     "sha": "4fcadd3",
     "data": "2026-12-30",
@@ -126,14 +131,9 @@
     "sha": "80cfa0b",
     "data": "2026-12-30",
     "assunto": "test(envio-parcial): prova que a autorizacao avisa a Logistica uma vez so (#1938)"
-   },
-   {
-    "sha": "8295fba",
-    "data": "2026-12-30",
-    "assunto": "chore(comissao): tira a taxa local do vendedor do caminho da comissao (E264) (#1939)"
    }
   ],
-  "arquivos_mudados_7d": 622,
+  "arquivos_mudados_7d": 623,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5240,
+  "arquivos_total": 5241,
   "arquivos_codigo": 3628,
   "linhas_codigo": 594558,
   "rotas": 189,
@@ -332,7 +332,7 @@
   "tabelas": 470,
   "migrations": 1034,
   "cron_jobs": 81,
-  "testes": 840,
+  "testes": 841,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 320
