@@ -101,7 +101,7 @@ export function TeamGoalProgress({
         <div className="space-y-4 animate-fade-in relative">
           <div className="flex items-end justify-between">
             <div className="relative group/price">
-              <p className="text-4xl sm:text-5xl font-display font-black tracking-tighter gradient-text drop-shadow-sm group-hover/price:scale-105 transition-transform duration-300">
+              <p className="text-metric-lg gradient-text drop-shadow-sm group-hover/price:scale-105 transition-transform duration-300">
                 {formatBRL(totalSales)}
               </p>
               <div className="flex items-center gap-3 mt-1 px-3 py-1 rounded-full bg-muted/20 border border-border/10 w-fit">
@@ -120,7 +120,7 @@ export function TeamGoalProgress({
                   Elite
                 </span>
               </div>
-              <p className="text-4xl font-display font-black tracking-tighter text-foreground italic leading-none">
+              <p className="text-metric-lg text-foreground italic">
                 {semMeta ? (
                   <span className="text-base not-italic normal-case tracking-normal text-muted-foreground">
                     Meta não lançada

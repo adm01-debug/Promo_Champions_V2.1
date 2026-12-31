@@ -253,7 +253,7 @@ function ProfileHero({
         <div className="relative">
           <Avatar className="h-32 w-32 border-4 border-primary shadow-xl shadow-primary/20 ring-4 ring-primary/10">
             <AvatarImage src={profile?.avatar_url || undefined} />
-            <AvatarFallback className="text-4xl font-bold bg-primary/20">
+            <AvatarFallback className="text-3xl font-bold bg-primary/20">
               {profile?.name?.[0]}
             </AvatarFallback>
           </Avatar>

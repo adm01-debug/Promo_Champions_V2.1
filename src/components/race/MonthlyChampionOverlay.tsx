@@ -119,7 +119,7 @@ export function MonthlyChampionOverlay({ roleType, onPlaySound }: Props) {
               initial={{ scale: 0.7, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.2, type: 'spring' }}
-              className="font-display text-3xl md:text-4xl font-black text-amber-950 mt-2"
+              className="text-page-title text-amber-950 mt-2"
             >
               🏆 CAMPEÃO DO MÊS 🏆
             </motion.h2>

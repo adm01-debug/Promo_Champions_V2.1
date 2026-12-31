@@ -89,7 +89,7 @@ export const StatCard = ({
         <p
           className={cn(
             'font-black tracking-tighter',
-            isHero ? 'text-4xl sm:text-5xl lg:text-6xl' : 'text-2xl',
+            isHero ? 'text-metric-lg' : 'text-2xl',
             variant === 'primary' && 'gradient-text'
           )}
         >

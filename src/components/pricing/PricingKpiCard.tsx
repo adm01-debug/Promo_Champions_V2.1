@@ -101,7 +101,7 @@ export function PricingKpiCard({
           <div className="flex flex-col relative">
             <div
               className={cn(
-                'text-4xl font-black font-display tracking-tight drop-shadow-sm',
+                'text-3xl leading-none font-black font-display tracking-tight drop-shadow-sm',
                 accent
               )}
             >

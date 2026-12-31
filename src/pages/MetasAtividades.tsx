@@ -252,7 +252,7 @@ export default function MetasAtividades() {
                     </div>
 
                     <div className="relative">
-                      <h1 className="text-6xl sm:text-8xl font-display font-black tracking-tighter gradient-text uppercase italic leading-none filter drop-shadow-glow transition-all duration-700 group-hover/arena-header:scale-[1.02] flex items-center gap-4">
+                      <h1 className="text-page-title font-black tracking-tighter gradient-text uppercase italic filter drop-shadow-glow transition-all duration-700 group-hover/arena-header:scale-[1.02] flex items-center gap-4">
                         Arena de Atividades
                         <div
                           className="hidden sm:flex items-center justify-center h-20 w-20 rounded-full border-4 border-primary/20 border-t-primary animate-spin-slow p-1 relative shadow-glow-primary/20"
@@ -327,7 +327,7 @@ export default function MetasAtividades() {
                                     funcao. Virar botao poria um item inutil na
                                     ordem de tabulacao. */}
                                 <span
-                                  className="text-5xl font-display font-black text-foreground leading-none tracking-tighter drop-shadow-glow cursor-pointer hover:scale-110 transition-transform select-none active:scale-95"
+                                  className="text-metric-lg font-black text-foreground tracking-tighter drop-shadow-glow cursor-pointer hover:scale-110 transition-transform select-none active:scale-95"
                                   onClick={e => handleStatInteraction(e, 'ritmo')}
                                   onMouseEnter={e => {
                                     const rect = (
@@ -418,7 +418,7 @@ export default function MetasAtividades() {
                             <div className="flex items-baseline gap-3 mb-2">
                               <p
                                 className={cn(
-                                  'text-6xl font-display font-black tracking-tighter leading-none drop-shadow-glow',
+                                  'text-3xl font-display font-black tracking-tighter leading-none drop-shadow-glow',
                                   stat.color
                                 )}
                               >

@@ -131,7 +131,7 @@ export const PredictiveScenarioPlanner = () => {
                 <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
                   Receita Trimestral Projetada
                 </p>
-                <div className="text-5xl font-black text-primary tracking-tighter">
+                <div className="text-metric-lg text-primary">
                   {formatBRL(projectedRevenue)}
                 </div>
                 <div className="flex items-center gap-2 text-success font-bold">

@@ -100,7 +100,7 @@ export const DashboardHeader = () => {
               </span>
               <div className="h-px w-8 bg-primary/20" />
             </div>
-            <h1 className="text-page-title sm:text-4xl uppercase text-foreground">
+            <h1 className="text-page-title uppercase text-foreground">
               {greeting},{' '}
               <span
                 className="text-primary bg-clip-text text-transparent bg-linear-to-r from-primary via-primary-glow to-primary animate-pulse"

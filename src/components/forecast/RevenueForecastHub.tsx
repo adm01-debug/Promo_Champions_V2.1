@@ -479,7 +479,7 @@ function ForecastKpiCard({
             <CountUp
               value={value}
               isCompact
-              className="text-4xl font-black font-display tracking-tighter"
+              className="text-metric-lg font-black tracking-tighter"
             />
           </div>
           {subtitle && (

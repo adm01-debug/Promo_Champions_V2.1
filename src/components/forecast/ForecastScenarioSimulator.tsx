@@ -182,7 +182,7 @@ export const ForecastScenarioSimulator = ({ baseForecast }: Props) => {
                     className="flex items-baseline gap-2"
                   >
                     <span className="text-2xl font-black opacity-20">R$</span>
-                    <span className="text-5xl font-black font-display tracking-tighter text-foreground tabular-nums">
+                    <span className="text-metric-lg text-foreground">
                       {formatCompactBRL(simulatedForecast).replace('R$', '').trim()}
                     </span>
                   </motion.div>

@@ -692,7 +692,7 @@ Escolhidas por: defeito visível agora, risco baixo e por destravar o resto.
 - **Aceite:** grep -rnoE '\b((sm|md|lg|xl|2xl):)?text-(4xl|5xl|6xl|7xl|8xl|9xl)\b' src --include=_.tsx --include=_.ts | grep -v 'auth/AuthBrandPanel\|reporting/EmbeddedReportView' | wc -l -> 0
 - **Impacto:** A · **Esforço:** M · **Risco:** M
 - **Depende de:** E045
-- **Status:** [ ]
+- **Status:** [x] feita em 2026-12-31 (LiveScoreboard mantém 36px só no modo TV)
 
 ### E047 — Reduzir os titulos e numeros gigantes de /metas-atividades e dos cenarios
 

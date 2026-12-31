@@ -152,7 +152,7 @@ export function TeamAchievementStats() {
                 <div className="text-right">
                   <div className="flex items-center gap-2 text-rank-gold justify-end">
                     <Flame className="h-8 w-8 animate-fire-pulse" />
-                    <span className="text-5xl font-display font-black tracking-tighter drop-shadow-glow">
+                    <span className="text-metric-lg font-black tracking-tighter drop-shadow-glow">
                       {stats.teamBestStreak}
                     </span>
                   </div>
