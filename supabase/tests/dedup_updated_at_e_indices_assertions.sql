@@ -4,21 +4,7 @@
 -- Medido no catalogo completo: 32 tabelas tinham gatilho de `updated_at`
 -- duplicado (34 gatilhos excedentes) e 27 grupos de indice tinham `indexdef`
 -- identico. Depois da migration `20261219570000` nao sobra nenhum par.
--- `pre-migration:` devolve 0 quando o banco ja esta normalizado.
 
--- pre-migration: SELECT CASE WHEN (
---   SELECT count(*) FROM (
---     SELECT c.relname FROM pg_trigger t
---     JOIN pg_class c ON c.oid = t.tgrelid
---     JOIN pg_namespace n ON n.oid = c.relnamespace
---     JOIN pg_proc p ON p.oid = t.tgfoid
---     WHERE NOT t.tgisinternal AND n.nspname = 'public' AND p.prosrc ILIKE '%updated_at%'
---     GROUP BY 1, t.tgtype, md5(regexp_replace(
---       replace(replace(lower(regexp_replace(p.prosrc, '\s+', '', 'g')),
---               'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'))
---     HAVING count(*) > 1
---   ) x
--- ) > 0 THEN 1 ELSE 0 END;
 
 -- (1) Nenhuma tabela pode ter dois gatilho de `updated_at`. As funcoes diferem
 --     so na redacao (`now()` vs `CURRENT_TIMESTAMP`, `=` vs `:=`), entao a

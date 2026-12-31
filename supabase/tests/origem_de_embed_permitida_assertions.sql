@@ -1,7 +1,4 @@
--- pre-migration: SELECT CASE WHEN EXISTS (
---   SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
---   WHERE n.nspname = 'public' AND p.proname = 'origem_de_embed_permitida'
--- ) THEN 1 ELSE 0 END
+-- pre-migration: SELECT (EXISTS (SELECT 1 FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND proname = 'origem_de_embed_permitida'))::int
 --
 -- EXP-01: a tela "Relatórios Personalizados > Links" promete restringir o link
 -- a uma lista de domínios (embedded_report_tokens.allowed_domains) e, até
