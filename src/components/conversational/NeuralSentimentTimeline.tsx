@@ -23,6 +23,24 @@ import { Badge } from '@/components/ui/badge';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
+// O que dizer em cada tipo de objecao. A categoria vem de
+// `objections_summary` (Objection.category); antes a tela repetia a mesma
+// recomendacao financeira ("plano trimestral com 12% off") para qualquer
+// objecao, inclusive prazo e concorrencia (N006 da auditoria de 05/12).
+const RECOMENDACAO_POR_CATEGORIA: Record<Objection['category'], string> = {
+  preço:
+    'Objeção de preço. Reforce o retorno esperado e a comparação com o custo de não resolver o problema antes de mexer no valor.',
+  timing:
+    'Objeção de prazo. Combine uma data concreta para retomar e deixe registrado o que precisa acontecer até lá.',
+  autoridade:
+    'Objeção de autoridade. Peça o nome de quem decide junto e proponha uma conversa com essa pessoa.',
+  necessidade:
+    'Objeção de necessidade. Volte ao problema que o cliente descreveu e ao custo de continuar assim.',
+  concorrência:
+    'Objeção de concorrência. Peça o que pesa na escolha e responda só nos pontos em que você ganha.',
+  outro: 'Registre a objeção com as palavras do cliente e combine o próximo passo.',
+};
+
 interface Props {
   recordingId: string;
 }
@@ -181,9 +199,11 @@ export const NeuralSentimentTimeline = ({ recordingId }: Props) => {
                             <Zap className="size-2.5" /> Neural Recommendation
                           </p>
                           <p className="text-[10px] text-white/80 font-medium">
-                            O cliente demonstra hesitação financeira.{' '}
-                            <strong>Sugestão:</strong> Foque na "Proteção de Margem" e
-                            ofereça o plano trimestral antecipado com 12% off.
+                            {
+                              RECOMENDACAO_POR_CATEGORIA[
+                                intent.objection_category ?? 'outro'
+                              ]
+                            }
                           </p>
                         </div>
                       )}
