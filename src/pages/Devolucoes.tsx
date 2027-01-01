@@ -108,7 +108,11 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
             ) : pedidos.isError ? (
               <div role="alert" className="space-y-2 text-sm">
                 <p className="text-destructive">Não foi possível carregar os pedidos.</p>
-                <Button size="sm" variant="outline" onClick={() => void pedidos.refetch()}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void pedidos.refetch()}
+                >
                   Tentar de novo
                 </Button>
               </div>
@@ -147,8 +151,14 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
             {itensPedido.isLoading && <Skeleton className="h-16 w-full" />}
             {itensPedido.isError && (
               <div role="alert" className="space-y-2 text-sm">
-                <p className="text-destructive">Não foi possível carregar os itens do pedido.</p>
-                <Button size="sm" variant="outline" onClick={() => void itensPedido.refetch()}>
+                <p className="text-destructive">
+                  Não foi possível carregar os itens do pedido.
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void itensPedido.refetch()}
+                >
                   Tentar de novo
                 </Button>
               </div>
@@ -157,10 +167,15 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
               <p className="text-sm text-muted-foreground">Este pedido não tem itens.</p>
             )}
             {(itensPedido.data ?? []).map(item => (
-              <div key={item.id} className="flex items-center gap-3 rounded-md border p-2 text-sm">
+              <div
+                key={item.id}
+                className="flex items-center gap-3 rounded-md border p-2 text-sm"
+              >
                 <span className="flex-1">
                   {item.product_name}{' '}
-                  <span className="text-muted-foreground">({item.quantity} no pedido)</span>
+                  <span className="text-muted-foreground">
+                    ({item.quantity} no pedido)
+                  </span>
                 </span>
                 <Label htmlFor={`qtd-${item.id}`} className="sr-only">
                   Quantidade de {item.product_name}
@@ -295,7 +310,9 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
             ? `Desfecho: ${ROTULO_DESFECHO[c.desfecho ?? ''] ?? c.desfecho ?? 'encerrado'}`
             : 'Em acompanhamento'}
         </Badge>
-        <span className="text-muted-foreground">Aberto em {formatarQuando(c.aberto_em)}</span>
+        <span className="text-muted-foreground">
+          Aberto em {formatarQuando(c.aberto_em)}
+        </span>
       </div>
 
       <div>
@@ -312,9 +329,8 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
 
       <div className="grid gap-3 md:grid-cols-3">
         {FRENTES.map(frente => {
-          const dados = (c.frentes ?? []).find(
-            f => f.frente === frente
-          ) as CasoDevolucao['frentes'][number] | undefined;
+          const dados = (c.frentes ?? []).find(f => f.frente === frente) as
+            CasoDevolucao['frentes'][number] | undefined;
           return dados ? (
             <FrenteDoCaso key={frente} casoId={c.id} frente={dados} />
           ) : (
@@ -331,7 +347,8 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
           <ul className="space-y-1 text-xs text-muted-foreground">
             {c.historico.map((h, i) => (
               <li key={`${h.quando}-${i}`}>
-                {formatarQuando(h.quando)} - {h.frente ? `${ROTULO_FRENTE[h.frente]}: ` : ''}
+                {formatarQuando(h.quando)} -{' '}
+                {h.frente ? `${ROTULO_FRENTE[h.frente]}: ` : ''}
                 {h.de ? `${h.de} -> ${h.para}` : h.para}
                 {h.observacao ? ` (${h.observacao})` : ''}
               </li>

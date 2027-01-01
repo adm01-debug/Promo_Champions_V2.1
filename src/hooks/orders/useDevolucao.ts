@@ -111,7 +111,8 @@ export function textoDaRecusa(e: unknown): string {
   }
   const [, codigo, texto] = recusa;
   const conhecidas: Record<string, string> = {
-    DESATUALIZADO: 'Alguém atualizou este caso antes. Recarregue para ver a situação atual.',
+    DESATUALIZADO:
+      'Alguém atualizou este caso antes. Recarregue para ver a situação atual.',
     CASO_ENCERRADO: 'Este caso já foi encerrado.',
     CASO_ABERTO: 'Este pedido já tem um caso deste tipo em aberto.',
     TIPO_INVALIDO: 'Escolha devolução ou troca.',
@@ -131,7 +132,10 @@ export function useCasosDevolucao(orderId?: string) {
     queryKey: [...CHAVE, 'lista', orderId ?? 'todos'],
     queryFn: async (): Promise<CasoDevolucao[]> => {
       const { data, error } = await supabase
-        .rpc('devolucao_listar' as never, (orderId ? { p_order_id: orderId } : {}) as never)
+        .rpc(
+          'devolucao_listar' as never,
+          (orderId ? { p_order_id: orderId } : {}) as never
+        )
         .returns<CasoDevolucao[]>();
       if (error) throw error;
       return data ?? [];
@@ -213,20 +217,26 @@ export function useAbrirDevolucao() {
   return useMutation({
     mutationFn: async (v: AberturaDeCaso): Promise<CasoAberto> => {
       const { data, error } = await supabase
-        .rpc('devolucao_abrir' as never, {
-          p_order_id: v.orderId,
-          p_tipo: v.tipo,
-          p_itens: toJson(v.itens),
-          p_motivo: v.motivo,
-          p_chave_envio: v.chaveEnvio,
-        } as never)
+        .rpc(
+          'devolucao_abrir' as never,
+          {
+            p_order_id: v.orderId,
+            p_tipo: v.tipo,
+            p_itens: toJson(v.itens),
+            p_motivo: v.motivo,
+            p_chave_envio: v.chaveEnvio,
+          } as never
+        )
         .returns<CasoAberto[]>();
       if (error) throw error;
       const caso = data?.[0];
       if (!caso) throw new Error('O caso não foi registrado.');
       return caso;
     },
-    onSuccess: caso => toast.success(caso.ja_existia ? 'Este caso já estava registrado' : 'Caso registrado'),
+    onSuccess: caso =>
+      toast.success(
+        caso.ja_existia ? 'Este caso já estava registrado' : 'Caso registrado'
+      ),
     onError: e => toast.error(textoDaRecusa(e)),
     onSettled: () => invalida(qc),
   });
@@ -245,13 +255,16 @@ export function useMudarSituacaoDaFrente() {
   return useMutation({
     mutationFn: async (v: MudancaNaFrente) => {
       const { data, error } = await supabase
-        .rpc('devolucao_mudar_situacao' as never, {
-          p_caso_id: v.casoId,
-          p_frente: v.frente,
-          p_para: v.para,
-          p_versao: v.versao,
-          p_observacao: v.observacao ?? null,
-        } as never)
+        .rpc(
+          'devolucao_mudar_situacao' as never,
+          {
+            p_caso_id: v.casoId,
+            p_frente: v.frente,
+            p_para: v.para,
+            p_versao: v.versao,
+            p_observacao: v.observacao ?? null,
+          } as never
+        )
         .returns<Record<string, Json>>();
       if (error) throw error;
       return parseRow<{

@@ -1,4 +1,3 @@
-
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
@@ -7,7 +6,11 @@ import Devolucoes from './Devolucoes';
 import { allowConsoleError } from '@/test/consoleGuard';
 
 // Radix Select mexe no DOM fora do act do Testing Library; estes dois helpers fecham o act.
-const escolhe = async (pessoa: ReturnType<typeof userEvent.setup>, campo: string, opcao: string) => {
+const escolhe = async (
+  pessoa: ReturnType<typeof userEvent.setup>,
+  campo: string,
+  opcao: string
+) => {
   await pessoa.click(screen.getByRole('combobox', { name: campo }));
   await pessoa.click(await screen.findByRole('option', { name: opcao }));
   await act(async () => {});
@@ -34,7 +37,15 @@ const estado = vi.hoisted(() => ({
 }));
 const dados = vi.hoisted(() => ({
   casos: [] as unknown[],
-  pedidos: [{ id: 'p1', order_number: '1042', status: 'aprovado', created_at: '2026-12-01T10:00:00Z', total: 100 }],
+  pedidos: [
+    {
+      id: 'p1',
+      order_number: '1042',
+      status: 'aprovado',
+      created_at: '2026-12-01T10:00:00Z',
+      total: 100,
+    },
+  ],
   itens: [
     { id: 'i1', product_name: 'Caneca', quantity: 5 },
     { id: 'i2', product_name: 'Camiseta', quantity: 3 },
@@ -44,7 +55,8 @@ const dados = vi.hoisted(() => ({
 const mista = vi.hoisted(() => ({ pendendo: false }));
 
 const q = (e: Estado, refetch: () => void, data: unknown) => {
-  if (e === 'carregando') return { data: undefined, isLoading: true, isError: false, refetch };
+  if (e === 'carregando')
+    return { data: undefined, isLoading: true, isError: false, refetch };
   if (e === 'erro') return { data: undefined, isLoading: false, isError: true, refetch };
   return { data, isLoading: false, isError: false, refetch };
 };
@@ -53,10 +65,18 @@ vi.mock('@/hooks/orders/useDevolucao', async original => {
   const real = await original<typeof import('@/hooks/orders/useDevolucao')>();
   return {
     ...real,
-    useCasosDevolucao: () => q(estado.casos, estado.refetchCasos, estado.casos === 'vazio' ? [] : dados.casos),
-    useCasoDevolucao: (id: string | undefined) => q(estado.detalhe, estado.refetchDetalhe, id ? dados.detalhe : null),
-    usePedidosParaDevolucao: () => q(estado.pedidos, estado.refetchPedidos, estado.pedidos === 'ok' ? dados.pedidos : []),
-    useItensDoPedido: (id: string | undefined) => q(estado.itens, estado.refetchItens, id ? dados.itens : []),
+    useCasosDevolucao: () =>
+      q(estado.casos, estado.refetchCasos, estado.casos === 'vazio' ? [] : dados.casos),
+    useCasoDevolucao: (id: string | undefined) =>
+      q(estado.detalhe, estado.refetchDetalhe, id ? dados.detalhe : null),
+    usePedidosParaDevolucao: () =>
+      q(
+        estado.pedidos,
+        estado.refetchPedidos,
+        estado.pedidos === 'ok' ? dados.pedidos : []
+      ),
+    useItensDoPedido: (id: string | undefined) =>
+      q(estado.itens, estado.refetchItens, id ? dados.itens : []),
     useAbrirDevolucao: () => ({ mutate: abrir, isPending: mista.pendendo }),
     useMudarSituacaoDaFrente: () => ({ mutate: mudar, isPending: mista.pendendo }),
   };
@@ -72,7 +92,12 @@ const abre = () => {
   return { ...userEvent.setup(), unmount: montada.unmount };
 };
 
-type FrenteFake = { frente: string; situacao: string; observacao: string | null; versao: number };
+type FrenteFake = {
+  frente: string;
+  situacao: string;
+  observacao: string | null;
+  versao: number;
+};
 const frentesPadrao = (): FrenteFake[] => [
   { frente: 'logistica', situacao: 'pendente', observacao: null, versao: 1 },
   { frente: 'nota', situacao: 'pendente', observacao: null, versao: 1 },
@@ -151,7 +176,9 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await screen.findByText('Camiseta');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Informe a quantidade de pelo menos um item.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Informe a quantidade de pelo menos um item.'
+    );
 
     await pessoa.type(screen.getByLabelText('Quantidade de Camiseta'), '2');
     await pessoa.clear(screen.getByLabelText('Motivo'));
@@ -164,7 +191,9 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await pessoa.clear(screen.getByLabelText('Quantidade de Camiseta'));
     await pessoa.type(screen.getByLabelText('Quantidade de Camiseta'), '9');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Quantidade maior que a do pedido.');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Quantidade maior que a do pedido.'
+    );
     expect(abrir).not.toHaveBeenCalled();
   });
 
@@ -215,8 +244,20 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     dados.casos = [caso({ historico: undefined })];
     dados.detalhe = caso({
       historico: [
-        { frente: null, de: null, para: 'aberta', quando: '2026-12-02T12:00:00Z', observacao: 'Caso aberto' },
-        { frente: 'logistica', de: 'pendente', para: 'em_andamento', quando: '2026-12-02T13:00:00Z', observacao: 'Coleta agendada' },
+        {
+          frente: null,
+          de: null,
+          para: 'aberta',
+          quando: '2026-12-02T12:00:00Z',
+          observacao: 'Caso aberto',
+        },
+        {
+          frente: 'logistica',
+          de: 'pendente',
+          para: 'em_andamento',
+          quando: '2026-12-02T13:00:00Z',
+          observacao: 'Coleta agendada',
+        },
       ],
     });
     const pessoa = abre();
@@ -249,7 +290,9 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     expect(screen.getAllByText('Log\u00edstica').length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Cancelar frente' })).toHaveLength(2);
     expect(screen.queryByLabelText('Observa\u00e7\u00e3o de Log\u00edstica')).toBeNull();
-    expect(screen.getByLabelText('Observa\u00e7\u00e3o de Nota fiscal')).toBeInTheDocument();
+    expect(
+      screen.getByLabelText('Observa\u00e7\u00e3o de Nota fiscal')
+    ).toBeInTheDocument();
   });
 
   it('cancelar frente manda cancelada e usa a versao da frente', async () => {
@@ -276,7 +319,14 @@ describe('Devolucoes e trocas (E491) - tela', () => {
   });
 
   it('caso encerrado mostra o desfecho e nao oferece acao', async () => {
-    dados.casos = [caso({ situacao: 'concluida', desfecho: 'resolvida', encerrado_em: '2026-12-03T10:00:00Z', posso_mudar: false })];
+    dados.casos = [
+      caso({
+        situacao: 'concluida',
+        desfecho: 'resolvida',
+        encerrado_em: '2026-12-03T10:00:00Z',
+        posso_mudar: false,
+      }),
+    ];
     dados.detalhe = caso({
       situacao: 'concluida',
       desfecho: 'resolvida',
