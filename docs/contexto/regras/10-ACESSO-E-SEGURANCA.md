@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1694a5c85e` · branch `main` · 2027-01-01 07:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `00ff95120a` · branch `main` · 2027-01-01 12:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 575 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 576 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/receive-credit-decision/condicoes_do_financeiro_test.ts`
 - `supabase/functions/receive-credit-decision/index.ts`
 - `supabase/functions/receive-design-sync/index.ts`
-- … +425 (lista completa em `context.json`)
+- … +426 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 

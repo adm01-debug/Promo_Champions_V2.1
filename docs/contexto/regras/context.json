@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "1694a5c85e186774a8406322e792d06cb3f88a25",
+  "sha": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 07:14 UTC",
-  "files_total": 5326,
-  "code_files": 4856,
-  "code_lines": 703866
+  "generated_at": "2027-01-01 12:47 UTC",
+  "files_total": 5330,
+  "code_files": 4860,
+  "code_lines": 704139
  },
  "version": "1.3.2",
- "facts_hash": "3d2588d4dbb55e76",
+ "facts_hash": "af1e58bcf55b7814",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1868,
    ".ts": 1684,
-   ".sql": 1201,
+   ".sql": 1205,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87310,6 +87310,7 @@
    "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
    "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
+   "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87368,6 +87369,8 @@
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
+   "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+   "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
    "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
@@ -87457,6 +87460,7 @@
    "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
    "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
+   "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -148344,8 +148348,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1050,
-   "lines": 113504,
+   "files": 1051,
+   "lines": 113546,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148462,8 +148466,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 115,
-   "lines": 12627,
+   "files": 117,
+   "lines": 12821,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148511,6 +148515,8 @@
     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
     "supabase/tests/desfecho_da_venda_assertions.sql",
     "supabase/tests/destino_dp_da_comissao_assertions.sql",
+    "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+    "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
     "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
@@ -148547,15 +148553,13 @@
     "supabase/tests/quem_grava_cada_item_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
     "supabase/tests/quote-to-sale-stress.sql",
-    "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
-    "supabase/tests/retorno_de_pos_venda_assertions.sql",
-    "supabase/tests/retry_dispatcher_assertions.sql"
+    "supabase/tests/quote_to_sale_audit_failure_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 25,
-   "lines": 2296,
+   "files": 26,
+   "lines": 2333,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148586,7 +148590,8 @@
     "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
     "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
     "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
-    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
+    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
+    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql"
    ]
   },
   {
@@ -172623,6 +172628,10 @@
    {
     "file": "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
     "text": "FROM por_empresa ORDER BY receita DESC LIMIT p_limit"
+   },
+   {
+    "file": "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+    "text": "2021): `pedido.formalizado@2` leva `dados.prazo.data_evento`. Mas quem"
    },
    {
     "file": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
@@ -288310,6 +288319,7 @@
    "supabase/tests/descartavel/envio_parcial.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
+   "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
@@ -424518,6 +424528,13 @@
    "lines": 29,
    "uses_service_role": true
   },
+  "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql": {
+   "path": "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+   "lines": 42,
+   "rule_comments": [
+    "2021): `pedido.formalizado@2` leva `dados.prazo.data_evento`. Mas quem"
+   ]
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424834,6 +424851,17 @@
    "path": "supabase/tests/destino_dp_da_comissao_assertions.sql",
    "lines": 47,
    "is_test": true
+  },
+  "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql": {
+   "path": "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+   "lines": 74,
+   "is_test": true
+  },
+  "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql": {
+   "path": "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+   "lines": 120,
+   "is_test": true,
+   "uses_service_role": true
   },
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
    "path": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
@@ -425512,6 +425540,10 @@
    "path": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
    "lines": 15,
    "uses_service_role": true
+  },
+  "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql": {
+   "path": "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
+   "lines": 37
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -427768,10 +427800,22 @@
   }
  },
  "git": {
-  "sha": "1694a5c85e186774a8406322e792d06cb3f88a25",
+  "sha": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "00ff951",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(db): destinos do Supply e da logistica para pedido.formalizado, desligados (E732) (#2035)",
+    "files": [
+     "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+     "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+     "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+     "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql"
+    ]
+   },
    {
     "sha": "1694a5c",
     "date": "2027-01-01",
@@ -428548,17 +428592,6 @@
     "files": [
      "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql"
     ]
-   },
-   {
-    "sha": "6f76475",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(roteamento): aba Capacidade da Equipe na pagina de roteamento (#1975)",
-    "files": [
-     "inventario/estado/rotas.json",
-     "src/components/lead-routing/CapacityDashboard.test.tsx",
-     "src/pages/LeadRoutingPage.tsx"
-    ]
    }
   ],
   "hot_files": [
@@ -428568,7 +428601,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    6
+    5
    ],
    [
     "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
@@ -428591,10 +428624,6 @@
     2
    ],
    [
-    "src/pages/LeadRoutingPage.tsx",
-    2
-   ],
-   [
     "src/pages/Vendedores.tsx",
     2
    ],
@@ -428609,6 +428638,22 @@
    [
     "supabase/functions/receive-quote-webhook/index.ts",
     2
+   ],
+   [
+    "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+    1
+   ],
+   [
+    "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+    1
+   ],
+   [
+    "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
+    1
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -428628,18 +428673,6 @@
    ],
    [
     "src/hooks/useObjecoesCriticas.ts",
-    1
-   ],
-   [
-    "src/pages/objecoesCriticas.ts",
-    1
-   ],
-   [
-    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
-    1
-   ],
-   [
-    "src/components/sdr/PredictiveSuccessMap.test.tsx",
     1
    ]
   ]

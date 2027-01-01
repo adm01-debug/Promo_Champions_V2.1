@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "1694a5c85e186774a8406322e792d06cb3f88a25",
+  "commit": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
   "branch": "main",
-  "data_commit": "2027-01-01T06:43:22Z",
+  "data_commit": "2027-01-01T12:46:32Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "00ff951",
+    "data": "2027-01-01",
+    "assunto": "feat(db): destinos do Supply e da logistica para pedido.formalizado, desligados (E732) (#2035)"
+   },
    {
     "sha": "1694a5c",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "72300c2",
     "data": "2026-12-31",
     "assunto": "docs: relatório da auditoria de branches de 31/12/2026 (#1981)"
-   },
-   {
-    "sha": "571b9fc",
-    "data": "2026-12-31",
-    "assunto": "feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)"
    }
   ],
-  "arquivos_mudados_7d": 1057,
+  "arquivos_mudados_7d": 1052,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 112
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 112
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -242,15 +242,15 @@
     "mudancas": 11
    },
    {
-    "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 10
-   },
-   {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
+    "mudancas": 9
+   },
+   {
+    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 9
    },
    {
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 333
+    "commits": 334
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 45
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5321,
+  "arquivos_total": 5325,
   "arquivos_codigo": 3655,
   "linhas_codigo": 597441,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 471,
-  "migrations": 1050,
+  "migrations": 1051,
   "cron_jobs": 81,
-  "testes": 877,
+  "testes": 879,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `1694a5c85e` · branch `main` · 2027-01-01 07:14 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `00ff95120a` · branch `main` · 2027-01-01 12:47 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -6093,4 +6093,4 @@ _nenhum item encontrado_
 | navegador. Pedir `*` faria a consulta falhar por permissão. | `src/hooks/multichannel/useChannelCredentials.ts` |
 | `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
 | Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra. | `src/hooks/orders/useAlteracaoPedido.ts` |
-| … +748 linhas — lista completa em `context.json` | |
+| … +749 linhas — lista completa em `context.json` | |

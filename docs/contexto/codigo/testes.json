@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 877,
+ "total": 879,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -6940,6 +6940,8 @@
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
   "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/destino_dp_da_comissao_assertions.sql",
+  "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+  "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
   "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
   "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
