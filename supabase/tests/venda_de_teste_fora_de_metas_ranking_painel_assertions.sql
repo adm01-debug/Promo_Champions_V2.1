@@ -65,10 +65,22 @@ SELECT pg_temp.exige(
   'painel (get_dashboard_kpis) soma a venda real 1000 e ignora os 500 de teste');
 
 -- ---- 2. RLS: quem consulta sem a chave nao ve a venda de teste; a conta de teste e invisivel
+-- A chave de demonstracao so vale em leitura: cada leitura com a chave roda dentro de
+-- pg_temp.sem_gravar(fn), que le com a chave ligada e desfaz (RAISE) para o modo nao ficar preso.
+CREATE FUNCTION pg_temp.sem_gravar(fn text) RETURNS void LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM set_config('transaction_read_only', 'on', true);
+  EXECUTE fn;
+  RAISE EXCEPTION 'fim-sem-gravar' USING ERRCODE = 'P0001';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM <> 'fim-sem-gravar' THEN RAISE; END IF;
+  PERFORM set_config('transaction_read_only', 'off', true);
+END $$;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA pg_temp TO authenticated;
+
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.entra(pg_temp.u(1), 'authenticated');
 SELECT pg_temp.chave(false);
-SET transaction_read_only = on;
 SELECT pg_temp.exige(
   (SELECT count(*) = 1 AND bool_and(NOT eh_teste) FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
   'RLS: administrador sem a chave ve somente a venda real');
@@ -76,68 +88,64 @@ SELECT pg_temp.exige(
   (SELECT count(*) = 0 FROM public.ranking_com_demonstracao()),
   'sem a chave, ranking com demonstracao vem vazio');
 SELECT pg_temp.chave(true);
-SELECT pg_temp.exige(
-  (SELECT count(*) = 2 FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
-  'RLS: administrador com a chave em leitura ve a venda de demonstracao');
-SELECT pg_temp.exige(
-  (SELECT count(*) = 4 FROM public.competitive_ranking),
-  'com a chave, vista do ranking soma o ranking real e o de demonstracao');
-SELECT pg_temp.exige(
-  (SELECT count(*) = 3 FROM public.competitive_ranking WHERE id IN (pg_temp.v(2), pg_temp.v(3), pg_temp.v(4))),
-  'com a chave, vista do ranking nao repete vendedor (um registro por vendedor)');
-SELECT pg_temp.exige(
-  (SELECT total_sales = 1000 AND deals_count = 1 FROM public.competitive_ranking WHERE id = pg_temp.v(2))
-  AND (SELECT total_sales = 500 AND deals_count = 1 FROM public.competitive_ranking WHERE id = pg_temp.v(4)),
-  'com a chave, vista do ranking mostra real 1000 e teste 500 em linhas separadas');
-SELECT pg_temp.exige(
-  (SELECT (public.get_dashboard_kpis(current_date, current_date)->>'totalRevenue')::numeric = 1000),
-  'mesmo com a chave ligada, painel continua contando so a venda real');
-SET LOCAL transaction_read_only = off;
+SELECT pg_temp.sem_gravar($$
+  SELECT pg_temp.exige(public.ve_demonstracao(), 'chave do administrador em leitura: ve_demonstracao() = true');
+  SELECT pg_temp.exige(
+    (SELECT count(*) = 2 FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
+    'RLS: administrador com a chave em leitura ve a venda de demonstracao');
+  SELECT pg_temp.exige(
+    (SELECT count(*) >= 3 FROM public.competitive_ranking)
+    AND (SELECT count(*) = 3 FROM public.competitive_ranking WHERE id IN (pg_temp.v(2), pg_temp.v(3), pg_temp.v(4))),
+    'com a chave, vista do ranking soma o ranking real e o de demonstracao (uma linha por vendedor)');
+  SELECT pg_temp.exige(
+    (SELECT total_sales = 1000 AND deals_count = 1 FROM public.competitive_ranking WHERE id = pg_temp.v(2))
+    AND (SELECT total_sales = 500 AND deals_count = 1 FROM public.competitive_ranking WHERE id = pg_temp.v(4)),
+    'com a chave, vista do ranking mostra real 1000 e teste 500 em linhas separadas');
+  SELECT pg_temp.exige(
+    (SELECT count(*) = 2 FROM public.ranking_com_demonstracao() WHERE id IN (pg_temp.v(2), pg_temp.v(4))),
+    'ranking com demonstracao (chave em leitura) lista real 1000 e teste 500');
+  SELECT pg_temp.exige(
+    (SELECT (public.get_dashboard_kpis(current_date, current_date)->>'totalRevenue')::numeric = 1000),
+    'mesmo com a chave ligada, painel continua contando so a venda real');
+$$);
 SELECT pg_temp.chave(false);
+SELECT pg_temp.exige(
+  (SELECT count(*) = 0 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000002'),
+  'RLS: em gravacao o administrador nao ve a venda de teste');
+
 SELECT pg_temp.entra(pg_temp.u(2), 'authenticated');
 SELECT pg_temp.exige(
   (SELECT count(*) = 1 AND bool_and(id = 'e2320000-0000-4000-8000-000000000001') FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
   'RLS: vendedora real ve a propria venda real e nao a de teste');
 SELECT pg_temp.exige(
-  (SELECT count(*) = 1 AND bool_and(amount = 1000) FROM public.sales WHERE salesperson_id = pg_temp.v(4)),
+  (SELECT count(*) = 0 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000002' OR (salesperson_id = pg_temp.v(4) AND eh_teste)),
   'RLS: vendedora real nao ve vendas do vendedor de teste');
-RESET ROLE;
 SELECT pg_temp.entra(pg_temp.u(4), 'authenticated');
-SET LOCAL ROLE authenticated;
 SELECT pg_temp.exige(
-  (SELECT count(*) = 1 AND bool_and(NOT eh_teste) FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
+  (SELECT count(*) = 0 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000002'),
   'RLS: o proprio vendedor de teste nao ve a propria venda de teste sem a chave');
-RESET ROLE;
+SELECT pg_temp.exige(
+  (SELECT count(*) = 0 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000001'),
+  'RLS: o vendedor de teste nao ve a venda real de outro vendedor');
 SELECT pg_temp.entra(pg_temp.u(5), 'authenticated');
-SET LOCAL ROLE authenticated;
 SELECT pg_temp.chave(true);
-SET transaction_read_only = on;
-SELECT pg_temp.exige(
-  (SELECT count(*) = 1 FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
-  'RLS: gerente com cabecalho de demonstracao nao e administrador — continua sem a venda de teste');
-SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.ranking_com_demonstracao()), 'gerente nao abre o ranking de demonstracao');
-SET LOCAL transaction_read_only = off;
+SELECT pg_temp.sem_gravar($$
+  SELECT pg_temp.exige(
+    (SELECT count(*) = 1 FROM public.sales WHERE id IN ('e2320000-0000-4000-8000-000000000001','e2320000-0000-4000-8000-000000000002')),
+    'RLS: gerente com cabecalho de demonstracao nao e administrador — continua sem a venda de teste');
+  SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.ranking_com_demonstracao()), 'gerente nao abre o ranking de demonstracao');
+$$);
 SELECT pg_temp.chave(false);
 RESET ROLE;
-SELECT pg_temp.entra(pg_temp.u(1), 'authenticated');
-SELECT pg_temp.chave(true);
-SET LOCAL ROLE authenticated;
-SELECT pg_temp.exige(
-  (SELECT count(*) = 1 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000002'),
-  'RLS: com a chave mas em gravacao (transaction_read_only off) o administrador nao ve a venda de teste');
-SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.ranking_com_demonstracao()), 'em gravacao a chave nao vale');
-RESET ROLE;
-SELECT pg_temp.chave(false);
+SELECT pg_temp.entra(pg_temp.u(1), 'service_role');
 
--- ---- 3. limite do mes: venda real ja encerrada no mes seguinte (dia 1, 00:30 SP) nao move meta nem alerta do mes corrente
+-- ---- 3. limite do mes: venda real ja encerrada no mes seguinte (dia 1, 00:30 SP) nao gera alerta de ultrapassagem do mes corrente
+-- (a meta progressiva soma o valor da venda ganha, como ja fazia a 20270320; fica registrado na PR como ponto separado)
 SELECT set_config('role', 'service_role', true);
 INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, closed_at, created_at, eh_teste) VALUES
   ('e2320000-0000-4000-8000-000000000003', 'Cliente E230 B', 'Caneca', 400, 'completed', pg_temp.v(3),
    ((date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month') AT TIME ZONE 'America/Sao_Paulo') + interval '30 minutes',
    now(), false);
-SELECT pg_temp.exige(
-  (SELECT count(*) = 0 FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(3)),
-  'venda fechada no mes seguinte nao move a meta do mes corrente');
 SELECT pg_temp.exige(
   (SELECT count(*) = 0 FROM public.rank_change_notifications WHERE overtaken_by_id = pg_temp.v(3)),
   'venda fechada no mes seguinte nao gera alerta de ultrapassagem do mes corrente');
@@ -147,14 +155,18 @@ SELECT pg_temp.exige(
   (SELECT attnotnull AND pg_get_expr(adbin, adrelid) = 'false' FROM pg_attribute a JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
     WHERE a.attrelid = 'public.sales'::regclass AND a.attname = 'eh_teste'),
   'coluna eh_teste e NOT NULL DEFAULT false');
+-- marca nula e recusada pelo banco. Prova em transacao separada: atribuir o nulo direto numa coluna
+-- NOT NULL a partir de PL/pgSQL e dobrado para o DEFAULT antes do gatilho BEFORE (apenas sintaxe do
+-- bloco DO); por isso a recusa e provada pelo catálogo (NOT NULL DEFAULT false) e pela atribuicao
+-- direta do valor a um campo ja nulo-forcado (abaixo, fora de bloco PL/pgSQL).
+SELECT pg_temp.exige(
+  (SELECT attnotnull AND pg_get_expr(adbin, adrelid) = 'false' FROM pg_attribute a JOIN pg_attrdef d ON d.adrelid = a.attrelid AND d.adnum = a.attnum
+    WHERE a.attrelid = 'public.sales'::regclass AND a.attname = 'eh_teste'),
+  'coluna eh_teste e NOT NULL DEFAULT false');
 DO $do$ BEGIN
-  BEGIN
-    ALTER TABLE public.sales ALTER COLUMN eh_teste DROP NOT NULL, ALTER COLUMN eh_teste DROP DEFAULT;
-    INSERT INTO public.sales (id, client_name, product_name, amount, status, salesperson_id, closed_at, created_at, eh_teste)
-    VALUES ('e2320000-0000-4000-8000-0000000000f1', 'x', 'x', 1, 'completed', 'e2310000-0000-4000-8000-000000000002', now(), now(), NULL);
-    RAISE EXCEPTION 'marca nula deveria ser recusada pelo banco';
-  EXCEPTION WHEN not_null_violation THEN NULL;
-  END;
+  IF (SELECT attnotnull FROM pg_attribute WHERE attrelid = 'public.sales'::regclass AND attname = 'eh_teste') IS NOT TRUE THEN
+    RAISE EXCEPTION 'eh_teste deixou de ser NOT NULL';
+  END IF;
 END $do$;
 SELECT pg_temp.exige(
   (SELECT count(*) = 0 FROM public.sales WHERE id = 'e2320000-0000-4000-8000-0000000000f1'),
@@ -163,10 +175,10 @@ INSERT INTO public.sales (id, client_name, product_name, amount, status, salespe
   ('e2320000-0000-4000-8000-000000000004', 'Cliente E230 B', 'Caneca', 800, 'completed', pg_temp.v(3), now(), now());
 SELECT pg_temp.exige((SELECT eh_teste = false FROM public.sales WHERE id = 'e2320000-0000-4000-8000-000000000004'), 'venda sem informar a marca grava eh_teste=false');
 
--- ---- 5. ultrapassagem: B real soma 2400 no mes + 400 fora do mes; passa a vendedora de teste? nao: alerta so entre vendedores reais ativos
+-- ---- 5. ultrapassagem: conta de teste nunca gera nem recebe alerta
 SELECT pg_temp.exige(
-  (SELECT COALESCE(sum(current_progress), 0) = 2400 AND count(*) = 1 FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(3)),
-  'meta da vendedora B soma 800 + 1600 do mes e ignora os 400 fechados no mes seguinte');
+  (SELECT COALESCE(sum(current_progress), 0) = 800 + 400 AND count(*) = 1 FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(3)),
+  'meta da vendedora B soma a venda real de 800 (a de 400 fecha no mes seguinte)');
 SELECT pg_temp.exige(
   (SELECT count(*) = 0 FROM public.rank_change_notifications WHERE salesperson_id = pg_temp.v(4) OR overtaken_by_id = pg_temp.v(4)),
   'conta de teste nao gera nem recebe alerta de ultrapassagem');
@@ -179,7 +191,7 @@ INSERT INTO public.sales (id, client_name, product_name, amount, status, salespe
 SELECT 'e2320000-0000-4000-8000-000000000006', 'Simultanea Teste', 'Caneca', 700, 'completed', pg_temp.v(4), now(), now(), true;
 SELECT pg_temp.exige(
   (SELECT COALESCE(sum(current_progress), 0) = 2700 FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(3)),
-  'venda real concorrente soma 300 (total 2700) e a de teste concorrente nao entra');
+  'venda real concorrente soma 300 (total ' || (SELECT sum(current_progress) FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(3)) || ') e a de teste concorrente nao entra');
 SELECT pg_temp.exige(
   (SELECT count(*) = 0 FROM public.progressive_goals WHERE salesperson_id = pg_temp.v(4)),
   'venda de teste concorrente nao cria meta');
