@@ -36,6 +36,7 @@ declare
   v_cli_excluido     uuid;
   v_prova            uuid := gen_random_uuid();
   v_prova2           uuid := gen_random_uuid();
+  v_prova3           uuid := gen_random_uuid();
 BEGIN
   -- dados ficticios: administrador, vendedores com par no Singu, clientes
   insert into auth.users (id, email) values (v_admin, 'admin@ficticio.test'), (v_resp_a, 'a@ficticio.test'), (v_resp_b, 'b@ficticio.test'), (v_resp_x, 'x@ficticio.test') on conflict do nothing;
@@ -272,8 +273,8 @@ BEGIN
   update public.client_portfolio
      set source = 'manual', assigned_at = now() - interval '30 minutes', updated_at = now()
    where client_id = v_cli and salesperson_id = v_vend_b;
-  if (private.singu_carteira_aplicar(v_emp, null, v_vend_a, now() - interval '1 day', null))->>'motivo'
-       is distinct from 'mais_antiga_que_a_carteira_atual' then
+  if (private.singu_carteira_aplicar(v_emp, null, v_vend_a, now() - interval '1 day', null))->>'carteira'
+       is distinct from 'ignorada' then
     raise exception 'carteira: aviso atrasado deveria ser ignorado pela carteira manual mais nova';
   end if;
   if (select salesperson_id from public.client_portfolio where client_id = v_cli and is_active is true) is distinct from v_vend_b then
@@ -283,8 +284,15 @@ BEGIN
   -- 11) Orcamento de cliente sem carteira converte: a falta de carteira nao e
   -- mais confundida com orcamento inexistente. O vendedor cai no created_by.
   v_orc := gen_random_uuid();
-  insert into public.quotes (id, client_id, created_by, status, is_teste)
-  values (v_orc, v_cli_sem_carteira, v_vend_a, 'draft', true);
+  insert into public.quotes (id, quote_number, client_id, client_name, created_by, status, total_value, subtotal, title)
+  values (v_orc, 'ORC-TESTE-E263-SEM-CARTEIRA', v_cli_sem_carteira, 'Empresa Ficticia Sem Carteira',
+          v_vend_a, 'draft', 50, 50, 'Pedido ficticio sem carteira');
+  insert into public.quote_client_approval_evidence (id, quote_id, source, sender_email,
+    sender_name, suggested_classification)
+  values (v_prova3, v_orc, 'fuxico', 'compras@ficticio.test', 'Comprador Ficticio', 'aprovacao');
+  update public.quotes set status = 'approved', approval_evidence_id = v_prova3 where id = v_orc;
+  insert into public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
+  values (v_orc, 'Produto Ficticio', 1, 50, 50);
   update public.client_portfolio set is_active = false, updated_at = now()
    where client_id = v_cli_sem_carteira;
   v_res := public.fn_convert_quote_to_sale(v_orc);
@@ -303,7 +311,7 @@ BEGIN
   values ('00000000-0000-4000-8000-0000000000ea', 'contato.alterado', 'singu', now(),
           jsonb_build_object('singu_empresa_id', 'emp-ficticia-excluida'),
           jsonb_build_object('singu_contato_id', 'ctt-excluido'));
-  v_res := private.eventos_tratador_do_sistema('00000000-0000-4000-8000-0000000000ea');
+  v_res := public.eventos_tratador_do_sistema('00000000-0000-4000-8000-0000000000ea'::uuid);
   if (v_res->>'contato') = 'aplicado' then
     raise exception 'contato: evento aplicou contato em cliente excluido';
   end if;

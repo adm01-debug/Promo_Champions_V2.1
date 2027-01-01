@@ -42432,13 +42432,11 @@ BEGIN
   IF v_jantes IS NOT NULL AND v_jantes > p_quando THEN
     RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
   END IF;
-  -- Carteira posta a mao, a partir do evento, nao e desfeita por aviso do Singu
-  -- mais antigo que ela. Carteira que o proprio Singu pos segue a fila de eventos.
+  -- Aviso do Singu so vale para a carteira que ja existia quando ele aconteceu.
+  -- Carteira criada depois do aviso (manual ou pelo proprio tratador, se o evento
+  -- chegou fora de ordem) nao e desfeita por um aviso mais antigo que ela.
   IF v_de IS DISTINCT FROM p_vendedor
      AND v_de IS NOT NULL
-     AND NOT EXISTS (SELECT 1 FROM public.client_portfolio p2
-                      WHERE p2.client_id = v_cliente AND p2.is_active IS TRUE
-                        AND p2.source = 'singu' AND p2.salesperson_id = v_de)
      AND v_de_quando > p_quando THEN
     RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_carteira_atual');
   END IF;
