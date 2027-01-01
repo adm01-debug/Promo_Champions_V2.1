@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 879,
+ "total": 880,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -6910,6 +6910,7 @@
   "supabase/tests/cancelamento_de_pedido_assertions.sql",
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
+  "supabase/tests/carteira_do_singu_assertions.sql",
   "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
   "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
   "supabase/tests/cliente_respondeu_assertions.sql",

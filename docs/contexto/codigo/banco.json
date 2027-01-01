@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1051,
+ "migrations": 1052,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -13612,6 +13612,13 @@
      "default": null,
      "ref": null
     },
+    "singu_contato_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
     "singu_empresa_id": {
      "tipo": "text",
      "nn": false,
@@ -13791,6 +13798,11 @@
      "unico": false
     },
     {
+     "nome": "idx_clients_singu_contato_id",
+     "colunas": "singu_contato_id",
+     "unico": false
+    },
+    {
      "nome": "idx_clients_singu_empresa_id",
      "colunas": "singu_empresa_id",
      "unico": false
@@ -13814,6 +13826,11 @@
      "nome": "idx_clients_user_id",
      "colunas": "user_id",
      "unico": false
+    },
+    {
+     "nome": "ux_client_singu_empresa_id",
+     "colunas": "singu_empresa_id",
+     "unico": true
     },
     {
      "nome": "ux_clients_email",
@@ -36164,6 +36181,127 @@
    "triggers": [
     "set_updated_at"
    ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.singu_responsavel_aplicado": {
+   "colunas": {
+    "alterado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "aplicado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": true,
+     "default": null,
+     "ref": null
+    },
+    "singu_responsavel_id": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "vendedor_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "salespeople"
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "vendedor_id->salespeople"
+   ],
+   "criada_em": "20270419000000_e263_carteira_do_singu.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "private.singu_responsavel_pendente": {
+   "colunas": {
+    "alterado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "avisado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "evento_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "recebido_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "singu_empresa_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "singu_responsavel_id": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [],
+   "criada_em": "20270419000000_e263_carteira_do_singu.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
    "sem_rls": false,
    "nao_usada": true
   },

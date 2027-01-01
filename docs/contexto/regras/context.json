@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
+  "sha": "2241461509f625911a3cef8ae2a2a2c340c07b82",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 13:11 UTC",
-  "files_total": 5330,
-  "code_files": 4860,
-  "code_lines": 704139
+  "generated_at": "2027-01-01 23:39 UTC",
+  "files_total": 5333,
+  "code_files": 4863,
+  "code_lines": 705548
  },
  "version": "1.3.2",
- "facts_hash": "af1e58bcf55b7814",
+ "facts_hash": "b78a41a9abeb2277",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1868,
    ".ts": 1684,
-   ".sql": 1205,
+   ".sql": 1208,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -3240,6 +3240,13 @@
      {
       "name": "eh_teste",
       "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_contato_id",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -59786,7 +59793,7 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
@@ -64701,7 +64708,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -77435,6 +77442,22 @@
     "src": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql"
    },
    {
+    "name": "idx_clients_singu_contato_id",
+    "table": "clients",
+    "columns": "singu_contato_id",
+    "unique": false,
+    "where": "WHERE (singu_contato_id IS NOT NULL)",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "name": "ux_client_singu_empresa_id",
+    "table": "clients",
+    "columns": "singu_empresa_id",
+    "unique": true,
+    "where": "WHERE (singu_empresa_id IS NOT NULL AND deleted_at IS NULL)",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
     "name": "chave_mestra_alvo_entidade_idx",
     "table": "chave_mestra_alvo",
     "columns": "entidade",
@@ -79616,6 +79639,14 @@
     "columns": "singu_empresa_id",
     "unique": false,
     "where": "WHERE (singu_empresa_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "idx_clients_singu_contato_id",
+    "table": "clients",
+    "columns": "singu_contato_id",
+    "unique": false,
+    "where": "WHERE (singu_contato_id IS NOT NULL)",
     "src": "supabase/schema.sql"
    },
    {
@@ -85515,6 +85546,14 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "ux_client_singu_empresa_id",
+    "table": "clients",
+    "columns": "singu_empresa_id",
+    "unique": true,
+    "where": "WHERE (singu_empresa_id IS NOT NULL AND deleted_at IS NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "ux_clients_email",
     "table": "clients",
     "columns": "lower(email",
@@ -87311,6 +87350,7 @@
    "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
    "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+   "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87339,6 +87379,7 @@
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
+   "supabase/tests/carteira_do_singu_assertions.sql",
    "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
    "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
    "supabase/tests/cliente_respondeu_assertions.sql",
@@ -87461,6 +87502,7 @@
    "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
+   "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -87927,6 +87969,8 @@
    "private.colaborador_dp": "enabled",
    "private.colaborador_dp_trilha": "enabled",
    "private.giros_creditados": "enabled",
+   "private.singu_responsavel_aplicado": "enabled",
+   "private.singu_responsavel_pendente": "enabled",
    "chave_mestra_registro": "enabled",
    "chave_mestra_alvo": "enabled",
    "acesso_usuario": "enabled",
@@ -103611,6 +103655,62 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_aplicado",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_pendente",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_vendedor_por_responsavel",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_avisar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_carteira_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_contato_alterado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
    },
    {
     "kind": "revoke",
@@ -122048,6 +122148,41 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "singu_contato_alterado",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_invalido",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "tg_commissions_de_teste",
     "msg": "Comissão de teste não é aprovada nem paga.",
     "src": "supabase/schema.sql"
@@ -124313,31 +124448,6 @@
     "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
    },
    {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
     "function": "pedido_setores_gravar",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
@@ -124383,41 +124493,6 @@
     "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
    },
    {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
@@ -124446,6 +124521,66 @@
     "function": "get_login_lockout_status",
     "msg": "rate_limit_exceeded",
     "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
    }
   ],
   "seed": [
@@ -124725,6 +124860,8 @@
    "column:order_items.grade_tamanhos": "Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou \"8 ao 12 anos\").",
    "column:orders.sinal_pago_em": "Trava desfeita (20270389). O campo segue guardando quando o Financeiro confirmou o sinal.",
    "table:private.giros_creditados": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
+   "table:private.singu_responsavel_aplicado": "Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.",
+   "table:private.singu_responsavel_pendente": "Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -148348,8 +148485,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1051,
-   "lines": 113546,
+   "files": 1052,
+   "lines": 114278,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148466,8 +148603,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 117,
-   "lines": 12821,
+   "files": 118,
+   "lines": 13145,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148495,6 +148632,7 @@
     "supabase/tests/cancelamento_de_pedido_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
+    "supabase/tests/carteira_do_singu_assertions.sql",
     "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
     "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
     "supabase/tests/cliente_respondeu_assertions.sql",
@@ -148552,14 +148690,13 @@
     "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
     "supabase/tests/quem_grava_cada_item_assertions.sql",
     "supabase/tests/quorum_aprovacao_assertions.sql",
-    "supabase/tests/quote-to-sale-stress.sql",
-    "supabase/tests/quote_to_sale_audit_failure_assertions.sql"
+    "supabase/tests/quote-to-sale-stress.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 26,
-   "lines": 2333,
+   "files": 27,
+   "lines": 2686,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148591,7 +148728,8 @@
     "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
     "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
     "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
-    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql"
+    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
+    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
    ]
   },
   {
@@ -168448,7 +168586,15 @@
     "value": "admin"
    },
    {
+    "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+    "value": "admin"
+   },
+   {
     "file": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "value": "admin"
    }
   ],
@@ -261942,7 +262088,7 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
@@ -266857,7 +267003,7 @@
     "args": "p_evento_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare e public.evento_inbox%rowtype; v_ref text; v_sessao text; v_cliente uuid; v_status text; v_seg int; v_agente text; v_quando timestamptz; v_texto text; v_n int; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; if e.tipo = 'ligacao.registrada' then if coalesce(e.dados->>'origem_sistema', '') <> 'champions' then return jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ligacao_de_outro_sistema'); end if; v_ref := nullif(btrim(coalesce(e.ids->>'origem_registro_id', '')), ''); v_sessao := nullif(btrim(coalesce(e.ids->>'h …",
@@ -272208,6 +272354,41 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "singu_contato_alterado",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_invalido",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "tg_commissions_de_teste",
     "msg": "Comissão de teste não é aprovada nem paga.",
     "src": "supabase/schema.sql"
@@ -274473,31 +274654,6 @@
     "src": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
    },
    {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
-    "function": "eventos_tratador_do_sistema",
-    "msg": "ligacao_cliente_inexistente: %",
-    "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
-   },
-   {
     "function": "pedido_setores_gravar",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
@@ -274543,41 +274699,6 @@
     "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
    },
    {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
-    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
-   },
-   {
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
@@ -274606,6 +274727,66 @@
     "function": "get_login_lockout_status",
     "msg": "rate_limit_exceeded",
     "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_sessao: ids.hello_call_session_id ausente",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_sem_cliente: ids.origem_registro_id ausente",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_invalido: ids.origem_registro_id nao e uuid",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "eventos_tratador_do_sistema",
+    "msg": "ligacao_cliente_inexistente: %",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
    }
   ],
   "db_generated": [
@@ -288311,6 +288492,7 @@
    "supabase/tests/avisos_antigos_como_historico_assertions.sql",
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
+   "supabase/tests/carteira_do_singu_assertions.sql",
    "supabase/tests/cliente_respondeu_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/csp_violation_reports_assertions.sql",
@@ -304743,6 +304925,62 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_aplicado",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_pendente",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_vendedor_por_responsavel",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_responsavel_avisar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_carteira_aplicar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_contato_alterado",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.singu_tratar_evento",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
    },
    {
     "kind": "revoke",
@@ -424535,6 +424773,13 @@
     "2021): `pedido.formalizado@2` leva `dados.prazo.data_evento`. Mas quem"
    ]
   },
+  "supabase/migrations/20270419000000_e263_carteira_do_singu.sql": {
+   "path": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+   "lines": 732,
+   "role_checks": [
+    "admin"
+   ]
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424726,6 +424971,25 @@
    "temporal": [
     "WHERE created_at >= now() - interval '5 minutes';"
    ]
+  },
+  "supabase/tests/carteira_do_singu_assertions.sql": {
+   "path": "supabase/tests/carteira_do_singu_assertions.sql",
+   "lines": 324,
+   "is_test": true,
+   "temporal": [
+    "if (private.singu_carteira_aplicar(v_emp, null, v_vend_a, now() - interval '1 day', null))->>'carteira'",
+    "jsonb_build_object('nome_crm', 'Empresa Ficticia Dois', 'alterado_em', v_quando_b + interval '1 second',",
+    "jsonb_build_object('nome_crm', 'Empresa Ficticia Um', 'alterado_em', v_quando_b + interval '3 seconds',",
+    "jsonb_build_object('nome_crm', 'Empresa Ficticia Um', 'alterado_em', v_t0 + interval '1 millisecond',",
+    "set source = 'manual', assigned_at = now() - interval '30 minutes', updated_at = now()",
+    "v_quando_a timestamptz := now() - interval '2 hours';",
+    "v_quando_b timestamptz := now() - interval '1 hour';",
+    "values ('00000000-0000-4000-8000-0000000000e9', 'responsavel.alterado', 'singu', v_quando_b + interval '3 seconds',",
+    "values (gen_random_uuid(), 'responsavel.alterado', 'singu', v_quando_b + interval '1 second',",
+    "values (gen_random_uuid(), 'responsavel.alterado', 'singu', v_t0 + interval '1 millisecond',",
+    "values (v_cli, v_vend_a, 'active', true, 'singu', now() - interval '3 days');"
+   ],
+   "uses_service_role": true
   },
   "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql": {
    "path": "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
@@ -425544,6 +425808,13 @@
   "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql": {
    "path": "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
    "lines": 37
+  },
+  "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql": {
+   "path": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+   "lines": 353,
+   "role_checks": [
+    "admin"
+   ]
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -427800,10 +428071,23 @@
   }
  },
  "git": {
-  "sha": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
+  "sha": "2241461509f625911a3cef8ae2a2a2c340c07b82",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2241461",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(db): carteira do cliente segue o responsavel que o Singu define (E263) (#2039)",
+    "files": [
+     "scripts/run-sql-tests.sh",
+     "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+     "supabase/schema.sql",
+     "supabase/tests/carteira_do_singu_assertions.sql",
+     "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+    ]
+   },
    {
     "sha": "2a45731",
     "date": "2027-01-01",
@@ -428583,25 +428867,20 @@
     "files": [
      "PENDENCIAS.md"
     ]
-   },
-   {
-    "sha": "34b8116",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)",
-    "files": [
-     "supabase/functions/helpdesk-sync/rotina_test.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    10
+    11
    ],
    [
     "inventario/estado/rotas.json",
     5
+   ],
+   [
+    "scripts/run-sql-tests.sh",
+    2
    ],
    [
     "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
@@ -428632,12 +428911,20 @@
     2
    ],
    [
-    "supabase/functions/helpdesk-sync/rotina_test.ts",
+    "supabase/functions/receive-quote-webhook/index.ts",
     2
    ],
    [
-    "supabase/functions/receive-quote-webhook/index.ts",
-    2
+    "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+    1
+   ],
+   [
+    "supabase/tests/carteira_do_singu_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    1
    ],
    [
     "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
@@ -428661,18 +428948,6 @@
    ],
    [
     "graphify-out/manifest.json",
-    1
-   ],
-   [
-    "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
-    1
-   ],
-   [
-    "src/hooks/useObjecoesCriticas.test.tsx",
-    1
-   ],
-   [
-    "src/hooks/useObjecoesCriticas.ts",
     1
    ]
   ]

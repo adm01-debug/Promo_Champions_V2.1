@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2a4573112d` · branch `main` · 2027-01-01 13:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2241461509` · branch `main` · 2027-01-01 23:39 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1006,6 +1006,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
 | `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
+| `singu_contato_alterado` | evento_ausente | `supabase/schema.sql` |
+| `singu_contato_alterado` | singu_empresa_ausente: o aviso de contato nao trouxe a empresa | `supabase/schema.sql` |
+| `singu_tratar_evento` | evento_ausente | `supabase/schema.sql` |
+| `singu_tratar_evento` | singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id | `supabase/schema.sql` |
+| `singu_tratar_evento` | singu_alterado_em_invalido | `supabase/schema.sql` |
+| `singu_tratar_evento` | singu_alterado_em_ausente: o aviso % precisa de alterado_em | `supabase/schema.sql` |
+| `singu_tratar_evento` | singu_responsavel_invalido: responsavel_id nao e identificador | `supabase/schema.sql` |
 | `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
@@ -1222,14 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
 | `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
 | `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
-| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
-| `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
-| `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
-| `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
-| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
-| … +257 linhas — lista completa em `context.json` | | |
+| … +264 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -5172,7 +5172,9 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 | `admin` | `supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql` |
+| `admin` | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
+| `admin` | `supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql` |
 
 ## K. Testes como especificação (5350 testes em 728 arquivos — nomes completos em `context.json`)
 

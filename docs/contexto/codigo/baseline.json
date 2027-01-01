@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
+  "commit": "2241461509f625911a3cef8ae2a2a2c340c07b82",
   "branch": "main",
-  "data_commit": "2027-01-01T13:04:06Z",
+  "data_commit": "2027-01-01T20:38:59-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2241461",
+    "data": "2027-01-01",
+    "assunto": "feat(db): carteira do cliente segue o responsavel que o Singu define (E263) (#2039)"
+   },
    {
     "sha": "2a45731",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "d18bdf3",
     "data": "2026-12-31",
     "assunto": "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)"
-   },
-   {
-    "sha": "f40963e",
-    "data": "2026-12-31",
-    "assunto": "docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)"
    }
   ],
-  "arquivos_mudados_7d": 1052,
+  "arquivos_mudados_7d": 1037,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 112
+    "mudancas": 113
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -231,7 +231,7 @@
    },
    {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 12
+    "mudancas": 13
    },
    {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 333
+    "commits": 334
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 45
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5325,
+  "arquivos_total": 5328,
   "arquivos_codigo": 3655,
   "linhas_codigo": 597441,
   "rotas": 189,
@@ -329,10 +329,10 @@
   "componentes": 1462,
   "hooks": 601,
   "edge_functions": 191,
-  "tabelas": 471,
-  "migrations": 1051,
+  "tabelas": 473,
+  "migrations": 1052,
   "cron_jobs": 81,
-  "testes": 879,
+  "testes": 880,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
