@@ -57,12 +57,11 @@ BEGIN
   -- chamado antes de existir sessao (useLoginRateLimiter consulta o bloqueio
   -- logo apos o signIn falhar) e por isso precisa de anon: sem ele o front cai
   -- em fail-open e o aviso de conta bloqueada desaparece. A enumeracao que o
-  -- 20270106000000 tentou fechar passou a ser barrada DENTRO da funcao desde o
-  -- 20270114000000 (sem auth.uid(), p_email tem de casar com o e-mail do JWT;
-  -- acima de 20 consultas por minuto devolve rate_limit_exceeded), e o GRANT
-  -- foi reaplicado pelo 20270118000000. `record_successful_login_attempt`
-  -- exige auth.uid() e so roda com sessao desde 20260831130000 — essa sim
-  -- continua negada para anon.
+  -- 20270106000000 tentou fechar e so freada DENTRO da funcao: sem sessao, so
+  -- POST e ate 120 consultas por minuto/IP (20270414000000); acima disso
+  -- devolve rate_limit_exceeded. O GRANT foi reaplicado pelo 20270118000000.
+  -- `record_successful_login_attempt` exige auth.uid() e so roda com sessao
+  -- desde 20260831130000 — essa sim continua negada para anon.
   IF NOT has_function_privilege(
        'anon', 'public.record_failed_login_attempt(text,text,text)', 'EXECUTE'
      )
