@@ -1,10 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import type { Json } from '@/integrations/supabase/types';
 
 /**
- * Devolucao ou troca do cliente (E491). A regra toda vive nas funcoes
- * `devolucao_*`; aqui so se chama e se mostra.
+ * Devolução ou troca do cliente (E491). A regra toda vive nas funções
+ * `devolucao_*`; aqui só se chama e se mostra.
+ *
+ * `as never` nas chamadas porque as funções são novas e `types.ts` só as
+ * conhece depois do types-sync rodar no merge (mesmo motivo de
+ * `useWebhookOutbox`).
  */
 export const FRENTES = ['logistica', 'nota', 'reposicao'] as const;
 export type Frente = (typeof FRENTES)[number];
@@ -53,8 +58,10 @@ export interface HistoricoDoCaso {
 }
 
 export interface CasoDevolucao {
-  caso_id: string;
+  id: string;
+  order_id: string | null;
   numero: string;
+  cliente: string | null;
   tipo: TipoCaso;
   situacao: string;
   desfecho: string | null;
@@ -65,6 +72,24 @@ export interface CasoDevolucao {
   itens: ItemDoCaso[];
   frentes: FrenteDoCaso[];
   historico?: HistoricoDoCaso[];
+  posso_mudar?: boolean;
+}
+
+/** O que `devolucao_abrir` devolve (o id do caso vem como `caso_id`). */
+export interface CasoAberto {
+  caso_id: string;
+  numero: string;
+  tipo: TipoCaso;
+  situacao: string;
+  desfecho: string | null;
+  aberto_em: string;
+  encerrado_em: string | null;
+  motivo: string;
+  vendedor: string | null;
+  ja_existia: boolean;
+  itens: ItemDoCaso[];
+  frentes: FrenteDoCaso[];
+  historico: HistoricoDoCaso[];
 }
 
 export interface ItemParaAbrir {
@@ -79,10 +104,24 @@ export function textoDaRecusa(e: unknown): string {
   const msg = (e as { message?: string } | null)?.message ?? '';
   if (msg.includes('not_authenticated')) return 'Entre na sua conta para continuar.';
   if (msg.includes('not_authorized')) return 'Você não tem permissão para isso.';
-  return (
-    /^\[[A-Z_]+\]\s*(.+)$/s.exec(msg)?.[1] ??
-    'Não foi possível concluir. Atualize a página e tente de novo.'
-  );
+  const recusa = /^\[([A-Z_]+)\]\s*(.+)$/s.exec(msg);
+  if (!recusa) {
+    return 'Não foi possível concluir. Atualize a página e tente de novo.';
+  }
+  const [, codigo, texto] = recusa;
+  const conhecidas: Record<string, string> = {
+    DESATUALIZADO: 'Alguém atualizou este caso antes. Recarregue para ver a situação atual.',
+    CASO_ENCERRADO: 'Este caso já foi encerrado.',
+    CASO_ABERTO: 'Este pedido já tem um caso deste tipo em aberto.',
+    TIPO_INVALIDO: 'Escolha devolução ou troca.',
+    ITENS_OBRIGATORIOS: 'Informe a quantidade de pelo menos um item.',
+    MOTIVO_OBRIGATORIO: 'Explique o motivo com pelo menos 5 letras.',
+    PEDIDO_CANCELADO: 'Pedido cancelado não aceita devolução nem troca.',
+    PEDIDO_NAO_ENCONTRADO: 'Pedido não encontrado ou não é seu.',
+    CASO_NAO_ENCONTRADO: 'Caso não encontrado.',
+    FRENTE_NAO_ENCONTRADA: 'Esta frente não existe neste caso.',
+  };
+  return conhecidas[codigo] ?? texto;
 }
 
 /** Casos que a pessoa pode ver; com pedido, so os daquele pedido. */
@@ -90,12 +129,11 @@ export function useCasosDevolucao(orderId?: string) {
   return useQuery({
     queryKey: [...CHAVE, 'lista', orderId ?? 'todos'],
     queryFn: async (): Promise<CasoDevolucao[]> => {
-      const { data, error } = await supabase.rpc(
-        'devolucao_listar',
-        orderId ? { p_order_id: orderId } : {}
-      );
+      const { data, error } = await supabase
+        .rpc('devolucao_listar' as never, (orderId ? { p_order_id: orderId } : {}) as never)
+        .returns<CasoDevolucao[]>();
       if (error) throw error;
-      return (data ?? []) as CasoDevolucao[];
+      return data ?? [];
     },
   });
 }
@@ -106,10 +144,12 @@ export function useCasoDevolucao(casoId: string | undefined) {
     queryKey: [...CHAVE, 'detalhe', casoId ?? ''],
     enabled: !!casoId,
     queryFn: async (): Promise<CasoDevolucao | null> => {
-      const { data, error } = await supabase.rpc('devolucao_detalhar', { p_caso_id: casoId });
+      const { data, error } = await supabase
+        .rpc('devolucao_detalhar' as never, { p_caso_id: casoId } as never)
+        .returns<CasoDevolucao[]>();
       if (error) throw error;
-      const linhas = (data ?? []) as CasoDevolucao[];
-      return linhas[0] ?? null;
+      const linha = data?.[0];
+      return linha ? ({ ...linha, id: linha.id ?? casoId } as CasoDevolucao) : null;
     },
   });
 }
@@ -136,7 +176,7 @@ export function usePedidosParaDevolucao() {
   });
 }
 
-/** Itens do pedido escolhido, com o maximo que pode ser devolvido em cada um. */
+/** Itens do pedido escolhido, com o máximo que pode ser devolvido em cada um. */
 export function useItensDoPedido(orderId: string | undefined) {
   return useQuery({
     queryKey: [...CHAVE, 'itens', orderId ?? ''],
@@ -145,7 +185,7 @@ export function useItensDoPedido(orderId: string | undefined) {
       const { data, error } = await supabase
         .from('order_items')
         .select('id, product_name, quantity')
-        .eq('order_id', orderId)
+        .eq('order_id', orderId as string)
         .order('product_name');
       if (error) throw error;
       return (data ?? []) as { id: string; product_name: string; quantity: number }[];
@@ -169,18 +209,22 @@ export interface AberturaDeCaso {
 export function useAbrirDevolucao() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (v: AberturaDeCaso): Promise<CasoDevolucao> => {
-      const { data, error } = await supabase.rpc('devolucao_abrir', {
-        p_order_id: v.orderId,
-        p_tipo: v.tipo,
-        p_itens: v.itens,
-        p_motivo: v.motivo,
-        p_chave_envio: v.chaveEnvio,
-      });
+    mutationFn: async (v: AberturaDeCaso): Promise<CasoAberto> => {
+      const { data, error } = await supabase
+        .rpc('devolucao_abrir' as never, {
+          p_order_id: v.orderId,
+          p_tipo: v.tipo,
+          p_itens: v.itens as unknown as Json,
+          p_motivo: v.motivo,
+          p_chave_envio: v.chaveEnvio,
+        } as never)
+        .returns<CasoAberto[]>();
       if (error) throw error;
-      return ((data ?? []) as CasoDevolucao[])[0];
+      const caso = data?.[0];
+      if (!caso) throw new Error('O caso não foi registrado.');
+      return caso;
     },
-    onSuccess: () => toast.success('Caso registrado'),
+    onSuccess: caso => toast.success(caso.ja_existia ? 'Este caso já estava registrado' : 'Caso registrado'),
     onError: e => toast.error(textoDaRecusa(e)),
     onSettled: () => invalida(qc),
   });
@@ -198,31 +242,48 @@ export function useMudarSituacaoDaFrente() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (v: MudancaNaFrente) => {
-      const { data, error } = await supabase.rpc('devolucao_mudar_situacao', {
-        p_caso_id: v.casoId,
-        p_frente: v.frente,
-        p_para: v.para,
-        p_versao: v.versao,
-        ...(v.observacao ? { p_observacao: v.observacao } : {}),
-      });
+      const { data, error } = await supabase
+        .rpc('devolucao_mudar_situacao' as never, {
+          p_caso_id: v.casoId,
+          p_frente: v.frente,
+          p_para: v.para,
+          p_versao: v.versao,
+          p_observacao: v.observacao ?? null,
+        } as never)
+        .returns<Record<string, Json>>();
       if (error) throw error;
-      return data;
+      return data as unknown as {
+        caso_id: string;
+        frente: Frente;
+        situacao: SituacaoFrente;
+        situacao_caso: string;
+        desfecho: string | null;
+        versao: number;
+      };
     },
-    onSuccess: () => toast.success('Situação atualizada'),
+    onSuccess: r => {
+      if (r?.desfecho === 'cancelada' || r?.situacao_caso === 'cancelada') {
+        toast.success('Frente cancelada: o caso foi encerrado');
+      } else if (r?.desfecho === 'resolvida' || r?.situacao_caso === 'concluida') {
+        toast.success('Todas as providências concluídas: caso resolvido');
+      } else {
+        toast.success('Situação atualizada');
+      }
+    },
     onError: e => toast.error(textoDaRecusa(e)),
     onSettled: () => invalida(qc),
   });
 }
 
-/** Proxima acao natural de cada frente, para o botao principal. */
+/** Próximo passo natural de cada frente; vazio quando ela é terminal. */
 export function proximaAcao(situacao: SituacaoFrente): SituacaoFrente[] {
-  if (situacao === 'pendente') return ['em_andamento', 'cancelada'];
-  if (situacao === 'em_andamento') return ['concluida', 'cancelada'];
+  if (situacao === 'pendente') return ['em_andamento'];
+  if (situacao === 'em_andamento') return ['concluida'];
   return [];
 }
 
 export function rotuloDaAcao(situacao: SituacaoFrente): string {
   if (situacao === 'em_andamento') return 'Iniciar';
   if (situacao === 'concluida') return 'Concluir';
-  return 'Cancelar';
+  return 'Cancelar frente';
 }

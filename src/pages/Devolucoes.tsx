@@ -23,18 +23,18 @@ import {
   proximaAcao,
   rotuloDaAcao,
   textoDaRecusa,
-  useAbrirDevolucao,
-  useCasoDevolucao,
-  useCasosDevolucao,
+  useAbrirDevolução,
+  useCasoDevolução,
+  useCasosDevolução,
   useItensDoPedido,
-  useMudarSituacaoDaFrente,
-  usePedidosParaDevolucao,
-  type CasoDevolucao,
+  useMudarSituaçãoDaFrente,
+  usePedidosParaDevolução,
+  type CasoDevolução,
   type Frente,
   type ItemParaAbrir,
-  type SituacaoFrente,
+  type SituaçãoFrente,
   type TipoCaso,
-} from '@/hooks/orders/useDevolucao';
+} from '@/hooks/orders/useDevolução';
 
 const formatarQuando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -45,7 +45,7 @@ function novaChave(): string {
 }
 
 function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }) {
-  const pedidos = usePedidosParaDevolucao();
+  const pedidos = usePedidosParaDevolução();
   const [orderId, setOrderId] = useState('');
   const itensPedido = useItensDoPedido(orderId || undefined);
   const [tipo, setTipo] = useState<TipoCaso>('devolucao');
@@ -53,7 +53,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [chave, setChave] = useState(() => novaChave());
-  const abrir = useAbrirDevolucao();
+  const abrir = useAbrirDevolução();
 
   const itens = useMemo<ItemParaAbrir[]>(
     () =>
@@ -73,7 +73,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
     setErro(null);
     if (!orderId) return setErro('Escolha o pedido.');
     if (itens.length === 0) return setErro('Informe a quantidade de pelo menos um item.');
-    if (motivo.trim().length < 5) return setErro('Explique o motivo (minimo 5 letras).');
+    if (motivo.trim().length < 5) return setErro('Explique o motivo (mínimo 5 letras).');
     for (const i of itens) {
       const noPedido = itensPedido.data?.find(p => p.id === i.item_id)?.quantity ?? 0;
       if (i.quantidade > noPedido) {
@@ -97,7 +97,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-base">Registrar devolucao ou troca</CardTitle>
+        <CardTitle className="text-base">Registrar devolução ou troca</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 md:grid-cols-2">
@@ -107,7 +107,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
               <Skeleton className="h-10 w-full" />
             ) : pedidos.isError ? (
               <div role="alert" className="space-y-2 text-sm">
-                <p className="text-destructive">Nao foi possivel carregar os pedidos.</p>
+                <p className="text-destructive">Não foi possível carregar os pedidos.</p>
                 <Button size="sm" variant="outline" onClick={() => void pedidos.refetch()}>
                   Tentar de novo
                 </Button>
@@ -134,7 +134,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="devolucao">Devolucao</SelectItem>
+                <SelectItem value="devolucao">Devolução</SelectItem>
                 <SelectItem value="troca">Troca</SelectItem>
               </SelectContent>
             </Select>
@@ -147,14 +147,14 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
             {itensPedido.isLoading && <Skeleton className="h-16 w-full" />}
             {itensPedido.isError && (
               <div role="alert" className="space-y-2 text-sm">
-                <p className="text-destructive">Nao foi possivel carregar os itens do pedido.</p>
+                <p className="text-destructive">Não foi possível carregar os itens do pedido.</p>
                 <Button size="sm" variant="outline" onClick={() => void itensPedido.refetch()}>
                   Tentar de novo
                 </Button>
               </div>
             )}
             {itensPedido.data?.length === 0 && (
-              <p className="text-sm text-muted-foreground">Este pedido nao tem itens.</p>
+              <p className="text-sm text-muted-foreground">Este pedido não tem itens.</p>
             )}
             {(itensPedido.data ?? []).map(item => (
               <div key={item.id} className="flex items-center gap-3 rounded-md border p-2 text-sm">
@@ -210,29 +210,28 @@ function FrenteDoCaso({
   frente,
 }: {
   casoId: string;
-  frente: CasoDevolucao['frentes'][number];
+  frente: CasoDevolução['frentes'][number];
 }) {
-  const mudar = useMudarSituacaoDaFrente();
-  const acoes = proximaAcao(frente.situacao);
-  const [observacao, setObservacao] = useState('');
+  const mudar = useMudarSituaçãoDaFrente();
+  const acoes = proximaAcao(frente.situação);
+  const [observação, setObservação] = useState('');
 
   if (acoes.length === 0) {
     return (
       <div className="flex items-center justify-between rounded-md border p-2 text-sm">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
-        <Badge variant={frente.situacao === 'concluida' ? 'default' : 'outline'}>
-          {ROTULO_SITUACAO[frente.situacao]}
+        <Badge variant={frente.situação === 'concluida' ? 'default' : 'outline'}>
+          {ROTULO_SITUACAO[frente.situação]}
         </Badge>
       </div>
     );
   }
 
-  const avancar = (para: SituacaoFrente) => {
-    const proxima = para === 'cancelada' ? acoes[1] : acoes[0];
+  const avancar = (para: SituaçãoFrente) => {
     mudar.mutate({
       casoId,
       frente: frente.frente,
-      para: proxima,
+      para,
       versao: frente.versao,
       observacao: observacao.trim() || null,
     });
@@ -242,15 +241,15 @@ function FrenteDoCaso({
     <div className="space-y-2 rounded-md border p-2 text-sm">
       <div className="flex items-center justify-between gap-2">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
-        <Badge variant={frente.situacao === 'em_andamento' ? 'secondary' : 'outline'}>
-          {ROTULO_SITUACAO[frente.situacao]}
+        <Badge variant={frente.situação === 'em_andamento' ? 'secondary' : 'outline'}>
+          {ROTULO_SITUACAO[frente.situação]}
         </Badge>
       </div>
       <Input
-        aria-label={`Observacao de ${ROTULO_FRENTE[frente.frente]}`}
-        value={observacao}
-        onChange={e => setObservacao(e.target.value)}
-        placeholder="Observacao (opcional)"
+        aria-label={`Observação de ${ROTULO_FRENTE[frente.frente]}`}
+        value={observação}
+        onChange={e => setObservação(e.target.value)}
+        placeholder="Observação (opcional)"
       />
       <div className="flex gap-2">
         <Button size="sm" disabled={mudar.isPending} onClick={() => avancar(acoes[0])}>
@@ -270,12 +269,12 @@ function FrenteDoCaso({
 }
 
 function DetalheDoCaso({ casoId }: { casoId: string }) {
-  const caso = useCasoDevolucao(casoId);
+  const caso = useCasoDevolução(casoId);
   if (caso.isLoading) return <Skeleton className="h-48 w-full" />;
   if (caso.isError) {
     return (
       <div role="alert" className="space-y-2 text-sm">
-        <p className="text-destructive">Nao foi possivel carregar o caso.</p>
+        <p className="text-destructive">Não foi possível carregar o caso.</p>
         <Button size="sm" variant="outline" onClick={() => void caso.refetch()}>
           Tentar de novo
         </Button>
@@ -283,14 +282,14 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
     );
   }
   if (!caso.data) {
-    return <p className="text-sm text-muted-foreground">Caso nao encontrado.</p>;
+    return <p className="text-sm text-muted-foreground">Caso não encontrado.</p>;
   }
   const c = caso.data;
   const encerrado = !!c.encerrado_em || !!c.desfecho;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <Badge variant="secondary">{c.tipo === 'troca' ? 'Troca' : 'Devolucao'}</Badge>
+        <Badge variant="secondary">{c.tipo === 'troca' ? 'Troca' : 'Devolução'}</Badge>
         <Badge variant={encerrado ? 'outline' : 'default'}>
           {encerrado
             ? `Desfecho: ${ROTULO_DESFECHO[c.desfecho ?? ''] ?? c.desfecho ?? 'encerrado'}`
@@ -315,9 +314,9 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
         {FRENTES.map(frente => {
           const dados = (c.frentes ?? []).find(
             f => f.frente === frente
-          ) as CasoDevolucao['frentes'][number] | undefined;
+          ) as CasoDevolução['frentes'][number] | undefined;
           return dados ? (
-            <FrenteDoCaso key={frente} casoId={c.caso_id} frente={dados} />
+            <FrenteDoCaso key={frente} casoId={c.id} frente={dados} />
           ) : (
             <Badge key={frente} variant="outline">
               {ROTULO_FRENTE[frente as Frente]}: sem frente
@@ -328,13 +327,13 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
 
       {!!c.historico?.length && (
         <div>
-          <p className="text-sm font-medium">Historico</p>
+          <p className="text-sm font-medium">Histórico</p>
           <ul className="space-y-1 text-xs text-muted-foreground">
             {c.historico.map((h, i) => (
               <li key={`${h.quando}-${i}`}>
                 {formatarQuando(h.quando)} - {h.frente ? `${ROTULO_FRENTE[h.frente]}: ` : ''}
                 {h.de ? `${h.de} -> ${h.para}` : h.para}
-                {h.observacao ? ` (${h.observacao})` : ''}
+                {h.observação ? ` (${h.observação})` : ''}
               </li>
             ))}
           </ul>
@@ -344,19 +343,19 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
   );
 }
 
-export default function Devolucoes() {
-  const casos = useCasosDevolucao();
+export default function Devoluções() {
+  const casos = useCasosDevolução();
   const [selecionado, setSelecionado] = useState<string | null>(null);
 
   return (
     <div className="space-y-6 p-6">
       <Helmet>
-        <title>Devolucoes e trocas | Promo Champions</title>
+        <title>Devoluções e trocas | Promo Champions</title>
       </Helmet>
       <PageHeader
         icon={<PackageX className="h-6 w-6 text-primary" />}
-        title="Devolucoes e trocas"
-        subtitle="Registre a devolucao ou troca pedida pelo cliente e acompanhe logistica, nota e reposicao."
+        title="Devoluções e trocas"
+        subtitle="Registre a devolucao ou troca pedida pelo cliente e acompanhe logística, nota e reposição."
       />
 
       <FormularioDeAbertura onAbriu={setSelecionado} />
@@ -364,14 +363,14 @@ export default function Devolucoes() {
       {casos.isLoading && <Skeleton className="h-40 w-full" />}
       {casos.isError ? (
         <div role="alert" className="space-y-2 text-sm">
-          <p className="text-destructive">Nao foi possivel carregar os casos.</p>
+          <p className="text-destructive">Não foi possível carregar os casos.</p>
           <Button size="sm" variant="outline" onClick={() => void casos.refetch()}>
             Tentar de novo
           </Button>
         </div>
       ) : casos.data?.length === 0 ? (
         <p className="text-sm text-muted-foreground">
-          Nenhuma devolucao ou troca registrada ainda.
+          Nenhuma devolução ou troca registrada ainda.
         </p>
       ) : (
         <div className="space-y-3">
@@ -379,7 +378,7 @@ export default function Devolucoes() {
             <Card key={c.caso_id}>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">
-                  Pedido {c.numero} - {c.tipo === 'troca' ? 'Troca' : 'Devolucao'}
+                  Pedido {c.numero} - {c.tipo === 'troca' ? 'Troca' : 'Devolução'}
                 </CardTitle>
                 <Button
                   size="sm"
