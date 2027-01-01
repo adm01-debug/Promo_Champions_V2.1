@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import { useDashboardKPIsPeriod } from './useDashboardKPIsPeriod';
@@ -38,13 +38,23 @@ const createWrapper = () => {
 };
 
 describe('useDashboardKPIsPeriod', () => {
+  // Relógio fixo: sem ele o teste quebra na virada do mês/ano, porque a venda é criada
+  // em "agora" e o filtro de current_month usa o mês real (o executor roda em UTC).
+  const AGORA = new Date('2026-07-15T12:00:00.000Z');
+
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date'] });
+    vi.setSystemTime(AGORA);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('deve buscar KPIs corretamente', async () => {
     const mockSales: Record<string, unknown>[] = [
-      { amount: 1000, status: 'completed', created_at: new Date().toISOString() },
+      { amount: 1000, status: 'completed', created_at: AGORA.toISOString() },
     ];
     const mockTasks: Record<string, unknown>[] = [];
     const mockMetrics: Record<string, unknown>[] = [];
