@@ -34,7 +34,24 @@ export interface JsonbPiiScanResult {
 }
 
 /** Mensagens da RPC traduzidas para quem não é dev. */
+/** Texto das duas telas que trocavam dado pessoal: só o que é verdade hoje, sem prometer análise nem prazo. */
+export const EXECUCAO_DESLIGADA =
+  'Esta execução está desligada. Nenhum dado foi alterado, e o pedido continua registrado e em aberto.';
+
+/** O banco não deixa quem está logado executar (migration 20270374000000). */
+export function execucaoDesligada(error: unknown): boolean {
+  const e = error as { code?: unknown; message?: unknown } | null;
+  return (
+    e?.code === '42501' ||
+    (typeof e?.message === 'string' &&
+      e.message.includes('permission denied for function'))
+  );
+}
+
 export function mensagemDeErro(error: unknown): string {
+  if (execucaoDesligada(error)) {
+    return 'A varredura está desligada. Nenhum dado foi alterado.';
+  }
   const bruto = (error as { message?: unknown } | null)?.message;
   const msg = typeof bruto === 'string' ? bruto : '';
   if (msg.includes('forbidden')) {
