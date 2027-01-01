@@ -13053,8 +13053,8 @@
   {
    "modulo": "hooks",
    "arquivos": 160,
-   "testes": 53,
-   "linhas": 23068,
+   "testes": 54,
+   "linhas": 23070,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

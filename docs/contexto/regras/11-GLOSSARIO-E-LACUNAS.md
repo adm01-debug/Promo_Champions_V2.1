@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed86217749` · branch `main` · 2027-01-01 01:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db18816cad` · branch `main` · 2027-01-01 01:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -299,6 +299,7 @@
 | `private.colaborador_dp_trilha` | _(sem COMMENT ON TABLE — significado não documentado)_ | 8 colunas | migration |
 | `private.comissao_percentual_dp` | Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce. | 9 colunas | migration |
 | `private.destino_ligado` | Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu. | 2 colunas | migration |
+| `private.giros_creditados` | Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro. | 7 colunas | migration |
 | `private.marca_de_teste_aplicada` | Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam. | 3 colunas | migration |
 | `private.marca_de_teste_correcao` | Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia. | 1 colunas | migration |
 | `private.marca_de_teste_historico` | Cada mudanca da marca de teste de um cliente feita pelo administrador: motivo, autor e efeito. Nao se apaga nem se altera. | 7 colunas | migration |
@@ -306,8 +307,7 @@
 | `private.pedido_direcao` | Quem e a direcao: decide cancelamento de pedido com material ja comprado. Uma pessoa basta. | 3 colunas | migration |
 | `private.pedido_teste_saida` | Pedido de teste que pode sair para os outros sistemas, quem abriu e ate quando. Um por vez, uma vez na vida. | 8 colunas | migration |
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| `private.territorios_antes_20270348` | Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar. | 6 colunas | migration |
-| … +550 linhas — lista completa em `context.json` | | | |
+| … +551 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -661,7 +661,7 @@
 - `private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
 - `tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.
-- 55/498 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
+- 55/499 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …
 - Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel.
 
 ## Regras manuais presentes

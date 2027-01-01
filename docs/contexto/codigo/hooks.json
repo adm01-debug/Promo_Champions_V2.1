@@ -13255,7 +13255,7 @@
     "useReportMetrics",
     "useSales"
    ],
-   "linhas": 284,
+   "linhas": 286,
    "dominio": "hooks",
    "tabelas": [
     "category_metrics",
@@ -13276,7 +13276,7 @@
    "usado_por_arquivos": [
     "src/pages/Relatorios.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useRetryMutation.ts",

@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "ed86217749a1f3c50a175257b44e7cc40234ffbc",
+  "sha": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 01:07 UTC",
-  "files_total": 5295,
-  "code_files": 4825,
-  "code_lines": 699840
+  "generated_at": "2027-01-01 01:23 UTC",
+  "files_total": 5311,
+  "code_files": 4841,
+  "code_lines": 702467
  },
  "version": "1.3.2",
- "facts_hash": "5d95e0303c548d3e",
+ "facts_hash": "d3cc269b5216b5d1",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1864,
+   ".tsx": 1865,
    ".ts": 1684,
-   ".sql": 1174,
+   ".sql": 1189,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -38207,6 +38207,63 @@
     "comment": "",
     "origin": "migration"
    },
+   "private.giros_creditados": {
+    "columns": [
+     {
+      "name": "id",
+      "type": "uuid default gen_random_uuid() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "uuid not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "origem",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "referencia",
+      "type": "text not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "giros",
+      "type": "integer not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "created_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "updated_at",
+      "type": "timestamp with time zone default now() not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     }
+    ],
+    "constraints": [],
+    "src": "supabase/schema.sql",
+    "comment": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
+    "origin": "migration"
+   },
    "chave_mestra_registro": {
     "columns": [
      {
@@ -53627,6 +53684,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "tr_premia_batalha_concluida",
+    "when": "AFTER UPDATE OF STATUS",
+    "table": "battles",
+    "function": "premiar_vencedor_da_batalha",
+    "condition": "(new.status = 'completed'::text)",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "tr_set_sdr_id",
     "when": "BEFORE INSERT",
     "table": "sales",
@@ -55652,6 +55718,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "update_giros_creditados_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "private.giros_creditados",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "update_icp_data_updated_at",
     "when": "BEFORE UPDATE",
     "table": "icp_data",
@@ -57436,14 +57511,19 @@
     "args": "_cohort_id uuid, _periods integer DEFAULT 12",
     "returns": "TABLE(cohort_period text, period_offset integer, customers integer, retention_pct numeric)",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; RETURN QUERY SELECT r.cohort_period, r.period_offset, r.customers, r.retention_pct FROM private.compute_cohort_retention(_cohort_id, _periods) r; END;",
+    "body": "DECLARE _c RECORD; _trunc TEXT; BEGIN SELECT * INTO _c FROM public.cohort_analyses WHERE id = _cohort_id AND (owner_id = auth.uid() OR is_admin_or_manager(auth.uid())); IF NOT FOUND THEN RAISE EXCEPTION 'Cohort não encontrado ou sem permissão'; END IF; _trunc := CASE _c.period_type WHEN 'week' THEN 'week' WHEN 'quarter' THEN 'quarter' ELSE 'month' END; RETURN QUERY EXECUTE format($f$ WITH cohorts AS ( SELECT client_name, date_trunc(%L, MIN(created_at)) AS first_period FROM private.sales_visiveis WHERE status = 'completed' GROUP BY client_name ), activity AS ( SELECT c.first_period, date_trunc(%L, s.created_at) AS active_period, s.client_name FROM cohorts c JOIN private.sales_visiveis s ON s. …",
     "raises": [
-     "not_authenticated"
+     "Cohort não encontrado ou sem permissão"
     ],
     "tables": [
+     "_c",
+     "activity",
+     "cohort_analyses",
+     "cohort_size",
+     "cohorts",
      "private"
     ]
    },
@@ -58563,7 +58643,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF NEW.status IN ('won', 'closed') AND NOT COALESCE(NEW.stock_reduced, false) AND NEW.product_id IS NOT NULL AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN UPDATE public.products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1), sales_count = COALESCE(sales_count, 0) + 1, updated_at = now() WHERE id = NEW.product_id; NEW.stock_reduced := TRUE; END IF; RETURN NEW; END;",
@@ -58640,7 +58720,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN IF NEW.status IN ('won', 'closed') AND NOT COALESCE(NEW.stock_reduced, false) AND NEW.product_id IS NOT NULL AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN UPDATE public.products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1), sales_count = COALESCE(sales_count, 0) + 1, updated_at = now() WHERE id = NEW.product_id; ELSIF TG_OP = 'UPDATE' AND OLD.status IN ('won', 'closed') AND NEW.status NOT IN ('won', 'closed') AND COALESCE(OLD.stock_reduced, false) AND OLD.product_id IS NOT NULL THEN UPDATE public.products SET stock_quantity = COALESCE(stock_quantity, 0) + 1, sales_count = GREATEST(0, COALESCE(sales_count, 0) - 1), updated_at = now() WHERE id = …",
@@ -58983,7 +59063,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN S …",
@@ -59000,7 +59080,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF TG_TABLE_NAME = 'sales' THEN IF NEW.deal_status = 'completed' AND NEW.amount >= 5000 THEN INSERT INTO public.victory_feed (salesperson_id, title, description, value, event_type) VALUES ( NEW.salesperson_id, 'Fechamento Épico! 🚀', 'Selou um deal de ' || NEW.product_name || ' para ' || NEW.client_name, NEW.amount, 'sale' ); END IF; ELSIF TG_TABLE_NAME = 'sales_battles' THEN IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN INSERT INTO public.victory_feed (salesperson_id, title, description, event_type) VALUES ( NEW.winner_id, 'Campeão da Arena! 🏆', 'Venceu a batalha: ' || NEW.title, 'achievement' ); END IF; END IF; RETURN NEW; END;",
@@ -59013,7 +59093,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_last_date DATE; v_current_streak INTEGER; BEGIN SELECT last_sale_date, current_streak INTO v_last_date, v_current_streak FROM public.sales_streaks WHERE salesperson_id = NEW.salesperson_id; IF NOT FOUND THEN INSERT INTO public.sales_streaks (salesperson_id, current_streak, longest_streak, last_sale_date) VALUES (NEW.salesperson_id, 1, 1, CURRENT_DATE); ELSE IF v_last_date = CURRENT_DATE - 1 THEN UPDATE public.sales_streaks SET current_streak = current_streak + 1, last_sale_date = CURRENT_DATE, longest_streak = GREATEST(longest_streak, current_streak + 1) WHERE salesperson_id = NEW.salesperson_id; ELSIF v_last_date = CURRENT_DATE THEN NULL; ELSE UPDATE public.sales_streaks SET curre …",
@@ -59126,7 +59206,7 @@
     "args": "",
     "returns": "void",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE bet_record RECORD; progress_val NUMERIC; xp_change INTEGER; BEGIN FOR bet_record IN SELECT * FROM public.performance_bets WHERE status = 'active' LOOP progress_val := 0; IF bet_record.bet_type = 'deals' THEN SELECT COUNT(*) INTO progress_val FROM private.sales_reais WHERE salesperson_id = bet_record.salesperson_id AND created_at >= bet_record.created_at AND created_at <= bet_record.ends_at AND (status = 'won' OR status = 'completed'); ELSIF bet_record.bet_type = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO progress_val FROM private.sales_reais WHERE salesperson_id = bet_record.salesperson_id AND created_at >= bet_record.created_at AND created_at <= bet_record.ends_at AND (stat …",
@@ -59270,7 +59350,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_bet RECORD; v_xp_change INTEGER; BEGIN FOR v_bet IN SELECT * FROM public.performance_bets WHERE status = 'active' AND salesperson_id = NEW.salesperson_id LOOP IF v_bet.bet_type = 'deals' THEN SELECT COUNT(*) INTO v_bet.current_value FROM private.sales_reais WHERE salesperson_id = v_bet.salesperson_id AND created_at >= v_bet.created_at AND created_at <= v_bet.ends_at AND (status = 'won' OR status = 'completed'); ELSIF v_bet.bet_type = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value FROM private.sales_reais WHERE salesperson_id = v_bet.salesperson_id AND created_at >= v_bet.created_at AND created_at <= v_bet.ends_at AND (status = 'won' OR status = 'completed') …",
@@ -59710,7 +59790,7 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
@@ -65688,7 +65768,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; q public.quotes%ROWTYPE; ev public.quote_client_approval_evidence%ROWTYPE; v_empresa text; v_cnpj text; v_dp text; v_meio text; v_tipo text; v_quando timestamptz; v_itens jsonb; v_entregas jsonb; v_n integer; v_sem_produto integer; v_sem_fornec integer; v_linha_torta integer; v_produtos numeric; v_frete numeric; v_falta text[] := '{}'; v_pendente_de_confirmacao boolean; BEGIN SELECT * INTO o FROM public.orders WHERE id = p_order_id; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO q FROM public.quotes WHERE id = o.quote_id; SELECT * INTO ev FROM public.quote_client_approval_evidence WHERE id = q.approval_evidence_id; SELECT COALESCE(NULLIF(btrim(o.cliente …",
@@ -65766,7 +65846,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; p jsonb; v_enviado timestamptz; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id; p := private.pedido_formalizado_montar(p_order_id); SELECT b.ocorrido_em INTO v_enviado FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado'; RETURN jsonb_build_object( 'formalizado', o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'), 'cancelado', o.status = 'cancelled', 'enviado_em', v_enviado, 'faltas', p->'faltas', 'tipo', p->'dado …",
@@ -65785,20 +65865,19 @@
     "args": "p_order_id uuid, p_dados jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); v_data_evento date; v_sem_evento boolean; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id:: …",
+    "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado') THEN RAISE EXCEPTI …",
     "raises": [
      "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
      "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
      "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
      "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
      "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-     "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-     "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-     "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-     "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento."
+     "[PESSOAS_INVALIDAS] A lista de nomes precisa ser uma lista.",
+     "[PESSOAS_DEMAIS] Um pedido aceita ate 2000 nomes.",
+     "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos."
     ],
     "tables": [
      "jsonb_array_elements",
@@ -68819,17 +68898,6 @@
     ],
     "tables": []
    },
-   "sig_updated_at": {
-    "args": "p text",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT md5(regexp_replace( replace(replace(lower(regexp_replace(p, '\\s+', '', 'g')), 'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'));",
-    "raises": [],
-    "tables": []
-   },
    "logar": {
     "args": "p uuid",
     "returns": "void",
@@ -68838,6 +68906,39 @@
     "security_definer": false,
     "search_path": false,
     "body": "SELECT set_config('request.jwt.claims', CASE WHEN p IS NULL THEN '' ELSE json_build_object('sub', p, 'role', 'authenticated')::text END, true), set_config('request.jwt.claim.sub', COALESCE(p::text, ''), true), set_config('request.jwt.claim.role', CASE WHEN p IS NULL THEN 'service_role' ELSE 'authenticated' END, true)",
+    "raises": [],
+    "tables": []
+   },
+   "ler": {
+    "args": "n int",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.pedido_setores_ler(('d3960000-0000-4000-8000-00000000000' || n)::uuid)",
+    "raises": [],
+    "tables": []
+   },
+   "gravar": {
+    "args": "n int, p jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.pedido_setores_gravar(('d3960000-0000-4000-8000-00000000000' || n)::uuid, p)",
+    "raises": [],
+    "tables": []
+   },
+   "sig_updated_at": {
+    "args": "p text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT md5(regexp_replace( replace(replace(lower(regexp_replace(p, '\\s+', '', 'g')), 'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'));",
     "raises": [],
     "tables": []
    },
@@ -68971,6 +69072,50 @@
      "b"
     ]
    },
+   "confere": {
+    "args": "p_nome text, p_veio int, p_esperado int",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF p_veio IS DISTINCT FROM p_esperado THEN RAISE EXCEPTION '%: esperava %, veio %', p_nome, p_esperado, p_veio; END IF; END",
+    "raises": [
+     "%: esperava %, veio %"
+    ],
+    "tables": [
+     "p_esperado"
+    ]
+   },
+   "vender": {
+    "args": "p_status text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_produto uuid; v_venda uuid; BEGIN INSERT INTO public.products (name, stock_quantity, sales_count) VALUES ('Produto do teste de estoque', 10, 0) RETURNING id INTO v_produto; INSERT INTO public.sales (client_name, product_name, amount, status, product_id, eh_teste) VALUES ('Cliente do teste de estoque', 'Produto do teste de estoque', 100, p_status, v_produto, true) RETURNING id INTO v_venda; RETURN v_venda; END",
+    "raises": [],
+    "tables": [
+     "products",
+     "sales",
+     "v_produto",
+     "v_venda"
+    ]
+   },
+   "mudar": {
+    "args": "p_venda uuid, p_status text",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "UPDATE public.sales SET status = p_status WHERE id = p_venda;",
+    "raises": [],
+    "tables": [
+     "sales"
+    ]
+   },
    "p": {
     "args": "n int",
     "returns": "uuid",
@@ -69016,6 +69161,19 @@
     "tables": [
      "sales",
      "tasks"
+    ]
+   },
+   "giros": {
+    "args": "p uuid",
+    "returns": "int",
+    "lang": "sql",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT COALESCE((SELECT spins_count FROM public.available_spins WHERE salesperson_id = p), 0)",
+    "raises": [],
+    "tables": [
+     "available_spins"
     ]
    },
    "q": {
@@ -87116,6 +87274,11 @@
    "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
    "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+   "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+   "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+   "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+   "supabase/migrations/20270410000000_estoque_reconhece_venda_completed.sql",
+   "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87144,6 +87307,7 @@
    "supabase/tests/cancelamento_de_pedido_assertions.sql",
    "supabase/tests/canonical_post_migration_assertions.sql",
    "supabase/tests/canonical_role_simulation.sql",
+   "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
    "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
    "supabase/tests/cliente_respondeu_assertions.sql",
    "supabase/tests/combo_liga_escrita_direta_assertions.sql",
@@ -87158,6 +87322,7 @@
    "supabase/tests/cron_jobs_diagnostics.sql",
    "supabase/tests/csp_violation_reports_assertions.sql",
    "supabase/tests/dados_de_teste_diagnostics.sql",
+   "supabase/tests/data_do_evento_no_pedido_assertions.sql",
    "supabase/tests/db01_default_acl_assertions.sql",
    "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
    "supabase/tests/descartavel/alteracao_de_pedido.sql",
@@ -87172,10 +87337,12 @@
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+   "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
    "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
+   "supabase/tests/giros_da_roleta_assertions.sql",
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/gravacoes_que_sempre_falham_assertions.sql",
@@ -87194,6 +87361,7 @@
    "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+   "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
    "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
    "supabase/tests/porta_indicadores_360_assertions.sql",
    "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
@@ -87245,6 +87413,11 @@
    "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+   "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
+   "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
+   "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+   "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
+   "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -87710,6 +87883,7 @@
    "private.acesso_dp": "enabled",
    "private.colaborador_dp": "enabled",
    "private.colaborador_dp_trilha": "enabled",
+   "private.giros_creditados": "enabled",
    "chave_mestra_registro": "enabled",
    "chave_mestra_alvo": "enabled",
    "acesso_usuario": "enabled",
@@ -103350,6 +103524,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.giros_creditados",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.creditar_giro",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.premiar_venda_criada_como_ganha",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.premiar_vencedor_da_batalha",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -104858,70 +105064,6 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.trava_de_producao_ligada",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.sinal_tratar_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.trava_de_producao_ligada",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.sinal_tratar_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
    },
    {
     "kind": "grant",
@@ -119854,6 +119996,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "snapshot_committee_coverage",
     "objkind": "function",
     "roles": "service_role",
@@ -121038,6 +121188,22 @@
    {
     "kind": "revoke",
     "privs": "execute",
+    "object": "private.orders_exige_sinal_e_modo_fiscal",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "private.pedido_pode_produzir",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
     "object": "private.sincronizar_territorio",
     "objkind": "function",
     "roles": "PUBLIC",
@@ -121438,31 +121604,6 @@
   ],
   "raises": [
    {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "sinal_confirmar_por_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "sinal_confirmar_por_evento",
-    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -121753,6 +121894,21 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/schema.sql"
@@ -121780,16 +121936,6 @@
    {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -121830,6 +121976,16 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -122688,11 +122844,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "compute_cohort_retention",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "compute_customer_health_v2",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -123070,41 +123221,6 @@
    {
     "function": "fn_backfill_orders_conversion_seq",
     "msg": "[FORBIDDEN] Apenas administradores podem reexecutar o backfill",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
     "src": "supabase/schema.sql"
    },
    {
@@ -123843,6 +123959,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "soft_delete_record",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -124118,6 +124244,11 @@
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
    },
    {
+    "function": "confere",
+    "msg": "%: esperava %, veio %",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql"
+   },
+   {
     "function": "recusa",
     "msg": "falhou: aceitou o que devia recusar com %",
     "src": "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql"
@@ -124141,56 +124272,6 @@
     "function": "process_weekly_league_reset",
     "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
     "src": "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_ler",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
    },
    {
     "function": "get_dashboard_kpis",
@@ -124221,6 +124302,91 @@
     "function": "eventos_tratador_do_sistema",
     "msg": "ligacao_cliente_inexistente: %",
     "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PESSOAS_INVALIDAS] A lista de nomes precisa ser uma lista.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PESSOAS_DEMAIS] Um pedido aceita ate 2000 nomes.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_ler",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "compute_cohort_retention",
+    "msg": "Cohort não encontrado ou sem permissão",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
    }
   ],
   "seed": [
@@ -124499,6 +124665,7 @@
    "column:order_items.pessoas": "Nomes do kit personalizado deste item: [{\"nome\",\"modelo\",\"tamanho\"}]. Vazio quando o item nao tem lista.",
    "column:order_items.grade_tamanhos": "Grade de tamanhos combinada com o cliente para este item (ex.: P, M, G ou \"8 ao 12 anos\").",
    "column:orders.sinal_pago_em": "Trava desfeita (20270389). O campo segue guardando quando o Financeiro confirmou o sinal.",
+   "table:private.giros_creditados": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -146567,8 +146734,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 797,
-   "lines": 95463,
+   "files": 798,
+   "lines": 95514,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -148121,8 +148288,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1041,
-   "lines": 112020,
+   "files": 1046,
+   "lines": 113140,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148239,8 +148406,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 106,
-   "lines": 11667,
+   "files": 111,
+   "lines": 12204,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148268,6 +148435,7 @@
     "supabase/tests/cancelamento_de_pedido_assertions.sql",
     "supabase/tests/canonical_post_migration_assertions.sql",
     "supabase/tests/canonical_role_simulation.sql",
+    "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
     "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
     "supabase/tests/cliente_respondeu_assertions.sql",
     "supabase/tests/combo_liga_escrita_direta_assertions.sql",
@@ -148282,15 +148450,18 @@
     "supabase/tests/cron_jobs_diagnostics.sql",
     "supabase/tests/csp_violation_reports_assertions.sql",
     "supabase/tests/dados_de_teste_diagnostics.sql",
+    "supabase/tests/data_do_evento_no_pedido_assertions.sql",
     "supabase/tests/db01_default_acl_assertions.sql",
     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
     "supabase/tests/desfecho_da_venda_assertions.sql",
     "supabase/tests/destino_dp_da_comissao_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+    "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
     "supabase/tests/etapas_do_pedido_assertions.sql",
     "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
     "supabase/tests/follow_up_rotina_diaria_assertions.sql",
     "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
+    "supabase/tests/giros_da_roleta_assertions.sql",
     "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
     "supabase/tests/grant_anon_views_telemetria_assertions.sql",
     "supabase/tests/gravacoes_que_sempre_falham_assertions.sql",
@@ -148309,6 +148480,7 @@
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
     "supabase/tests/par_com_o_dp_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+    "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
     "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
     "supabase/tests/porta_indicadores_360_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
@@ -148321,18 +148493,13 @@
     "supabase/tests/retry_dispatcher_assertions.sql",
     "supabase/tests/revoga_anon_em_ddl_assertions.sql",
     "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
-    "supabase/tests/rls_desempenho_por_papel_assertions.sql",
-    "supabase/tests/rls_test_suite.sql",
-    "supabase/tests/role_helpers_matrix_assertions.sql",
-    "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
-    "supabase/tests/sales_outbox_constraint_assertions.sql",
-    "supabase/tests/sales_trigger_profile_assertions.sql"
+    "supabase/tests/rls_desempenho_por_papel_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 16,
-   "lines": 1081,
+   "files": 21,
+   "lines": 2000,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148354,7 +148521,12 @@
     "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql",
     "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
-    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+    "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
+    "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
+    "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+    "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
+    "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
    ]
   },
   {
@@ -159667,6 +159839,7 @@
    "evento_inbox_erros",
    "evento_publicacao_falha",
    "follow_up_notifications",
+   "giros_creditados",
    "ids",
    "indicadores_360_chaves",
    "integration_logs",
@@ -168199,6 +168372,14 @@
    },
    {
     "file": "supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
     "value": "admin"
    }
   ],
@@ -195111,6 +195292,41 @@
     "table": "private.colaborador_dp_trilha",
     "column": "(tabela)",
     "rule": "constraint colaborador_dp_trilha_acao_check CHECK ((acao = ANY (ARRAY['confirmado'::text, 'desfeito'::text])))"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "id",
+    "rule": "default gen_random_uuid()"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "salesperson_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "origem",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "referencia",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "giros",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "created_at",
+    "rule": "default now()"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "updated_at",
+    "rule": "default now()"
    },
    {
     "table": "chave_mestra_registro",
@@ -227715,6 +227931,14 @@
     "name": "nota existente nao e sobrescrita"
    },
    {
+    "file": "src/hooks/useReportData.test.tsx",
+    "name": "useReportMetrics"
+   },
+   {
+    "file": "src/hooks/useReportData.test.tsx",
+    "name": "mostra a categoria brindes com o rótulo em português"
+   },
+   {
     "file": "src/hooks/useRunRateProjection.test.ts",
     "name": "computeRunRateProjection"
    },
@@ -255458,6 +255682,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "tr_premia_batalha_concluida",
+    "when": "AFTER UPDATE OF STATUS",
+    "table": "battles",
+    "function": "premiar_vencedor_da_batalha",
+    "condition": "(new.status = 'completed'::text)",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "tr_set_sdr_id",
     "when": "BEFORE INSERT",
     "table": "sales",
@@ -257483,6 +257716,15 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "update_giros_creditados_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "private.giros_creditados",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "update_icp_data_updated_at",
     "when": "BEFORE UPDATE",
     "table": "icp_data",
@@ -259267,14 +259509,19 @@
     "args": "_cohort_id uuid, _periods integer DEFAULT 12",
     "returns": "TABLE(cohort_period text, period_offset integer, customers integer, retention_pct numeric)",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; RETURN QUERY SELECT r.cohort_period, r.period_offset, r.customers, r.retention_pct FROM private.compute_cohort_retention(_cohort_id, _periods) r; END;",
+    "body": "DECLARE _c RECORD; _trunc TEXT; BEGIN SELECT * INTO _c FROM public.cohort_analyses WHERE id = _cohort_id AND (owner_id = auth.uid() OR is_admin_or_manager(auth.uid())); IF NOT FOUND THEN RAISE EXCEPTION 'Cohort não encontrado ou sem permissão'; END IF; _trunc := CASE _c.period_type WHEN 'week' THEN 'week' WHEN 'quarter' THEN 'quarter' ELSE 'month' END; RETURN QUERY EXECUTE format($f$ WITH cohorts AS ( SELECT client_name, date_trunc(%L, MIN(created_at)) AS first_period FROM private.sales_visiveis WHERE status = 'completed' GROUP BY client_name ), activity AS ( SELECT c.first_period, date_trunc(%L, s.created_at) AS active_period, s.client_name FROM cohorts c JOIN private.sales_visiveis s ON s. …",
     "raises": [
-     "not_authenticated"
+     "Cohort não encontrado ou sem permissão"
     ],
     "tables": [
+     "_c",
+     "activity",
+     "cohort_analyses",
+     "cohort_size",
+     "cohorts",
      "private"
     ]
    },
@@ -260394,7 +260641,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF NEW.status IN ('won', 'closed') AND NOT COALESCE(NEW.stock_reduced, false) AND NEW.product_id IS NOT NULL AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN UPDATE public.products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1), sales_count = COALESCE(sales_count, 0) + 1, updated_at = now() WHERE id = NEW.product_id; NEW.stock_reduced := TRUE; END IF; RETURN NEW; END;",
@@ -260471,7 +260718,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN IF NEW.status IN ('won', 'closed') AND NOT COALESCE(NEW.stock_reduced, false) AND NEW.product_id IS NOT NULL AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN UPDATE public.products SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1), sales_count = COALESCE(sales_count, 0) + 1, updated_at = now() WHERE id = NEW.product_id; ELSIF TG_OP = 'UPDATE' AND OLD.status IN ('won', 'closed') AND NEW.status NOT IN ('won', 'closed') AND COALESCE(OLD.stock_reduced, false) AND OLD.product_id IS NOT NULL THEN UPDATE public.products SET stock_quantity = COALESCE(stock_quantity, 0) + 1, sales_count = GREATEST(0, COALESCE(sales_count, 0) - 1), updated_at = now() WHERE id = …",
@@ -260814,7 +261061,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN S …",
@@ -260831,7 +261078,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF TG_TABLE_NAME = 'sales' THEN IF NEW.deal_status = 'completed' AND NEW.amount >= 5000 THEN INSERT INTO public.victory_feed (salesperson_id, title, description, value, event_type) VALUES ( NEW.salesperson_id, 'Fechamento Épico! 🚀', 'Selou um deal de ' || NEW.product_name || ' para ' || NEW.client_name, NEW.amount, 'sale' ); END IF; ELSIF TG_TABLE_NAME = 'sales_battles' THEN IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN INSERT INTO public.victory_feed (salesperson_id, title, description, event_type) VALUES ( NEW.winner_id, 'Campeão da Arena! 🏆', 'Venceu a batalha: ' || NEW.title, 'achievement' ); END IF; END IF; RETURN NEW; END;",
@@ -260844,7 +261091,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_last_date DATE; v_current_streak INTEGER; BEGIN SELECT last_sale_date, current_streak INTO v_last_date, v_current_streak FROM public.sales_streaks WHERE salesperson_id = NEW.salesperson_id; IF NOT FOUND THEN INSERT INTO public.sales_streaks (salesperson_id, current_streak, longest_streak, last_sale_date) VALUES (NEW.salesperson_id, 1, 1, CURRENT_DATE); ELSE IF v_last_date = CURRENT_DATE - 1 THEN UPDATE public.sales_streaks SET current_streak = current_streak + 1, last_sale_date = CURRENT_DATE, longest_streak = GREATEST(longest_streak, current_streak + 1) WHERE salesperson_id = NEW.salesperson_id; ELSIF v_last_date = CURRENT_DATE THEN NULL; ELSE UPDATE public.sales_streaks SET curre …",
@@ -260957,7 +261204,7 @@
     "args": "",
     "returns": "void",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE bet_record RECORD; progress_val NUMERIC; xp_change INTEGER; BEGIN FOR bet_record IN SELECT * FROM public.performance_bets WHERE status = 'active' LOOP progress_val := 0; IF bet_record.bet_type = 'deals' THEN SELECT COUNT(*) INTO progress_val FROM private.sales_reais WHERE salesperson_id = bet_record.salesperson_id AND created_at >= bet_record.created_at AND created_at <= bet_record.ends_at AND (status = 'won' OR status = 'completed'); ELSIF bet_record.bet_type = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO progress_val FROM private.sales_reais WHERE salesperson_id = bet_record.salesperson_id AND created_at >= bet_record.created_at AND created_at <= bet_record.ends_at AND (stat …",
@@ -261101,7 +261348,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_bet RECORD; v_xp_change INTEGER; BEGIN FOR v_bet IN SELECT * FROM public.performance_bets WHERE status = 'active' AND salesperson_id = NEW.salesperson_id LOOP IF v_bet.bet_type = 'deals' THEN SELECT COUNT(*) INTO v_bet.current_value FROM private.sales_reais WHERE salesperson_id = v_bet.salesperson_id AND created_at >= v_bet.created_at AND created_at <= v_bet.ends_at AND (status = 'won' OR status = 'completed'); ELSIF v_bet.bet_type = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value FROM private.sales_reais WHERE salesperson_id = v_bet.salesperson_id AND created_at >= v_bet.created_at AND created_at <= v_bet.ends_at AND (status = 'won' OR status = 'completed') …",
@@ -261541,7 +261788,7 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
@@ -267519,7 +267766,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; q public.quotes%ROWTYPE; ev public.quote_client_approval_evidence%ROWTYPE; v_empresa text; v_cnpj text; v_dp text; v_meio text; v_tipo text; v_quando timestamptz; v_itens jsonb; v_entregas jsonb; v_n integer; v_sem_produto integer; v_sem_fornec integer; v_linha_torta integer; v_produtos numeric; v_frete numeric; v_falta text[] := '{}'; v_pendente_de_confirmacao boolean; BEGIN SELECT * INTO o FROM public.orders WHERE id = p_order_id; IF NOT FOUND THEN RETURN NULL; END IF; SELECT * INTO q FROM public.quotes WHERE id = o.quote_id; SELECT * INTO ev FROM public.quote_client_approval_evidence WHERE id = q.approval_evidence_id; SELECT COALESCE(NULLIF(btrim(o.cliente …",
@@ -267597,7 +267844,7 @@
     "args": "p_order_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE o public.orders%ROWTYPE; p jsonb; v_enviado timestamptz; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id; p := private.pedido_formalizado_montar(p_order_id); SELECT b.ocorrido_em INTO v_enviado FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado'; RETURN jsonb_build_object( 'formalizado', o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'), 'cancelado', o.status = 'cancelled', 'enviado_em', v_enviado, 'faltas', p->'faltas', 'tipo', p->'dado …",
@@ -267616,20 +267863,19 @@
     "args": "p_order_id uuid, p_dados jsonb",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); v_data_evento date; v_sem_evento boolean; BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id:: …",
+    "body": "DECLARE o public.orders%ROWTYPE; v_cnpj text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), ''); v_tipo text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), ''); BEGIN IF NOT private.pedido_setores_pode(p_order_id) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; SELECT * INTO o FROM public.orders WHERE id = p_order_id FOR UPDATE; IF o.status = 'cancelled' THEN RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.' USING ERRCODE = 'check_violation'; END IF; IF EXISTS (SELECT 1 FROM public.outbox b WHERE b.tipo = 'pedido.formalizado' AND b.chave_unica = 'pedido:' || p_order_id::text || ':formalizado') THEN RAISE EXCEPTI …",
     "raises": [
      "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
      "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
      "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
      "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
      "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-     "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-     "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-     "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-     "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento."
+     "[PESSOAS_INVALIDAS] A lista de nomes precisa ser uma lista.",
+     "[PESSOAS_DEMAIS] Um pedido aceita ate 2000 nomes.",
+     "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos."
     ],
     "tables": [
      "jsonb_array_elements",
@@ -270650,17 +270896,6 @@
     ],
     "tables": []
    },
-   "sig_updated_at": {
-    "args": "p text",
-    "returns": "text",
-    "lang": "sql",
-    "src": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-    "security_definer": false,
-    "search_path": false,
-    "body": "SELECT md5(regexp_replace( replace(replace(lower(regexp_replace(p, '\\s+', '', 'g')), 'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'));",
-    "raises": [],
-    "tables": []
-   },
    "logar": {
     "args": "p uuid",
     "returns": "void",
@@ -270669,6 +270904,39 @@
     "security_definer": false,
     "search_path": false,
     "body": "SELECT set_config('request.jwt.claims', CASE WHEN p IS NULL THEN '' ELSE json_build_object('sub', p, 'role', 'authenticated')::text END, true), set_config('request.jwt.claim.sub', COALESCE(p::text, ''), true), set_config('request.jwt.claim.role', CASE WHEN p IS NULL THEN 'service_role' ELSE 'authenticated' END, true)",
+    "raises": [],
+    "tables": []
+   },
+   "ler": {
+    "args": "n int",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.pedido_setores_ler(('d3960000-0000-4000-8000-00000000000' || n)::uuid)",
+    "raises": [],
+    "tables": []
+   },
+   "gravar": {
+    "args": "n int, p jsonb",
+    "returns": "jsonb",
+    "lang": "sql",
+    "src": "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.pedido_setores_gravar(('d3960000-0000-4000-8000-00000000000' || n)::uuid, p)",
+    "raises": [],
+    "tables": []
+   },
+   "sig_updated_at": {
+    "args": "p text",
+    "returns": "text",
+    "lang": "sql",
+    "src": "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT md5(regexp_replace( replace(replace(lower(regexp_replace(p, '\\s+', '', 'g')), 'current_timestamp', 'now()'), ':=', '='), '[^a-z0-9_.=()]', '', 'g'));",
     "raises": [],
     "tables": []
    },
@@ -270802,6 +271070,50 @@
      "b"
     ]
    },
+   "confere": {
+    "args": "p_nome text, p_veio int, p_esperado int",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF p_veio IS DISTINCT FROM p_esperado THEN RAISE EXCEPTION '%: esperava %, veio %', p_nome, p_esperado, p_veio; END IF; END",
+    "raises": [
+     "%: esperava %, veio %"
+    ],
+    "tables": [
+     "p_esperado"
+    ]
+   },
+   "vender": {
+    "args": "p_status text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v_produto uuid; v_venda uuid; BEGIN INSERT INTO public.products (name, stock_quantity, sales_count) VALUES ('Produto do teste de estoque', 10, 0) RETURNING id INTO v_produto; INSERT INTO public.sales (client_name, product_name, amount, status, product_id, eh_teste) VALUES ('Cliente do teste de estoque', 'Produto do teste de estoque', 100, p_status, v_produto, true) RETURNING id INTO v_venda; RETURN v_venda; END",
+    "raises": [],
+    "tables": [
+     "products",
+     "sales",
+     "v_produto",
+     "v_venda"
+    ]
+   },
+   "mudar": {
+    "args": "p_venda uuid, p_status text",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "UPDATE public.sales SET status = p_status WHERE id = p_venda;",
+    "raises": [],
+    "tables": [
+     "sales"
+    ]
+   },
    "p": {
     "args": "n int",
     "returns": "uuid",
@@ -270847,6 +271159,19 @@
     "tables": [
      "sales",
      "tasks"
+    ]
+   },
+   "giros": {
+    "args": "p uuid",
+    "returns": "int",
+    "lang": "sql",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT COALESCE((SELECT spins_count FROM public.available_spins WHERE salesperson_id = p), 0)",
+    "raises": [],
+    "tables": [
+     "available_spins"
     ]
    },
    "q": {
@@ -271329,31 +271654,6 @@
   },
   "db_raises": [
    {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "orders_exige_sinal_e_modo_fiscal",
-    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "sinal_confirmar_por_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
-    "function": "sinal_confirmar_por_evento",
-    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
-    "src": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql"
-   },
-   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -271644,6 +271944,21 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "orders_exige_sinal_e_modo_fiscal",
+    "msg": "[PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
     "src": "supabase/schema.sql"
@@ -271671,16 +271986,6 @@
    {
     "function": "pedido_envio_parcial_conferir",
     "msg": "[NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -271721,6 +272026,16 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -272579,11 +272894,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "compute_cohort_retention",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "compute_customer_health_v2",
     "msg": "not_authenticated",
     "src": "supabase/schema.sql"
@@ -272961,41 +273271,6 @@
    {
     "function": "fn_backfill_orders_conversion_seq",
     "msg": "[FORBIDDEN] Apenas administradores podem reexecutar o backfill",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
     "src": "supabase/schema.sql"
    },
    {
@@ -273734,6 +274009,16 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "sinal_confirmar_por_evento",
+    "msg": "[SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "soft_delete_record",
     "msg": "forbidden",
     "src": "supabase/schema.sql"
@@ -274009,6 +274294,11 @@
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
    },
    {
+    "function": "confere",
+    "msg": "%: esperava %, veio %",
+    "src": "supabase/tests/giros_da_roleta_assertions.sql"
+   },
+   {
     "function": "recusa",
     "msg": "falhou: aceitou o que devia recusar com %",
     "src": "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql"
@@ -274032,56 +274322,6 @@
     "function": "process_weekly_league_reset",
     "msg": "Not authorized: apenas admin ou gestor pode resetar as ligas",
     "src": "supabase/volta/20270382000000_reset_da_liga_aceita_o_papel_do_servidor.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_gravar",
-    "msg": "[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
-   },
-   {
-    "function": "pedido_setores_ler",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/volta/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.volta.sql"
    },
    {
     "function": "get_dashboard_kpis",
@@ -274112,6 +274352,91 @@
     "function": "eventos_tratador_do_sistema",
     "msg": "ligacao_cliente_inexistente: %",
     "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao recebe dados.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PEDIDO_JA_ENVIADO] O pedido ja foi enviado aos setores. Para mudar, use a alteracao de pedido.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[TIPO_INVALIDO] Escolha um tipo de pedido da lista.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[CNPJ_INVALIDO] Confira o CNPJ de faturamento.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PESSOAS_INVALIDAS] A lista de nomes precisa ser uma lista.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[PESSOAS_DEMAIS] Um pedido aceita ate 2000 nomes.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_gravar",
+    "msg": "[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "pedido_setores_ler",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql"
+   },
+   {
+    "function": "compute_cohort_retention",
+    "msg": "Cohort não encontrado ou sem permissão",
+    "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
    }
   ],
   "db_generated": [
@@ -284638,6 +284963,13 @@
     "UPDATE": [],
     "DELETE": []
    },
+   "private.giros_creditados": {
+    "rls": "enabled",
+    "SELECT": [],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
    "private.marca_de_teste_aplicada": {
     "rls": "enabled",
     "SELECT": [],
@@ -287796,6 +288128,7 @@
    "supabase/migrations/20270379000000_ninguem_troca_dado_de_pessoa.sql",
    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
    "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+   "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -287810,6 +288143,7 @@
    "supabase/tests/cliente_respondeu_assertions.sql",
    "supabase/tests/credenciais_grants_diagnostics.sql",
    "supabase/tests/csp_violation_reports_assertions.sql",
+   "supabase/tests/data_do_evento_no_pedido_assertions.sql",
    "supabase/tests/descartavel/alteracao_de_pedido.sql",
    "supabase/tests/descartavel/envio_parcial.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
@@ -287817,6 +288151,7 @@
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/follow_up_rotina_diaria_assertions.sql",
    "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
+   "supabase/tests/giros_da_roleta_assertions.sql",
    "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
    "supabase/tests/grant_anon_views_telemetria_assertions.sql",
    "supabase/tests/hardening_catalogo_assertions.sql",
@@ -304191,6 +304526,38 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.giros_creditados",
+    "objkind": "table",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.creditar_giro",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.premiar_venda_criada_como_ganha",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.premiar_vencedor_da_batalha",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated, service_role",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -305699,70 +306066,6 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/promo-tarefas/promo_tarefas_regras_semente.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.trava_de_producao_ligada",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.sinal_tratar_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.trava_de_producao_ligada",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "grant",
-    "privs": "execute",
-    "object": "sinal_confirmar_por_evento",
-    "objkind": "function",
-    "roles": "service_role",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "kind": "revoke",
-    "privs": "all",
-    "object": "private.sinal_tratar_evento",
-    "objkind": "function",
-    "roles": "public, anon, authenticated",
-    "src": "supabase/schema.sql"
    },
    {
     "kind": "grant",
@@ -320695,6 +320998,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "sinal_confirmar_por_evento",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "snapshot_committee_coverage",
     "objkind": "function",
     "roles": "service_role",
@@ -321872,6 +322183,22 @@
     "kind": "revoke",
     "privs": "execute",
     "object": "private.flag_commission_for_review",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "private.orders_exige_sinal_e_modo_fiscal",
+    "objkind": "function",
+    "roles": "PUBLIC",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "execute",
+    "object": "private.pedido_pode_produzir",
     "objkind": "function",
     "roles": "PUBLIC",
     "src": "supabase/schema.sql"
@@ -324165,6 +324492,10 @@
     "atualizado_em"
    ],
    "private.colaborador_dp_trilha": [],
+   "private.giros_creditados": [
+    "created_at",
+    "updated_at"
+   ],
    "chave_mestra_registro": [
     "criado_em"
    ],
@@ -326428,7 +326759,7 @@
    "`private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "55/498 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "55/499 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -359928,9 +360259,18 @@
     "useRegistrarPerda"
    ]
   },
+  "src/hooks/useReportData.test.tsx": {
+   "path": "src/hooks/useReportData.test.tsx",
+   "lines": 49,
+   "is_test": true,
+   "tests": [
+    "useReportMetrics",
+    "mostra a categoria brindes com o rótulo em português"
+   ]
+  },
   "src/hooks/useReportData.ts": {
    "path": "src/hooks/useReportData.ts",
-   "lines": 284,
+   "lines": 286,
    "exports": [
     "function useSales",
     "function useReportMetrics"
@@ -423903,6 +424243,30 @@
    "lines": 433,
    "uses_service_role": true
   },
+  "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql": {
+   "path": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+   "lines": 336
+  },
+  "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql": {
+   "path": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+   "lines": 221,
+   "uses_service_role": true
+  },
+  "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql": {
+   "path": "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+   "lines": 215,
+   "role_checks": [
+    "admin"
+   ]
+  },
+  "supabase/migrations/20270410000000_estoque_reconhece_venda_completed.sql": {
+   "path": "supabase/migrations/20270410000000_estoque_reconhece_venda_completed.sql",
+   "lines": 89
+  },
+  "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql": {
+   "path": "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql",
+   "lines": 259
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424095,6 +424459,11 @@
     "WHERE created_at >= now() - interval '5 minutes';"
    ]
   },
+  "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql": {
+   "path": "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
+   "lines": 67,
+   "is_test": true
+  },
   "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql": {
    "path": "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
    "lines": 64,
@@ -424189,6 +424558,12 @@
    "lines": 189,
    "is_test": true
   },
+  "supabase/tests/data_do_evento_no_pedido_assertions.sql": {
+   "path": "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+   "lines": 81,
+   "is_test": true,
+   "uses_service_role": true
+  },
   "supabase/tests/db01_default_acl_assertions.sql": {
    "path": "supabase/tests/db01_default_acl_assertions.sql",
    "lines": 87,
@@ -424212,6 +424587,11 @@
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
    "path": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "lines": 83,
+   "is_test": true
+  },
+  "supabase/tests/estoque_reconhece_venda_completed_assertions.sql": {
+   "path": "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+   "lines": 154,
    "is_test": true
   },
   "supabase/tests/etapas_do_pedido_assertions.sql": {
@@ -424246,6 +424626,16 @@
    "path": "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
    "lines": 22,
    "is_test": true,
+   "uses_service_role": true
+  },
+  "supabase/tests/giros_da_roleta_assertions.sql": {
+   "path": "supabase/tests/giros_da_roleta_assertions.sql",
+   "lines": 166,
+   "is_test": true,
+   "temporal": [
+    "VALUES ('teste-giros-1', now() + interval '1 day', 250) RETURNING id INTO v_b1;",
+    "VALUES ('teste-giros-2', now() + interval '1 day', 100) RETURNING id INTO v_b2;"
+   ],
    "uses_service_role": true
   },
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql": {
@@ -424372,12 +424762,22 @@
   },
   "supabase/tests/pedido_formalizado_barramento_assertions.sql": {
    "path": "supabase/tests/pedido_formalizado_barramento_assertions.sql",
-   "lines": 164,
+   "lines": 166,
    "is_test": true,
    "rule_comments": [
     ") = 1 AND bool_and(f.dados->'faltas' = '[\"contato\",\"prazo\"]') FROM ped, pg_temp.fatos('pedido.dados_incompletos', ped.id) f WHERE n = 2), 'avisa a lista');"
    ],
    "uses_service_role": true
+  },
+  "supabase/tests/placar_e_coorte_contam_closed_assertions.sql": {
+   "path": "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
+   "lines": 67,
+   "is_test": true,
+   "temporal": [
+    "('c9400000-0000-4000-8000-000000000001', 'Faturamento', 'revenue', 'active', now() - interval '1 hour', now() + interval '1 day'),",
+    "('c9400000-0000-4000-8000-000000000002', 'Negocios', 'deals', 'active', now() - interval '1 hour', now() + interval '1 day');",
+    "now() - interval '1 hour', now() - interval '1 hour', now() + interval '1 day'"
+   ]
   },
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql": {
    "path": "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
@@ -424796,6 +425196,29 @@
    "path": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
    "lines": 135,
    "uses_service_role": true
+  },
+  "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql": {
+   "path": "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
+   "lines": 302
+  },
+  "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql": {
+   "path": "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
+   "lines": 96
+  },
+  "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql": {
+   "path": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+   "lines": 206,
+   "role_checks": [
+    "admin"
+   ]
+  },
+  "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql": {
+   "path": "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
+   "lines": 63
+  },
+  "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql": {
+   "path": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
+   "lines": 252
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -427052,10 +427475,37 @@
   }
  },
  "git": {
-  "sha": "ed86217749a1f3c50a175257b44e7cc40234ffbc",
+  "sha": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "db18816",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(db): lote A de 5 correcoes de banco em versoes seguidas (20270407..20270411) (#2021)",
+    "files": [
+     "src/hooks/useReportData.test.tsx",
+     "src/hooks/useReportData.ts",
+     "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+     "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+     "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+     "supabase/migrations/20270410000000_estoque_reconhece_venda_completed.sql",
+     "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql",
+     "supabase/schema.sql",
+     "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
+     "supabase/tests/data_do_evento_no_pedido_assertions.sql",
+     "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
+     "supabase/tests/giros_da_roleta_assertions.sql",
+     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+     "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
+     "supabase/volta/20270407000000_data_do_evento_volta_ao_pedido.volta.sql",
+     "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
+     "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
+     "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
+     "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
+    ]
+   },
    {
     "sha": "ed86217",
     "date": "2026-12-31",
@@ -427804,22 +428254,12 @@
      "src/components/activities/ActivityHeatmap.tsx",
      "src/components/lead-scoring/LeadRankingCard.tsx"
     ]
-   },
-   {
-    "sha": "6fc14cb",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(conversacional): recomendação da objeção usa a categoria real (#1965)",
-    "files": [
-     "src/components/conversational/NeuralSentimentTimeline.tsx",
-     "src/components/conversational/intentHelpers.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    7
+    8
    ],
    [
     "inventario/estado/rotas.json",
@@ -427839,10 +428279,6 @@
    ],
    [
     "src/components/competitive/ActivityHeatmap.tsx",
-    2
-   ],
-   [
-    "src/components/conversational/NeuralSentimentTimeline.tsx",
     2
    ],
    [
@@ -427882,19 +428318,23 @@
     2
    ],
    [
-    "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "src/hooks/useReportData.test.tsx",
     1
    ],
    [
-    "src/hooks/admin/useJsonbPiiScan.ts",
+    "src/hooks/useReportData.ts",
     1
    ],
    [
-    "supabase/tests/troca_de_dado_pessoal_assertions.sql",
+    "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
     1
    ],
    [
-    "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+    1
+   ],
+   [
+    "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
     1
    ]
   ]

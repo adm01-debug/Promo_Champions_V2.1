@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed86217749` · branch `main` · 2027-01-01 01:07 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db18816cad` · branch `main` · 2027-01-01 01:23 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4452 linhas — lista completa em `context.json` | | |
+| … +4459 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -728,6 +728,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_notify_sale_victory | AFTER UPDATE | `sales` | `fn_notify_victory` |  |
 | tr_performance_update_activities | AFTER INSERT OR UPDATE | `activities` | `handle_performance_update` |  |
 | tr_performance_update_sales | AFTER INSERT OR UPDATE | `sales` | `handle_performance_update` |  |
+| tr_premia_batalha_concluida | AFTER UPDATE OF STATUS | `battles` | `premiar_vencedor_da_batalha` | `(new.status = 'completed'::text)` |
 | tr_set_sdr_id | BEFORE INSERT | `sales` | `set_sdr_id_on_insert` |  |
 | tr_sync_battle_score_activities | AFTER INSERT OR UPDATE | `activities` | `sync_battle_score` |  |
 | tr_sync_battle_score_sales | AFTER INSERT OR UPDATE | `sales` | `sync_battle_score` |  |
@@ -922,18 +923,12 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
 | update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
-| update_cadence_funnel_rules_updated_at | BEFORE UPDATE | `cadence_funnel_rules` | `update_updated_at_column` |  |
-| … +79 linhas — lista completa em `context.json` | | | | |
+| … +81 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
 | Função | Mensagem | Origem |
 |---|---|---|
-| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
-| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
-| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
-| `sinal_confirmar_por_evento` | [SINAL_SEM_PEDIDO] O evento de sinal chegou sem o identificador do pedido. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
-| `sinal_confirmar_por_evento` | [SINAL_PEDIDO_INEXISTENTE] O pedido % do evento de sinal nao existe. | `supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql` |
 | `acesso_pode` | acesso_pode_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_pode` | acesso_pode_escopo_invalido: % | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_auditar` | auditoria_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
@@ -992,14 +987,15 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `dp_tratar_evento` | encerramento_sem_regra: o aviso nao diz qual regra termina | `supabase/schema.sql` |
 | `guard_activity_soft_delete` | Somente admin ou gestor pode restaurar uma atividade excluída | `supabase/schema.sql` |
 | `guard_follow_up_audit_log_update` | Log de auditoria de follow-up: só status e retry_count podem ser alterados | `supabase/schema.sql` |
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_SINAL_PAGO] O sinal de % ainda nao foi confirmado pelo Financeiro; o pedido nao vai para producao. | `supabase/schema.sql` |
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_SEM_MODO_FISCAL] O Financeiro ainda nao decidiu o modo fiscal do pedido %; ele nao vai para producao. | `supabase/schema.sql` |
+| `orders_exige_sinal_e_modo_fiscal` | [PEDIDO_COM_MODO_FISCAL_A_CONFERIR] O modo fiscal do pedido % (%) ainda esta a conferir; ele nao vai para producao. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [PEDIDO_FORA_DE_FASE] Envio parcial so em pedido formalizado e ainda nao despachado. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [ITENS_INVALIDOS] Informe ao menos um item. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [ITENS_INVALIDOS] Item repetido, de outro pedido ou com quantidade invalida. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [QUANTIDADE_MAIOR_QUE_O_SALDO] % tem saldo de % para envio. | `supabase/schema.sql` |
 | `pedido_envio_parcial_conferir` | [NAO_E_PARCIAL] Isto e tudo o que falta enviar: nao precisa de autorizacao de envio parcial. | `supabase/schema.sql` |
-| `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
-| `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [PRAZO_INVALIDO] De 1 a 24 horas. | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [PEDIDO_NAO_ENCONTRADO] % | `supabase/schema.sql` |
 | `pedido_teste_abrir_saida` | [NAO_E_TESTE] O pedido % nao esta marcado como teste. | `supabase/schema.sql` |
@@ -1008,6 +1004,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | origem_nao_e_dono: % nao publica % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
+| `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
+| `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
 | `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
@@ -1179,7 +1177,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `complete_agent_run` | Run not found | `supabase/schema.sql` |
 | `complete_agent_run` | Not authorized | `supabase/schema.sql` |
 | `complete_call_recording_ingest_job` | job % not found | `supabase/schema.sql` |
-| `compute_cohort_retention` | not_authenticated | `supabase/schema.sql` |
 | `compute_customer_health_v2` | not_authenticated | `supabase/schema.sql` |
 | `compute_customer_health_v2` | not_authorized | `supabase/schema.sql` |
 | `compute_pipeline_inspection` | Not authorized | `supabase/schema.sql` |
@@ -1229,6 +1226,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
 | `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
 | `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
+| `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
+| `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
 | … +257 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
@@ -5171,8 +5171,10 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
+| `admin` | `supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql` |
+| `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 
-## K. Testes como especificação (5339 testes em 724 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5341 testes em 725 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5476,7 +5478,7 @@ _nenhum item encontrado_
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
 | `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
-| … +424 linhas — lista completa em `context.json` | | |
+| … +425 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

@@ -8,12 +8,12 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1041,
+ "migrations": 1046,
  "seeds": [
   "supabase/seed.sql"
  ],
  "avisos": [
-  "85 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
+  "86 bloco(s) com DDL dinâmico (EXECUTE format/...) não modelado — policies/colunas criadas dinamicamente podem faltar; confira no banco vivo"
  ],
  "extensoes": [
   "pg_cron",
@@ -2123,6 +2123,13 @@
    "funcao": "update_updated_at_column"
   },
   {
+   "nome": "update_giros_creditados_updated_at",
+   "quando": "before",
+   "evento": "update",
+   "tabela": "private.giros_creditados",
+   "funcao": "update_updated_at_column"
+  },
+  {
    "nome": "trg_pedido_teste_saida_sem_truncate",
    "quando": "before",
    "evento": "truncate",
@@ -2501,6 +2508,13 @@
    "funcao": "handle_performance_update"
   },
   {
+   "nome": "tr_premia_venda_criada_como_ganha",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "sales",
+   "funcao": "private"
+  },
+  {
    "nome": "tr_set_sdr_id",
    "quando": "before",
    "evento": "insert",
@@ -2681,6 +2695,13 @@
    "evento": "update",
    "tabela": "sales_battles",
    "funcao": "fn_notify_victory"
+  },
+  {
+   "nome": "tr_premia_vencedor_batalha",
+   "quando": "after",
+   "evento": "update",
+   "tabela": "sales_battles",
+   "funcao": "private"
   },
   {
    "nome": "on_asset_ai_activation",
@@ -35656,6 +35677,73 @@
    "sem_rls": false,
    "nao_usada": true
   },
+  "private.giros_creditados": {
+   "colunas": {
+    "created_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "giros": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "origem": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "referencia": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "salesperson_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "salespeople"
+    },
+    "updated_at": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [],
+   "indices": [],
+   "fks": [
+    "salesperson_id->salespeople"
+   ],
+   "criada_em": "20270408000000_religa_os_giros_da_roleta.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [
+    "update_giros_creditados_updated_at"
+   ],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "private.marca_de_teste_aplicada": {
    "colunas": {
     "marcado_em": {
@@ -43263,6 +43351,7 @@
     "tr_manage_stock",
     "tr_notify_sale_victory",
     "tr_performance_update_sales",
+    "tr_premia_venda_criada_como_ganha",
     "tr_set_sdr_id",
     "tr_sync_battle_score_sales",
     "tr_sync_bets_sales",
@@ -43403,7 +43492,8 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
-    "tr_notify_battle_victory"
+    "tr_notify_battle_victory",
+    "tr_premia_vencedor_batalha"
    ],
    "sem_rls": false,
    "nao_usada": false

@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (671)",
+   "co-localizado (*.test) (672)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): lote A de 5 correcoes de banco em versoes seguidas (20270407..20270411) (#2021)",
    "test(seguranca): prova que logado e visitante nao trocam dado de pessoa (#2023)",
    "feat(pedido): barra a producao sem sinal pago e sem modo fiscal (E378) (#1974)",
    "fix: lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao (#2015)",
-   "infra(ci): disparador de migration nao espera mais o aplicador (#2017)",
-   "fix: lote sem banco - guard de paginacao, hooks paginados e deps (substitui #2007) (#2019)"
+   "infra(ci): disparador de migration nao espera mais o aplicador (#2017)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

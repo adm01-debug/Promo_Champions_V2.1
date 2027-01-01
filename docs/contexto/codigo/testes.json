@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 864,
+ "total": 870,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 689
+  "unit": 690
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 671
+   "arquivos": 672
   },
   {
    "padrao": "tests/",
@@ -4249,6 +4249,15 @@
    "casos": 10
   },
   {
+   "arquivo": "src/hooks/useReportData.test.tsx",
+   "tipo": "unit",
+   "linhas": 49,
+   "testa": [
+    "src/hooks/useReportData.ts"
+   ],
+   "casos": 1
+  },
+  {
    "arquivo": "src/hooks/useRunRateProjection.test.ts",
    "tipo": "unit",
    "linhas": 143,
@@ -6874,6 +6883,7 @@
   "supabase/tests/cancelamento_de_pedido_assertions.sql",
   "supabase/tests/canonical_post_migration_assertions.sql",
   "supabase/tests/canonical_role_simulation.sql",
+  "supabase/tests/categoria_da_venda_do_orcamento_assertions.sql",
   "supabase/tests/champions_fato_sem_destino_fica_na_outbox_assertions.sql",
   "supabase/tests/cliente_respondeu_assertions.sql",
   "supabase/tests/combo_liga_escrita_direta_assertions.sql",
@@ -6888,6 +6898,7 @@
   "supabase/tests/cron_jobs_diagnostics.sql",
   "supabase/tests/csp_violation_reports_assertions.sql",
   "supabase/tests/dados_de_teste_diagnostics.sql",
+  "supabase/tests/data_do_evento_no_pedido_assertions.sql",
   "supabase/tests/db01_default_acl_assertions.sql",
   "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
   "supabase/tests/descartavel/alteracao_de_pedido.sql",
@@ -6902,10 +6913,12 @@
   "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/destino_dp_da_comissao_assertions.sql",
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+  "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
   "supabase/tests/etapas_do_pedido_assertions.sql",
   "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
   "supabase/tests/follow_up_rotina_diaria_assertions.sql",
   "supabase/tests/funcoes_internas_sem_execute_assertions.sql",
+  "supabase/tests/giros_da_roleta_assertions.sql",
   "supabase/tests/grant_anon_nucleo_de_negocio_assertions.sql",
   "supabase/tests/grant_anon_views_telemetria_assertions.sql",
   "supabase/tests/gravacoes_que_sempre_falham_assertions.sql",
@@ -6924,6 +6937,7 @@
   "supabase/tests/origem_de_embed_permitida_assertions.sql",
   "supabase/tests/par_com_o_dp_assertions.sql",
   "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+  "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
   "supabase/tests/policy_permissiva_tabela_sensivel_assertions.sql",
   "supabase/tests/porta_indicadores_360_assertions.sql",
   "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
@@ -7452,6 +7466,7 @@
   "src/hooks/useQuotes.ts": 4,
   "src/hooks/useRankNotifications.ts": 1,
   "src/hooks/useRegistrarPerda.ts": 1,
+  "src/hooks/useReportData.ts": 1,
   "src/hooks/useRunRateProjection.ts": 1,
   "src/hooks/useSDRMetrics.ts": 3,
   "src/hooks/useSLATracking.ts": 1,
@@ -8125,7 +8140,6 @@
    "src/hooks/useRateLimit.ts",
    "src/hooks/useReauthentication.ts",
    "src/hooks/useReducedMotion.ts",
-   "src/hooks/useReportData.ts",
    "src/hooks/useRetryMutation.ts",
    "src/hooks/useRevOpsHub.ts",
    "src/hooks/useSaleNotificationAudits.ts",

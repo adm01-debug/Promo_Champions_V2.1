@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "ed86217749a1f3c50a175257b44e7cc40234ffbc",
+  "commit": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
   "branch": "main",
-  "data_commit": "2026-12-31T22:06:25-03:00",
+  "data_commit": "2026-12-31T22:23:04-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "db18816",
+    "data": "2026-12-31",
+    "assunto": "feat(db): lote A de 5 correcoes de banco em versoes seguidas (20270407..20270411) (#2021)"
+   },
    {
     "sha": "ed86217",
     "data": "2026-12-31",
@@ -126,14 +131,9 @@
     "sha": "057a657",
     "data": "2026-12-31",
     "assunto": "chore: atualiza o grafo do Graphify [auto] (#1972)"
-   },
-   {
-    "sha": "01e8a30",
-    "data": "2026-12-31",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1970)"
    }
   ],
-  "arquivos_mudados_7d": 1025,
+  "arquivos_mudados_7d": 1042,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -282,6 +282,10 @@
     "mudancas": 7
    },
    {
+    "arquivo": "supabase/tests/pedido_formalizado_barramento_assertions.sql",
+    "mudancas": 7
+   },
+   {
     "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
     "mudancas": 6
    },
@@ -291,10 +295,6 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/orders/useOrder.ts",
     "mudancas": 6
    }
   ],
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5290,
-  "arquivos_codigo": 3651,
-  "linhas_codigo": 597074,
+  "arquivos_total": 5306,
+  "arquivos_codigo": 3652,
+  "linhas_codigo": 597125,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -329,10 +329,10 @@
   "componentes": 1462,
   "hooks": 601,
   "edge_functions": 191,
-  "tabelas": 470,
-  "migrations": 1041,
+  "tabelas": 471,
+  "migrations": 1046,
   "cron_jobs": 81,
-  "testes": 864,
+  "testes": 870,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -675,8 +675,8 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 797,
-   "linhas": 95463
+   "arquivos": 798,
+   "linhas": 95514
   },
   "src/integrations": {
    "arquivos": 5,
