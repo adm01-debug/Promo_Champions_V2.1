@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#2031)",
    "test(pedido): prova em banco descartavel que a trava do sinal e do modo fiscal recusa e libera (E378) (#2030)",
    "fix: relatorio de motivos de perda conta orcamento perdido sem venda (E390) (#2029)",
    "fix: falha de consulta aparece como erro nas telas da E442 (#2028)",
-   "chore(db): schema.sql volta a refletir o banco oficial (#2027)",
-   "test(dashboard): relogio fixo para nao quebrar na virada do mes e do ano (#2025)"
+   "chore(db): schema.sql volta a refletir o banco oficial (#2027)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

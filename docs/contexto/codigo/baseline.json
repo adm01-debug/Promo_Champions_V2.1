@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "04ead36d62c2243bfd8973c9e347bbdff7793830",
+  "commit": "1694a5c85e186774a8406322e792d06cb3f88a25",
   "branch": "main",
-  "data_commit": "2027-01-01T01:04:29-03:00",
+  "data_commit": "2027-01-01T06:43:22Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "1694a5c",
+    "data": "2027-01-01",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#2031)"
+   },
    {
     "sha": "04ead36",
     "data": "2027-01-01",
@@ -126,11 +131,6 @@
     "sha": "571b9fc",
     "data": "2026-12-31",
     "assunto": "feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)"
-   },
-   {
-    "sha": "b77e517",
-    "data": "2026-12-31",
-    "assunto": "fix: traz o que só existia em branches antigas antes da limpeza (#1980)"
    }
   ],
   "arquivos_mudados_7d": 1057,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 113
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 113
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 47
+    "mudancas": 46
    },
    {
     "arquivo": "docs/API.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 334
+    "commits": 333
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",

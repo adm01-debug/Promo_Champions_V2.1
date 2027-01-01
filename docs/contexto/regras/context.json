@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "04ead36d62c2243bfd8973c9e347bbdff7793830",
+  "sha": "1694a5c85e186774a8406322e792d06cb3f88a25",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 04:05 UTC",
+  "generated_at": "2027-01-01 07:14 UTC",
   "files_total": 5326,
   "code_files": 4856,
   "code_lines": 703866
@@ -427768,10 +427768,20 @@
   }
  },
  "git": {
-  "sha": "04ead36d62c2243bfd8973c9e347bbdff7793830",
+  "sha": "1694a5c85e186774a8406322e792d06cb3f88a25",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "1694a5c",
+    "date": "2027-01-01",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#2031)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "04ead36",
     "date": "2027-01-01",
@@ -428549,21 +428559,12 @@
      "src/components/lead-routing/CapacityDashboard.test.tsx",
      "src/pages/LeadRoutingPage.tsx"
     ]
-   },
-   {
-    "sha": "1761b4f",
-    "date": "2026-12-31",
-    "author": "github-actions[bot]",
-    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)",
-    "files": [
-     "supabase/schema.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    10
+    9
    ],
    [
     "inventario/estado/rotas.json",
@@ -428610,6 +428611,14 @@
     2
    ],
    [
+    "graphify-out/GRAPH_REPORT.md",
+    1
+   ],
+   [
+    "graphify-out/manifest.json",
+    1
+   ],
+   [
     "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
     1
    ],
@@ -428631,14 +428640,6 @@
    ],
    [
     "src/components/sdr/PredictiveSuccessMap.test.tsx",
-    1
-   ],
-   [
-    "src/components/sdr/PredictiveSuccessMap.tsx",
-    1
-   ],
-   [
-    "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
     1
    ]
   ]
