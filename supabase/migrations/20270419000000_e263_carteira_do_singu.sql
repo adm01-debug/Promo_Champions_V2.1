@@ -119,7 +119,7 @@ REVOKE ALL ON FUNCTION private.singu_responsavel_avisar(text, text, text) FROM P
 -- Aplica a carteira do cliente ao responsavel que o Singu apontou, na mesma
 -- transacao do evento. Devolve o que fez. Pendencia e aviso FICAM dentro da
 -- mesma transacao: o que foi diz "nao aplicado" nao pode ficar pela metade.
-CREATE OR REPLACE FUNCTION private.singu_carteira_aplicar(p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamptz, p_evento uuid)
+CREATE OR REPLACE FUNCTION private.singu_carteira_aplicar(p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamptz, p_evento uuid, p_telefone text DEFAULT NULL, p_email text DEFAULT NULL)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -131,10 +131,40 @@ DECLARE
   v_de      uuid;
   v_antes   text;
   v_jantes  timestamptz;
+  v_fone    text;
+  v_email   text;
 BEGIN
   SELECT count(*), min(c.id) INTO v_n, v_cliente
     FROM public.clients c
    WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL;
+
+  -- Cliente ainda sem vinculo com o Singu: casa por telefone ou e-mail, SOMENTE
+  -- se houver um unico candidato. Zero ou varios: nao vincula, fica pendencia.
+  IF v_n = 0 THEN
+    v_fone := nullif(regexp_replace(coalesce(p_telefone, ''), '[^0-9]', '', 'g'), '');
+    v_email := lower(nullif(btrim(coalesce(p_email, '')), ''));
+    IF v_fone IS NOT NULL OR v_email IS NOT NULL THEN
+      SELECT count(*), min(c.id) INTO v_n, v_cliente
+        FROM public.clients c
+       WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+         AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+           OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email));
+      IF v_n > 1 THEN
+        INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+        VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
+        ON CONFLICT DO NOTHING;
+        PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_ambiguo', COALESCE(p_responsavel, ''));
+        RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_ambiguo', 'clientes', v_n);
+      END IF;
+      IF v_n = 1 THEN
+        UPDATE public.clients c SET singu_empresa_id = p_empresa
+         WHERE c.id = v_cliente AND c.singu_empresa_id IS NULL;
+        IF NOT FOUND THEN
+          v_n := 0; v_cliente := NULL;
+        END IF;
+      END IF;
+    END IF;
+  END IF;
 
   IF v_n > 1 THEN
     INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
@@ -212,7 +242,7 @@ BEGIN
                             'responsavel_anterior', v_antes);
 END;
 $function$;
-REVOKE ALL ON FUNCTION private.singu_carteira_aplicar(text, text, uuid, timestamptz, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION private.singu_carteira_aplicar(text, text, uuid, timestamptz, uuid, text, text) FROM PUBLIC, anon, authenticated;
 
 CREATE OR REPLACE FUNCTION private.singu_contato_alterado(p_evento_id uuid)
  RETURNS jsonb
@@ -342,7 +372,8 @@ BEGIN
     RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'vendedor_inativo');
   END IF;
 
-  v_sing_j := private.singu_carteira_aplicar(v_empresa, v_resp, v_vendedor, v_quando, p_evento_id);
+  v_sing_j := private.singu_carteira_aplicar(v_empresa, v_resp, v_vendedor, v_quando, p_evento_id,
+    coalesce(e.dados->>'telefone', e.ids->>'telefone'), coalesce(e.dados->>'email', e.ids->>'email'));
   RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'evento_id', p_evento_id) || v_sing_j;
 END;
 $function$;
@@ -603,6 +634,7 @@ BEGIN
            total    = v_quote.total_value,
            subtotal = COALESCE(v_quote.subtotal, v_quote.total_value),
            user_id  = COALESCE(user_id, v_caller),
+           salesperson_id = COALESCE(v_vend_carteira, v_quote.created_by),
            metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
              'sale_id', v_sale_id,
              'converted_by', v_caller,
