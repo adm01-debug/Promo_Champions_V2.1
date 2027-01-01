@@ -64,6 +64,7 @@
 | 43 | `credit_refusal_reason` | `text` | sim |  |  | Por que o Financeiro reprovou: credito, margem ou outro. |
 | 44 | `modo_fiscal_a_conferir` | `text` | sim |  |  | Modo fiscal que o Financeiro mandou e o Champions nao conhece, como veio. Vazio quando modo_fiscal vale. |
 | 45 | `sem_evento` | `boolean` | não | `false` |  | Pedido sem evento/data do cliente: dispensa a data do evento e segue para a logistica. |
+| 46 | `sinal_pago_em` | `timestamp with time zone` | sim |  |  | Quando o Financeiro confirmou que o sinal caiu. Nulo = sinal cobrado e nao pago. |
 
 
 ## Constraints
@@ -182,6 +183,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
+| orders_exige_sinal_e_modo_fiscal | BEFORE | INSERT OR UPDATE | ROW | enabled | private.orders_exige_sinal_e_modo_fiscal |
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_confere_minimo_na_confirmacao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_pedido_minimo |
 | trg_credit_enqueue_from_order | AFTER | INSERT | ROW | enabled | public.tg_credit_enqueue_from_order |

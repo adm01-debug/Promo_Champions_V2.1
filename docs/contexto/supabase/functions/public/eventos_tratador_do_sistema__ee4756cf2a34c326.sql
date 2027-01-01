@@ -93,6 +93,10 @@ begin
     return private.cliente_respondeu_tratar(p_evento_id);
   end if;
 
+  if e.tipo in ('sinal.pago', 'sinal.confirmado') then
+    return private.sinal_tratar_evento(p_evento_id);
+  end if;
+
   if private.pedido_retorno_origem(e.tipo) is not null then
     return private.pedido_tratar_retorno(p_evento_id);
   end if;

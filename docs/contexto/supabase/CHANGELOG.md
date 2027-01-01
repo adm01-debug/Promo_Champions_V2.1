@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 00:34 UTC
+
+- **colunas** adicionado (1): `public.orders.sinal_pago_em`
+- **functions** adicionado (6): `private.orders_exige_sinal_e_modo_fiscal()`, `private.pedido_pode_produzir(p_orders orders)`, `private.sinal_tratar_evento(p_evento_id uuid)`, `private.trava_de_producao_ligada()`, `public.pedido_pode_produzir(p_pedido_id uuid)`, `public.sinal_confirmar_por_evento(p_pedido_id uuid, p_valor numeric, p_confirmado_em timestamp with time zone, p_origem text, p_evento_id uuid)`
+- **functions** alterado (6): `private.acesso_tratar_evento(p_evento_id uuid)`, `private.cliente_respondeu_tratar(p_evento_id uuid)`, `private.dp_tratar_evento(p_evento_id uuid)`, `private.pedido_retorno_origem(p_tipo text)`, `private.pedido_tratar_retorno(p_evento_id uuid)`, `public.eventos_tratador_do_sistema(p_evento_id uuid)`
+- **migrations** adicionado (1): `20270406000000_20270406000000_sinal_e_modo_fiscal_travam_o_pedido`
+- **triggers** adicionado (1): `public.orders.orders_exige_sinal_e_modo_fiscal`
+
 ## 2026-12-31 23:11 UTC
 
 - **functions** alterado (1): `public.get_historical_benchmark(p_salesperson_id uuid, p_start_date timestamp with time zone, p_end_date timestamp with time zone)`

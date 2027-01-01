@@ -39058,6 +39058,19 @@
         "type": "boolean"
       },
       {
+        "comment": "Quando o Financeiro confirmou que o sinal caiu. Nulo = sinal cobrado e nao pago.",
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "sinal_pago_em",
+        "nullable": true,
+        "position": 46,
+        "schema": "public",
+        "table": "orders",
+        "type": "timestamp with time zone"
+      },
+      {
         "comment": "Coluna id da tabela public.outbound_messages. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -97581,9 +97594,13 @@
             {
               "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -98901,9 +98918,13 @@
             {
               "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -99358,9 +99379,13 @@
             {
               "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -101313,6 +101338,43 @@
         "volatility": "stable"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.orders.orders_exige_sinal_e_modo_fiscal"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=pg_catalog, public, private"
+        ],
+        "definition": null,
+        "definition_sha": "5e4f37eef5c8f2cb",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "orders_exige_sinal_e_modo_fiscal",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "p_users uuid[], p_order_id uuid, p_titulo text, p_texto text",
         "callers": {
           "code": [
@@ -102052,6 +102114,43 @@
         "volatility": "stable"
       },
       {
+        "args": "p_orders orders",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.orders_exige_sinal_e_modo_fiscal"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Null quando o pedido pode ir para producao; senao o motivo que barra. Usada pelo gatilho e pela tela.",
+        "config": [
+          "search_path=pg_catalog, public, private"
+        ],
+        "definition": null,
+        "definition_sha": "01385e87dbc30371",
+        "execute_api_roles": "anon, authenticated, service_role",
+        "execute_public": true,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_pode_produzir",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_evento_id uuid, p_tipo text, p_erro text",
         "callers": {
           "code": [
@@ -102112,9 +102211,13 @@
             {
               "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.pedido_tratar_retorno",
@@ -102270,9 +102373,13 @@
             {
               "file": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -102711,6 +102818,43 @@
         "name": "settle_performance_bets",
         "owner": "postgres",
         "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.eventos_tratador_do_sistema"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Tratador de sinal.pago / sinal.confirmado vindos do Finance: grava orders.sinal_pago_em com trilha.",
+        "config": [
+          "search_path=pg_catalog, public, private"
+        ],
+        "definition": null,
+        "definition_sha": "57ac9bee2d37e9d9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "sinal_tratar_evento",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "private",
         "security_definer": true,
         "strict": false,
@@ -104093,6 +104237,44 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.orders_exige_sinal_e_modo_fiscal",
+            "public.pedido_pode_produzir"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Le a chave e378_trava_de_producao. Ausente ou qualquer valor diferente de \"ligada\" = desligada.",
+        "config": [
+          "search_path=pg_catalog, public"
+        ],
+        "definition": null,
+        "definition_sha": "7f58d63d5df88432",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "trava_de_producao_ligada",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "",
@@ -112565,7 +112747,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "a16f0690603f3c51",
+        "definition_sha": "52e1945f88537662",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -120749,6 +120931,43 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_pedido_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 3
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.orders_exige_sinal_e_modo_fiscal"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Null quando o pedido pode ir para producao (ou quando a trava esta desligada); senao o motivo que barra. So leitura.",
+        "config": [
+          "search_path=pg_catalog, public, private"
+        ],
+        "definition": null,
+        "definition_sha": "1167a3c98f6daff4",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pedido_pode_produzir",
+        "owner": "postgres",
+        "returns": "text",
+        "schema": "public",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "_order_id uuid, _avaliacao_id uuid",
         "callers": {
           "code": [],
@@ -123426,6 +123645,43 @@
         "name": "setup_sms_mfa",
         "owner": "postgres",
         "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_pedido_id uuid, p_valor numeric, p_confirmado_em timestamp with time zone, p_origem text, p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.sinal_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Grava orders.sinal_pago_em a partir do evento do Finance, com trilha em pedido_fato. Repetir nao muda a data.",
+        "config": [
+          "search_path=pg_catalog, public, private"
+        ],
+        "definition": null,
+        "definition_sha": "b42ab71b60aa4714",
+        "execute_api_roles": "service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "sinal_confirmar_por_evento",
+        "owner": "postgres",
+        "returns": "jsonb",
         "schema": "public",
         "security_definer": true,
         "strict": false,
@@ -167281,6 +167537,11 @@
         "name": "20270405000000_bi_benchmark_sem_venda_de_teste",
         "statements": null,
         "version": "20270405000000"
+      },
+      {
+        "name": "20270406000000_sinal_e_modo_fiscal_travam_o_pedido",
+        "statements": null,
+        "version": "20270406000000"
       }
     ],
     "policies": [
@@ -190314,6 +190575,17 @@
         "status": "enabled",
         "table": "orders",
         "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE INSERT OR UPDATE OF status ON orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal()",
+        "events": "INSERT OR UPDATE",
+        "function": "private.orders_exige_sinal_e_modo_fiscal",
+        "level": "ROW",
+        "name": "orders_exige_sinal_e_modo_fiscal",
+        "schema": "public",
+        "status": "enabled",
+        "table": "orders",
+        "timing": "BEFORE"
       },
       {
         "definition": "CREATE TRIGGER set_updated_at BEFORE UPDATE ON orders FOR EACH ROW EXECUTE FUNCTION handle_updated_at()",
