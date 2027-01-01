@@ -48,7 +48,8 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
   // Frete e linha de valor, nao peca: nao entra na amostra.
   const itens = linhas.filter(i => !i.eh_frete);
   const { user } = useAuth();
-  const { isAdminOrManager } = useUserRoles();
+  // Somente o Diretor decide: gerente nao aprova amostra (backend recusa so_Diretor).
+  const { isAdmin } = useUserRoles();
   const [aberto, setAberto] = useState(false);
   const [tipo, setTipo] = useState<TipoAmostra>('foto');
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
@@ -159,7 +160,7 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
               </p>
             )}
             {a.status === 'aguardando_aprovacao' &&
-              isAdminOrManager &&
+              isAdmin &&
               a.solicitado_por !== user?.id &&
               !encerrado && (
                 <div className="flex items-center gap-2">

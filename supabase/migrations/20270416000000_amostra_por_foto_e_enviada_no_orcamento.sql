@@ -134,6 +134,10 @@ BEGIN
       RAISE EXCEPTION '[QUANTIDADE_ACIMA_DO_PEDIDO] A amostra nao pode ser maior do que a quantidade do pedido.' USING ERRCODE = 'check_violation';
     END IF;
   END LOOP;
+  IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) x
+              GROUP BY (x->>'item_id')::uuid HAVING count(*) > 1) THEN
+    RAISE EXCEPTION '[ITEM_REPETIDO] Item repetido na amostra: informe cada item uma unica vez, com a quantidade total.' USING ERRCODE = 'check_violation';
+  END IF;
 END;
 $$;
 
@@ -178,8 +182,8 @@ BEGIN
   IF v_pedido.id IS NULL THEN
     RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Orcamento nao encontrado.' USING ERRCODE = 'no_data_found';
   END IF;
-  IF NOT (v_pedido.salesperson_id = public.get_current_salesperson_id()
-          OR public.is_admin_or_manager(v_uid)) THEN
+  IF NOT COALESCE(v_pedido.salesperson_id = public.get_current_salesperson_id(), false)
+     AND NOT COALESCE(public.is_admin_or_manager(v_uid), false) THEN
     RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so registra amostra dos seus proprios orcamentos.' USING ERRCODE = '42501';
   END IF;
   IF v_pedido.eh_teste AND NOT public.is_admin_or_manager(v_uid) THEN
@@ -194,13 +198,16 @@ BEGIN
   VALUES (p_order_id, p_tipo, p_itens, p_enderecos, btrim(p_motivo), v_uid, now(),
           private.amostra_aviso_limite(p_itens, p_enderecos))
   RETURNING id INTO v_amostra_id;
+  -- salespeople.id nao e auth.users.id: a notificacao vai para o usuario do vendedor.
   IF v_pedido.salesperson_id IS NOT NULL THEN
     INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
-    SELECT o.salesperson_id, 'amostra', 'Amostra aguardando aprovacao do Diretor',
+    SELECT u.auth_user_id, 'amostra', 'Amostra aguardando aprovacao do Diretor',
            'Pedido ' || o.order_number || ' (' || p_tipo || ')',
            'approval', 'high', '/acompanhamento-pedidos/' || o.id, 'Ver pedido',
            jsonb_build_object('order_id', o.id, 'amostra_id', v_amostra_id)
-      FROM public.orders o WHERE o.id = p_order_id AND o.salesperson_id IS NOT NULL;
+      FROM public.orders o
+      JOIN public.salespeople u ON u.id = o.salesperson_id
+     WHERE o.id = p_order_id AND u.auth_user_id IS NOT NULL;
   END IF;
   RETURN v_amostra_id;
 END;
@@ -224,7 +231,7 @@ BEGIN
   IF v_uid IS NULL THEN
     RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
   END IF;
-  SELECT public.is_admin_or_manager(v_uid) INTO v_ok;
+  SELECT public.has_role(v_uid, 'admin'::public.app_role) INTO v_ok;
   IF NOT COALESCE(v_ok, false) THEN
     RAISE EXCEPTION '[SOMENTE_DIRETOR] So o Diretor aprova ou recusa amostra.' USING ERRCODE = '42501';
   END IF;
@@ -277,9 +284,9 @@ BEGIN
   IF v_a.id IS NULL THEN
     RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
   END IF;
-  IF NOT (v_a.solicitado_por = v_uid
-          OR EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
-                       AND (o.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(v_uid)))) THEN
+  IF NOT COALESCE(v_a.solicitado_por = v_uid, false)
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
+                       AND COALESCE(o.salesperson_id = public.get_current_salesperson_id(), false)) THEN
     RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so acompanha amostra dos seus orcamentos.' USING ERRCODE = '42501';
   END IF;
   IF v_a.status = 'aguardando_aprovacao' THEN
@@ -305,10 +312,9 @@ BEGIN
   IF v_a.id IS NULL THEN
     RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
   END IF;
-  IF NOT (v_a.solicitado_por = v_uid
-          OR public.is_admin_or_manager(v_uid)
-          OR EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
-                       AND o.salesperson_id = public.get_current_salesperson_id())) THEN
+  IF NOT COALESCE(v_a.solicitado_por = v_uid, false)
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
+                       AND o.salesperson_id = public.get_current_salesperson_id()) THEN
     RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so acompanha amostra dos seus orcamentos.' USING ERRCODE = '42501';
   END IF;
   IF v_a.status <> 'enviada' THEN

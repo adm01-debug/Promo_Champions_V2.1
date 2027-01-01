@@ -12,7 +12,7 @@ const estado = vi.hoisted(() => ({
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1' } }) }));
 vi.mock('@/hooks/useUserRoles', () => ({
-  useUserRoles: () => ({ isAdminOrManager: estado.gestao }),
+  useUserRoles: () => ({ isAdmin: estado.gestao, isAdminOrManager: estado.gestao }),
 }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
