@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
+  "sha": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 12:47 UTC",
+  "generated_at": "2027-01-01 13:11 UTC",
   "files_total": 5330,
   "code_files": 4860,
   "code_lines": 704139
@@ -427800,10 +427800,19 @@
   }
  },
  "git": {
-  "sha": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
+  "sha": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "2a45731",
+    "date": "2027-01-01",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2036)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "00ff951",
     "date": "2027-01-01",
@@ -428583,21 +428592,12 @@
     "files": [
      "supabase/functions/helpdesk-sync/rotina_test.ts"
     ]
-   },
-   {
-    "sha": "84a4a5d",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(teste): resgata o teste do envio parcial que sobrou fora da main (E376) (#1976)",
-    "files": [
-     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    9
+    10
    ],
    [
     "inventario/estado/rotas.json",

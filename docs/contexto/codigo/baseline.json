@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "00ff95120ada7437abb9b0e69805ec109f6d2c61",
+  "commit": "2a4573112d27f2a85acb139bf2304423fff0fdd3",
   "branch": "main",
-  "data_commit": "2027-01-01T12:46:32Z",
+  "data_commit": "2027-01-01T13:04:06Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "2a45731",
+    "data": "2027-01-01",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2036)"
+   },
    {
     "sha": "00ff951",
     "data": "2027-01-01",
@@ -126,11 +131,6 @@
     "sha": "f40963e",
     "data": "2026-12-31",
     "assunto": "docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)"
-   },
-   {
-    "sha": "72300c2",
-    "data": "2026-12-31",
-    "assunto": "docs: relatório da auditoria de branches de 31/12/2026 (#1981)"
    }
   ],
   "arquivos_mudados_7d": 1052,
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 334
+    "commits": 333
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",

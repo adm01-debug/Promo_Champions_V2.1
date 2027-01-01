@@ -167960,6 +167960,11 @@
         "name": "20270415000000_pais_bloqueado_so_para_admin",
         "statements": null,
         "version": "20270415000000"
+      },
+      {
+        "name": "20270417000000_destinos_supply_e_logistica_do_pedido",
+        "statements": null,
+        "version": "20270417000000"
       }
     ],
     "policies": [

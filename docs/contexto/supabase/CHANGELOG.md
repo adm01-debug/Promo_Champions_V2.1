@@ -2,6 +2,10 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 13:12 UTC
+
+- **migrations** adicionado (1): `20270417000000_20270417000000_destinos_supply_e_logistica_do_pedido`
+
 ## 2027-01-01 02:17 UTC
 
 - **colunas** adicionado (7): `private.giros_creditados.created_at`, `private.giros_creditados.giros`, `private.giros_creditados.id`, `private.giros_creditados.origem`, `private.giros_creditados.referencia`, `private.giros_creditados.salesperson_id`, `private.giros_creditados.updated_at`
