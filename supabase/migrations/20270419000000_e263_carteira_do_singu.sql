@@ -531,7 +531,11 @@ BEGIN
   END IF;
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
-  IF NOT FOUND THEN\n    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Or?amento n?o encontrado' USING ERRCODE = 'P0002';\n  END IF;\n
+  IF NOT FOUND THEN
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Or?amento n?o encontrado' USING ERRCODE = 'P0002';
+  END IF;
+
+
   -- E263: o vendedor do pedido e o da CARTA (carteira ativa do cliente), venha o
   -- pedido de qualquer site, inclusive Sicoob. So o created_by do orcamento nao e
   -- dono do pedido: quem manda e o responsavel definido no Singu.
