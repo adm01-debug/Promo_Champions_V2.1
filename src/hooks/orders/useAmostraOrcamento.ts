@@ -10,7 +10,8 @@ import { mensagemDaRecusa } from '@/hooks/orders/useEnvioParcial';
  * Cobranca da amostra: pendente da regra escrita do dono (Q037).
  */
 export type TipoAmostra = 'foto' | 'enviada';
-export type StatusAmostra = 'aguardando_aprovacao' | 'aprovada' | 'recusada' | 'enviada' | 'concluida';
+export type StatusAmostra =
+  'aguardando_aprovacao' | 'aprovada' | 'recusada' | 'enviada' | 'concluida';
 export type CobrancaAmostra = 'pendente_regra' | 'cobrada' | 'isenta';
 
 export interface ItemAmostra {
@@ -94,7 +95,13 @@ function useAcao<T>(acao: (v: T) => PromiseLike<{ error: unknown }>, sucesso: st
 
 export const useRegistrarAmostra = () =>
   useAcao(
-    (v: { orderId: string; tipo: TipoAmostra; itens: ItemAmostra[]; motivo: string; enderecos: number }) =>
+    (v: {
+      orderId: string;
+      tipo: TipoAmostra;
+      itens: ItemAmostra[];
+      motivo: string;
+      enderecos: number;
+    }) =>
       supabase.rpc('orcamento_amostra_registrar', {
         p_order_id: v.orderId,
         p_tipo: v.tipo,
@@ -118,7 +125,8 @@ export const useDecidirAmostra = () =>
 
 export const useIniciarEnvioAmostra = () =>
   useAcao(
-    (v: { id: string }) => supabase.rpc('orcamento_amostra_iniciar_envio', { p_id: v.id }),
+    (v: { id: string }) =>
+      supabase.rpc('orcamento_amostra_iniciar_envio', { p_id: v.id }),
     'Amostra marcada como enviada'
   );
 

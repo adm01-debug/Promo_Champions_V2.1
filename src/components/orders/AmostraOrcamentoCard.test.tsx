@@ -77,10 +77,15 @@ describe('AmostraOrcamentoCard (E463)', () => {
 
   it('registra a amostra por foto com item, quantidade, enderecos e motivo', async () => {
     renderCard();
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar amostra' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Registrar amostra' })
+    );
     await userEvent.selectOptions(screen.getByLabelText('Tipo da amostra'), 'foto');
     await userEvent.type(screen.getByLabelText(/Caneta/), '10');
-    await userEvent.type(screen.getByLabelText('Motivo da amostra'), 'Cliente quer ver a cor');
+    await userEvent.type(
+      screen.getByLabelText('Motivo da amostra'),
+      'Cliente quer ver a cor'
+    );
     await userEvent.click(screen.getByRole('button', { name: 'Enviar para aprovacao' }));
     await waitFor(() =>
       expect(estado.rpc).toHaveBeenCalledWith('orcamento_amostra_registrar', {
@@ -95,18 +100,25 @@ describe('AmostraOrcamentoCard (E463)', () => {
 
   it('frete nao e peca: nao aparece na amostra', async () => {
     renderCard();
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar amostra' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Registrar amostra' })
+    );
     expect(screen.getByLabelText(/Caneta/)).toBeInTheDocument();
     expect(screen.queryByLabelText(/Frete/)).not.toBeInTheDocument();
   });
 
   it('bloqueia o envio sem motivo, sem item ou com quantidade acima do orcamento', async () => {
     renderCard();
-    await userEvent.click(await screen.findByRole('button', { name: 'Registrar amostra' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Registrar amostra' })
+    );
     const enviar = screen.getByRole('button', { name: 'Enviar para aprovacao' });
     expect(enviar).toBeDisabled();
     await userEvent.type(screen.getByLabelText(/Caneta/), '101');
-    await userEvent.type(screen.getByLabelText('Motivo da amostra'), 'Cliente quer ver a cor');
+    await userEvent.type(
+      screen.getByLabelText('Motivo da amostra'),
+      'Cliente quer ver a cor'
+    );
     expect(screen.getByRole('alert')).toHaveTextContent('numeros inteiros');
     expect(enviar).toBeDisabled();
     expect(estado.rpc).not.toHaveBeenCalled();
@@ -118,7 +130,9 @@ describe('AmostraOrcamentoCard (E463)', () => {
     });
     estado.leitura = { data: [amostra('aprovada')], error: null };
     renderCard();
-    await userEvent.click(await screen.findByRole('button', { name: 'Marcar como enviada' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Marcar como enviada' })
+    );
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('Esta amostra nao esta pronta para envio.')
     );
@@ -134,7 +148,9 @@ describe('AmostraOrcamentoCard (E463)', () => {
       error: null,
     };
     renderCard();
-    expect(await screen.findByText('Aguardando aprovacao do Diretor')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Aguardando aprovacao do Diretor')
+    ).toBeInTheDocument();
     expect(
       screen.getByText('Acima de 10 unidades (limite a confirmar com o dono).')
     ).toBeInTheDocument();
@@ -163,7 +179,9 @@ describe('AmostraOrcamentoCard (E463)', () => {
       error: null,
     };
     renderCard();
-    expect(await screen.findByText('Aguardando aprovacao do Diretor')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Aguardando aprovacao do Diretor')
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Aprovar amostra' })).toBeNull();
   });
 
@@ -174,7 +192,10 @@ describe('AmostraOrcamentoCard (E463)', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Recusar amostra' }));
     const confirmar = screen.getByRole('button', { name: 'Confirmar recusa' });
     expect(confirmar).toBeDisabled();
-    await userEvent.type(screen.getByLabelText('Motivo da recusa'), 'cliente ja tem a peca');
+    await userEvent.type(
+      screen.getByLabelText('Motivo da recusa'),
+      'cliente ja tem a peca'
+    );
     await userEvent.click(confirmar);
     await waitFor(() =>
       expect(estado.rpc).toHaveBeenCalledWith('orcamento_amostra_decidir', {
@@ -193,12 +214,16 @@ describe('AmostraOrcamentoCard (E463)', () => {
     renderCard();
     expect(await screen.findByText(/Aprovada em/)).toBeInTheDocument();
     expect(screen.getByText('Cobranca: pendente da regra do dono')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Marcar como enviada' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Marcar como enviada' })
+    ).toBeInTheDocument();
   });
 
   it('pedido cancelado nao oferece registrar amostra', async () => {
     renderCard('cancelled');
-    expect(await screen.findByText('Orcamento encerrado nao recebe amostra.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Orcamento encerrado nao recebe amostra.')
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Registrar amostra' })).toBeNull();
   });
 
