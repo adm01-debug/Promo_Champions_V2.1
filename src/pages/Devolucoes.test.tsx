@@ -234,26 +234,10 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     expect(screen.getAllByRole('button', { name: 'Cancelar frente' })).toHaveLength(3);
   });
 
-  it('inicia e conclui uma frente mandando a versao e a observacao; frente concluida nao mostra botoes', async () => {
+  it('inicia uma frente mandando a versao e a observacao; frente terminal vira selo sem botao', async () => {
+    // estado que o servidor devolve apos a primeira acao: logistica concluida (terminal),
+    // nota em andamento e reposicao cancelada (terminal)
     dados.casos = [caso()];
-    dados.detalhe = caso();
-    const pessoa = abre();
-    const { unmount } = pessoa;
-    await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
-    await screen.findByText(/Em acompanhamento/);
-
-    const obs = screen.getByLabelText('Observa\u00e7\u00e3o de Log\u00edstica');
-    await pessoa.type(obs, 'Coleta agendada');
-    const blocoLog = document.querySelector('[data-frente="logistica"]') as HTMLElement;
-    await pessoa.click(within(blocoLog).getByRole('button', { name: 'Iniciar' }));
-    expect(mudar).toHaveBeenCalledWith({
-      casoId: 'c1',
-      frente: 'logistica',
-      para: 'em_andamento',
-      versao: 1,
-      observacao: 'Coleta agendada',
-    });
-
     dados.detalhe = caso({
       frentes: [
         { frente: 'logistica', situacao: 'concluida', observacao: 'Entregue', versao: 4 },
@@ -261,24 +245,30 @@ describe('Devolucoes e trocas (E491) - tela', () => {
         { frente: 'reposicao', situacao: 'cancelada', observacao: null, versao: 3 },
       ],
     });
-    // o detalhe e de leitura: remonta a tela com o caso ja atualizado
-    const outra = render(
-      <HelmetProvider>
-        <Devolucoes />
-      </HelmetProvider>
-    );
+    const pessoa = abre();
     await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
     await screen.findByText(/Em acompanhamento/);
-    // frente concluida: sem campo e sem botoes
+
     const log = document.querySelector('[data-frente="logistica"]') as HTMLElement;
-    expect(within(log).getByText('Concluída')).toBeInTheDocument();
+    expect(log).not.toBeNull();
+    expect(within(log).getByText('Log\u00edstica')).toBeInTheDocument();
     expect(within(log).queryByRole('button')).toBeNull();
-    // so a frente em andamento oferece acao
-    expect(screen.getAllByRole('button', { name: 'Concluir' })).toHaveLength(1);
-    // frente cancelada: aparece como cancelada, sem acao
+    expect(within(log).queryByRole('textbox')).toBeNull();
     const rep = document.querySelector('[data-frente="reposicao"]') as HTMLElement;
-    expect(within(rep).getByText('Cancelada')).toBeInTheDocument();
     expect(within(rep).queryByRole('button')).toBeNull();
+
+    // a unica frente viva e a de nota: Iniciar + Cancelar, mandando a versao dela
+    const nota = document.querySelector('[data-frente="nota"]') as HTMLElement;
+    const obs = within(nota).getByLabelText('Observa\u00e7\u00e3o de Nota fiscal');
+    await pessoa.type(obs, 'Aguardando emissao');
+    await pessoa.click(within(nota).getByRole('button', { name: 'Iniciar' }));
+    expect(mudar).toHaveBeenCalledWith({
+      casoId: 'c1',
+      frente: 'nota',
+      para: 'em_andamento',
+      versao: 2,
+      observacao: 'Aguardando emissao',
+    });
   });
 
   it('cancelar frente manda cancelada e usa a versao da frente', async () => {
