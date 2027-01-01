@@ -28213,6 +28213,7 @@ export type Database = {
         Args: { p_externa: boolean; p_item_id: string }
         Returns: string
       }
+      pedido_pode_produzir: { Args: { p_pedido_id: string }; Returns: string }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
         Returns: Json
@@ -28498,6 +28499,16 @@ export type Database = {
       }
       set_mfa_preferred_method: { Args: { p_method: string }; Returns: boolean }
       setup_sms_mfa: { Args: { p_phone: string }; Returns: boolean }
+      sinal_confirmar_por_evento: {
+        Args: {
+          p_confirmado_em: string
+          p_evento_id?: string
+          p_origem: string
+          p_pedido_id: string
+          p_valor: number
+        }
+        Returns: Json
+      }
       soft_delete_record: {
         Args: {
           p_reason?: string
