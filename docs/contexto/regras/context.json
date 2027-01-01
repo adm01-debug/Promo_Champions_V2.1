@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
+  "sha": "11d064ad3ebe07fba4463736390bc99fd75d913f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 01:23 UTC",
-  "files_total": 5311,
-  "code_files": 4841,
-  "code_lines": 702467
+  "generated_at": "2027-01-01 01:43 UTC",
+  "files_total": 5322,
+  "code_files": 4852,
+  "code_lines": 703283
  },
  "version": "1.3.2",
- "facts_hash": "d3cc269b5216b5d1",
+ "facts_hash": "a7300da98f281bf4",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1865,
    ".ts": 1684,
-   ".sql": 1189,
+   ".sql": 1200,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -38211,56 +38211,60 @@
     "columns": [
      {
       "name": "id",
-      "type": "uuid default gen_random_uuid() not null",
+      "type": "uuid NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "salesperson_id",
-      "type": "uuid not null",
-      "fk": "",
+      "type": "uuid NOT NULL REFERENCES public.salespeople(id) ON DELETE CASCADE",
+      "fk": "salespeople.id ON DELETE CASCADE",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "origem",
-      "type": "text not null",
+      "type": "text NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "referencia",
-      "type": "text not null",
+      "type": "text NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "giros",
-      "type": "integer not null",
+      "type": "integer NOT NULL",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "created_at",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      },
      {
       "name": "updated_at",
-      "type": "timestamp with time zone default now() not null",
+      "type": "timestamptz NOT NULL DEFAULT now()",
       "fk": "",
       "generated": "",
-      "src": "supabase/schema.sql"
+      "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
      }
     ],
-    "constraints": [],
-    "src": "supabase/schema.sql",
+    "constraints": [
+     "CONSTRAINT giros_creditados_origem_check CHECK (origem IN ('venda', 'sequencia', 'batalha'))",
+     "CONSTRAINT giros_creditados_giros_check CHECK (giros > 0)",
+     "CONSTRAINT giros_creditados_origem_referencia_key UNIQUE (origem, referencia)"
+    ],
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
     "comment": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
     "origin": "migration"
    },
@@ -52838,6 +52842,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "update_giros_creditados_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "private.giros_creditados",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -53680,15 +53693,6 @@
     "table": "sales",
     "function": "handle_performance_update",
     "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "tr_premia_batalha_concluida",
-    "when": "AFTER UPDATE OF STATUS",
-    "table": "battles",
-    "function": "premiar_vencedor_da_batalha",
-    "condition": "(new.status = 'completed'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -55712,15 +55716,6 @@
     "name": "update_follow_up_territory_rules_updated_at",
     "when": "BEFORE UPDATE",
     "table": "follow_up_territory_rules",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "update_giros_creditados_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "private.giros_creditados",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -58465,7 +58460,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_cadence_id uuid; v_existing uuid; v_salesperson_id uuid; BEGIN IF NOT ( (TG_OP = 'UPDATE' AND OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'sent') OR (TG_OP = 'INSERT' AND NEW.status = 'sent') ) THEN RETURN NEW; END IF; SELECT id INTO v_existing FROM public.prospect_cadences WHERE quote_id = NEW.id AND status IN ('active', 'paused') LIMIT 1; IF v_existing IS NOT NULL THEN RETURN NEW; END IF; IF NEW.cadencia_id IS NOT NULL THEN SELECT id INTO v_cadence_id FROM public.cadences WHERE id = NEW.cadencia_id AND is_active; END IF; IF v_cadence_id IS NULL THEN SELECT id INTO v_cadence_id FROM public.cadences WHERE cadence_type = 'quote_followup' AND is_active ORDER BY created_at …",
@@ -60807,7 +60802,7 @@
     "args": "p_email text",
     "returns": "TABLE(attempts integer, last_failed_at timestamp with time zone, lockout_until timestamp with time zone)",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_em …",
@@ -61638,7 +61633,7 @@
     "args": "check_country_code text",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "SELECT EXISTS ( SELECT 1 FROM geo_blocked_regions WHERE country_code = UPPER(check_country_code) AND is_active = true )",
@@ -63018,7 +63013,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN DELETE FROM public._internal_secrets WHERE key LIKE 'channel_credentials:' || OLD.id::text || ':%'; RETURN OLD; END;",
@@ -67141,7 +67136,7 @@
     "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
@@ -69070,6 +69065,21 @@
     ],
     "tables": [
      "b"
+    ]
+   },
+   "enviar": {
+    "args": "p_cadencia uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v uuid := gen_random_uuid(); BEGIN INSERT INTO public.quotes (id, client_name, title, status, cadencia_id) VALUES (v, 'ECE cliente', 'ECE', 'sent', p_cadencia); RETURN (SELECT count(*) FROM public.prospect_cadences WHERE quote_id = v AND status = 'active') || ' follow-up, ' || (SELECT count(*) FROM public.tasks WHERE title LIKE 'Escolher a cad%' AND description LIKE '%' || v || '%') || ' tarefa'; END",
+    "raises": [],
+    "tables": [
+     "prospect_cadences",
+     "quotes",
+     "tasks"
     ]
    },
    "confere": {
@@ -77414,6 +77424,14 @@
     "unique": false,
     "where": "",
     "src": "supabase/migrations/20270369000000_par_com_o_dp_confirmado_pelo_administrador.sql"
+   },
+   {
+    "name": "idx_rate_limit_logs_identifier_action_created",
+    "table": "rate_limit_logs",
+    "columns": "identifier, action, created_at",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql"
    },
    {
     "name": "chave_mestra_alvo_entidade_idx",
@@ -87279,6 +87297,10 @@
    "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
    "supabase/migrations/20270410000000_estoque_reconhece_venda_completed.sql",
    "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql",
+   "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql",
+   "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
+   "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+   "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87337,6 +87359,7 @@
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+   "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
    "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
    "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
@@ -87355,10 +87378,12 @@
    "supabase/tests/jsonb_pii_varredura_assertions.sql",
    "supabase/tests/lembrete_da_aprovacao_assertions.sql",
    "supabase/tests/ligacao_hello_historico_assertions.sql",
+   "supabase/tests/limite_consulta_de_bloqueio_assertions.sql",
    "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
    "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
    "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
    "supabase/tests/origem_de_embed_permitida_assertions.sql",
+   "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
    "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
@@ -87418,6 +87443,10 @@
    "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
    "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
    "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
+   "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
+   "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
+   "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+   "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103552,6 +103581,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated, service_role",
     "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
    },
    {
     "kind": "revoke",
@@ -121600,6 +121645,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
    }
   ],
   "raises": [
@@ -122889,16 +122942,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "create_channel_credential",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "create_channel_credential",
-    "msg": "p_secrets precisa ser um objeto com ao menos um campo",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "create_winloss_webhook_subscription",
     "msg": "Not authenticated",
     "src": "supabase/schema.sql"
@@ -123291,21 +123334,6 @@
    {
     "function": "get_deleted_records",
     "msg": "limit_out_of_range",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "email_invalid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "rate_limit_exceeded",
     "src": "supabase/schema.sql"
    },
    {
@@ -124387,6 +124415,31 @@
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
+   },
+   {
+    "function": "create_channel_credential",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql"
+   },
+   {
+    "function": "create_channel_credential",
+    "msg": "p_secrets precisa ser um objeto com ao menos um campo",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "email_invalid",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "rate_limit_exceeded",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
    }
   ],
   "seed": [
@@ -148288,8 +148341,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1046,
-   "lines": 113140,
+   "files": 1050,
+   "lines": 113504,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148406,8 +148459,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 111,
-   "lines": 12204,
+   "files": 114,
+   "lines": 12360,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148456,6 +148509,7 @@
     "supabase/tests/desfecho_da_venda_assertions.sql",
     "supabase/tests/destino_dp_da_comissao_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+    "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
     "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
     "supabase/tests/etapas_do_pedido_assertions.sql",
     "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
@@ -148474,10 +148528,12 @@
     "supabase/tests/jsonb_pii_varredura_assertions.sql",
     "supabase/tests/lembrete_da_aprovacao_assertions.sql",
     "supabase/tests/ligacao_hello_historico_assertions.sql",
+    "supabase/tests/limite_consulta_de_bloqueio_assertions.sql",
     "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
     "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
     "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
+    "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
     "supabase/tests/par_com_o_dp_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
     "supabase/tests/placar_e_coorte_contam_closed_assertions.sql",
@@ -148490,16 +148546,13 @@
     "supabase/tests/quote-to-sale-stress.sql",
     "supabase/tests/quote_to_sale_audit_failure_assertions.sql",
     "supabase/tests/retorno_de_pos_venda_assertions.sql",
-    "supabase/tests/retry_dispatcher_assertions.sql",
-    "supabase/tests/revoga_anon_em_ddl_assertions.sql",
-    "supabase/tests/rls_cadeia_de_dinheiro_assertions.sql",
-    "supabase/tests/rls_desempenho_por_papel_assertions.sql"
+    "supabase/tests/retry_dispatcher_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 21,
-   "lines": 2000,
+   "files": 25,
+   "lines": 2296,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148526,7 +148579,11 @@
     "supabase/volta/20270408000000_religa_os_giros_da_roleta.volta.sql",
     "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
     "supabase/volta/20270410000000_estoque_reconhece_venda_completed.volta.sql",
-    "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
+    "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
+    "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
+    "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
+    "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
    ]
   },
   {
@@ -159468,7 +159525,8 @@
     "commission_bonuses",
     "commission_bonus_awards",
     "private.progressive_goal_sales",
-    "private.vendedor_dp"
+    "private.vendedor_dp",
+    "private.giros_creditados"
    ],
    "clients": [
     "tasks",
@@ -195296,12 +195354,12 @@
    {
     "table": "private.giros_creditados",
     "column": "id",
-    "rule": "default gen_random_uuid()"
+    "rule": "PK; default gen_random_uuid()"
    },
    {
     "table": "private.giros_creditados",
     "column": "salesperson_id",
-    "rule": "obrigatório"
+    "rule": "obrigatório; FK → salespeople.id ON DELETE CASCADE"
    },
    {
     "table": "private.giros_creditados",
@@ -195327,6 +195385,21 @@
     "table": "private.giros_creditados",
     "column": "updated_at",
     "rule": "default now()"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT giros_creditados_origem_check CHECK (origem IN ('venda', 'sequencia', 'batalha'))"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT giros_creditados_giros_check CHECK (giros > 0)"
+   },
+   {
+    "table": "private.giros_creditados",
+    "column": "(tabela)",
+    "rule": "CONSTRAINT giros_creditados_origem_referencia_key UNIQUE (origem, referencia)"
    },
    {
     "table": "chave_mestra_registro",
@@ -218431,6 +218504,22 @@
     "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
    },
    {
+    "file": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+    "line": "AND la.created_at >= now() - interval '1 minute'"
+   },
+   {
+    "file": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours'"
+   },
+   {
+    "file": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours';"
+   },
+   {
+    "file": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+    "line": "AND rl.created_at >= now() - interval '1 minute';"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -218493,6 +218582,18 @@
    {
     "file": "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql",
     "line": "AND created_at < (end_date + interval '1 day')::timestamp AT TIME ZONE 'UTC'"
+   },
+   {
+    "file": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+    "line": "AND la.created_at >= now() - interval '1 minute'"
+   },
+   {
+    "file": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours'"
+   },
+   {
+    "file": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+    "line": "AND la.created_at >= now() - interval '24 hours';"
    }
   ],
   "percents": [
@@ -254836,6 +254937,15 @@
     "src": "supabase/migrations/20260511142015_6c8cb361-ec2c-4387-9718-d90205a9fb1b.sql"
    },
    {
+    "name": "update_giros_creditados_updated_at",
+    "when": "BEFORE UPDATE",
+    "table": "private.giros_creditados",
+    "function": "update_updated_at_column",
+    "condition": "",
+    "each": "row",
+    "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
     "name": "tarefas_antes_de_gravar",
     "when": "BEFORE INSERT OR UPDATE",
     "table": "tarefas",
@@ -255678,15 +255788,6 @@
     "table": "sales",
     "function": "handle_performance_update",
     "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "tr_premia_batalha_concluida",
-    "when": "AFTER UPDATE OF STATUS",
-    "table": "battles",
-    "function": "premiar_vencedor_da_batalha",
-    "condition": "(new.status = 'completed'::text)",
     "each": "row",
     "src": "supabase/schema.sql"
    },
@@ -257710,15 +257811,6 @@
     "name": "update_follow_up_territory_rules_updated_at",
     "when": "BEFORE UPDATE",
     "table": "follow_up_territory_rules",
-    "function": "update_updated_at_column",
-    "condition": "",
-    "each": "row",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "update_giros_creditados_updated_at",
-    "when": "BEFORE UPDATE",
-    "table": "private.giros_creditados",
     "function": "update_updated_at_column",
     "condition": "",
     "each": "row",
@@ -260463,7 +260555,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_cadence_id uuid; v_existing uuid; v_salesperson_id uuid; BEGIN IF NOT ( (TG_OP = 'UPDATE' AND OLD.status IS DISTINCT FROM NEW.status AND NEW.status = 'sent') OR (TG_OP = 'INSERT' AND NEW.status = 'sent') ) THEN RETURN NEW; END IF; SELECT id INTO v_existing FROM public.prospect_cadences WHERE quote_id = NEW.id AND status IN ('active', 'paused') LIMIT 1; IF v_existing IS NOT NULL THEN RETURN NEW; END IF; IF NEW.cadencia_id IS NOT NULL THEN SELECT id INTO v_cadence_id FROM public.cadences WHERE id = NEW.cadencia_id AND is_active; END IF; IF v_cadence_id IS NULL THEN SELECT id INTO v_cadence_id FROM public.cadences WHERE cadence_type = 'quote_followup' AND is_active ORDER BY created_at …",
@@ -262805,7 +262897,7 @@
     "args": "p_email text",
     "returns": "TABLE(attempts integer, last_failed_at timestamp with time zone, lockout_until timestamp with time zone)",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_email text := lower(trim(COALESCE(p_email, ''))); v_jwt_email text; v_uid uuid := auth.uid(); v_headers jsonb := COALESCE( NULLIF(current_setting('request.headers', true), '')::jsonb, '{}'::jsonb ); v_ip text; v_last_success timestamptz; v_attempts integer := 0; v_last_failed timestamptz; v_recent integer := 0; v_recent_failed timestamptz; v_lockout_seconds integer; BEGIN IF v_uid IS NULL THEN v_jwt_email := lower(trim(COALESCE( current_setting('request.jwt.claims', true)::jsonb ->> 'email', '' ))); IF v_jwt_email <> '' AND v_jwt_email <> v_email THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '42501'; END IF; END IF; IF length(v_email) < 3 OR length(v_email) > 320 OR v_em …",
@@ -263636,7 +263728,7 @@
     "args": "check_country_code text",
     "returns": "boolean",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "SELECT EXISTS ( SELECT 1 FROM geo_blocked_regions WHERE country_code = UPPER(check_country_code) AND is_active = true )",
@@ -265016,7 +265108,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN DELETE FROM public._internal_secrets WHERE key LIKE 'channel_credentials:' || OLD.id::text || ':%'; RETURN OLD; END;",
@@ -269139,7 +269231,7 @@
     "args": "p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb",
     "returns": "uuid",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_owner uuid := auth.uid(); v_id uuid; v_key text; v_value text; BEGIN IF v_owner IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = 'insufficient_privilege'; END IF; IF p_secrets IS NULL OR jsonb_typeof(p_secrets) <> 'object' OR p_secrets = '{}'::jsonb THEN RAISE EXCEPTION 'p_secrets precisa ser um objeto com ao menos um campo' USING ERRCODE = 'check_violation'; END IF; INSERT INTO public.channel_credentials (owner_id, channel, provider, label, from_number, credentials, enabled) VALUES (v_owner, p_channel, p_provider, p_label, p_from_number, '{}'::jsonb, true) RETURNING id INTO v_id; FOR v_key, v_value IN SELECT key, value FROM jsonb_each_text(p_secrets) LOOP CONTINUE …",
@@ -271070,6 +271162,21 @@
      "b"
     ]
    },
+   "enviar": {
+    "args": "p_cadencia uuid",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "DECLARE v uuid := gen_random_uuid(); BEGIN INSERT INTO public.quotes (id, client_name, title, status, cadencia_id) VALUES (v, 'ECE cliente', 'ECE', 'sent', p_cadencia); RETURN (SELECT count(*) FROM public.prospect_cadences WHERE quote_id = v AND status = 'active') || ' follow-up, ' || (SELECT count(*) FROM public.tasks WHERE title LIKE 'Escolher a cad%' AND description LIKE '%' || v || '%') || ' tarefa'; END",
+    "raises": [],
+    "tables": [
+     "prospect_cadences",
+     "quotes",
+     "tasks"
+    ]
+   },
    "confere": {
     "args": "p_nome text, p_veio int, p_esperado int",
     "returns": "void",
@@ -272939,16 +273046,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "create_channel_credential",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "create_channel_credential",
-    "msg": "p_secrets precisa ser um objeto com ao menos um campo",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "create_winloss_webhook_subscription",
     "msg": "Not authenticated",
     "src": "supabase/schema.sql"
@@ -273341,21 +273438,6 @@
    {
     "function": "get_deleted_records",
     "msg": "limit_out_of_range",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "email_invalid",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "get_login_lockout_status",
-    "msg": "rate_limit_exceeded",
     "src": "supabase/schema.sql"
    },
    {
@@ -274437,6 +274519,31 @@
     "function": "compute_cohort_retention",
     "msg": "Cohort não encontrado ou sem permissão",
     "src": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql"
+   },
+   {
+    "function": "create_channel_credential",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql"
+   },
+   {
+    "function": "create_channel_credential",
+    "msg": "p_secrets precisa ser um objeto com ao menos um campo",
+    "src": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "email_invalid",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
+   },
+   {
+    "function": "get_login_lockout_status",
+    "msg": "rate_limit_exceeded",
+    "src": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql"
    }
   ],
   "db_generated": [
@@ -288129,6 +288236,7 @@
    "supabase/migrations/20270405000000_bi_benchmark_sem_venda_de_teste.sql",
    "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
    "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+   "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -288176,6 +288284,7 @@
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
+   "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
@@ -304554,6 +304663,22 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated, service_role",
     "src": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql"
    },
    {
     "kind": "revoke",
@@ -322602,6 +322727,14 @@
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "is_country_blocked",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
    }
   ],
   "guards": [
@@ -424267,6 +424400,29 @@
    "path": "supabase/migrations/20270411000000_placar_e_coorte_contam_venda_closed.sql",
    "lines": 259
   },
+  "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql": {
+   "path": "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql",
+   "lines": 87
+  },
+  "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql": {
+   "path": "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
+   "lines": 85
+  },
+  "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql": {
+   "path": "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+   "lines": 163,
+   "temporal": [
+    "AND la.created_at >= now() - interval '1 minute'",
+    "AND la.created_at >= now() - interval '24 hours'",
+    "AND la.created_at >= now() - interval '24 hours';",
+    "AND rl.created_at >= now() - interval '1 minute';"
+   ]
+  },
+  "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql": {
+   "path": "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
+   "lines": 29,
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424447,7 +424603,7 @@
   },
   "supabase/tests/canonical_post_migration_assertions.sql": {
    "path": "supabase/tests/canonical_post_migration_assertions.sql",
-   "lines": 355,
+   "lines": 354,
    "is_test": true,
    "uses_service_role": true
   },
@@ -424530,7 +424686,7 @@
   },
   "supabase/tests/create_channel_credential_assertions.sql": {
    "path": "supabase/tests/create_channel_credential_assertions.sql",
-   "lines": 44,
+   "lines": 53,
    "is_test": true
   },
   "supabase/tests/credenciais_grants_diagnostics.sql": {
@@ -424587,6 +424743,11 @@
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
    "path": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "lines": 83,
+   "is_test": true
+  },
+  "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql": {
+   "path": "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
+   "lines": 27,
    "is_test": true
   },
   "supabase/tests/estoque_reconhece_venda_completed_assertions.sql": {
@@ -424717,6 +424878,11 @@
    "lines": 134,
    "is_test": true
   },
+  "supabase/tests/limite_consulta_de_bloqueio_assertions.sql": {
+   "path": "supabase/tests/limite_consulta_de_bloqueio_assertions.sql",
+   "lines": 87,
+   "is_test": true
+  },
   "supabase/tests/modo_fiscal_a_conferir_assertions.sql": {
    "path": "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
    "lines": 74,
@@ -424749,6 +424915,11 @@
   "supabase/tests/origem_de_embed_permitida_assertions.sql": {
    "path": "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "lines": 68,
+   "is_test": true
+  },
+  "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql": {
+   "path": "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
+   "lines": 32,
    "is_test": true
   },
   "supabase/tests/par_com_o_dp_assertions.sql": {
@@ -425028,7 +425199,7 @@
   },
   "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql": {
    "path": "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
-   "lines": 226,
+   "lines": 228,
    "is_test": true
   },
   "supabase/tests/xp_do_admin_chega_ao_vendedor_assertions.sql": {
@@ -425219,6 +425390,28 @@
   "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql": {
    "path": "supabase/volta/20270411000000_placar_e_coorte_contam_venda_closed.volta.sql",
    "lines": 252
+  },
+  "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql": {
+   "path": "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
+   "lines": 77
+  },
+  "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql": {
+   "path": "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
+   "lines": 77
+  },
+  "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql": {
+   "path": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+   "lines": 127,
+   "temporal": [
+    "AND la.created_at >= now() - interval '1 minute'",
+    "AND la.created_at >= now() - interval '24 hours'",
+    "AND la.created_at >= now() - interval '24 hours';"
+   ]
+  },
+  "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql": {
+   "path": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
+   "lines": 15,
+   "uses_service_role": true
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -427475,10 +427668,42 @@
   }
  },
  "git": {
-  "sha": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
+  "sha": "11d064ad3ebe07fba4463736390bc99fd75d913f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "11d064a",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "feat(db): lote B de 4 correcoes de banco em versoes seguidas (20270412..20270415) (#2022)",
+    "files": [
+     "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql",
+     "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
+     "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
+     "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
+     "supabase/schema.sql",
+     "supabase/tests/canonical_post_migration_assertions.sql",
+     "supabase/tests/create_channel_credential_assertions.sql",
+     "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
+     "supabase/tests/limite_consulta_de_bloqueio_assertions.sql",
+     "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
+     "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
+     "supabase/volta/20270412000000_credencial_de_canal_grava_e_e_lida.volta.sql",
+     "supabase/volta/20270413000000_escolher_cadencia_so_quando_ha_escolha.volta.sql",
+     "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
+     "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
+    ]
+   },
+   {
+    "sha": "497551c",
+    "date": "2027-01-01",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2024)",
+    "files": [
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "db18816",
     "date": "2026-12-31",
@@ -428235,31 +428460,12 @@
      "docs/garimpo/ACOES.md",
      "docs/garimpo/F3-apagados-sem-veredito.md"
     ]
-   },
-   {
-    "sha": "ccd0263",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "test(seguranca): prova que só o servidor roda a varredura de dado pessoal (#1967)",
-    "files": [
-     "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
-    ]
-   },
-   {
-    "sha": "4fcadd3",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(arena): consistência do heatmap e barra do lead saem do dado (#1964)",
-    "files": [
-     "src/components/activities/ActivityHeatmap.tsx",
-     "src/components/lead-scoring/LeadRankingCard.tsx"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    8
+    10
    ],
    [
     "inventario/estado/rotas.json",
@@ -428268,6 +428474,10 @@
    [
     "scripts/run-sql-tests.sh",
     3
+   ],
+   [
+    "supabase/tests/create_channel_credential_assertions.sql",
+    2
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -428279,10 +428489,6 @@
    ],
    [
     "src/components/competitive/ActivityHeatmap.tsx",
-    2
-   ],
-   [
-    "src/components/lead-scoring/LeadRankingCard.tsx",
     2
    ],
    [
@@ -428318,23 +428524,23 @@
     2
    ],
    [
-    "src/hooks/useReportData.test.tsx",
+    "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql",
     1
    ],
    [
-    "src/hooks/useReportData.ts",
+    "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
     1
    ],
    [
-    "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+    "supabase/migrations/20270414000000_limite_da_consulta_de_bloqueio.sql",
     1
    ],
    [
-    "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
     1
    ],
    [
-    "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+    "supabase/tests/canonical_post_migration_assertions.sql",
     1
    ]
   ]

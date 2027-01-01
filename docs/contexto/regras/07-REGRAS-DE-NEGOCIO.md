@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `db18816cad` · branch `main` · 2027-01-01 01:23 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `11d064ad3e` · branch `main` · 2027-01-01 01:43 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4459 linhas — lista completa em `context.json` | | |
+| … +4462 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -634,6 +634,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | trg_sequences_updated_at | BEFORE UPDATE | `sequences` | `update_updated_at_column` |  |
 | trg_touch_winloss_alert_settings | BEFORE UPDATE | `winloss_alert_settings` | `touch_winloss_alert_settings` |  |
 | audit_sales_changes | AFTER UPDATE | `sales` | `handle_audit_logging` |  |
+| update_giros_creditados_updated_at | BEFORE UPDATE | `private.giros_creditados` | `update_updated_at_column` |  |
 | tarefas_antes_de_gravar | BEFORE INSERT OR UPDATE | `tarefas` | `tarefas_antes_de_gravar` |  |
 | tarefas_registrar_evento | AFTER INSERT OR UPDATE | `tarefas` | `tarefas_registrar_evento` |  |
 | tarefas_conferir_checklist | BEFORE UPDATE | `tarefas` | `tarefas_conferir_checklist` |  |
@@ -728,7 +729,6 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | tr_notify_sale_victory | AFTER UPDATE | `sales` | `fn_notify_victory` |  |
 | tr_performance_update_activities | AFTER INSERT OR UPDATE | `activities` | `handle_performance_update` |  |
 | tr_performance_update_sales | AFTER INSERT OR UPDATE | `sales` | `handle_performance_update` |  |
-| tr_premia_batalha_concluida | AFTER UPDATE OF STATUS | `battles` | `premiar_vencedor_da_batalha` | `(new.status = 'completed'::text)` |
 | tr_set_sdr_id | BEFORE INSERT | `sales` | `set_sdr_id_on_insert` |  |
 | tr_sync_battle_score_activities | AFTER INSERT OR UPDATE | `activities` | `sync_battle_score` |  |
 | tr_sync_battle_score_sales | AFTER INSERT OR UPDATE | `sales` | `sync_battle_score` |  |
@@ -923,7 +923,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | update_bets_on_activity | AFTER INSERT OR UPDATE | `activities` | `trigger_update_performance_bets` |  |
 | update_bets_on_sale | AFTER INSERT OR UPDATE | `sales` | `trigger_update_performance_bets` |  |
 | update_blocked_ips_updated_at | BEFORE UPDATE | `blocked_ips` | `update_updated_at_column` |  |
-| … +81 linhas — lista completa em `context.json` | | | | |
+| … +80 linhas — lista completa em `context.json` | | | | |
 
 Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banco):
 
@@ -1186,8 +1186,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `create_agent_run` | No salesperson context | `supabase/schema.sql` |
 | `create_agent_run` | Target entity not found | `supabase/schema.sql` |
 | `create_agent_run` | Target entity not owned by caller | `supabase/schema.sql` |
-| `create_channel_credential` | not_authenticated | `supabase/schema.sql` |
-| `create_channel_credential` | p_secrets precisa ser um objeto com ao menos um campo | `supabase/schema.sql` |
 | `create_winloss_webhook_subscription` | Not authenticated | `supabase/schema.sql` |
 | `create_winloss_webhook_subscription` | Apenas administradores podem criar webhooks. | `supabase/schema.sql` |
 | `create_winloss_webhook_subscription` | URL inválida. | `supabase/schema.sql` |
@@ -1229,6 +1227,8 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_destino_salvar` | max_tentativas_invalido: % | `supabase/schema.sql` |
 | `eventos_publicar` | chave_negocio_obrigatoria: % | `supabase/schema.sql` |
 | `eventos_publicar` | versao_invalida: % v% | `supabase/schema.sql` |
+| `eventos_reenviar_janela` | janela_invalida | `supabase/schema.sql` |
+| `eventos_republicar_sem_destino` | limite_invalido | `supabase/schema.sql` |
 | … +257 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
@@ -4441,7 +4441,7 @@ _nenhum item encontrado_
 | `const days = Math.floor((new Date(accRenewal.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const days = Math.floor((new Date(r.renewal_date).getTime() - now) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-360/index.ts` |
 | `const daysSince = Math.floor((now - lastDate) / (1000 * 60 * 60 * 24));` | `supabase/functions/customer-success-hub/index.ts` |
-| … +263 linhas — lista completa em `context.json` | |
+| … +270 linhas — lista completa em `context.json` | |
 
 ### H.3 Limites de paginação
 

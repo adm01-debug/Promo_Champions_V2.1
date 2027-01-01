@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1046,
+ "migrations": 1050,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -41589,6 +41589,11 @@
     {
      "nome": "idx_rate_limit_identifier",
      "colunas": "identifier, action",
+     "unico": false
+    },
+    {
+     "nome": "idx_rate_limit_logs_identifier_action_created",
+     "colunas": "identifier, action, created_at",
      "unico": false
     },
     {

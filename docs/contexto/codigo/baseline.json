@@ -2,11 +2,21 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "db18816cad8dfffc62caf9421c3f911c57a89ef2",
+  "commit": "11d064ad3ebe07fba4463736390bc99fd75d913f",
   "branch": "main",
-  "data_commit": "2026-12-31T22:23:04-03:00",
+  "data_commit": "2026-12-31T22:42:30-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "11d064a",
+    "data": "2026-12-31",
+    "assunto": "feat(db): lote B de 4 correcoes de banco em versoes seguidas (20270412..20270415) (#2022)"
+   },
+   {
+    "sha": "497551c",
+    "data": "2027-01-01",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2024)"
+   },
    {
     "sha": "db18816",
     "data": "2026-12-31",
@@ -121,19 +131,9 @@
     "sha": "1761b4f",
     "data": "2026-12-31",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)"
-   },
-   {
-    "sha": "b0542ef",
-    "data": "2026-12-31",
-    "assunto": "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)"
-   },
-   {
-    "sha": "057a657",
-    "data": "2026-12-31",
-    "assunto": "chore: atualiza o grafo do Graphify [auto] (#1972)"
    }
   ],
-  "arquivos_mudados_7d": 1042,
+  "arquivos_mudados_7d": 1052,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "pasta": "src/components/conversational",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "pasta": "src/components/pipeline",
@@ -199,11 +199,11 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 65
+    "mudancas": 64
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -223,7 +223,7 @@
    },
    {
     "arquivo": "deno.lock",
-    "mudancas": 18
+    "mudancas": 17
    },
    {
     "arquivo": "scripts/db-audit/legacy-ledger-versions.txt",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 335
+    "commits": 334
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 43
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5306,
+  "arquivos_total": 5317,
   "arquivos_codigo": 3652,
   "linhas_codigo": 597125,
   "rotas": 189,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 471,
-  "migrations": 1046,
+  "migrations": 1050,
   "cron_jobs": 81,
-  "testes": 870,
+  "testes": 873,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
