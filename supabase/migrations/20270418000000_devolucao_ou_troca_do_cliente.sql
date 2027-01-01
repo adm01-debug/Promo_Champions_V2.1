@@ -191,10 +191,6 @@ BEGIN
   IF v_pedido.status = 'cancelled' THEN
     RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca.' USING ERRCODE = 'check_violation';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
-               AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
-    RAISE EXCEPTION '[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.' USING ERRCODE = 'unique_violation';
-  END IF;
 
   -- valida itens numa passada: repetido, de outro pedido, quantidade fora do limite
   FOR v_linha IN
@@ -213,12 +209,17 @@ BEGIN
     END IF;
   END LOOP;
 
+  IF EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
+               AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
+    RAISE EXCEPTION '[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.' USING ERRCODE = 'unique_violation';
+  END IF;
+
   INSERT INTO public.devolucao_caso (order_id, client_id, salesperson_id, tipo, motivo, aberto_por, chave_envio, eh_teste)
   VALUES (p_order_id, v_pedido.client_id, v_pedido.salesperson_id, p_tipo, btrim(p_motivo), v_uid, btrim(p_chave_envio), v_pedido.eh_teste)
   RETURNING id INTO v_id;
 
   INSERT INTO public.devolucao_item (caso_id, order_item_id, quantidade)
-  SELECT v_id, e->>'item_id', (e->>'quantidade')::int
+  SELECT v_id, (e->>'item_id')::uuid, (e->>'quantidade')::int
     FROM jsonb_array_elements(p_itens) e;
 
   INSERT INTO public.devolucao_frente (caso_id, frente)
@@ -315,15 +316,19 @@ BEGIN
    WHERE id = v_frente.id
    RETURNING * INTO v_frente;
   INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
-  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, v_obs);
+  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, COALESCE(v_obs, 'Frente ' || p_frente || ': ' || p_para));
   IF p_para = 'cancelada' THEN
-    WITH outras AS (
-      UPDATE public.devolucao_frente f SET situacao = 'cancelada', atualizado_por = v_uid, atualizado_em = now(), versao = versao + 1
+    WITH antes AS (
+      SELECT f.id, f.frente, f.situacao FROM public.devolucao_frente f
        WHERE f.caso_id = p_caso_id AND f.frente <> p_frente AND f.situacao IN ('pendente', 'em_andamento')
-      RETURNING f.frente, f.versao
+         FOR UPDATE
+    ), outras AS (
+      UPDATE public.devolucao_frente f SET situacao = 'cancelada', atualizado_por = v_uid, atualizado_em = now(), versao = versao + 1
+        FROM antes a WHERE f.id = a.id
+      RETURNING a.frente, a.situacao AS de, f.versao
     )
     INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
-    SELECT p_caso_id, o.frente, 'pendente_ou_em_andamento', 'cancelada', v_uid, 'Encerrado pela frente ' || p_frente FROM outras o;
+    SELECT p_caso_id, o.frente, o.de, 'cancelada', v_uid, 'Encerrado pela frente ' || p_frente FROM outras o;
     UPDATE public.devolucao_caso SET situacao = 'cancelada', desfecho = 'cancelada', encerrado_em = now(), atualizado_em = now(), versao = versao + 1
      WHERE id = p_caso_id;
   ELSE
@@ -334,6 +339,8 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM public.devolucao_frente f WHERE f.caso_id = p_caso_id AND f.situacao NOT IN ('concluida', 'cancelada')) THEN
       UPDATE public.devolucao_caso SET situacao = 'concluida', desfecho = 'resolvida', encerrado_em = now(), atualizado_em = now(), versao = versao + 1
        WHERE id = p_caso_id;
+      INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+      VALUES (p_caso_id, NULL, v_caso.situacao, 'concluida', v_uid, 'Todas as providencias concluidas');
     END IF;
   END IF;
   RETURN jsonb_build_object('caso_id', p_caso_id, 'frente', p_frente, 'situacao', p_para,
