@@ -23,18 +23,18 @@ import {
   proximaAcao,
   rotuloDaAcao,
   textoDaRecusa,
-  useAbrirDevolução,
-  useCasoDevolução,
-  useCasosDevolução,
+  useAbrirDevolucao,
+  useCasoDevolucao,
+  useCasosDevolucao,
   useItensDoPedido,
-  useMudarSituaçãoDaFrente,
-  usePedidosParaDevolução,
-  type CasoDevolução,
+  useMudarSituacaoDaFrente,
+  usePedidosParaDevolucao,
+  type CasoDevolucao,
   type Frente,
   type ItemParaAbrir,
-  type SituaçãoFrente,
+  type SituacaoFrente,
   type TipoCaso,
-} from '@/hooks/orders/useDevolução';
+} from '@/hooks/orders/useDevolucao';
 
 const formatarQuando = (iso: string) =>
   new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -45,7 +45,7 @@ function novaChave(): string {
 }
 
 function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }) {
-  const pedidos = usePedidosParaDevolução();
+  const pedidos = usePedidosParaDevolucao();
   const [orderId, setOrderId] = useState('');
   const itensPedido = useItensDoPedido(orderId || undefined);
   const [tipo, setTipo] = useState<TipoCaso>('devolucao');
@@ -53,7 +53,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
   const [motivo, setMotivo] = useState('');
   const [erro, setErro] = useState<string | null>(null);
   const [chave, setChave] = useState(() => novaChave());
-  const abrir = useAbrirDevolução();
+  const abrir = useAbrirDevolucao();
 
   const itens = useMemo<ItemParaAbrir[]>(
     () =>
@@ -210,24 +210,24 @@ function FrenteDoCaso({
   frente,
 }: {
   casoId: string;
-  frente: CasoDevolução['frentes'][number];
+  frente: CasoDevolucao['frentes'][number];
 }) {
-  const mudar = useMudarSituaçãoDaFrente();
-  const acoes = proximaAcao(frente.situação);
-  const [observação, setObservação] = useState('');
+  const mudar = useMudarSituacaoDaFrente();
+  const acoes = proximaAcao(frente.situacao);
+  const [observacao, setObservacao] = useState('');
 
   if (acoes.length === 0) {
     return (
       <div className="flex items-center justify-between rounded-md border p-2 text-sm">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
-        <Badge variant={frente.situação === 'concluida' ? 'default' : 'outline'}>
-          {ROTULO_SITUACAO[frente.situação]}
+        <Badge variant={frente.situacao === 'concluida' ? 'default' : 'outline'}>
+          {ROTULO_SITUACAO[frente.situacao]}
         </Badge>
       </div>
     );
   }
 
-  const avancar = (para: SituaçãoFrente) => {
+  const avancar = (para: SituacaoFrente) => {
     mudar.mutate({
       casoId,
       frente: frente.frente,
@@ -241,14 +241,14 @@ function FrenteDoCaso({
     <div className="space-y-2 rounded-md border p-2 text-sm">
       <div className="flex items-center justify-between gap-2">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
-        <Badge variant={frente.situação === 'em_andamento' ? 'secondary' : 'outline'}>
-          {ROTULO_SITUACAO[frente.situação]}
+        <Badge variant={frente.situacao === 'em_andamento' ? 'secondary' : 'outline'}>
+          {ROTULO_SITUACAO[frente.situacao]}
         </Badge>
       </div>
       <Input
         aria-label={`Observação de ${ROTULO_FRENTE[frente.frente]}`}
-        value={observação}
-        onChange={e => setObservação(e.target.value)}
+        value={observacao}
+        onChange={e => setObservacao(e.target.value)}
         placeholder="Observação (opcional)"
       />
       <div className="flex gap-2">
@@ -269,7 +269,7 @@ function FrenteDoCaso({
 }
 
 function DetalheDoCaso({ casoId }: { casoId: string }) {
-  const caso = useCasoDevolução(casoId);
+  const caso = useCasoDevolucao(casoId);
   if (caso.isLoading) return <Skeleton className="h-48 w-full" />;
   if (caso.isError) {
     return (
@@ -314,7 +314,7 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
         {FRENTES.map(frente => {
           const dados = (c.frentes ?? []).find(
             f => f.frente === frente
-          ) as CasoDevolução['frentes'][number] | undefined;
+          ) as CasoDevolucao['frentes'][number] | undefined;
           return dados ? (
             <FrenteDoCaso key={frente} casoId={c.id} frente={dados} />
           ) : (
@@ -333,7 +333,7 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
               <li key={`${h.quando}-${i}`}>
                 {formatarQuando(h.quando)} - {h.frente ? `${ROTULO_FRENTE[h.frente]}: ` : ''}
                 {h.de ? `${h.de} -> ${h.para}` : h.para}
-                {h.observação ? ` (${h.observação})` : ''}
+                {h.observacao ? ` (${h.observacao})` : ''}
               </li>
             ))}
           </ul>
@@ -344,7 +344,7 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
 }
 
 export default function Devoluções() {
-  const casos = useCasosDevolução();
+  const casos = useCasosDevolucao();
   const [selecionado, setSelecionado] = useState<string | null>(null);
 
   return (
@@ -355,7 +355,7 @@ export default function Devoluções() {
       <PageHeader
         icon={<PackageX className="h-6 w-6 text-primary" />}
         title="Devoluções e trocas"
-        subtitle="Registre a devolucao ou troca pedida pelo cliente e acompanhe logística, nota e reposição."
+        subtitle="Registre a devolução ou troca pedida pelo cliente e acompanhe logística, nota e reposição."
       />
 
       <FormularioDeAbertura onAbriu={setSelecionado} />
@@ -375,7 +375,7 @@ export default function Devoluções() {
       ) : (
         <div className="space-y-3">
           {(casos.data ?? []).map(c => (
-            <Card key={c.caso_id}>
+            <Card key={c.id}>
               <CardHeader className="flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-base">
                   Pedido {c.numero} - {c.tipo === 'troca' ? 'Troca' : 'Devolução'}
@@ -384,14 +384,14 @@ export default function Devoluções() {
                   size="sm"
                   variant="outline"
                   aria-label={`Abrir caso do pedido ${c.numero}`}
-                  onClick={() => setSelecionado(c.caso_id)}
+                  onClick={() => setSelecionado(c.id)}
                 >
                   Acompanhar
                 </Button>
               </CardHeader>
               <CardContent>
-                {selecionado === c.caso_id ? (
-                  <DetalheDoCaso casoId={c.caso_id} />
+                {selecionado === c.id ? (
+                  <DetalheDoCaso casoId={c.id} />
                 ) : (
                   <p className="text-sm text-muted-foreground">
                     Aberto em {formatarQuando(c.aberto_em)}

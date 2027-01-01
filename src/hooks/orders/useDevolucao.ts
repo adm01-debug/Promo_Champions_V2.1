@@ -148,8 +148,9 @@ export function useCasoDevolucao(casoId: string | undefined) {
         .rpc('devolucao_detalhar' as never, { p_caso_id: casoId } as never)
         .returns<CasoDevolucao[]>();
       if (error) throw error;
-      const linha = data?.[0];
-      return linha ? ({ ...linha, id: linha.id ?? casoId } as CasoDevolucao) : null;
+      const linhas: CasoDevolucao[] = data ?? [];
+      const linha = linhas[0];
+      return linha ? { ...linha, id: linha.id || (casoId as string) } : null;
     },
   });
 }
