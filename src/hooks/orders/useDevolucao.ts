@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import type { Json } from '@/integrations/supabase/types';
+import { parseRow, toJson } from '@/lib/supabase/parseRows';
 
 /**
  * Devolução ou troca do cliente (E491). A regra toda vive nas funções
@@ -215,7 +216,7 @@ export function useAbrirDevolucao() {
         .rpc('devolucao_abrir' as never, {
           p_order_id: v.orderId,
           p_tipo: v.tipo,
-          p_itens: v.itens as unknown as Json,
+          p_itens: toJson(v.itens),
           p_motivo: v.motivo,
           p_chave_envio: v.chaveEnvio,
         } as never)
@@ -253,14 +254,14 @@ export function useMudarSituacaoDaFrente() {
         } as never)
         .returns<Record<string, Json>>();
       if (error) throw error;
-      return data as unknown as {
+      return parseRow<{
         caso_id: string;
         frente: Frente;
         situacao: SituacaoFrente;
         situacao_caso: string;
         desfecho: string | null;
         versao: number;
-      };
+      }>(data);
     },
     onSuccess: r => {
       if (r?.desfecho === 'cancelada' || r?.situacao_caso === 'cancelada') {
