@@ -33,7 +33,7 @@ CREATE FUNCTION pg_temp.itens(p_pares text) RETURNS jsonb LANGUAGE sql AS $$
   SELECT COALESCE(jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int),
     'quantidade', CASE WHEN split_part(x, ':', 2) ~ '^-?[0-9]+$' THEN to_jsonb((split_part(x, ':', 2))::int) ELSE to_jsonb(split_part(x, ':', 2)) END)), '[]'::jsonb)
     FROM unnest(string_to_array(p_pares, ',')) x $$;
-CREATE FUNCTION pg_temp.id_de(p_motivo text) RETURNS uuid LANGUAGE sql AS $$ SELECT id FROM public.orcamento_amostra WHERE motivo = p_motivo $$;
+CREATE FUNCTION pg_temp.id_de(p_motivo text) RETURNS uuid LANGUAGE sql SECURITY DEFINER SET search_path = '' AS $$ SELECT id FROM public.orcamento_amostra WHERE motivo = p_motivo $$;
 
 RESET ROLE;
 SELECT pg_temp.entra(NULL);
@@ -164,6 +164,8 @@ INSERT INTO public.orcamento_amostra (order_id, tipo, itens, motivo, solicitado_
   VALUES (pg_temp.o(10), 'foto', pg_temp.itens('1:1'), 'reserva para teste de permissao', pg_temp.u(1), 'aprovada', pg_temp.u(2), now());
 -- volta como vendedor 3 (ja logado) e tenta avancar a amostra do pedido 10
 SELECT pg_temp.entra(pg_temp.u(3));
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('reserva para teste de permissao')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_concluir(%L)$$, pg_temp.id_de('reserva para teste de permissao')), 'NAO_E_DO_VENDEDOR');
 SELECT pg_temp.entra(NULL);
 -- pedido 11: amostra do proprio vendedor 3, aprovada
 INSERT INTO public.orcamento_amostra (order_id, tipo, itens, motivo, solicitado_por, status, aprovado_por, aprovado_em)
@@ -179,6 +181,13 @@ SELECT pg_temp.entra(pg_temp.u(3));
 SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.orcamento_amostra WHERE motivo = 'reserva para teste de permissao'), 'amostra do vendedor 1 escondida do vendedor 3');
 SELECT pg_temp.entra(pg_temp.u(1));
 SELECT pg_temp.exige((SELECT count(*) = 6 FROM public.orcamento_amostra WHERE order_id = pg_temp.o(10)), 'vendedor ve as amostras dos seus pedidos');
+-- 15: AMOSTRA DO PEDIDO RESERVA PERTENCE AO VENDEDOR 1
+SELECT pg_temp.entra(NULL);
+INSERT INTO public.orcamento_amostra (order_id, tipo, itens, motivo, solicitado_por, status, aprovado_por, aprovado_em)
+  VALUES (pg_temp.o(10), 'foto', pg_temp.itens('2:1'), 'trava de dono no envio', pg_temp.u(1), 'aprovada', pg_temp.u(2), now());
+SELECT pg_temp.entra(pg_temp.u(7));
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'sem cadastro')$$, pg_temp.o(16), pg_temp.itens('7:1')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.orcamento_amostra WHERE motivo = 'sem cadastro'), 'sem cadastro nao grava amostra');
 
 -- 13. Pedido de teste: a gestao registra e aprova, mas a amostra some da visao comum (policy restritiva).
 SELECT pg_temp.registra(pg_temp.u(2), 12, 'foto', pg_temp.itens('5:1'), 'amostra de pedido de teste');
@@ -201,24 +210,42 @@ SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM information_schema.column_privile
   AND grantee IN ('anon', 'authenticated') AND privilege_type IN ('INSERT', 'UPDATE', 'DELETE')), 'colunas sem escrita para authenticated');
 SELECT pg_temp.recusa($$INSERT INTO public.orcamento_amostra (order_id, tipo, itens, motivo) SELECT order_id, tipo, itens, motivo FROM (SELECT * FROM public.orcamento_amostra LIMIT 1) x$$, 'permission denied');
 
--- 15. Usuario sem cadastro de vendedor ou sem sessao nao passa pela trava; item repetido nao fura o limite.
+-- 15. Usuario sem cadastro de vendedor, outro vendedor, item repetido e notificacao no usuario do vendedor.
+-- 15.1 Usuario sem cadastro de vendedor NUNCA passa pela trava de dono (dono NULL nao autoriza).
 SELECT pg_temp.entra(pg_temp.u(7));
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'sem cadastro')$$, pg_temp.o(16), pg_temp.itens('1:1')), 'NAO_E_DO_VENDEDOR');
--- usuario sem cadastro de vendedor (e sem papel) nao avanca amostra de pedido alheio
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('Aprovacao de arte antes de produzir')), 'NAO_E_DO_VENDEDOR');
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_concluir(%L)$$, pg_temp.id_de('Aprovacao de arte antes de produzir')), 'NAO_E_DO_VENDEDOR');
--- vendedor cadastrado que nao e dono do pedido tambem nao registra
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'sem cadastro 2')$$, pg_temp.o(16), pg_temp.itens('7:1')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'enviada', %L, 'sem cadastro 3')$$, pg_temp.o(10), pg_temp.itens('1:1')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'sem cadastro 4')$$, pg_temp.o(15), pg_temp.itens('1:1')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_concluir(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.orcamento_amostra WHERE motivo LIKE 'sem cadastro%'), 'sem cadastro nao grava amostra');
+-- 15.2 Outro vendedor tambem nao alcanca amostra do pedido alheio.
 SELECT pg_temp.entra(pg_temp.u(8));
 SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'sem ser dono')$$, pg_temp.o(10), pg_temp.itens('1:1')), 'NAO_E_DO_VENDEDOR');
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('Aprovacao de arte antes de produzir')), 'NAO_E_DO_VENDEDOR');
-SELECT pg_temp.entra(pg_temp.u(1));
-SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.orcamento_amostra WHERE motivo IN ('sem cadastro', 'sem ser dono')), 'nada gravado por quem nao e dono');
--- item repetido: duas linhas do mesmo item somam 10 mas cada uma passa sozinha
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L, 'item repetido')$$, pg_temp.o(10),
-  '[{"item_id":"' || pg_temp.i(1) || '","quantidade":10},{"item_id":"' || pg_temp.i(1) || '","quantidade":10}]'::jsonb), 'ITEM_REPETIDO');
-SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.orcamento_amostra WHERE motivo = 'item repetido'), 'item repetido nao grava amostra');
--- a notificacao vai para o usuario do vendedor (auth.users), nao para o id de salespeople
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_concluir(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.orcamento_amostra WHERE motivo = 'sem ser dono'), 'outro vendedor nao grava amostra no pedido alheio');
+-- 15.3 Gestor que nao e dono nem solicitante nao avanca amostra de outro.
+SELECT pg_temp.entra(pg_temp.u(6));
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.entra(pg_temp.u(5));
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_iniciar_envio(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
+SELECT pg_temp.entra(pg_temp.u(3));
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_concluir(%L)$$, pg_temp.id_de('trava de dono no envio')), 'NAO_E_DO_VENDEDOR');
 SELECT pg_temp.entra(NULL);
+SELECT pg_temp.exige((SELECT status = 'aprovada' FROM public.orcamento_amostra WHERE motivo = 'trava de dono no envio'), 'amostra do pedido 10 intacta');
+-- 15.4 O dono (vendedor 1) avanca a propria amostra.
+SELECT pg_temp.entra(pg_temp.u(1));
+SELECT public.orcamento_amostra_iniciar_envio(pg_temp.id_de('trava de dono no envio'));
+SELECT pg_temp.exige((SELECT status = 'enviada' FROM public.orcamento_amostra WHERE motivo = 'trava de dono no envio'), 'dono avanca a propria amostra');
+-- 15.5 Item repetido no JSON: o mesmo item listado duas vezes e' barrado.
+SELECT pg_temp.entra(NULL);
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L::jsonb, 'item repetido')$$, pg_temp.o(10),
+  '[{"item_id":"' || pg_temp.i(1) || '","quantidade":60},{"item_id":"' || pg_temp.i(1) || '","quantidade":60}]'), 'ITEM_REPETIDO');
+SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'enviada', %L::jsonb, 'item repetido 2')$$, pg_temp.o(10),
+  '[{"item_id":"' || pg_temp.i(1) || '","quantidade":10},{"item_id":"' || pg_temp.i(1) || '","quantidade":10}]'), 'ITEM_REPETIDO');
+SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.orcamento_amostra WHERE motivo LIKE 'item repetido%'), 'item repetido nao grava amostra');
+-- 15.6 A notificacao vai para o usuario do vendedor (auth.users), nao para o id de salespeople.
 SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.notifications WHERE user_id = pg_temp.u(21)), 'id de vendedor nao e user_id de notificacao');
 SELECT pg_temp.exige((SELECT count(*) >= 1 FROM public.notifications n JOIN public.orcamento_amostra a ON a.id = (n.metadata->>'amostra_id')::uuid
   WHERE n.user_id = pg_temp.u(1) AND a.motivo = 'no limite exato' AND n.type = 'amostra'), 'notificacao no usuario do vendedor 1');
