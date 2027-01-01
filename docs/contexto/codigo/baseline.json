@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "5091f440160ef44c695eef80d8c05c9e806859f3",
+  "commit": "580a606f4cd8967de184c74a98598c6d01549080",
   "branch": "main",
-  "data_commit": "2026-12-31T22:48:24-03:00",
+  "data_commit": "2026-12-31T23:10:03-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "580a606",
+    "data": "2026-12-31",
+    "assunto": "chore(db): schema.sql volta a refletir o banco oficial (#2027)"
+   },
    {
     "sha": "5091f44",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "84a4a5d",
     "data": "2026-12-31",
     "assunto": "fix(teste): resgata o teste do envio parcial que sobrou fora da main (E376) (#1976)"
-   },
-   {
-    "sha": "6f76475",
-    "data": "2026-12-31",
-    "assunto": "feat(roteamento): aba Capacidade da Equipe na pagina de roteamento (#1975)"
    }
   ],
   "arquivos_mudados_7d": 1052,
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 77
+    "mudancas": 76
    },
    {
     "pasta": "src/components/win-loss",
@@ -243,7 +243,7 @@
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
-    "mudancas": 11
+    "mudancas": 10
    },
    {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
