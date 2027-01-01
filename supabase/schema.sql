@@ -37432,7 +37432,7 @@ CREATE UNIQUE INDEX uq_inbound_reply_events_provider_message_id ON public.inboun
 CREATE UNIQUE INDEX uq_pab_salesperson_date ON public.personal_assistant_briefings USING btree (salesperson_id, briefing_date);
 CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btree (sale_id, stage) WHERE (resolved_at IS NULL);
 CREATE UNIQUE INDEX uq_wlp_type_label ON public.win_loss_patterns USING btree (pattern_type, label);
-CREATE UNIQUE INDEX ux_client_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
+CREATE UNIQUE INDEX ux_client_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL AND deleted_at IS NULL);
 CREATE UNIQUE INDEX ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_clients_phone ON public.clients USING btree (phone) WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_orders_quote_id ON public.orders USING btree (quote_id) WHERE (quote_id IS NOT NULL);
@@ -42358,6 +42358,7 @@ DECLARE
   v_de      uuid;
   v_antes   text;
   v_jantes  timestamptz;
+  v_de_quando timestamptz;
   v_fone    text;
   v_email   text;
 BEGIN
@@ -42420,7 +42421,7 @@ BEGIN
     RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_sem_vinculo');
   END IF;
 
-  SELECT p.salesperson_id INTO v_de
+  SELECT p.salesperson_id, p.assigned_at INTO v_de, v_de_quando
     FROM public.client_portfolio p
    WHERE p.client_id = v_cliente AND p.is_active IS TRUE
    ORDER BY p.assigned_at DESC, p.id DESC
@@ -42430,6 +42431,16 @@ BEGIN
    WHERE d.singu_empresa_id = p_empresa;
   IF v_jantes IS NOT NULL AND v_jantes > p_quando THEN
     RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
+  END IF;
+  -- Carteira posta a mao, a partir do evento, nao e desfeita por aviso do Singu
+  -- mais antigo que ela. Carteira que o proprio Singu pos segue a fila de eventos.
+  IF v_de IS DISTINCT FROM p_vendedor
+     AND v_de IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.client_portfolio p2
+                      WHERE p2.client_id = v_cliente AND p2.is_active IS TRUE
+                        AND p2.source = 'singu' AND p2.salesperson_id = v_de)
+     AND v_de_quando > p_quando THEN
+    RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_carteira_atual');
   END IF;
   IF v_de = p_vendedor THEN
     INSERT INTO private.singu_responsavel_aplicado AS d (singu_empresa_id, singu_responsavel_id, vendedor_id, alterado_em, evento_id, aplicado_em)

@@ -30,6 +30,12 @@ declare
   v_quando_b   timestamptz := now() - interval '1 hour';
   v_t0         timestamptz;
   v_erro       text;
+  v_orc        uuid;
+  v_res        jsonb;
+  v_cli_sem_carteira uuid;
+  v_cli_excluido     uuid;
+  v_prova            uuid := gen_random_uuid();
+  v_prova2           uuid := gen_random_uuid();
 BEGIN
   -- dados ficticios: administrador, vendedores com par no Singu, clientes
   insert into auth.users (id, email) values (v_admin, 'admin@ficticio.test'), (v_resp_a, 'a@ficticio.test'), (v_resp_b, 'b@ficticio.test'), (v_resp_x, 'x@ficticio.test') on conflict do nothing;
@@ -42,8 +48,15 @@ BEGIN
   insert into public.clients (id, name, email, phone, singu_empresa_id, singu_contato_id)
   values (v_cli, 'Empresa Ficticia Um', 'um@ficticio.test', '550000000001', v_emp, 'ctt-a'),
          (v_cli2, 'Empresa Ficticia Dois', 'dois@ficticio.test', '550000000002', v_emp2, 'ctt-b');
-  insert into public.client_portfolio (client_id, salesperson_id, status, is_active)
-  values (v_cli, v_vend_a, 'active', true);
+  insert into public.client_portfolio (client_id, salesperson_id, status, is_active, source, assigned_at)
+  values (v_cli, v_vend_a, 'active', true, 'singu', now() - interval '3 days');
+
+  -- clientes auxiliares das provas 11 a 13
+  v_cli_sem_carteira := gen_random_uuid();
+  v_cli_excluido     := gen_random_uuid();
+  insert into public.clients (id, name, email, phone, singu_empresa_id)
+  values (v_cli_sem_carteira, 'Empresa Ficticia Sem Carteira', 'semcarteira@ficticio.test', '550000000003', '00000000-0000-4000-8000-0000000000c1'),
+         (v_cli_excluido, 'Empresa Ficticia Excluida', 'excluida@ficticio.test', '550000000004', 'emp-ficticia-excluida');
 
   -- 1) Normal: A -> B muda o responsavel
   v_ev := gen_random_uuid();
@@ -191,14 +204,20 @@ BEGIN
   end if;
 
   -- 2) Pedido novo de site depois da troca: entra no vendedor da carteira, com os dois identificadores
-  insert into public.quotes (id, quote_number, client_id, client_name, created_by, status, total_value, subtotal, title,
-                             singu_empresa_id, singu_contato_id)
-  values (v_q1, 'ORC-TESTE-E263-1', v_cli, 'Empresa Ficticia Um', v_vend_a, 'approved', 100, 100, 'Pedido ficticio de site', v_emp, 'ctt-a');
-  insert into public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
-  values (v_q1, 'Produto Ficticio', 1, 100, 100);
   perform set_config('request.jwt.claims', json_build_object('sub', v_admin::text, 'role', 'service_role')::text, true);
   perform set_config('request.jwt.claim.sub', v_admin::text, true);
   perform set_config('request.jwt.claim.role', 'service_role', true);
+  insert into public.quotes (id, quote_number, client_id, client_name, created_by, status, total_value, subtotal, title,
+                             singu_empresa_id, singu_contato_id)
+  values (v_q1, 'ORC-TESTE-E263-1', v_cli, 'Empresa Ficticia Um', v_vend_a, 'draft', 100, 100, 'Pedido ficticio de site', v_emp, 'ctt-a');
+  -- RN-24: aprovacao so vale com a prova do e-mail corporativo do cliente
+  insert into public.quote_client_approval_evidence (id, quote_id, source, sender_email,
+    sender_name, suggested_classification)
+  values (v_prova, v_q1, 'fuxico', 'compras@ficticio.test',
+          'Comprador Ficticio', 'aprovacao');
+  update public.quotes set status = 'approved', approval_evidence_id = v_prova where id = v_q1;
+  insert into public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
+  values (v_q1, 'Produto Ficticio', 1, 100, 100);
   v_ret := public.fn_convert_quote_to_sale(v_q1);
   v_ped := (v_ret->>'order_id')::uuid;
   select salesperson_id into v_vendedor from public.orders where id = v_ped;
@@ -213,7 +232,11 @@ BEGIN
   -- 3) Sicoob: pedido do Sicoob para a mesma empresa entra em B
   insert into public.quotes (id, quote_number, client_id, client_name, created_by, status, total_value, subtotal, title,
                              singu_empresa_id, singu_contato_id, source)
-  values (v_q2, 'ORC-TESTE-E263-2', v_cli, 'Empresa Ficticia Um', v_vend_a, 'approved', 200, 200, 'Pedido ficticio Sicoob', v_emp, 'ctt-a', 'sicoob');
+  values (v_q2, 'ORC-TESTE-E263-2', v_cli, 'Empresa Ficticia Um', v_vend_a, 'draft', 200, 200, 'Pedido ficticio Sicoob', v_emp, 'ctt-a', 'sicoob');
+  insert into public.quote_client_approval_evidence (id, quote_id, source, sender_email,
+    sender_name, suggested_classification)
+  values (v_prova2, v_q2, 'fuxico', 'compras@ficticio.test', 'Comprador Ficticio', 'aprovacao');
+  update public.quotes set status = 'approved', approval_evidence_id = v_prova2 where id = v_q2;
   insert into public.quote_items (quote_id, product_name, quantity, unit_price, total_price)
   values (v_q2, 'Produto Ficticio', 1, 200, 200);
   v_ret := public.fn_convert_quote_to_sale(v_q2);
@@ -241,6 +264,48 @@ BEGIN
   end if;
   if has_function_privilege('authenticated', 'private.singu_carteira_aplicar(text,text,uuid,timestamptz,uuid,text,text)', 'EXECUTE') then
     raise exception 'sem permissao: authenticated nao pode executar singu_carteira_aplicar';
+  end if;
+
+  -- 10) Aviso atrasado NAO sobrescreve carteira manual mais nova
+  -- v_vend_b foi posto na carteira agora (assigned_at = now()); um aviso do Singu
+  -- com data anterior a isso e ignorado, e a carteira manual permanece.
+  update public.client_portfolio
+     set source = 'manual', assigned_at = now() - interval '30 minutes', updated_at = now()
+   where client_id = v_cli and salesperson_id = v_vend_b;
+  if (private.singu_carteira_aplicar(v_emp, null, v_vend_a, now() - interval '1 day', null))->>'motivo'
+       is distinct from 'mais_antiga_que_a_carteira_atual' then
+    raise exception 'carteira: aviso atrasado deveria ser ignorado pela carteira manual mais nova';
+  end if;
+  if (select salesperson_id from public.client_portfolio where client_id = v_cli and is_active is true) is distinct from v_vend_b then
+    raise exception 'carteira: aviso atrasado sobrescreveu a carteira manual mais nova';
+  end if;
+
+  -- 11) Orcamento de cliente sem carteira converte: a falta de carteira nao e
+  -- mais confundida com orcamento inexistente. O vendedor cai no created_by.
+  v_orc := gen_random_uuid();
+  insert into public.quotes (id, client_id, created_by, status, is_teste)
+  values (v_orc, v_cli_sem_carteira, v_vend_a, 'draft', true);
+  update public.client_portfolio set is_active = false, updated_at = now()
+   where client_id = v_cli_sem_carteira;
+  v_res := public.fn_convert_quote_to_sale(v_orc);
+  if (v_res->>'sale_id') is null then
+    raise exception 'orcamento: conversao de cliente sem carteira falhou: %', v_res;
+  end if;
+
+  -- 12) Pedido existente nao tem o vendedor sobrescrito pela conversao
+  if (select salesperson_id from public.orders where quote_id = v_orc) is distinct from v_vend_a then
+    raise exception 'pedido: vendedor do pedido existente foi sobrescrito';
+  end if;
+
+  -- 13) Cliente com singu_empresa_id excluido nao trava o evento de contato
+  update public.clients set deleted_at = now() where id = v_cli_excluido;
+  insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
+  values ('00000000-0000-4000-8000-0000000000ea', 'contato.alterado', 'singu', now(),
+          jsonb_build_object('singu_empresa_id', 'emp-ficticia-excluida'),
+          jsonb_build_object('singu_contato_id', 'ctt-excluido'));
+  v_res := private.eventos_tratador_do_sistema('00000000-0000-4000-8000-0000000000ea');
+  if (v_res->>'contato') = 'aplicado' then
+    raise exception 'contato: evento aplicou contato em cliente excluido';
   end if;
 
   raise notice 'CARTEIRA_DO_SINGU_OK';
