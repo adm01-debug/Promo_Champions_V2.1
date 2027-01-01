@@ -8,8 +8,12 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 export function PredictiveSuccessMap() {
-  const { data: hourlySuccessData, isLoading, isError, error } =
-    useHourlySuccessProbability();
+  const {
+    data: hourlySuccessData,
+    isLoading,
+    isError,
+    error,
+  } = useHourlySuccessProbability();
 
   // O melhor horario sai do dado medido (useSDRMetrics.ts:280); antes a tela
   // estampava '2.4k interacoes' e '+24% conversao esperada' fixos (N007).

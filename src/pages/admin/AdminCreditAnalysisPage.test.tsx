@@ -92,9 +92,7 @@ describe('AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761)', () 
 
     expect(await screen.findByText(/Não foi possível carregar a fila/)).toBeTruthy();
     expect(screen.getByText(/permission denied for table orders/)).toBeTruthy();
-    expect(
-      screen.queryByText('Nenhum pedido aguardando análise de crédito.')
-    ).toBeNull();
+    expect(screen.queryByText('Nenhum pedido aguardando análise de crédito.')).toBeNull();
   });
 
   it('lista pedido aguardando crédito com cliente, CNPJ e valor', async () => {
