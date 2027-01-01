@@ -88,7 +88,7 @@ describe('motivosDePerda', () => {
       AGORA
     );
     expect(saida[0]).toEqual({ motivo: 'Prazo', perdas: 1, percentual: 100 });
-    expect(saida[1].perdas).toBe(0);
+    expect(saida[1]?.perdas).toBe(0);
   });
 
   it('percentual nao depende de perda sem motivo', () => {
