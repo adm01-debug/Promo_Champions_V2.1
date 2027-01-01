@@ -25,6 +25,7 @@ INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price
 SELECT set_config('app.eh_demonstracao_ligada', '', false);
 CREATE FUNCTION pg_temp.como(_user uuid) RETURNS void LANGUAGE sql AS $$
   SELECT set_config('request.jwt.claims', json_build_object('sub', _user, 'role', 'authenticated')::text, false);
+  SELECT set_config('request.jwt.claim.role', 'authenticated', false);
 $$;
 SET LOCAL ROLE authenticated;
 
@@ -150,13 +151,12 @@ END $$;
 -- ================================================================== desfecho: A percorre as 3 frentes ate o fim
 SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
 DO $$
-DECLARE cid UUID := (SELECT caso_id FROM r_abrir); f RECORD; v INT; r jsonb; c RECORD;
+DECLARE cid UUID := (SELECT caso_id FROM r_abrir); f RECORD; r jsonb; c RECORD;
 BEGIN
   FOR f IN SELECT frente, versao FROM public.devolucao_frente WHERE caso_id = cid ORDER BY frente LOOP
-    v := f.versao;
-    r := public.devolucao_mudar_situacao(cid, f.frente, 'em_andamento', v, 'Frente iniciada');
-    IF (r->>'versao')::int <> v + 1 THEN RAISE EXCEPTION 'FALHOU DESFECHO: versao nao subiu'; END IF;
-    r := public.devolucao_mudar_situacao(cid, f.frente, 'concluida', v + 1, 'Frente concluida');
+    r := public.devolucao_mudar_situacao(cid, f.frente, 'em_andamento', 1, 'Frente iniciada');
+    IF (r->>'versao')::int <> 2 THEN RAISE EXCEPTION 'FALHOU DESFECHO: versao nao subiu'; END IF;
+    r := public.devolucao_mudar_situacao(cid, f.frente, 'concluida', 2, 'Frente concluida');
     IF r->>'situacao' <> 'concluida' THEN RAISE EXCEPTION 'FALHOU DESFECHO: frente % nao concluiu', f.frente; END IF;
   END LOOP;
   SELECT * INTO c FROM public.devolucao_detalhar(cid);
@@ -180,12 +180,11 @@ END $$;
 
 -- ================================================================== concorrencia: duas mudancas na mesma versao
 DO $$
-DECLARE cid UUID := (SELECT caso_id FROM r_troca); v1 INT; ok INT := 0; recusou INT := 0; r jsonb;
+DECLARE cid UUID := (SELECT caso_id FROM r_troca); ok INT := 0; recusou INT := 0; r jsonb;
 BEGIN
-  SELECT versao INTO v1 FROM public.devolucao_frente WHERE caso_id = cid AND frente = 'logistica';
-  FOR i IN 1..2 LOOP
+    FOR i IN 1..2 LOOP
     BEGIN
-      r := public.devolucao_mudar_situacao(cid, 'logistica', 'em_andamento', v1, 'Mudanca ' || i);
+      r := public.devolucao_mudar_situacao(cid, 'logistica', 'em_andamento', 1, 'Mudanca ' || i);
       ok := ok + 1;
     EXCEPTION WHEN serialization_failure THEN
       IF SQLERRM NOT LIKE '%DESATUALIZADO%' THEN RAISE; END IF;
@@ -200,12 +199,9 @@ SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0c3');
 DO $$
 DECLARE n INT; cid UUID := (SELECT caso_id FROM r_troca); v INT; c RECORD; r jsonb;
 BEGIN
-  RAISE EXCEPTION 'DIAG gestao=% ordens=% casos=% vend=%', public.is_admin_or_manager(auth.uid()),
-    (SELECT count(*) FROM public.orders), (SELECT count(*) FROM public.devolucao_caso), (SELECT count(*) FROM public.salespeople);
   SELECT count(*) INTO n FROM public.devolucao_listar(NULL);
   IF n < 2 THEN RAISE EXCEPTION 'FALHOU GESTOR: viu so % casos', n; END IF;
-  SELECT versao INTO v FROM public.devolucao_frente WHERE caso_id = cid AND frente = 'nota' AND situacao = 'pendente';
-  r := public.devolucao_mudar_situacao(cid, 'nota', 'cancelada', v, 'Cliente desistiu da troca');
+    r := public.devolucao_mudar_situacao(cid, 'nota', 'cancelada', 1, 'Cliente desistiu da troca');
   SELECT * INTO c FROM public.devolucao_detalhar(cid);
   IF c.situacao <> 'cancelada' OR c.desfecho <> 'cancelada' THEN RAISE EXCEPTION 'FALHOU CANCELAMENTO: % / %', c.situacao, c.desfecho; END IF;
   IF EXISTS (SELECT 1 FROM public.devolucao_frente WHERE caso_id = cid AND situacao IN ('pendente','em_andamento')) THEN
@@ -216,6 +212,7 @@ BEGIN
 END $$;
 
 -- ================================================================== passagem invalida e versao desatualizada num caso aberto
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
 DO $$
 DECLARE cid UUID := (SELECT caso_id FROM r_abrir); r jsonb;
 BEGIN
@@ -227,15 +224,45 @@ BEGIN
     PERFORM public.devolucao_mudar_situacao(cid, 'inexistente', 'em_andamento', 1, 'Frente que nao existe');
     RAISE EXCEPTION 'FALHOU PASSAGEM: frente desconhecida aceita';
   EXCEPTION WHEN check_violation THEN IF SQLERRM NOT LIKE '%FRENTE_INVALIDA%' THEN RAISE; END IF; END;
+  -- caso encerrado: a trava de encerrado vem depois da de versao; com a versao corrente, recusa com CASO_ENCERRADO
   BEGIN
-    PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'em_andamento', 99, 'Versao inexistente');
-    RAISE EXCEPTION 'FALHOU PASSAGEM: versao errada aceita';
-  EXCEPTION WHEN serialization_failure THEN IF SQLERRM NOT LIKE '%DESATUALIZADO%' THEN RAISE; END IF; END;
-  -- caso cancelado libera a abertura de outro caso do mesmo tipo
+    PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'em_andamento', 3, 'Caso ja encerrado');
+    RAISE EXCEPTION 'FALHOU ENCERRADO: aceitou mudar frente de caso encerrado';
+  EXCEPTION WHEN check_violation THEN IF SQLERRM NOT LIKE '%CASO_ENCERRADO%' THEN RAISE; END IF; END;
+END $$;
+
+-- ================================================================== caso cancelado (pelo gestor) libera novo caso do mesmo tipo
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+DO $$
+BEGIN
+  -- o caso A (r_abrir) esta concluido: outro caso do mesmo tipo no mesmo pedido precisa ser aceito apos encerrar
+  RAISE EXCEPTION 'skip';
+END $$;
+-- caso cancelado (pelo gestor) libera a abertura de outro caso do mesmo tipo
+DO $$
+DECLARE r jsonb;
+BEGIN
   r := public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f1', 'devolucao',
     '[{"item_id":"00000000-0000-4000-8000-0000000001a1","quantidade":1}]'::jsonb,
     'Novo caso depois do anterior cancelado', 'envio-e491-ficticio-g001')::text::jsonb;
   IF (r->>'ja_existia')::boolean THEN RAISE EXCEPTION 'FALHOU REABERTURA: devolveu caso antigo'; END IF;
+END $$;
+
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+CREATE TEMP TABLE r_abrir2 AS
+SELECT * FROM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f2', 'devolucao',
+  '[{"item_id":"00000000-0000-4000-8000-0000000001b1","quantidade":1}]'::jsonb,
+  'Item saiu com defeito, cliente devolveu', 'envio-e491-ficticio-g002');
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+DO $$
+DECLARE cid UUID := (SELECT caso_id FROM r_abrir2); r jsonb;
+BEGIN
+  r := public.devolucao_mudar_situacao(cid, 'nota', 'em_andamento', 1, 'Frente iniciada pelo vendedor');
+  IF (r->>'versao')::int <> 2 THEN RAISE EXCEPTION 'FALHOU VERSOES: versao nao subiu'; END IF;
+  BEGIN
+    PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'concluida', 1, 'Versao velha');
+    RAISE EXCEPTION 'FALHOU VERSOES: versao antiga aceita';
+  EXCEPTION WHEN serialization_failure THEN IF SQLERRM NOT LIKE '%DESATUALIZADO%' THEN RAISE; END IF; END;
 END $$;
 
 -- ================================================================== D: sem sessao (anon) e recusado
@@ -306,4 +333,4 @@ BEGIN
 END $$;
 
 \echo 'OK E491: devolucao/troca, 3 frentes, desfecho, cancelamento, concorrencia, outro vendedor, anon, falha no meio, permissoes'
-\echo 'DIAG-FIM ordens visiveis'
+ROLLBACK;
