@@ -3716,6 +3716,7 @@
       "rpcs": [],
       "tabelas": [
         "objections_library",
+        "quotes",
         "sales"
       ],
       "imports_quebrados": []
