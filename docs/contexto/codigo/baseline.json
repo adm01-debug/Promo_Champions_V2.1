@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "11d064ad3ebe07fba4463736390bc99fd75d913f",
+  "commit": "5091f440160ef44c695eef80d8c05c9e806859f3",
   "branch": "main",
-  "data_commit": "2026-12-31T22:42:30-03:00",
+  "data_commit": "2026-12-31T22:48:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "5091f44",
+    "data": "2026-12-31",
+    "assunto": "test(dashboard): relogio fixo para nao quebrar na virada do mes e do ano (#2025)"
+   },
    {
     "sha": "11d064a",
     "data": "2026-12-31",
@@ -126,11 +131,6 @@
     "sha": "6f76475",
     "data": "2026-12-31",
     "assunto": "feat(roteamento): aba Capacidade da Equipe na pagina de roteamento (#1975)"
-   },
-   {
-    "sha": "1761b4f",
-    "data": "2026-12-31",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#1973)"
    }
   ],
   "arquivos_mudados_7d": 1052,
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "pasta": "src/components/win-loss",
@@ -274,10 +274,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "src/hooks/useQuotes.ts",
-    "mudancas": 7
-   },
-   {
     "arquivo": "src/pages/Configuracoes.tsx",
     "mudancas": 7
    },
@@ -295,6 +291,10 @@
    },
    {
     "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
+    "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/orders/useOrder.ts",
     "mudancas": 6
    }
   ],
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5317,
   "arquivos_codigo": 3652,
-  "linhas_codigo": 597125,
+  "linhas_codigo": 597135,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -676,7 +676,7 @@
   },
   "src/hooks": {
    "arquivos": 798,
-   "linhas": 95514
+   "linhas": 95524
   },
   "src/integrations": {
    "arquivos": 5,

@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `11d064ad3ebe07fba4463736390bc99fd75d913f` (2026-12-31T22:42:30-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `5091f440160ef44c695eef80d8c05c9e806859f3` (2026-12-31T22:48:24-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5317 |
 | arquivos_codigo | 3652 |
-| linhas_codigo | 597125 |
+| linhas_codigo | 597135 |
 | rotas | 189 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -683,7 +683,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37015 nós · 104711 arestas · 1815 comunidades · grafo do commit `11d064ad`
+- 37015 nós · 104711 arestas · 1815 comunidades · grafo do commit `5091f440`
 - comunidades maiores: schema.sql (1327), Card (968), Button (939), react (714), public.salespeople (644), public (629), Badge (525), Parcial (501) (496), formatBRL (466), public.sales (441), race/index.ts (421), @tanstack/react-query (375)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -893,6 +893,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2026-12-31 `5091f44` test(dashboard): relogio fixo para nao quebrar na virada do mes e do ano (#2025)
 - 2026-12-31 `11d064a` feat(db): lote B de 4 correcoes de banco em versoes seguidas (20270412..20270415) (#2022)
 - 2027-01-01 `497551c` chore(types): sincroniza types.ts com o banco oficial [auto] (#2024)
 - 2026-12-31 `db18816` feat(db): lote A de 5 correcoes de banco em versoes seguidas (20270407..20270411) (#2021)
@@ -907,7 +908,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2026-12-31 `da1a200` fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)
 - 2026-12-31 `7acc494` fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)
 - 2026-12-31 `098f2f7` fix(bi): curva ABC para de somar venda de teste (#1987)
-- 2026-12-31 `0b01dbb` test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
