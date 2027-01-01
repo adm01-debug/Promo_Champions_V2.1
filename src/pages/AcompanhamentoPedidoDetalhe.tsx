@@ -14,6 +14,7 @@ import { OrderStatusTimeline } from '@/components/orders/OrderStatusTimeline';
 import { OrderTrackingBoard } from '@/components/orders/OrderTrackingBoard';
 import { OrderItemsCard } from '@/components/orders/OrderItemsCard';
 import { OrderSummaryCard } from '@/components/orders/OrderSummaryCard';
+import { AmostraOrcamentoCard } from '@/components/orders/AmostraOrcamentoCard';
 import { EnvioParcialCard } from '@/components/orders/EnvioParcialCard';
 import { EtapasDoPedidoCard } from '@/components/orders/EtapasDoPedidoCard';
 import { PedirExcecaoComercial } from '@/components/orders/PedirExcecaoComercial';
@@ -163,6 +164,11 @@ export default function AcompanhamentoPedidoDetalhe() {
               <CondicoesDoFinanceiroCard pedido={order} />
               <DadosDosSetoresCard pedidoId={order.id} />
               <EnvioParcialCard
+                pedidoId={order.id}
+                statusDoPedido={order.status}
+                itens={data.items}
+              />
+              <AmostraOrcamentoCard
                 pedidoId={order.id}
                 statusDoPedido={order.status}
                 itens={data.items}
