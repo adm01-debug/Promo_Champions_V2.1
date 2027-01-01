@@ -70235,6 +70235,12 @@ GRANT EXECUTE ON FUNCTION public.win_rate_breakdown(_dimension text, _days integ
 -- ==========================================================
 -- 13. REVOKE EXECUTE DE PUBLIC (28)
 -- ==========================================================
+REVOKE EXECUTE ON FUNCTION private.dp_tratar_evento(p_evento_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.acesso_aplicar(p_agora timestamp with time zone) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.dp_ferias_receber(p_evento_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.acesso_tratar_evento(p_evento_id uuid) FROM PUBLIC;
+REVOKE EXECUTE ON FUNCTION private.acesso_retirada_em_vigor(p_dp text, p_agora timestamp with time zone) FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.flag_commission_for_review() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.orders_exige_sinal_e_modo_fiscal() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION private.pedido_pode_produzir(p_orders orders) FROM PUBLIC;

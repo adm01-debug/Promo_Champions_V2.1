@@ -1,26 +1,143 @@
--- Desfazer de 20270418000000_ferias_e_desligamento_do_dp.sql
+-- E240 - ferias e desligamento do Departamento Pessoal no Promo Champions.
 --
--- Volta private.dp_tratar_evento, public.eventos_tratador_do_sistema e private.acesso_aplicar ao
--- corpo que esta em supabase/schema.sql da main, e apaga as duas tabelas de ferias.
--- Se ja houver ferias recebidas, o desfazer avisa em vez de apagar: o dado do DP e historico.
+-- O desligamento ja chega hoje por colaborador.desligado: o acesso sai pelo par
+-- confirmado (20270367/20270369). Aqui ele passa a retirar TAMBEM a carteira de
+-- tarefas: as tarefas abertas (pending/in_progress, nao apagadas) dos cadastros de
+-- vendedor ligados a pessoa ficam sem responsavel (salesperson_id NULL), o
+-- administrador e avisado com a contagem e o historico (completed/cancelled e
+-- soft-deleted) fica intacto. Nada e apagado.
+--
+-- As ferias chegam por ferias.* (solicitada, aprovada, iniciada, concluida,
+-- cancelada, alterada). So iniciada e concluida mudam a situacao (de_ferias /
+-- encerrada); os outros quatro sao aceitos e registrados como ignorados. O
+-- contrato gerado do DP ainda nao lista ferias.*; os campos sao validados aqui
+-- conforme o que o DP publica (dp_ferias_id, dp_colaborador_id, data_inicio,
+-- data_fim, ocorrido_em).
+--
+-- Vinculo do desligado com a carteira: private.vendedor_dp (par confirmado pelo
+-- administrador). Sem par confirmado nada muda no acesso (aviso ja existente
+-- dp_desligado_sem_par) e nada e retirado da carteira.
+--
+-- types-drift: pre-migration
 BEGIN;
 SET LOCAL lock_timeout = '10s';
 
-DO $g$
-DECLARE
-  v_n bigint;
-BEGIN
-  IF to_regclass('private.colaborador_dp_ferias') IS NOT NULL THEN
-    SELECT count(*) INTO v_n FROM private.colaborador_dp_ferias;
-    IF v_n > 0 THEN
-      RAISE EXCEPTION '[COM_HISTORICO] Ha % ferias recebidas do Departamento Pessoal. Desfazer apagaria o historico; decida a mao.', v_n
-        USING ERRCODE = 'check_violation';
-    END IF;
-  END IF;
-END
-$g$;
+CREATE TABLE IF NOT EXISTS private.colaborador_dp_ferias (
+  dp_ferias_id text NOT NULL PRIMARY KEY,
+  dp_colaborador_id text NOT NULL,
+  data_inicio date,
+  data_fim date,
+  situacao text NOT NULL,
+  ocorrido_em timestamptz NOT NULL,
+  evento_id uuid NOT NULL,
+  atualizado_em timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT colaborador_dp_ferias_situacao_check CHECK (situacao IN ('de_ferias', 'encerrada', 'ignorada'))
+);
+CREATE INDEX IF NOT EXISTS colaborador_dp_ferias_por_pessoa ON private.colaborador_dp_ferias (dp_colaborador_id, data_inicio DESC);
 
--- private.dp_tratar_evento (corpo original)
+CREATE TABLE IF NOT EXISTS private.colaborador_dp_ferias_ignorados (
+  evento_id uuid NOT NULL PRIMARY KEY,
+  dp_ferias_id text,
+  dp_colaborador_id text,
+  tipo text NOT NULL,
+  motivo text NOT NULL,
+  ocorrido_em timestamptz NOT NULL,
+  recebido_em timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE private.colaborador_dp_ferias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE private.colaborador_dp_ferias_ignorados ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON private.colaborador_dp_ferias, private.colaborador_dp_ferias_ignorados FROM PUBLIC, anon, authenticated;
+
+COMMENT ON TABLE private.colaborador_dp_ferias IS 'Ferias que o Departamento Pessoal avisou ao Champions: so iniciada e concluida mudam a situacao. O DP e o dono do dado.';
+COMMENT ON TABLE private.colaborador_dp_ferias_ignorados IS 'Avisos de ferias sem efeito no Champions (solicitada, aprovada, cancelada, alterada): aceitos e registrados, sem repeticao.';
+
+-- Recebe um aviso de ferias do DP (chamado por private.dp_tratar_evento).
+-- So iniciada e concluida mudam a situacao; os outros quatro ficam registrados
+-- como ignorados (sem erro e sem repeticao infinita).
+CREATE OR REPLACE FUNCTION private.dp_ferias_receber(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e        public.evento_inbox%ROWTYPE;
+  v_dp     text;
+  v_fer    text;
+  v_quando timestamptz;
+  v_inicio date;
+  v_fim    date;
+  v_acao   text;
+  v_sit    text;
+  f        private.colaborador_dp_ferias%ROWTYPE;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF e.origem IS DISTINCT FROM 'dp' THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
+  v_fer := NULLIF(btrim(COALESCE(e.ids->>'dp_ferias_id', '')), '');
+  IF v_dp IS NULL OR v_fer IS NULL THEN
+    RAISE EXCEPTION 'ferias_sem_identificador: faltam ids.dp_ferias_id ou ids.dp_colaborador_id';
+  END IF;
+  v_quando := LEAST(COALESCE((e.dados->>'ocorrido_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp());
+  v_acao := lower(split_part(e.tipo, '.', 2));
+  -- Campos do aviso: data_inicio/data_fim em texto ISO; tolera vazio.
+  v_inicio := NULLIF(btrim(COALESCE(e.dados->>'data_inicio', '')), '')::date;
+  v_fim := NULLIF(btrim(COALESCE(e.dados->>'data_fim', '')), '')::date;
+
+  -- Dois avisos da mesma pessoa, um de cada vez (mesmo cadeado de private.acesso_aplicar).
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
+
+  IF v_acao NOT IN ('iniciada', 'concluida') THEN
+    INSERT INTO private.colaborador_dp_ferias_ignorados (evento_id, dp_ferias_id, dp_colaborador_id, tipo, motivo, ocorrido_em)
+    VALUES (e.evento_id, v_fer, v_dp, e.tipo, 'ferias_sem_efeito', v_quando)
+    ON CONFLICT (evento_id) DO NOTHING;
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ferias_sem_efeito', 'dp_ferias_id', v_fer);
+  END IF;
+
+  v_sit := CASE WHEN v_acao = 'iniciada' THEN 'de_ferias' ELSE 'encerrada' END;
+
+  INSERT INTO private.colaborador_dp_ferias AS x (dp_ferias_id, dp_colaborador_id, data_inicio, data_fim, situacao, ocorrido_em, evento_id, atualizado_em)
+  VALUES (v_fer, v_dp, v_inicio, v_fim, v_sit, v_quando, e.evento_id, clock_timestamp())
+  ON CONFLICT (dp_ferias_id) DO UPDATE
+    SET dp_colaborador_id = EXCLUDED.dp_colaborador_id,
+        data_inicio = COALESCE(EXCLUDED.data_inicio, x.data_inicio),
+        data_fim = COALESCE(EXCLUDED.data_fim, x.data_fim),
+        situacao = EXCLUDED.situacao,
+        ocorrido_em = EXCLUDED.ocorrido_em,
+        evento_id = EXCLUDED.evento_id,
+        atualizado_em = clock_timestamp()
+    -- So o aviso mais novo muda a situacao; aviso antigo (fora de ordem) nao volta atras.
+    WHERE EXCLUDED.ocorrido_em > x.ocorrido_em
+  RETURNING x.* INTO f;
+  IF f.dp_ferias_id IS NULL THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'aviso_antigo', 'dp_ferias_id', v_fer);
+  END IF;
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'resultado', v_sit, 'dp_ferias_id', v_fer);
+END;
+$function$;
+
+-- Leitura das ferias para o administrador (mesmo padrao de public.colaborador_dp_listar).
+CREATE OR REPLACE FUNCTION public.colaborador_dp_ferias_listar()
+ RETURNS TABLE(dp_ferias_id text, dp_colaborador_id text, data_inicio date, data_fim date, situacao text, ocorrido_em timestamptz)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve as ferias recebidas do Departamento Pessoal.' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT f.dp_ferias_id, f.dp_colaborador_id, f.data_inicio, f.data_fim, f.situacao, f.ocorrido_em
+    FROM private.colaborador_dp_ferias f
+   ORDER BY f.dp_colaborador_id, f.data_inicio DESC NULLS LAST, f.dp_ferias_id;
+END;
+$function$;
+
+-- private.dp_tratar_evento: encaminha ferias.* para private.dp_ferias_receber.
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -43,6 +160,10 @@ BEGIN
   v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
   IF v_dp IS NULL THEN
     RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente';
+  END IF;
+
+  IF e.tipo LIKE 'ferias.%' THEN
+    RETURN private.dp_ferias_receber(p_evento_id);
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
@@ -76,8 +197,7 @@ BEGIN
   RETURN private.colaborador_dp_receber(p_evento_id);
 END;
 $function$;
-
--- public.eventos_tratador_do_sistema (corpo original)
+-- public.eventos_tratador_do_sistema: aceita os seis tipos ferias.* (os mesmos chamam private.dp_tratar_evento).
 CREATE OR REPLACE FUNCTION public.eventos_tratador_do_sistema(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -161,7 +281,8 @@ begin
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
   end if;
 
-  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido',
+                  'ferias.solicitada', 'ferias.aprovada', 'ferias.iniciada', 'ferias.concluida', 'ferias.cancelada', 'ferias.alterada') then
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
@@ -186,8 +307,7 @@ begin
   return jsonb_build_object('sem_tratador', true);
 end;
 $function$;
-
--- private.acesso_aplicar (corpo original)
+-- private.acesso_aplicar: no bloqueio, retira a carteira de tarefas do desligado e avisa o administrador.
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
  LANGUAGE plpgsql
@@ -203,6 +323,7 @@ DECLARE
   v_vale  uuid;
   v_fora  boolean;
   v_n     integer := 0;
+  v_carteira integer := 0;
 BEGIN
   -- Dois avisos da mesma pessoa ao mesmo tempo, ou dois administradores no mesmo instante, um de cada vez.
   PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
@@ -239,6 +360,13 @@ BEGIN
       v_fez := 'unico_administrador';
     ELSIF a.acao = 'revogar' THEN
       v_fez := 'bloqueado';
+      -- E240: o desligamento pelo DP (colaborador.desligado com pessoa confirmada) tambem bloqueia.
+      -- A carteira de tarefas de quem perde o acesso sai: as tarefas abertas (pending/in_progress, nao
+      -- apagadas) ficam sem responsavel; o historico (completed/cancelled e soft-deleted) fica intacto.
+      UPDATE public.tasks t SET salesperson_id = NULL, updated_at = p_agora
+       WHERE t.salesperson_id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id)
+         AND t.status IN ('pending', 'in_progress') AND t.deleted_at IS NULL;
+      GET DIAGNOSTICS v_carteira = ROW_COUNT;
       UPDATE public.salespeople SET is_active = false WHERE is_active AND id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id);
       UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;
       DELETE FROM auth.sessions WHERE user_id = v_uid;
@@ -268,15 +396,30 @@ BEGIN
              '/configuracoes', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'resultado', v_fez)
         FROM public.user_roles r WHERE r.role::text = 'admin';
     END IF;
+    IF v_fez = 'bloqueado' AND v_carteira > 0 THEN
+      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+      SELECT r.user_id, 'tarefas_sem_responsavel', 'security', 'high',
+             'Tarefas abertas de quem foi desligado ficaram sem responsavel',
+             v_carteira || CASE WHEN v_carteira = 1 THEN ' tarefa aberta de ' ELSE ' tarefas abertas de ' END || COALESCE(v_nome, 'Colaborador ' || a.dp_colaborador_id)
+             || ' ficou sem responsavel. Atribua a outro vendedor em Tarefas; o historico foi mantido.',
+             '/tarefas', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'salesperson_id', v_sp, 'quantidade', v_carteira)
+        FROM public.user_roles r WHERE r.role::text = 'admin';
+    END IF;
     v_n := v_n + 1;
   END LOOP;
   RETURN v_n;
 END;
 $function$;
+REVOKE ALL ON FUNCTION private.dp_ferias_receber(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.colaborador_dp_ferias_listar() FROM PUBLIC, anon;
+REVOKE ALL ON FUNCTION private.dp_tratar_evento(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION private.dp_tratar_evento(uuid) FROM PUBLIC;
+REVOKE ALL ON FUNCTION private.acesso_aplicar(timestamptz) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.eventos_tratador_do_sistema(uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION private.dp_ferias_receber(uuid), private.acesso_aplicar(timestamptz), private.dp_tratar_evento(uuid), public.eventos_tratador_do_sistema(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.colaborador_dp_ferias_listar() TO authenticated, service_role;
 
-DROP FUNCTION IF EXISTS public.colaborador_dp_ferias_listar();
-DROP FUNCTION IF EXISTS private.dp_ferias_receber(uuid);
-DROP TABLE IF EXISTS private.colaborador_dp_ferias_ignorados;
-DROP TABLE IF EXISTS private.colaborador_dp_ferias;
+COMMENT ON FUNCTION private.dp_ferias_receber(uuid) IS 'Recebe aviso de ferias do Departamento Pessoal. So iniciada e concluida mudam a situacao (de_ferias/encerrada); os demais tipos ficam registrados como ignorados.';
+COMMENT ON FUNCTION public.colaborador_dp_ferias_listar() IS 'Administrador ve as ferias que o Departamento Pessoal avisou ao Champions.';
 
 COMMIT;

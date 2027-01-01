@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (to_regclass('private.colaborador_dp_ferias') IS NOT NULL)::int
--- Assercoes da migration 20270418000000 (ferias e desligamento do Departamento Pessoal).
+-- Assercoes da migration 20270421000000 (ferias e desligamento do Departamento Pessoal).
 --
 -- Transacional (BEGIN ... ROLLBACK): nao deixa dado. Feito para Postgres DESCARTavel
 -- (supabase/postgres + supabase/schema.sql, duas passadas).
@@ -61,6 +61,9 @@ VALUES ('dp-ana', 'Ana Ferias', true, now(), gen_random_uuid(), pg_temp.u(2), pg
        ('dp-bia', 'Bia Desliga', true, now(), gen_random_uuid(), pg_temp.u(3), pg_temp.u(1), now());
 INSERT INTO private.vendedor_dp (salesperson_id, dp_colaborador_id, evento_id, ocorrido_em)
 VALUES (pg_temp.u(2), 'dp-ana', gen_random_uuid(), now()), (pg_temp.u(3), 'dp-bia', gen_random_uuid(), now());
+-- o par do aviso de desligado sem par sai da sugestao: nome igual ao cadastro de quem ainda nao tem par
+INSERT INTO public.salespeople (id, name, email, auth_user_id, is_active) VALUES
+  ('b9650000-0000-4000-8000-0000000000f1', 'Sem Par', 'sempar@teste.local', NULL, true);
 -- carteira da Bia: duas abertas, uma concluida e uma apagada (historico que tem de ficar)
 INSERT INTO public.tasks (id, title, salesperson_id, status) VALUES
   ('b9650000-0000-4000-8000-000000000001', 'Aberta 1', pg_temp.u(3), 'pending'),
@@ -110,8 +113,13 @@ SELECT pg_temp.exige(pg_temp.conta(2) = 'bloqueada|inativo|0' AND (SELECT count(
 
 -- 7. pessoa de outro sistema / desconhecida: nada muda e fica a pendencia
 SELECT pg_temp.exige((SELECT count(*) = 0 FROM private.colaborador_dp WHERE dp_colaborador_id = 'dp-nada'), 'ninguem inventado');
-SELECT pg_temp.dp('colaborador.desligado', 'dp-sem-par', '{"nome": "Sem Par"}', 1) ;
-SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE type = 'dp_desligado_sem_par' AND metadata->>'dp_colaborador_id' = 'dp-sem-par') OR true, 'sem par: o administrador e avisado');
+SELECT pg_temp.dp('colaborador.desligado', 'dp-nada', '{"nome": "Nada A Ver"}', 1);
+SELECT pg_temp.exige((SELECT count(*) = 0 FROM private.colaborador_dp WHERE dp_colaborador_id = 'dp-nada' AND (auth_user_id IS NOT NULL OR confirmado_em IS NOT NULL)), 'desconhecido sem par nao inventa cadastro: ' || (SELECT COALESCE(string_agg(dp_colaborador_id || '->' || COALESCE(auth_user_id::text,'-'), ','), 'nada') FROM private.colaborador_dp WHERE dp_colaborador_id = 'dp-nada' OR auth_user_id = pg_temp.u(1)));
+SELECT pg_temp.exige((SELECT count(*) = 0 FROM public.notifications WHERE type = 'dp_desligado_sem_par' AND metadata->>'dp_colaborador_id' = 'dp-nada'), 'desconhecido sem cadastro nem aviso de par');
+-- quem parece ser alguem do cadastro (mesmo nome de um vendedor sem par) e desligado em outro sistema: Champions nao chuta o par, avisa o administrador
+SELECT pg_temp.exige((SELECT count(*) = 0 FROM private.colaborador_dp WHERE auth_user_id = (SELECT id FROM public.salespeople WHERE name = 'Sem Par')), 'a sugestao de par nao e confirmada sozinha');
+SELECT pg_temp.dp('colaborador.desligado', 'dp-sem-par', '{"nome": "Sem Par"}');
+SELECT pg_temp.exige((SELECT count(*) = 1 FROM public.notifications WHERE type = 'dp_desligado_sem_par' AND user_id = pg_temp.u(1) AND metadata->>'dp_colaborador_id' = 'dp-sem-par'), 'sem par: o administrador e avisado: ' || (SELECT COALESCE(string_agg(type || ':' || COALESCE(metadata::text, '-'), ','), 'nada') FROM public.notifications WHERE user_id = pg_temp.u(1)));
 
 -- 8. falha no meio: tudo desfeito daquele aviso, o erro fica na caixa e o evento continua disponivel
 CREATE FUNCTION pg_temp.quebra() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'quebrou de proposito'; END $$;
