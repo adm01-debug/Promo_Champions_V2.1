@@ -12463,10 +12463,11 @@
     "useUsoDaBiblioteca",
     "useVendasPerdidas"
    ],
-   "linhas": 54,
+   "linhas": 76,
    "dominio": "hooks",
    "tabelas": [
     "objections_library",
+    "quotes",
     "sales"
    ],
    "rpcs": [],
@@ -12477,7 +12478,7 @@
    "usado_por_arquivos": [
     "src/pages/ObjectionsLibraryPage.tsx"
    ],
-   "coberto_por_testes": 0
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/useObjectionsLibrary.ts",

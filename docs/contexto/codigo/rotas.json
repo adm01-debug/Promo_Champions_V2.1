@@ -4251,6 +4251,7 @@
    ],
    "tabelas": [
     "objections_library",
+    "quotes",
     "sales"
    ],
    "rpcs": [],

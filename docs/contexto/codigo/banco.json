@@ -39674,7 +39674,7 @@
     "sale_id->sales"
    ],
    "criada_em": "20260224122543_2f8671be-0b7b-4e02-a676-c51df0746d97.sql",
-   "usada_no_front": 3,
+   "usada_no_front": 4,
    "usada_em_edges": [
     "check-quote-expiration",
     "customer-success-360",

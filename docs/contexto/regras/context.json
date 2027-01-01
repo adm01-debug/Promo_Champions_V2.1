@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "604986f4fcb5d12f4b97ca12ad7bcf46700b9a3e",
+  "sha": "906841cd0c1bb874c7aebc285994088e28300f21",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 03:13 UTC",
-  "files_total": 5324,
-  "code_files": 4854,
-  "code_lines": 703485
+  "generated_at": "2027-01-01 03:37 UTC",
+  "files_total": 5325,
+  "code_files": 4855,
+  "code_lines": 703626
  },
  "version": "1.3.2",
- "facts_hash": "5174abf5feaee421",
+ "facts_hash": "db2b5b38fae6a35b",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,7 +469,7 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1867,
+   ".tsx": 1868,
    ".ts": 1684,
    ".sql": 1200,
    ".mjs": 92,
@@ -130693,6 +130693,7 @@
     "component": "ObjectionsLibraryPage",
     "tables_transitive": [
      "objections_library",
+     "quotes",
      "sales"
     ],
     "invokes_transitive": [],
@@ -146788,8 +146789,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 798,
-   "lines": 95524,
+   "files": 799,
+   "lines": 95631,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -147532,7 +147533,7 @@
   {
    "module": "src/pages",
    "files": 258,
-   "lines": 59524,
+   "lines": 59531,
    "tables": [
     "achievements",
     "activities",
@@ -148461,7 +148462,7 @@
   {
    "module": "supabase/tests",
    "files": 114,
-   "lines": 12360,
+   "lines": 12387,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -151875,6 +151876,7 @@
      "scripts/verify-quote-to-sale-invariants.ts",
      "src/hooks/cadences/useQuoteCadences.ts",
      "src/hooks/orders/useOrderNps.ts",
+     "src/hooks/useObjecoesCriticas.ts",
      "src/hooks/useQuotes.ts",
      "supabase/functions/check-quote-expiration/index.ts",
      "supabase/functions/customer-success-360/index.ts",
@@ -155683,6 +155685,8 @@
     "notes",
     "pdf_url",
     "quote_number",
+    "rejected_at",
+    "rejection_reason",
     "sale_id",
     "status",
     "total_value",
@@ -203832,6 +203836,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useObjecoesCriticas.ts",
+    "field": "status",
+    "value": "rejected",
+    "kind": "filtra"
+   },
+   {
     "file": "src/hooks/usePermissions.ts",
     "field": "role",
     "value": "admin",
@@ -227736,6 +227746,14 @@
    {
     "file": "src/hooks/useNotificationPreferences.test.tsx",
     "name": "não chama o banco sem usuário autenticado"
+   },
+   {
+    "file": "src/hooks/useObjecoesCriticas.test.tsx",
+    "name": "useVendasPerdidas (E390)"
+   },
+   {
+    "file": "src/hooks/useObjecoesCriticas.test.tsx",
+    "name": "soma o orcamento perdido sem venda ligada as perdas das vendas"
    },
    {
     "file": "src/hooks/usePermissions.test.ts",
@@ -279896,7 +279914,8 @@
       "escreve:src/components/security/PasswordResetApproval.tsx",
       "escreve:src/hooks/admin-tasks/useBulkApprovals.ts",
       "escreve:src/hooks/admin-tasks/usePendingApprovals.ts",
-      "escreve:src/pages/admin/AdminComercial.tsx"
+      "escreve:src/pages/admin/AdminComercial.tsx",
+      "filtra:src/hooks/useObjecoesCriticas.ts"
      ],
      "no-data": [
       "compara:src/components/race/GhostCar.tsx",
@@ -358808,9 +358827,18 @@
     "useSendNotification"
    ]
   },
+  "src/hooks/useObjecoesCriticas.test.tsx": {
+   "path": "src/hooks/useObjecoesCriticas.test.tsx",
+   "lines": 85,
+   "is_test": true,
+   "tests": [
+    "useVendasPerdidas (E390)",
+    "soma o orcamento perdido sem venda ligada as perdas das vendas"
+   ]
+  },
   "src/hooks/useObjecoesCriticas.ts": {
    "path": "src/hooks/useObjecoesCriticas.ts",
-   "lines": 54,
+   "lines": 76,
    "exports": [
     "function useVendasPerdidas",
     "function useUsoDaBiblioteca"
@@ -358818,6 +358846,10 @@
    "tables": [
     {
      "table": "sales",
+     "op": "select"
+    },
+    {
+     "table": "quotes",
      "op": "select"
     },
     {
@@ -358833,12 +358865,27 @@
      "loss_reason",
      "status"
     ],
+    "quotes": [
+     "created_at",
+     "deleted_at",
+     "rejected_at",
+     "rejection_reason",
+     "sale_id",
+     "status"
+    ],
     "objections_library": [
      "effectiveness_score",
      "objection",
      "usage_count"
     ]
    },
+   "status_values": [
+    {
+     "field": "status",
+     "value": "rejected",
+     "kind": "filtra"
+    }
+   ],
    "doc": "Dados reais para os cartões da lateral de /analytics/objections. Carrega as vendas perdidas (para motivo de perda e concorrente citado) e os itens da biblioteca de objeções (para uso e efetividade). Os cálculos ficam em `src/pages/objecoesCriticas.ts`, que tem teste próprio.",
    "hooks": [
     "useVendasPerdidas",
@@ -391505,7 +391552,7 @@
   },
   "src/pages/objecoesCriticas.ts": {
    "path": "src/pages/objecoesCriticas.ts",
-   "lines": 168,
+   "lines": 175,
    "exports": [
     "interface VendaPerdida",
     "interface MotivoDePerda",
@@ -425323,7 +425370,7 @@
   },
   "supabase/tests/descartavel/sete_motivos_de_perda.sql": {
    "path": "supabase/tests/descartavel/sete_motivos_de_perda.sql",
-   "lines": 78,
+   "lines": 105,
    "is_test": true,
    "uses_service_role": true
   },
@@ -427715,10 +427762,23 @@
   }
  },
  "git": {
-  "sha": "604986f4fcb5d12f4b97ca12ad7bcf46700b9a3e",
+  "sha": "906841cd0c1bb874c7aebc285994088e28300f21",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "906841c",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "fix: relatorio de motivos de perda conta orcamento perdido sem venda (E390) (#2029)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/useObjecoesCriticas.test.tsx",
+     "src/hooks/useObjecoesCriticas.ts",
+     "src/pages/objecoesCriticas.ts",
+     "supabase/tests/descartavel/sete_motivos_de_perda.sql"
+    ]
+   },
    {
     "sha": "604986f",
     "date": "2027-01-01",
@@ -428495,16 +428555,6 @@
      "supabase/tests/conferencia_do_barramento_assertions.sql",
      "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql"
     ]
-   },
-   {
-    "sha": "057a657",
-    "date": "2026-12-31",
-    "author": "github-actions[bot]",
-    "subject": "chore: atualiza o grafo do Graphify [auto] (#1972)",
-    "files": [
-     "graphify-out/GRAPH_REPORT.md",
-     "graphify-out/manifest.json"
-    ]
    }
   ],
   "hot_files": [
@@ -428514,7 +428564,7 @@
    ],
    [
     "inventario/estado/rotas.json",
-    5
+    6
    ],
    [
     "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
@@ -428565,27 +428615,27 @@
     2
    ],
    [
+    "src/hooks/useObjecoesCriticas.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/useObjecoesCriticas.ts",
+    1
+   ],
+   [
+    "src/pages/objecoesCriticas.ts",
+    1
+   ],
+   [
+    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
+    1
+   ],
+   [
     "src/components/sdr/PredictiveSuccessMap.test.tsx",
     1
    ],
    [
     "src/components/sdr/PredictiveSuccessMap.tsx",
-    1
-   ],
-   [
-    "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
-    1
-   ],
-   [
-    "src/pages/admin/WebhooksDeadLettersAdmin.test.tsx",
-    1
-   ],
-   [
-    "supabase/migrations/20270412000000_credencial_de_canal_grava_e_e_lida.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
     1
    ]
   ]

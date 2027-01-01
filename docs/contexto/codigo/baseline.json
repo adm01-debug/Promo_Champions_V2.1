@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "604986f4fcb5d12f4b97ca12ad7bcf46700b9a3e",
+  "commit": "906841cd0c1bb874c7aebc285994088e28300f21",
   "branch": "main",
-  "data_commit": "2027-01-01T00:11:12-03:00",
+  "data_commit": "2027-01-01T00:32:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "906841c",
+    "data": "2027-01-01",
+    "assunto": "fix: relatorio de motivos de perda conta orcamento perdido sem venda (E390) (#2029)"
+   },
    {
     "sha": "604986f",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "a2c293c",
     "data": "2026-12-31",
     "assunto": "chore(docs): PENDENCIAS.md diz que os 13 secrets existem e os 3 workflows estao verdes (#1978)"
-   },
-   {
-    "sha": "34b8116",
-    "data": "2026-12-31",
-    "assunto": "fix(teste): o simulador do Freshdesk aceita so o dominio que o teste configura (E376) (#1977)"
    }
   ],
-  "arquivos_mudados_7d": 1054,
+  "arquivos_mudados_7d": 1056,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "pasta": "src/components/pipeline",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 64
+    "mudancas": 65
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5319,
-  "arquivos_codigo": 3654,
-  "linhas_codigo": 597327,
+  "arquivos_total": 5320,
+  "arquivos_codigo": 3655,
+  "linhas_codigo": 597441,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,7 +332,7 @@
   "tabelas": 471,
   "migrations": 1050,
   "cron_jobs": 81,
-  "testes": 875,
+  "testes": 876,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -675,8 +675,8 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 798,
-   "linhas": 95524
+   "arquivos": 799,
+   "linhas": 95631
   },
   "src/integrations": {
    "arquivos": 5,
@@ -692,7 +692,7 @@
   },
   "src/pages": {
    "arquivos": 258,
-   "linhas": 59524
+   "linhas": 59531
   },
   "src/routes": {
    "arquivos": 5,

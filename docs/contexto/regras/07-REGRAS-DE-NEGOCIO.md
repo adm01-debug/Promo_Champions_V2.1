@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `604986f4fc` · branch `main` · 2027-01-01 03:13 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `906841cd0c` · branch `main` · 2027-01-01 03:37 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5174,7 +5174,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql` |
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 
-## K. Testes como especificação (5348 testes em 727 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5350 testes em 728 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5478,7 +5478,7 @@ _nenhum item encontrado_
 | `src/components/engagement/MoodTrackerWidget.test.tsx` | 6 | MoodTrackerWidget · mostra que está verificando, sem dizer que já registrou · sem vendedor, avisa do cadastro e não consulta nem grava · com a consulta falhando, mostra o erro e permite tentar de novo … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
-| … +427 linhas — lista completa em `context.json` | | |
+| … +428 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
