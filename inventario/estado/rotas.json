@@ -2,12 +2,12 @@
   "format_version": 1,
   "fonte": "scripts/inventario/gerar-rotas.mjs (le src/routes/AppRoutes.tsx, src/routes/lazyPages.ts, src/components/layout/sidebar/sidebarMenuData.ts, src/components/admin/AdminQuickLinks.tsx e os imports de cada pagina)",
   "resumo": {
-    "urls": 198,
-    "paginas_distintas": 186,
-    "itens_de_menu": 236,
+    "urls": 199,
+    "paginas_distintas": 187,
+    "itens_de_menu": 238,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1105,
+    "hooks_distintos": 1111,
     "problemas": 0
   },
   "urls": [
@@ -9463,6 +9463,67 @@
       "imports_quebrados": []
     },
     {
+      "caminho": "/devolucoes",
+      "componente": "Devolucoes",
+      "arquivo": "src/pages/Devolucoes.tsx",
+      "protegida": true,
+      "acesso": "autenticado",
+      "redireciona": null,
+      "menu": [
+        {
+          "rotulo": "Devoluções e trocas",
+          "perfil": "closer",
+          "grupo": null
+        },
+        {
+          "rotulo": "Devoluções e trocas",
+          "perfil": "gestao",
+          "grupo": null
+        }
+      ],
+      "atalhos": [],
+      "arquivos_lidos": 3,
+      "hooks": [
+        {
+          "nome": "useAbrirDevolucao",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        },
+        {
+          "nome": "useCasoDevolucao",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        },
+        {
+          "nome": "useCasosDevolucao",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        },
+        {
+          "nome": "useItensDoPedido",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        },
+        {
+          "nome": "useMudarSituacaoDaFrente",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        },
+        {
+          "nome": "usePedidosParaDevolucao",
+          "arquivo": "src/hooks/orders/useDevolucao.ts"
+        }
+      ],
+      "buckets": [],
+      "edges": [],
+      "rpcs": [
+        "devolucao_abrir",
+        "devolucao_detalhar",
+        "devolucao_listar",
+        "devolucao_mudar_situacao"
+      ],
+      "tabelas": [
+        "order_items",
+        "orders"
+      ],
+      "imports_quebrados": []
+    },
+    {
       "caminho": "/docs",
       "componente": "Docs",
       "arquivo": "src/pages/Docs.tsx",
@@ -17763,6 +17824,12 @@
         "/cadencias"
       ]
     },
+    "useAbrirDevolucao": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
+      ]
+    },
     "useAccount": {
       "arquivo": "src/hooks/engagement/useAccountEngagement.ts",
       "urls": [
@@ -18793,6 +18860,18 @@
       "arquivo": "src/hooks/produtores/useAtualizarProdutores.ts",
       "urls": [
         "/vendedor/:id"
+      ]
+    },
+    "useCasoDevolucao": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
+      ]
+    },
+    "useCasosDevolucao": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
       ]
     },
     "useCelebration": {
@@ -21361,6 +21440,12 @@
         "/vendedores"
       ]
     },
+    "useItensDoPedido": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
+      ]
+    },
     "useJoinLeague": {
       "arquivo": "src/hooks/gamification/useLeagues.ts",
       "urls": [
@@ -21824,6 +21909,12 @@
         "/orcamentos"
       ]
     },
+    "useMudarSituacaoDaFrente": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
+      ]
+    },
     "useMyBonusAwards": {
       "arquivo": "src/hooks/useMyBonusAwards.ts",
       "urls": [
@@ -22104,6 +22195,12 @@
       "arquivo": "src/hooks/orders/usePedidoSetores.ts",
       "urls": [
         "/acompanhamento-pedidos/:id"
+      ]
+    },
+    "usePedidosParaDevolucao": {
+      "arquivo": "src/hooks/orders/useDevolucao.ts",
+      "urls": [
+        "/devolucoes"
       ]
     },
     "usePedirCancelamento": {
