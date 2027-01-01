@@ -45,6 +45,10 @@ SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '101'), 'QUANTIDADE_MAIOR_QUE_O_SA
 SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '0'), 'ITENS_INVALIDOS');
 SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '1.5'), 'ITENS_INVALIDOS');
 SELECT pg_temp.deve_falhar(pg_temp.pedir('9', '1'), 'ITENS_INVALIDOS');
+-- E376: lista vazia, quantidade nula e item informado como null tambem recusam com ITENS_INVALIDOS
+SELECT pg_temp.deve_falhar($$SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001', '[]'::jsonb, 'sem itens')$$, 'ITENS_INVALIDOS');
+SELECT pg_temp.deve_falhar($$SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001', '[{"item_id":"f0000000-0000-4000-8000-000000000001","quantidade":null}]'::jsonb, 'quantidade nula')$$, 'ITENS_INVALIDOS');
+SELECT pg_temp.deve_falhar($$SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001', '[null]'::jsonb, 'item nulo')$$, 'ITENS_INVALIDOS');
 SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000003');
 SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '40'), 'PEDIDO_NAO_ENCONTRADO');
 
