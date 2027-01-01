@@ -24,11 +24,16 @@ export interface ResultadoDoLote {
  */
 export async function moverEmMassaComContingencia(
   saleIds: string[],
-  newStage: string
+  newStage: string,
+  lossReason?: string
 ): Promise<ResultadoDoLote> {
   const { data, error } = await supabase.rpc(
     'bulk_transition_sale_status' as never,
-    { p_sale_ids: saleIds, p_new_status: newStage } as never
+    {
+      p_sale_ids: saleIds,
+      p_new_status: newStage,
+      p_loss_reason: lossReason ?? null,
+    } as never
   );
   if (!error) {
     const row = (Array.isArray(data) ? data[0] : data) as ResultadoDoLote | null;

@@ -11,6 +11,7 @@ interface MoverDealDeps {
       dealId: string;
       newStage: PipelineStageId;
       expectedVersion?: number;
+      lossReason?: string;
     }) => void;
   };
   moveDealMulti: {
@@ -19,6 +20,7 @@ interface MoverDealDeps {
       newStage: string;
       pipelineId: string;
       expectedVersion?: number;
+      lossReason?: string;
     }) => void;
   };
 }
@@ -28,10 +30,26 @@ interface MoverDealDeps {
  */
 export const useMoverDeal =
   ({ pipelineId, moveDeal, moveDealMulti }: MoverDealDeps) =>
-  (dealId: string, stageId: string, expectedVersion: number | undefined) => {
+  (
+    dealId: string,
+    stageId: string,
+    expectedVersion: number | undefined,
+    lossReason?: string
+  ) => {
     if (pipelineId === DEFAULT_PIPELINE_ID) {
-      moveDeal.mutate({ dealId, newStage: stageId as PipelineStageId, expectedVersion });
+      moveDeal.mutate({
+        dealId,
+        newStage: stageId as PipelineStageId,
+        expectedVersion,
+        lossReason,
+      });
       return;
     }
-    moveDealMulti.mutate({ dealId, newStage: stageId, pipelineId, expectedVersion });
+    moveDealMulti.mutate({
+      dealId,
+      newStage: stageId,
+      pipelineId,
+      expectedVersion,
+      lossReason,
+    });
   };

@@ -160,11 +160,14 @@ export const useMoveDeal = () => {
       dealId,
       newStage,
       expectedVersion,
+      lossReason,
     }: {
       dealId: string;
       newStage: PipelineStageId;
       /** Versão lida do deal (optimistic locking) — quando presente, exige casar. */
       expectedVersion?: number;
+      /** Motivo da lista (E390), obrigatório para orçamento indo a Perdido. */
+      lossReason?: string;
     }) => {
       // Transição via RPC da máquina de estados (valida status_origem -> destino);
       // p_expected_version aplica optimistic locking quando informado.
@@ -174,6 +177,7 @@ export const useMoveDeal = () => {
           p_sale_id: dealId,
           p_new_status: newStage,
           p_expected_version: expectedVersion ?? null,
+          p_loss_reason: lossReason ?? null,
         } as never
       );
       if (error) {

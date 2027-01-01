@@ -26,15 +26,17 @@ import {
 } from './motivoDePerda';
 
 interface Props {
-  /** Negócio que acabou de ir para "Perdido"; `null` fecha o diálogo. */
+  /** Negócio a caminho de "Perdido" (ou o lote selecionado); `null` fecha o diálogo. */
   negocio: { id: string; nome: string; notes?: string | null } | null;
   onFechar: () => void;
-  /** Motivo já confirmado pelo lote do kanban (D026). */
+  /** Registro confirmado: o board move a venda / o lote com o motivo junto. */
   onRegistrado?: (registro: RegistroDePerda) => void;
 }
 
 /**
- * Pergunta por que a venda foi perdida, logo depois de ela ir para "Perdido".
+ * Pergunta por que a venda foi perdida, ANTES de ela ir para "Perdido": o
+ * banco recusa orçamento indo a Perdido sem um dos 7 motivos, e o motivo é
+ * gravado junto com a transição.
  *
  * O motivo é OBRIGATÓRIO (cartão RB-042, lista de 7 motivos do
  * dono): o diálogo não tem "registrar depois" e não
@@ -42,9 +44,9 @@ interface Props {
  * falha (sem permissão, rede): aí não dá para prender a pessoa numa tela que
  * não consegue salvar, e o erro fica na mensagem.
  *
- * Não grava nada: devolve o motivo por `onRegistrado`. O cartão único delega
- * essa entrega ao board; o lote do kanban a aproveita para gravar o motivo em
- * todas as vendas que ele acabou de mover (D026).
+ * Não grava nada: devolve o motivo por `onRegistrado`. O board move o cartão
+ * único (transition_sale_status com p_loss_reason) ou o lote
+ * (bulk_transition_sale_status com p_loss_reason).
  */
 export const MotivoDePerdaDialog = ({ negocio, onFechar, onRegistrado }: Props) => {
   const [motivo, setMotivo] = useState('');
@@ -81,8 +83,8 @@ export const MotivoDePerdaDialog = ({ negocio, onFechar, onRegistrado }: Props) 
           </DialogTitle>
           <DialogDescription>
             {negocio?.nome
-              ? `"${negocio.nome}" foi para Perdido. `
-              : 'O negócio foi para Perdido. '}
+              ? `"${negocio.nome}" está indo para Perdido. `
+              : 'O negócio está indo para Perdido. '}
             Informe o motivo para concluir: ele alimenta o relatório de perdas por motivo.
           </DialogDescription>
         </DialogHeader>

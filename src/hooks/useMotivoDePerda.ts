@@ -4,6 +4,8 @@ export interface MotivoDePerdaPendente {
   id: string;
   nome: string;
   notes?: string | null;
+  /** Versão do deal na tela, enviada como p_expected_version na transição. */
+  expectedVersion?: number;
 }
 
 /**

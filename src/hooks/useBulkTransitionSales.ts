@@ -34,10 +34,13 @@ export const useBulkTransitionSales = () => {
     mutationFn: async ({
       saleIds,
       newStage,
+      lossReason,
     }: {
       saleIds: string[];
       newStage: PipelineStageId;
-    }): Promise<BulkTransitionResult> => moverEmMassaComContingencia(saleIds, newStage),
+      lossReason?: string;
+    }): Promise<BulkTransitionResult> =>
+      moverEmMassaComContingencia(saleIds, newStage, lossReason),
     onSuccess: (result, variables) => {
       const stageLabel =
         PIPELINE_STAGES.find(s => s.id === variables.newStage)?.label ??
@@ -109,7 +112,11 @@ export const useBulkSelection = () => {
       }
       const registro = stageId === 'lost' ? motivo : undefined;
       bulkTransition.mutate(
-        { saleIds: ids, newStage: stageId as PipelineStageId },
+        {
+          saleIds: ids,
+          newStage: stageId as PipelineStageId,
+          lossReason: registro?.motivo,
+        },
         {
           onSuccess: async result => {
             if (!registro) return;
@@ -119,11 +126,13 @@ export const useBulkSelection = () => {
               const r = await registrarPerdaEm({ dealIds: movidas, ...registro });
               if (r.barradas > 0) {
                 toast.warning(
-                  `Motivo da perda não pôde ser gravado em ${r.barradas} ${r.barradas === 1 ? 'venda' : 'vendas'} (sem permissão)`
+                  `Observações da perda não puderam ser gravadas em ${r.barradas} ${r.barradas === 1 ? 'venda' : 'vendas'} (sem permissão)`
                 );
               }
             } catch {
-              toast.error('Vendas foram para Perdido, mas o motivo não foi gravado');
+              toast.error(
+                'Vendas foram para Perdido, mas as observações não foram salvas'
+              );
             }
             queryClient.invalidateQueries({ queryKey: ['win-loss-analysis'] });
           },
