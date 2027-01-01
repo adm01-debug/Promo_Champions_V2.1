@@ -98,7 +98,7 @@ export const useRegistrarAmostra = () =>
       supabase.rpc('orcamento_amostra_registrar', {
         p_order_id: v.orderId,
         p_tipo: v.tipo,
-        p_itens: v.itens,
+        p_itens: v.itens as never,
         p_motivo: v.motivo,
         p_enderecos: v.enderecos,
       }),

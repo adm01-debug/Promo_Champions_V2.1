@@ -13445,6 +13445,78 @@ export type Database = {
           },
         ]
       }
+      orcamento_amostra: {
+        Row: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          aviso_limite: string | null
+          cobranca_id: string | null
+          cobranca_status: string
+          enderecos: number
+          id: string
+          itens: Json
+          motivo: string
+          motivo_recusa: string | null
+          observacao: string | null
+          order_id: string
+          recusado_em: string | null
+          recusado_por: string | null
+          solicitado_em: string
+          solicitado_por: string | null
+          status: string
+          tipo: string
+        }
+        ComputedFields: never
+        Insert: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aviso_limite?: string | null
+          cobranca_id?: string | null
+          cobranca_status?: string
+          enderecos?: number
+          id?: string
+          itens: Json
+          motivo: string
+          motivo_recusa?: string | null
+          observacao?: string | null
+          order_id: string
+          recusado_em?: string | null
+          recusado_por?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          tipo: string
+        }
+        Update: {
+          aprovado_em?: string | null
+          aprovado_por?: string | null
+          aviso_limite?: string | null
+          cobranca_id?: string | null
+          cobranca_status?: string
+          enderecos?: number
+          id?: string
+          itens?: Json
+          motivo?: string
+          motivo_recusa?: string | null
+          observacao?: string | null
+          order_id?: string
+          recusado_em?: string | null
+          recusado_por?: string | null
+          solicitado_em?: string
+          solicitado_por?: string | null
+          status?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "orcamento_amostra_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       performance_bets: {
         Row: {
           bet_type: string
@@ -28100,6 +28172,32 @@ export type Database = {
       normalize_bulk_failure_reason: {
         Args: { _error: string }
         Returns: string
+      }
+      orcamento_amostra_concluir: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      orcamento_amostra_decidir: {
+        Args: { p_aprovar: boolean; p_id: string; p_motivo_recusa?: string }
+        Returns: undefined
+      }
+      orcamento_amostra_iniciar_envio: {
+        Args: { p_id: string }
+        Returns: undefined
+      }
+      orcamento_amostra_registrar: {
+        Args: {
+          p_enderecos?: number
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+          p_tipo: string
+        }
+        Returns: string
+      }
+      orcamento_amostra_registrar_cobranca: {
+        Args: { p_cobranca_id: string; p_id: string }
+        Returns: undefined
       }
       orcamento_confirmar_itens: {
         Args: { p_external_quote_id: string; p_itens: Json }
