@@ -9421,8 +9421,10 @@ BEGIN
     PERFORM public.enroll_quote_in_cadence(NEW.id, v_cadence_id);
   END IF;
 
-  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa.
-  IF NEW.cadencia_id IS NULL THEN
+  -- 3. Orçamento enviado sem cadência escolhida: o vendedor revisa. Com uma só em uso não há
+  --    o que escolher, e a tarefa seria só ruído. Sem nenhuma, a tarefa continua avisando.
+  IF NEW.cadencia_id IS NULL
+     AND (SELECT count(*) FROM public.cadences WHERE cadence_type = 'quote_followup' AND is_active) <> 1 THEN
     -- quotes.created_by ja e salespeople.id.
     v_salesperson_id := NEW.created_by;
 
@@ -9444,7 +9446,6 @@ BEGIN
   RETURN NEW;
 END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.auto_pause_cadence_on_response()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -11177,18 +11178,17 @@ END;
 $function$;
 
 CREATE OR REPLACE FUNCTION public.channel_credentials_limpa_segredos()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
 AS $function$
 BEGIN
   DELETE FROM public._internal_secrets
-  WHERE key LIKE 'channel_credentials:' || OLD.id::text || ':%';
+  WHERE key LIKE 'channel_credentials.' || OLD.id::text || '.%';
   RETURN OLD;
 END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.check_2fa_failed_attempts(p_user_id uuid)
  RETURNS integer
  LANGUAGE plpgsql
@@ -13625,11 +13625,17 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb)
- RETURNS uuid
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
+CREATE OR REPLACE FUNCTION public.create_channel_credential(
+  p_channel text,
+  p_provider text,
+  p_label text,
+  p_from_number text,
+  p_secrets jsonb
+)
+RETURNS uuid
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
 AS $function$
 DECLARE
   v_owner uuid := auth.uid();
@@ -13658,14 +13664,14 @@ BEGIN
     CONTINUE WHEN v_value IS NULL OR v_value = '';
 
     INSERT INTO public._internal_secrets (key, value)
-    VALUES ('channel_credentials:' || v_id::text || ':' || v_key, v_value)
+    VALUES ('channel_credentials.' || v_id::text || '.' || v_key, v_value)
     ON CONFLICT (key) DO UPDATE
       SET value = EXCLUDED.value, updated_at = now();
 
     INSERT INTO public.integration_secret_refs (credential_id, owner_id, key, secret_ref)
     VALUES (
       v_id, v_owner, v_key,
-      'internal:channel_credentials:' || v_id::text || ':' || v_key
+      'internal:channel_credentials.' || v_id::text || '.' || v_key
     )
     ON CONFLICT (credential_id, key) DO UPDATE
       SET secret_ref = EXCLUDED.secret_ref, updated_at = now();
@@ -13674,7 +13680,6 @@ BEGIN
   RETURN v_id;
 END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.create_version()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -18579,6 +18584,7 @@ DECLARE
   v_recent integer := 0;
   v_recent_failed timestamptz;
   v_lockout_seconds integer;
+  v_consultas integer := 0;
 BEGIN
   IF v_uid IS NULL THEN
     v_jwt_email := lower(trim(COALESCE(
@@ -18615,13 +18621,32 @@ BEGIN
   END IF;
 
   IF v_uid IS NULL THEN
-    IF (
-      SELECT count(*)
-        FROM public.login_attempts AS la
-       WHERE la.ip_address IS NOT DISTINCT FROM v_ip
-         AND la.created_at >= now() - interval '1 minute'
-         AND lower(la.email) <> v_email
-    ) >= 20 THEN
+    -- GET e HEAD rodam em transacao somente leitura: a consulta nao entraria
+    -- no contador. A tela chama por POST.
+    IF current_setting('request.method', true) IN ('GET', 'HEAD') THEN
+      RAISE EXCEPTION 'method_not_allowed' USING ERRCODE = '25006';
+    END IF;
+
+    -- Teto de CHAMADAS por origem. Folgado de proposito: a tela consulta a cada
+    -- tecla depois que o e-mail fica valido e o escritorio pode sair por um IP.
+    BEGIN
+      SELECT count(*)::integer
+        INTO v_consultas
+        FROM public.rate_limit_logs AS rl
+       WHERE rl.identifier = COALESCE(v_ip, 'sem-ip')
+         AND rl.action = 'consulta_lockout'
+         AND rl.created_at >= now() - interval '1 minute';
+
+      IF v_consultas < 120 THEN
+        INSERT INTO public.rate_limit_logs (identifier, action)
+        VALUES (COALESCE(v_ip, 'sem-ip'), 'consulta_lockout');
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- contador com defeito nao pode derrubar o aviso de bloqueio
+      RAISE WARNING 'consulta_lockout: contador indisponivel (%)', SQLSTATE;
+    END;
+
+    IF v_consultas >= 120 THEN
       RAISE EXCEPTION 'rate_limit_exceeded' USING ERRCODE = '54000';
     END IF;
   END IF;
@@ -18675,7 +18700,6 @@ BEGIN
          END;
 END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.get_mfa_status()
  RETURNS TABLE(totp_enabled boolean, sms_enabled boolean, preferred_method text, migrated_to_native_mfa boolean, needs_reenrollment boolean)
  LANGUAGE sql
@@ -19822,18 +19846,24 @@ AS $function$
 $function$;
 
 CREATE OR REPLACE FUNCTION public.is_country_blocked(check_country_code text)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO 'public'
+RETURNS boolean
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public'
 AS $function$
-  SELECT EXISTS (
+BEGIN
+  IF NOT public.is_admin_or_manager() THEN
+    RETURN false;
+  END IF;
+
+  RETURN EXISTS (
     SELECT 1 FROM geo_blocked_regions
     WHERE country_code = UPPER(check_country_code)
     AND is_active = true
-  )
+  );
+END;
 $function$;
-
 CREATE OR REPLACE FUNCTION public.is_email_opted_out(_email text)
  RETURNS boolean
  LANGUAGE sql
