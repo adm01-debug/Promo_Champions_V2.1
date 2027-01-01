@@ -3,6 +3,7 @@
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql
 --   psql <url> -f supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql
+--   psql <url> -f supabase/migrations/20270420000000_motivo_de_perda_em_todo_orcamento_perdido.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/sete_motivos_de_perda.sql
 BEGIN;
 CREATE FUNCTION pg_temp.logar(p uuid) RETURNS void LANGUAGE sql AS $$
@@ -100,5 +101,86 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+
+-- ── E390 (20270420000000): motivo obrigatorio pra TODA sessao, inclusive sem
+-- usuario logado (integracao/Gifts), e a trava da venda de orcamento indo para
+-- Perdido pelo caminho canonico (transition_sale_status) e pelo lote.
+-- Texto vazio/espacos e tratado como sem motivo.
+SELECT pg_temp.logar(NULL);
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'rejected', rejection_reason = '' WHERE id = 'd0000000-0000-4000-8000-000000000001'$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'rejected', rejection_reason = '   ' WHERE id = 'd0000000-0000-4000-8000-000000000001'$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT pg_temp.deve_falhar($$UPDATE public.quotes SET status = 'rejected', rejection_reason = NULL WHERE id = 'd0000000-0000-4000-8000-000000000001'$$, 'MOTIVO_DE_PERDA_INVALIDO');
+-- Venda de orcamento indo para Perdido via RPC: sem motivo ou motivo fora da lista nao passa.
+SELECT pg_temp.deve_falhar($$SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'lost')$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT pg_temp.deve_falhar($$SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'lost', NULL, NULL, 'caro')$$, 'MOTIVO_DE_PERDA_INVALIDO');
+DO $$ BEGIN
+  IF (SELECT status FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000001') IS DISTINCT FROM 'proposal' THEN
+    RAISE EXCEPTION 'a recusa nao manteve a situacao: venda saiu de proposal';
+  END IF;
+END $$;
+-- Com motivo da lista passa e o motivo e gravado junto com a transicao.
+UPDATE public.sales SET loss_reason = NULL WHERE id = 'c0000000-0000-4000-8000-000000000001';
+SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'lost', NULL, NULL, 'Valor');
+DO $$ BEGIN
+  IF (SELECT status || '/' || COALESCE(loss_reason, '') FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000001')
+     IS DISTINCT FROM 'lost/Valor' THEN
+    RAISE EXCEPTION 'a transicao com motivo nao gravou lost/Valor';
+  END IF;
+END $$;
+-- Reabrir (lost -> proposal) e perder de novo: a entrada em Perdido continua cobrando o
+-- motivo (sem motivo e recusado); com motivo valido a venda e UMA so e fica com um dos 7.
+SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'proposal');
+SELECT pg_temp.deve_falhar($$SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'lost')$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'lost', NULL, NULL, 'Prazo');
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000001') <> 1
+     OR (SELECT loss_reason FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000001')
+        NOT IN ('Valor','Prazo','Atendimento','Desistiu da compra','Perdeu para concorrente','Sem resposta','Sem estoque/produto') THEN
+    RAISE EXCEPTION 'segunda perda deveria manter 1 venda com um dos 7 motivos';
+  END IF;
+END $$;
+-- Lote: mesma cobranca, venda a venda. Zera o motivo para o lote gravar o dele.
+UPDATE public.sales SET loss_reason = NULL WHERE id = 'c0000000-0000-4000-8000-000000000001';
+SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000001', 'proposal');
+DO $$ DECLARE r record; BEGIN
+  SELECT * INTO r FROM public.bulk_transition_sale_status(ARRAY['c0000000-0000-4000-8000-000000000001'::uuid], 'lost');
+  IF r.p_updated <> 0 OR NOT (r.p_skipped::text LIKE '%MOTIVO_DE_PERDA_INVALIDO%') THEN
+    RAISE EXCEPTION 'lote sem motivo deveria recusar a venda; veio updated=% skipped=%', r.p_updated, r.p_skipped;
+  END IF;
+END $$;
+DO $$ DECLARE r record; BEGIN
+  SELECT * INTO r FROM public.bulk_transition_sale_status(ARRAY['c0000000-0000-4000-8000-000000000001'::uuid], 'lost', 'Atendimento');
+  IF r.p_updated <> 1 OR jsonb_array_length(r.p_skipped) <> 0 THEN
+    RAISE EXCEPTION 'lote com motivo deveria mover 1; veio updated=% skipped=%', r.p_updated, r.p_skipped;
+  END IF;
+  IF (SELECT status || '/' || COALESCE(loss_reason, '') FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000001')
+     IS DISTINCT FROM 'lost/Atendimento' THEN
+    RAISE EXCEPTION 'lote com motivo nao gravou lost/Atendimento';
+  END IF;
+END $$;
+-- Gravacao direta em sales (service_role / sessao de sistema) indo para Perdido sem motivo
+-- tambem e barrada quando ha orcamento ligado -- por qualquer sessao.
+SELECT pg_temp.logar(NULL);
+SELECT pg_temp.deve_falhar($$UPDATE public.sales SET status = 'lost' WHERE id = 'c0000000-0000-4000-8000-000000000009'$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
+SELECT pg_temp.deve_falhar($$UPDATE public.sales SET status = 'lost' WHERE id = 'c0000000-0000-4000-8000-000000000009'$$, 'MOTIVO_DE_PERDA_INVALIDO');
+SELECT pg_temp.logar(NULL);
+-- Venda sem orcamento ligado continua indo para Perdido (nao ha motivo a escolher).
+INSERT INTO public.sales (id, client_name, product_name, amount, status) VALUES
+  ('c0000000-0000-4000-8000-000000000030', 'Sem orcamento', 'P', 10, 'proposal');
+SELECT public.transition_sale_status('c0000000-0000-4000-8000-000000000030', 'lost');
+UPDATE public.sales SET status = 'proposal' WHERE id = 'c0000000-0000-4000-8000-000000000030';
+UPDATE public.sales SET status = 'lost' WHERE id = 'c0000000-0000-4000-8000-000000000030';
+-- Historico: linha antiga ja perdida sem motivo continua intocada e pode ser
+-- editada em outro campo; a cobranca so acontece na ENTRADA em Perdido.
+INSERT INTO public.sales (id, client_name, product_name, amount, status) VALUES
+  ('c0000000-0000-4000-8000-000000000031', 'Antiga', 'P', 10, 'lost');
+UPDATE public.sales SET notes = 'obs antiga' WHERE id = 'c0000000-0000-4000-8000-000000000031';
+DO $$ BEGIN
+  IF (SELECT status || '/' || COALESCE(loss_reason, 'sem motivo') FROM public.sales WHERE id = 'c0000000-0000-4000-8000-000000000031')
+     IS DISTINCT FROM 'lost/sem motivo' THEN
+    RAISE EXCEPTION 'historico de perda antiga foi alterado';
+  END IF;
+END $$;
 DO $$ BEGIN RAISE NOTICE 'OK sete_motivos_de_perda'; END $$;
 ROLLBACK;

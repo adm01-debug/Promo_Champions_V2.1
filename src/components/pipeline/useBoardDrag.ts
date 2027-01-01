@@ -9,8 +9,7 @@ interface DragDeps {
   moverDeal: (
     dealId: string,
     stageId: string,
-    expectedVersion: number | undefined,
-    negocio?: Deal
+    expectedVersion: number | undefined
   ) => void;
   celebrar: () => void;
   abrirMotivo?: (deal: Deal) => void;
@@ -56,8 +55,13 @@ export const useBoardDrag = ({
       return;
     }
     if (destino.id === 'won') celebrar();
-    moverDeal(dealId, destino.id, solto?.version, solto);
-    if (destino.id === 'lost' && solto) abrirMotivo?.(solto);
+    // Perdido pergunta o motivo ANTES de mover: o banco recusa venda de orçamento indo para
+    // Perdido sem um dos 7 motivos, e o motivo segue junto com a transição.
+    if (destino.id === 'lost' && solto) {
+      abrirMotivo?.(solto);
+      return;
+    }
+    moverDeal(dealId, destino.id, solto?.version);
   };
 
   return { onDragStart, onDragEnd };
