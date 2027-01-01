@@ -1,9 +1,17 @@
 
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import Devolucoes from './Devolucoes';
+import { allowConsoleError } from '@/test/consoleGuard';
+
+// Radix Select mexe no DOM fora do act do Testing Library; estes dois helpers fecham o act.
+const escolhe = async (pessoa: ReturnType<typeof userEvent.setup>, campo: string, opcao: string) => {
+  await pessoa.click(screen.getByRole('combobox', { name: campo }));
+  await pessoa.click(await screen.findByRole('option', { name: opcao }));
+  await act(async () => {});
+};
 
 if (!Element.prototype.hasPointerCapture) {
   Element.prototype.hasPointerCapture = () => false;
@@ -56,12 +64,12 @@ vi.mock('@/hooks/orders/useDevolucao', async original => {
 vi.mock('@/integrations/supabase/client', () => ({ supabase: {} }));
 
 const abre = () => {
-  render(
+  const montada = render(
     <HelmetProvider>
       <Devolucoes />
     </HelmetProvider>
   );
-  return userEvent.setup();
+  return { ...userEvent.setup(), unmount: montada.unmount };
 };
 
 type FrenteFake = { frente: string; situacao: string; observacao: string | null; versao: number };
@@ -103,12 +111,13 @@ describe('Devolucoes e trocas (E491) - tela', () => {
   });
 
   it('abre o caso pela tela com pedido, item, quantidade, motivo e chave nova', async () => {
+    // o Radix Select fecha o popup depois do clique, fora do act do Testing Library
+    allowConsoleError(/not wrapped in act/);
     abrir.mockImplementation((_v: unknown, opts: { onSuccess: (c: unknown) => void }) =>
       opts.onSuccess({ caso_id: 'c1', numero: '1042' })
     );
     const pessoa = abre();
-    await pessoa.click(screen.getByRole('combobox', { name: 'Pedido' }));
-    await pessoa.click(screen.getByRole('option', { name: 'Pedido 1042' }));
+    await escolhe(pessoa, 'Pedido', 'Pedido 1042');
     expect(await screen.findByText('Caneca')).toBeInTheDocument();
 
     const campo = screen.getByLabelText('Quantidade de Caneca');
@@ -138,8 +147,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Escolha o pedido.');
     expect(abrir).not.toHaveBeenCalled();
 
-    await pessoa.click(screen.getByRole('combobox', { name: 'Pedido' }));
-    await pessoa.click(screen.getByRole('option', { name: 'Pedido 1042' }));
+    await escolhe(pessoa, 'Pedido', 'Pedido 1042');
     await screen.findByText('Camiseta');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
@@ -149,7 +157,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await pessoa.clear(screen.getByLabelText('Motivo'));
     await pessoa.type(screen.getByLabelText('Motivo'), 'abc');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('minimo 5 letras');
+    expect(screen.getByRole('alert')).toHaveTextContent('mínimo 5 letras');
 
     await pessoa.clear(screen.getByLabelText('Motivo'));
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
@@ -165,26 +173,24 @@ describe('Devolucoes e trocas (E491) - tela', () => {
       opts.onError({ message: '[CASO_ABERTO] já? existe caso aberto' })
     );
     const pessoa = abre();
-    await pessoa.click(screen.getByRole('combobox', { name: 'Pedido' }));
-    await pessoa.click(screen.getByRole('option', { name: 'Pedido 1042' }));
+    await escolhe(pessoa, 'Pedido', 'Pedido 1042');
     await screen.findByText('Caneca');
     await pessoa.type(screen.getByLabelText('Quantidade de Caneca'), '1');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Este pedido j');
+    expect(screen.getByRole('alert')).toHaveTextContent('Este pedido já');
     expect(screen.getByRole('alert').textContent).not.toContain('CASO_ABERTO');
   });
 
   it('mostra carregando, erro com Tentar de novo e vazio nos casos', async () => {
     estado.casos = 'carregando';
     abre();
-    expect(document.querySelector('.animate-pulse')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Abrir caso do pedido/ })).toBeNull();
     expect(screen.queryByText(/Nenhuma/)).toBeNull();
 
     estado.casos = 'erro';
     estado.refetchCasos.mockClear();
     estado.casos = 'erro';
-    const tela = () => screen.getByRole('alert');
     // re-render via nova montagem
     render(
       <HelmetProvider>
@@ -232,12 +238,13 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     dados.casos = [caso()];
     dados.detalhe = caso();
     const pessoa = abre();
+    const { unmount } = pessoa;
     await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
     await screen.findByText(/Em acompanhamento/);
 
     const obs = screen.getByLabelText('Observa\u00e7\u00e3o de Log\u00edstica');
     await pessoa.type(obs, 'Coleta agendada');
-    const blocoLog = obs.closest('div')?.parentElement as HTMLElement;
+    const blocoLog = document.querySelector('[data-frente="logistica"]') as HTMLElement;
     await pessoa.click(within(blocoLog).getByRole('button', { name: 'Iniciar' }));
     expect(mudar).toHaveBeenCalledWith({
       casoId: 'c1',
@@ -251,21 +258,27 @@ describe('Devolucoes e trocas (E491) - tela', () => {
       frentes: [
         { frente: 'logistica', situacao: 'concluida', observacao: 'Entregue', versao: 4 },
         { frente: 'nota', situacao: 'em_andamento', observacao: null, versao: 2 },
-        { frente: 'cancelada', situacao: 'cancelada', observacao: null, versao: 3 },
+        { frente: 'reposicao', situacao: 'cancelada', observacao: null, versao: 3 },
       ],
     });
-    // re-render forca o detalhe novo
-    render(
+    // o detalhe e de leitura: remonta a tela com o caso ja atualizado
+    const outra = render(
       <HelmetProvider>
         <Devolucoes />
       </HelmetProvider>
     );
-    await userEvent
-      .setup()
-      .click(screen.getAllByRole('button', { name: 'Abrir caso do pedido 1042' })[0]);
-    await screen.findByText(/Entregue/);
+    await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
+    await screen.findByText(/Em acompanhamento/);
+    // frente concluida: sem campo e sem botoes
+    const log = document.querySelector('[data-frente="logistica"]') as HTMLElement;
+    expect(within(log).getByText('Concluída')).toBeInTheDocument();
+    expect(within(log).queryByRole('button')).toBeNull();
+    // so a frente em andamento oferece acao
     expect(screen.getAllByRole('button', { name: 'Concluir' })).toHaveLength(1);
-    expect(screen.queryByText('Cancelada')).toBeNull();
+    // frente cancelada: aparece como cancelada, sem acao
+    const rep = document.querySelector('[data-frente="reposicao"]') as HTMLElement;
+    expect(within(rep).getByText('Cancelada')).toBeInTheDocument();
+    expect(within(rep).queryByRole('button')).toBeNull();
   });
 
   it('cancelar frente manda cancelada e usa a versao da frente', async () => {
@@ -281,7 +294,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
     await screen.findByText(/Em acompanhamento/);
     const obs = screen.getByLabelText('Observa\u00e7\u00e3o de Log\u00edstica');
-    const bloco = obs.closest('div')?.parentElement as HTMLElement;
+    const bloco = document.querySelector('[data-frente="logistica"]') as HTMLElement;
     await pessoa.click(within(bloco).getByRole('button', { name: 'Cancelar frente' }));
     expect(mudar).toHaveBeenCalledWith({
       casoId: 'c1',

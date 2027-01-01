@@ -238,7 +238,7 @@ function FrenteDoCaso({
   };
 
   return (
-    <div className="space-y-2 rounded-md border p-2 text-sm">
+    <div className="space-y-2 rounded-md border p-2 text-sm" data-frente={frente.frente}>
       <div className="flex items-center justify-between gap-2">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
         <Badge variant={frente.situacao === 'em_andamento' ? 'secondary' : 'outline'}>
@@ -287,7 +287,7 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
   const c = caso.data;
   const encerrado = !!c.encerrado_em || !!c.desfecho;
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" data-caso={c.id}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <Badge variant="secondary">{c.tipo === 'troca' ? 'Troca' : 'Devolução'}</Badge>
         <Badge variant={encerrado ? 'outline' : 'default'}>
