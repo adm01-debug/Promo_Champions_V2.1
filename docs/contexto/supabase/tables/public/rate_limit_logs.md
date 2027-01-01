@@ -42,6 +42,7 @@
 | nome | método | colunas | único | válido | predicado | definição |
 |---|---|---|---|---|---|---|
 | idx_rate_limit_identifier | btree | identifier, action | não | sim |  | `CREATE INDEX idx_rate_limit_identifier ON public.rate_limit_logs USING btree (identifier, action)` |
+| idx_rate_limit_logs_identifier_action_created | btree | identifier, action, created_at | não | sim |  | `CREATE INDEX idx_rate_limit_logs_identifier_action_created ON public.rate_limit_logs USING btree (identifier, action, created_at)` |
 | idx_rate_limit_window | btree | window_start, window_end | não | sim |  | `CREATE INDEX idx_rate_limit_window ON public.rate_limit_logs USING btree (window_start, window_end)` |
 | rate_limit_logs_pkey | btree | id | sim | sim |  | `CREATE UNIQUE INDEX rate_limit_logs_pkey ON public.rate_limit_logs USING btree (id)` |
 

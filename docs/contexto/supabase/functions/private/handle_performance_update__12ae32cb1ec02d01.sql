@@ -21,7 +21,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
@@ -29,7 +29,7 @@ BEGIN
             WHERE salesperson_id = v_bet.salesperson_id 
               AND created_at >= v_bet.created_at 
               AND created_at <= v_bet.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF v_bet.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO v_bet.current_value 

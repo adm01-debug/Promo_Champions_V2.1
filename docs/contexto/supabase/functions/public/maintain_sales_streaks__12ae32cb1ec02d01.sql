@@ -21,10 +21,18 @@ BEGIN
             SET current_streak = current_streak + 1,
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
-            WHERE salesperson_id = NEW.salesperson_id;
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- the 7-day-streak spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            WHERE salesperson_id = NEW.salesperson_id
+              AND last_sale_date = CURRENT_DATE - 1
+            RETURNING current_streak INTO v_current_streak;
+
+            IF v_current_streak % 7 = 0 THEN
+                PERFORM private.creditar_giro(
+                    NEW.salesperson_id,
+                    'sequencia',
+                    NEW.salesperson_id::text || ':' || to_char(CURRENT_DATE, 'YYYY-MM-DD'),
+                    1
+                );
+            END IF;
         ELSIF v_last_date = CURRENT_DATE THEN
             NULL; -- already logged today, nothing to change
         ELSE

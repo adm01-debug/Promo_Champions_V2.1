@@ -22,7 +22,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
@@ -30,7 +30,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND (status = 'won' OR status = 'completed');
+              AND deal_status = 'completed';
               
         ELSIF bet_record.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO progress_val 

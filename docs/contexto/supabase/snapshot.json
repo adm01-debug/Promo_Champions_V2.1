@@ -592,6 +592,97 @@
       },
       {
         "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "origem",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "referencia",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "giros",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "created_at",
+        "nullable": false,
+        "position": 6,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "updated_at",
+        "nullable": false,
+        "position": 7,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
         "default": null,
         "generated": null,
         "identity": null,
@@ -70589,6 +70680,94 @@
       },
       {
         "columns": [
+          "giros"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (giros > 0)",
+        "name": "giros_creditados_giros_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "origem"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (origem = ANY (ARRAY['venda'::text, 'sequencia'::text, 'batalha'::text]))",
+        "name": "giros_creditados_origem_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "origem",
+          "referencia"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (origem, referencia)",
+        "name": "giros_creditados_origem_referencia_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "giros_creditados_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE",
+        "name": "giros_creditados_salesperson_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "private",
+        "table": "giros_creditados",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "tabela",
           "registro"
         ],
@@ -98971,9 +99150,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.entregas_limpas",
@@ -99179,7 +99362,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "1b63f2513394ba4d",
+        "definition_sha": "fb638d418a4aeeef",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -99359,6 +99542,46 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_salesperson_id uuid, p_origem text, p_referencia text, p_giros integer",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.premiar_vencedor_da_batalha",
+            "private.premiar_venda_criada_como_ganha",
+            "public.auto_victory_post",
+            "public.maintain_sales_streaks"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "f59ff05dcf43d882",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "creditar_giro",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_evento_id uuid",
@@ -99586,9 +99809,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "private.pedido_formalizado_montar",
@@ -100307,7 +100534,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "0c86bbba7e591afb",
+        "definition_sha": "dfc7f7020205a895",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -101869,9 +102096,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.pedido_formalizado_publicar",
@@ -101885,7 +102116,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "f82a7cef8272f889",
+        "definition_sha": "91bb2f4e7476022f",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -101923,9 +102154,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.pedido_formalizado_tentar_pendentes",
@@ -102262,9 +102497,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar",
@@ -102481,6 +102720,80 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales_battles.tr_premia_vencedor_batalha"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "cc1b91d521496707",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "premiar_vencedor_da_batalha",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.sales.tr_premia_venda_criada_como_ganha"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=public"
+        ],
+        "definition": null,
+        "definition_sha": "200ba556ba88b854",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "premiar_venda_criada_como_ganha",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_salesperson_id uuid, p_delta numeric",
@@ -104819,7 +105132,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "fdf31c6b4d2bf6bc",
+        "definition_sha": "4190e6b0ecc4a1e8",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -106765,7 +107078,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "2b0f20c44a3f9f40",
+        "definition_sha": "cdee2d1cf4f5dee0",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -106955,7 +107268,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "2650a99ea8ce4aae",
+        "definition_sha": "17f3fabb2a47d308",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -108567,7 +108880,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "f79178dd28b4a08b",
+        "definition_sha": "dc559e3703b717bf",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -111016,7 +111329,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "25515a20d26fa4e2",
+        "definition_sha": "4924ad944d1369e1",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -111956,9 +112269,13 @@
             {
               "file": "supabase/migrations/20270349000000_cliente_pediu_mudanca_no_orcamento.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270413000000_escolher_cadencia_so_quando_ha_escolha.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [
             "private.auto_enroll_quote_cadence",
@@ -114021,7 +114338,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "eaeb25c2f01fc25e",
+        "definition_sha": "e7bacbb2c8de9eb5",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -116598,12 +116915,12 @@
           "triggers": [],
           "views": []
         },
-        "comment": "Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim \"email\" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa e fica sujeito ao teto de 20 consultas/minuto/IP a e-mails diferentes.",
+        "comment": "Lockout de login por e-mail. Chamada antes de existir sessao pela tela de login (src/hooks/useLoginRateLimiter.ts). Sem sessao: JWT com claim \"email\" so consulta o proprio e-mail; JWT sem claim (chave publicavel) passa, so por POST, com teto de 120 consultas/minuto/IP contadas em rate_limit_logs (acao consulta_lockout).",
         "config": [
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "607991b7ecd8e17c",
+        "definition_sha": "6a28fbedd756a6d8",
         "execute_api_roles": "anon, authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -117159,7 +117476,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "3094f5341916568d",
+        "definition_sha": "f65973397feb69a4",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -117605,7 +117922,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 184,
+          "code_total_files": 185,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -118336,7 +118653,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 253,
+          "code_total_files": 255,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118369,6 +118686,7 @@
             "public.increment_combo",
             "public.increment_goal_progress",
             "public.increment_sales_streak",
+            "public.is_country_blocked",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
             "public.orcamento_registrar_mudanca",
@@ -118547,7 +118865,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 253,
+          "code_total_files": 255,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -118580,6 +118898,7 @@
             "public.increment_combo",
             "public.increment_goal_progress",
             "public.increment_sales_streak",
+            "public.is_country_blocked",
             "public.mark_entity_for_reindex",
             "public.match_semantic",
             "public.orcamento_registrar_mudanca",
@@ -118753,12 +119072,12 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "3a4b9dfdc551c96c",
-        "execute_api_roles": "anon, authenticated, service_role",
-        "execute_public": true,
+        "definition_sha": "ca32a25cc7eec812",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
         "is_trigger_fn": false,
         "kind": "function",
-        "language": "sql",
+        "language": "plpgsql",
         "leakproof": false,
         "name": "is_country_blocked",
         "owner": "postgres",
@@ -119106,9 +119425,13 @@
             {
               "file": "supabase/migrations/20270355000000_orcamento_reaberto_no_gifts_volta_ao_funil.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 9,
+          "code_total_files": 10,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -119586,7 +119909,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "abc8e483bd3b74cb",
+        "definition_sha": "f3e57ff40aeb28fa",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -119637,7 +119960,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6492a8cea5e92e28",
+        "definition_sha": "c83b267bad949a13",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -121052,7 +121375,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "fa2e31ecc2e4d6f0",
+        "definition_sha": "b4be642cb9abb3b2",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -121086,9 +121409,13 @@
             {
               "file": "supabase/migrations/20270386000000_nomes_e_tamanhos_do_kit_no_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270407000000_data_do_evento_volta_ao_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.pedido_setores_gravar"
@@ -121101,7 +121428,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "763231af9d86cc81",
+        "definition_sha": "a5ba6efdb5cbbfe1",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -123920,7 +124247,7 @@
           "search_path=public, pg_temp"
         ],
         "definition": null,
-        "definition_sha": "0fa3cfea4e79ea81",
+        "definition_sha": "7b363ab3f280d48b",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": true,
@@ -126994,10 +127321,11 @@
               "hits": 3
             }
           ],
-          "code_total_files": 99,
+          "code_total_files": 100,
           "cron": [],
           "db": [],
           "triggers": [
+            "private.giros_creditados.update_giros_creditados_updated_at",
             "public._internal_secrets.trg_internal_secrets_updated_at",
             "public.ab_tests.trg_ab_tests_updated_at",
             "public.account_contacts.trg_account_contacts_updated_at",
@@ -134253,6 +134581,35 @@
         "predicate": null,
         "schema": "private",
         "table": "destino_ligado"
+      },
+      {
+        "columns": [
+          "origem",
+          "referencia"
+        ],
+        "definition": "CREATE UNIQUE INDEX giros_creditados_origem_referencia_key ON private.giros_creditados USING btree (origem, referencia)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "giros_creditados_origem_referencia_key",
+        "predicate": null,
+        "schema": "private",
+        "table": "giros_creditados"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX giros_creditados_pkey ON private.giros_creditados USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "giros_creditados_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "giros_creditados"
       },
       {
         "columns": [
@@ -149460,6 +149817,22 @@
       },
       {
         "columns": [
+          "identifier",
+          "action",
+          "created_at"
+        ],
+        "definition": "CREATE INDEX idx_rate_limit_logs_identifier_action_created ON public.rate_limit_logs USING btree (identifier, action, created_at)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_rate_limit_logs_identifier_action_created",
+        "predicate": null,
+        "schema": "public",
+        "table": "rate_limit_logs"
+      },
+      {
+        "columns": [
           "window_start",
           "window_end"
         ],
@@ -156318,6 +156691,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['salesperson_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "private.giros_creditados.giros_creditados_salesperson_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "private.pedido_cancelamento.pedido_cancelamento_decidido_por_fkey",
         "severity": "BAIXA"
@@ -162163,12 +162542,6 @@
       {
         "code": "rpc_anon_executable",
         "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
-        "object": "public.is_country_blocked(check_country_code text)",
-        "severity": "INFO"
-      },
-      {
-        "code": "rpc_anon_executable",
-        "detail": "SECURITY DEFINER chamável via RPC por anon (sem login): roda com privilégios do owner. Confirme que é intencional (Supabase dá EXECUTE a anon por padrão; revogue se não for API pública).",
         "object": "public.is_email_opted_out(_email text)",
         "severity": "INFO"
       },
@@ -167542,6 +167915,51 @@
         "name": "20270406000000_sinal_e_modo_fiscal_travam_o_pedido",
         "statements": null,
         "version": "20270406000000"
+      },
+      {
+        "name": "20270407000000_data_do_evento_volta_ao_pedido",
+        "statements": null,
+        "version": "20270407000000"
+      },
+      {
+        "name": "20270408000000_religa_os_giros_da_roleta",
+        "statements": null,
+        "version": "20270408000000"
+      },
+      {
+        "name": "20270409000000_venda_de_orcamento_nasce_com_categoria",
+        "statements": null,
+        "version": "20270409000000"
+      },
+      {
+        "name": "20270410000000_estoque_reconhece_venda_completed",
+        "statements": null,
+        "version": "20270410000000"
+      },
+      {
+        "name": "20270411000000_placar_e_coorte_contam_venda_closed",
+        "statements": null,
+        "version": "20270411000000"
+      },
+      {
+        "name": "20270412000000_credencial_de_canal_grava_e_e_lida",
+        "statements": null,
+        "version": "20270412000000"
+      },
+      {
+        "name": "20270413000000_escolher_cadencia_so_quando_ha_escolha",
+        "statements": null,
+        "version": "20270413000000"
+      },
+      {
+        "name": "20270414000000_limite_da_consulta_de_bloqueio",
+        "statements": null,
+        "version": "20270414000000"
+      },
+      {
+        "name": "20270415000000_pais_bloqueado_so_para_admin",
+        "statements": null,
+        "version": "20270415000000"
       }
     ],
     "policies": [
@@ -181638,6 +182056,21 @@
         "schema": "private"
       },
       {
+        "comment": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "giros_creditados",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
         "comment": "Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam.",
         "from_extension": false,
         "is_partition": false,
@@ -188487,6 +188920,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER update_giros_creditados_updated_at BEFORE UPDATE ON private.giros_creditados FOR EACH ROW EXECUTE FUNCTION update_updated_at_column()",
+        "events": "UPDATE",
+        "function": "public.update_updated_at_column",
+        "level": "ROW",
+        "name": "update_giros_creditados_updated_at",
+        "schema": "private",
+        "status": "enabled",
+        "table": "giros_creditados",
+        "timing": "BEFORE"
+      },
+      {
         "definition": "CREATE TRIGGER trg_pedido_teste_saida_sem_truncate BEFORE TRUNCATE ON private.pedido_teste_saida FOR EACH STATEMENT EXECUTE FUNCTION private.tg_pedido_teste_saida_so_fecha()",
         "events": "TRUNCATE",
         "function": "private.tg_pedido_teste_saida_so_fecha",
@@ -191633,6 +192077,17 @@
         "timing": "AFTER"
       },
       {
+        "definition": "CREATE TRIGGER tr_premia_venda_criada_como_ganha AFTER INSERT ON sales FOR EACH ROW WHEN (NOT new.eh_teste AND new.deal_status = 'completed'::deal_status AND new.amount >= 5000::numeric) EXECUTE FUNCTION private.premiar_venda_criada_como_ganha()",
+        "events": "INSERT",
+        "function": "private.premiar_venda_criada_como_ganha",
+        "level": "ROW",
+        "name": "tr_premia_venda_criada_como_ganha",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales",
+        "timing": "AFTER"
+      },
+      {
         "definition": "CREATE TRIGGER tr_set_sdr_id BEFORE INSERT ON sales FOR EACH ROW EXECUTE FUNCTION set_sdr_id_on_insert()",
         "events": "INSERT",
         "function": "public.set_sdr_id_on_insert",
@@ -192023,6 +192478,17 @@
         "function": "public.fn_notify_victory",
         "level": "ROW",
         "name": "tr_notify_battle_victory",
+        "schema": "public",
+        "status": "enabled",
+        "table": "sales_battles",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER tr_premia_vencedor_batalha AFTER UPDATE ON sales_battles FOR EACH ROW WHEN (new.status = 'completed'::text AND new.winner_id IS NOT NULL AND (old.status IS DISTINCT FROM new.status OR old.winner_id IS NULL)) EXECUTE FUNCTION private.premiar_vencedor_da_batalha()",
+        "events": "UPDATE",
+        "function": "private.premiar_vencedor_da_batalha",
+        "level": "ROW",
+        "name": "tr_premia_vencedor_batalha",
         "schema": "public",
         "status": "enabled",
         "table": "sales_battles",

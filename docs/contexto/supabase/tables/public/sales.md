@@ -345,6 +345,7 @@
 | tr_notify_sale_victory | AFTER | UPDATE | ROW | enabled | public.fn_notify_victory |
 | tr_on_sale_activation | AFTER | INSERT OR UPDATE | ROW | enabled | public.handle_client_activation |
 | tr_performance_update_sales | AFTER | INSERT OR UPDATE | ROW | enabled | private.handle_performance_update |
+| tr_premia_venda_criada_como_ganha | AFTER | INSERT | ROW | enabled | private.premiar_venda_criada_como_ganha |
 | tr_set_sdr_id | BEFORE | INSERT | ROW | enabled | public.set_sdr_id_on_insert |
 | tr_sync_battle_score_sales | AFTER | INSERT OR UPDATE | ROW | enabled | public.sync_battle_score |
 | tr_sync_bets_sales | AFTER | INSERT OR DELETE OR UPDATE | ROW | enabled | public.sync_performance_bets |

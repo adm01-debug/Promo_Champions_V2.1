@@ -19,6 +19,7 @@ DECLARE
   v_recent integer := 0;
   v_recent_failed timestamptz;
   v_lockout_seconds integer;
+  v_consultas integer := 0;
 BEGIN
   IF v_uid IS NULL THEN
     v_jwt_email := lower(trim(COALESCE(
@@ -55,13 +56,32 @@ BEGIN
   END IF;
 
   IF v_uid IS NULL THEN
-    IF (
-      SELECT count(*)
-        FROM public.login_attempts AS la
-       WHERE la.ip_address IS NOT DISTINCT FROM v_ip
-         AND la.created_at >= now() - interval '1 minute'
-         AND lower(la.email) <> v_email
-    ) >= 20 THEN
+    -- GET e HEAD rodam em transacao somente leitura: a consulta nao entraria
+    -- no contador. A tela chama por POST.
+    IF current_setting('request.method', true) IN ('GET', 'HEAD') THEN
+      RAISE EXCEPTION 'method_not_allowed' USING ERRCODE = '25006';
+    END IF;
+
+    -- Teto de CHAMADAS por origem. Folgado de proposito: a tela consulta a cada
+    -- tecla depois que o e-mail fica valido e o escritorio pode sair por um IP.
+    BEGIN
+      SELECT count(*)::integer
+        INTO v_consultas
+        FROM public.rate_limit_logs AS rl
+       WHERE rl.identifier = COALESCE(v_ip, 'sem-ip')
+         AND rl.action = 'consulta_lockout'
+         AND rl.created_at >= now() - interval '1 minute';
+
+      IF v_consultas < 120 THEN
+        INSERT INTO public.rate_limit_logs (identifier, action)
+        VALUES (COALESCE(v_ip, 'sem-ip'), 'consulta_lockout');
+      END IF;
+    EXCEPTION WHEN OTHERS THEN
+      -- contador com defeito nao pode derrubar o aviso de bloqueio
+      RAISE WARNING 'consulta_lockout: contador indisponivel (%)', SQLSTATE;
+    END;
+
+    IF v_consultas >= 120 THEN
       RAISE EXCEPTION 'rate_limit_exceeded' USING ERRCODE = '54000';
     END IF;
   END IF;

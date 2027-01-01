@@ -1059,3 +1059,12 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270402000000 | [20270402000000_bi_funcoes_sem_venda_de_teste](migrations/20270402000000_20270402000000_bi_funcoes_sem_venda_de_teste.sql) | 0 |
 | 20270405000000 | [20270405000000_bi_benchmark_sem_venda_de_teste](migrations/20270405000000_20270405000000_bi_benchmark_sem_venda_de_teste.sql) | 0 |
 | 20270406000000 | [20270406000000_sinal_e_modo_fiscal_travam_o_pedido](migrations/20270406000000_20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql) | 0 |
+| 20270407000000 | [20270407000000_data_do_evento_volta_ao_pedido](migrations/20270407000000_20270407000000_data_do_evento_volta_ao_pedido.sql) | 0 |
+| 20270408000000 | [20270408000000_religa_os_giros_da_roleta](migrations/20270408000000_20270408000000_religa_os_giros_da_roleta.sql) | 0 |
+| 20270409000000 | [20270409000000_venda_de_orcamento_nasce_com_categoria](migrations/20270409000000_20270409000000_venda_de_orcamento_nasce_com_categoria.sql) | 0 |
+| 20270410000000 | [20270410000000_estoque_reconhece_venda_completed](migrations/20270410000000_20270410000000_estoque_reconhece_venda_completed.sql) | 0 |
+| 20270411000000 | [20270411000000_placar_e_coorte_contam_venda_closed](migrations/20270411000000_20270411000000_placar_e_coorte_contam_venda_closed.sql) | 0 |
+| 20270412000000 | [20270412000000_credencial_de_canal_grava_e_e_lida](migrations/20270412000000_20270412000000_credencial_de_canal_grava_e_e_lida.sql) | 0 |
+| 20270413000000 | [20270413000000_escolher_cadencia_so_quando_ha_escolha](migrations/20270413000000_20270413000000_escolher_cadencia_so_quando_ha_escolha.sql) | 0 |
+| 20270414000000 | [20270414000000_limite_da_consulta_de_bloqueio](migrations/20270414000000_20270414000000_limite_da_consulta_de_bloqueio.sql) | 0 |
+| 20270415000000 | [20270415000000_pais_bloqueado_so_para_admin](migrations/20270415000000_20270415000000_pais_bloqueado_so_para_admin.sql) | 0 |

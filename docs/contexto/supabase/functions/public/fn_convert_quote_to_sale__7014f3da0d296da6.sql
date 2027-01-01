@@ -109,10 +109,10 @@ BEGIN
     END IF;
   END IF;
   IF v_sale_id IS NULL THEN
-    INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id)
+    INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id, category)
     VALUES (v_quote.client_name, LEFT(COALESCE(v_product_desc, v_quote.title), 500),
             v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id,
-            v_territory_id)
+            v_territory_id, 'brindes')
     RETURNING id INTO v_sale_id;
   END IF;
 

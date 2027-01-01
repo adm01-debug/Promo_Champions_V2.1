@@ -85,6 +85,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | tr_notify_battle_victory | AFTER | UPDATE | ROW | enabled | public.fn_notify_victory |
+| tr_premia_vencedor_batalha | AFTER | UPDATE | ROW | enabled | private.premiar_vencedor_da_batalha |
 
 
 ## Grants

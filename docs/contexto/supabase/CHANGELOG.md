@@ -2,6 +2,19 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-01 02:17 UTC
+
+- **colunas** adicionado (7): `private.giros_creditados.created_at`, `private.giros_creditados.giros`, `private.giros_creditados.id`, `private.giros_creditados.origem`, `private.giros_creditados.referencia`, `private.giros_creditados.salesperson_id`, `private.giros_creditados.updated_at`
+- **constraints** adicionado (5): `private.giros_creditados.giros_creditados_giros_check`, `private.giros_creditados.giros_creditados_origem_check`, `private.giros_creditados.giros_creditados_origem_referencia_key`, `private.giros_creditados.giros_creditados_pkey`, `private.giros_creditados.giros_creditados_salesperson_id_fkey`
+- **functions** adicionado (3): `private.creditar_giro(p_salesperson_id uuid, p_origem text, p_referencia text, p_giros integer)`, `private.premiar_vencedor_da_batalha()`, `private.premiar_venda_criada_como_ganha()`
+- **functions** alterado (27): `private.cnpj_limpo(p text)`, `private.compute_cohort_retention(_cohort_id uuid, _periods integer)`, `private.entregas_limpas(p jsonb)`, `private.handle_performance_update()`, `private.pedido_formalizado_montar(p_order_id uuid)`, `private.pedido_formalizado_publicar(p_order_id uuid)`, `private.pedido_setores_pode(p_order_id uuid)`, `private.update_performance_bet_progress()`, `public.auto_enroll_quote_cadence()`, `public.auto_victory_post()`, `public.channel_credentials_limpa_segredos()`, `public.create_channel_credential(p_channel text, p_provider text, p_label text, p_from_number text, p_secrets jsonb)`, `public.enroll_quote_in_cadence(_quote_id uuid, _cadence_id uuid, _prioridade text)`, `public.fn_convert_quote_to_sale(_quote_id uuid)`, `public.get_login_lockout_status(p_email text)`, `public.handle_stock_management()`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_admin_or_manager()`, `public.is_admin_or_manager(_user_id uuid)`, `public.is_country_blocked(check_country_code text)`, `public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)`, `public.maintain_sales_streaks()`, `public.manage_stock_on_sale()`, `public.pedido_setores_gravar(p_order_id uuid, p_dados jsonb)`, `public.pedido_setores_ler(p_order_id uuid)`, `public.sync_battle_score()`, `public.update_updated_at_column()`
+- **indexes** adicionado (3): `private.giros_creditados_origem_referencia_key`, `private.giros_creditados_pkey`, `public.idx_rate_limit_logs_identifier_action_created`
+- **lints** adicionado (1): `fk_without_index:private.giros_creditados.giros_creditados_salesperson_id_fkey`
+- **lints** removido (1): `rpc_anon_executable:public.is_country_blocked(check_country_code text)`
+- **migrations** adicionado (9): `20270407000000_20270407000000_data_do_evento_volta_ao_pedido`, `20270408000000_20270408000000_religa_os_giros_da_roleta`, `20270409000000_20270409000000_venda_de_orcamento_nasce_com_categoria`, `20270410000000_20270410000000_estoque_reconhece_venda_completed`, `20270411000000_20270411000000_placar_e_coorte_contam_venda_closed`, `20270412000000_20270412000000_credencial_de_canal_grava_e_e_lida`, `20270413000000_20270413000000_escolher_cadencia_so_quando_ha_escolha`, `20270414000000_20270414000000_limite_da_consulta_de_bloqueio`, `20270415000000_20270415000000_pais_bloqueado_so_para_admin`
+- **tabelas** adicionado (1): `private.giros_creditados`
+- **triggers** adicionado (3): `private.giros_creditados.update_giros_creditados_updated_at`, `public.sales.tr_premia_venda_criada_como_ganha`, `public.sales_battles.tr_premia_vencedor_batalha`
+
 ## 2027-01-01 00:34 UTC
 
 - **colunas** adicionado (1): `public.orders.sinal_pago_em`

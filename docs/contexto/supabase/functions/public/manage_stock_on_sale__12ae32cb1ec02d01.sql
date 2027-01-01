@@ -5,10 +5,10 @@ CREATE OR REPLACE FUNCTION public.manage_stock_on_sale()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('won', 'closed')
+    IF NEW.status IN ('completed', 'won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,

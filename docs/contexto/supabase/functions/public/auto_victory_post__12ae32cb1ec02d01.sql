@@ -15,9 +15,7 @@ BEGIN
                 NEW.amount,
                 'sale'
             );
-            -- NOTE: salespeople.available_spins does not exist in this schema;
-            -- prize-wheel-spin reward is disabled here until that reward
-            -- mechanism is (re)wired to an actual column/table.
+            PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
         END IF;
     ELSIF TG_TABLE_NAME = 'sales_battles' THEN
         IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN
@@ -28,10 +26,7 @@ BEGIN
                 'Venceu a batalha: ' || NEW.title,
                 'achievement'
             );
-            -- NOTE: salespeople.xp / available_spins do not exist in this schema;
-            -- XP + spin reward is disabled here until that reward mechanism is
-            -- (re)wired to an actual column/table (e.g. xp_transactions, as
-            -- private.handle_performance_update already does for bets).
+            -- XP e giros de batalha: private.premiar_vencedor_da_batalha.
         END IF;
     END IF;
 

@@ -26,7 +26,7 @@ BEGIN
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
       FROM private.sales_visiveis
-      WHERE status = 'completed'
+      WHERE deal_status = 'completed'
       GROUP BY client_name
     ),
     activity AS (
@@ -36,7 +36,7 @@ BEGIN
         s.client_name
       FROM cohorts c
       JOIN private.sales_visiveis s ON s.client_name = c.client_name
-      WHERE s.status = 'completed'
+      WHERE s.deal_status = 'completed'
     ),
     cohort_size AS (
       SELECT first_period, COUNT(DISTINCT client_name)::INT AS total

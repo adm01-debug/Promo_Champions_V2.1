@@ -10,6 +10,7 @@ Um arquivo por tabela em `tables/<schema>/<tabela>.md` (colunas, constraints, í
 | [private.colaborador_dp_trilha](tables/private/colaborador_dp_trilha.md) | table | sim | 0 | 8 | não |  |
 | [private.comissao_percentual_dp](tables/private/comissao_percentual_dp.md) | table | sim | 0 | 9 | não | Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce. |
 | [private.destino_ligado](tables/private/destino_ligado.md) | table | sim | 0 | 2 | não | Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu. |
+| [private.giros_creditados](tables/private/giros_creditados.md) | table | sim | 0 | 7 | não | Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro. |
 | [private.marca_de_teste_aplicada](tables/private/marca_de_teste_aplicada.md) | table | sim | 0 | 3 | não | Registros que a migration 20270347000000 marcou como teste. Serve para desfazer e para dizer aos outros sistemas o que receberam. |
 | [private.marca_de_teste_correcao](tables/private/marca_de_teste_correcao.md) | table | sim | 0 | 1 | não | Correcao em andamento. public.admin_marca_de_teste_definir grava ao comecar e tira ao terminar: fora dela, sempre vazia. |
 | [private.marca_de_teste_historico](tables/private/marca_de_teste_historico.md) | table | sim | 0 | 7 | não | Cada mudanca da marca de teste de um cliente feita pelo administrador: motivo, autor e efeito. Nao se apaga nem se altera. |

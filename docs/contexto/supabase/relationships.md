@@ -6,6 +6,7 @@
 | private.alteracao_pedido_aprovador_previsto | registrado_por | auth.users | id | SET NULL | NO ACTION |
 | private.colaborador_dp | auth_user_id | auth.users | id | SET NULL | NO ACTION |
 | private.colaborador_dp | confirmado_por | auth.users | id | SET NULL | NO ACTION |
+| private.giros_creditados | salesperson_id | public.salespeople | id | CASCADE | NO ACTION |
 | private.pedido_cancelamento | decidido_por | auth.users | id | SET NULL | NO ACTION |
 | private.pedido_cancelamento | order_id | public.orders | id | RESTRICT | NO ACTION |
 | private.pedido_cancelamento | solicitado_por | auth.users | id | SET NULL | NO ACTION |

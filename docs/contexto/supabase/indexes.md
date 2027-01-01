@@ -15,6 +15,8 @@ Uso e tamanho em `stats.md`.
 | private.comissao_percentual_dp | comissao_percentual_dp_colaborador_idx | btree | dp_colaborador_id, regra, ocorrido_em | não | sim |  |
 | private.comissao_percentual_dp | comissao_percentual_dp_pkey | btree | evento_id | sim | sim |  |
 | private.destino_ligado | destino_ligado_pkey | btree | destino | sim | sim |  |
+| private.giros_creditados | giros_creditados_origem_referencia_key | btree | origem, referencia | sim | sim |  |
+| private.giros_creditados | giros_creditados_pkey | btree | id | sim | sim |  |
 | private.marca_de_teste_aplicada | marca_de_teste_aplicada_pkey | btree | tabela, registro | sim | sim |  |
 | private.marca_de_teste_correcao | marca_de_teste_correcao_pkey | btree | transacao | sim | sim |  |
 | private.marca_de_teste_historico | idx_marca_de_teste_historico_cliente | btree | client_id, feito_em | não | sim |  |
@@ -1085,6 +1087,7 @@ Uso e tamanho em `stats.md`.
 | public.ranking_notifications | ranking_notifications_pkey | btree | id | sim | sim |  |
 | public.ranking_notifications | ranking_notifications_salesperson_id_period_start_key | btree | salesperson_id, period_start | sim | sim |  |
 | public.rate_limit_logs | idx_rate_limit_identifier | btree | identifier, action | não | sim |  |
+| public.rate_limit_logs | idx_rate_limit_logs_identifier_action_created | btree | identifier, action, created_at | não | sim |  |
 | public.rate_limit_logs | idx_rate_limit_window | btree | window_start, window_end | não | sim |  |
 | public.rate_limit_logs | rate_limit_logs_pkey | btree | id | sim | sim |  |
 | public.rate_limit_settings | rate_limit_settings_action_key | btree | action | sim | sim |  |
