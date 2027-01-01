@@ -111,8 +111,9 @@ SELECT pg_temp.conferir(
 SELECT pg_temp.conferir(
   (SELECT count(*) = 1 FROM public.audit_logs
      WHERE action = 'desconto_approved'
-       AND (metadata ->> 'percentual_concedido') = '21'
-       AND (changes ->> 'abaixo_de_2x_custo') = 'true'),
+       AND metadata ->> 'approval_request_id' IS NOT NULL
+       AND (changes -> 'abaixo_de_2x_custo') = 'true'::jsonb
+       AND (changes -> 'percentual_concedido')::numeric = 21),
   'auditoria guarda quem decidiu, o concedido e o aviso de margem');
 SELECT pg_temp.conferir(
   (SELECT count(*) = 0 FROM public.comercial_desconto_fila('pending')
