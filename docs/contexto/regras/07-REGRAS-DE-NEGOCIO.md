@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `580a606f4c` · branch `main` · 2027-01-01 02:11 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `604986f4fc` · branch `main` · 2027-01-01 03:13 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5174,7 +5174,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql` |
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 
-## K. Testes como especificação (5341 testes em 725 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5348 testes em 727 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5454,6 +5454,7 @@ _nenhum item encontrado_
 | `src/pages/RaceSpectator.test.tsx` | 7 | RaceSpectator — canais de tempo real liberados (etapa 138) · remove o canal ao desmontar a tela · RaceSpectator — diz o que esta acontecendo (etapa 114) · sem sessao, pista vazia NAO afirma que nao ha piloto … |
 | `src/pages/admin/AdminCalendarioFeriadosPage.test.tsx` | 7 | AdminCalendarioFeriadosPage · lista os feriados do ano separando nacional de UF · avisa quando o ano não tem feriado cadastrado · importa os 13 feriados nacionais pela RPC com a origem do calendário base … |
 | `src/pages/admin/AdminCoachingConfigPage.test.tsx` | 7 | AdminCoachingConfigPage · mostra os pesos configurados e libera salvar quando somam 100 · bloqueia salvar quando a soma não fecha 100 · estado vazio dos pesos explica o que fazer … |
+| `src/pages/admin/AdminCreditAnalysisPage.test.tsx` | 7 | AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761) · mostra erro na tela, e n?o fila vazia nem zero, quando a consulta falha (E442) · lista pedido aguardando crédito com cliente, CNPJ e valor · sinaliza como  … |
 | `src/components/activities/ActivityItemRow.test.tsx` | 6 | ActivityItemRow — exclusão · mantém o diálogo aberto com  · mantém o diálogo aberto e mostra o erro quando a exclusão falha · ActivityItemRow — histórico de alterações … |
 | `src/components/activities/alertasSDR.test.tsx` | 6 | limiares de alerta do SDR saem da tela e chegam no painel · a tela de alertas carrega o limiar salvo em vez do literal de fábrica · salvar atualiza a linha existente pelo id, sem duplicar a métrica · falha de leitura não mostra limiar de fábrica como se fosse o salvo … |
 | `src/components/admin/AdminQuickLinks.test.tsx` | 6 | AdminQuickLinks — telas de alerta de webhook (etapa 110) · leva às configurações de alerta de webhook · leva ao histórico de alertas de webhook · AdminQuickLinks — telas de conformidade (etapa 111) … |
@@ -5477,8 +5478,7 @@ _nenhum item encontrado_
 | `src/components/engagement/MoodTrackerWidget.test.tsx` | 6 | MoodTrackerWidget · mostra que está verificando, sem dizer que já registrou · sem vendedor, avisa do cadastro e não consulta nem grava · com a consulta falhando, mostra o erro e permite tentar de novo … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
 | `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
-| `src/components/pipeline/VendedorDaVendaDialog.test.tsx` | 6 | venda sem vendedor · grava o vendedor e segue na versão nova da venda · se o banco não gravou, avisa e não ganha a venda · arrastar para ganha … |
-| … +425 linhas — lista completa em `context.json` | | |
+| … +427 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 

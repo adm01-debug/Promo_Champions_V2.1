@@ -15941,7 +15941,7 @@
     "PredictiveSuccessMap"
    ],
    "export_default": null,
-   "linhas": 186,
+   "linhas": 209,
    "dominio": "components/sdr",
    "hooks_locais": [
     "useHourlySuccessProbability"
