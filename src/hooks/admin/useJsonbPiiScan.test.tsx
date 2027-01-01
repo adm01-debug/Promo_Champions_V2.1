@@ -14,6 +14,8 @@ vi.mock('@/integrations/supabase/client', () => ({
 const {
   useJsonbPiiScan,
   mensagemDeErro,
+  execucaoDesligada,
+  EXECUCAO_DESLIGADA,
   temIdentificador,
   porTabelaOrdenado,
   errosOrdenados,
@@ -90,6 +92,18 @@ describe('useJsonbPiiScan', () => {
       'Informe pelo menos um identificador do titular (e-mail, telefone, IP ou ID).'
     );
     expect(mensagemDeErro(null)).toBe('Falha na varredura de PII.');
+  });
+
+  it('execução desligada no banco vira recado claro, sem prometer análise', () => {
+    const negado = { message: 'permission denied for function anonymize_jsonb_pii' };
+    expect(execucaoDesligada(negado)).toBe(true);
+    expect(execucaoDesligada({ code: '42501', message: 'x' })).toBe(true);
+    expect(execucaoDesligada({ message: 'forbidden: somente admin' })).toBe(false);
+    expect(execucaoDesligada(null)).toBe(false);
+    expect(mensagemDeErro(negado)).toBe(
+      'A varredura está desligada. Nenhum dado foi alterado.'
+    );
+    expect(EXECUCAO_DESLIGADA).not.toMatch(/jur[ií]dic|an[áa]lise/i);
   });
 
   it('exige pelo menos um identificador, ignorando espaços', () => {
