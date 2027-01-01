@@ -7,7 +7,7 @@
     "itens_de_menu": 238,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1111,
+    "hooks_distintos": 1116,
     "problemas": 0
   },
   "urls": [
@@ -265,11 +265,15 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 54,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useAmostrasDoPedido",
+          "arquivo": "src/hooks/orders/useAmostraOrcamento.ts"
         },
         {
           "nome": "useAuth",
@@ -300,12 +304,20 @@
           "arquivo": "src/hooks/useSecurityMonitoring.ts"
         },
         {
+          "nome": "useConcluirAmostra",
+          "arquivo": "src/hooks/orders/useAmostraOrcamento.ts"
+        },
+        {
           "nome": "useConfirmarClienteNaAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
         },
         {
           "nome": "useDecidirAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
+        },
+        {
+          "nome": "useDecidirAmostra",
+          "arquivo": "src/hooks/orders/useAmostraOrcamento.ts"
         },
         {
           "nome": "useDecidirCancelamento",
@@ -334,6 +346,10 @@
         {
           "nome": "useIdleTimeout",
           "arquivo": "src/hooks/useIdleTimeout.ts"
+        },
+        {
+          "nome": "useIniciarEnvioAmostra",
+          "arquivo": "src/hooks/orders/useAmostraOrcamento.ts"
         },
         {
           "nome": "useOrder",
@@ -384,6 +400,10 @@
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
         },
         {
+          "nome": "useRegistrarAmostra",
+          "arquivo": "src/hooks/orders/useAmostraOrcamento.ts"
+        },
+        {
           "nome": "useSolicitarAlteracao",
           "arquivo": "src/hooks/orders/useAlteracaoPedido.ts"
         },
@@ -398,6 +418,10 @@
         {
           "nome": "useUploadQuoteApprovalEvidence",
           "arquivo": "src/hooks/useQuoteApprovalEvidence.ts"
+        },
+        {
+          "nome": "useUserRoles",
+          "arquivo": "src/hooks/useUserRoles.ts"
         }
       ],
       "buckets": [],
@@ -416,6 +440,10 @@
         "get_user_permissions",
         "is_ip_blocked",
         "is_ip_whitelisted",
+        "orcamento_amostra_concluir",
+        "orcamento_amostra_decidir",
+        "orcamento_amostra_iniciar_envio",
+        "orcamento_amostra_registrar",
         "override_quote_approval_free_email",
         "pedido_cancelamento_decidir",
         "pedido_cancelamento_desistir",
@@ -443,6 +471,7 @@
         "known_devices",
         "login_attempts",
         "nps_surveys",
+        "orcamento_amostra",
         "order_items",
         "order_status_events",
         "orders",
@@ -18082,6 +18111,12 @@
         "/admin/experimentos"
       ]
     },
+    "useAmostrasDoPedido": {
+      "arquivo": "src/hooks/orders/useAmostraOrcamento.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useAnalyzeAtRiskDeal": {
       "arquivo": "src/hooks/deal-intelligence/useAtRiskDeals.ts",
       "urls": [
@@ -19436,6 +19471,12 @@
         "/revenue-intelligence"
       ]
     },
+    "useConcluirAmostra": {
+      "arquivo": "src/hooks/orders/useAmostraOrcamento.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
+      ]
+    },
     "useConfidenceScores": {
       "arquivo": "src/hooks/revenue-intelligence/useForecastAccuracy.ts",
       "urls": [
@@ -20189,6 +20230,12 @@
       "urls": [
         "/acompanhamento-pedidos/:id",
         "/alteracoes-de-pedido"
+      ]
+    },
+    "useDecidirAmostra": {
+      "arquivo": "src/hooks/orders/useAmostraOrcamento.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useDecidirCancelamento": {
@@ -21366,6 +21413,12 @@
       "arquivo": "src/hooks/bi/useIndustryTrends.ts",
       "urls": [
         "/ferramentas/bi"
+      ]
+    },
+    "useIniciarEnvioAmostra": {
+      "arquivo": "src/hooks/orders/useAmostraOrcamento.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useInitiateCall": {
@@ -23062,6 +23115,12 @@
       "urls": [
         "/engagement/dialer",
         "/sdr"
+      ]
+    },
+    "useRegistrarAmostra": {
+      "arquivo": "src/hooks/orders/useAmostraOrcamento.ts",
+      "urls": [
+        "/acompanhamento-pedidos/:id"
       ]
     },
     "useRegistrarEventoSeguranca": {
@@ -25119,6 +25178,7 @@
       "urls": [
         "/abm",
         "/acesso-negado",
+        "/acompanhamento-pedidos/:id",
         "/admin",
         "/admin/analise-credito",
         "/admin/conexoes",
