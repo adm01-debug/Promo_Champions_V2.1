@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2026-12-31. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2027-01-01. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -1429,7 +1429,7 @@ BEGIN
         client_name,
         date_trunc(%L, MIN(created_at)) AS first_period
       FROM private.sales_visiveis
-      WHERE deal_status = 'completed'
+      WHERE status = 'completed'
       GROUP BY client_name
     ),
     activity AS (
@@ -1439,7 +1439,7 @@ BEGIN
         s.client_name
       FROM cohorts c
       JOIN private.sales_visiveis s ON s.client_name = c.client_name
-      WHERE s.deal_status = 'completed'
+      WHERE s.status = 'completed'
     ),
     cohort_size AS (
       SELECT first_period, COUNT(DISTINCT client_name)::INT AS total
@@ -1458,6 +1458,7 @@ BEGIN
   $f$, _trunc, _trunc, _trunc) USING _periods;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION private.compute_customer_health_v2(_account_id uuid)
  RETURNS TABLE(account_id uuid, health_score integer, ticket_factor integer, nps_factor integer, csat_factor integer, usage_factor integer, renewal_factor integer, recommended_action text)
  LANGUAGE plpgsql
@@ -3761,10 +3762,7 @@ BEGIN
   IF v_empresa IS NULL THEN v_falta := v_falta || 'razao_social'::text; END IF;
   IF v_cnpj IS NULL THEN v_falta := v_falta || 'cnpj'::text; END IF;
   IF o.prazo_prometido IS NULL THEN v_falta := v_falta || 'prazo'::text; END IF;
-  -- Regra do dono (DD-20): pedido novo so formaliza com a data do evento ou com a marca "sem evento":
-  -- e ela que abre a conta do prazo e chega a logistica. No tipo evento a marca nao dispensa a data:
-  -- o contrato do pedido.formalizado@2 a exige e o validador nao cruza campos.
-  IF o.data_evento IS NULL AND (v_tipo = 'evento' OR NOT o.sem_evento) THEN v_falta := v_falta || 'data_evento'::text; END IF;
+  IF v_tipo = 'evento' AND o.data_evento IS NULL THEN v_falta := v_falta || 'data_evento'::text; END IF;
   IF v_n = 0 THEN v_falta := v_falta || 'itens'::text; END IF;
   IF v_sem_produto > 0 THEN v_falta := v_falta || 'item_sem_produto'::text; END IF;
   IF v_sem_fornec > 0 THEN v_falta := v_falta || 'fornecimento'::text; END IF;
@@ -3827,6 +3825,7 @@ BEGIN
       'itens', v_itens)));
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION private.pedido_formalizado_publicar(p_order_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -6295,7 +6294,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND deal_status = 'completed';
+              AND (status = 'won' OR status = 'completed');
               
         ELSIF bet_record.bet_type = 'revenue' THEN
             SELECT COALESCE(SUM(amount), 0) INTO progress_val 
@@ -6303,7 +6302,7 @@ BEGIN
             WHERE salesperson_id = bet_record.salesperson_id 
               AND created_at >= bet_record.created_at 
               AND created_at <= bet_record.ends_at
-              AND deal_status = 'completed';
+              AND (status = 'won' OR status = 'completed');
               
         ELSIF bet_record.bet_type = 'calls' THEN
             SELECT COUNT(*) INTO progress_val 
@@ -6364,6 +6363,7 @@ BEGIN
     END LOOP;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION private.update_territory_conquests()
  RETURNS void
  LANGUAGE plpgsql
@@ -9484,7 +9484,9 @@ BEGIN
                 NEW.amount,
                 'sale'
             );
-            PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
+            -- NOTE: salespeople.available_spins does not exist in this schema;
+            -- prize-wheel-spin reward is disabled here until that reward
+            -- mechanism is (re)wired to an actual column/table.
         END IF;
     ELSIF TG_TABLE_NAME = 'sales_battles' THEN
         IF NEW.status = 'completed' AND NEW.winner_id IS NOT NULL THEN
@@ -9495,13 +9497,17 @@ BEGIN
                 'Venceu a batalha: ' || NEW.title,
                 'achievement'
             );
-            -- XP e giros de batalha: private.premiar_vencedor_da_batalha.
+            -- NOTE: salespeople.xp / available_spins do not exist in this schema;
+            -- XP + spin reward is disabled here until that reward mechanism is
+            -- (re)wired to an actual column/table (e.g. xp_transactions, as
+            -- private.handle_performance_update already does for bets).
         END IF;
     END IF;
 
     RETURN NEW;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.award_bonus_if_eligible(_bonus_id uuid, _computed_amount numeric, _bonus_kind text)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -16547,10 +16553,10 @@ BEGIN
     END IF;
   END IF;
   IF v_sale_id IS NULL THEN
-    INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id, category)
+    INSERT INTO public.sales (client_name, product_name, amount, salesperson_id, status, source, client_id, territory_id)
     VALUES (v_quote.client_name, LEFT(COALESCE(v_product_desc, v_quote.title), 500),
             v_quote.total_value, v_quote.created_by, 'won', 'quote_conversion', v_quote.client_id,
-            v_territory_id, 'brindes')
+            v_territory_id)
     RETURNING id INTO v_sale_id;
   END IF;
 
@@ -16633,6 +16639,7 @@ BEGIN
     'reused_order', v_reused_order, 'idempotent', false);
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.fn_cron_expected_interval(_schedule text)
  RETURNS interval
  LANGUAGE sql
@@ -19039,18 +19046,18 @@ CREATE OR REPLACE FUNCTION public.handle_stock_management()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('completed', 'won', 'closed')
+    IF NEW.status IN ('won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
             updated_at = now()
         WHERE id = NEW.product_id;
     ELSIF TG_OP = 'UPDATE'
-          AND OLD.status IN ('completed', 'won', 'closed')
-          AND NEW.status NOT IN ('completed', 'won', 'closed')
+          AND OLD.status IN ('won', 'closed')
+          AND NEW.status NOT IN ('won', 'closed')
           AND COALESCE(OLD.stock_reduced, false)
           AND OLD.product_id IS NOT NULL THEN
         UPDATE public.products
@@ -19062,16 +19069,12 @@ BEGIN
         -- Libera a marca para que uma eventual reabertura da venda volte a
         -- debitar. Este trigger e AFTER e uma atribuicao em NEW nao persiste,
         -- entao a coluna e gravada pelo proprio UPDATE.
-        -- So quando a unidade voltou de fato: a funcao roda com a RLS de quem
-        -- editou e vendedor nao atualiza products (0 linhas, sem erro). Limpar a
-        -- marca nesse caso faria a reabertura baixar uma segunda unidade.
-        IF FOUND THEN
-            UPDATE public.sales SET stock_reduced = FALSE WHERE id = NEW.id;
-        END IF;
+        UPDATE public.sales SET stock_reduced = FALSE WHERE id = NEW.id;
     END IF;
     RETURN NEW;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.handle_stock_on_sale()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -20272,18 +20275,10 @@ BEGIN
             SET current_streak = current_streak + 1,
                 last_sale_date = CURRENT_DATE,
                 longest_streak = GREATEST(longest_streak, current_streak + 1)
-            WHERE salesperson_id = NEW.salesperson_id
-              AND last_sale_date = CURRENT_DATE - 1
-            RETURNING current_streak INTO v_current_streak;
-
-            IF v_current_streak % 7 = 0 THEN
-                PERFORM private.creditar_giro(
-                    NEW.salesperson_id,
-                    'sequencia',
-                    NEW.salesperson_id::text || ':' || to_char(CURRENT_DATE, 'YYYY-MM-DD'),
-                    1
-                );
-            END IF;
+            WHERE salesperson_id = NEW.salesperson_id;
+            -- NOTE: salespeople.available_spins does not exist in this schema;
+            -- the 7-day-streak spin reward is disabled here until that reward
+            -- mechanism is (re)wired to an actual column/table.
         ELSIF v_last_date = CURRENT_DATE THEN
             NULL; -- already logged today, nothing to change
         ELSE
@@ -20297,6 +20292,7 @@ BEGIN
     RETURN NEW;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.manage_stock_on_sale()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -20304,10 +20300,10 @@ CREATE OR REPLACE FUNCTION public.manage_stock_on_sale()
  SET search_path TO 'public'
 AS $function$
 BEGIN
-    IF NEW.status IN ('completed', 'won', 'closed')
+    IF NEW.status IN ('won', 'closed')
        AND NOT COALESCE(NEW.stock_reduced, false)
        AND NEW.product_id IS NOT NULL
-       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('completed', 'won', 'closed')) THEN
+       AND (TG_OP = 'INSERT' OR OLD.status NOT IN ('won', 'closed')) THEN
         UPDATE public.products
         SET stock_quantity = GREATEST(0, COALESCE(stock_quantity, 0) - 1),
             sales_count = COALESCE(sales_count, 0) + 1,
@@ -20319,6 +20315,7 @@ BEGIN
     RETURN NEW;
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.manual_xp_adjustment(_user_id uuid, _amount integer, _reason text)
  RETURNS uuid
  LANGUAGE plpgsql
@@ -21878,8 +21875,6 @@ DECLARE
   o        public.orders%ROWTYPE;
   v_cnpj   text := NULLIF(btrim(COALESCE(p_dados->>'cnpj', '')), '');
   v_tipo   text := NULLIF(btrim(COALESCE(p_dados->>'tipo', '')), '');
-  v_data_evento date;
-  v_sem_evento  boolean;
 BEGIN
   IF NOT private.pedido_setores_pode(p_order_id) THEN
     RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
@@ -21909,22 +21904,6 @@ BEGIN
   IF jsonb_typeof(p_dados->'entregas') = 'array' AND jsonb_array_length(p_dados->'entregas') > 20 THEN
     RAISE EXCEPTION '[ENTREGAS_DEMAIS] Um pedido aceita ate 20 enderecos.' USING ERRCODE = 'check_violation';
   END IF;
-  IF NULLIF(btrim(COALESCE(p_dados->>'data_evento', '')), '') IS NOT NULL THEN
-    BEGIN
-      v_data_evento := (p_dados->>'data_evento')::date;
-    EXCEPTION WHEN OTHERS THEN
-      RAISE EXCEPTION '[DATA_DO_EVENTO_INVALIDA] Confira a data do evento.' USING ERRCODE = 'check_violation';
-    END;
-    IF v_data_evento < current_date THEN
-      RAISE EXCEPTION '[DATA_DO_EVENTO_PASSADA] A data do evento do cliente ja passou.' USING ERRCODE = 'check_violation';
-    END IF;
-  END IF;
-  IF p_dados ? 'sem_evento' THEN
-    IF jsonb_typeof(p_dados->'sem_evento') <> 'boolean' THEN
-      RAISE EXCEPTION '[SEM_EVENTO_INVALIDO] Diga sim ou nao a marca de pedido sem evento.' USING ERRCODE = 'check_violation';
-    END IF;
-    v_sem_evento := (p_dados->>'sem_evento')::boolean;
-  END IF;
 
   UPDATE public.orders SET
     tipo_pedido = COALESCE(v_tipo, tipo_pedido),
@@ -21932,10 +21911,6 @@ BEGIN
     cliente_cnpj = CASE WHEN p_dados ? 'cnpj' THEN private.cnpj_limpo(v_cnpj) ELSE cliente_cnpj END,
     cliente_inscricao_estadual = CASE WHEN p_dados ? 'inscricao_estadual' THEN left(NULLIF(btrim(p_dados->>'inscricao_estadual'), ''), 30) ELSE cliente_inscricao_estadual END,
     condicao_pagamento = CASE WHEN p_dados ? 'condicao_pagamento' THEN left(NULLIF(btrim(p_dados->>'condicao_pagamento'), ''), 300) ELSE condicao_pagamento END,
-    -- A data do evento vence a marca: com data, o pedido tem evento.
-    data_evento = COALESCE(v_data_evento, data_evento),
-    sem_evento = CASE WHEN v_data_evento IS NOT NULL OR data_evento IS NOT NULL THEN false
-                      ELSE COALESCE(v_sem_evento, sem_evento) END,
     entregas = CASE WHEN jsonb_typeof(p_dados->'entregas') = 'array'
                     THEN NULLIF(private.entregas_limpas(p_dados->'entregas'), '[]'::jsonb) ELSE entregas END
   WHERE id = p_order_id;
@@ -21967,6 +21942,7 @@ BEGIN
   RETURN public.pedido_setores_ler(p_order_id);
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.pedido_setores_ler(p_order_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -21992,8 +21968,6 @@ BEGIN
     'enviado_em', v_enviado,
     'faltas', p->'faltas',
     'tipo', p->'dados'->>'tipo',
-    'data_evento', o.data_evento,
-    'sem_evento', o.sem_evento,
     'pagamento', COALESCE(p->'dados'->'pagamento', '{}'::jsonb),
     'razao_social', p->'dados'->'cliente'->>'razao_social',
     'cnpj', p->'dados'->'cliente'->>'cnpj',
@@ -22007,6 +21981,7 @@ BEGIN
                          FROM public.order_items i WHERE i.order_id = o.id AND NOT i.eh_frete), '[]'::jsonb));
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.pick_step_variant(_step_id uuid)
  RETURNS TABLE(variant_id uuid, label text, subject text, body text)
  LANGUAGE plpgsql
@@ -25036,94 +25011,92 @@ CREATE OR REPLACE FUNCTION public.sync_battle_score()
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public', 'pg_temp'
-AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND deal_status = 'completed' AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
+AS $function$ DECLARE v_battle_id UUID; v_metric TEXT; v_score NUMERIC; BEGIN FOR v_battle_id, v_metric IN SELECT b.id, b.metric FROM public.sales_battles b JOIN public.battle_participants p ON p.battle_id = b.id WHERE b.status = 'active' AND p.salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (b.starts_at <= NOW() AND b.ends_at >= NOW()) LOOP v_score := 0; IF v_metric = 'revenue' THEN SELECT COALESCE(SUM(amount), 0) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'deals' THEN SELECT COUNT(*) INTO v_score FROM private.sales_reais WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND (status = 'won' OR status = 'completed') AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'calls' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'call' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); ELSIF v_metric = 'meetings' THEN SELECT COUNT(*) INTO v_score FROM public.activities WHERE salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id) AND activity_type = 'meeting' AND deleted_at IS NULL AND created_at >= (SELECT starts_at FROM public.sales_battles WHERE id = v_battle_id); END IF; UPDATE public.battle_participants SET current_score = v_score WHERE battle_id = v_battle_id AND salesperson_id = COALESCE(NEW.salesperson_id, OLD.salesperson_id); END LOOP; RETURN NEW; END; $function$;
 
-CREATE OR REPLACE FUNCTION private.handle_performance_update()
- RETURNS trigger
+CREATE OR REPLACE FUNCTION public.sync_challenge_progress(p_salesperson_id uuid DEFAULT NULL::uuid)
+ RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $function$
 DECLARE
-    v_bet RECORD;
-    v_xp_change INTEGER;
+  v_scope uuid[];
+  v_sp uuid;
+  v_challenge record;
+  v_val integer;
+  v_done boolean;
+  v_upserts integer := 0;
 BEGIN
-    -- Only process active bets for the salesperson involved
-    FOR v_bet IN 
-        SELECT * FROM public.performance_bets 
-        WHERE status = 'active' 
-        AND salesperson_id = NEW.salesperson_id
-    LOOP
-        -- Calculate current progress for this specific bet
-        IF v_bet.bet_type = 'deals' THEN
-            SELECT COUNT(*) INTO v_bet.current_value 
-            FROM private.sales_reais 
-            WHERE salesperson_id = v_bet.salesperson_id 
-              AND created_at >= v_bet.created_at 
-              AND created_at <= v_bet.ends_at
-              AND deal_status = 'completed';
-              
-        ELSIF v_bet.bet_type = 'revenue' THEN
-            SELECT COALESCE(SUM(amount), 0) INTO v_bet.current_value 
-            FROM private.sales_reais 
-            WHERE salesperson_id = v_bet.salesperson_id 
-              AND created_at >= v_bet.created_at 
-              AND created_at <= v_bet.ends_at
-              AND deal_status = 'completed';
-              
-        ELSIF v_bet.bet_type = 'calls' THEN
-            SELECT COUNT(*) INTO v_bet.current_value 
-            FROM public.activities 
-            WHERE salesperson_id = v_bet.salesperson_id 
-              AND created_at >= v_bet.created_at 
-              AND created_at <= v_bet.ends_at
-              AND activity_type = 'call'
-              AND deleted_at IS NULL;
-              
-        ELSIF v_bet.bet_type = 'meetings' THEN
-            SELECT COUNT(*) INTO v_bet.current_value 
-            FROM public.activities 
-            WHERE salesperson_id = v_bet.salesperson_id 
-              AND created_at >= v_bet.created_at 
-              AND created_at <= v_bet.ends_at
-              AND activity_type = 'meeting'
-              AND deleted_at IS NULL;
-              
-        ELSIF v_bet.bet_type = 'activities' THEN
-            SELECT COUNT(*) INTO v_bet.current_value 
-            FROM public.activities 
-            WHERE salesperson_id = v_bet.salesperson_id 
-              AND created_at >= v_bet.created_at 
-              AND created_at <= v_bet.ends_at
-              AND deleted_at IS NULL;
-        END IF;
+  IF auth.uid() IS NOT NULL AND auth.role() <> 'service_role' THEN
+    -- Cliente: só o próprio vendedor (admin/manager pode apontar outro).
+    v_sp := public.get_current_salesperson_id();
+    IF v_sp IS NULL THEN
+      RAISE EXCEPTION 'Perfil comercial não encontrado' USING ERRCODE = 'P0001';
+    END IF;
+    IF p_salesperson_id IS NOT NULL
+       AND p_salesperson_id <> v_sp
+       AND NOT public.is_admin_or_manager(auth.uid()) THEN
+      RAISE EXCEPTION 'forbidden: só o próprio progresso pode ser sincronizado';
+    END IF;
+    v_scope := ARRAY[COALESCE(p_salesperson_id, v_sp)];
+  END IF;
+  -- service_role / cron (auth.uid() NULL): p_salesperson_id NULL → todos.
 
-        -- Update the current value and check status
-        IF v_bet.current_value >= v_bet.target_value THEN
-            -- Bet Won
-            v_xp_change := (v_bet.xp_wagered * v_bet.xp_multiplier)::INTEGER;
-            
-            UPDATE public.performance_bets 
-            SET current_value = v_bet.current_value,
-                status = 'won', 
-                resolved_at = now(),
-                updated_at = now()
-            WHERE id = v_bet.id;
-            
-            -- Award XP (xp_history → trigger sync_total_xp atualiza salesperson_xp)
-            INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
-            VALUES (v_bet.salesperson_id, v_xp_change, 'bet_won', v_bet.id::text, 'Vitória em Aposta: ' || COALESCE(v_bet.description, ''));
-        ELSE
-            UPDATE public.performance_bets 
-            SET current_value = v_bet.current_value,
-                updated_at = now()
-            WHERE id = v_bet.id;
-        END IF;
+  FOR v_sp IN
+    SELECT id FROM public.salespeople
+     WHERE v_scope IS NULL OR id = ANY (v_scope)
+  LOOP
+    -- Semanais: desafios ativos cuja janela cobre hoje.
+    FOR v_challenge IN
+      SELECT id, challenge_type, target_value, start_date, end_date
+        FROM public.weekly_challenges
+       WHERE is_active
+         AND CURRENT_DATE BETWEEN start_date AND end_date
+    LOOP
+      v_val := public.compute_challenge_progress_value(
+        v_sp, v_challenge.challenge_type, v_challenge.start_date, v_challenge.end_date);
+      v_done := v_val >= v_challenge.target_value;
+
+      INSERT INTO public.challenge_progress
+        (challenge_id, salesperson_id, current_value, completed_at)
+      VALUES (v_challenge.id, v_sp, v_val, CASE WHEN v_done THEN now() ELSE NULL END)
+      ON CONFLICT (challenge_id, salesperson_id) DO UPDATE
+        SET current_value = EXCLUDED.current_value,
+            completed_at = COALESCE(
+              challenge_progress.completed_at, EXCLUDED.completed_at),
+            updated_at = now();
+
+      v_upserts := v_upserts + 1;
     END LOOP;
-    
-    RETURN NEW;
+
+    -- Diários: desafios ativos do dia.
+    FOR v_challenge IN
+      SELECT id, challenge_type, target_value, challenge_date
+        FROM public.daily_challenges
+       WHERE is_active
+         AND challenge_date = CURRENT_DATE
+    LOOP
+      v_val := public.compute_challenge_progress_value(
+        v_sp, v_challenge.challenge_type, v_challenge.challenge_date, v_challenge.challenge_date);
+      v_done := v_val >= v_challenge.target_value;
+
+      INSERT INTO public.daily_challenge_progress
+        (challenge_id, salesperson_id, current_value, completed_at)
+      VALUES (v_challenge.id, v_sp, v_val, CASE WHEN v_done THEN now() ELSE NULL END)
+      ON CONFLICT (challenge_id, salesperson_id) DO UPDATE
+        SET current_value = EXCLUDED.current_value,
+            completed_at = COALESCE(
+              daily_challenge_progress.completed_at, EXCLUDED.completed_at),
+            updated_at = now();
+
+      v_upserts := v_upserts + 1;
+    END LOOP;
+  END LOOP;
+
+  RETURN jsonb_build_object('synced', v_upserts);
 END;
 $function$;
+
 CREATE OR REPLACE FUNCTION public.sync_combo_on_activity()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -28326,16 +28299,6 @@ CREATE TABLE IF NOT EXISTS private.destino_ligado (
     "destino" text not null primary key,
     "ligado_em" timestamp with time zone not null
 );
-CREATE TABLE IF NOT EXISTS private.giros_creditados (
-    "id" uuid default gen_random_uuid() not null,
-    "salesperson_id" uuid not null,
-    "origem" text not null,
-    "referencia" text not null,
-    "giros" integer not null,
-    "created_at" timestamp with time zone default now() not null,
-    "updated_at" timestamp with time zone default now() not null
-);
-
 CREATE TABLE IF NOT EXISTS private.marca_de_teste_aplicada (
     "tabela" text not null,
     "registro" uuid not null,
@@ -38780,35 +38743,6 @@ AS $function$
           AND NOT EXISTS (SELECT 1 FROM public.user_roles r WHERE r.user_id = p_uid AND r.role::text <> 'salesperson'))
 $function$;
 
-CREATE OR REPLACE FUNCTION private.creditar_giro(p_salesperson_id uuid, p_origem text, p_referencia text, p_giros integer)
- RETURNS boolean
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  IF p_salesperson_id IS NULL THEN
-    RETURN false;
-  END IF;
-
-  INSERT INTO private.giros_creditados (salesperson_id, origem, referencia, giros)
-  VALUES (p_salesperson_id, p_origem, p_referencia, p_giros)
-  ON CONFLICT (origem, referencia) DO NOTHING;
-
-  IF NOT FOUND THEN
-    RETURN false;
-  END IF;
-
-  INSERT INTO public.available_spins (salesperson_id, spins_count, updated_at)
-  VALUES (p_salesperson_id, p_giros, now())
-  ON CONFLICT (salesperson_id)
-  DO UPDATE SET spins_count = available_spins.spins_count + EXCLUDED.spins_count, updated_at = now();
-
-  RETURN true;
-END;
-$function$;
-
-
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -41548,35 +41482,6 @@ CREATE OR REPLACE FUNCTION private.pode_definir_quem_grava(p_salesperson_id uuid
 AS $function$
   SELECT auth.uid() IS NOT NULL AND (private.pedido_cancelamento_ve(p_salesperson_id) OR 'compras' = ANY (private.alteracao_pedido_areas_de(auth.uid())))
 $function$;
-
-CREATE OR REPLACE FUNCTION private.premiar_vencedor_da_batalha()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  IF private.creditar_giro(NEW.winner_id, 'batalha', NEW.id::text, 2) AND NEW.xp_reward > 0 THEN
-    INSERT INTO public.xp_history (salesperson_id, xp_amount, source_type, source_id, description)
-    VALUES (NEW.winner_id, NEW.xp_reward, 'battle', NEW.id::text, 'Vitória na Batalha: ' || NEW.title);
-  END IF;
-  RETURN NEW;
-END;
-$function$;
-
-
-CREATE OR REPLACE FUNCTION private.premiar_venda_criada_como_ganha()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO 'public'
-AS $function$
-BEGIN
-  PERFORM private.creditar_giro(NEW.salesperson_id, 'venda', NEW.id::text, 1);
-  RETURN NEW;
-END;
-$function$;
-
 
 CREATE OR REPLACE FUNCTION private.progressive_goal_apply(p_salesperson_id uuid, p_delta numeric)
  RETURNS void
@@ -65554,10 +65459,6 @@ CREATE TRIGGER tr_notify_sale_victory AFTER UPDATE ON public.sales FOR EACH ROW 
 CREATE TRIGGER tr_on_sale_activation AFTER INSERT OR UPDATE OF status, is_first_sale ON public.sales FOR EACH ROW EXECUTE FUNCTION handle_client_activation();
 CREATE TRIGGER tr_performance_update_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
 CREATE TRIGGER tr_performance_update_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.handle_performance_update();
-CREATE TRIGGER tr_premia_batalha_concluida AFTER UPDATE OF status ON public.battles FOR EACH ROW WHEN ((new.status = 'completed'::text)) EXECUTE FUNCTION private.premiar_vencedor_da_batalha();
-
-CREATE TRIGGER tr_premia_venda_criada_como_ganha AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.premiar_venda_criada_como_ganha();
-
 CREATE TRIGGER tr_set_sdr_id BEFORE INSERT ON public.sales FOR EACH ROW EXECUTE FUNCTION set_sdr_id_on_insert();
 CREATE TRIGGER tr_sync_battle_score_activities AFTER INSERT OR UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION sync_battle_score();
 CREATE TRIGGER tr_sync_battle_score_sales AFTER INSERT OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION sync_battle_score();
@@ -65820,8 +65721,6 @@ CREATE TRIGGER update_enrollment_rules_updated_at BEFORE UPDATE ON public.cadenc
 CREATE TRIGGER update_feature_flags_updated_at BEFORE UPDATE ON public.feature_flags FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_follow_up_templates_updated_at BEFORE UPDATE ON public.follow_up_templates FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_follow_up_territory_rules_updated_at BEFORE UPDATE ON public.follow_up_territory_rules FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-CREATE TRIGGER update_giros_creditados_updated_at BEFORE UPDATE ON private.giros_creditados FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-
 CREATE TRIGGER update_icp_data_updated_at BEFORE UPDATE ON public.icp_data FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_inventory_levels_updated_at BEFORE UPDATE ON public.inventory_levels FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER update_ip_whitelist_updated_at BEFORE UPDATE ON public.ip_whitelist FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
