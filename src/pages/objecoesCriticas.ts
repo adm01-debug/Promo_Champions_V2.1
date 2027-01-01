@@ -25,6 +25,13 @@
 
 import { motivoCanonico } from '@/components/pipeline/motivoDePerda';
 
+/**
+ * Uma perda contada no relatório, venha de onde vier:
+ *  * `sales.loss_reason`  — cartão perdido, com ou sem orçamento ligado;
+ *  * `quotes.rejection_reason` — orçamento rejeitado/expirado **sem venda
+ *    ligada** (sale_id nulo). Sem esta segunda fonte, a perda do orçamento
+ *    que nunca chegou a virar venda desaparecia do painel (E390).
+ */
 export interface VendaPerdida {
   loss_reason: string | null;
   competitor_name: string | null;
