@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS private.singu_responsavel_aplicado (
   aplicado_em             timestamptz NOT NULL DEFAULT now()
 );
 REVOKE ALL ON private.singu_responsavel_aplicado FROM PUBLIC, anon, authenticated;
+ALTER TABLE private.singu_responsavel_aplicado ENABLE ROW LEVEL SECURITY;
 COMMENT ON TABLE private.singu_responsavel_aplicado IS 'Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.';
 
 CREATE TABLE IF NOT EXISTS private.singu_responsavel_pendente (
@@ -54,6 +55,7 @@ CREATE TABLE IF NOT EXISTS private.singu_responsavel_pendente (
   PRIMARY KEY (evento_id, singu_empresa_id, motivo)
 );
 REVOKE ALL ON private.singu_responsavel_pendente FROM PUBLIC, anon, authenticated;
+ALTER TABLE private.singu_responsavel_pendente ENABLE ROW LEVEL SECURITY;
 COMMENT ON TABLE private.singu_responsavel_pendente IS 'Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.';
 CREATE OR REPLACE FUNCTION private.singu_vendedor_por_responsavel(p_responsavel text)
  RETURNS uuid

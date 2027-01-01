@@ -381,6 +381,12 @@ remote_checks() {
   psql "$SUPABASE_DB_URL" --single-transaction -v ON_ERROR_STOP=1 \
     -f supabase/tests/credenciais_grants_diagnostics.sql || rc=1
 
+  # Etapa 263: a carteira do cliente segue o responsavel que o Singu define, e
+  # o pedido de qualquer site entra no vendedor da carteira. Roda em BEGIN/ROLLBACK e
+  # declara `-- pre-migration:` ate a 20270419000000 estar em producao.
+  echo "[sql-tests] remote — carteira_do_singu_assertions.sql (carteira segue o responsavel do Singu)"
+  remote_suite_psql carteira_do_singu_assertions.sql || rc=1
+
   return "$rc"
 }
 

@@ -34015,6 +34015,7 @@ ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_email_chec
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_aberta_por_check CHECK ((length(btrim(aberta_por)) >= 3));
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_motivo_check CHECK ((length(btrim(motivo)) >= 5));
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_prazo CHECK (((vale_ate > aberta_em) AND (vale_ate <= (aberta_em + '24:00:00'::interval))));
+ALTER TABLE ONLY private.singu_responsavel_pendente ADD CONSTRAINT singu_responsavel_pendente_motivo_check CHECK ((motivo = ANY (ARRAY['vendedor_desconhecido'::text, 'vendedor_inativo'::text, 'cliente_sem_vinculo'::text, 'cliente_ambiguo'::text, 'evento_invalido'::text])));
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.account_contacts ADD CONSTRAINT account_contacts_buying_role_check CHECK ((buying_role = ANY (ARRAY['decision_maker'::text, 'champion'::text, 'influencer'::text, 'blocker'::text, 'user'::text, 'technical'::text])));
@@ -34552,6 +34553,7 @@ ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_registrado
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY private.progressive_goal_sales ADD CONSTRAINT progressive_goal_sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY private.vendedor_dp ADD CONSTRAINT vendedor_dp_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY private.singu_responsavel_aplicado ADD CONSTRAINT singu_responsavel_aplicado_vendedor_id_fkey FOREIGN KEY (vendedor_id) REFERENCES public.salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_experiment_id_fkey FOREIGN KEY (experiment_id) REFERENCES experiments(id) ON DELETE SET NULL;
@@ -66395,6 +66397,8 @@ ALTER TABLE IF EXISTS private.pedido_direcao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.pedido_teste_saida ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.territorios_antes_20270348 ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.singu_responsavel_aplicado ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.singu_responsavel_pendente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.ab_tests ENABLE ROW LEVEL SECURITY;
@@ -70419,7 +70423,7 @@ COMMENT ON VIEW private.quotes_visiveis IS 'Orcamentos que quem consulta pode ve
 COMMENT ON VIEW private.sales_reais IS 'Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui.';
 COMMENT ON VIEW private.sales_visiveis IS 'Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui.';
 COMMENT ON TABLE private.singu_responsavel_aplicado IS 'Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.';
-COMMENT ON TABLE private.singu_responsavel_pendente IS 'Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como esta ate alguem decidir.';
+COMMENT ON TABLE private.singu_responsavel_pendente IS 'Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.';
 COMMENT ON TABLE private.territorios_antes_20270348 IS 'Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar.';
 COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
