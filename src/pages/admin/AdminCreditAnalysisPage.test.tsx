@@ -7,6 +7,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const tables = vi.hoisted(() => ({
   orders: [] as Record<string, unknown>[],
   credit_outbox: [] as Record<string, unknown>[],
+  falha: null as Error | null,
 }));
 
 vi.mock('react-helmet-async', () => ({ Helmet: () => null }));
@@ -32,6 +33,9 @@ vi.mock('@/integrations/supabase/client', () => {
       limit: chain,
       not: chain,
       then: (resolve: (value: unknown) => unknown) => {
+        if (tables.falha) {
+          return Promise.resolve({ data: null, error: tables.falha }).then(resolve);
+        }
         const data =
           table === 'orders' && soIds
             ? tables.orders.map(o => ({ id: o.id }))
@@ -78,6 +82,17 @@ describe('AdminCreditAnalysisPage — fila de crédito da 1ª venda (#761)', () 
   beforeEach(() => {
     tables.orders = [];
     tables.credit_outbox = [];
+    tables.falha = null;
+  });
+
+  it('mostra erro na tela, e n?o fila vazia nem zero, quando a consulta falha (E442)', async () => {
+    tables.falha = new Error('permission denied for table orders');
+
+    renderPage();
+
+    expect(await screen.findByText(/Não foi possível carregar a fila/)).toBeTruthy();
+    expect(screen.getByText(/permission denied for table orders/)).toBeTruthy();
+    expect(screen.queryByText('Nenhum pedido aguardando análise de crédito.')).toBeNull();
   });
 
   it('lista pedido aguardando crédito com cliente, CNPJ e valor', async () => {
