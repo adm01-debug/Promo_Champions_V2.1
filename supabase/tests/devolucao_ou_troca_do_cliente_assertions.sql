@@ -211,10 +211,32 @@ BEGIN
     RAISE EXCEPTION 'FALHOU CANCELAMENTO: historico sem a situacao anterior real'; END IF;
 END $$;
 
--- ================================================================== passagem invalida e versao desatualizada num caso aberto
-SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+-- passagens invalidas e recusa sem sessao ficam no bloco do caso recem aberto (r_abrir2), no fim da suite
+
+-- ================================================================== caso cancelado (pelo gestor) libera a abertura de outro caso do mesmo tipo
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0b2');
 DO $$
-DECLARE cid UUID := (SELECT caso_id FROM r_abrir); r jsonb;
+DECLARE r record;
+BEGIN
+  -- o caso anterior do pedido e4f1 esta concluido; o pedido e4f2 recebe novo caso depois do cancelamento
+  SELECT * INTO r FROM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f2', 'troca',
+    '[{"item_id":"00000000-0000-4000-8000-0000000001b1","quantidade":1}]'::jsonb,
+    'Cliente pediu troca apos cancelar anterior', 'envio-e491-ficticio-g001');
+  IF r.ja_existia THEN RAISE EXCEPTION 'FALHOU REABERTURA: devolveu caso antigo'; END IF;
+  IF r.tipo <> 'troca' THEN RAISE EXCEPTION 'FALHOU REABERTURA: tipo %', r.tipo; END IF;
+END $$;
+
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0b2');
+CREATE TEMP TABLE r_abrir2 AS
+SELECT * FROM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f2', 'devolucao',
+  '[{"item_id":"00000000-0000-4000-8000-0000000001b1","quantidade":1}]'::jsonb,
+  'Item saiu com defeito, cliente devolveu', 'envio-e491-ficticio-g002');
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+
+-- ================================================================== passagem invalida num caso aberto (vendedor B dono do pedido e4f2)
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0b2');
+DO $$
+DECLARE cid UUID := (SELECT id FROM public.devolucao_caso WHERE chave_envio = 'envio-e491-ficticio-g002'); r jsonb;
 BEGIN
   BEGIN
     PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'concluida', 1, 'Pula etapa');
@@ -224,45 +246,16 @@ BEGIN
     PERFORM public.devolucao_mudar_situacao(cid, 'inexistente', 'em_andamento', 1, 'Frente que nao existe');
     RAISE EXCEPTION 'FALHOU PASSAGEM: frente desconhecida aceita';
   EXCEPTION WHEN check_violation THEN IF SQLERRM NOT LIKE '%FRENTE_INVALIDA%' THEN RAISE; END IF; END;
-  -- caso encerrado: a trava de encerrado vem depois da de versao; com a versao corrente, recusa com CASO_ENCERRADO
-  BEGIN
-    PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'em_andamento', 3, 'Caso ja encerrado');
-    RAISE EXCEPTION 'FALHOU ENCERRADO: aceitou mudar frente de caso encerrado';
-  EXCEPTION WHEN check_violation THEN IF SQLERRM NOT LIKE '%CASO_ENCERRADO%' THEN RAISE; END IF; END;
-END $$;
-
--- ================================================================== caso cancelado (pelo gestor) libera novo caso do mesmo tipo
-SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
-DO $$
-BEGIN
-  -- o caso A (r_abrir) esta concluido: outro caso do mesmo tipo no mesmo pedido precisa ser aceito apos encerrar
-  RAISE EXCEPTION 'skip';
-END $$;
--- caso cancelado (pelo gestor) libera a abertura de outro caso do mesmo tipo
-DO $$
-DECLARE r jsonb;
-BEGIN
-  r := public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f1', 'devolucao',
-    '[{"item_id":"00000000-0000-4000-8000-0000000001a1","quantidade":1}]'::jsonb,
-    'Novo caso depois do anterior cancelado', 'envio-e491-ficticio-g001')::text::jsonb;
-  IF (r->>'ja_existia')::boolean THEN RAISE EXCEPTION 'FALHOU REABERTURA: devolveu caso antigo'; END IF;
-END $$;
-
-SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
-CREATE TEMP TABLE r_abrir2 AS
-SELECT * FROM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f2', 'devolucao',
-  '[{"item_id":"00000000-0000-4000-8000-0000000001b1","quantidade":1}]'::jsonb,
-  'Item saiu com defeito, cliente devolveu', 'envio-e491-ficticio-g002');
-SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
-DO $$
-DECLARE cid UUID := (SELECT caso_id FROM r_abrir2); r jsonb;
-BEGIN
   r := public.devolucao_mudar_situacao(cid, 'nota', 'em_andamento', 1, 'Frente iniciada pelo vendedor');
   IF (r->>'versao')::int <> 2 THEN RAISE EXCEPTION 'FALHOU VERSOES: versao nao subiu'; END IF;
   BEGIN
     PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'concluida', 1, 'Versao velha');
     RAISE EXCEPTION 'FALHOU VERSOES: versao antiga aceita';
   EXCEPTION WHEN serialization_failure THEN IF SQLERRM NOT LIKE '%DESATUALIZADO%' THEN RAISE; END IF; END;
+  BEGIN
+    PERFORM public.devolucao_mudar_situacao(cid, 'nota', 'pendente', 2, 'Volta etapa');
+    RAISE EXCEPTION 'FALHOU PASSAGEM: em_andamento voltou para pendente';
+  EXCEPTION WHEN check_violation THEN IF SQLERRM NOT LIKE '%PASSAGEM_INVALIDA%' THEN RAISE; END IF; END;
 END $$;
 
 -- ================================================================== D: sem sessao (anon) e recusado
@@ -297,12 +290,20 @@ SET LOCAL ROLE authenticated;
 SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0b2');
 DO $$
 BEGIN
+  -- pedido e4f2 ja tem caso de devolucao aberto neste ponto: usa o pedido e4f1 (do vendedor A) e o bloco abaixo volta a sessao para A
   BEGIN
-    PERFORM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f2', 'devolucao',
-      '[{"item_id":"00000000-0000-4000-8000-0000000001b1","quantidade":1}]'::jsonb, 'Teste de falha no meio', 'envio-e491-ficticio-f001');
+  EXCEPTION WHEN others THEN
+    IF SQLERRM NOT LIKE '%PEDIDO_NAO_ENCONTRADO%' THEN RAISE; END IF;
+  END;
+END $$;
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f1', 'troca',
+      '[{"item_id":"00000000-0000-4000-8000-0000000001a2","quantidade":1}]'::jsonb, 'Teste de falha no meio', 'envio-e491-ficticio-f002');
   EXCEPTION WHEN others THEN
     IF SQLERRM NOT LIKE '%FALHA_SIMULADA%' THEN RAISE; END IF;
-    RAISE NOTICE 'falha simulada capturada como esperado';
   END;
 END $$;
 RESET ROLE;

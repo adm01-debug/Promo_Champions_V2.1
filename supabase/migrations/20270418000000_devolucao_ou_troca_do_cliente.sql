@@ -102,7 +102,7 @@ ALTER TABLE public.devolucao_item ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.devolucao_frente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.devolucao_historico ENABLE ROW LEVEL SECURITY;
 
-REVOKE ALL ON TABLE public.devolucao_caso, public.devolucao_item, public.devolucao_frente, public.devolucao_historico FROM PUBLIC, anon;
+REVOKE ALL ON TABLE public.devolucao_caso, public.devolucao_item, public.devolucao_frente, public.devolucao_historico FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON TABLE public.devolucao_caso, public.devolucao_item, public.devolucao_frente, public.devolucao_historico TO authenticated;
 
 CREATE POLICY "Vendedor dono ou gestao le o caso de devolucao"
