@@ -96,7 +96,7 @@ BEGIN
     ELSE 'O aviso de responsavel do Singu nao pode ser aplicado. A carteira ficou como estava.'
   END;
   INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
-  SELECT r.user_id, 'singu_responsavel_pendente', 'comercial', 'high',
+  SELECT r.user_id, 'singu_responsavel_pendente', 'sales', 'high',
          'O Singu trocou o responsavel por uma empresa e o Champions nao conseguiu aplicar',
          v_corpo, '/crm/clientes?pendencia=singu',
          jsonb_build_object('singu_empresa_id', p_empresa, 'singu_responsavel_id', p_responsavel, 'motivo', p_motivo)
@@ -134,9 +134,13 @@ DECLARE
   v_fone    text;
   v_email   text;
 BEGIN
-  SELECT count(*), min(c.id) INTO v_n, v_cliente
-    FROM public.clients c
+  SELECT count(*) INTO v_n FROM public.clients c
    WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL;
+  IF v_n >= 1 THEN
+    SELECT c.id INTO v_cliente FROM public.clients c
+     WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL
+     ORDER BY c.id LIMIT 1;
+  END IF;
 
   -- Cliente ainda sem vinculo com o Singu: casa por telefone ou e-mail, SOMENTE
   -- se houver um unico candidato. Zero ou varios: nao vincula, fica pendencia.
@@ -144,11 +148,18 @@ BEGIN
     v_fone := nullif(regexp_replace(coalesce(p_telefone, ''), '[^0-9]', '', 'g'), '');
     v_email := lower(nullif(btrim(coalesce(p_email, '')), ''));
     IF v_fone IS NOT NULL OR v_email IS NOT NULL THEN
-      SELECT count(*), min(c.id) INTO v_n, v_cliente
+      SELECT count(*) INTO v_n
         FROM public.clients c
        WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
          AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
            OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email));
+      IF v_n = 1 THEN
+        SELECT c.id INTO v_cliente FROM public.clients c
+         WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+           AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+             OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email))
+         LIMIT 1;
+      END IF;
       IF v_n > 1 THEN
         INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
         VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
@@ -520,7 +531,7 @@ BEGIN
   END IF;
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
-
+  IF NOT FOUND THEN\n    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Or?amento n?o encontrado' USING ERRCODE = 'P0002';\n  END IF;\n
   -- E263: o vendedor do pedido e o da CARTA (carteira ativa do cliente), venha o
   -- pedido de qualquer site, inclusive Sicoob. So o created_by do orcamento nao e
   -- dono do pedido: quem manda e o responsavel definido no Singu.
@@ -702,3 +713,5 @@ BEGIN
     'reused_order', v_reused_order, 'idempotent', false);
 END;
 $function$;
+
+COMMIT;
