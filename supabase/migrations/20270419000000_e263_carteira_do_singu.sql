@@ -548,9 +548,6 @@ BEGIN
      AND cp.deleted_at IS NULL
    ORDER BY cp.assigned_at DESC, cp.id DESC
    LIMIT 1;
-  IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
-  END IF;
 
   -- Ja convertido. Ter venda ligada nao basta: o orcamento que vem do Gifts ja nasce com a
   -- venda do funil, e o pedido dele so e confirmado aqui.
@@ -651,7 +648,7 @@ BEGIN
            total    = v_quote.total_value,
            subtotal = COALESCE(v_quote.subtotal, v_quote.total_value),
            user_id  = COALESCE(user_id, v_caller),
-           salesperson_id = COALESCE(v_vend_carteira, v_quote.created_by),
+           salesperson_id = COALESCE(v_vend_carteira, salesperson_id, v_quote.created_by),
            metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
              'sale_id', v_sale_id,
              'converted_by', v_caller,
