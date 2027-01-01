@@ -24,13 +24,35 @@ export function useVendasPerdidas(dias = 90) {
         .gte('closed_at', desde)
         .limit(1000);
       if (error) throw error;
-      return (data ?? []).map(v => ({
+      const daVenda = (data ?? []).map(v => ({
         loss_reason: v.loss_reason,
         competitor_name: v.competitor_name,
         // `closed_at` é a data da perda; `created_at` só entra quando a venda
         // foi importada já perdida e nunca recebeu closed_at.
         data: v.closed_at ?? v.created_at,
       }));
+
+      // Orcamento perdido SEM venda ligada (E390): sale_id nulo, entao
+      // `sync_quote_to_sale_status` nao tem onde gravar `sales.loss_reason` e a
+      // perda so existe em `quotes`. Sem esta consulta o motivo some do painel.
+      const { data: orcamentos, error: erroOrcamentos } = await supabase
+        .from('quotes')
+        .select('rejection_reason, rejected_at, created_at')
+        .in('status', ['rejected', 'expired'])
+        .is('sale_id', null)
+        .is('deleted_at', null)
+        .gte('created_at', desde)
+        .limit(1000);
+      if (erroOrcamentos) throw erroOrcamentos;
+
+      return [
+        ...daVenda,
+        ...(orcamentos ?? []).map(q => ({
+          loss_reason: q.rejection_reason,
+          competitor_name: null,
+          data: q.rejected_at ?? q.created_at,
+        })),
+      ];
     },
     staleTime: 5 * 60_000,
   });

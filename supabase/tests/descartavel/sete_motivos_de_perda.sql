@@ -73,5 +73,32 @@ DO $$ BEGIN
     RAISE EXCEPTION 'orcamento vencido saiu sem motivo';
   END IF;
 END $$;
+-- Orcamento perdido SEM venda ligada: a perda so existe em quotes. E o que o
+-- relatorio (useVendasPerdidas) passou a ler depois da E390. As duas linhas
+-- abaixo provam que sem venda nao ha copia em sales e que o motivo fica no
+-- orcamento, para o relatorio conseguir agrupar.
+SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
+INSERT INTO public.quotes (id, client_name, title, total_value, status, created_by) VALUES
+  ('d0000000-0000-4000-8000-000000000021', 'Sem venda', 'orfa rejeitada', 900, 'sent',
+   'b0000000-0000-4000-8000-000000000001'),
+  ('d0000000-0000-4000-8000-000000000022', 'Sem venda', 'orfa vencida', 900, 'sent',
+   'b0000000-0000-4000-8000-000000000001');
+UPDATE public.quotes SET status = 'rejected', rejection_reason = 'Perdeu para concorrente'
+ WHERE id = 'd0000000-0000-4000-8000-000000000021';
+UPDATE public.quotes SET status = 'expired'
+ WHERE id = 'd0000000-0000-4000-8000-000000000022';
+DO $$ BEGIN
+  IF (SELECT count(*) FROM public.quotes
+       WHERE id IN ('d0000000-0000-4000-8000-000000000021','d0000000-0000-4000-8000-000000000022')
+         AND sale_id IS NOT NULL) <> 0 THEN
+    RAISE EXCEPTION 'orcamento orfao ganhou venda';
+  END IF;
+  IF (SELECT string_agg(rejection_reason, ',' ORDER BY id) FROM public.quotes
+       WHERE id IN ('d0000000-0000-4000-8000-000000000021','d0000000-0000-4000-8000-000000000022'))
+     IS DISTINCT FROM 'Perdeu para concorrente,Sem resposta' THEN
+    RAISE EXCEPTION 'motivo do orcamento orfao nao ficou gravado';
+  END IF;
+END $$;
+
 DO $$ BEGIN RAISE NOTICE 'OK sete_motivos_de_perda'; END $$;
 ROLLBACK;
