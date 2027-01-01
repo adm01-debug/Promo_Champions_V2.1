@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `968be4bb0f` · branch `main` · 2026-12-31 23:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed86217749` · branch `main` · 2027-01-01 01:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -320,7 +320,7 @@
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
-## Onde o RLS é IGNORADO (service_role) — 569 arquivo(s)
+## Onde o RLS é IGNORADO (service_role) — 570 arquivo(s)
 
 - `scripts/ai-context/cenarios.mjs`
 - `scripts/ai-context/gerar.unit.mjs`
@@ -472,7 +472,7 @@
 - `supabase/functions/receive-credit-decision/condicoes_do_financeiro_test.ts`
 - `supabase/functions/receive-credit-decision/index.ts`
 - `supabase/functions/receive-design-sync/index.ts`
-- … +419 (lista completa em `context.json`)
+- … +420 (lista completa em `context.json`)
 
 ## Funções SQL `SECURITY DEFINER` (rodam com privilégio do dono, ignoram RLS)
 
@@ -1245,8 +1245,8 @@ Middleware matcher (Next.js): nenhum
 | grant | anon, authenticated | all | `resultado` |
 | grant | anon, authenticated | execute | `get_embedded_report_by_token`, `get_current_salesperson_id`, `is_admin_or_manager`, `is_admin_or_manager`, `get_current_salesperson_id`, `indicadores_360_champions`, `pg_temp` |
 | grant | anon, authenticated | select | `race_spectator_view`, `mv_competitive_ranking`, `race_spectator_view` |
-| grant | anon, authenticated, service_role | all | `r` |
-| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir`, `pg_temp.tenta` |
+| grant | anon, authenticated, service_role | all | `r`, `r` |
+| grant | anon, authenticated, service_role | execute | `get_login_lockout_status`, `record_failed_login_attempt`, `get_login_lockout_status`, `get_login_lockout_status`, `get_login_lockout_status`, `conta_conferir`, `pg_temp.tenta`, `pg_temp.tenta` |
 | grant | authenticated | all | `ids`, `resposta` |
 | grant | authenticated | execute | `compute_cohort_retention`, `get_semantic_coverage`, `mark_entity_for_reindex`, `auto_promote_sequence_winners`, `get_bulk_job_summary`, `get_client_purchase_heatmap`, `get_purchase_intelligence_summary`, `finalize_race_season`, `snapshot_race_daily`, `register_race_daily_checkin`, `log_audit_event`, `get_current_salesperson_id`, `has_role`, `is_admin_or_manager`, `public` … +499 |
 | grant | authenticated | insert | `email_opt_outs` |

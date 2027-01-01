@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `968be4bb0f` · branch `main` · 2026-12-31 23:42 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `ed86217749` · branch `main` · 2027-01-01 01:07 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -5172,7 +5172,7 @@ _nenhum item encontrado_
 | `manager` | `supabase/migrations/20270348000000_telas_mostram_so_dado_real_e_chave_de_demonstracao.sql` |
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 
-## K. Testes como especificação (5338 testes em 724 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5339 testes em 724 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5384,6 +5384,7 @@ _nenhum item encontrado_
 | `src/hooks/salesRealtimeUtils.test.ts` | 8 | awardSaleXP quando o servidor creditou primeiro · recupera o XP da venda em vez de devolver null · detecta a subida de nível pelo total menos o XP desta venda · não inventa subida de nível quando o crédito não cruzou limiar … |
 | `src/hooks/useDigitalSignatures.test.tsx` | 8 | useDigitalSignatures sem provedor configurado · não altera o status ao tentar enviar um documento · não permite registrar assinatura ou recusa pelo cliente · useDigitalSignatures — edição e remoção de signatários … |
 | `src/hooks/useFormDraft.test.tsx` | 8 | useFormDraft · restaura rascunho existente uma vez · não restaura nem grava com chave nula · primeira edição antes do debounce é gravada (baseline da montagem) … |
+| `src/hooks/admin/useJsonbPiiScan.test.tsx` | 8 | useJsonbPiiScan · manda a prévia com p_dry_run true e omite os campos vazios · manda p_dry_run false quando a aplicação é confirmada · traduz o forbidden da RPC em recado de permissão … |
 | `src/hooks/admin/useQuoteToSaleInvariants.test.ts` | 8 | listarProblemas — invariantes de cotação → pedido · tudo em ordem nao gera problema nenhum · numero de pedido duplicado aparece com a contagem · venda orfa de cotacao e sinalizada … |
 | `src/hooks/assistant/useNudgeFeedbackStats.test.tsx` | 8 | aggregateNudgeFeedback · conta aceitos, descartados e pendentes e calcula a taxa sobre os respondidos · nao divide por zero quando nenhum nudge foi respondido · sem nudges devolve contadores zerados em vez de erro … |
 | `src/hooks/cadences/abVariante.test.ts` | 8 | resolverRoteamentoAb · sem teste em andamento para a cadência, não roteia · chama assign_cadence_variant e devolve a cadência da variante sorteada · variante a devolve a cadência A … |
@@ -5428,7 +5429,6 @@ _nenhum item encontrado_
 | `src/hooks/usePushNotifications.test.ts` | 7 | usePushNotifications.subscribe · sem chave VAPID no servidor: falha explícita, nada de  · pushManager.subscribe que lança: erro ao usuário e isSubscribed falso · caminho feliz: inscrição criada e gravada deixa isSubscribed verdadeiro … |
 | `src/hooks/useTheme.test.tsx` | 7 | useTheme · lê o tema que já está aplicado no documento · setTheme aplica a classe no <html> e persiste · duas instâncias ficam em sincronia — era o bug … |
 | `src/hooks/admin/rankingApiCatalog.test.ts` | 7 | catálogo da ranking-api · cobre exatamente as rotas registradas no handler · marca como exclusiva de time toda rota que devolve 400 sem team_id · montagem da requisição … |
-| `src/hooks/admin/useJsonbPiiScan.test.tsx` | 7 | useJsonbPiiScan · manda a prévia com p_dry_run true e omite os campos vazios · manda p_dry_run false quando a aplicação é confirmada · traduz o forbidden da RPC em recado de permissão … |
 | `src/hooks/automation/useAutomationWorkflows.test.tsx` | 7 | useUpdateWorkflow · atualiza o mesmo registro com os campos do construtor · mostra toast de erro quando o banco recusa · trata UPDATE sem linha afetada (RLS) como erro de permissão, não sucesso … |
 | `src/hooks/cadences/useCadenceReport.test.tsx` | 7 | aggregateCadenceReport · sem linhas devolve zeros (sem número inventado) · pondera resposta/conversão pelo número de inscritos de cada cadência · useCadenceChannelExecution … |
 | `src/hooks/comercial/useComercialPoliticas.test.ts` | 7 | política de frete — escolha da regra · cliente paga até 2.999,99 · Promo assume teto de 150 entre 3.000 e 4.999,99 · Promo paga a partir de 10.000 … |
@@ -6017,6 +6017,7 @@ _nenhum item encontrado_
 | * Fila da análise de crédito da primeira venda (regra da #761). | `src/hooks/admin/useCreditAnalysis.ts` |
 | (public.ve_demonstracao, na regra de acesso das tabelas); aqui só se liga, desliga e avisa. | `src/hooks/admin/useDemonstracao.ts` |
 | `forbidden`. GRANT EXECUTE para `authenticated` (linha 298). | `src/hooks/admin/useJsonbPiiScan.ts` |
+| * Texto das duas telas que trocavam dado pessoal: só o que é verdade hoje, sem prometer análise nem prazo. */ | `src/hooks/admin/useJsonbPiiScan.ts` |
 | Cliente, venda, pedido, comissão, meta e ranking mudaram juntos. | `src/hooks/admin/useMarcaDeTeste.ts` |
 | - Limite defensivo de 30 registros para não pesar o Hub. | `src/hooks/assistant/useBriefingHistory.ts` |
 | - staleTime alto pois histórico muda no máximo 1x por dia. | `src/hooks/assistant/useBriefingHistory.ts` |
@@ -6090,5 +6091,4 @@ _nenhum item encontrado_
 | navegador. Pedir `*` faria a consulta falhar por permissão. | `src/hooks/multichannel/useChannelCredentials.ts` |
 | `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
 | Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra. | `src/hooks/orders/useAlteracaoPedido.ts` |
-| (decisão do dono, 15/12/2026). Quantidade, permissão e fase do pedido são | `src/hooks/orders/useEnvioParcial.ts` |
-| … +747 linhas — lista completa em `context.json` | |
+| … +748 linhas — lista completa em `context.json` | |

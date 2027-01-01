@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 863,
+ "total": 864,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -2852,11 +2852,11 @@
   {
    "arquivo": "src/hooks/admin/useJsonbPiiScan.test.tsx",
    "tipo": "unit",
-   "linhas": 143,
+   "linhas": 157,
    "testa": [
     "src/hooks/admin/useJsonbPiiScan.ts"
    ],
-   "casos": 6
+   "casos": 7
   },
   {
    "arquivo": "src/hooks/admin/usePlatformDiagnostics.test.tsx",
@@ -6952,6 +6952,7 @@
   "supabase/tests/sync_quote_status_oficial_assertions.sql",
   "supabase/tests/sync_weekly_xp_assertions.sql",
   "supabase/tests/telas_so_dado_real_assertions.sql",
+  "supabase/tests/troca_de_dado_pessoal_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
   "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
   "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",

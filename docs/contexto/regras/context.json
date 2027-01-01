@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "968be4bb0f85f9b7bc82283270aeb0a605338ebb",
+  "sha": "ed86217749a1f3c50a175257b44e7cc40234ffbc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2026-12-31 23:42 UTC",
-  "files_total": 5294,
-  "code_files": 4824,
-  "code_lines": 699755
+  "generated_at": "2027-01-01 01:07 UTC",
+  "files_total": 5295,
+  "code_files": 4825,
+  "code_lines": 699840
  },
  "version": "1.3.2",
- "facts_hash": "501b51a2ec06f253",
+ "facts_hash": "5d95e0303c548d3e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1864,
    ".ts": 1684,
-   ".sql": 1173,
+   ".sql": 1174,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -69355,6 +69355,22 @@
     "raises": [],
     "tables": []
    },
+   "intacto": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT (SELECT new_data->>'email' = 'titular@teste.invalid' FROM public.audit_logs JOIN alvo USING (id)) AND (SELECT name = 'Titular' AND email = 'titular@teste.invalid' FROM public.clients WHERE id = 'a3740000-0000-4000-8000-0000000000c1') AND (SELECT status::text = 'pending' FROM public.data_subject_requests WHERE id = 'a3740000-0000-4000-8000-0000000000f1')",
+    "raises": [],
+    "tables": [
+     "alvo",
+     "audit_logs",
+     "clients",
+     "data_subject_requests"
+    ]
+   },
    "graphql": {
     "args": "",
     "returns": "?",
@@ -87206,6 +87222,7 @@
    "supabase/tests/sync_quote_status_oficial_assertions.sql",
    "supabase/tests/sync_weekly_xp_assertions.sql",
    "supabase/tests/telas_so_dado_real_assertions.sql",
+   "supabase/tests/troca_de_dado_pessoal_assertions.sql",
    "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
@@ -121344,6 +121361,22 @@
     "object": "pg_temp.tenta",
     "objkind": "function",
     "roles": "anon, authenticated, service_role",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "r",
+    "objkind": "table",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp.tenta",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
     "src": "supabase/tests/varredura_so_pelo_servidor_assertions.sql"
    },
    {
@@ -146535,7 +146568,7 @@
   {
    "module": "src/hooks",
    "files": 797,
-   "lines": 95432,
+   "lines": 95463,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -148206,8 +148239,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 105,
-   "lines": 11613,
+   "files": 106,
+   "lines": 11667,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -169073,6 +169106,10 @@
    {
     "file": "src/hooks/admin/useJsonbPiiScan.ts",
     "text": "`forbidden`. GRANT EXECUTE para `authenticated` (linha 298)."
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.ts",
+    "text": "* Texto das duas telas que trocavam dado pessoal: só o que é verdade hoje, sem prometer análise nem prazo. */"
    },
    {
     "file": "src/hooks/admin/useMarcaDeTeste.ts",
@@ -228423,6 +228460,10 @@
    },
    {
     "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    "name": "execução desligada no banco vira recado claro, sem prometer análise"
+   },
+   {
+    "file": "src/hooks/admin/useJsonbPiiScan.test.tsx",
     "name": "exige pelo menos um identificador, ignorando espaços"
    },
    {
@@ -271145,6 +271186,22 @@
     "raises": [],
     "tables": []
    },
+   "intacto": {
+    "args": "",
+    "returns": "boolean",
+    "lang": "sql",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT (SELECT new_data->>'email' = 'titular@teste.invalid' FROM public.audit_logs JOIN alvo USING (id)) AND (SELECT name = 'Titular' AND email = 'titular@teste.invalid' FROM public.clients WHERE id = 'a3740000-0000-4000-8000-0000000000c1') AND (SELECT status::text = 'pending' FROM public.data_subject_requests WHERE id = 'a3740000-0000-4000-8000-0000000000f1')",
+    "raises": [],
+    "tables": [
+     "alvo",
+     "audit_logs",
+     "clients",
+     "data_subject_requests"
+    ]
+   },
    "graphql": {
     "args": "",
     "returns": "?",
@@ -287779,6 +287836,7 @@
    "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql",
    "supabase/tests/sinal_e_modo_fiscal_assertions.sql",
    "supabase/tests/telas_so_dado_real_assertions.sql",
+   "supabase/tests/troca_de_dado_pessoal_assertions.sql",
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
@@ -322137,6 +322195,22 @@
     "objkind": "functions",
     "roles": "authenticated",
     "src": "supabase/tests/telas_so_dado_real_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp.tenta",
+    "objkind": "function",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "all",
+    "object": "r",
+    "objkind": "table",
+    "roles": "anon, authenticated, service_role",
+    "src": "supabase/tests/troca_de_dado_pessoal_assertions.sql"
    },
    {
     "kind": "grant",
@@ -363468,13 +363542,14 @@
   },
   "src/hooks/admin/useJsonbPiiScan.test.tsx": {
    "path": "src/hooks/admin/useJsonbPiiScan.test.tsx",
-   "lines": 143,
+   "lines": 157,
    "is_test": true,
    "tests": [
     "useJsonbPiiScan",
     "manda a prévia com p_dry_run true e omite os campos vazios",
     "manda p_dry_run false quando a aplicação é confirmada",
     "traduz o forbidden da RPC em recado de permissão",
+    "execução desligada no banco vira recado claro, sem prometer análise",
     "exige pelo menos um identificador, ignorando espaços",
     "normaliza o jsonb da RPC sem quebrar com campo faltando",
     "ordena tabelas da mais afetada para a menos e erros por nome"
@@ -363483,10 +363558,12 @@
   },
   "src/hooks/admin/useJsonbPiiScan.ts": {
    "path": "src/hooks/admin/useJsonbPiiScan.ts",
-   "lines": 133,
+   "lines": 150,
    "exports": [
     "interface JsonbPiiScanInput",
     "interface JsonbPiiScanResult",
+    "const EXECUCAO_DESLIGADA",
+    "function execucaoDesligada",
     "function mensagemDeErro",
     "function temIdentificador",
     "function porTabelaOrdenado",
@@ -363498,7 +363575,8 @@
     "anonymize_jsonb_pii"
    ],
    "rule_comments": [
-    "`forbidden`. GRANT EXECUTE para `authenticated` (linha 298)."
+    "`forbidden`. GRANT EXECUTE para `authenticated` (linha 298).",
+    "* Texto das duas telas que trocavam dado pessoal: só o que é verdade hoje, sem prometer análise nem prazo. */"
    ],
    "hooks": [
     "useJsonbPiiScan"
@@ -424498,6 +424576,15 @@
    ],
    "uses_service_role": true
   },
+  "supabase/tests/troca_de_dado_pessoal_assertions.sql": {
+   "path": "supabase/tests/troca_de_dado_pessoal_assertions.sql",
+   "lines": 54,
+   "is_test": true,
+   "rule_comments": [
+    ") = 2 AND bool_and(titular = 'sem permissao' AND previa = 'sem permissao' AND valendo = 'sem permissao') FROM r), 'logado e visitante nao executam nenhuma');"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql": {
    "path": "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
    "lines": 209,
@@ -426965,10 +427052,23 @@
   }
  },
  "git": {
-  "sha": "968be4bb0f85f9b7bc82283270aeb0a605338ebb",
+  "sha": "ed86217749a1f3c50a175257b44e7cc40234ffbc",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "ed86217",
+    "date": "2026-12-31",
+    "author": "adm01-debug",
+    "subject": "test(seguranca): prova que logado e visitante nao trocam dado de pessoa (#2023)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/hooks/admin/useJsonbPiiScan.test.tsx",
+     "src/hooks/admin/useJsonbPiiScan.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/tests/troca_de_dado_pessoal_assertions.sql"
+    ]
+   },
    {
     "sha": "968be4b",
     "date": "2026-12-31",
@@ -427714,17 +427814,6 @@
      "src/components/conversational/NeuralSentimentTimeline.tsx",
      "src/components/conversational/intentHelpers.ts"
     ]
-   },
-   {
-    "sha": "4db5984",
-    "date": "2026-12-30",
-    "author": "adm01-debug",
-    "subject": "fix(telas): tira '14h 22m', '2.4k interações' e '+24%' fixos do código (#1963)",
-    "files": [
-     "src/components/competitive/DailyMissions.tsx",
-     "src/components/sdr/PredictiveSuccessMap.tsx",
-     "src/hooks/useSDRMetrics.ts"
-    ]
    }
   ],
   "hot_files": [
@@ -427734,11 +427823,15 @@
    ],
    [
     "inventario/estado/rotas.json",
-    4
+    5
    ],
    [
     "scripts/run-sql-tests.sh",
     3
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    2
    ],
    [
     "scripts/db-audit/versoes-ja-aplicadas.json",
@@ -427785,27 +427878,23 @@
     2
    ],
    [
-    "src/hooks/useSDRMetrics.ts",
-    2
-   ],
-   [
     "supabase/tests/conferencia_do_barramento_assertions.sql",
     2
    ],
    [
+    "src/hooks/admin/useJsonbPiiScan.test.tsx",
+    1
+   ],
+   [
+    "src/hooks/admin/useJsonbPiiScan.ts",
+    1
+   ],
+   [
+    "supabase/tests/troca_de_dado_pessoal_assertions.sql",
+    1
+   ],
+   [
     "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
-    1
-   ],
-   [
-    "src/components/orders/CondicoesDoFinanceiroCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/orders/useOrder.ts",
-    1
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     1
    ]
   ]
