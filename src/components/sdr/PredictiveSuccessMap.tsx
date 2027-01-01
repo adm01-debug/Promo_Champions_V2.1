@@ -8,7 +8,8 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 
 export function PredictiveSuccessMap() {
-  const { data: hourlySuccessData, isLoading } = useHourlySuccessProbability();
+  const { data: hourlySuccessData, isLoading, isError, error } =
+    useHourlySuccessProbability();
 
   // O melhor horario sai do dado medido (useSDRMetrics.ts:280); antes a tela
   // estampava '2.4k interacoes' e '+24% conversao esperada' fixos (N007).
@@ -69,6 +70,24 @@ export function PredictiveSuccessMap() {
     return (
       <Card className="glass border-primary/20 h-[400px] flex items-center justify-center">
         <Loader2 className="h-8 w-8 text-primary animate-spin" />
+      </Card>
+    );
+  }
+  if (isError) {
+    return (
+      <Card className="glass border-primary/20 overflow-hidden">
+        <CardHeader className="pb-2 border-b border-border/50">
+          <CardTitle className="text-section-title text-sm flex items-center gap-2">
+            <Brain className="h-4 w-4 text-primary" />
+            Mapa Preditivo de Sucesso
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="pt-4">
+          <p className="text-sm text-destructive">
+            Não foi possível carregar o mapa preditivo:{' '}
+            {(error as Error | null)?.message ?? 'erro desconhecido'}
+          </p>
+        </CardContent>
       </Card>
     );
   }
