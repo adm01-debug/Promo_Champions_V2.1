@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 876,
+ "total": 877,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -6936,6 +6936,7 @@
   "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
   "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
   "supabase/tests/descartavel/sete_motivos_de_perda.sql",
+  "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
   "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/destino_dp_da_comissao_assertions.sql",

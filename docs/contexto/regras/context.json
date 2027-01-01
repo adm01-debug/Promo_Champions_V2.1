@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "906841cd0c1bb874c7aebc285994088e28300f21",
+  "sha": "04ead36d62c2243bfd8973c9e347bbdff7793830",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-01 03:37 UTC",
-  "files_total": 5325,
-  "code_files": 4855,
-  "code_lines": 703626
+  "generated_at": "2027-01-01 04:05 UTC",
+  "files_total": 5326,
+  "code_files": 4856,
+  "code_lines": 703866
  },
  "version": "1.3.2",
- "facts_hash": "db2b5b38fae6a35b",
+ "facts_hash": "3d2588d4dbb55e76",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1868,
    ".ts": 1684,
-   ".sql": 1200,
+   ".sql": 1201,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87364,6 +87364,7 @@
    "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
    "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
+   "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
@@ -148461,8 +148462,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 114,
-   "lines": 12387,
+   "files": 115,
+   "lines": 12627,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -425374,6 +425375,11 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql": {
+   "path": "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
+   "lines": 240,
+   "is_test": true
+  },
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql": {
    "path": "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "lines": 90,
@@ -427762,10 +427768,19 @@
   }
  },
  "git": {
-  "sha": "906841cd0c1bb874c7aebc285994088e28300f21",
+  "sha": "04ead36d62c2243bfd8973c9e347bbdff7793830",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "04ead36",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "test(pedido): prova em banco descartavel que a trava do sinal e do modo fiscal recusa e libera (E378) (#2030)",
+    "files": [
+     "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql"
+    ]
+   },
    {
     "sha": "906841c",
     "date": "2027-01-01",
@@ -428543,18 +428558,6 @@
     "files": [
      "supabase/schema.sql"
     ]
-   },
-   {
-    "sha": "b0542ef",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(banco): devolve a guarda que barra a conferencia quando falta funcao (#1971)",
-    "files": [
-     "scripts/run-sql-tests.sh",
-     "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
-     "supabase/tests/conferencia_do_barramento_assertions.sql",
-     "supabase/volta/20270388000000_confere_funcao_ausente_barra_a_conferencia.volta.sql"
-    ]
    }
   ],
   "hot_files": [
@@ -428572,10 +428575,6 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    2
-   ],
-   [
-    "scripts/run-sql-tests.sh",
     2
    ],
    [
@@ -428611,8 +428610,8 @@
     2
    ],
    [
-    "supabase/tests/conferencia_do_barramento_assertions.sql",
-    2
+    "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
+    1
    ],
    [
     "src/hooks/useObjecoesCriticas.test.tsx",
@@ -428636,6 +428635,10 @@
    ],
    [
     "src/components/sdr/PredictiveSuccessMap.tsx",
+    1
+   ],
+   [
+    "src/pages/admin/AdminCreditAnalysisPage.test.tsx",
     1
    ]
   ]

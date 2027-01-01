@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "906841cd0c1bb874c7aebc285994088e28300f21",
+  "commit": "04ead36d62c2243bfd8973c9e347bbdff7793830",
   "branch": "main",
-  "data_commit": "2027-01-01T00:32:29-03:00",
+  "data_commit": "2027-01-01T01:04:29-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "04ead36",
+    "data": "2027-01-01",
+    "assunto": "test(pedido): prova em banco descartavel que a trava do sinal e do modo fiscal recusa e libera (E378) (#2030)"
+   },
    {
     "sha": "906841c",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "b77e517",
     "data": "2026-12-31",
     "assunto": "fix: traz o que só existia em branches antigas antes da limpeza (#1980)"
-   },
-   {
-    "sha": "a2c293c",
-    "data": "2026-12-31",
-    "assunto": "chore(docs): PENDENCIAS.md diz que os 13 secrets existem e os 3 workflows estao verdes (#1978)"
    }
   ],
-  "arquivos_mudados_7d": 1056,
+  "arquivos_mudados_7d": 1057,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 114
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 114
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5320,
+  "arquivos_total": 5321,
   "arquivos_codigo": 3655,
   "linhas_codigo": 597441,
   "rotas": 189,
@@ -332,7 +332,7 @@
   "tabelas": 471,
   "migrations": 1050,
   "cron_jobs": 81,
-  "testes": 876,
+  "testes": 877,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
