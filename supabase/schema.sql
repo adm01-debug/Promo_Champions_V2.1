@@ -181,6 +181,7 @@ DECLARE
   v_vale  uuid;
   v_fora  boolean;
   v_n     integer := 0;
+  v_carteira integer := 0;
 BEGIN
   -- Dois avisos da mesma pessoa ao mesmo tempo, ou dois administradores no mesmo instante, um de cada vez.
   PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
@@ -217,6 +218,13 @@ BEGIN
       v_fez := 'unico_administrador';
     ELSIF a.acao = 'revogar' THEN
       v_fez := 'bloqueado';
+      -- E240: o desligamento pelo DP (colaborador.desligado com pessoa confirmada) tambem bloqueia.
+      -- A carteira de tarefas de quem perde o acesso sai: as tarefas abertas (pending/in_progress, nao
+      -- apagadas) ficam sem responsavel; o historico (completed/cancelled e soft-deleted) fica intacto.
+      UPDATE public.tasks t SET salesperson_id = NULL, updated_at = p_agora
+       WHERE t.salesperson_id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id)
+         AND t.status IN ('pending', 'in_progress') AND t.deleted_at IS NULL;
+      GET DIAGNOSTICS v_carteira = ROW_COUNT;
       UPDATE public.salespeople SET is_active = false WHERE is_active AND id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id);
       UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;
       DELETE FROM auth.sessions WHERE user_id = v_uid;
@@ -244,6 +252,15 @@ BEGIN
                || CASE WHEN v_fez = 'bloqueado' AND EXISTS (SELECT 1 FROM private.acesso_dp p WHERE p.dp_colaborador_id = a.dp_colaborador_id AND p.origem = 'acesso' AND p.acao = 'provisionar' AND p.ocorrido_em >= a.ocorrido_em)
                        THEN '. Ha uma devolucao mais nova, dada antes de esta retirada comecar: confirme com o Departamento Pessoal.' ELSE '' END,
              '/configuracoes', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'resultado', v_fez)
+        FROM public.user_roles r WHERE r.role::text = 'admin';
+    END IF;
+    IF v_fez = 'bloqueado' AND v_carteira > 0 THEN
+      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+      SELECT r.user_id, 'tarefas_sem_responsavel', 'security', 'high',
+             'Tarefas abertas de quem foi desligado ficaram sem responsavel',
+             v_carteira || CASE WHEN v_carteira = 1 THEN ' tarefa aberta de ' ELSE ' tarefas abertas de ' END || COALESCE(v_nome, 'Colaborador ' || a.dp_colaborador_id)
+             || ' ficou sem responsavel. Atribua a outro vendedor em Tarefas; o historico foi mantido.',
+             '/tarefas', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'salesperson_id', v_sp, 'quantidade', v_carteira)
         FROM public.user_roles r WHERE r.role::text = 'admin';
     END IF;
     v_n := v_n + 1;
@@ -1644,6 +1661,85 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.dp_ferias_receber(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e        public.evento_inbox%ROWTYPE;
+  v_dp     text;
+  v_fer    text;
+  v_quando timestamptz;
+  v_inicio date;
+  v_fim    date;
+  v_acao   text;
+  v_sit    text;
+  f        private.colaborador_dp_ferias%ROWTYPE;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF e.origem IS DISTINCT FROM 'dp' THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
+  v_fer := NULLIF(btrim(COALESCE(e.ids->>'dp_ferias_id', '')), '');
+  IF v_dp IS NULL OR v_fer IS NULL THEN
+    RAISE EXCEPTION 'ferias_sem_identificador: faltam ids.dp_ferias_id ou ids.dp_colaborador_id';
+  END IF;
+  v_quando := LEAST(COALESCE((e.dados->>'ocorrido_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp());
+  v_acao := lower(split_part(e.tipo, '.', 2));
+  -- Campos do aviso: data_inicio/data_fim em texto ISO; tolera vazio.
+  v_inicio := NULLIF(btrim(COALESCE(e.dados->>'data_inicio', '')), '')::date;
+  v_fim := NULLIF(btrim(COALESCE(e.dados->>'data_fim', '')), '')::date;
+
+  -- Dois avisos da mesma pessoa, um de cada vez (mesmo cadeado de private.acesso_aplicar).
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
+
+  IF v_acao NOT IN ('iniciada', 'concluida') THEN
+    INSERT INTO private.colaborador_dp_ferias_ignorados (evento_id, dp_ferias_id, dp_colaborador_id, tipo, motivo, ocorrido_em)
+    VALUES (e.evento_id, v_fer, v_dp, e.tipo, 'ferias_sem_efeito', v_quando)
+    ON CONFLICT (evento_id) DO NOTHING;
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ferias_sem_efeito', 'dp_ferias_id', v_fer);
+  END IF;
+
+  v_sit := CASE WHEN v_acao = 'iniciada' THEN 'de_ferias' ELSE 'encerrada' END;
+
+  INSERT INTO private.colaborador_dp_ferias AS x (dp_ferias_id, dp_colaborador_id, data_inicio, data_fim, situacao, ocorrido_em, evento_id, atualizado_em)
+  VALUES (v_fer, v_dp, v_inicio, v_fim, v_sit, v_quando, e.evento_id, clock_timestamp())
+  ON CONFLICT (dp_ferias_id) DO UPDATE
+    SET dp_colaborador_id = EXCLUDED.dp_colaborador_id,
+        data_inicio = COALESCE(EXCLUDED.data_inicio, x.data_inicio),
+        data_fim = COALESCE(EXCLUDED.data_fim, x.data_fim),
+        situacao = EXCLUDED.situacao,
+        ocorrido_em = EXCLUDED.ocorrido_em,
+        evento_id = EXCLUDED.evento_id,
+        atualizado_em = clock_timestamp()
+    -- So o aviso mais novo muda a situacao; aviso antigo (fora de ordem) nao volta atras.
+    WHERE EXCLUDED.ocorrido_em > x.ocorrido_em
+  RETURNING x.* INTO f;
+  IF f.dp_ferias_id IS NULL THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'aviso_antigo', 'dp_ferias_id', v_fer);
+  END IF;
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'resultado', v_sit, 'dp_ferias_id', v_fer);
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.colaborador_dp_ferias_listar()
+ RETURNS TABLE(dp_ferias_id text, dp_colaborador_id text, data_inicio date, data_fim date, situacao text, ocorrido_em timestamptz)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve as ferias recebidas do Departamento Pessoal.' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT f.dp_ferias_id, f.dp_colaborador_id, f.data_inicio, f.data_fim, f.situacao, f.ocorrido_em
+    FROM private.colaborador_dp_ferias f
+   ORDER BY f.dp_colaborador_id, f.data_inicio DESC NULLS LAST, f.dp_ferias_id;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -1666,6 +1762,10 @@ BEGIN
   v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
   IF v_dp IS NULL THEN
     RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente';
+  END IF;
+
+  IF e.tipo LIKE 'ferias.%' THEN
+    RETURN private.dp_ferias_receber(p_evento_id);
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
@@ -15329,7 +15429,8 @@ begin
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
   end if;
 
-  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido',
+                  'ferias.solicitada', 'ferias.aprovada', 'ferias.iniciada', 'ferias.concluida', 'ferias.cancelada', 'ferias.alterada') then
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
@@ -28380,6 +28481,25 @@ CREATE TABLE IF NOT EXISTS private.alteracao_pedido_aprovador_previsto (
     "registrado_em" timestamp with time zone default now() not null,
     PRIMARY KEY ("area", "email")
 );
+CREATE TABLE IF NOT EXISTS private.colaborador_dp_ferias (
+    "dp_ferias_id" text not null primary key,
+    "dp_colaborador_id" text not null,
+    "data_inicio" date,
+    "data_fim" date,
+    "situacao" text not null,
+    "ocorrido_em" timestamp with time zone not null,
+    "evento_id" uuid not null,
+    "atualizado_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.colaborador_dp_ferias_ignorados (
+    "evento_id" uuid not null primary key,
+    "dp_ferias_id" text,
+    "dp_colaborador_id" text not null,
+    "tipo" text not null,
+    "motivo" text not null,
+    "ocorrido_em" timestamp with time zone not null,
+    "recebido_em" timestamp with time zone default now() not null
+);
 CREATE TABLE IF NOT EXISTS private.colaborador_dp (
     "dp_colaborador_id" text not null primary key,
     "nome" text,
@@ -36468,6 +36588,7 @@ CREATE INDEX alteracao_pedido_order_idx ON public.alteracao_pedido USING btree (
 CREATE INDEX approval_requests_quote_idx ON public.approval_requests USING btree (quote_id, status);
 CREATE INDEX call_recording_ingest_jobs_pending_idx ON public.call_recording_ingest_jobs USING btree (status, next_attempt_at) WHERE (status = ANY (ARRAY['pending'::text, 'processing'::text]));
 CREATE INDEX call_recording_ingest_jobs_salesperson_idx ON public.call_recording_ingest_jobs USING btree (salesperson_id, created_at DESC);
+CREATE INDEX colaborador_dp_ferias_por_pessoa ON private.colaborador_dp_ferias USING btree (dp_colaborador_id, data_inicio DESC);
 CREATE INDEX colaborador_dp_trilha_por_pessoa ON private.colaborador_dp_trilha USING btree (dp_colaborador_id, feito_em DESC);
 CREATE INDEX comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcada_desconto_historico USING btree (alcada_id, registrado_em DESC);
 CREATE INDEX comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
@@ -37420,11 +37541,6 @@ CREATE UNIQUE INDEX ux_suppliers_cnpj_ativo ON public.suppliers USING btree (cnp
 CREATE UNIQUE INDEX ux_suppliers_email_ativo ON public.suppliers USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (email <> ''::text) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_teams_name_ativo ON public.teams USING btree (name) WHERE ((name IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed_domains USING btree (pattern);
-CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
-
--- ==========================================================
--- 8. FUNCOES (739)
--- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
  LANGUAGE plpgsql
@@ -37440,6 +37556,7 @@ DECLARE
   v_vale  uuid;
   v_fora  boolean;
   v_n     integer := 0;
+  v_carteira integer := 0;
 BEGIN
   -- Dois avisos da mesma pessoa ao mesmo tempo, ou dois administradores no mesmo instante, um de cada vez.
   PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
@@ -37476,6 +37593,13 @@ BEGIN
       v_fez := 'unico_administrador';
     ELSIF a.acao = 'revogar' THEN
       v_fez := 'bloqueado';
+      -- E240: o desligamento pelo DP (colaborador.desligado com pessoa confirmada) tambem bloqueia.
+      -- A carteira de tarefas de quem perde o acesso sai: as tarefas abertas (pending/in_progress, nao
+      -- apagadas) ficam sem responsavel; o historico (completed/cancelled e soft-deleted) fica intacto.
+      UPDATE public.tasks t SET salesperson_id = NULL, updated_at = p_agora
+       WHERE t.salesperson_id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id)
+         AND t.status IN ('pending', 'in_progress') AND t.deleted_at IS NULL;
+      GET DIAGNOSTICS v_carteira = ROW_COUNT;
       UPDATE public.salespeople SET is_active = false WHERE is_active AND id IN (SELECT v.salesperson_id FROM private.vendedor_dp v WHERE v.dp_colaborador_id = a.dp_colaborador_id);
       UPDATE auth.users SET banned_until = p_agora + interval '100 years', updated_at = p_agora WHERE id = v_uid;
       DELETE FROM auth.sessions WHERE user_id = v_uid;
@@ -37503,6 +37627,15 @@ BEGIN
                || CASE WHEN v_fez = 'bloqueado' AND EXISTS (SELECT 1 FROM private.acesso_dp p WHERE p.dp_colaborador_id = a.dp_colaborador_id AND p.origem = 'acesso' AND p.acao = 'provisionar' AND p.ocorrido_em >= a.ocorrido_em)
                        THEN '. Ha uma devolucao mais nova, dada antes de esta retirada comecar: confirme com o Departamento Pessoal.' ELSE '' END,
              '/configuracoes', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'resultado', v_fez)
+        FROM public.user_roles r WHERE r.role::text = 'admin';
+    END IF;
+    IF v_fez = 'bloqueado' AND v_carteira > 0 THEN
+      INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+      SELECT r.user_id, 'tarefas_sem_responsavel', 'security', 'high',
+             'Tarefas abertas de quem foi desligado ficaram sem responsavel',
+             v_carteira || CASE WHEN v_carteira = 1 THEN ' tarefa aberta de ' ELSE ' tarefas abertas de ' END || COALESCE(v_nome, 'Colaborador ' || a.dp_colaborador_id)
+             || ' ficou sem responsavel. Atribua a outro vendedor em Tarefas; o historico foi mantido.',
+             '/tarefas', jsonb_build_object('evento_id', a.evento_id, 'dp_colaborador_id', a.dp_colaborador_id, 'salesperson_id', v_sp, 'quantidade', v_carteira)
         FROM public.user_roles r WHERE r.role::text = 'admin';
     END IF;
     v_n := v_n + 1;
@@ -38902,7 +39035,85 @@ BEGIN
   RETURN true;
 END;
 $function$;
+CREATE OR REPLACE FUNCTION private.dp_ferias_receber(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e        public.evento_inbox%ROWTYPE;
+  v_dp     text;
+  v_fer    text;
+  v_quando timestamptz;
+  v_inicio date;
+  v_fim    date;
+  v_acao   text;
+  v_sit    text;
+  f        private.colaborador_dp_ferias%ROWTYPE;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF e.origem IS DISTINCT FROM 'dp' THEN
+    RAISE EXCEPTION 'origem_nao_e_dono: % nao publica %', COALESCE(e.origem, 'vazio'), e.tipo;
+  END IF;
+  v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
+  v_fer := NULLIF(btrim(COALESCE(e.ids->>'dp_ferias_id', '')), '');
+  IF v_dp IS NULL OR v_fer IS NULL THEN
+    RAISE EXCEPTION 'ferias_sem_identificador: faltam ids.dp_ferias_id ou ids.dp_colaborador_id';
+  END IF;
+  v_quando := LEAST(COALESCE((e.dados->>'ocorrido_em')::timestamptz, e.ocorrido_em, clock_timestamp()), clock_timestamp());
+  v_acao := lower(split_part(e.tipo, '.', 2));
+  -- Campos do aviso: data_inicio/data_fim em texto ISO; tolera vazio.
+  v_inicio := NULLIF(btrim(COALESCE(e.dados->>'data_inicio', '')), '')::date;
+  v_fim := NULLIF(btrim(COALESCE(e.dados->>'data_fim', '')), '')::date;
 
+  -- Dois avisos da mesma pessoa, um de cada vez (mesmo cadeado de private.acesso_aplicar).
+  PERFORM pg_advisory_xact_lock(hashtext('private.acesso_aplicar'));
+
+  IF v_acao NOT IN ('iniciada', 'concluida') THEN
+    INSERT INTO private.colaborador_dp_ferias_ignorados (evento_id, dp_ferias_id, dp_colaborador_id, tipo, motivo, ocorrido_em)
+    VALUES (e.evento_id, v_fer, v_dp, e.tipo, 'ferias_sem_efeito', v_quando)
+    ON CONFLICT (evento_id) DO NOTHING;
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'ferias_sem_efeito', 'dp_ferias_id', v_fer);
+  END IF;
+
+  v_sit := CASE WHEN v_acao = 'iniciada' THEN 'de_ferias' ELSE 'encerrada' END;
+
+  INSERT INTO private.colaborador_dp_ferias AS x (dp_ferias_id, dp_colaborador_id, data_inicio, data_fim, situacao, ocorrido_em, evento_id, atualizado_em)
+  VALUES (v_fer, v_dp, v_inicio, v_fim, v_sit, v_quando, e.evento_id, clock_timestamp())
+  ON CONFLICT (dp_ferias_id) DO UPDATE
+    SET dp_colaborador_id = EXCLUDED.dp_colaborador_id,
+        data_inicio = COALESCE(EXCLUDED.data_inicio, x.data_inicio),
+        data_fim = COALESCE(EXCLUDED.data_fim, x.data_fim),
+        situacao = EXCLUDED.situacao,
+        ocorrido_em = EXCLUDED.ocorrido_em,
+        evento_id = EXCLUDED.evento_id,
+        atualizado_em = clock_timestamp()
+    -- So o aviso mais novo muda a situacao; aviso antigo (fora de ordem) nao volta atras.
+    WHERE EXCLUDED.ocorrido_em > x.ocorrido_em
+  RETURNING x.* INTO f;
+  IF f.dp_ferias_id IS NULL THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'ignorado', 'aviso_antigo', 'dp_ferias_id', v_fer);
+  END IF;
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'resultado', v_sit, 'dp_ferias_id', v_fer);
+END;
+$function$;
+CREATE OR REPLACE FUNCTION public.colaborador_dp_ferias_listar()
+ RETURNS TABLE(dp_ferias_id text, dp_colaborador_id text, data_inicio date, data_fim date, situacao text, ocorrido_em timestamptz)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+BEGIN
+  IF NOT COALESCE(public.has_role(auth.uid(), 'admin'), false) THEN
+    RAISE EXCEPTION '[SO_ADMINISTRADOR] So o administrador ve as ferias recebidas do Departamento Pessoal.' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+  SELECT f.dp_ferias_id, f.dp_colaborador_id, f.data_inicio, f.data_fim, f.situacao, f.ocorrido_em
+    FROM private.colaborador_dp_ferias f
+   ORDER BY f.dp_colaborador_id, f.data_inicio DESC NULLS LAST, f.dp_ferias_id;
+END;
+$function$;
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -38925,6 +39136,10 @@ BEGIN
   v_dp := NULLIF(btrim(COALESCE(e.ids->>'dp_colaborador_id', '')), '');
   IF v_dp IS NULL THEN
     RAISE EXCEPTION 'evento_sem_colaborador: ids.dp_colaborador_id ausente';
+  END IF;
+
+  IF e.tipo LIKE 'ferias.%' THEN
+    RETURN private.dp_ferias_receber(p_evento_id);
   END IF;
 
   IF e.tipo = 'comissao.percentual.definido' THEN
@@ -52588,7 +52803,8 @@ begin
                               'interacao', case when v_n = 1 then 'criada' else 'ja_existia' end);
   end if;
 
-  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
+  if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido',
+                  'ferias.solicitada', 'ferias.aprovada', 'ferias.iniciada', 'ferias.concluida', 'ferias.cancelada', 'ferias.alterada') then
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
@@ -66030,6 +66246,8 @@ CREATE TRIGGER workflows_updated_at BEFORE UPDATE ON public.workflows FOR EACH R
 ALTER TABLE IF EXISTS private.acesso_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.alteracao_pedido_aprovador_previsto ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.colaborador_dp ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.colaborador_dp_ferias ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.colaborador_dp_ferias_ignorados ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.colaborador_dp_trilha ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.comissao_percentual_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.destino_ligado ENABLE ROW LEVEL SECURITY;
@@ -69008,6 +69226,7 @@ GRANT EXECUTE ON FUNCTION private.cliente_respondeu_tratar(p_evento_id uuid) TO 
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_acesso(p_dp text, p_acao text, p_motivo text, p_sempre boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_avisar_sem_par(p_dp text, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_receber(p_evento_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION private.dp_ferias_receber(p_evento_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION private.colaborador_dp_sugestao(p_dp text) TO service_role;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO authenticated;
 GRANT EXECUTE ON FUNCTION private.compute_cohort_retention(_cohort_id uuid, _periods integer) TO service_role;
@@ -69279,6 +69498,8 @@ GRANT EXECUTE ON FUNCTION public.colaborador_dp_confirmar(p_dp_colaborador_id te
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_desfazer(p_dp_colaborador_id text, p_motivo text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_desfazer(p_dp_colaborador_id text, p_motivo text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_listar() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.colaborador_dp_ferias_listar() TO authenticated;
+GRANT EXECUTE ON FUNCTION public.colaborador_dp_ferias_listar() TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_listar() TO service_role;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_sem_par() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.colaborador_dp_sem_par() TO service_role;
@@ -70050,6 +70271,8 @@ COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.colaborador_dp IS 'Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.';
+COMMENT ON TABLE private.colaborador_dp_ferias IS 'Ferias avisadas pelo Departamento Pessoal: a iniciada deixa a pessoa de ferias e a concluida encerra. So o aviso mais novo muda a situacao.';
+COMMENT ON TABLE private.colaborador_dp_ferias_ignorados IS 'Avisos de ferias recebidos sem efeito (solicitada, aprovada, cancelada, alterada), para conferir que chegaram.';
 COMMENT ON TABLE private.comissao_percentual_dp IS 'Percentual de comissao resolvido pelo DP, um por evento recebido. So cresce.';
 COMMENT ON TABLE private.destino_ligado IS 'Quando cada destino do barramento foi ligado pela ultima vez. Aviso de antes disso nao sai. O kit 0.23.5 trara o seu.';
 COMMENT ON TABLE private.giros_creditados IS 'Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.';
@@ -74702,6 +74925,8 @@ COMMENT ON COLUMN public.xp_history.source_id IS 'Identificador da origem do lan
 COMMENT ON COLUMN public.xp_history.source_type IS 'Tipo de evento ou origem que gerou o lançamento.';
 COMMENT ON COLUMN public.xp_history.xp_amount IS 'Quantidade de pontos de experiência do lançamento.';
 COMMENT ON FUNCTION private.acesso_aplicar(p_agora timestamp with time zone) IS 'Aplica os avisos de acesso do Departamento Pessoal cuja data chegou.';
+COMMENT ON FUNCTION private.dp_ferias_receber(p_evento_id uuid) IS 'Recebe aviso de ferias do Departamento Pessoal. So iniciada e concluida mudam a situacao (de_ferias/encerrada); os demais tipos ficam registrados como ignorados.';
+COMMENT ON FUNCTION public.colaborador_dp_ferias_listar() IS 'Administrador ve as ferias que o Departamento Pessoal avisou ao Champions.';
 COMMENT ON FUNCTION private.auto_create_commission() IS 'Caminho legado (gatilho trg_auto_create_commission desabilitado). Usa a regra do mes, depois a taxa do vendedor e 5% so como ultimo recurso (R001).';
 COMMENT ON FUNCTION private.auto_pause_cadence_on_response() IS 'Versao anterior, sem gatilho: pausava a cadencia em toda resposta, ignorando cadences.stop_on_reply. Superada por public.auto_pause_cadence_on_response desde 20270215000000. Mantida sem DROP por ser DDL de remocao (AGENTS 5.8).';
 COMMENT ON FUNCTION private.champions_fato_publicar(p_tipo text, p_origem text, p_dados jsonb, p_ids jsonb, p_chave_unica text, p_versao integer) IS 'Publica um fato do Champions pelo eventos_publicar do kit e garante a linha na outbox mesmo sem destino ativo. Devolve o evento_id.';
