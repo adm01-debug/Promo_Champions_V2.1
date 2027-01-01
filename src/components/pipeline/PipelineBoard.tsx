@@ -416,7 +416,7 @@ export const PipelineBoard = () => {
           perda={
             bulk.perdaEmMassa
               ? {
-                  id: bulk.perdaEmMassa.ids[0],
+                  id: bulk.perdaEmMassa.ids[0]!,
                   nome: `${bulk.perdaEmMassa.ids.length} negócios selecionados`,
                 }
               : null

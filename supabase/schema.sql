@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (739)
+-- 3.1 FUNCOES ANTES DAS TABELAS (742)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -1698,6 +1698,17 @@ BEGIN
 
   RETURN private.colaborador_dp_receber(p_evento_id);
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.e390_perda_com_motivo(p_sale_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(
+    current_setting('app.e390_perda_sale', true) = p_sale_id::text,
+    false)
 $function$;
 
 CREATE OR REPLACE FUNCTION private.e_da_direcao(p_user uuid)
@@ -5830,6 +5841,33 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_quotes_motivo_de_perda_da_lista_e390()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_rejeitando boolean := NEW.status = 'rejected'
+    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'rejected');
+BEGIN
+  -- Passou da validade sem resposta: e perda, e o motivo e este (vale tambem para a
+  -- rotina diaria e para o Gifts, que nao tem usuario logado).
+  IF NEW.status = 'expired'
+     AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'expired')
+     AND NULLIF(btrim(NEW.rejection_reason), '') IS NULL THEN
+    NEW.rejection_reason := 'Sem resposta';
+  END IF;
+  -- Recusado sem motivo, ou com texto fora da lista, nao passa -- de nenhum caminho, com ou
+  -- sem usuario logado.
+  IF v_rejeitando AND NOT private.eh_motivo_de_perda(NEW.rejection_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.tg_quotes_pedido_minimo()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -5975,6 +6013,37 @@ BEGIN
   -- Copia do motivo do proprio orcamento rejeitado (tr_sync_quote_to_sale): o
   -- orcamento ja passou pela lista, ou e anterior a ela.
   IF pg_trigger_depth() > 1 THEN
+    RETURN NEW;
+  END IF;
+  IF NOT private.eh_motivo_de_perda(NEW.loss_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_sales_motivo_de_perda_da_lista_e390()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_perdendo boolean := NEW.status = 'lost'
+    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'lost');
+BEGIN
+  IF NOT v_perdendo THEN
+    RETURN NEW;
+  END IF;
+  -- A RPC transition_sale_status ja cobrou o motivo (inclusive o que veio como parametro).
+  IF TG_OP = 'UPDATE' AND private.e390_perda_com_motivo(NEW.id) THEN
+    RETURN NEW;
+  END IF;
+  -- Nada a cobrar de venda sem orcamento: o motivo seria inventado.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.quotes q WHERE q.sale_id = NEW.id AND q.deleted_at IS NULL
+  ) THEN
     RETURN NEW;
   END IF;
   IF NOT private.eh_motivo_de_perda(NEW.loss_reason) THEN
@@ -10366,7 +10435,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb)
+CREATE OR REPLACE FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, p_loss_reason text DEFAULT NULL::text, OUT p_updated integer, OUT p_skipped jsonb)
  RETURNS record
  LANGUAGE plpgsql
  SET search_path TO 'public'
@@ -10377,27 +10446,21 @@ DECLARE
   v_updated integer := 0;
 BEGIN
   IF p_sale_ids IS NULL OR cardinality(p_sale_ids) = 0 THEN
+    RETURN QUERY SELECT 0, '[]'::jsonb;
     RETURN;
   END IF;
-
   IF p_new_status IS NULL OR btrim(p_new_status) = '' THEN
     RAISE EXCEPTION 'p_new_status obrigatorio' USING ERRCODE = 'invalid_parameter_value';
   END IF;
-
   FOREACH v_id IN ARRAY p_sale_ids LOOP
     BEGIN
-      PERFORM public.transition_sale_status(v_id, p_new_status, NULL);
+      PERFORM public.transition_sale_status(v_id, p_new_status, NULL, NULL, p_loss_reason);
       v_updated := v_updated + 1;
     EXCEPTION WHEN OTHERS THEN
-      v_skipped := v_skipped || jsonb_build_object(
-        'sale_id', v_id,
-        'motivo', SQLERRM
-      );
+      v_skipped := v_skipped || jsonb_build_object('sale_id', v_id, 'motivo', SQLERRM);
     END;
   END LOOP;
-
-  p_updated := v_updated;
-  p_skipped := v_skipped;
+  RETURN QUERY SELECT v_updated, v_skipped;
 END;
 $function$;
 
@@ -26820,7 +26883,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer)
+CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer, p_loss_reason text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -26832,6 +26895,7 @@ DECLARE
   v_owner   uuid;
   v_closer  uuid;
   v_caller  uuid;
+  v_orcamento boolean;
 BEGIN
   SELECT status, version, salesperson_id, closer_id INTO v_current, v_version, v_owner, v_closer
     FROM public.sales
@@ -26842,12 +26906,6 @@ BEGIN
     RAISE EXCEPTION 'Venda não encontrada: %', p_sale_id;
   END IF;
 
-  -- SECURITY DEFINER ignora RLS: replica a regra das policies de UPDATE em
-  -- sales (dono da venda, closer atribuído ou admin/manager). Chamadas via
-  -- service_role ou pg_cron (auth.uid() IS NULL) seguem autorizadas.
-  -- O chamador precisa ter salespeople.id próprio: sem ele, IS DISTINCT FROM
-  -- com NULLs dos dois lados passaria sem checar nada (NULL não é distinto de
-  -- NULL), autorizando qualquer usuário logado sem vínculo com a venda.
   v_caller := public.get_current_salesperson_id();
   IF auth.uid() IS NOT NULL
      AND NOT public.is_admin_or_manager(auth.uid())
@@ -26868,6 +26926,28 @@ BEGIN
     RAISE EXCEPTION 'Transição de status inválida em sales: % → %',
       v_current, p_new_status
       USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- Venda de orcamento indo para Perdido: o motivo e obrigatorio aqui, antes de gravar qualquer
+  -- coisa, e segue junto no UPDATE. O que ja estava gravado nao e trocado.
+  IF p_new_status = 'lost' AND v_current IS DISTINCT FROM 'lost' THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.quotes q WHERE q.sale_id = p_sale_id AND q.deleted_at IS NULL
+    ) INTO v_orcamento;
+    IF v_orcamento THEN
+      IF p_loss_reason IS NOT NULL AND NOT private.eh_motivo_de_perda(p_loss_reason) THEN
+        RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda.'
+          USING ERRCODE = 'check_violation';
+      END IF;
+      PERFORM set_config('app.e390_perda_sale', p_sale_id::text, true);
+      UPDATE public.sales
+        SET status      = p_new_status,
+            pipeline_id = COALESCE(p_pipeline_id, pipeline_id),
+            loss_reason = COALESCE(loss_reason, p_loss_reason),
+            updated_at  = now()
+        WHERE id = p_sale_id;
+      RETURN;
+    END IF;
   END IF;
 
   UPDATE public.sales
@@ -37423,7 +37503,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (739)
+-- 8. FUNCOES (742)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -38957,6 +39037,17 @@ BEGIN
 
   RETURN private.colaborador_dp_receber(p_evento_id);
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.e390_perda_com_motivo(p_sale_id uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE
+ SET search_path TO ''
+AS $function$
+  SELECT COALESCE(
+    current_setting('app.e390_perda_sale', true) = p_sale_id::text,
+    false)
 $function$;
 
 CREATE OR REPLACE FUNCTION private.e_da_direcao(p_user uuid)
@@ -43089,6 +43180,33 @@ BEGIN
 END;
 $function$;
 
+CREATE OR REPLACE FUNCTION private.tg_quotes_motivo_de_perda_da_lista_e390()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_rejeitando boolean := NEW.status = 'rejected'
+    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'rejected');
+BEGIN
+  -- Passou da validade sem resposta: e perda, e o motivo e este (vale tambem para a
+  -- rotina diaria e para o Gifts, que nao tem usuario logado).
+  IF NEW.status = 'expired'
+     AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'expired')
+     AND NULLIF(btrim(NEW.rejection_reason), '') IS NULL THEN
+    NEW.rejection_reason := 'Sem resposta';
+  END IF;
+  -- Recusado sem motivo, ou com texto fora da lista, nao passa -- de nenhum caminho, com ou
+  -- sem usuario logado.
+  IF v_rejeitando AND NOT private.eh_motivo_de_perda(NEW.rejection_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION private.tg_quotes_pedido_minimo()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -43234,6 +43352,37 @@ BEGIN
   -- Copia do motivo do proprio orcamento rejeitado (tr_sync_quote_to_sale): o
   -- orcamento ja passou pela lista, ou e anterior a ela.
   IF pg_trigger_depth() > 1 THEN
+    RETURN NEW;
+  END IF;
+  IF NOT private.eh_motivo_de_perda(NEW.loss_reason) THEN
+    RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda.'
+      USING ERRCODE = 'check_violation';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_sales_motivo_de_perda_da_lista_e390()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_perdendo boolean := NEW.status = 'lost'
+    AND (TG_OP = 'INSERT' OR OLD.status IS DISTINCT FROM 'lost');
+BEGIN
+  IF NOT v_perdendo THEN
+    RETURN NEW;
+  END IF;
+  -- A RPC transition_sale_status ja cobrou o motivo (inclusive o que veio como parametro).
+  IF TG_OP = 'UPDATE' AND private.e390_perda_com_motivo(NEW.id) THEN
+    RETURN NEW;
+  END IF;
+  -- Nada a cobrar de venda sem orcamento: o motivo seria inventado.
+  IF NOT EXISTS (
+    SELECT 1 FROM public.quotes q WHERE q.sale_id = NEW.id AND q.deleted_at IS NULL
+  ) THEN
     RETURN NEW;
   END IF;
   IF NOT private.eh_motivo_de_perda(NEW.loss_reason) THEN
@@ -47625,7 +47774,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb)
+CREATE OR REPLACE FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, p_loss_reason text DEFAULT NULL::text, OUT p_updated integer, OUT p_skipped jsonb)
  RETURNS record
  LANGUAGE plpgsql
  SET search_path TO 'public'
@@ -47636,27 +47785,21 @@ DECLARE
   v_updated integer := 0;
 BEGIN
   IF p_sale_ids IS NULL OR cardinality(p_sale_ids) = 0 THEN
+    RETURN QUERY SELECT 0, '[]'::jsonb;
     RETURN;
   END IF;
-
   IF p_new_status IS NULL OR btrim(p_new_status) = '' THEN
     RAISE EXCEPTION 'p_new_status obrigatorio' USING ERRCODE = 'invalid_parameter_value';
   END IF;
-
   FOREACH v_id IN ARRAY p_sale_ids LOOP
     BEGIN
-      PERFORM public.transition_sale_status(v_id, p_new_status, NULL);
+      PERFORM public.transition_sale_status(v_id, p_new_status, NULL, NULL, p_loss_reason);
       v_updated := v_updated + 1;
     EXCEPTION WHEN OTHERS THEN
-      v_skipped := v_skipped || jsonb_build_object(
-        'sale_id', v_id,
-        'motivo', SQLERRM
-      );
+      v_skipped := v_skipped || jsonb_build_object('sale_id', v_id, 'motivo', SQLERRM);
     END;
   END LOOP;
-
-  p_updated := v_updated;
-  p_skipped := v_skipped;
+  RETURN QUERY SELECT v_updated, v_skipped;
 END;
 $function$;
 
@@ -64079,7 +64222,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer)
+CREATE OR REPLACE FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid DEFAULT NULL::uuid, p_expected_version integer DEFAULT NULL::integer, p_loss_reason text DEFAULT NULL::text)
  RETURNS void
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -64091,6 +64234,7 @@ DECLARE
   v_owner   uuid;
   v_closer  uuid;
   v_caller  uuid;
+  v_orcamento boolean;
 BEGIN
   SELECT status, version, salesperson_id, closer_id INTO v_current, v_version, v_owner, v_closer
     FROM public.sales
@@ -64101,12 +64245,6 @@ BEGIN
     RAISE EXCEPTION 'Venda não encontrada: %', p_sale_id;
   END IF;
 
-  -- SECURITY DEFINER ignora RLS: replica a regra das policies de UPDATE em
-  -- sales (dono da venda, closer atribuído ou admin/manager). Chamadas via
-  -- service_role ou pg_cron (auth.uid() IS NULL) seguem autorizadas.
-  -- O chamador precisa ter salespeople.id próprio: sem ele, IS DISTINCT FROM
-  -- com NULLs dos dois lados passaria sem checar nada (NULL não é distinto de
-  -- NULL), autorizando qualquer usuário logado sem vínculo com a venda.
   v_caller := public.get_current_salesperson_id();
   IF auth.uid() IS NOT NULL
      AND NOT public.is_admin_or_manager(auth.uid())
@@ -64127,6 +64265,28 @@ BEGIN
     RAISE EXCEPTION 'Transição de status inválida em sales: % → %',
       v_current, p_new_status
       USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- Venda de orcamento indo para Perdido: o motivo e obrigatorio aqui, antes de gravar qualquer
+  -- coisa, e segue junto no UPDATE. O que ja estava gravado nao e trocado.
+  IF p_new_status = 'lost' AND v_current IS DISTINCT FROM 'lost' THEN
+    SELECT EXISTS (
+      SELECT 1 FROM public.quotes q WHERE q.sale_id = p_sale_id AND q.deleted_at IS NULL
+    ) INTO v_orcamento;
+    IF v_orcamento THEN
+      IF p_loss_reason IS NOT NULL AND NOT private.eh_motivo_de_perda(p_loss_reason) THEN
+        RAISE EXCEPTION '[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda.'
+          USING ERRCODE = 'check_violation';
+      END IF;
+      PERFORM set_config('app.e390_perda_sale', p_sale_id::text, true);
+      UPDATE public.sales
+        SET status      = p_new_status,
+            pipeline_id = COALESCE(p_pipeline_id, pipeline_id),
+            loss_reason = COALESCE(loss_reason, p_loss_reason),
+            updated_at  = now()
+        WHERE id = p_sale_id;
+      RETURN;
+    END IF;
   END IF;
 
   UPDATE public.sales
@@ -65616,7 +65776,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (405)
+-- 9. TRIGGERS (408)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -65875,6 +66035,7 @@ CREATE TRIGGER trg_quotes_inbound_updated_at BEFORE UPDATE ON public.quotes_inbo
 CREATE TRIGGER trg_quotes_item_sem_valor BEFORE INSERT OR UPDATE OF status, items, total_value, aprovacao_em_espera, external_quote_id, provas_superadas ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_item_sem_valor();
 CREATE TRIGGER trg_quotes_moeda_da_integracao BEFORE INSERT OR UPDATE OF currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_moeda_da_integracao();
 CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF status, rejection_reason ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista();
+CREATE TRIGGER trg_quotes_motivo_de_perda_da_lista_e390 BEFORE INSERT OR UPDATE OF status, rejection_reason ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_motivo_de_perda_da_lista_e390();
 CREATE TRIGGER trg_quotes_pedido_minimo BEFORE INSERT OR UPDATE OF status, total_value, currency, exchange_rate ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_pedido_minimo();
 CREATE TRIGGER trg_quotes_propaga_data_evento AFTER UPDATE OF data_evento ON public.quotes FOR EACH ROW EXECUTE FUNCTION tg_quotes_propaga_data_evento();
 CREATE TRIGGER trg_quotes_validade_da_proposta BEFORE INSERT OR UPDATE OF valid_until, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION private.tg_quotes_validade_da_proposta();
@@ -65892,6 +66053,8 @@ CREATE TRIGGER trg_renewals_uat BEFORE UPDATE ON public.renewals FOR EACH ROW EX
 CREATE TRIGGER trg_sales_herda_marca_de_teste BEFORE INSERT OR UPDATE OF client_id, salesperson_id, closer_id, client_name, eh_teste ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_herda_marca_de_teste();
 CREATE TRIGGER trg_sales_marca_a_comissao AFTER UPDATE ON public.sales FOR EACH ROW WHEN ((old.eh_teste IS DISTINCT FROM new.eh_teste)) EXECUTE FUNCTION private.tg_sales_marca_a_comissao();
 CREATE TRIGGER trg_sales_motivo_de_perda_da_lista BEFORE INSERT OR UPDATE OF loss_reason ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista();
+CREATE TRIGGER trg_sales_motivo_de_perda_da_lista_e390 BEFORE INSERT ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista_e390();
+CREATE TRIGGER trg_sales_motivo_de_perda_da_lista_e390_status BEFORE UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION private.tg_sales_motivo_de_perda_da_lista_e390();
 CREATE TRIGGER trg_sales_outbox_from_order AFTER INSERT OR UPDATE OF status, credit_status ON public.orders FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_from_order();
 CREATE TRIGGER trg_sales_outbox_updated_at BEFORE UPDATE ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION tg_sales_outbox_touch_updated_at();
 CREATE TRIGGER trg_sales_outbox_vendedor BEFORE INSERT ON public.sales_outbox FOR EACH ROW EXECUTE FUNCTION private.tg_fila_vendedor_e_teste();
@@ -69202,8 +69365,8 @@ GRANT EXECUTE ON FUNCTION public.bulk_approve_assignments(_ids uuid[], _xp_overr
 GRANT EXECUTE ON FUNCTION public.bulk_approve_assignments(_ids uuid[], _xp_overrides jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bulk_recompute_engagement(_owner_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bulk_recompute_engagement(_owner_id uuid) TO service_role;
-GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb) TO service_role;
+GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, p_loss_reason text, OUT p_updated integer, OUT p_skipped jsonb) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, p_loss_reason text, OUT p_updated integer, OUT p_skipped jsonb) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.bump_row_version() TO service_role;
@@ -69932,8 +70095,8 @@ GRANT EXECUTE ON FUNCTION public.touch_winloss_alert_settings() TO service_role;
 GRANT EXECUTE ON FUNCTION public.track_bulk_draft_recovery() TO service_role;
 GRANT EXECUTE ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text) TO service_role;
-GRANT EXECUTE ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer, p_loss_reason text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer, p_loss_reason text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.trg_award_sale_xp() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.trg_award_sale_xp() TO service_role;
 GRANT EXECUTE ON FUNCTION public.trg_deal_stage_history() TO service_role;
@@ -74751,7 +74914,7 @@ COMMENT ON FUNCTION public.bi_top_produtos_do_ramo(p_ramo text, p_cliente uuid, 
 COMMENT ON FUNCTION public.bi_vendas_ganhas_por_cliente(p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[]) IS 'Agrega venda ganha por cliente e vendedor sobre closed_at (etapa 165, A-24). SECURITY INVOKER: respeita a RLS de sales.';
 COMMENT ON FUNCTION public.bi_vendas_por_periodo(p_desde timestamp with time zone) IS 'Etapa 165 (A-24): receita ganha por dia, semana (segunda-feira) e mes a partir de p_desde. Substitui o agrupamento de public.sales feito em src/hooks/sales/useSalesChartData.ts.';
 COMMENT ON FUNCTION public.bi_vendas_por_status(p_salesperson_ids uuid[], p_desde timestamp with time zone, p_ate timestamp with time zone, p_statuses text[]) IS 'Agrega vendas por vendedor e status sobre created_at (etapa 165, A-24). SECURITY INVOKER: respeita a RLS de sales.';
-COMMENT ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, OUT p_updated integer, OUT p_skipped jsonb) IS 'Move varias vendas de etapa pelo caminho canonico (transition_sale_status). Retorna quantas foram atualizadas e a lista das que ficaram de fora com o motivo.';
+COMMENT ON FUNCTION public.bulk_transition_sale_status(p_sale_ids uuid[], p_new_status text, p_loss_reason text, OUT p_updated integer, OUT p_skipped jsonb) IS 'Move varias vendas de etapa pelo caminho canonico (transition_sale_status), repassando p_loss_reason quando informado. Retorna quantas foram atualizadas e a lista das que ficaram de fora com o motivo.';
 COMMENT ON FUNCTION public.bulk_update_deal_stages(p_deal_ids uuid[], p_new_stage text) IS 'Atualiza o estagio (sales.status) de varias vendas. deals nao existe neste banco.';
 COMMENT ON FUNCTION public.bump_row_version() IS 'Incrementa a coluna version a cada UPDATE (optimistic locking).';
 COMMENT ON FUNCTION public.cadencia_e_de_teste(p_sale_id uuid, p_quote_id uuid) IS 'Usada pela regra de acesso das cadencias: a de venda ou de orcamento de teste fica invisivel para quem consulta.';
@@ -74864,7 +75027,7 @@ COMMENT ON FUNCTION public.sync_challenge_progress(p_salesperson_id uuid) IS 'Re
 COMMENT ON FUNCTION public.sync_quote_from_webhook(p_external_quote_id text, p_quote_number text, p_title text, p_description text, p_client_name text, p_client_email text, p_client_phone text, p_seller_name text, p_external_seller_id text, p_status text, p_pipeline_status text, p_total_value numeric, p_subtotal numeric, p_discount_percent numeric, p_discount_amount numeric, p_items jsonb, p_valid_until timestamp with time zone, p_notes text, p_sent_at timestamp with time zone, p_approved_at timestamp with time zone, p_rejected_at timestamp with time zone, p_quote_created_at timestamp with time zone, p_sale_product_name text) IS 'Sincronização atômica quote→items→sale do receive-quote-webhook (gift_store). Todas as escritas em uma transação implícita: falha → rollback completo. quote_sync_logs fica fora, na edge function.';
 COMMENT ON FUNCTION public.tg_auto_assign_lead_on_sale() IS 'Chama auto_assign_lead na venda nova sem vendedor. Engole qualquer exceção de propósito: falha de roteamento não pode abortar a criação da venda.';
 COMMENT ON FUNCTION public.transition_commission_status(p_commission_id uuid, p_new_status text, p_actor uuid, p_payment_notes text) IS 'approved_by/paid_by vem de auth.uid(), nunca do parametro p_actor';
-COMMENT ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer) IS 'Transição de status via máquina de estados; p_expected_version aplica optimistic locking (conflito → optimistic_lock_conflict). Autoriza dono, closer ou admin/manager.';
+COMMENT ON FUNCTION public.transition_sale_status(p_sale_id uuid, p_new_status text, p_pipeline_id uuid, p_expected_version integer, p_loss_reason text) IS 'Transição de status via máquina de estados; p_expected_version aplica optimistic locking; p_loss_reason e obrigatorio (um dos 7) para venda de orcamento indo para lost.';
 COMMENT ON FUNCTION public.trg_award_sale_xp() IS 'Credita XP de venda no servidor chamando award_sale_xp. Idempotente pela própria RPC. Falha de XP vira WARNING: nunca aborta o INSERT/UPDATE da venda. Substitui a dependência do navegador em useSalesRealtime.ts:110.';
 COMMENT ON FUNCTION public.trg_sales_stamp_closed_at() IS 'Estampa sales.closed_at. Fechamento novo -> now(). Linha já ganha com closed_at NULL editada por outro motivo -> preserva a data anterior (OLD.updated_at/created_at), para a edição não reposicionar a venda no mês corrente de mv_competitive_ranking.';
 COMMENT ON FUNCTION public.ve_demonstracao() IS 'Verdadeiro so para administrador, em leitura, quando a tela pede com o cabecalho x-demonstracao. Nunca em gravacao.';
