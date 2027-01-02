@@ -1,5 +1,42 @@
 # Changelog
 
+## [1.23.0](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.2...promo-champions-v2-v1.23.0) (2027-01-02)
+
+
+### Funcionalidades
+
+* **comissao:** resgata o destino DP que se perdeu com o fechamento da [#1957](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1957) ([#1983](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1983)) ([d18bdf3](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d18bdf358a888d43e3375c47082c0b741747ea0c))
+* **crm:** disjuntor da criacao de venda existe e nasce desligado ([#1979](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1979)) ([571b9fc](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/571b9fca7a0073fb870713d453d249f945047486))
+* **db:** carteira do cliente segue o responsavel que o Singu define (E263) ([#2039](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2039)) ([2241461](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/2241461509f625911a3cef8ae2a2a2c340c07b82))
+* **db:** destinos do Supply e da logistica para pedido.formalizado, desligados (E732) ([#2035](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2035)) ([00ff951](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/00ff95120ada7437abb9b0e69805ec109f6d2c61))
+* **db:** devolução ou troca do cliente, do registro ao desfecho (E491) ([#2046](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2046)) ([b8b5f6d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b))
+* **db:** liga Supply e Logística ao pedido formalizado e cria um pedido de teste (E270) ([#2049](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2049)) ([21eb1a2](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/21eb1a2a9bfd01afb223e5caf63cbbedcbe738da))
+* **db:** lote A de 5 correcoes de banco em versoes seguidas (20270407..20270411) ([#2021](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2021)) ([db18816](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/db18816cad8dfffc62caf9421c3f911c57a89ef2))
+* **db:** lote B de 4 correcoes de banco em versoes seguidas (20270412..20270415) ([#2022](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2022)) ([11d064a](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/11d064ad3ebe07fba4463736390bc99fd75d913f))
+* **db:** pedido abaixo do mínimo só passa com o Coordenador Comercial ou o Financeiro (E715) ([#2051](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2051)) ([58cab96](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/58cab963272657f1eae22447b7bd11d6b1a906ba))
+* **db:** sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) ([#2043](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2043)) ([4be5cbd](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/4be5cbda4c0a585e70860c8b04d056106fb3dede))
+* **pedido:** barra a producao sem sinal pago e sem modo fiscal (E378) ([#1974](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1974)) ([968be4b](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/968be4bb0f85f9b7bc82283270aeb0a605338ebb))
+* **roteamento:** aba Capacidade da Equipe na pagina de roteamento ([#1975](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1975)) ([6f76475](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/6f764754f617dc3b7e6ca049e97caa8b5ef04b35))
+
+
+### Correções
+
+* **banco:** devolve a guarda que barra a conferencia quando falta funcao ([#1971](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1971)) ([b0542ef](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b0542efd275635509b3bf71061f226951fe85235))
+* **banco:** devolve ao repositorio a funcao create_channel_credential que so existia em producao ([#1969](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1969)) ([920b7e4](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/920b7e417f0974a99eab6bced783cc28bde470f0))
+* **bi:** as cinco funcoes de BI param de somar venda de teste ([#1992](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1992)) ([da1a200](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/da1a200552466839f1ca9b09556da288ac719c54))
+* **bi:** benchmark historico para de somar venda de teste ([#2003](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2003)) ([d9c8466](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/d9c8466ea0f1fbc51106da5c0591dd77b7030268))
+* **bi:** curva ABC para de somar venda de teste ([#1987](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1987)) ([098f2f7](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/098f2f7c2f399c9db5c1b14df9baf2128cb119f8))
+* **eventos:** Supply recebe o pedido formalizado com origem champions (E270) ([#2044](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2044)) ([447d920](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/447d9206024d03c95f671291e8264aba29f5b34f))
+* falha de consulta aparece como erro nas telas da E442 ([#2028](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2028)) ([604986f](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/604986f4fcb5d12f4b97ca12ad7bcf46700b9a3e))
+* lote 2 sem banco - seis correcoes de front em uma verificacao ([#2014](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2014)) ([7acc494](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/7acc4945a859c7dec83c55f03066d967ec47c3f1))
+* lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao ([#2015](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2015)) ([14a90ab](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/14a90ab2ac050c68bfebc65be0b0d1c2563f0cd2))
+* lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up ([#2016](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2016)) ([b14b24e](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b14b24e2956d9b5bc6f4bb61eb579e0e4c5e2392))
+* lote sem banco - guard de paginacao, hooks paginados e deps (substitui [#2007](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2007)) ([#2019](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2019)) ([5a46cf1](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/5a46cf1547d900550faa8ee34c0e3667b4f6c1ef))
+* relatorio de motivos de perda conta orcamento perdido sem venda (E390) ([#2029](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/2029)) ([906841c](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/906841cd0c1bb874c7aebc285994088e28300f21))
+* **teste:** o simulador do Freshdesk aceita so o dominio que o teste configura (E376) ([#1977](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1977)) ([34b8116](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/34b81163d77acfef337ce67bdaab6c3085e4d43d))
+* **teste:** resgata o teste do envio parcial que sobrou fora da main (E376) ([#1976](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1976)) ([84a4a5d](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/84a4a5d71543b1369184de87aab35ad7dfda5d1a))
+* traz o que só existia em branches antigas antes da limpeza ([#1980](https://github.com/adm01-debug/Promo_Champions_V2.1/issues/1980)) ([b77e517](https://github.com/adm01-debug/Promo_Champions_V2.1/commit/b77e517d2b077ba9133c1e366d92d4394ec432bb))
+
 ## [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 
