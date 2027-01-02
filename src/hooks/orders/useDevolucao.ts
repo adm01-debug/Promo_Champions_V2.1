@@ -123,7 +123,8 @@ export function textoDaRecusa(e: unknown): string {
     CASO_NAO_ENCONTRADO: 'Caso não encontrado.',
     FRENTE_NAO_ENCONTRADA: 'Esta frente não existe neste caso.',
   };
-  return conhecidas[codigo] ?? texto;
+  const padrao = codigo ? conhecidas[codigo] : undefined;
+  return padrao ?? texto ?? 'N?o foi poss?vel concluir. Atualize a p?gina e tente de novo.';
 }
 
 /** Casos que a pessoa pode ver; com pedido, so os daquele pedido. */

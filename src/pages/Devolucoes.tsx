@@ -229,9 +229,10 @@ function FrenteDoCaso({
 }) {
   const mudar = useMudarSituacaoDaFrente();
   const acoes = proximaAcao(frente.situacao);
+  const primeira = acoes[0];
   const [observacao, setObservacao] = useState('');
 
-  if (acoes.length === 0) {
+  if (!primeira) {
     return (
       <div className="flex items-center justify-between rounded-md border p-2 text-sm">
         <span>{ROTULO_FRENTE[frente.frente]}</span>
@@ -267,8 +268,8 @@ function FrenteDoCaso({
         placeholder="Observação (opcional)"
       />
       <div className="flex gap-2">
-        <Button size="sm" disabled={mudar.isPending} onClick={() => avancar(acoes[0])}>
-          {rotuloDaAcao(acoes[0])}
+        <Button size="sm" disabled={mudar.isPending} onClick={() => avancar(primeira)}>
+          {rotuloDaAcao(primeira)}
         </Button>
         <Button
           size="sm"
