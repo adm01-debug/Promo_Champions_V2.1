@@ -307,7 +307,7 @@ const COLUNAS_DA_EXCECAO =
  * valor vêm da função do banco, que também diz se esta pessoa pode decidir cada linha.
  */
 async function buscarFilaDoPedidoMinimo(): Promise<ExcecaoComercial[]> {
-  const { data, error } = await supabase.rpc('pedido_minimo_fila' as never);
+  const { data, error } = await supabase.rpc('pedido_minimo_fila');
   if (error) throw error;
   type Linha = Omit<ExcecaoComercial, 'tipo' | 'referencia_id' | 'valor_referencia'> & {
     quote_id: string | null;
