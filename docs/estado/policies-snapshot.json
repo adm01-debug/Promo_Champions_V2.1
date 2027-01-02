@@ -3401,6 +3401,46 @@
   },
   {
     "schema": "public",
+    "tabela": "devolucao_caso",
+    "nome": "Vendedor dono ou gestao le o caso de devolucao",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "devolucao_frente",
+    "nome": "Vendedor dono ou gestao le as frentes do caso",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM devolucao_caso c WHERE ((c.id = devolucao_frente.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "devolucao_historico",
+    "nome": "Vendedor dono ou gestao le o historico do caso",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM devolucao_caso c WHERE ((c.id = devolucao_historico.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
+    "tabela": "devolucao_item",
+    "nome": "Vendedor dono ou gestao le os itens do caso",
+    "permissiva": "PERMISSIVE",
+    "comando": "SELECT",
+    "roles": "authenticated",
+    "using": "(EXISTS ( SELECT 1 FROM devolucao_caso c WHERE ((c.id = devolucao_item.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+    "with_check": ""
+  },
+  {
+    "schema": "public",
     "tabela": "dialer_queue_items",
     "nome": "Manage items via queue ownership",
     "permissiva": "PERMISSIVE",

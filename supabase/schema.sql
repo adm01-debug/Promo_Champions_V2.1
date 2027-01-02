@@ -22566,7 +22566,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean DEFAULT false)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -22595,9 +22595,13 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  IF p_faturar_parcial IS NOT TRUE THEN
+    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
@@ -35543,14 +35547,14 @@ ALTER TABLE ONLY public.deal_stakeholders ADD CONSTRAINT deal_stakeholders_sale_
 ALTER TABLE ONLY public.deal_velocity_alerts ADD CONSTRAINT deal_velocity_alerts_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.demand_forecasts ADD CONSTRAINT demand_forecasts_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_aberto_por_fkey FOREIGN KEY (aberto_por) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_aberto_por_fkey FOREIGN KEY (aberto_por) REFERENCES auth.users(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT;
-ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_atualizado_por_fkey FOREIGN KEY (atualizado_por) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_atualizado_por_fkey FOREIGN KEY (atualizado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
-ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_quem_fkey FOREIGN KEY (quem) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_quem_fkey FOREIGN KEY (quem) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_order_item_id_fkey FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.dialer_queue_items ADD CONSTRAINT dialer_queue_items_queue_id_fkey FOREIGN KEY (queue_id) REFERENCES dialer_queues(id) ON DELETE CASCADE;
@@ -37322,6 +37326,9 @@ CREATE INDEX comercial_alcada_desconto_hist_alcada_idx ON public.comercial_alcad
 CREATE INDEX comercial_alcada_desconto_vendedor_idx ON public.comercial_alcada_desconto USING btree (salesperson_id, vigencia_inicio DESC);
 CREATE INDEX comercial_parametro_orcamento_criado_por_idx ON public.comercial_parametro_orcamento USING btree (criado_por);
 CREATE INDEX comissao_percentual_dp_colaborador_idx ON private.comissao_percentual_dp USING btree (dp_colaborador_id, regra, ocorrido_em DESC);
+CREATE INDEX devolucao_caso_order_idx ON public.devolucao_caso USING btree (order_id);
+CREATE INDEX devolucao_caso_salesperson_idx ON public.devolucao_caso USING btree (salesperson_id);
+CREATE INDEX devolucao_historico_caso_idx ON public.devolucao_historico USING btree (caso_id, quando);
 CREATE INDEX evento_inbox_erros_abertos_idx ON public.evento_inbox_erros USING btree (ultimo_em DESC) WHERE (resolvido_em IS NULL);
 CREATE INDEX evento_inbox_motivo_idx ON public.evento_inbox USING btree (motivo, tipo, recebido_em) WHERE (motivo IS NOT NULL);
 CREATE INDEX evento_inbox_tipo_idx ON public.evento_inbox USING btree (tipo, recebido_em);
@@ -38225,9 +38232,6 @@ CREATE INDEX race_events_season_salesperson_idx ON public.race_events USING btre
 CREATE INDEX vendedor_dp_colaborador_idx ON private.vendedor_dp USING btree (dp_colaborador_id);
 CREATE INDEX webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
 CREATE INDEX webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING btree (outcome, received_at DESC);
-CREATE INDEX devolucao_caso_order_idx ON public.devolucao_caso USING btree (order_id);
-CREATE INDEX devolucao_caso_salesperson_idx ON public.devolucao_caso USING btree (salesperson_id);
-CREATE INDEX devolucao_historico_caso_idx ON public.devolucao_historico USING btree (caso_id, quando);
 CREATE UNIQUE INDEX account_plans_account_id_key ON public.account_plans USING btree (account_id);
 CREATE UNIQUE INDEX accounts_name_lower_uniq ON public.accounts USING btree (lower(name));
 CREATE UNIQUE INDEX alteracao_pedido_uma_aberta ON public.alteracao_pedido USING btree (order_id) WHERE (status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]));
@@ -68606,16 +68610,16 @@ CREATE POLICY "Admins and managers can insert demand forecasts" ON public.demand
 CREATE POLICY "Admins and managers can update demand forecasts" ON public.demand_forecasts AS PERMISSIVE FOR UPDATE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated users can view demand forecasts" ON public.demand_forecasts AS PERMISSIVE FOR SELECT TO public USING (is_authenticated());
 CREATE POLICY "Admins e managers podem ler designs_inbound" ON public.designs_inbound AS PERMISSIVE FOR SELECT TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (seller_email = (auth.jwt() ->> 'email'::text))));
-CREATE POLICY "Vendedor dono ou gestao le o caso de devolucao" ON public.devolucao_caso AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid())));
+CREATE POLICY "Vendedor dono ou gestao le o caso de devolucao" ON public.devolucao_caso AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Vendedor dono ou gestao le as frentes do caso" ON public.devolucao_frente AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM devolucao_caso c
-  WHERE ((c.id = devolucao_frente.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
+  WHERE ((c.id = devolucao_frente.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
 CREATE POLICY "Vendedor dono ou gestao le o historico do caso" ON public.devolucao_historico AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM devolucao_caso c
-  WHERE ((c.id = devolucao_historico.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
+  WHERE ((c.id = devolucao_historico.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
 CREATE POLICY "Vendedor dono ou gestao le os itens do caso" ON public.devolucao_item AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
    FROM devolucao_caso c
-  WHERE ((c.id = devolucao_item.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
+  WHERE ((c.id = devolucao_item.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))))));
 CREATE POLICY "Manage items via queue ownership" ON public.dialer_queue_items AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
    FROM dialer_queues q
   WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))))) WITH CHECK ((EXISTS ( SELECT 1
@@ -69626,7 +69630,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (2031)
+-- 12. GRANTS (2035)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -69943,9 +69947,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.designs_inbound TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.designs_inbound TO service_role;
 GRANT SELECT ON TABLE public.devolucao_caso TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.devolucao_caso TO service_role;
 GRANT SELECT ON TABLE public.devolucao_frente TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.devolucao_frente TO service_role;
 GRANT SELECT ON TABLE public.devolucao_historico TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.devolucao_historico TO service_role;
 GRANT SELECT ON TABLE public.devolucao_item TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.devolucao_item TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queue_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queue_items TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queues TO authenticated;
@@ -71696,10 +71704,6 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 -- 14. COMENTARIOS (4813)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
-COMMENT ON TABLE public.devolucao_caso IS 'E491: devolucao ou troca registrada pelo vendedor do pedido; andamento fica nas frentes e no historico.';
-COMMENT ON TABLE public.devolucao_frente IS 'E491: um encaminhamento por frente de cada caso (logistica, nota, reposicao).';
-COMMENT ON TABLE public.devolucao_historico IS 'E491: quem mudou, quando, de qual situacao para qual.';
-COMMENT ON TABLE public.devolucao_item IS 'E491: itens e quantidades da devolucao ou troca (nunca maior que a quantidade do pedido).';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.colaborador_dp IS 'Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.';
@@ -71870,6 +71874,10 @@ COMMENT ON TABLE public.deal_velocity_alerts IS 'Tabela public.deal_velocity_ale
 COMMENT ON TABLE public.deal_velocity_predictions IS 'Tabela public.deal_velocity_predictions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), sale_id uuid NOT NULL, owner_id uuid NULLABLE, predicted_close_date date NULLABLE, predicted_days_remaining integer NULLABLE, confidence_score integer NOT NULL DEFAULT 0, confidence_tier text NOT NULL DEFAULT ''low''::text, velocity_status text NOT NULL DEFAULT ''on_track''::text, current_stage text NULLABLE, days_in_stage integer NULLABLE, expected_days_in_stage numeric NULLABLE, stage_velocity_ratio numeric NULLABLE, factors jsonb NOT NULL DEFAULT ''{"brakes": [], "drivers": []}''::jsonb, model_version text NOT NULL DEFAULT ''v1''::text, calculated_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: sale_id → public.sales(id).';
 COMMENT ON TABLE public.demand_forecasts IS 'Previsões de demanda e receita por produto e data.';
 COMMENT ON TABLE public.designs_inbound IS 'Tabela public.designs_inbound. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), design_id uuid NOT NULL, name text NOT NULL, product_name text NULLABLE, product_sku text NULLABLE, thumbnail_url text NULLABLE, seller_email text NULLABLE, last_event text NULLABLE, last_correlation_key text NULLABLE, source text NOT NULL DEFAULT ''promo_design''::text, source_updated_at timestamp with time zone NULLABLE, raw_payload jsonb NOT NULL DEFAULT ''{}''::jsonb, received_at timestamp with time zone NOT NULL DEFAULT now(), created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now().';
+COMMENT ON TABLE public.devolucao_caso IS 'E491: devolucao ou troca registrada pelo vendedor do pedido; andamento fica nas frentes e no historico.';
+COMMENT ON TABLE public.devolucao_frente IS 'E491: um encaminhamento por frente de cada caso (logistica, nota, reposicao).';
+COMMENT ON TABLE public.devolucao_historico IS 'E491: quem mudou, quando, de qual situacao para qual.';
+COMMENT ON TABLE public.devolucao_item IS 'E491: itens e quantidades da devolucao ou troca (nunca maior que a quantidade do pedido).';
 COMMENT ON TABLE public.dialer_queue_items IS 'Tabela public.dialer_queue_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), queue_id uuid NOT NULL, sale_id uuid NOT NULL, score numeric NOT NULL DEFAULT 0, queue_position integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''pending''::text, snooze_until timestamp with time zone NULLABLE, added_at timestamp with time zone NOT NULL DEFAULT now(), completed_at timestamp with time zone NULLABLE. Relacionamentos FK: queue_id → public.dialer_queues(id); sale_id → public.sales(id).';
 COMMENT ON TABLE public.dialer_queues IS 'Tabela public.dialer_queues. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), owner_id uuid NOT NULL, name text NOT NULL, filter jsonb NOT NULL DEFAULT ''{}''::jsonb, priority_strategy text NOT NULL DEFAULT ''hybrid''::text, is_active boolean NOT NULL DEFAULT true, last_built_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now().';
 COMMENT ON TABLE public.digital_signatures IS 'Documentos preparados para assinatura digital e seus estados de assinatura.';
