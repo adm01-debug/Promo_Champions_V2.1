@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "21eb1a2a9bfd01afb223e5caf63cbbedcbe738da",
+  "commit": "e92ec16955b62e07e905f7edeffb7fb720694346",
   "branch": "main",
-  "data_commit": "2027-01-02T08:51:46-03:00",
+  "data_commit": "2027-01-02T10:19:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "e92ec16",
+    "data": "2027-01-02",
+    "assunto": "test(e376): recusa envio parcial vazio, quantidade nula e item nulo (#2033)"
+   },
    {
     "sha": "21eb1a2",
     "data": "2027-01-02",
@@ -126,11 +131,6 @@
     "sha": "91f0343",
     "data": "2026-12-31",
     "assunto": "infra(ci): disparador de migration nao espera mais o aplicador (#2017)"
-   },
-   {
-    "sha": "5a46cf1",
-    "data": "2026-12-31",
-    "assunto": "fix: lote sem banco - guard de paginacao, hooks paginados e deps (substitui #2007) (#2019)"
    }
   ],
   "arquivos_mudados_7d": 1006,
@@ -141,7 +141,7 @@
    },
    {
     "pasta": "src/components/admin",
-    "mudancas": 137
+    "mudancas": 136
    },
    {
     "pasta": "supabase/schema.sql",

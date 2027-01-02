@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `21eb1a2a9bfd01afb223e5caf63cbbedcbe738da` (2027-01-02T08:51:46-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `e92ec16955b62e07e905f7edeffb7fb720694346` (2027-01-02T10:19:57-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -684,7 +684,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37216 nós · 105343 arestas · 1814 comunidades · grafo do commit `21eb1a2a`
+- 37216 nós · 105343 arestas · 1814 comunidades · grafo do commit `e92ec169`
 - comunidades maiores: schema.sql (1325), Button (909), CardContent (748), public (669), Card (628), public.salespeople (588), cn (518), Badge (510), Parcial (501) (495), public.sales (447), @tanstack/react-query (444), public.quotes (415)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
@@ -894,6 +894,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2027-01-02 `e92ec16` test(e376): recusa envio parcial vazio, quantidade nula e item nulo (#2033)
 - 2027-01-02 `21eb1a2` feat(db): liga Supply e Logística ao pedido formalizado e cria um pedido de teste (E270) (#2049)
 - 2027-01-02 `d6abfdc` chore(types): tipos e retrato de permissões com as tabelas de devolução (#2050)
 - 2027-01-02 `b8b5f6d` feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)
@@ -908,7 +909,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-01 `1694a5c` chore: atualiza o grafo do Graphify [auto] (#2031)
 - 2027-01-01 `04ead36` test(pedido): prova em banco descartavel que a trava do sinal e do modo fiscal recusa e libera (E378) (#2030)
 - 2027-01-01 `906841c` fix: relatorio de motivos de perda conta orcamento perdido sem venda (E390) (#2029)
-- 2027-01-01 `604986f` fix: falha de consulta aparece como erro nas telas da E442 (#2028)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`
