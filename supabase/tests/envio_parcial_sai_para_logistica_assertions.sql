@@ -19,7 +19,7 @@ CREATE FUNCTION pg_temp.pede(p_pedido int, p_itens text) RETURNS uuid LANGUAGE p
 DECLARE v uuid;
 BEGIN
   PERFORM pg_temp.entra(pg_temp.u(1));
-  v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento');
+  v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento', true);
   PERFORM pg_temp.entra(pg_temp.u(2));
   RETURN v;
 END $$;

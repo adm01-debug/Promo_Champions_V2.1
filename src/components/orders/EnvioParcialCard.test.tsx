@@ -67,13 +67,27 @@ describe('EnvioParcialCard', () => {
     });
   });
 
-  it('envia os itens escolhidos com o motivo', async () => {
+  it('sem a marca "faturar parcial" não envia o pedido', async () => {
     renderCard();
     await userEvent.click(
       await screen.findByRole('button', { name: 'Pedir envio parcial' })
     );
     await userEvent.type(screen.getByLabelText(/Caneta/), '60');
     await userEvent.type(screen.getByLabelText(/Por que/), 'evento no dia 10');
+    expect(
+      screen.getByRole('button', { name: 'Enviar para autorização' })
+    ).toBeDisabled();
+    expect(estado.rpc).not.toHaveBeenCalled();
+  });
+
+  it('envia os itens escolhidos com o motivo e a marca', async () => {
+    renderCard();
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Pedir envio parcial' })
+    );
+    await userEvent.type(screen.getByLabelText(/Caneta/), '60');
+    await userEvent.type(screen.getByLabelText(/Por que/), 'evento no dia 10');
+    await userEvent.click(screen.getByRole('checkbox', { name: /Faturar parcial/ }));
     await userEvent.click(
       screen.getByRole('button', { name: 'Enviar para autorização' })
     );
@@ -82,6 +96,7 @@ describe('EnvioParcialCard', () => {
         p_order_id: 'p1',
         p_itens: [{ item_id: 'i1', quantidade: 60 }],
         p_motivo: 'evento no dia 10',
+        p_faturar_parcial: true,
       })
     );
   });
