@@ -21,7 +21,7 @@ BEGIN
   RAISE EXCEPTION 'deveria ter falhado: %', p_sql;
 END $$;
 CREATE FUNCTION pg_temp.pedir(p_item text, p_qtd text) RETURNS text LANGUAGE sql AS $$
-  SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L, %L)', 'e0000000-0000-4000-8000-000000000001',
+  SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L, %L, true)', 'e0000000-0000-4000-8000-000000000001',
     format('[{"item_id":"f0000000-0000-4000-8000-00000000000%s","quantidade":%s}]', p_item, p_qtd), 'cliente tem evento') $$;
 
 INSERT INTO auth.users (id, email) VALUES
@@ -55,7 +55,7 @@ SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '40'), 'PEDIDO_NAO_ENCONTRADO');
 SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
 SET LOCAL ROLE authenticated;
 SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001',
-  '[{"item_id":"f0000000-0000-4000-8000-000000000001","quantidade":60}]', 'cliente tem evento');
+  '[{"item_id":"f0000000-0000-4000-8000-000000000001","quantidade":60}]', 'cliente tem evento', true);
 RESET ROLE;
 SELECT pg_temp.deve_falhar(pg_temp.pedir('2', '1'), 'JA_EXISTE_PENDENTE');
 SELECT pg_temp.deve_falhar('SELECT public.pedido_envio_parcial_decidir((SELECT id FROM public.pedido_envio_parcial), true)', 'not_authorized');
@@ -75,7 +75,7 @@ SELECT public.pedido_envio_parcial_decidir((SELECT id FROM public.pedido_envio_p
 SELECT pg_temp.deve_falhar('SELECT public.pedido_envio_parcial_decidir((SELECT id FROM public.pedido_envio_parcial), true)', 'JA_DECIDIDO');
 -- coordenador pede e nao decide o proprio
 SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001',
-  '[{"item_id":"f0000000-0000-4000-8000-000000000002","quantidade":10}]', 'segunda remessa');
+  '[{"item_id":"f0000000-0000-4000-8000-000000000002","quantidade":10}]', 'segunda remessa', true);
 SELECT pg_temp.deve_falhar($$SELECT public.pedido_envio_parcial_decidir((SELECT id FROM public.pedido_envio_parcial WHERE status = 'pendente'), true)$$, 'NAO_DECIDE_O_PROPRIO');
 SELECT public.pedido_envio_parcial_cancelar((SELECT id FROM public.pedido_envio_parcial WHERE status = 'pendente'));
 
@@ -83,7 +83,7 @@ SELECT pg_temp.logar('a0000000-0000-4000-8000-000000000001');
 -- desconta o que ja foi autorizado, e o resto inteiro nao e parcial
 SELECT pg_temp.deve_falhar(pg_temp.pedir('1', '41'), 'QUANTIDADE_MAIOR_QUE_O_SALDO');
 SELECT pg_temp.deve_falhar($$SELECT public.pedido_envio_parcial_solicitar('e0000000-0000-4000-8000-000000000001',
-  '[{"item_id":"f0000000-0000-4000-8000-000000000001","quantidade":40},{"item_id":"f0000000-0000-4000-8000-000000000002","quantidade":50}]', 'o resto')$$, 'NAO_E_PARCIAL');
+  '[{"item_id":"f0000000-0000-4000-8000-000000000001","quantidade":40},{"item_id":"f0000000-0000-4000-8000-000000000002","quantidade":50}]', 'o resto', true)$$, 'NAO_E_PARCIAL');
 -- RLS: dono ve, outro vendedor nao, e ninguem grava direto
 SET LOCAL ROLE authenticated;
 DO $$ BEGIN
