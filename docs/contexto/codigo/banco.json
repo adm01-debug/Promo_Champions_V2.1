@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1052,
+ "migrations": 1055,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -2058,6 +2058,13 @@
    "evento": "update",
    "tabela": "password_reset_requests",
    "funcao": "update_updated_at_column"
+  },
+  {
+   "nome": "pedido_fato_sinal_pago",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "pedido_fato",
+   "funcao": "private"
   },
   {
    "nome": "update_performance_bets_updated_at",
@@ -32848,6 +32855,13 @@
      "default": null,
      "ref": "auth"
     },
+    "faturar_parcial": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
     "id": {
      "tipo": "uuid",
      "nn": false,
@@ -33058,7 +33072,9 @@
    "criada_em": "20270345000000_etapas_do_pedido_pelos_setores.sql",
    "usada_no_front": 1,
    "usada_em_edges": [],
-   "triggers": [],
+   "triggers": [
+    "pedido_fato_sinal_pago"
+   ],
    "sem_rls": false,
    "nao_usada": false
   },

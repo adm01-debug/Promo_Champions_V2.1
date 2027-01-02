@@ -11272,7 +11272,7 @@
     "CondicoesDoFinanceiroCard"
    ],
    "export_default": null,
-   "linhas": 95,
+   "linhas": 98,
    "dominio": "components/orders",
    "hooks_locais": [],
    "tabelas": [],
@@ -11335,7 +11335,7 @@
     "EnvioParcialCard"
    ],
    "export_default": null,
-   "linhas": 213,
+   "linhas": 230,
    "dominio": "components/orders",
    "hooks_locais": [
     "useAuth",
@@ -18222,7 +18222,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 28,
+   "usado_por": 29,
    "orfao": false
   },
   {

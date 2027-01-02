@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "f057b478611d52a6ec8194a68bb22059158ea7c7",
+  "sha": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 00:28 UTC",
-  "files_total": 5333,
-  "code_files": 4863,
-  "code_lines": 705548
+  "generated_at": "2027-01-02 02:45 UTC",
+  "files_total": 5341,
+  "code_files": 4871,
+  "code_lines": 706275
  },
  "version": "1.3.2",
- "facts_hash": "ef91a2e381dee909",
+ "facts_hash": "944c514efe6ef0a8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1868,
    ".ts": 1684,
-   ".sql": 1208,
+   ".sql": 1216,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -37031,6 +37031,13 @@
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
+     },
+     {
+      "name": "faturar_parcial",
+      "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
      }
     ],
     "constraints": [
@@ -65166,29 +65173,6 @@
      "v_status"
     ]
    },
-   "pedido_envio_parcial_solicitar": {
-    "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_pedido public.orders%ROWTYPE; v_itens jsonb; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id; IF v_pedido.id IS NULL OR NOT (public.pode_aprovar_comercial() OR (v_pedido.salesperson_id IS NOT NULL AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.' USING ERRCODE = 'check_violation …",
-    "raises": [
-     "not_authenticated",
-     "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-     "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
-     "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido."
-    ],
-    "tables": [
-     "notifications",
-     "orders",
-     "pedido_envio_parcial",
-     "user_roles",
-     "v_id",
-     "v_pedido"
-    ]
-   },
    "pedido_envio_parcial_decidir": {
     "args": "p_id uuid, p_autorizar boolean, p_observacao text DEFAULT NULL::text",
     "returns": "void",
@@ -66349,7 +66333,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN IF TG_OP = 'INSERT' THEN NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL; NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL; NEW.modo_fiscal_a_conferir := NULL; ELSIF auth.uid() IS NOT NULL THEN NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor; NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao; NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo; NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir; END IF; RETURN NEW …",
@@ -68795,7 +68779,7 @@
     "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento'); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
+    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento', true); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
     "raises": [],
     "tables": [
      "unnest"
@@ -69017,15 +69001,32 @@
     "tables": []
    },
    "pedir": {
-    "args": "p_item text, p_qtd text",
+    "args": "p_item int, p_qtd int, p_marca text",
     "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/descartavel/envio_parcial.sql",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L, %L)', 'e0000000-0000-4000-8000-000000000001', format('[{\"item_id\":\"f0000000-0000-4000-8000-00000000000%s\",\"quantidade\":%s}]', p_item, p_qtd), 'cliente tem evento')",
+    "body": "SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L::jsonb, %L%s)', pg_temp.u(5), jsonb_build_array(jsonb_build_object('item_id', pg_temp.u(5 + p_item), 'quantidade', p_qtd)), 'cliente tem evento', CASE WHEN p_marca = '' THEN '' ELSE ', ' || p_marca END)",
     "raises": [],
     "tables": []
+   },
+   "nada_gravado": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF EXISTS (SELECT 1 FROM public.pedido_envio_parcial WHERE order_id = pg_temp.u(5)) OR EXISTS (SELECT 1 FROM public.notifications WHERE type = 'envio_parcial' AND metadata->>'order_id' = pg_temp.u(5)::text) OR EXISTS (SELECT 1 FROM public.outbox WHERE tipo = 'pedido.decisao_tomada' AND ids->>'champions_pedido_id' = pg_temp.u(5)::text) THEN RAISE EXCEPTION 'recusa deixou registro, aviso ou evento'; END IF; END",
+    "raises": [
+     "recusa deixou registro, aviso ou evento"
+    ],
+    "tables": [
+     "notifications",
+     "outbox",
+     "pedido_envio_parcial"
+    ]
    },
    "situacao": {
     "args": "n int",
@@ -69038,6 +69039,32 @@
     "raises": [],
     "tables": [
      "orders"
+    ]
+   },
+   "produz": {
+    "args": "n int, extra text DEFAULT ''",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN EXECUTE format('UPDATE public.orders SET status = ''preparing''%s WHERE id = %L', extra, pg_temp.o(n)); RETURN 'aceito'; EXCEPTION WHEN OTHERS THEN RETURN COALESCE(substring(SQLERRM from '^\\[([A-Z_]+)\\]'), SQLERRM); END",
+    "raises": [],
+    "tables": [
+     "orders"
+    ]
+   },
+   "paga": {
+    "args": "n int, natureza text, quitado boolean, pagamento text, quando text",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em) VALUES (gen_random_uuid(), 'titulo.pago', 'finance', jsonb_build_object('finance_titulo_id', 't' || n, 'champions_pedido_id', pg_temp.o(n)), jsonb_build_object('numero', '1', 'pagamento_id', pagamento, 'natureza', natureza, 'valor', 500, 'pago_em', quando, 'quitado', quitado), now())",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
     ]
    },
    "validade": {
@@ -69538,6 +69565,57 @@
      "audit_logs",
      "clients",
      "data_subject_requests"
+    ]
+   },
+   "pedido_pode_produzir": {
+    "args": "p_orders public.orders",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then return 'sinal_nao_pago'; end if; if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then return 'modo_fiscal_sem_decisao'; end if; if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then return 'modo_fiscal_a_conferir'; end if; return null; end",
+    "raises": [],
+    "tables": []
+   },
+   "sinal_tratar_evento": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare e public.evento_inbox%rowtype; v_pedido text; v_valor numeric; v_quando timestamptz; v_ret jsonb; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; v_pedido := coalesce( nullif(btrim(coalesce(e.ids->>'pedido', '')), ''), nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), '')); if v_pedido is null or v_pedido !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then raise exception '[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.', e.tipo using errcode = '22023'; end if; v_valor := nullif(btrim(c …",
+    "raises": [
+     "evento % nao esta na caixa de entrada",
+     "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido."
+    ],
+    "tables": [
+     "e",
+     "evento_inbox"
+    ]
+   },
+   "pedido_envio_parcial_solicitar": {
+    "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_pedido public.orders%ROWTYPE; v_itens jsonb; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id; IF v_pedido.id IS NULL OR NOT (public.pode_aprovar_comercial() OR (v_pedido.salesperson_id IS NOT NULL AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.' USING ERRCODE = 'check_violation …",
+    "raises": [
+     "not_authenticated",
+     "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+     "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
+     "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido."
+    ],
+    "tables": [
+     "notifications",
+     "orders",
+     "pedido_envio_parcial",
+     "user_roles",
+     "v_id",
+     "v_pedido"
     ]
    },
    "graphql": {
@@ -87328,6 +87406,9 @@
    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
    "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
    "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+   "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
+   "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
+   "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87378,12 +87459,14 @@
    "supabase/tests/descartavel/alteracao_de_pedido.sql",
    "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
    "supabase/tests/descartavel/envio_parcial.sql",
+   "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
    "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
    "supabase/tests/descartavel/orcamento_em_reais_e_convertido.sql",
    "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
    "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
    "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
+   "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/desfecho_da_venda_assertions.sql",
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
@@ -87480,6 +87563,9 @@
    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+   "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+   "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+   "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103688,6 +103774,46 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_orders_so_o_financeiro_define",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_pedido_fato_sinal_pago",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
    },
    {
     "kind": "revoke",
@@ -121736,6 +121862,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
    }
   ],
   "raises": [
@@ -122147,16 +122289,6 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -123780,26 +123912,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "pedido_item_definir_gravacao",
     "msg": "[ITEM_NAO_ENCONTRADO] Item nao encontrado.",
     "src": "supabase/schema.sql"
@@ -124375,6 +124487,11 @@
     "src": "supabase/tests/concede_badges_assertions.sql"
    },
    {
+    "function": "nada_gravado",
+    "msg": "recusa deixou registro, aviso ou evento",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql"
+   },
+   {
     "function": "deve_falhar",
     "msg": "erro inesperado em [%]: %",
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
@@ -124558,6 +124675,36 @@
     "function": "fn_convert_quote_to_sale",
     "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
     "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
    }
   ],
   "seed": [
@@ -124839,6 +124986,7 @@
    "table:private.giros_creditados": "Cada giro da roleta que o banco ja creditou, unico por venda, marco de sequencia ou batalha. E o que impede creditar de novo. Gravada so por private.creditar_giro.",
    "table:private.singu_responsavel_aplicado": "Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.",
    "table:private.singu_responsavel_pendente": "Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.",
+   "column:pedido_envio_parcial.faturar_parcial": "Marca \"faturar parcial\" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -129375,7 +129523,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 59
+    "deps_count": 60
    },
    {
     "path": "",
@@ -132079,7 +132227,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 64
+    "deps_count": 65
    },
    {
     "path": "/agenda",
@@ -146560,7 +146708,7 @@
   {
    "module": "src/components",
    "files": 1635,
-   "lines": 245398,
+   "lines": 245453,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -146909,7 +147057,7 @@
   {
    "module": "src/hooks",
    "files": 799,
-   "lines": 95631,
+   "lines": 95633,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -148462,8 +148610,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1052,
-   "lines": 114278,
+   "files": 1055,
+   "lines": 114543,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148580,8 +148728,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 118,
-   "lines": 13145,
+   "files": 120,
+   "lines": 13367,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148672,8 +148820,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 27,
-   "lines": 2686,
+   "files": 30,
+   "lines": 2869,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148706,7 +148854,10 @@
     "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
     "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
     "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
-    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+    "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql"
    ]
   },
   {
@@ -168859,6 +169010,10 @@
    {
     "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
     "text": "* Quando informada, o diálogo edita esta regra em vez de criar uma nova. */"
+   },
+   {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+    "text": "Valor ou percentual: o barramento do Financeiro só leva o percentual (mesma regra do banco)."
    },
    {
     "file": "src/components/orders/OrderTrackingBoard.tsx",
@@ -194678,6 +194833,11 @@
     "table": "pedido_envio_parcial",
     "column": "decidido_por",
     "rule": "FK → users.id ON DELETE SET NULL"
+   },
+   {
+    "table": "pedido_envio_parcial",
+    "column": "faturar_parcial",
+    "rule": "default false"
    },
    {
     "table": "pedido_envio_parcial",
@@ -224649,6 +224809,14 @@
     "name": "sem modo fiscal avisa que o pedido nao produz"
    },
    {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "name": "sinal so em percentual aparece como ainda nao pago e avisa que nao produz"
+   },
+   {
+    "file": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    "name": "sem decisao do Financeiro diz isso no sinal e no modo fiscal, sem exibir zero"
+   },
+   {
     "file": "src/components/orders/DadosDosSetoresCard.test.tsx",
     "name": "DadosDosSetoresCard"
    },
@@ -224694,7 +224862,11 @@
    },
    {
     "file": "src/components/orders/EnvioParcialCard.test.tsx",
-    "name": "envia os itens escolhidos com o motivo"
+    "name": "sem a marca "
+   },
+   {
+    "file": "src/components/orders/EnvioParcialCard.test.tsx",
+    "name": "envia os itens escolhidos com o motivo e a marca"
    },
    {
     "file": "src/components/orders/EnvioParcialCard.test.tsx",
@@ -267445,29 +267617,6 @@
      "v_status"
     ]
    },
-   "pedido_envio_parcial_solicitar": {
-    "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
-    "returns": "uuid",
-    "lang": "plpgsql",
-    "src": "supabase/schema.sql",
-    "security_definer": true,
-    "search_path": true,
-    "body": "DECLARE v_uid uuid := auth.uid(); v_pedido public.orders%ROWTYPE; v_itens jsonb; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id; IF v_pedido.id IS NULL OR NOT (public.pode_aprovar_comercial() OR (v_pedido.salesperson_id IS NOT NULL AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.' USING ERRCODE = 'check_violation …",
-    "raises": [
-     "not_authenticated",
-     "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-     "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
-     "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido."
-    ],
-    "tables": [
-     "notifications",
-     "orders",
-     "pedido_envio_parcial",
-     "user_roles",
-     "v_id",
-     "v_pedido"
-    ]
-   },
    "pedido_envio_parcial_decidir": {
     "args": "p_id uuid, p_autorizar boolean, p_observacao text DEFAULT NULL::text",
     "returns": "void",
@@ -268628,7 +268777,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
     "security_definer": false,
     "search_path": true,
     "body": "BEGIN IF TG_OP = 'INSERT' THEN NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL; NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL; NEW.modo_fiscal_a_conferir := NULL; ELSIF auth.uid() IS NOT NULL THEN NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor; NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao; NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo; NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir; END IF; RETURN NEW …",
@@ -271074,7 +271223,7 @@
     "src": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento'); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
+    "body": "DECLARE v uuid; BEGIN PERFORM pg_temp.entra(pg_temp.u(1)); v := public.pedido_envio_parcial_solicitar(pg_temp.u(p_pedido), (SELECT jsonb_agg(jsonb_build_object('item_id', pg_temp.i(split_part(x, ':', 1)::int), 'quantidade', split_part(x, ':', 2)::int)) FROM unnest(string_to_array(p_itens, ',')) x), 'cliente tem evento', true); PERFORM pg_temp.entra(pg_temp.u(2)); RETURN v; END",
     "raises": [],
     "tables": [
      "unnest"
@@ -271296,15 +271445,32 @@
     "tables": []
    },
    "pedir": {
-    "args": "p_item text, p_qtd text",
+    "args": "p_item int, p_qtd int, p_marca text",
     "returns": "text",
     "lang": "sql",
-    "src": "supabase/tests/descartavel/envio_parcial.sql",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L, %L)', 'e0000000-0000-4000-8000-000000000001', format('[{\"item_id\":\"f0000000-0000-4000-8000-00000000000%s\",\"quantidade\":%s}]', p_item, p_qtd), 'cliente tem evento')",
+    "body": "SELECT format('SELECT public.pedido_envio_parcial_solicitar(%L, %L::jsonb, %L%s)', pg_temp.u(5), jsonb_build_array(jsonb_build_object('item_id', pg_temp.u(5 + p_item), 'quantidade', p_qtd)), 'cliente tem evento', CASE WHEN p_marca = '' THEN '' ELSE ', ' || p_marca END)",
     "raises": [],
     "tables": []
+   },
+   "nada_gravado": {
+    "args": "",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF EXISTS (SELECT 1 FROM public.pedido_envio_parcial WHERE order_id = pg_temp.u(5)) OR EXISTS (SELECT 1 FROM public.notifications WHERE type = 'envio_parcial' AND metadata->>'order_id' = pg_temp.u(5)::text) OR EXISTS (SELECT 1 FROM public.outbox WHERE tipo = 'pedido.decisao_tomada' AND ids->>'champions_pedido_id' = pg_temp.u(5)::text) THEN RAISE EXCEPTION 'recusa deixou registro, aviso ou evento'; END IF; END",
+    "raises": [
+     "recusa deixou registro, aviso ou evento"
+    ],
+    "tables": [
+     "notifications",
+     "outbox",
+     "pedido_envio_parcial"
+    ]
    },
    "situacao": {
     "args": "n int",
@@ -271317,6 +271483,32 @@
     "raises": [],
     "tables": [
      "orders"
+    ]
+   },
+   "produz": {
+    "args": "n int, extra text DEFAULT ''",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN EXECUTE format('UPDATE public.orders SET status = ''preparing''%s WHERE id = %L', extra, pg_temp.o(n)); RETURN 'aceito'; EXCEPTION WHEN OTHERS THEN RETURN COALESCE(substring(SQLERRM from '^\\[([A-Z_]+)\\]'), SQLERRM); END",
+    "raises": [],
+    "tables": [
+     "orders"
+    ]
+   },
+   "paga": {
+    "args": "n int, natureza text, quitado boolean, pagamento text, quando text",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "INSERT INTO public.evento_inbox (evento_id, tipo, origem, ids, dados, ocorrido_em) VALUES (gen_random_uuid(), 'titulo.pago', 'finance', jsonb_build_object('finance_titulo_id', 't' || n, 'champions_pedido_id', pg_temp.o(n)), jsonb_build_object('numero', '1', 'pagamento_id', pagamento, 'natureza', natureza, 'valor', 500, 'pago_em', quando, 'quitado', quitado), now())",
+    "raises": [],
+    "tables": [
+     "evento_inbox"
     ]
    },
    "validade": {
@@ -271817,6 +272009,57 @@
      "audit_logs",
      "clients",
      "data_subject_requests"
+    ]
+   },
+   "pedido_pode_produzir": {
+    "args": "p_orders public.orders",
+    "returns": "text",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "begin if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then return 'sinal_nao_pago'; end if; if nullif(btrim(coalesce(p_orders.modo_fiscal, '')), '') is null then return 'modo_fiscal_sem_decisao'; end if; if nullif(btrim(coalesce(p_orders.modo_fiscal_a_conferir, '')), '') is not null then return 'modo_fiscal_a_conferir'; end if; return null; end",
+    "raises": [],
+    "tables": []
+   },
+   "sinal_tratar_evento": {
+    "args": "p_evento_id uuid",
+    "returns": "jsonb",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "declare e public.evento_inbox%rowtype; v_pedido text; v_valor numeric; v_quando timestamptz; v_ret jsonb; begin select * into e from public.evento_inbox where evento_id = p_evento_id; if not found then raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023'; end if; v_pedido := coalesce( nullif(btrim(coalesce(e.ids->>'pedido', '')), ''), nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), '')); if v_pedido is null or v_pedido !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then raise exception '[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.', e.tipo using errcode = '22023'; end if; v_valor := nullif(btrim(c …",
+    "raises": [
+     "evento % nao esta na caixa de entrada",
+     "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido."
+    ],
+    "tables": [
+     "e",
+     "evento_inbox"
+    ]
+   },
+   "pedido_envio_parcial_solicitar": {
+    "args": "p_order_id uuid, p_itens jsonb, p_motivo text",
+    "returns": "uuid",
+    "lang": "plpgsql",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+    "security_definer": true,
+    "search_path": true,
+    "body": "DECLARE v_uid uuid := auth.uid(); v_pedido public.orders%ROWTYPE; v_itens jsonb; v_id uuid; BEGIN IF v_uid IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id; IF v_pedido.id IS NULL OR NOT (public.pode_aprovar_comercial() OR (v_pedido.salesperson_id IS NOT NULL AND v_pedido.salesperson_id = public.get_current_salesperson_id())) THEN RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002'; END IF; IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.' USING ERRCODE = 'check_violation …",
+    "raises": [
+     "not_authenticated",
+     "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+     "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
+     "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido."
+    ],
+    "tables": [
+     "notifications",
+     "orders",
+     "pedido_envio_parcial",
+     "user_roles",
+     "v_id",
+     "v_pedido"
     ]
    },
    "graphql": {
@@ -272353,16 +272596,6 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "evento % nao esta na caixa de entrada",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "sinal_tratar_evento",
-    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
     "src": "supabase/schema.sql"
    },
    {
@@ -273986,26 +274219,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "pedido_envio_parcial_solicitar",
-    "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "pedido_item_definir_gravacao",
     "msg": "[ITEM_NAO_ENCONTRADO] Item nao encontrado.",
     "src": "supabase/schema.sql"
@@ -274581,6 +274794,11 @@
     "src": "supabase/tests/concede_badges_assertions.sql"
    },
    {
+    "function": "nada_gravado",
+    "msg": "recusa deixou registro, aviso ou evento",
+    "src": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql"
+   },
+   {
     "function": "deve_falhar",
     "msg": "erro inesperado em [%]: %",
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
@@ -274764,6 +274982,36 @@
     "function": "fn_convert_quote_to_sale",
     "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
     "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "evento % nao esta na caixa de entrada",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
+   },
+   {
+    "function": "sinal_tratar_evento",
+    "msg": "[SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido.",
+    "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique por que o envio precisa ser parcial.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "pedido_envio_parcial_solicitar",
+    "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
    }
   ],
   "db_generated": [
@@ -288477,6 +288725,7 @@
    "supabase/tests/descartavel/alteracao_de_pedido.sql",
    "supabase/tests/descartavel/envio_parcial.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
+   "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
    "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
    "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
    "supabase/tests/etapas_do_pedido_assertions.sql",
@@ -288895,6 +289144,7 @@
    "pedido_material_comprado",
    "pedido_minimo_avisar",
    "pedido_minimo_liberado",
+   "pedido_pode_produzir",
    "pedido_prazo_registrar",
    "pedido_quem_grava",
    "pedido_retorno_avisar_gestao",
@@ -288965,6 +289215,7 @@
    "set_sdr_id_on_insert",
    "settle_performance_bets",
    "setup_sms_mfa",
+   "sinal_tratar_evento",
    "sincronizar_territorio",
    "snapshot_committee_coverage",
    "snapshot_engagement_score",
@@ -304958,6 +305209,46 @@
     "objkind": "function",
     "roles": "PUBLIC, anon, authenticated",
     "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_orders_so_o_financeiro_define",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_pedido_fato_sinal_pago",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.sinal_tratar_evento",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
    },
    {
     "kind": "revoke",
@@ -323006,6 +323297,22 @@
     "objkind": "function",
     "roles": "authenticated, service_role",
     "src": "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_envio_parcial_solicitar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
    }
   ],
   "guards": [
@@ -344299,7 +344606,7 @@
   },
   "src/components/orders/CondicoesDoFinanceiroCard.test.tsx": {
    "path": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
-   "lines": 90,
+   "lines": 110,
    "is_test": true,
    "tests": [
     "condições definidas pelo Financeiro",
@@ -344310,14 +344617,19 @@
     "pedido sem análise de crédito não mostra o cartão",
     "sinal cobrado e ainda nao pago avisa que o pedido nao produz",
     "sinal confirmado mostra a data e nao avisa de trava",
-    "sem modo fiscal avisa que o pedido nao produz"
+    "sem modo fiscal avisa que o pedido nao produz",
+    "sinal so em percentual aparece como ainda nao pago e avisa que nao produz",
+    "sem decisao do Financeiro diz isso no sinal e no modo fiscal, sem exibir zero"
    ]
   },
   "src/components/orders/CondicoesDoFinanceiroCard.tsx": {
    "path": "src/components/orders/CondicoesDoFinanceiroCard.tsx",
-   "lines": 95,
+   "lines": 98,
    "exports": [
     "function CondicoesDoFinanceiroCard"
+   ],
+   "rule_comments": [
+    "Valor ou percentual: o barramento do Financeiro só leva o percentual (mesma regra do banco)."
    ]
   },
   "src/components/orders/DadosDosSetoresCard.test.tsx": {
@@ -344390,7 +344702,7 @@
   },
   "src/components/orders/EnvioParcialCard.test.tsx": {
    "path": "src/components/orders/EnvioParcialCard.test.tsx",
-   "lines": 138,
+   "lines": 153,
    "is_test": true,
    "errors": [
     ")).toHaveTextContent("
@@ -344398,7 +344710,8 @@
    "tests": [
     "EnvioParcialCard",
     "só desconta do saldo o que foi autorizado",
-    "envia os itens escolhidos com o motivo",
+    "sem a marca ",
+    "envia os itens escolhidos com o motivo e a marca",
     "frete não é peça: não aparece na lista do que pode sair",
     "não deixa enviar quantidade acima do saldo",
     "com um pendente, não abre outro e mostra o motivo que o banco devolveu",
@@ -344409,7 +344722,7 @@
   },
   "src/components/orders/EnvioParcialCard.tsx": {
    "path": "src/components/orders/EnvioParcialCard.tsx",
-   "lines": 213,
+   "lines": 230,
    "exports": [
     "function EnvioParcialCard"
    ],
@@ -374795,7 +375108,7 @@
   },
   "src/hooks/orders/useEnvioParcial.ts": {
    "path": "src/hooks/orders/useEnvioParcial.ts",
-   "lines": 144,
+   "lines": 146,
    "exports": [
     "type StatusEnvioParcial",
     "interface ItemEnvioParcial",
@@ -424757,6 +425070,18 @@
     "admin"
    ]
   },
+  "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql": {
+   "path": "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
+   "lines": 152
+  },
+  "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql": {
+   "path": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
+   "lines": 95
+  },
+  "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql": {
+   "path": "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
+   "lines": 18
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -424951,7 +425276,7 @@
   },
   "supabase/tests/carteira_do_singu_assertions.sql": {
    "path": "supabase/tests/carteira_do_singu_assertions.sql",
-   "lines": 324,
+   "lines": 327,
    "is_test": true,
    "temporal": [
     "if (private.singu_carteira_aplicar(v_emp, null, v_vend_a, now() - interval '1 day', null))->>'carteira'",
@@ -425614,6 +425939,11 @@
    "is_test": true,
    "uses_service_role": true
   },
+  "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql": {
+   "path": "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
+   "lines": 113,
+   "is_test": true
+  },
   "supabase/tests/descartavel/excecao_de_pedido_minimo.sql": {
    "path": "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
    "lines": 73,
@@ -425648,6 +425978,15 @@
    "path": "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
    "lines": 240,
    "is_test": true
+  },
+  "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql": {
+   "path": "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+   "lines": 106,
+   "is_test": true,
+   "temporal": [
+    "SELECT pg_temp.o(n), 'E378-' || n, 'pending', now() - interval '20 days' FROM generate_series(1, 5) n;"
+   ],
+   "uses_service_role": true
   },
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql": {
    "path": "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
@@ -425792,6 +426131,18 @@
    "role_checks": [
     "admin"
    ]
+  },
+  "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql": {
+   "path": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+   "lines": 96
+  },
+  "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql": {
+   "path": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+   "lines": 77
+  },
+  "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql": {
+   "path": "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
+   "lines": 10
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -428048,10 +428399,36 @@
   }
  },
  "git": {
-  "sha": "f057b478611d52a6ec8194a68bb22059158ea7c7",
+  "sha": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "4be5cbd",
+    "date": "2027-01-01",
+    "author": "adm01-debug",
+    "subject": "feat(db): sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) (#2043)",
+    "files": [
+     "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+     "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+     "src/components/orders/EnvioParcialCard.test.tsx",
+     "src/components/orders/EnvioParcialCard.tsx",
+     "src/hooks/orders/useEnvioParcial.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
+     "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
+     "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
+     "supabase/schema.sql",
+     "supabase/tests/carteira_do_singu_assertions.sql",
+     "supabase/tests/descartavel/envio_parcial.sql",
+     "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
+     "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
+     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
+     "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
+     "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
+     "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql"
+    ]
+   },
    {
     "sha": "f057b47",
     "date": "2027-01-01",
@@ -428829,31 +429206,36 @@
      "src/hooks/sales/useSalesData.disjuntor.test.tsx",
      "src/hooks/sales/useSalesData.ts"
     ]
-   },
-   {
-    "sha": "b77e517",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: traz o que só existia em branches antigas antes da limpeza (#1980)",
-    "files": [
-     "src/components/cadences/TodaysCadenceTasks.test.tsx",
-     "src/components/orders/EnvioParcialCard.test.tsx",
-     "src/components/orders/EnvioParcialCard.tsx",
-     "supabase/functions/receive-credit-decision/index.ts",
-     "supabase/functions/receive-quote-webhook/index.ts",
-     "supabase/tests/evento_sem_destino_fica_na_outbox_assertions.sql",
-     "supabase/tests/par_com_o_dp_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    12
+    13
    ],
    [
     "inventario/estado/rotas.json",
     5
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    3
+   ],
+   [
+    "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
+    2
+   ],
+   [
+    "src/components/orders/CondicoesDoFinanceiroCard.tsx",
+    2
+   ],
+   [
+    "supabase/tests/carteira_do_singu_assertions.sql",
+    2
+   ],
+   [
+    "supabase/tests/descartavel/envio_parcial.sql",
+    2
    ],
    [
     "scripts/run-sql-tests.sh",
@@ -428861,10 +429243,6 @@
    ],
    [
     "src/hooks/dashboard/useDashboardKPIsPeriod.test.tsx",
-    2
-   ],
-   [
-    "src/integrations/supabase/types.ts",
     2
    ],
    [
@@ -428888,43 +429266,27 @@
     2
    ],
    [
-    "supabase/functions/receive-quote-webhook/index.ts",
-    2
-   ],
-   [
-    "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+    "src/components/orders/EnvioParcialCard.test.tsx",
     1
    ],
    [
-    "supabase/tests/carteira_do_singu_assertions.sql",
+    "src/components/orders/EnvioParcialCard.tsx",
     1
    ],
    [
-    "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    "src/hooks/orders/useEnvioParcial.ts",
     1
    ],
    [
-    "supabase/migrations/20270417000000_destinos_supply_e_logistica_do_pedido.sql",
+    "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
     1
    ],
    [
-    "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
+    "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
     1
    ],
    [
-    "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
-    1
-   ],
-   [
-    "supabase/volta/20270417000000_destinos_supply_e_logistica_do_pedido.volta.sql",
-    1
-   ],
-   [
-    "graphify-out/GRAPH_REPORT.md",
-    1
-   ],
-   [
-    "graphify-out/manifest.json",
+    "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
     1
    ]
   ]

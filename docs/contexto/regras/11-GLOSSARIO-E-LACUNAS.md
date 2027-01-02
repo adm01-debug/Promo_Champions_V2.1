@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f057b47861` · branch `main` · 2027-01-02 00:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4be5cbda4c` · branch `main` · 2027-01-02 02:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -267,7 +267,7 @@
 | `page_analytics` | Uso do sistema por vendedor. Cada pessoa lê e grava o próprio uso; admin lê tudo (policy "Admins can view all analytics", 20261202100000), porque /usage-analytics é rota de admin e mostrava só os próprios acessos. | 12 colunas | migration |
 | `password_history` | Histórico de hashes de senha associado a usuários, para controles de segurança. | 4 colunas | migration |
 | `password_reset_requests` | Solicitações de redefinição de senha e seu fluxo de revisão. | 13 colunas | migration |
-| `pedido_envio_parcial` | Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026). | 10 colunas | migration |
+| `pedido_envio_parcial` | Pedido de envio parcial: vendedor solicita, Coordenador Comercial autoriza (decisao do dono, 15/12/2026). | 11 colunas | migration |
 | `pedido_fato` | O que os outros setores avisaram sobre o pedido, um registro por aviso e item. So cresce: nao tem updated_at. | 12 colunas | migration |
 | `pedidos` | _(sem COMMENT ON TABLE — significado não documentado)_ | 2 colunas | migration |
 | `performance_bets` | Tabela public.performance_bets. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, bet_type text NOT NULL, target_value numeric NOT NULL, xp_wagered integer NOT NULL DEFAULT 100, xp_multiplier numeric NOT NULL DEFAULT 2.0, current_value numeric NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'active'::text, description text NULLABLE, starts_at timestamp with time zone NOT NULL DEFAULT now(), ends_at timestamp with time zone NOT NULL, resolved_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id). | 14 colunas | migration |

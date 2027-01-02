@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f057b47861` · branch `main` · 2027-01-02 00:28 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4be5cbda4c` · branch `main` · 2027-01-02 02:45 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4463 linhas — lista completa em `context.json` | | |
+| … +4464 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1011,8 +1011,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | origem_nao_e_dono: % nao publica % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
-| `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
-| `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
 | `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
@@ -1229,7 +1227,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
 | `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
 | `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
-| … +264 linhas — lista completa em `context.json` | | |
+| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
+| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
+| … +265 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -5176,7 +5176,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 | `admin` | `supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql` |
 
-## K. Testes como especificação (5350 testes em 728 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5353 testes em 728 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5295,6 +5295,7 @@ _nenhum item encontrado_
 | `src/components/activities/duelo.test.ts` | 11 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
 | `src/components/dashboard/widgets/pipelineFunnel.test.ts` | 11 | etapasDoFunil · devolve as etapas na ordem do funil, nao por volume · soma quantidade e valor por etapa · status nulo entra como pending em vez de virar etapa vazia … |
+| `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 11 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/hooks/useRegistrarPerda.test.ts` | 11 | useRegistrarPerda · grava motivo, concorrente e nota, e confirma a linha · mantém a observação que a venda já tinha · zero linha com error null vira SEM_PERMISSAO … |
 | `src/hooks/useRunRateProjection.test.ts` | 11 | computeRunRateProjection · primeiro dia do mês: paceDaily = mtd, projeta para todos os dias do mês · meio do mês com bom ritmo: confidence media, projeção acima da meta · gap grande: dailyPaceRequired calculado corretamente … |
 | `src/hooks/bi/useABCAnalysis.test.tsx` | 11 | useABCAnalysis · calcula a concentração dos maiores clientes a partir da agregação do banco · não devolve insights, movimentações nem automações fictícias · concentração até o limiar documentado é informativa, não alerta … |
@@ -5321,6 +5322,7 @@ _nenhum item encontrado_
 | `src/components/competitive/GerenciarLigas.test.tsx` | 10 | GerenciarLigas · sem ligas mostra o estado vazio e permite cadastrar · mostra erro de carregamento · cadastra uma liga com os dados do formulário … |
 | `src/components/competitive/GerenciarPremios.test.tsx` | 10 | GerenciarPremios · lista os prêmios com a chance real de cada ativo e marca os inativos · sem prêmios avisa que a roda não gira · mostra erro de carregamento … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
+| `src/components/orders/EnvioParcialCard.test.tsx` | 10 | EnvioParcialCard · só desconta do saldo o que foi autorizado · sem a marca  · envia os itens escolhidos com o motivo e a marca … |
 | `src/components/quotes/QuoteDetailDialog.test.tsx` | 10 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/hooks/useWebhookOutbox.test.ts` | 10 | resumirFila · conta por status · fila vazia devolve zeros · proximoPasso … |
 | `src/hooks/admin/useExternalSellerMap.test.tsx` | 10 | useExternalSellerMap · resolve o nome do vendedor do CRM no de-para · useUnmappedInboundSellers · ignora quem já tem vínculo, agrupa por e-mail e conta orçamentos … |
@@ -5345,8 +5347,6 @@ _nenhum item encontrado_
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/orders/AlteracaoPedidoCard.test.tsx` | 9 | AlteracaoPedidoCard · manda só o que mudou e mostra o total novo antes de enviar · mostra até quando as áreas decidem e avisa quando passou · sem mudança, ou com quantidade apagada, não envia … |
-| `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 9 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
-| `src/components/orders/EnvioParcialCard.test.tsx` | 9 | EnvioParcialCard · só desconta do saldo o que foi autorizado · envia os itens escolhidos com o motivo · frete não é peça: não aparece na lista do que pode sair … |
 | `src/components/orders/PedirExcecaoComercial.test.tsx` | 9 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · pedido mínimo fala em orçamento, não em pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
 | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx` | 9 | AvaliacaoDaAlcadaDoDesconto · pede a avaliacao ao banco quando o dialogo abre com desconto · nao chama a RPC com o dialogo fechado · nao chama a RPC sem desconto nem com percentual invalido … |
@@ -5866,6 +5866,7 @@ _nenhum item encontrado_
 | guarda UF do cliente, então regra com UF preenchida não casa com nada | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | (migration 20261202060000). Oferecer o campo seria oferecer uma regra morta. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | * Quando informada, o diálogo edita esta regra em vez de criar uma nova. */ | `src/components/lead-routing/RoutingRuleDialog.tsx` |
+| Valor ou percentual: o barramento do Financeiro só leva o percentual (mesma regra do banco). | `src/components/orders/CondicoesDoFinanceiroCard.tsx` |
 | máximo. `deriveTrackingStages` devolve um índice por chave, sem rótulo nem | `src/components/orders/OrderTrackingBoard.tsx` |
 | * O que entra aqui cai na fila de /politica-prazo ou /politica-frete, onde a | `src/components/orders/PedirExcecaoComercial.tsx` |
 | gestão comercial aprova ou recusa; exceção de prazo passa a contar no painel | `src/components/orders/PedirExcecaoComercial.tsx` |
@@ -6094,5 +6095,4 @@ _nenhum item encontrado_
 | última compra, qual é o intervalo médio dele e qual limite disparou o alerta. | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
 | navegador. Pedir `*` faria a consulta falhar por permissão. | `src/hooks/multichannel/useChannelCredentials.ts` |
 | `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
-| Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra. | `src/hooks/orders/useAlteracaoPedido.ts` |
-| … +749 linhas — lista completa em `context.json` | |
+| … +750 linhas — lista completa em `context.json` | |

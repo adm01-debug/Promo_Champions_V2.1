@@ -5,7 +5,7 @@
   "vitest",
   "playwright"
  ],
- "total": 880,
+ "total": 882,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
@@ -1676,12 +1676,12 @@
   {
    "arquivo": "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
    "tipo": "unit",
-   "linhas": 90,
+   "linhas": 110,
    "testa": [
     "src/components/orders/CondicoesDoFinanceiroCard.tsx",
     "src/hooks/orders/useOrder.ts"
    ],
-   "casos": 8
+   "casos": 10
   },
   {
    "arquivo": "src/components/orders/DadosDosSetoresCard.test.tsx",
@@ -1705,12 +1705,12 @@
   {
    "arquivo": "src/components/orders/EnvioParcialCard.test.tsx",
    "tipo": "unit",
-   "linhas": 138,
+   "linhas": 153,
    "testa": [
     "src/components/orders/EnvioParcialCard.tsx",
     "src/hooks/orders/useEnvioParcial.ts"
    ],
-   "casos": 8
+   "casos": 9
   },
   {
    "arquivo": "src/components/orders/EtapasDoPedidoCard.test.tsx",
@@ -6932,12 +6932,14 @@
   "supabase/tests/descartavel/alteracao_de_pedido.sql",
   "supabase/tests/descartavel/comissao_com_percentual_do_dp.sql",
   "supabase/tests/descartavel/envio_parcial.sql",
+  "supabase/tests/descartavel/envio_parcial_faturar_parcial.sql",
   "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
   "supabase/tests/descartavel/orcamento_em_reais_e_convertido.sql",
   "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
   "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
   "supabase/tests/descartavel/sete_motivos_de_perda.sql",
   "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
+  "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
   "supabase/tests/descartavel/validade_e_pedido_minimo.sql",
   "supabase/tests/desfecho_da_venda_assertions.sql",
   "supabase/tests/destino_dp_da_comissao_assertions.sql",

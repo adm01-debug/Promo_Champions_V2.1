@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f057b478611d52a6ec8194a68bb22059158ea7c7",
+  "commit": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
   "branch": "main",
-  "data_commit": "2027-01-01T23:55:12Z",
+  "data_commit": "2027-01-01T23:44:31-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "4be5cbd",
+    "data": "2027-01-01",
+    "assunto": "feat(db): sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) (#2043)"
+   },
    {
     "sha": "f057b47",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "098f2f7",
     "data": "2026-12-31",
     "assunto": "fix(bi): curva ABC para de somar venda de teste (#1987)"
-   },
-   {
-    "sha": "0b01dbb",
-    "data": "2026-12-31",
-    "assunto": "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)"
    }
   ],
-  "arquivos_mudados_7d": 1033,
+  "arquivos_mudados_7d": 1041,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -192,8 +192,8 @@
     "mudancas": 57
    },
    {
-    "pasta": "src/components/deal-intelligence",
-    "mudancas": 55
+    "pasta": "src/components/orders",
+    "mudancas": 56
    }
   ],
   "arquivos_mais_mudados_90d": [
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 46
+    "mudancas": 47
    },
    {
     "arquivo": "docs/API.md",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 333
+    "commits": 334
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 45
+    "commits": 44
    },
    {
     "autor": "dependabot[bot]",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5328,
+  "arquivos_total": 5336,
   "arquivos_codigo": 3655,
-  "linhas_codigo": 597441,
+  "linhas_codigo": 597503,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 473,
-  "migrations": 1052,
+  "migrations": 1055,
   "cron_jobs": 81,
-  "testes": 880,
+  "testes": 882,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1635,
-   "linhas": 245399
+   "linhas": 245454
   },
   "src/config": {
    "arquivos": 7,
@@ -676,11 +676,11 @@
   },
   "src/hooks": {
    "arquivos": 799,
-   "linhas": 95631
+   "linhas": 95633
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29476
+   "linhas": 29481
   },
   "src/lib": {
    "arquivos": 184,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29062
+   "linhas": 29067
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

@@ -6595,7 +6595,7 @@
     "useFilaEnvioParcial",
     "useSolicitarEnvioParcial"
    ],
-   "linhas": 144,
+   "linhas": 146,
    "dominio": "hooks/orders",
    "tabelas": [
     "pedido_envio_parcial"
