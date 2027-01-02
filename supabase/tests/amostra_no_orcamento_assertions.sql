@@ -1,4 +1,4 @@
--- E463: amostra por foto e amostra enviada no orcamento (migration 20270416000000).
+-- E463: amostra por foto e amostra enviada no orcamento (migration 20270431000000).
 -- Roda no banco descartavel (pg-descartavel) com o schema da main + a migration.
 -- Cobre: registro, aprovacao do Diretor, recusa com motivo, limites como aviso,
 -- integridade de item/quantidade, permissoes e cobranca bloqueada (Q037 sem regra).

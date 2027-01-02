@@ -1,4 +1,4 @@
--- Desfaz a 20270416000000 (amostra por foto e amostra enviada no orcamento, E463).
+-- Desfaz a 20270431000000 (amostra por foto e amostra enviada no orcamento, E463).
 -- Nao apaga dado: se houver amostra registrada, para e diz o que fazer. Sem dados,
 -- remove funcoes, policies, indices e a tabela. Os tipos app_role e demais objetos
 -- de orcamento nao sao tocados.
