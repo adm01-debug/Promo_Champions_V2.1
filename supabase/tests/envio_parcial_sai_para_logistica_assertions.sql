@@ -40,7 +40,7 @@ UPDATE public.orders SET status = 'confirmed' WHERE id IN (pg_temp.u(5), pg_temp
 UPDATE public.orders SET eh_teste = true WHERE id = pg_temp.u(7);
 
 -- 1. destino declarado e desligado
-SELECT pg_temp.exige((SELECT NOT ativo AND tipos = ARRAY['pedido.decisao_tomada'] AND segredo_env = 'PROMO_EVENTOS_LOGGI' FROM public.evento_destinos WHERE nome = 'loggi'), 'Loggi declarado e desligado');
+SELECT pg_temp.exige((SELECT NOT ativo AND tipos = ARRAY['pedido.decisao_tomada', 'pedido.cancelado'] AND segredo_env = 'PROMO_EVENTOS_LOGGI' FROM public.evento_destinos WHERE nome = 'loggi'), 'Loggi declarado e desligado');
 
 -- 2. autorizado: um aviso, no formato do contrato, com os itens
 CREATE TEMP TABLE pedidos (n int, id uuid);

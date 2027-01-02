@@ -84,5 +84,29 @@ INSERT INTO public.pedido_envio_parcial (id, order_id, itens, motivo, solicitado
 SELECT pg_temp.entra(pg_temp.u(2));
 SELECT pg_temp.recusa(format('SELECT public.pedido_envio_parcial_decidir(%L, true)', pg_temp.u(8)), 'pedido_envio_parcial_autorizado_com_marca');
 
+-- 7. com o destino ligado (so nesta transacao), a Logistica recebe a autorizacao e, no cancelamento, o aviso
+SELECT pg_temp.entra(NULL);
+SELECT public.eventos_destino_ativar('loggi', true);
+DELETE FROM public.pedido_envio_parcial WHERE id = pg_temp.u(8);
+INSERT INTO public.orders (id, order_number, status, salesperson_id, total) VALUES (pg_temp.u(3), 'MARCA-2', 'pending', pg_temp.u(1), 1000);
+INSERT INTO public.order_items (id, order_id, product_name, quantity, unit_price) VALUES (pg_temp.u(4), pg_temp.u(3), 'Caneca', 100, 5);
+UPDATE public.orders SET status = 'confirmed' WHERE id = pg_temp.u(3);
+SELECT pg_temp.entra(pg_temp.u(1));
+SELECT public.pedido_envio_parcial_solicitar(pg_temp.u(3),
+  jsonb_build_array(jsonb_build_object('item_id', pg_temp.u(4), 'quantidade', 60)), 'cliente tem evento', true);
+SELECT pg_temp.entra(pg_temp.u(2));
+SELECT public.pedido_envio_parcial_decidir((SELECT id FROM public.pedido_envio_parcial WHERE order_id = pg_temp.u(3)), true);
+SELECT pg_temp.entra(NULL);
+UPDATE public.orders SET status = 'pending' WHERE id = pg_temp.u(3);  -- so nesse estado o vendedor cancela na hora
+SELECT pg_temp.entra(pg_temp.u(1));
+SELECT public.pedido_cancelamento_solicitar(pg_temp.u(3), 'cliente desistiu', 'pode cancelar, por favor');
+DO $$ DECLARE v text; BEGIN
+  SELECT string_agg(o.tipo, ',' ORDER BY o.tipo) INTO v
+    FROM public.outbox o JOIN public.outbox_entregas e ON e.evento_id = o.evento_id AND e.destino = 'loggi'
+   WHERE o.ids->>'champions_pedido_id' = pg_temp.u(3)::text;
+  IF v IS DISTINCT FROM 'pedido.cancelado,pedido.decisao_tomada' THEN RAISE EXCEPTION 'Logistica recebeu: %', v; END IF;
+  RAISE NOTICE 'entregas para a Logistica: %', v;
+END $$;
+
 SELECT 'envio_parcial_faturar_parcial: OK' AS result;
 ROLLBACK;
