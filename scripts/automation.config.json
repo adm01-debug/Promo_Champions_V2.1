@@ -1042,6 +1042,22 @@
       "manual": ["node", "scripts/qa/inventario-policies.mjs"],
       "triggers": ["manual"],
       "reason": "Etapa 023: inventaria as policies USING (true)/WITH CHECK (true) a partir de docs/estado/policies-snapshot.json e separa desenho (tabela de referencia) de buraco (dado de pessoa, dinheiro ou credencial). Analise offline, sem dispatcher."
+    },
+    {
+      "id": "legacy-3c3689109c68408c",
+      "kind": "legacy",
+      "files": ["scripts/ci/verificar-destino-e2e.mjs"],
+      "manual": ["node", "scripts/ci/verificar-destino-e2e.mjs"],
+      "triggers": ["manual"],
+      "reason": "Verificador da trava E2E (E230): impede teste automatico de gravar em producao. Roda no fluxo existente do PR Checks; o dispatcher nao executa esta operacao."
+    },
+    {
+      "id": "legacy-07c475c9e1401499",
+      "kind": "legacy",
+      "files": ["scripts/ci/verificar-destino-e2e.unit.mjs"],
+      "manual": ["node", "scripts/ci/verificar-destino-e2e.unit.mjs"],
+      "triggers": ["manual"],
+      "reason": "Verificador da trava E2E (E230): impede teste automatico de gravar em producao. Roda no fluxo existente do PR Checks; o dispatcher nao executa esta operacao."
     }
   ],
   "ci": [

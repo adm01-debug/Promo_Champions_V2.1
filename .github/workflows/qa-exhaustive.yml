@@ -252,6 +252,8 @@ jobs:
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
 
+      - name: Conferir destino E2E - trava recusa banco ou site de producao
+        run: node scripts/ci/verificar-destino-e2e.mjs
       - name: Playwright - ${{ matrix.project }}
         run: npx playwright test --project=${{ matrix.project }}
 

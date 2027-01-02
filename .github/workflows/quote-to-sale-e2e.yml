@@ -52,6 +52,8 @@ jobs:
         run: npm ci
       - name: Subir banco descartável
         run: scripts/ci/banco-de-teste.sh
+      - name: Conferir destino E2E - trava recusa banco ou site de producao
+        run: node scripts/ci/verificar-destino-e2e.mjs
       - name: Install Playwright
         run: npx playwright install --with-deps chromium
       - name: Playwright — quote-to-sale specs
