@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "chore: atualiza o grafo do Graphify [auto] (#2047)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#2045)",
    "feat(db): sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) (#2043)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#2041)",
-   "feat(db): carteira do cliente segue o responsavel que o Singu define (E263) (#2039)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#2036)"
+   "feat(db): carteira do cliente segue o responsavel que o Singu define (E263) (#2039)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

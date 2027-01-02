@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
+  "commit": "3a1fe339d9035f19686999de891da5dff9cee6f6",
   "branch": "main",
-  "data_commit": "2027-01-02T03:02:42Z",
+  "data_commit": "2027-01-02T06:42:33Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "3a1fe33",
+    "data": "2027-01-02",
+    "assunto": "chore: atualiza o grafo do Graphify [auto] (#2047)"
+   },
    {
     "sha": "f4c65e2",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "da1a200",
     "data": "2026-12-31",
     "assunto": "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)"
-   },
-   {
-    "sha": "7acc494",
-    "data": "2026-12-31",
-    "assunto": "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)"
    }
   ],
-  "arquivos_mudados_7d": 1041,
+  "arquivos_mudados_7d": 992,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 333
+    "commits": 332
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 45
+    "commits": 46
    },
    {
     "autor": "dependabot[bot]",

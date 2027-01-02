@@ -1,9 +1,9 @@
 {
  "meta": {
-  "sha": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
+  "sha": "3a1fe339d9035f19686999de891da5dff9cee6f6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 03:14 UTC",
+  "generated_at": "2027-01-02 07:11 UTC",
   "files_total": 5341,
   "code_files": 4871,
   "code_lines": 706275
@@ -428422,10 +428422,20 @@
   }
  },
  "git": {
-  "sha": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
+  "sha": "3a1fe339d9035f19686999de891da5dff9cee6f6",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "3a1fe33",
+    "date": "2027-01-02",
+    "author": "github-actions[bot]",
+    "subject": "chore: atualiza o grafo do Graphify [auto] (#2047)",
+    "files": [
+     "graphify-out/GRAPH_REPORT.md",
+     "graphify-out/manifest.json"
+    ]
+   },
    {
     "sha": "f4c65e2",
     "date": "2027-01-02",
@@ -429219,15 +429229,6 @@
     "files": [
      "docs/DEAD_TABLES.md"
     ]
-   },
-   {
-    "sha": "72300c2",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs: relatório da auditoria de branches de 31/12/2026 (#1981)",
-    "files": [
-     "docs/auditoria-branches-261231.md"
-    ]
    }
   ],
   "hot_files": [
@@ -429242,6 +429243,14 @@
    [
     "src/integrations/supabase/types.ts",
     4
+   ],
+   [
+    "graphify-out/GRAPH_REPORT.md",
+    2
+   ],
+   [
+    "graphify-out/manifest.json",
+    2
    ],
    [
     "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",
@@ -429284,10 +429293,6 @@
     2
    ],
    [
-    "docs/auditoria-branches-261231.md",
-    2
-   ],
-   [
     "src/components/orders/EnvioParcialCard.test.tsx",
     1
    ],
@@ -429305,10 +429310,6 @@
    ],
    [
     "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
     1
    ]
   ]
