@@ -1,4 +1,4 @@
--- Desfazer de 20270421000000_ferias_e_desligamento_do_dp.sql
+-- Desfazer de 20270432000000_ferias_e_desligamento_do_dp.sql
 --
 -- Volta private.dp_tratar_evento, public.eventos_tratador_do_sistema e private.acesso_aplicar ao
 -- corpo que esta em supabase/schema.sql da main, e apaga as duas tabelas de ferias.
