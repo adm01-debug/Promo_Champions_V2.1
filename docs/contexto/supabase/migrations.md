@@ -1077,3 +1077,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270427000000 | [20270427000000_devolucao_ou_troca_do_cliente](migrations/20270427000000_20270427000000_devolucao_ou_troca_do_cliente.sql) | 0 |
 | 20270428000000 | [20270428000000_liga_supply_e_logistica_no_pedido_formalizado](migrations/20270428000000_20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql) | 0 |
 | 20270429000000 | [20270429000000_pedido_de_teste_da_ligacao_do_pedido](migrations/20270429000000_20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql) | 0 |
+| 20270433000000 | [20270433000000_papel_coordenador_financeiro](migrations/20270433000000_20270433000000_papel_coordenador_financeiro.sql) | 0 |
+| 20270433010000 | [20270433010000_pedido_minimo_so_a_coordenacao_decide](migrations/20270433010000_20270433010000_pedido_minimo_so_a_coordenacao_decide.sql) | 0 |

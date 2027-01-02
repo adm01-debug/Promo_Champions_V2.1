@@ -11,6 +11,12 @@ BEGIN
   IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
+  IF p_pedido_minimo_modo = 'bloquear'
+     AND NOT EXISTS (SELECT 1 FROM public.user_roles r
+                      WHERE r.role::text IN ('coordenador_comercial', 'coordenador_financeiro')) THEN
+    RAISE EXCEPTION '[SEM_QUEM_DECIDA] Antes de barrar, de o papel de Coordenador Comercial ou de Coordenacao do Financeiro a alguem.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   INSERT INTO public.comercial_parametro_orcamento
     (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por,
      alteracao_aprovacao_horas, alteracao_aprovacao_modo)

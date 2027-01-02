@@ -103612,9 +103612,13 @@
             {
               "file": "supabase/migrations/20270335000000_excecao_de_pedido_minimo.sql",
               "hits": 3
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "private.tg_excecao_pedido_minimo_avisa",
@@ -103628,7 +103632,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "422edf1f644b7445",
+        "definition_sha": "9c447048175aeedb",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": false,
@@ -103654,13 +103658,18 @@
             {
               "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 4
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.tg_orders_pedido_minimo",
             "private.tg_quotes_pedido_minimo",
+            "public.fn_convert_quote_to_sale",
             "public.orcamento_preparar_envio"
           ],
           "triggers": [],
@@ -103685,6 +103694,45 @@
         "security_definer": true,
         "strict": false,
         "volatility": "stable"
+      },
+      {
+        "args": "p_quote_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 4
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_orders_pedido_minimo",
+            "public.fn_convert_quote_to_sale",
+            "public.orcamento_preparar_envio"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "0c83e9c5cd813a5b",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_minimo_solicitar",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
       },
       {
         "args": "p_orders orders",
@@ -105183,7 +105231,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "51b16bc339bb5bdf",
+        "definition_sha": "966aa16d747acb72",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -105629,7 +105677,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "37eea752dda27bf4",
+        "definition_sha": "537be5c23ea8f040",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -105976,7 +106024,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "8dc119460fa7283b",
+        "definition_sha": "0c7402c100b6e854",
         "execute_api_roles": null,
         "execute_public": false,
         "is_trigger_fn": true,
@@ -106951,14 +106999,19 @@
             {
               "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
               "hits": 2
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 7
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.tg_excecao_pedido_minimo_confere",
             "private.tg_orders_pedido_minimo",
             "private.tg_quotes_pedido_minimo",
+            "public.fn_convert_quote_to_sale",
             "public.orcamento_preparar_envio"
           ],
           "triggers": [],
@@ -112128,7 +112181,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "f223dd42f04bcacd",
+        "definition_sha": "31a5292183a660b8",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -112166,9 +112219,13 @@
             {
               "file": "supabase/migrations/20270341000000_regras_do_pedido_moeda_encerramento_e_cobranca.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 5
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.tg_alteracao_pedido_prazo",
@@ -112177,6 +112234,7 @@
             "private.tg_quotes_validade_da_proposta",
             "public.alteracao_pedido_decidir",
             "public.comercial_parametro_orcamento_definir",
+            "public.fn_convert_quote_to_sale",
             "public.orcamento_preparar_envio"
           ],
           "triggers": [],
@@ -116112,7 +116170,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "6cf9e4ea9d00b92b",
+        "definition_sha": "0b7cb408f9716220",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -118115,7 +118173,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 123,
+          "code_total_files": 124,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -119700,7 +119758,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 186,
+          "code_total_files": 187,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -121219,9 +121277,13 @@
             {
               "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 11,
+          "code_total_files": 12,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -122446,7 +122508,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "16f9dc1d12af169a",
+        "definition_sha": "ed18f191e49131a8",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -123044,6 +123106,41 @@
         "volatility": "volatile"
       },
       {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/comercial/useComercialPoliticas.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "eb62d6a9805361ee",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "pedido_minimo_fila",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, quote_id uuid, numero text, cliente text, valor numeric, motivo text, decisao text, observacao text, created_at timestamp with time zone, decidido_em timestamp with time zone, pode_decidir boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
         "args": "p_pedido_id uuid",
         "callers": {
           "code": [
@@ -123327,9 +123424,13 @@
             {
               "file": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 3
             }
           ],
-          "code_total_files": 14,
+          "code_total_files": 15,
           "cron": [],
           "db": [
             "private.pedido_cancelamento_ve",
@@ -123354,7 +123455,8 @@
             "public.pedido_cancelamento_listar",
             "public.pedido_envio_parcial_decidir",
             "public.pedido_envio_parcial_fila",
-            "public.pedido_envio_parcial_solicitar"
+            "public.pedido_envio_parcial_solicitar",
+            "public.pedido_minimo_fila"
           ],
           "triggers": [],
           "views": []
@@ -123372,6 +123474,44 @@
         "language": "sql",
         "leakproof": false,
         "name": "pode_aprovar_comercial",
+        "owner": "postgres",
+        "returns": "boolean",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+              "hits": 5
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_excecao_pedido_minimo_confere",
+            "public.pedido_minimo_fila"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": "Decisao de 02/01/2027: pedido abaixo do minimo so passa com o Coordenador Comercial ou a Coordenacao do Financeiro.",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "ca76c60f71495e50",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "pode_decidir_pedido_minimo",
         "owner": "postgres",
         "returns": "boolean",
         "schema": "public",
@@ -170127,6 +170267,16 @@
         "name": "20270429000000_pedido_de_teste_da_ligacao_do_pedido",
         "statements": null,
         "version": "20270429000000"
+      },
+      {
+        "name": "20270433000000_papel_coordenador_financeiro",
+        "statements": null,
+        "version": "20270433000000"
+      },
+      {
+        "name": "20270433010000_pedido_minimo_so_a_coordenacao_decide",
+        "statements": null,
+        "version": "20270433010000"
       }
     ],
     "policies": [
@@ -172662,6 +172812,30 @@
         "table": "comercial_excecao",
         "using": null,
         "with_check": "((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))"
+      },
+      {
+        "cmd": "SELECT",
+        "name": "comercial_excecao_minimo_select",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "comercial_excecao",
+        "using": "((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())",
+        "with_check": null
+      },
+      {
+        "cmd": "UPDATE",
+        "name": "comercial_excecao_minimo_update",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "comercial_excecao",
+        "using": "((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())",
+        "with_check": "((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())"
       },
       {
         "cmd": "SELECT",
@@ -195878,7 +196052,8 @@
           "admin",
           "manager",
           "salesperson",
-          "coordenador_comercial"
+          "coordenador_comercial",
+          "coordenador_financeiro"
         ]
       },
       {

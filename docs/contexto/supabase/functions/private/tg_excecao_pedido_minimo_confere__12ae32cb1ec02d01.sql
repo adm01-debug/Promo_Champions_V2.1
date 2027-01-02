@@ -20,11 +20,21 @@ BEGIN
       RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.'
         USING ERRCODE = '42501';
     END IF;
+    IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NOT public.pode_decidir_pedido_minimo() THEN
+      RAISE EXCEPTION '[SO_COORDENACAO_DECIDE] Pedido abaixo do minimo so e decidido pelo %.'
+        , 'Coordenador Comercial ou pela Coordenacao do Financeiro'
+        USING ERRCODE = '42501';
+    END IF;
     RETURN NEW;
   END IF;
 
   IF NEW.tipo <> 'pedido_minimo' THEN
     RETURN NEW;
+  END IF;
+  -- Gente logada so cria pendente (policy de insert); sem usuario, vale a mesma regra.
+  IF auth.uid() IS NULL AND COALESCE(NEW.decisao, 'pendente') <> 'pendente' THEN
+    RAISE EXCEPTION '[SO_COORDENACAO_DECIDE] A excecao de pedido minimo nasce pendente.'
+      USING ERRCODE = '42501';
   END IF;
   SELECT * INTO v_q FROM public.quotes WHERE id = NEW.referencia_id;
   -- Orcamento de outro vendedor responde igual a orcamento inexistente.
@@ -38,7 +48,11 @@ BEGIN
     RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.'
       USING ERRCODE = 'check_violation';
   END IF;
-  IF v_q.status = 'converted'
+  -- Convertido com o pedido ainda esperando (integracao) continua podendo pedir. Dentro do
+  -- gatilho do pedido (profundidade 2) a linha que espera ainda nao esta gravada.
+  IF (v_q.status = 'converted' AND pg_trigger_depth() < 2
+      AND NOT EXISTS (SELECT 1 FROM public.orders o
+                       WHERE o.quote_id = v_q.id AND o.status = 'pending'))
      OR EXISTS (SELECT 1 FROM public.orders o
                  WHERE o.quote_id = v_q.id
                    AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered')) THEN

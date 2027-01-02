@@ -10,9 +10,9 @@ AS $function$
          'approval', 'high', p_url, p_rotulo, p_metadata
     FROM public.user_roles r
    WHERE r.user_id IS DISTINCT FROM p_menos
-     AND (r.role::text = 'coordenador_comercial'
+     AND (r.role::text IN ('coordenador_comercial', 'coordenador_financeiro')
           OR (r.role::text IN ('admin', 'manager')
               AND NOT EXISTS (SELECT 1 FROM public.user_roles c
-                               WHERE c.role::text = 'coordenador_comercial'
+                               WHERE c.role::text IN ('coordenador_comercial', 'coordenador_financeiro')
                                  AND c.user_id IS DISTINCT FROM p_menos)))
 $function$

@@ -29,7 +29,7 @@ BEGIN
   END IF;
 
   IF v_param.pedido_minimo_modo = 'bloquear' AND auth.uid() IS NOT NULL THEN
-    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.',
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial ou pela Coordenacao do Financeiro.',
       replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
       USING ERRCODE = 'check_violation';
   END IF;
@@ -39,6 +39,7 @@ BEGIN
   IF v_param.pedido_minimo_modo = 'bloquear' THEN
     -- Integracao: segura em vez de recusar, para nao perder o pedido.
     NEW.status := CASE WHEN TG_OP = 'UPDATE' THEN OLD.status ELSE 'pending' END;
+    PERFORM private.pedido_minimo_solicitar(NEW.quote_id);
     PERFORM private.pedido_minimo_avisar(NULL, 'Pedido abaixo do minimo aguardando excecao', v_texto,
       '/acompanhamento-pedidos/' || NEW.id, 'Ver pedido',
       jsonb_build_object('order_id', NEW.id, 'quote_id', NEW.quote_id, 'segurado', true));

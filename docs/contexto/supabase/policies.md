@@ -216,6 +216,8 @@ Visão consolidada (inclui `storage.objects` e `realtime.messages`); detalhes po
 | public.comercial_alcada_desconto | Alcada vigente e legivel | SELECT | PERMISSIVE | authenticated | `true` |  |
 | public.comercial_alcada_desconto_historico | Historico da alcada so para quem aprova | SELECT | PERMISSIVE | authenticated | `pode_aprovar_comercial()` |  |
 | public.comercial_excecao | comercial_excecao_insert | INSERT | PERMISSIVE | authenticated |  | `((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))` |
+| public.comercial_excecao | comercial_excecao_minimo_select | SELECT | PERMISSIVE | authenticated | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` |  |
+| public.comercial_excecao | comercial_excecao_minimo_update | UPDATE | PERMISSIVE | authenticated | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` |
 | public.comercial_excecao | comercial_excecao_select | SELECT | PERMISSIVE | authenticated | `((solicitado_por = auth.uid()) OR pode_gerir_politica_comercial(auth.uid()))` |  |
 | public.comercial_excecao | comercial_excecao_update | UPDATE | PERMISSIVE | authenticated | `pode_gerir_politica_comercial(auth.uid())` | `pode_gerir_politica_comercial(auth.uid())` |
 | public.comercial_excecao_historico | comercial_excecao_historico_select | SELECT | PERMISSIVE | authenticated | `(pode_gerir_politica_comercial(auth.uid()) OR (EXISTS ( SELECT 1    FROM comercial_excecao e   WHERE ((e.id = comercial_excecao_historico.excecao_id) AND (e.solicitado_por = auth.uid())))))` |  |

@@ -2,6 +2,14 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 14:11 UTC
+
+- **functions** adicionado (3): `private.pedido_minimo_solicitar(p_quote_id uuid)`, `public.pedido_minimo_fila()`, `public.pode_decidir_pedido_minimo()`
+- **functions** alterado (14): `private.pedido_minimo_avisar(p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb)`, `private.pedido_minimo_liberado(p_quote_id uuid, p_valor numeric)`, `private.tg_excecao_pedido_minimo_confere()`, `private.tg_orders_pedido_minimo()`, `private.tg_quotes_pedido_minimo()`, `private.valor_em_reais(p_valor numeric, p_moeda text, p_taxa numeric)`, `public.comercial_parametro_orcamento_definir(p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text, p_alteracao_aprovacao_horas integer, p_alteracao_aprovacao_modo text)`, `public.comercial_parametro_orcamento_vigente()`, `public.fn_convert_quote_to_sale(_quote_id uuid)`, `public.get_current_salesperson_id()`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)`, `public.orcamento_preparar_envio(p_quote_id uuid)`, `public.pode_aprovar_comercial()`
+- **migrations** adicionado (2): `20270433000000_20270433000000_papel_coordenador_financeiro`, `20270433010000_20270433010000_pedido_minimo_so_a_coordenacao_decide`
+- **policies (RLS)** adicionado (2): `public.comercial_excecao.comercial_excecao_minimo_select`, `public.comercial_excecao.comercial_excecao_minimo_update`
+- **types/enums** alterado (1): `public.app_role`
+
 ## 2027-01-02 12:16 UTC
 
 - **functions** alterado (3): `private.pedido_de_teste_retido(p_order_id uuid)`, `private.pedido_teste_abrir_saida(p_order_number text, p_horas integer, p_quem text, p_motivo text)`, `public.eventos_destino_salvar(p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean, p_max_tentativas integer)`

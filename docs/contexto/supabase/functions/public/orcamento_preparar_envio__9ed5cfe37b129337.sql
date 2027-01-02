@@ -32,6 +32,10 @@ BEGIN
     END IF;
   END IF;
 
+  IF v_bloqueado THEN
+    PERFORM private.pedido_minimo_solicitar(p_quote_id);
+  END IF;
+
   RETURN jsonb_build_object(
     'valid_until', v_q.valid_until,
     'pedido_minimo', v_param.pedido_minimo,

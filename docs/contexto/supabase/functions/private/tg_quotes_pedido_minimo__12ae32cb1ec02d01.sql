@@ -30,7 +30,7 @@ BEGIN
   IF v_param.pedido_minimo_modo = 'bloquear'
      AND v_valor < v_param.pedido_minimo
      AND NOT private.pedido_minimo_liberado(NEW.id, v_valor) THEN
-    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.',
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial ou pela Coordenacao do Financeiro.',
       replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
       USING ERRCODE = 'check_violation';
   END IF;

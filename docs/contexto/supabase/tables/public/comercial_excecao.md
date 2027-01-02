@@ -6,7 +6,7 @@
 | owner | postgres |
 | RLS habilitado | sim |
 | RLS forçado (owner) | não |
-| policies | 3 |
+| policies | 5 |
 | realtime (publication) | não |
 | replica identity | default |
 | vem de extensão | não |
@@ -66,6 +66,26 @@
 | roles | authenticated |
 | USING |  |
 | WITH CHECK | `((solicitado_por = auth.uid()) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))` |
+
+### `comercial_excecao_minimo_select`
+
+| campo | valor |
+|---|---|
+| comando | SELECT |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` |
+| WITH CHECK |  |
+
+### `comercial_excecao_minimo_update`
+
+| campo | valor |
+|---|---|
+| comando | UPDATE |
+| tipo | PERMISSIVE |
+| roles | authenticated |
+| USING | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` |
+| WITH CHECK | `((tipo = 'pedido_minimo'::text) AND pode_decidir_pedido_minimo())` |
 
 ### `comercial_excecao_select`
 

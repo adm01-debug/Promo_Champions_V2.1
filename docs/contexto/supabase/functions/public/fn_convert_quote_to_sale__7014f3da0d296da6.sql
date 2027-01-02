@@ -86,6 +86,22 @@ BEGIN
       v_quote.total_value, v_items_total USING ERRCODE = '22023';
   END IF;
 
+  -- Abaixo do minimo no modo 'bloquear': pede a autorizacao e para aqui, antes de criar
+  -- venda ou pedido. Sem como registrar a solicitacao, segue e o gatilho do pedido recusa.
+  IF EXISTS (SELECT 1 FROM public.comercial_parametro_orcamento_vigente() p
+              WHERE p.pedido_minimo_modo = 'bloquear'
+                AND private.valor_em_reais(v_quote.total_value, v_quote.currency, v_quote.exchange_rate)
+                    < p.pedido_minimo)
+     AND NOT private.pedido_minimo_liberado(
+           _quote_id, private.valor_em_reais(v_quote.total_value, v_quote.currency, v_quote.exchange_rate))
+     AND NOT EXISTS (SELECT 1 FROM public.orders o
+                      WHERE o.quote_id = _quote_id
+                        AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'))
+     AND private.pedido_minimo_solicitar(_quote_id) THEN
+    RETURN jsonb_build_object('aguardando_autorizacao', true, 'sale_id', NULL, 'order_id', NULL,
+      'order_number', NULL, 'idempotent', false);
+  END IF;
+
   SELECT COALESCE(string_agg(product_name || ' x' || quantity, ', ' ORDER BY created_at), v_quote.title)
     INTO v_product_desc FROM public.quote_items WHERE quote_id = _quote_id;
 
