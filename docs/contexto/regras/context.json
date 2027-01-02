@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "3a1fe339d9035f19686999de891da5dff9cee6f6",
+  "sha": "447d9206024d03c95f671291e8264aba29f5b34f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 07:11 UTC",
-  "files_total": 5341,
-  "code_files": 4871,
-  "code_lines": 706275
+  "generated_at": "2027-01-02 10:20 UTC",
+  "files_total": 5344,
+  "code_files": 4874,
+  "code_lines": 706471
  },
  "version": "1.3.2",
- "facts_hash": "20935f4fe1af6a3e",
+ "facts_hash": "7f50ce013215b5d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1868,
    ".ts": 1684,
-   ".sql": 1216,
+   ".sql": 1219,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -64107,10 +64107,10 @@
     ]
    },
    "eventos_reservar_lote": {
-    "args": "p_limite integer DEFAULT 25",
+    "args": "p_limite int default 25",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v jsonb; begin with vez as ( select e.evento_id, e.destino from public.outbox_entregas e join public.evento_destinos d on d.nome = e.destino and d.ativo where (e.status in ('pendente', 'erro') and e.proxima_tentativa_em <= now()) or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes') order by e.proxima_tentativa_em limit greatest(coalesce(p_limite, 25), 1) for update of e skip locked ), reservadas as ( update public.outbox_entregas e set status = 'enviando', tentativas = e.tentativas + 1, reservado_em = now() from vez where e.evento_id = vez.evento_id and e.destino = vez.destino returning e.evento_id, e.destino, e.tentativas ) select coalesce(jsonb_agg(jsonb_bui …",
@@ -87432,6 +87432,7 @@
    "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
    "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
    "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
+   "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87520,6 +87521,7 @@
    "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
    "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
    "supabase/tests/origem_de_embed_permitida_assertions.sql",
+   "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
    "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
    "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
@@ -87589,6 +87591,7 @@
    "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
    "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
+   "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -103837,6 +103840,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql"
    },
    {
     "kind": "revoke",
@@ -121901,6 +121920,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
    }
   ],
   "raises": [
@@ -148633,8 +148668,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1055,
-   "lines": 114543,
+   "files": 1056,
+   "lines": 114613,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148751,8 +148786,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 120,
-   "lines": 13367,
+   "files": 121,
+   "lines": 13436,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148828,6 +148863,7 @@
     "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
     "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
     "supabase/tests/origem_de_embed_permitida_assertions.sql",
+    "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
     "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
     "supabase/tests/par_com_o_dp_assertions.sql",
     "supabase/tests/pedido_formalizado_barramento_assertions.sql",
@@ -148837,14 +148873,13 @@
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
     "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
     "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "supabase/tests/quorum_aprovacao_assertions.sql",
-    "supabase/tests/quote-to-sale-stress.sql"
+    "supabase/tests/quorum_aprovacao_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 30,
-   "lines": 2869,
+   "files": 31,
+   "lines": 2926,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148880,7 +148915,8 @@
     "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
     "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
     "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
-    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql"
+    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
+    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
    ]
   },
   {
@@ -218852,6 +218888,10 @@
     "line": "AND rl.created_at >= now() - interval '1 minute';"
    },
    {
+    "file": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+    "line": "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
+   },
+   {
     "file": "supabase/promo-tarefas/promo_eventos_modelo.sql",
     "line": "else now() + least(power(2, greatest(e.tentativas, 1) - 1)::int, 32) * interval '1 minute' end,"
    },
@@ -218926,6 +218966,10 @@
    {
     "file": "supabase/volta/20270414000000_limite_da_consulta_de_bloqueio.volta.sql",
     "line": "AND la.created_at >= now() - interval '24 hours';"
+   },
+   {
+    "file": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+    "line": "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
    }
   ],
   "percents": [
@@ -266567,10 +266611,10 @@
     ]
    },
    "eventos_reservar_lote": {
-    "args": "p_limite integer DEFAULT 25",
+    "args": "p_limite int default 25",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "declare v jsonb; begin with vez as ( select e.evento_id, e.destino from public.outbox_entregas e join public.evento_destinos d on d.nome = e.destino and d.ativo where (e.status in ('pendente', 'erro') and e.proxima_tentativa_em <= now()) or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes') order by e.proxima_tentativa_em limit greatest(coalesce(p_limite, 25), 1) for update of e skip locked ), reservadas as ( update public.outbox_entregas e set status = 'enviando', tentativas = e.tentativas + 1, reservado_em = now() from vez where e.evento_id = vez.evento_id and e.destino = vez.destino returning e.evento_id, e.destino, e.tentativas ) select coalesce(jsonb_agg(jsonb_bui …",
@@ -288729,6 +288773,7 @@
    "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
    "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
+   "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -288764,6 +288809,7 @@
    "supabase/tests/modo_fiscal_a_conferir_assertions.sql",
    "supabase/tests/orcamento_pediu_mudanca_assertions.sql",
    "supabase/tests/orcamento_reaberto_no_gifts_assertions.sql",
+   "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
    "supabase/tests/par_com_o_dp_assertions.sql",
    "supabase/tests/pedido_formalizado_barramento_assertions.sql",
    "supabase/tests/quem_grava_cada_item_assertions.sql",
@@ -288780,6 +288826,7 @@
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
    "supabase/volta/20270415000000_pais_bloqueado_so_para_admin.volta.sql",
+   "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
    "tests/e2e/security-definer-rpc-access.spec.ts",
    "tests/migrations/canonical_hardening_contract_test.ts"
   ],
@@ -305272,6 +305319,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql"
    },
    {
     "kind": "revoke",
@@ -323336,6 +323399,22 @@
     "objkind": "function",
     "roles": "authenticated",
     "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "public, anon, authenticated",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "eventos_reservar_lote",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
    }
   ],
   "guards": [
@@ -425105,6 +425184,14 @@
    "path": "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
    "lines": 18
   },
+  "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql": {
+   "path": "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+   "lines": 70,
+   "temporal": [
+    "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
+   ],
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -425628,6 +425715,15 @@
    "path": "supabase/tests/origem_de_embed_permitida_assertions.sql",
    "lines": 68,
    "is_test": true
+  },
+  "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql": {
+   "path": "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
+   "lines": 69,
+   "is_test": true,
+   "temporal": [
+    "UPDATE public.outbox_entregas SET proxima_tentativa_em = now() + interval '1 day' WHERE status IN ('pendente', 'erro');"
+   ],
+   "uses_service_role": true
   },
   "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql": {
    "path": "supabase/tests/pais_bloqueado_so_para_admin_assertions.sql",
@@ -426166,6 +426262,14 @@
   "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql": {
    "path": "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
    "lines": 10
+  },
+  "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql": {
+   "path": "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+   "lines": 57,
+   "temporal": [
+    "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
+   ],
+   "uses_service_role": true
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -428422,10 +428526,23 @@
   }
  },
  "git": {
-  "sha": "3a1fe339d9035f19686999de891da5dff9cee6f6",
+  "sha": "447d9206024d03c95f671291e8264aba29f5b34f",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "447d920",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "fix(eventos): Supply recebe o pedido formalizado com origem champions (E270) (#2044)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+     "supabase/schema.sql",
+     "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
+     "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
+    ]
+   },
    {
     "sha": "3a1fe33",
     "date": "2027-01-02",
@@ -429220,29 +429337,20 @@
      "supabase/tests/destino_dp_da_comissao_assertions.sql",
      "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql"
     ]
-   },
-   {
-    "sha": "f40963e",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "docs(dead-tables): tres tabelas marcadas para apagar tem leitor e quebrariam telas (#1984)",
-    "files": [
-     "docs/DEAD_TABLES.md"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    14
+    15
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    5
    ],
    [
     "inventario/estado/rotas.json",
     5
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    4
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -429293,23 +429401,23 @@
     2
    ],
    [
+    "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+    1
+   ],
+   [
+    "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
+    1
+   ],
+   [
+    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+    1
+   ],
+   [
     "src/components/orders/EnvioParcialCard.test.tsx",
     1
    ],
    [
     "src/components/orders/EnvioParcialCard.tsx",
-    1
-   ],
-   [
-    "src/hooks/orders/useEnvioParcial.ts",
-    1
-   ],
-   [
-    "supabase/migrations/20270422000000_sinal_pago_vem_do_financeiro.sql",
-    1
-   ],
-   [
-    "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "3a1fe339d9035f19686999de891da5dff9cee6f6",
+  "commit": "447d9206024d03c95f671291e8264aba29f5b34f",
   "branch": "main",
-  "data_commit": "2027-01-02T06:42:33Z",
+  "data_commit": "2027-01-02T07:19:39-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "447d920",
+    "data": "2027-01-02",
+    "assunto": "fix(eventos): Supply recebe o pedido formalizado com origem champions (E270) (#2044)"
+   },
    {
     "sha": "3a1fe33",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "b14b24e",
     "data": "2026-12-31",
     "assunto": "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)"
-   },
-   {
-    "sha": "da1a200",
-    "data": "2026-12-31",
-    "assunto": "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)"
    }
   ],
-  "arquivos_mudados_7d": 992,
+  "arquivos_mudados_7d": 995,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 48
+    "mudancas": 49
    },
    {
     "arquivo": "docs/API.md",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5336,
+  "arquivos_total": 5339,
   "arquivos_codigo": 3655,
-  "linhas_codigo": 597501,
+  "linhas_codigo": 597509,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -330,9 +330,9 @@
   "hooks": 601,
   "edge_functions": 191,
   "tabelas": 473,
-  "migrations": 1055,
+  "migrations": 1056,
   "cron_jobs": 81,
-  "testes": 882,
+  "testes": 883,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29479
+   "linhas": 29487
   },
   "src/lib": {
    "arquivos": 184,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29065
+   "linhas": 29073
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
