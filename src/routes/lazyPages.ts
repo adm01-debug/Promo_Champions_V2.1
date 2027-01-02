@@ -399,6 +399,7 @@ export const RegrasDoOrcamento = lazyWithPrefetch(
 export const AlteracoesDePedido = lazyWithPrefetch(
   () => import('@/pages/AlteracoesDePedido')
 );
+export const Devolucoes = lazyWithPrefetch(() => import('@/pages/Devolucoes'));
 export const RaceSpectator = lazyWithPrefetch(() => import('@/pages/RaceSpectator'));
 export const OrderDetailPage = lazyWithPrefetch(() => import('@/pages/OrderDetailPage'));
 export const EnviosParciais = lazyWithPrefetch(
