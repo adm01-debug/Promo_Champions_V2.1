@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b8b5f6d78c` · branch `main` · 2027-01-02 10:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d6abfdccf6` · branch `main` · 2027-01-02 11:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -617,7 +617,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `achievements` | `(tabela)` | constraint achievements_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT |
 | `salesperson_xp` | `id` | PK; default gen_random_uuid() |
 | `salesperson_xp` | `salesperson_id` | obrigatório; FK → salespeople.id ON DELETE CASCADE |
-| … +4464 linhas — lista completa em `context.json` | | |
+| … +4492 linhas — lista completa em `context.json` | | |
 
 ## D. Automações no banco (triggers e funções — regras que rodam sozinhas)
 
@@ -1407,6 +1407,10 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `tarefa_ferias` | `situacao` | `cancelada`, `encerrada`, `marcada` |  |
 | `tarefa_robo_execucoes` | `status` | `erro`, `ignorada`, `morta`, `ok`, `pendente` | `pendente` |
 | `tarefa_robo_passos` | `status` | `desfeito`, `erro`, `ok`, `pulado`, `sem_destino` |  |
+| `devolucao_caso` | `situacao` | **livre (sem enum/CHECK)** |  |
+| `devolucao_frente` | `situacao` | **livre (sem enum/CHECK)** |  |
+| `devolucao_historico` | `de_situacao` | **livre (sem enum/CHECK)** |  |
+| `devolucao_historico` | `para_situacao` | **livre (sem enum/CHECK)** |  |
 
 ### E.2 Mapas de transição declarados no código
 

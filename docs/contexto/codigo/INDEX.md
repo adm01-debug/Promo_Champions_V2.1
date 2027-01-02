@@ -1,7 +1,7 @@
 # Contexto do projeto para agentes de IA
 
 GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.
-Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b` (2027-01-02T07:22:49-03:00).
+Publicado em `docs/contexto/codigo/` na branch `contexto` (gerada, nunca abra PR dela) a cada push em `main` e a cada 10 minutos pelo workflow `contexto.yml`; índice único das três fontes em `docs/contexto/00-INDEX.md`. Gere local com `node scripts/ai-context/gerar.mjs`. Commit-base: `d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b` (2027-01-02T08:39:21-03:00).
 
 ## Como usar (leia antes de planejar ou executar qualquer tarefa)
 1. **Tela/rota/menu** → `rotas.json` (url/vista/menu → arquivo → hooks → tabelas → edges; `rotas_http_backend` para APIs) e `modulos.json` (módulo inteiro + dependências entre módulos).
@@ -36,7 +36,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 |---|---|
 | arquivos_total | 5345 |
 | arquivos_codigo | 3658 |
-| linhas_codigo | 598745 |
+| linhas_codigo | 599070 |
 | rotas | 190 |
 | rotas_http_backend | 12 |
 | vistas_por_id | 0 |
@@ -684,15 +684,15 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - possiveis_segredos_no_codigo: 2 — ex.: scripts/ai-context/cenarios.mjs:102, scripts/ci/inventario-banco.unit.mjs:180
 
 ## Grafo de código (graphify)
-- 37212 nós · 105343 arestas · 1810 comunidades · grafo do commit `b8b5f6d7`
+- 37212 nós · 105343 arestas · 1810 comunidades · grafo do commit `d6abfdcc`
 - comunidades maiores: schema.sql (1325), Button (909), CardContent (748), public (669), Card (628), public.salespeople (588), cn (518), Badge (510), Parcial (501) (495), public.sales (447), @tanstack/react-query (444), public.quotes (415)
 - símbolos mais chamados: Card (src/components/ui/card.tsx), CardContent (src/components/ui/card.tsx), Button (src/components/ui/button.tsx), Badge (src/components/ui/badge.tsx), CardHeader (src/components/ui/card.tsx), CardTitle (src/components/ui/card.tsx), cn() (src/lib/utils.ts), Skeleton (src/components/ui/skeleton.tsx), Input (src/components/ui/input.tsx), Label (src/components/ui/label.tsx), formatBRL() (src/lib/money.ts), SelectContent (src/components/ui/select.tsx)
 - consulta local: `graphify query "<pergunta>"`, `graphify path "<A>" "<B>"`, `graphify explain "<X>"`
 
 ## Hotspots (arquivos mais alterados, 90 dias)
-- supabase/schema.sql (115)
+- supabase/schema.sql (116)
 - inventario/estado/rotas.json (66)
-- src/integrations/supabase/types.ts (49)
+- src/integrations/supabase/types.ts (50)
 - docs/API.md (34)
 - package.json (26)
 - package-lock.json (25)
@@ -701,9 +701,9 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - scripts/run-sql-tests.sh (13)
 - src/pages/AcompanhamentoPedidoDetalhe.tsx (12)
 - .github/workflows/pr-checks.yml (11)
+- docs/estado/policies-snapshot.json (10)
 - supabase/functions/_shared/webhook-validator.ts (10)
 - CHANGELOG.md (9)
-- docs/estado/policies-snapshot.json (9)
 - scripts/service-role-baseline.json (9)
 
 ## Workflows
@@ -894,6 +894,7 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - CHANGELOG topo: [1.22.2](https://github.com/adm01-debug/Promo_Champions_V2.1/compare/promo-champions-v2-v1.22.1...promo-champions-v2-v1.22.2) (2026-12-30)
 
 ## Últimos commits
+- 2027-01-02 `d6abfdc` chore(types): tipos e retrato de permissões com as tabelas de devolução (#2050)
 - 2027-01-02 `b8b5f6d` feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)
 - 2027-01-02 `447d920` fix(eventos): Supply recebe o pedido formalizado com origem champions (E270) (#2044)
 - 2027-01-02 `3a1fe33` chore: atualiza o grafo do Graphify [auto] (#2047)
@@ -908,7 +909,6 @@ Os JSONs são grandes: filtre com `grep`/`jq` pelo caminho/arquivo/tabela da sua
 - 2027-01-01 `906841c` fix: relatorio de motivos de perda conta orcamento perdido sem venda (E390) (#2029)
 - 2027-01-01 `604986f` fix: falha de consulta aparece como erro nas telas da E442 (#2028)
 - 2026-12-31 `580a606` chore(db): schema.sql volta a refletir o banco oficial (#2027)
-- 2026-12-31 `5091f44` test(dashboard): relogio fixo para nao quebrar na virada do mes e do ano (#2025)
 
 ## Arquivos deste diretório
 - `docs/contexto/codigo/rotas.json`

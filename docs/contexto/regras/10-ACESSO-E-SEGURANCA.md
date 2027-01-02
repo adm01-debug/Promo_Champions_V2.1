@@ -1,6 +1,6 @@
 # 10 · ACESSO E SEGURANÇA — quem pode o quê
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b8b5f6d78c` · branch `main` · 2027-01-02 10:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `d6abfdccf6` · branch `main` · 2027-01-02 11:40 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Perfis / roles identificados
@@ -171,6 +171,10 @@
 | `deals` | enabled | public: deleted_at IS NULL AND ( true )<br>public: deleted_at IS NOT NULL AND EXISTS (SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND is_admin = true)<br>public: has_permission(auth.uid(), 'deals', 'read') OR assigned_to = auth.uid()<br>public: auth.uid() = user_id<br>public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )<br>public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role IN ('manager', 'admin') )<br>public: assigned_to = auth.uid() OR created_by = auth.uid() | public: has_permission(auth.uid(), 'deals', 'create')<br>public: auth.uid() = user_id<br>public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )<br>public: created_by = auth.uid() | public: has_permission(auth.uid(), 'deals', 'update') OR assigned_to = auth.uid()<br>public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' )<br>public: assigned_to = auth.uid() OR created_by = auth.uid() | public: auth.uid() = user_id<br>public: EXISTS ( SELECT 1 FROM users WHERE users.id = auth.uid() AND users.role = 'admin' ) |
 | `demand_forecasts` | enabled | public: is_authenticated() | public: is_admin_or_manager(auth.uid()) | public: is_admin_or_manager(auth.uid()) | public: is_admin_or_manager(auth.uid()) |
 | `designs_inbound` | enabled | authenticated: public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role) OR seller_email = auth.jwt | — | — | — |
+| `devolucao_caso` | enabled | authenticated: salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid()) | — | — | — |
+| `devolucao_frente` | enabled | authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id( | — | — | — |
+| `devolucao_historico` | enabled | authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id( | — | — | — |
+| `devolucao_item` | enabled | authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id( | — | — | — |
 | `dialer_queue_items` | enabled | public: (EXISTS ( SELECT 1 FROM dialer_queues q WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth.<br>public: (EXISTS ( SELECT 1 FROM dialer_queues q WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth. | public: (EXISTS ( SELECT 1 FROM dialer_queues q WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth. | public: (EXISTS ( SELECT 1 FROM dialer_queues q WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth. | public: (EXISTS ( SELECT 1 FROM dialer_queues q WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth. |
 | `dialer_queues` | enabled | public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role))<br>public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role)) | public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)) | public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)) | public: ((owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)) |
 | `digital_signatures` | enabled | authenticated: created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid()) | authenticated: created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid()) | authenticated: created_by = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid()) | public: is_admin_or_manager(auth.uid()) |
@@ -312,11 +316,7 @@
 | `private.marca_de_teste_aplicada` | enabled | — | — | — | — |
 | `private.marca_de_teste_correcao` | enabled | — | — | — | — |
 | `private.marca_de_teste_historico` | enabled | — | — | — | — |
-| `private.pedido_cancelamento` | enabled | — | — | — | — |
-| `private.pedido_direcao` | enabled | — | — | — | — |
-| `private.pedido_teste_saida` | enabled | — | — | — | — |
-| `private.progressive_goal_sales` | enabled | — | — | — | — |
-| … +199 linhas — lista completa em `context.json` | | | | | |
+| … +203 linhas — lista completa em `context.json` | | | | | |
 
 > `—` com RLS ligado = ninguém além de service_role. `sem RLS` = qualquer chave anon lê/escreve tudo.
 
@@ -1281,7 +1281,7 @@ Middleware matcher (Next.js): nenhum
 | grant | service_role | select, insert, delete | `report_embed_rate` |
 | grant | service_role | select, insert, update | `cron_job_last_run`, `cron_job_last_run_cursor`, `contratos_produzidos`, `contratos_produzidos`, `contratos_produzidos` |
 | grant | service_role | select, insert, update, delete | `internal_edge_job_allowlist`, `error_log_alerts`, `csp_violation_reports`, `quote_client_approval_evidence` |
-| grant | service_role | select, insert, update, delete, truncate, references, trigger, maintain | `_internal_secrets`, `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events` … +475 |
+| grant | service_role | select, insert, update, delete, truncate, references, trigger, maintain | `_internal_secrets`, `ab_tests`, `access_denied_logs`, `account_activities`, `account_contacts`, `account_plans`, `accounts`, `achievements`, `active_power_ups`, `active_sessions`, `activities`, `activities_active`, `activity_audit_logs`, `activity_goals`, `agenda_events` … +479 |
 | grant | service_role | select, update, usage | `comercial_parametro_orcamento_id_seq`, `evento_publicacao_falha_id_seq`, `migration_log_id_seq`, `orders_conversion_seq`, `pedido_fato_id_seq`, `plan_rollback_ddl_id_seq` |
 | grant | service_role | usage | `evento_publicacao_falha_id_seq`, `evento_publicacao_falha_id_seq`, `evento_publicacao_falha_id_seq`, `acesso_auditoria_id_seq`, `evento_publicacao_falha_id_seq` |
 | grant | service_role, authenticated | execute | `is_webhook_host_allowed` |
@@ -1706,7 +1706,7 @@ Middleware matcher (Next.js): nenhum
 | `external_seller_map` | `created_at`, `updated_at` |
 | `v4_callback_dead_letters` | `created_at`, `updated_at` |
 | `v4_callback_metrics` | `created_at`, `updated_at` |
-| … +87 linhas — lista completa em `context.json` | |
+| … +89 linhas — lista completa em `context.json` | |
 
 ## Dados pessoais / sensíveis (LGPD — cuidado em logs, exports, prompts de IA)
 

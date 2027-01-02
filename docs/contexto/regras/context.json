@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
+  "sha": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 10:24 UTC",
+  "generated_at": "2027-01-02 11:40 UTC",
   "files_total": 5350,
   "code_files": 4880,
-  "code_lines": 708834
+  "code_lines": 708828
  },
  "version": "1.3.2",
- "facts_hash": "5a811e242bdfdf5e",
+ "facts_hash": "6dffe9f15ebfea30",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -40742,6 +40742,304 @@
     "src": "supabase/tests/situacao_da_conta_assertions.sql",
     "comment": "",
     "origin": "migration"
+   },
+   "devolucao_caso": {
+    "columns": [
+     {
+      "name": "aberto_em",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "aberto_por",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "atualizado_em",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "chave_envio",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "client_id",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "coletar",
+      "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "desfecho",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "eh_teste",
+      "type": "boolean not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "encerrado_em",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "motivo",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "motivo_codigo",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "order_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "salesperson_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "situacao",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "tipo",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "versao",
+      "type": "number not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "src/integrations/supabase/types.ts",
+    "comment": "",
+    "origin": "types.ts"
+   },
+   "devolucao_frente": {
+    "columns": [
+     {
+      "name": "atualizado_em",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "atualizado_por",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "caso_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "frente",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "observacao",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "responsavel",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "situacao",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "versao",
+      "type": "number not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "src/integrations/supabase/types.ts",
+    "comment": "",
+    "origin": "types.ts"
+   },
+   "devolucao_historico": {
+    "columns": [
+     {
+      "name": "caso_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "de_situacao",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "frente",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "observacao",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "para_situacao",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "quando",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "quem",
+      "type": "string | null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "src/integrations/supabase/types.ts",
+    "comment": "",
+    "origin": "types.ts"
+   },
+   "devolucao_item": {
+    "columns": [
+     {
+      "name": "caso_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "order_item_id",
+      "type": "string not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     },
+     {
+      "name": "quantidade",
+      "type": "number not null",
+      "fk": "",
+      "generated": "",
+      "src": "src/integrations/supabase/types.ts"
+     }
+    ],
+    "constraints": [],
+    "src": "src/integrations/supabase/types.ts",
+    "comment": "",
+    "origin": "types.ts"
    }
   },
   "policies": [
@@ -78239,6 +78537,30 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "devolucao_caso_order_idx",
+    "table": "devolucao_caso",
+    "columns": "order_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_caso_salesperson_idx",
+    "table": "devolucao_caso",
+    "columns": "salesperson_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_historico_caso_idx",
+    "table": "devolucao_historico",
+    "columns": "caso_id, quando",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "evento_inbox_erros_abertos_idx",
     "table": "evento_inbox_erros",
     "columns": "ultimo_em DESC",
@@ -85458,30 +85780,6 @@
     "name": "webhook_inbound_log_outcome_idx",
     "table": "webhook_inbound_log",
     "columns": "outcome, received_at DESC",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "devolucao_caso_order_idx",
-    "table": "devolucao_caso",
-    "columns": "order_id",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "devolucao_caso_salesperson_idx",
-    "table": "devolucao_caso",
-    "columns": "salesperson_id",
-    "unique": false,
-    "where": "",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "name": "devolucao_historico_caso_idx",
-    "table": "devolucao_historico",
-    "columns": "caso_id, quando",
     "unique": false,
     "where": "",
     "src": "supabase/schema.sql"
@@ -108105,10 +108403,26 @@
    },
    {
     "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_caso",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "devolucao_frente",
     "objkind": "table",
     "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_frente",
+    "objkind": "table",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -108121,10 +108435,26 @@
    },
    {
     "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "devolucao_item",
     "objkind": "table",
     "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_item",
+    "objkind": "table",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -148187,7 +148517,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 420,
+   "lines": 414,
    "tables": [
     "..."
    ],
@@ -160783,6 +161113,10 @@
    "data_retention_policies",
    "deals",
    "destino_ligado",
+   "devolucao_caso",
+   "devolucao_frente",
+   "devolucao_historico",
+   "devolucao_item",
    "edge_job_locks",
    "enriched_company_intelligence",
    "error_log_alerts",
@@ -197396,6 +197730,146 @@
     "table": "pii_probe_events",
     "column": "id",
     "rule": "PK; default gen_random_uuid()"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "aberto_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "aberto_por",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "atualizado_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "chave_envio",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "coletar",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "eh_teste",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "motivo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "motivo_codigo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "order_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "salesperson_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "situacao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "tipo",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_caso",
+    "column": "versao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "atualizado_em",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "caso_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "frente",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "situacao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_frente",
+    "column": "versao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_historico",
+    "column": "caso_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_historico",
+    "column": "id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_historico",
+    "column": "para_situacao",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_historico",
+    "column": "quando",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_item",
+    "column": "caso_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_item",
+    "column": "id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_item",
+    "column": "order_item_id",
+    "rule": "obrigatório"
+   },
+   {
+    "table": "devolucao_item",
+    "column": "quantidade",
+    "rule": "obrigatório"
    }
   ],
   "params": [
@@ -279562,6 +280036,38 @@
      ],
      "default": "",
      "type": "text not null check (status in ('ok', 'pulado', 'sem_destino', 'erro', 'desfeito'))"
+    },
+    {
+     "table": "devolucao_caso",
+     "column": "situacao",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "string not null"
+    },
+    {
+     "table": "devolucao_frente",
+     "column": "situacao",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "string not null"
+    },
+    {
+     "table": "devolucao_historico",
+     "column": "de_situacao",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "string | null"
+    },
+    {
+     "table": "devolucao_historico",
+     "column": "para_situacao",
+     "enum": "",
+     "allowed": [],
+     "default": "",
+     "type": "string not null"
     }
    ],
    "usage": {
@@ -284667,6 +285173,42 @@
     "rls": "enabled",
     "SELECT": [
      "authenticated: public.has_role(auth.uid(), 'admin'::app_role) OR public.has_role(auth.uid(), 'manager'::app_role) OR seller_email = auth.jwt"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "devolucao_caso": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())"
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "devolucao_frente": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id("
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "devolucao_historico": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id("
+    ],
+    "INSERT": [],
+    "UPDATE": [],
+    "DELETE": []
+   },
+   "devolucao_item": {
+    "rls": "enabled",
+    "SELECT": [
+     "authenticated: EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id("
     ],
     "INSERT": [],
     "UPDATE": [],
@@ -310317,10 +310859,26 @@
    },
    {
     "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_caso",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "devolucao_frente",
     "objkind": "table",
     "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_frente",
+    "objkind": "table",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -310333,10 +310891,26 @@
    },
    {
     "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_historico",
+    "objkind": "table",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "devolucao_item",
     "objkind": "table",
     "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select, insert, update, delete, truncate, references, trigger, maintain",
+    "object": "devolucao_item",
+    "objkind": "table",
+    "roles": "service_role",
     "src": "supabase/schema.sql"
    },
    {
@@ -326487,7 +327061,15 @@
    "resposta": [],
    "pii_probe_leads": [],
    "pii_probe_events": [],
-   "resultado": []
+   "resultado": [],
+   "devolucao_caso": [
+    "atualizado_em"
+   ],
+   "devolucao_frente": [
+    "atualizado_em"
+   ],
+   "devolucao_historico": [],
+   "devolucao_item": []
   },
   "pii": [
    [
@@ -328694,7 +329276,11 @@
    "`private.pedido_cancelamento.fase` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`acesso_usuario.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
    "`tarefas.status_mudou_em` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
-   "55/499 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
+   "`devolucao_caso.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`devolucao_frente.situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`devolucao_historico.de_situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "`devolucao_historico.para_situacao` é uma coluna de status sem enum/CHECK — os valores válidos e as transições permitidas não estão no banco.",
+   "59/503 tabelas sem `COMMENT ON TABLE` — o significado de negócio não está no schema: `deals`, `call_tracking`, `credit_outbox`, `prize_wheel_prizes`, `report_embed_rate`, `error_log_alerts`, `comercial_politica`, `comercial_politica_versao`, `comercial_politica_avaliacao`, `comercial_excecao`, `comercial_periodo_pico`, `calendario_feriado` …",
    "Há tabelas usadas no código sem migration no repo — o schema real pode ter sido alterado pelo painel."
   ]
  },
@@ -385155,7 +385741,7 @@
   },
   "src/integrations/supabase/contracts.test.ts": {
    "path": "src/integrations/supabase/contracts.test.ts",
-   "lines": 349,
+   "lines": 343,
    "is_test": true,
    "tables": [
     {
@@ -429849,10 +430435,22 @@
   }
  },
  "git": {
-  "sha": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
+  "sha": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "d6abfdc",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "chore(types): tipos e retrato de permissões com as tabelas de devolução (#2050)",
+    "files": [
+     "docs/estado/policies-snapshot.json",
+     "src/integrations/supabase/contracts.test.ts",
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "b8b5f6d",
     "date": "2027-01-02",
@@ -430654,35 +431252,24 @@
      "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
      "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
     ]
-   },
-   {
-    "sha": "0b01dbb",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)",
-    "files": [
-     "supabase/tests/cadence_tasks_status_check_assertions.sql",
-     "supabase/tests/conferencia_do_barramento_assertions.sql",
-     "supabase/tests/conquista_territorio_e_conversao_coaching_assertions.sql",
-     "supabase/tests/dedup_updated_at_e_indices_assertions.sql",
-     "supabase/tests/jsonb_pii_varredura_assertions.sql",
-     "supabase/tests/origem_de_embed_permitida_assertions.sql",
-     "supabase/tests/quote_to_sale_audit_failure_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    16
+    17
+   ],
+   [
+    "src/integrations/supabase/types.ts",
+    6
    ],
    [
     "inventario/estado/rotas.json",
     6
    ],
    [
-    "src/integrations/supabase/types.ts",
-    5
+    "src/integrations/supabase/contracts.test.ts",
+    2
    ],
    [
     "graphify-out/GRAPH_REPORT.md",
@@ -430733,6 +431320,10 @@
     2
    ],
    [
+    "docs/estado/policies-snapshot.json",
+    1
+   ],
+   [
     "src/components/layout/sidebar/sidebarMenuData.ts",
     1
    ],
@@ -430741,15 +431332,7 @@
     1
    ],
    [
-    "src/integrations/supabase/contracts.test.ts",
-    1
-   ],
-   [
     "src/pages/Devolucoes.test.tsx",
-    1
-   ],
-   [
-    "src/pages/Devolucoes.tsx",
     1
    ]
   ]

@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
+  "commit": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
   "branch": "main",
-  "data_commit": "2027-01-02T07:22:49-03:00",
+  "data_commit": "2027-01-02T08:39:21-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "d6abfdc",
+    "data": "2027-01-02",
+    "assunto": "chore(types): tipos e retrato de permissões com as tabelas de devolução (#2050)"
+   },
    {
     "sha": "b8b5f6d",
     "data": "2027-01-02",
@@ -126,11 +131,6 @@
     "sha": "f71642f",
     "data": "2026-12-31",
     "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2018)"
-   },
-   {
-    "sha": "d9c8466",
-    "data": "2026-12-31",
-    "assunto": "fix(bi): benchmark historico para de somar venda de teste (#2003)"
    }
   ],
   "arquivos_mudados_7d": 1002,
@@ -144,11 +144,11 @@
     "mudancas": 137
    },
    {
-    "pasta": "src/components/race",
-    "mudancas": 115
+    "pasta": "supabase/schema.sql",
+    "mudancas": 116
    },
    {
-    "pasta": "supabase/schema.sql",
+    "pasta": "src/components/race",
     "mudancas": 115
    },
    {
@@ -184,22 +184,22 @@
     "mudancas": 66
    },
    {
+    "pasta": "src/integrations/supabase",
+    "mudancas": 59
+   },
+   {
     "pasta": "src/components/pipeline",
     "mudancas": 58
    },
    {
     "pasta": "src/hooks/race",
     "mudancas": 57
-   },
-   {
-    "pasta": "src/integrations/supabase",
-    "mudancas": 57
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 116
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 49
+    "mudancas": 50
    },
    {
     "arquivo": "docs/API.md",
@@ -242,15 +242,15 @@
     "mudancas": 11
    },
    {
+    "arquivo": "docs/estado/policies-snapshot.json",
+    "mudancas": 10
+   },
+   {
     "arquivo": "supabase/functions/_shared/webhook-validator.ts",
     "mudancas": 10
    },
    {
     "arquivo": "CHANGELOG.md",
-    "mudancas": 9
-   },
-   {
-    "arquivo": "docs/estado/policies-snapshot.json",
     "mudancas": 9
    },
    {
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5345,
   "arquivos_codigo": 3658,
-  "linhas_codigo": 598745,
+  "linhas_codigo": 599070,
   "rotas": 190,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29493
+   "linhas": 29818
   },
   "src/lib": {
    "arquivos": 184,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29073
+   "linhas": 29404
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
