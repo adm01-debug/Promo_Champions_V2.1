@@ -34,6 +34,8 @@ import {
   type ItemParaAbrir,
   type SituacaoFrente,
   type TipoCaso,
+  MOTIVOS,
+  type MotivoCodigo,
 } from '@/hooks/orders/useDevolucao';
 
 const formatarQuando = (iso: string) =>
@@ -51,6 +53,8 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
   const [tipo, setTipo] = useState<TipoCaso>('devolucao');
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
   const [motivo, setMotivo] = useState('');
+  const [motivoCodigo, setMotivoCodigo] = useState<MotivoCodigo | ''>('');
+  const [coletar, setColetar] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [chave, setChave] = useState(() => novaChave());
   const abrir = useAbrirDevolucao();
@@ -73,6 +77,7 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
     setErro(null);
     if (!orderId) return setErro('Escolha o pedido.');
     if (itens.length === 0) return setErro('Informe a quantidade de pelo menos um item.');
+    if (!motivoCodigo) return setErro('Escolha o tipo do motivo.');
     if (motivo.trim().length < 5) return setErro('Explique o motivo (mínimo 5 letras).');
     for (const i of itens) {
       const noPedido = itensPedido.data?.find(p => p.id === i.item_id)?.quantity ?? 0;
@@ -81,12 +86,22 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
       }
     }
     abrir.mutate(
-      { orderId, tipo, itens, motivo: motivo.trim(), chaveEnvio: chave },
+      {
+        orderId,
+        tipo,
+        itens,
+        motivo: motivo.trim(),
+        motivoCodigo,
+        coletar,
+        chaveEnvio: chave,
+      },
       {
         onSuccess: caso => {
           setChave(novaChave());
           setQuantidades({});
           setMotivo('');
+          setMotivoCodigo('');
+          setColetar(false);
           onAbriu(caso.caso_id);
         },
         onError: e => setErro(textoDaRecusa(e)),
@@ -197,6 +212,23 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
         )}
 
         <div className="space-y-1">
+          <Label htmlFor="motivo-codigo">Tipo do motivo</Label>
+          <select
+            id="motivo-codigo"
+            className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+            value={motivoCodigo}
+            onChange={e => setMotivoCodigo(e.target.value as MotivoCodigo | '')}
+          >
+            <option value="">Escolha...</option>
+            {Object.entries(MOTIVOS).map(([codigo, rotulo]) => (
+              <option key={codigo} value={codigo}>
+                {rotulo}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1">
           <Label htmlFor="motivo">Motivo</Label>
           <Input
             id="motivo"
@@ -205,6 +237,15 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
             placeholder="O que o cliente pediu e por que"
           />
         </div>
+
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={coletar}
+            onChange={e => setColetar(e.target.checked)}
+          />
+          A mercadoria precisa ser coletada no cliente
+        </label>
 
         {erro && (
           <p role="alert" className="text-sm text-destructive">
@@ -233,7 +274,10 @@ function FrenteDoCaso({
 
   if (acoes.length === 0) {
     return (
-      <div className="flex items-center justify-between rounded-md border p-2 text-sm">
+      <div
+        className="flex items-center justify-between rounded-md border p-2 text-sm"
+        data-frente={frente.frente}
+      >
         <span>{ROTULO_FRENTE[frente.frente]}</span>
         <Badge variant={frente.situacao === 'concluida' ? 'default' : 'outline'}>
           {ROTULO_SITUACAO[frente.situacao]}

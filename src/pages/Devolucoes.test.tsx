@@ -1,7 +1,8 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { waitFor, cleanup, act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HelmetProvider } from 'react-helmet-async';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ROTULO_DESFECHO } from '@/hooks/orders/useDevolucao';
 import Devolucoes from './Devolucoes';
 import { allowConsoleError } from '@/test/consoleGuard';
 
@@ -147,6 +148,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
 
     const campo = screen.getByLabelText('Quantidade de Caneca');
     await pessoa.type(campo, '2');
+    await pessoa.selectOptions(screen.getByLabelText('Tipo do motivo'), 'erro_gravacao');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
 
@@ -157,6 +159,8 @@ describe('Devolucoes e trocas (E491) - tela', () => {
       tipo: 'devolucao',
       itens: [{ item_id: 'i1', quantidade: 2 }],
       motivo: 'Cliente pediu troca',
+      motivoCodigo: 'erro_gravacao',
+      coletar: false,
     });
     expect(String(dadosEnvio.chaveEnvio)).toMatch(/^dev-/);
 
@@ -174,6 +178,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
 
     await escolhe(pessoa, 'Pedido', 'Pedido 1042');
     await screen.findByText('Camiseta');
+    await pessoa.selectOptions(screen.getByLabelText('Tipo do motivo'), 'erro_gravacao');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
     expect(screen.getByRole('alert')).toHaveTextContent(
@@ -205,6 +210,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await escolhe(pessoa, 'Pedido', 'Pedido 1042');
     await screen.findByText('Caneca');
     await pessoa.type(screen.getByLabelText('Quantidade de Caneca'), '1');
+    await pessoa.selectOptions(screen.getByLabelText('Tipo do motivo'), 'erro_gravacao');
     await pessoa.type(screen.getByLabelText('Motivo'), 'Cliente pediu troca');
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Este pedido já');
@@ -352,5 +358,47 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     const pessoa = abre();
     await pessoa.click(screen.getByRole('button', { name: 'Abrir caso do pedido 1042' }));
     expect(await screen.findByText(/Caso n/)).toBeInTheDocument();
+  });
+
+  it('percorre o caso inteiro: cada situacao das tres frentes ate o desfecho', async () => {
+    const frentes = (l: string, n: string, r: string) => [
+      { frente: 'logistica', situacao: l, observacao: null, versao: 1 },
+      { frente: 'nota', situacao: n, observacao: null, versao: 1 },
+      { frente: 'reposicao', situacao: r, observacao: null, versao: 1 },
+    ];
+    dados.casos = [caso()];
+    dados.detalhe = caso({ frentes: frentes('pendente', 'pendente', 'pendente') });
+    // cada passo remonta a tela, como quem volta depois para acompanhar
+    const abrirCaso = async () => {
+      cleanup();
+      const pessoa = abre();
+      await pessoa.click(
+        screen.getByRole('button', { name: 'Abrir caso do pedido 1042' })
+      );
+      await waitFor(() =>
+        expect(document.querySelector('[data-frente="logistica"]')).not.toBeNull()
+      );
+    };
+    await abrirCaso();
+    const bloco = (f: string) =>
+      document.querySelector(`[data-frente="${f}"]`) as HTMLElement;
+    const passo = async (l: string, n: string, r: string, extra = {}) => {
+      dados.detalhe = caso({ frentes: frentes(l, n, r), ...extra });
+      await abrirCaso();
+    };
+
+    expect(within(bloco('logistica')).getByText('Pendente')).toBeInTheDocument();
+    await passo('em_andamento', 'pendente', 'cancelada', { situacao: 'em_andamento' });
+    expect(within(bloco('logistica')).getByText('Em andamento')).toBeInTheDocument();
+    expect(within(bloco('reposicao')).getByText('Cancelada')).toBeInTheDocument();
+    expect(within(bloco('nota')).getByRole('button', { name: 'Cancelar frente' }));
+    await passo('concluida', 'concluida', 'cancelada', {
+      situacao: 'concluida',
+      desfecho: 'resolvida',
+      posso_mudar: false,
+    });
+    expect(within(bloco('logistica')).getByText('Concluída')).toBeInTheDocument();
+    expect(within(bloco('logistica')).queryByRole('button')).not.toBeInTheDocument();
+    expect(document.body).toHaveTextContent(ROTULO_DESFECHO.resolvida);
   });
 });

@@ -93,6 +93,19 @@ export interface CasoAberto {
   historico: HistoricoDoCaso[];
 }
 
+/** Codigos do contrato `devolucao.solicitada`, que os outros sistemas leem. */
+export const MOTIVOS = {
+  defeito_fabricacao: 'Defeito de fabricação',
+  erro_gravacao: 'Erro na gravação',
+  item_errado: 'Item errado',
+  quantidade_errada: 'Quantidade errada',
+  avaria_transporte: 'Avaria no transporte',
+  atraso: 'Atraso na entrega',
+  desistencia: 'Desistência do cliente',
+  outro: 'Outro',
+} as const;
+export type MotivoCodigo = keyof typeof MOTIVOS;
+
 export interface ItemParaAbrir {
   item_id: string;
   quantidade: number;
@@ -118,6 +131,11 @@ export function textoDaRecusa(e: unknown): string {
     TIPO_INVALIDO: 'Escolha devolução ou troca.',
     ITENS_OBRIGATORIOS: 'Informe a quantidade de pelo menos um item.',
     MOTIVO_OBRIGATORIO: 'Explique o motivo com pelo menos 5 letras.',
+    MOTIVO_CODIGO_OBRIGATORIO: 'Escolha o tipo do motivo.',
+    QUANTIDADE_JA_EM_CASO:
+      'Parte desta quantidade já está em outro caso ou já foi devolvida.',
+    ITEM_INVALIDO: 'Confira os itens e as quantidades do pedido.',
+    CHAVE_EM_USO: 'Atualize a página e registre de novo.',
     PEDIDO_CANCELADO: 'Pedido cancelado não aceita devolução nem troca.',
     PEDIDO_NAO_ENCONTRADO: 'Pedido não encontrado ou não é seu.',
     CASO_NAO_ENCONTRADO: 'Caso não encontrado.',
@@ -192,6 +210,7 @@ export function useItensDoPedido(orderId: string | undefined) {
         .from('order_items')
         .select('id, product_name, quantity')
         .eq('order_id', orderId as string)
+        .eq('eh_frete', false)
         .order('product_name');
       if (error) throw error;
       return (data ?? []) as { id: string; product_name: string; quantity: number }[];
@@ -209,6 +228,8 @@ export interface AberturaDeCaso {
   tipo: TipoCaso;
   itens: ItemParaAbrir[];
   motivo: string;
+  motivoCodigo: MotivoCodigo;
+  coletar: boolean;
   chaveEnvio: string;
 }
 
@@ -225,6 +246,8 @@ export function useAbrirDevolucao() {
             p_itens: toJson(v.itens),
             p_motivo: v.motivo,
             p_chave_envio: v.chaveEnvio,
+            p_motivo_codigo: v.motivoCodigo,
+            p_coletar: v.coletar,
           } as never
         )
         .returns<CasoAberto[]>();

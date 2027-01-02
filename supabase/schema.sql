@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (745)
+-- 3.1 FUNCOES ANTES DAS TABELAS (752)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -1642,6 +1642,51 @@ BEGIN
 
   RETURN true;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.devolucao_encerrar_se_pronta(p_caso_id uuid, p_quem uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_de   text;
+  v_para text;
+BEGIN
+  SELECT situacao INTO v_de FROM public.devolucao_caso WHERE id = p_caso_id FOR UPDATE;
+  IF v_de IS NULL OR v_de NOT IN ('aberta', 'em_andamento')
+     OR EXISTS (SELECT 1 FROM public.devolucao_frente f WHERE f.caso_id = p_caso_id
+                  AND f.situacao IN ('pendente', 'em_andamento')) THEN
+    RETURN;
+  END IF;
+  v_para := CASE WHEN EXISTS (SELECT 1 FROM public.devolucao_frente f WHERE f.caso_id = p_caso_id
+                                AND f.situacao = 'concluida') THEN 'concluida' ELSE 'cancelada' END;
+  UPDATE public.devolucao_caso
+     SET situacao = v_para, desfecho = CASE WHEN v_para = 'concluida' THEN 'resolvida' ELSE 'cancelada' END,
+         encerrado_em = now(), atualizado_em = now(), versao = versao + 1
+   WHERE id = p_caso_id;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (p_caso_id, NULL, v_de, v_para, p_quem, 'Todas as providencias encerradas');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.devolucao_situacoes_validas(p_frente text, p_de text)
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT CASE
+    WHEN p_frente IS NULL THEN CASE WHEN p_de IN ('aberta', 'em_andamento') THEN ARRAY['cancelada'] ELSE ARRAY[]::text[] END
+    WHEN p_frente IN ('logistica', 'nota', 'reposicao') THEN
+      CASE p_de
+        WHEN 'pendente' THEN ARRAY['em_andamento', 'cancelada']
+        WHEN 'em_andamento' THEN ARRAY['concluida', 'cancelada']
+        ELSE ARRAY[]::text[]
+      END
+    ELSE ARRAY[]::text[]
+  END
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -5423,6 +5468,46 @@ BEGIN
   IF NEW.eh_teste AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved', 'paid') THEN
     RAISE EXCEPTION 'Comissão de teste não é aprovada nem paga.' USING ERRCODE = 'check_violation';
   END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_devolucao_recebida_do_estoque()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_ref    text;
+  v_toda   boolean;
+  v_para   text;
+  v_caso   public.devolucao_caso%ROWTYPE;
+  v_frente public.devolucao_frente%ROWTYPE;
+BEGIN
+  SELECT e.ids->>'champions_devolucao_id', COALESCE((e.dados->>'completa')::boolean, false)
+    INTO v_ref, v_toda FROM public.evento_inbox e WHERE e.evento_id = NEW.evento_id;
+  -- identificador desconhecido ou de outro pedido: o aviso fica so na linha do tempo do pedido
+  SELECT * INTO v_caso FROM public.devolucao_caso WHERE id::text = lower(v_ref) AND order_id = NEW.order_id FOR UPDATE;
+  IF v_caso.id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_frente FROM public.devolucao_frente WHERE caso_id = v_caso.id AND frente = 'logistica' FOR UPDATE;
+  v_para := CASE WHEN v_toda THEN 'concluida' ELSE 'em_andamento' END;
+  IF v_caso.situacao IN ('concluida', 'cancelada') OR v_frente.situacao IN ('concluida', 'cancelada') THEN
+    INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, observacao)
+    VALUES (v_caso.id, 'logistica', v_frente.situacao, v_frente.situacao, 'Estoque avisou recebimento depois do encerramento');
+    RETURN NEW;
+  END IF;
+  UPDATE public.devolucao_frente
+     SET situacao = v_para, atualizado_por = NULL, atualizado_em = now(), versao = versao + 1
+   WHERE id = v_frente.id;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, observacao)
+  VALUES (v_caso.id, 'logistica', v_frente.situacao, v_para,
+          CASE WHEN v_toda THEN 'Estoque recebeu toda a mercadoria' ELSE 'Estoque recebeu parte da mercadoria' END);
+  UPDATE public.devolucao_caso SET situacao = 'em_andamento', atualizado_em = now(), versao = versao + 1
+   WHERE id = v_caso.id;
+  PERFORM private.devolucao_encerrar_se_pronta(v_caso.id, NULL);
   RETURN NEW;
 END;
 $function$;
@@ -14557,6 +14642,294 @@ BEGIN
   END LOOP;
 
   RETURN v_alerts_created;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_abrir(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_chave_envio text, p_motivo_codigo text, p_coletar boolean DEFAULT false)
+ RETURNS TABLE(caso_id uuid, numero text, tipo text, situacao text, desfecho text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, motivo text, vendedor text, ja_existia boolean, itens jsonb, frentes jsonb, historico jsonb)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_vend   uuid := public.get_current_salesperson_id();
+  v_pedido public.orders%ROWTYPE;
+  v_linha  record;
+  v_id     uuid;
+  v_existe public.devolucao_caso%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF v_pedido.id IS NULL
+     OR NOT (public.is_admin_or_manager(v_uid)
+             OR (v_vend IS NOT NULL AND v_pedido.salesperson_id = v_vend)) THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF char_length(btrim(COALESCE(p_chave_envio, ''))) < 8 THEN
+    RAISE EXCEPTION '[CHAVE_OBRIGATORIA] Reenvio sem chave de identificacao.' USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_existe FROM public.devolucao_caso WHERE chave_envio = btrim(p_chave_envio);
+  IF FOUND THEN
+    -- a chave de reenvio vale so para o pedido em que foi usada
+    IF v_existe.order_id <> p_order_id THEN
+      RAISE EXCEPTION '[CHAVE_EM_USO] Este envio ja foi usado em outro pedido.' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN QUERY SELECT v_existe.id, v_pedido.order_number, v_existe.tipo, v_existe.situacao, v_existe.desfecho,
+      v_existe.aberto_em, v_existe.encerrado_em, v_existe.motivo, s.name, true,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name,
+                   'quantidade', i.quantidade) ORDER BY oi.product_name)
+                 FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = v_existe.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
+                 FROM public.devolucao_frente f WHERE f.caso_id = v_existe.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+                 FROM public.devolucao_historico h WHERE h.caso_id = v_existe.id), '[]'::jsonb)
+      FROM public.salespeople s WHERE s.id = v_existe.salesperson_id;
+    RETURN;
+  END IF;
+  IF p_tipo IS NULL OR p_tipo NOT IN ('devolucao', 'troca') THEN
+    RAISE EXCEPTION '[TIPO_INVALIDO] Escolha devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_itens IS NULL OR jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 THEN
+    RAISE EXCEPTION '[ITENS_OBRIGATORIOS] Informe ao menos um item.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique o motivo da devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_motivo_codigo IS NULL OR p_motivo_codigo NOT IN ('defeito_fabricacao', 'erro_gravacao', 'item_errado',
+       'quantidade_errada', 'avaria_transporte', 'atraso', 'desistencia', 'outro') THEN
+    RAISE EXCEPTION '[MOTIVO_CODIGO_OBRIGATORIO] Escolha o tipo do motivo.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_pedido.status = 'cancelled' THEN
+    RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- valida itens numa passada: repetido, de outro pedido, quantidade fora do limite
+  FOR v_linha IN
+    SELECT e->>'item_id' AS item_id, (e->>'quantidade')::numeric AS quantidade,
+           count(*) OVER (PARTITION BY e->>'item_id') AS vezes,
+           i.id, i.quantity, i.eh_frete
+      FROM jsonb_array_elements(p_itens) e
+      LEFT JOIN public.order_items i ON i.id::text = e->>'item_id' AND i.order_id = p_order_id
+  LOOP
+    IF v_linha.id IS NULL OR v_linha.vezes > 1 OR v_linha.eh_frete
+       OR v_linha.quantidade IS NULL OR v_linha.quantidade <= 0
+       OR v_linha.quantidade <> trunc(v_linha.quantidade)
+       OR v_linha.quantidade > v_linha.quantity THEN
+      RAISE EXCEPTION '[ITEM_INVALIDO] Item repetido, de outro pedido, ou quantidade fora do limite do pedido.'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    -- o que ja esta em caso aberto, ou ja voltou, nao se devolve de novo
+    IF v_linha.quantidade + COALESCE((
+         SELECT sum(i.quantidade) FROM public.devolucao_item i JOIN public.devolucao_caso c ON c.id = i.caso_id
+          WHERE c.order_id = p_order_id AND i.order_item_id = v_linha.id
+            AND (c.situacao IN ('aberta', 'em_andamento') OR (c.tipo = 'devolucao' AND c.situacao = 'concluida'))
+       ), 0) > v_linha.quantity THEN
+      -- o segundo caso do mesmo tipo tem a sua propria recusa, logo abaixo
+      IF NOT EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
+                       AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
+        RAISE EXCEPTION '[QUANTIDADE_JA_EM_CASO] A quantidade somada aos casos anteriores passa a do pedido.'
+          USING ERRCODE = 'check_violation';
+      END IF;
+    END IF;
+  END LOOP;
+
+  IF EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
+               AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
+    RAISE EXCEPTION '[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.' USING ERRCODE = 'unique_violation';
+  END IF;
+
+  INSERT INTO public.devolucao_caso (order_id, client_id, salesperson_id, tipo, motivo, motivo_codigo, coletar, aberto_por, chave_envio, eh_teste)
+  VALUES (p_order_id, v_pedido.client_id, v_pedido.salesperson_id, p_tipo, btrim(p_motivo), p_motivo_codigo,
+          COALESCE(p_coletar, false), v_uid, btrim(p_chave_envio), v_pedido.eh_teste)
+  RETURNING id INTO v_id;
+
+  INSERT INTO public.devolucao_item (caso_id, order_item_id, quantidade)
+  SELECT v_id, (e->>'item_id')::uuid, (e->>'quantidade')::int
+    FROM jsonb_array_elements(p_itens) e;
+
+  INSERT INTO public.devolucao_frente (caso_id, frente)
+  VALUES (v_id, 'logistica'), (v_id, 'nota'), (v_id, 'reposicao');
+
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (v_id, NULL, NULL, 'aberta', v_uid, btrim(p_motivo));
+
+  -- encaminhamento aos outros sistemas: fica na caixa de saida, na mesma transacao do caso
+  IF NOT COALESCE(v_pedido.eh_teste, false) THEN
+    PERFORM public.eventos_publicar(
+      'devolucao.solicitada', 'promo_champions',
+      jsonb_strip_nulls(jsonb_build_object(
+        'pedido_numero', COALESCE(NULLIF(btrim(v_pedido.order_number), ''), p_order_id::text),
+        'solicitada_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        -- so a devolucao do pedido inteiro conta como total; troca nao estorna nada
+        'total', p_tipo = 'devolucao' AND NOT EXISTS (
+            SELECT 1 FROM public.order_items i
+             WHERE i.order_id = p_order_id AND NOT i.eh_frete
+               AND i.quantity > COALESCE((SELECT d.quantidade FROM public.devolucao_item d
+                                           WHERE d.caso_id = v_id AND d.order_item_id = i.id), 0)),
+        'motivo_codigo', p_motivo_codigo,
+        'desfecho_pedido', CASE WHEN p_tipo = 'troca' THEN 'reposicao' END,
+        'coletar', COALESCE(p_coletar, false),
+        'itens', (SELECT jsonb_agg(jsonb_build_object('champions_item_id', d.order_item_id::text, 'quantidade', d.quantidade))
+                    FROM public.devolucao_item d WHERE d.caso_id = v_id))),
+      jsonb_strip_nulls(jsonb_build_object('champions_devolucao_id', v_id::text,
+        'champions_pedido_id', p_order_id::text, 'singu_empresa_id', v_pedido.singu_empresa_id::text)),
+      'devolucao:' || v_id || ':solicitada', 1);
+  END IF;
+
+  RETURN QUERY SELECT c.id, v_pedido.order_number, c.tipo, c.situacao, c.desfecho, c.aberto_em,
+      c.encerrado_em, c.motivo, s.name, false,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name, 'quantidade', i.quantidade) ORDER BY oi.product_name)
+                 FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
+                 FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+                 FROM public.devolucao_historico h WHERE h.caso_id = c.id), '[]'::jsonb)
+    FROM public.devolucao_caso c JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE c.id = v_id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_detalhar(p_caso_id uuid)
+ RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, historico jsonb, posso_mudar boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid  uuid := auth.uid();
+  v_vend uuid := public.get_current_salesperson_id();
+  v_gestao boolean := public.is_admin_or_manager(v_uid);
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY
+  SELECT c.id, c.order_id, o.order_number, COALESCE(q.client_name, cl.name), s.name, c.tipo, c.situacao,
+         c.desfecho, c.motivo, c.aberto_em, c.encerrado_em,
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name,
+                     'quantidade', i.quantidade, 'quantidade_no_pedido', oi.quantity) ORDER BY oi.product_name)
+                     FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao,
+                     'observacao', f.observacao, 'versao', f.versao, 'atualizado_em', f.atualizado_em)
+                                   ORDER BY f.frente)
+                     FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('id', h.id, 'frente', h.frente, 'de', h.de_situacao,
+                     'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao, 'quem', pr.nome) ORDER BY h.quando)
+                     FROM public.devolucao_historico h
+                     LEFT JOIN LATERAL (SELECT COALESCE(u.raw_user_meta_data->>'name', u.email) AS nome FROM auth.users u WHERE u.id = h.quem) pr ON true
+                    WHERE h.caso_id = c.id), '[]'::jsonb),
+         c.situacao IN ('aberta', 'em_andamento')
+           AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+    FROM public.devolucao_caso c
+    JOIN public.orders o ON o.id = c.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients cl ON cl.id = c.client_id
+    LEFT JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE c.id = p_caso_id
+     AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend));
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_listar(p_order_id uuid DEFAULT NULL::uuid)
+ RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, posso_mudar boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid  uuid := auth.uid();
+  v_vend uuid := public.get_current_salesperson_id();
+  v_gestao boolean := public.is_admin_or_manager(v_uid);
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY
+  SELECT c.id, c.order_id, o.order_number, COALESCE(q.client_name, cl.name), s.name, c.tipo, c.situacao,
+         c.desfecho, c.motivo, c.aberto_em, c.encerrado_em,
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name, 'quantidade', i.quantidade)
+                                   ORDER BY oi.product_name)
+                     FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao,
+                     'observacao', f.observacao, 'versao', f.versao, 'atualizado_em', f.atualizado_em)
+                                   ORDER BY f.frente)
+                     FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+         c.situacao IN ('aberta', 'em_andamento')
+           AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+    FROM public.devolucao_caso c
+    JOIN public.orders o ON o.id = c.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients cl ON cl.id = c.client_id
+    LEFT JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE (p_order_id IS NULL OR c.order_id = p_order_id)
+     AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+   ORDER BY c.aberto_em DESC
+   LIMIT 100;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_mudar_situacao(p_caso_id uuid, p_frente text, p_para text, p_versao integer, p_observacao text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_vend  uuid := public.get_current_salesperson_id();
+  v_caso  public.devolucao_caso%ROWTYPE;
+  v_frente public.devolucao_frente%ROWTYPE;
+  v_de    text;
+  v_obs   text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+  v_novas text[];
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF p_frente IS NULL OR p_frente NOT IN ('logistica', 'nota', 'reposicao') THEN
+    RAISE EXCEPTION '[FRENTE_INVALIDA] Frente desconhecida.' USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_caso FROM public.devolucao_caso WHERE id = p_caso_id FOR UPDATE;
+  IF v_caso.id IS NULL
+     OR NOT (public.is_admin_or_manager(v_uid)
+             OR (v_vend IS NOT NULL AND v_caso.salesperson_id = v_vend)) THEN
+    RAISE EXCEPTION '[CASO_NAO_ENCONTRADO] Caso nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO v_frente FROM public.devolucao_frente WHERE caso_id = p_caso_id AND frente = p_frente FOR UPDATE;
+  IF v_frente.id IS NULL THEN
+    RAISE EXCEPTION '[FRENTE_NAO_ENCONTRADA] Esta frente nao existe neste caso.' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_versao IS NULL OR p_versao <> v_frente.versao THEN
+    RAISE EXCEPTION '[DESATUALIZADO] Esta frente mudou desde que voce a carregou. Recarregue a pagina antes de tentar de novo.'
+      USING ERRCODE = 'serialization_failure';
+  END IF;
+  IF v_caso.situacao IN ('concluida', 'cancelada') THEN
+    RAISE EXCEPTION '[CASO_ENCERRADO] Este caso ja foi encerrado.' USING ERRCODE = 'check_violation';
+  END IF;
+  v_novas := private.devolucao_situacoes_validas(p_frente, v_frente.situacao);
+  IF NOT COALESCE(p_para = ANY (v_novas), false) THEN
+    RAISE EXCEPTION '[PASSAGEM_INVALIDA] Da situacao % nao se pode ir para %.', v_frente.situacao, COALESCE(p_para, 'nulo')
+      USING ERRCODE = 'check_violation';
+  END IF;
+  v_de := v_frente.situacao;
+  UPDATE public.devolucao_frente
+     SET situacao = p_para, observacao = COALESCE(v_obs, observacao), atualizado_por = v_uid, atualizado_em = now(), versao = versao + 1
+   WHERE id = v_frente.id
+   RETURNING * INTO v_frente;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, COALESCE(v_obs, 'Frente ' || p_frente || ': ' || p_para));
+  UPDATE public.devolucao_caso
+     SET situacao = CASE WHEN p_para = 'em_andamento' THEN 'em_andamento' ELSE situacao END,
+         atualizado_em = now(), versao = versao + 1
+   WHERE id = p_caso_id;
+  PERFORM private.devolucao_encerrar_se_pronta(p_caso_id, v_uid);
+  RETURN jsonb_build_object('caso_id', p_caso_id, 'frente', p_frente, 'situacao', p_para,
+    'situacao_caso', (SELECT situacao FROM public.devolucao_caso WHERE id = p_caso_id),
+    'desfecho', (SELECT desfecho FROM public.devolucao_caso WHERE id = p_caso_id),
+    'versao', v_frente.versao);
 END;
 $function$;
 
@@ -28738,7 +29111,7 @@ $function$;
 
 
 -- ==========================================================
--- 4. TABELAS (464)
+-- 4. TABELAS (468)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.acesso_dp (
     "evento_id" uuid not null primary key,
@@ -30761,6 +31134,52 @@ CREATE TABLE IF NOT EXISTS public.designs_inbound (
     "received_at" timestamp with time zone default now() not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS public.devolucao_caso (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "order_id" uuid not null,
+    "client_id" uuid,
+    "salesperson_id" uuid not null,
+    "tipo" text not null,
+    "motivo" text not null,
+    "motivo_codigo" text not null,
+    "coletar" boolean default false not null,
+    "situacao" text default 'aberta'::text not null,
+    "desfecho" text,
+    "aberto_por" uuid not null,
+    "aberto_em" timestamp with time zone default now() not null,
+    "encerrado_em" timestamp with time zone,
+    "atualizado_em" timestamp with time zone default now() not null,
+    "versao" integer default 1 not null,
+    "chave_envio" text not null,
+    "eh_teste" boolean default false not null
+);
+CREATE TABLE IF NOT EXISTS public.devolucao_frente (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "caso_id" uuid not null,
+    "frente" text not null,
+    "situacao" text default 'pendente'::text not null,
+    "responsavel" text,
+    "observacao" text,
+    "atualizado_por" uuid,
+    "atualizado_em" timestamp with time zone default now() not null,
+    "versao" integer default 1 not null
+);
+CREATE TABLE IF NOT EXISTS public.devolucao_historico (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "caso_id" uuid not null,
+    "frente" text,
+    "de_situacao" text,
+    "para_situacao" text not null,
+    "quem" uuid,
+    "quando" timestamp with time zone default now() not null,
+    "observacao" text
+);
+CREATE TABLE IF NOT EXISTS public.devolucao_item (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "caso_id" uuid not null,
+    "order_item_id" uuid not null,
+    "quantidade" integer not null
 );
 CREATE TABLE IF NOT EXISTS public.dialer_queue_items (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -34598,6 +35017,18 @@ ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_p
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_sale_id_key UNIQUE (sale_id);
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_velocity_status_check CHECK ((velocity_status = ANY (ARRAY['ahead'::text, 'on_track'::text, 'slow'::text, 'stalled'::text])));
 ALTER TABLE ONLY public.designs_inbound ADD CONSTRAINT designs_inbound_design_id_key UNIQUE (design_id);
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_chave_envio_check CHECK ((char_length(btrim(chave_envio)) >= 8));
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_desfecho_check CHECK (((desfecho IS NULL) OR (desfecho = ANY (ARRAY['resolvida'::text, 'recusada'::text, 'cancelada'::text]))));
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_motivo_check CHECK ((char_length(btrim(motivo)) >= 5));
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_motivo_codigo_check CHECK ((motivo_codigo = ANY (ARRAY['defeito_fabricacao'::text, 'erro_gravacao'::text, 'item_errado'::text, 'quantidade_errada'::text, 'avaria_transporte'::text, 'atraso'::text, 'desistencia'::text, 'outro'::text])));
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_situacao_check CHECK ((situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text, 'concluida'::text, 'cancelada'::text])));
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_tipo_check CHECK ((tipo = ANY (ARRAY['devolucao'::text, 'troca'::text])));
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_caso_id_frente_key UNIQUE (caso_id, frente);
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_frente_check CHECK ((frente = ANY (ARRAY['logistica'::text, 'nota'::text, 'reposicao'::text])));
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_situacao_check CHECK ((situacao = ANY (ARRAY['pendente'::text, 'em_andamento'::text, 'concluida'::text, 'cancelada'::text])));
+ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_frente_check CHECK (((frente IS NULL) OR (frente = ANY (ARRAY['logistica'::text, 'nota'::text, 'reposicao'::text]))));
+ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_caso_id_order_item_id_key UNIQUE (caso_id, order_item_id);
+ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_quantidade_check CHECK ((quantidade >= 1));
 ALTER TABLE ONLY public.dialer_queue_items ADD CONSTRAINT dialer_queue_items_queue_id_sale_id_key UNIQUE (queue_id, sale_id);
 ALTER TABLE ONLY public.dialer_queue_items ADD CONSTRAINT dialer_queue_items_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'calling'::text, 'done'::text, 'skipped'::text, 'snoozed'::text])));
 ALTER TABLE ONLY public.dialer_queues ADD CONSTRAINT dialer_queues_priority_strategy_check CHECK ((priority_strategy = ANY (ARRAY['score'::text, 'recency'::text, 'send_time'::text, 'hybrid'::text])));
@@ -35108,6 +35539,16 @@ ALTER TABLE ONLY public.deal_stakeholders ADD CONSTRAINT deal_stakeholders_sale_
 ALTER TABLE ONLY public.deal_velocity_alerts ADD CONSTRAINT deal_velocity_alerts_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.deal_velocity_predictions ADD CONSTRAINT deal_velocity_predictions_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.demand_forecasts ADD CONSTRAINT demand_forecasts_product_id_fkey FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_aberto_por_fkey FOREIGN KEY (aberto_por) REFERENCES users(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_client_id_fkey FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.devolucao_caso ADD CONSTRAINT devolucao_caso_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_atualizado_por_fkey FOREIGN KEY (atualizado_por) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.devolucao_frente ADD CONSTRAINT devolucao_frente_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.devolucao_historico ADD CONSTRAINT devolucao_historico_quem_fkey FOREIGN KEY (quem) REFERENCES users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_caso_id_fkey FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE;
+ALTER TABLE ONLY public.devolucao_item ADD CONSTRAINT devolucao_item_order_item_id_fkey FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY public.dialer_queue_items ADD CONSTRAINT dialer_queue_items_queue_id_fkey FOREIGN KEY (queue_id) REFERENCES dialer_queues(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.dialer_queue_items ADD CONSTRAINT dialer_queue_items_sale_id_fkey FOREIGN KEY (sale_id) REFERENCES sales(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.digital_signatures ADD CONSTRAINT digital_signatures_created_by_fkey FOREIGN KEY (created_by) REFERENCES salespeople(id) ON DELETE SET NULL;
@@ -36863,7 +37304,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (962)
+-- 7.2 INDEXES (967)
 -- ==========================================================
 CREATE INDEX acesso_dp_a_aplicar ON private.acesso_dp USING btree (vale_de) WHERE (aplicado_em IS NULL);
 CREATE INDEX acesso_dp_por_colaborador ON private.acesso_dp USING btree (dp_colaborador_id, vale_de DESC);
@@ -37780,6 +38221,9 @@ CREATE INDEX race_events_season_salesperson_idx ON public.race_events USING btre
 CREATE INDEX vendedor_dp_colaborador_idx ON private.vendedor_dp USING btree (dp_colaborador_id);
 CREATE INDEX webhook_inbound_dedupe_first_seen_idx ON public.webhook_inbound_dedupe USING btree (first_seen_at);
 CREATE INDEX webhook_inbound_log_outcome_idx ON public.webhook_inbound_log USING btree (outcome, received_at DESC);
+CREATE INDEX devolucao_caso_order_idx ON public.devolucao_caso USING btree (order_id);
+CREATE INDEX devolucao_caso_salesperson_idx ON public.devolucao_caso USING btree (salesperson_id);
+CREATE INDEX devolucao_historico_caso_idx ON public.devolucao_historico USING btree (caso_id, quando);
 CREATE UNIQUE INDEX account_plans_account_id_key ON public.account_plans USING btree (account_id);
 CREATE UNIQUE INDEX accounts_name_lower_uniq ON public.accounts USING btree (lower(name));
 CREATE UNIQUE INDEX alteracao_pedido_uma_aberta ON public.alteracao_pedido USING btree (order_id) WHERE (status = ANY (ARRAY['em_aprovacao'::text, 'aguardando_cliente'::text]));
@@ -37788,6 +38232,8 @@ CREATE UNIQUE INDEX client_interactions_hello_call_uidx ON public.client_interac
 CREATE UNIQUE INDEX coaching_opportunities_unique_per_day ON public.coaching_opportunities USING btree (salesperson_id, metric_key, (((detected_at AT TIME ZONE 'UTC'::text))::date));
 CREATE UNIQUE INDEX comercial_alcada_desconto_uma_aberta ON public.comercial_alcada_desconto USING btree (COALESCE(salesperson_id, '00000000-0000-0000-0000-000000000000'::uuid)) WHERE (vigencia_fim IS NULL);
 CREATE UNIQUE INDEX comercial_excecao_minimo_uma_pendente ON public.comercial_excecao USING btree (referencia_id) WHERE ((tipo = 'pedido_minimo'::text) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text));
+CREATE UNIQUE INDEX devolucao_caso_chave_envio_idx ON public.devolucao_caso USING btree (chave_envio);
+CREATE UNIQUE INDEX devolucao_caso_um_aberto_por_pedido_tipo_idx ON public.devolucao_caso USING btree (order_id, tipo) WHERE (situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text]));
 CREATE UNIQUE INDEX idx_call_insights_recording ON public.call_insights USING btree (recording_id);
 CREATE UNIQUE INDEX idx_deal_stakeholders_unique_name ON public.deal_stakeholders USING btree (sale_id, lower(name));
 CREATE UNIQUE INDEX idx_race_team_members_car_per_season ON public.race_team_members USING btree (car_id, team_id);
@@ -37829,7 +38275,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (745)
+-- 8. FUNCOES (752)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -39307,6 +39753,51 @@ BEGIN
 
   RETURN true;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.devolucao_encerrar_se_pronta(p_caso_id uuid, p_quem uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_de   text;
+  v_para text;
+BEGIN
+  SELECT situacao INTO v_de FROM public.devolucao_caso WHERE id = p_caso_id FOR UPDATE;
+  IF v_de IS NULL OR v_de NOT IN ('aberta', 'em_andamento')
+     OR EXISTS (SELECT 1 FROM public.devolucao_frente f WHERE f.caso_id = p_caso_id
+                  AND f.situacao IN ('pendente', 'em_andamento')) THEN
+    RETURN;
+  END IF;
+  v_para := CASE WHEN EXISTS (SELECT 1 FROM public.devolucao_frente f WHERE f.caso_id = p_caso_id
+                                AND f.situacao = 'concluida') THEN 'concluida' ELSE 'cancelada' END;
+  UPDATE public.devolucao_caso
+     SET situacao = v_para, desfecho = CASE WHEN v_para = 'concluida' THEN 'resolvida' ELSE 'cancelada' END,
+         encerrado_em = now(), atualizado_em = now(), versao = versao + 1
+   WHERE id = p_caso_id;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (p_caso_id, NULL, v_de, v_para, p_quem, 'Todas as providencias encerradas');
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.devolucao_situacoes_validas(p_frente text, p_de text)
+ RETURNS text[]
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT CASE
+    WHEN p_frente IS NULL THEN CASE WHEN p_de IN ('aberta', 'em_andamento') THEN ARRAY['cancelada'] ELSE ARRAY[]::text[] END
+    WHEN p_frente IN ('logistica', 'nota', 'reposicao') THEN
+      CASE p_de
+        WHEN 'pendente' THEN ARRAY['em_andamento', 'cancelada']
+        WHEN 'em_andamento' THEN ARRAY['concluida', 'cancelada']
+        ELSE ARRAY[]::text[]
+      END
+    ELSE ARRAY[]::text[]
+  END
 $function$;
 
 CREATE OR REPLACE FUNCTION private.dp_tratar_evento(p_evento_id uuid)
@@ -43088,6 +43579,46 @@ BEGIN
   IF NEW.eh_teste AND NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('approved', 'paid') THEN
     RAISE EXCEPTION 'Comissão de teste não é aprovada nem paga.' USING ERRCODE = 'check_violation';
   END IF;
+  RETURN NEW;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_devolucao_recebida_do_estoque()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_ref    text;
+  v_toda   boolean;
+  v_para   text;
+  v_caso   public.devolucao_caso%ROWTYPE;
+  v_frente public.devolucao_frente%ROWTYPE;
+BEGIN
+  SELECT e.ids->>'champions_devolucao_id', COALESCE((e.dados->>'completa')::boolean, false)
+    INTO v_ref, v_toda FROM public.evento_inbox e WHERE e.evento_id = NEW.evento_id;
+  -- identificador desconhecido ou de outro pedido: o aviso fica so na linha do tempo do pedido
+  SELECT * INTO v_caso FROM public.devolucao_caso WHERE id::text = lower(v_ref) AND order_id = NEW.order_id FOR UPDATE;
+  IF v_caso.id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT * INTO v_frente FROM public.devolucao_frente WHERE caso_id = v_caso.id AND frente = 'logistica' FOR UPDATE;
+  v_para := CASE WHEN v_toda THEN 'concluida' ELSE 'em_andamento' END;
+  IF v_caso.situacao IN ('concluida', 'cancelada') OR v_frente.situacao IN ('concluida', 'cancelada') THEN
+    INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, observacao)
+    VALUES (v_caso.id, 'logistica', v_frente.situacao, v_frente.situacao, 'Estoque avisou recebimento depois do encerramento');
+    RETURN NEW;
+  END IF;
+  UPDATE public.devolucao_frente
+     SET situacao = v_para, atualizado_por = NULL, atualizado_em = now(), versao = versao + 1
+   WHERE id = v_frente.id;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, observacao)
+  VALUES (v_caso.id, 'logistica', v_frente.situacao, v_para,
+          CASE WHEN v_toda THEN 'Estoque recebeu toda a mercadoria' ELSE 'Estoque recebeu parte da mercadoria' END);
+  UPDATE public.devolucao_caso SET situacao = 'em_andamento', atualizado_em = now(), versao = versao + 1
+   WHERE id = v_caso.id;
+  PERFORM private.devolucao_encerrar_se_pronta(v_caso.id, NULL);
   RETURN NEW;
 END;
 $function$;
@@ -52222,6 +52753,294 @@ BEGIN
   END LOOP;
 
   RETURN v_alerts_created;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_abrir(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_chave_envio text, p_motivo_codigo text, p_coletar boolean DEFAULT false)
+ RETURNS TABLE(caso_id uuid, numero text, tipo text, situacao text, desfecho text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, motivo text, vendedor text, ja_existia boolean, itens jsonb, frentes jsonb, historico jsonb)
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid    uuid := auth.uid();
+  v_vend   uuid := public.get_current_salesperson_id();
+  v_pedido public.orders%ROWTYPE;
+  v_linha  record;
+  v_id     uuid;
+  v_existe public.devolucao_caso%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_pedido FROM public.orders WHERE id = p_order_id FOR UPDATE;
+  IF v_pedido.id IS NULL
+     OR NOT (public.is_admin_or_manager(v_uid)
+             OR (v_vend IS NOT NULL AND v_pedido.salesperson_id = v_vend)) THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  IF char_length(btrim(COALESCE(p_chave_envio, ''))) < 8 THEN
+    RAISE EXCEPTION '[CHAVE_OBRIGATORIA] Reenvio sem chave de identificacao.' USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_existe FROM public.devolucao_caso WHERE chave_envio = btrim(p_chave_envio);
+  IF FOUND THEN
+    -- a chave de reenvio vale so para o pedido em que foi usada
+    IF v_existe.order_id <> p_order_id THEN
+      RAISE EXCEPTION '[CHAVE_EM_USO] Este envio ja foi usado em outro pedido.' USING ERRCODE = 'check_violation';
+    END IF;
+    RETURN QUERY SELECT v_existe.id, v_pedido.order_number, v_existe.tipo, v_existe.situacao, v_existe.desfecho,
+      v_existe.aberto_em, v_existe.encerrado_em, v_existe.motivo, s.name, true,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name,
+                   'quantidade', i.quantidade) ORDER BY oi.product_name)
+                 FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = v_existe.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
+                 FROM public.devolucao_frente f WHERE f.caso_id = v_existe.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+                 FROM public.devolucao_historico h WHERE h.caso_id = v_existe.id), '[]'::jsonb)
+      FROM public.salespeople s WHERE s.id = v_existe.salesperson_id;
+    RETURN;
+  END IF;
+  IF p_tipo IS NULL OR p_tipo NOT IN ('devolucao', 'troca') THEN
+    RAISE EXCEPTION '[TIPO_INVALIDO] Escolha devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_itens IS NULL OR jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 THEN
+    RAISE EXCEPTION '[ITENS_OBRIGATORIOS] Informe ao menos um item.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF char_length(btrim(COALESCE(p_motivo, ''))) < 5 THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique o motivo da devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_motivo_codigo IS NULL OR p_motivo_codigo NOT IN ('defeito_fabricacao', 'erro_gravacao', 'item_errado',
+       'quantidade_errada', 'avaria_transporte', 'atraso', 'desistencia', 'outro') THEN
+    RAISE EXCEPTION '[MOTIVO_CODIGO_OBRIGATORIO] Escolha o tipo do motivo.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_pedido.status = 'cancelled' THEN
+    RAISE EXCEPTION '[PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca.' USING ERRCODE = 'check_violation';
+  END IF;
+
+  -- valida itens numa passada: repetido, de outro pedido, quantidade fora do limite
+  FOR v_linha IN
+    SELECT e->>'item_id' AS item_id, (e->>'quantidade')::numeric AS quantidade,
+           count(*) OVER (PARTITION BY e->>'item_id') AS vezes,
+           i.id, i.quantity, i.eh_frete
+      FROM jsonb_array_elements(p_itens) e
+      LEFT JOIN public.order_items i ON i.id::text = e->>'item_id' AND i.order_id = p_order_id
+  LOOP
+    IF v_linha.id IS NULL OR v_linha.vezes > 1 OR v_linha.eh_frete
+       OR v_linha.quantidade IS NULL OR v_linha.quantidade <= 0
+       OR v_linha.quantidade <> trunc(v_linha.quantidade)
+       OR v_linha.quantidade > v_linha.quantity THEN
+      RAISE EXCEPTION '[ITEM_INVALIDO] Item repetido, de outro pedido, ou quantidade fora do limite do pedido.'
+        USING ERRCODE = 'check_violation';
+    END IF;
+    -- o que ja esta em caso aberto, ou ja voltou, nao se devolve de novo
+    IF v_linha.quantidade + COALESCE((
+         SELECT sum(i.quantidade) FROM public.devolucao_item i JOIN public.devolucao_caso c ON c.id = i.caso_id
+          WHERE c.order_id = p_order_id AND i.order_item_id = v_linha.id
+            AND (c.situacao IN ('aberta', 'em_andamento') OR (c.tipo = 'devolucao' AND c.situacao = 'concluida'))
+       ), 0) > v_linha.quantity THEN
+      -- o segundo caso do mesmo tipo tem a sua propria recusa, logo abaixo
+      IF NOT EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
+                       AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
+        RAISE EXCEPTION '[QUANTIDADE_JA_EM_CASO] A quantidade somada aos casos anteriores passa a do pedido.'
+          USING ERRCODE = 'check_violation';
+      END IF;
+    END IF;
+  END LOOP;
+
+  IF EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.order_id = p_order_id
+               AND c.tipo = p_tipo AND c.situacao IN ('aberta', 'em_andamento')) THEN
+    RAISE EXCEPTION '[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.' USING ERRCODE = 'unique_violation';
+  END IF;
+
+  INSERT INTO public.devolucao_caso (order_id, client_id, salesperson_id, tipo, motivo, motivo_codigo, coletar, aberto_por, chave_envio, eh_teste)
+  VALUES (p_order_id, v_pedido.client_id, v_pedido.salesperson_id, p_tipo, btrim(p_motivo), p_motivo_codigo,
+          COALESCE(p_coletar, false), v_uid, btrim(p_chave_envio), v_pedido.eh_teste)
+  RETURNING id INTO v_id;
+
+  INSERT INTO public.devolucao_item (caso_id, order_item_id, quantidade)
+  SELECT v_id, (e->>'item_id')::uuid, (e->>'quantidade')::int
+    FROM jsonb_array_elements(p_itens) e;
+
+  INSERT INTO public.devolucao_frente (caso_id, frente)
+  VALUES (v_id, 'logistica'), (v_id, 'nota'), (v_id, 'reposicao');
+
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (v_id, NULL, NULL, 'aberta', v_uid, btrim(p_motivo));
+
+  -- encaminhamento aos outros sistemas: fica na caixa de saida, na mesma transacao do caso
+  IF NOT COALESCE(v_pedido.eh_teste, false) THEN
+    PERFORM public.eventos_publicar(
+      'devolucao.solicitada', 'promo_champions',
+      jsonb_strip_nulls(jsonb_build_object(
+        'pedido_numero', COALESCE(NULLIF(btrim(v_pedido.order_number), ''), p_order_id::text),
+        'solicitada_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+        -- so a devolucao do pedido inteiro conta como total; troca nao estorna nada
+        'total', p_tipo = 'devolucao' AND NOT EXISTS (
+            SELECT 1 FROM public.order_items i
+             WHERE i.order_id = p_order_id AND NOT i.eh_frete
+               AND i.quantity > COALESCE((SELECT d.quantidade FROM public.devolucao_item d
+                                           WHERE d.caso_id = v_id AND d.order_item_id = i.id), 0)),
+        'motivo_codigo', p_motivo_codigo,
+        'desfecho_pedido', CASE WHEN p_tipo = 'troca' THEN 'reposicao' END,
+        'coletar', COALESCE(p_coletar, false),
+        'itens', (SELECT jsonb_agg(jsonb_build_object('champions_item_id', d.order_item_id::text, 'quantidade', d.quantidade))
+                    FROM public.devolucao_item d WHERE d.caso_id = v_id))),
+      jsonb_strip_nulls(jsonb_build_object('champions_devolucao_id', v_id::text,
+        'champions_pedido_id', p_order_id::text, 'singu_empresa_id', v_pedido.singu_empresa_id::text)),
+      'devolucao:' || v_id || ':solicitada', 1);
+  END IF;
+
+  RETURN QUERY SELECT c.id, v_pedido.order_number, c.tipo, c.situacao, c.desfecho, c.aberto_em,
+      c.encerrado_em, c.motivo, s.name, false,
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name, 'quantidade', i.quantidade) ORDER BY oi.product_name)
+                 FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
+                 FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+                 FROM public.devolucao_historico h WHERE h.caso_id = c.id), '[]'::jsonb)
+    FROM public.devolucao_caso c JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE c.id = v_id;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_detalhar(p_caso_id uuid)
+ RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, historico jsonb, posso_mudar boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid  uuid := auth.uid();
+  v_vend uuid := public.get_current_salesperson_id();
+  v_gestao boolean := public.is_admin_or_manager(v_uid);
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY
+  SELECT c.id, c.order_id, o.order_number, COALESCE(q.client_name, cl.name), s.name, c.tipo, c.situacao,
+         c.desfecho, c.motivo, c.aberto_em, c.encerrado_em,
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name,
+                     'quantidade', i.quantidade, 'quantidade_no_pedido', oi.quantity) ORDER BY oi.product_name)
+                     FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao,
+                     'observacao', f.observacao, 'versao', f.versao, 'atualizado_em', f.atualizado_em)
+                                   ORDER BY f.frente)
+                     FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('id', h.id, 'frente', h.frente, 'de', h.de_situacao,
+                     'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao, 'quem', pr.nome) ORDER BY h.quando)
+                     FROM public.devolucao_historico h
+                     LEFT JOIN LATERAL (SELECT COALESCE(u.raw_user_meta_data->>'name', u.email) AS nome FROM auth.users u WHERE u.id = h.quem) pr ON true
+                    WHERE h.caso_id = c.id), '[]'::jsonb),
+         c.situacao IN ('aberta', 'em_andamento')
+           AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+    FROM public.devolucao_caso c
+    JOIN public.orders o ON o.id = c.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients cl ON cl.id = c.client_id
+    LEFT JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE c.id = p_caso_id
+     AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend));
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_listar(p_order_id uuid DEFAULT NULL::uuid)
+ RETURNS TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, posso_mudar boolean)
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid  uuid := auth.uid();
+  v_vend uuid := public.get_current_salesperson_id();
+  v_gestao boolean := public.is_admin_or_manager(v_uid);
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  RETURN QUERY
+  SELECT c.id, c.order_id, o.order_number, COALESCE(q.client_name, cl.name), s.name, c.tipo, c.situacao,
+         c.desfecho, c.motivo, c.aberto_em, c.encerrado_em,
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('item_id', i.order_item_id, 'produto', oi.product_name, 'quantidade', i.quantidade)
+                                   ORDER BY oi.product_name)
+                     FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
+         COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao,
+                     'observacao', f.observacao, 'versao', f.versao, 'atualizado_em', f.atualizado_em)
+                                   ORDER BY f.frente)
+                     FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
+         c.situacao IN ('aberta', 'em_andamento')
+           AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+    FROM public.devolucao_caso c
+    JOIN public.orders o ON o.id = c.order_id
+    LEFT JOIN public.quotes q ON q.id = o.quote_id
+    LEFT JOIN public.clients cl ON cl.id = c.client_id
+    LEFT JOIN public.salespeople s ON s.id = c.salesperson_id
+   WHERE (p_order_id IS NULL OR c.order_id = p_order_id)
+     AND (v_gestao OR (v_vend IS NOT NULL AND c.salesperson_id = v_vend))
+   ORDER BY c.aberto_em DESC
+   LIMIT 100;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION public.devolucao_mudar_situacao(p_caso_id uuid, p_frente text, p_para text, p_versao integer, p_observacao text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid   uuid := auth.uid();
+  v_vend  uuid := public.get_current_salesperson_id();
+  v_caso  public.devolucao_caso%ROWTYPE;
+  v_frente public.devolucao_frente%ROWTYPE;
+  v_de    text;
+  v_obs   text := NULLIF(btrim(COALESCE(p_observacao, '')), '');
+  v_novas text[];
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF p_frente IS NULL OR p_frente NOT IN ('logistica', 'nota', 'reposicao') THEN
+    RAISE EXCEPTION '[FRENTE_INVALIDA] Frente desconhecida.' USING ERRCODE = 'check_violation';
+  END IF;
+  SELECT * INTO v_caso FROM public.devolucao_caso WHERE id = p_caso_id FOR UPDATE;
+  IF v_caso.id IS NULL
+     OR NOT (public.is_admin_or_manager(v_uid)
+             OR (v_vend IS NOT NULL AND v_caso.salesperson_id = v_vend)) THEN
+    RAISE EXCEPTION '[CASO_NAO_ENCONTRADO] Caso nao encontrado.' USING ERRCODE = 'P0002';
+  END IF;
+  SELECT * INTO v_frente FROM public.devolucao_frente WHERE caso_id = p_caso_id AND frente = p_frente FOR UPDATE;
+  IF v_frente.id IS NULL THEN
+    RAISE EXCEPTION '[FRENTE_NAO_ENCONTRADA] Esta frente nao existe neste caso.' USING ERRCODE = 'P0002';
+  END IF;
+  IF p_versao IS NULL OR p_versao <> v_frente.versao THEN
+    RAISE EXCEPTION '[DESATUALIZADO] Esta frente mudou desde que voce a carregou. Recarregue a pagina antes de tentar de novo.'
+      USING ERRCODE = 'serialization_failure';
+  END IF;
+  IF v_caso.situacao IN ('concluida', 'cancelada') THEN
+    RAISE EXCEPTION '[CASO_ENCERRADO] Este caso ja foi encerrado.' USING ERRCODE = 'check_violation';
+  END IF;
+  v_novas := private.devolucao_situacoes_validas(p_frente, v_frente.situacao);
+  IF NOT COALESCE(p_para = ANY (v_novas), false) THEN
+    RAISE EXCEPTION '[PASSAGEM_INVALIDA] Da situacao % nao se pode ir para %.', v_frente.situacao, COALESCE(p_para, 'nulo')
+      USING ERRCODE = 'check_violation';
+  END IF;
+  v_de := v_frente.situacao;
+  UPDATE public.devolucao_frente
+     SET situacao = p_para, observacao = COALESCE(v_obs, observacao), atualizado_por = v_uid, atualizado_em = now(), versao = versao + 1
+   WHERE id = v_frente.id
+   RETURNING * INTO v_frente;
+  INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
+  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, COALESCE(v_obs, 'Frente ' || p_frente || ': ' || p_para));
+  UPDATE public.devolucao_caso
+     SET situacao = CASE WHEN p_para = 'em_andamento' THEN 'em_andamento' ELSE situacao END,
+         atualizado_em = now(), versao = versao + 1
+   WHERE id = p_caso_id;
+  PERFORM private.devolucao_encerrar_se_pronta(p_caso_id, v_uid);
+  RETURN jsonb_build_object('caso_id', p_caso_id, 'frente', p_frente, 'situacao', p_para,
+    'situacao_caso', (SELECT situacao FROM public.devolucao_caso WHERE id = p_caso_id),
+    'desfecho', (SELECT desfecho FROM public.devolucao_caso WHERE id = p_caso_id),
+    'versao', v_frente.versao);
 END;
 $function$;
 
@@ -66407,7 +67226,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (407)
+-- 9. TRIGGERS (408)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -66591,6 +67410,7 @@ CREATE TRIGGER trg_data_subject_requests_guard_payload BEFORE INSERT OR UPDATE O
 CREATE TRIGGER trg_deal_health_scores_updated BEFORE UPDATE ON public.deal_health_scores FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_deal_stage_history AFTER INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION trg_deal_stage_history();
 CREATE TRIGGER trg_designs_inbound_updated_at BEFORE UPDATE ON public.designs_inbound FOR EACH ROW EXECUTE FUNCTION set_designs_inbound_updated_at();
+CREATE TRIGGER trg_devolucao_recebida_do_estoque AFTER INSERT ON public.pedido_fato FOR EACH ROW WHEN ((new.tipo = 'devolucao.recebida'::text)) EXECUTE FUNCTION private.tg_devolucao_recebida_do_estoque();
 CREATE TRIGGER trg_dialer_queues_updated BEFORE UPDATE ON public.dialer_queues FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_dvp_updated_at BEFORE UPDATE ON public.deal_velocity_predictions FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 CREATE TRIGGER trg_email_bulk_drafts_recovery BEFORE UPDATE ON public.email_bulk_drafts FOR EACH ROW EXECUTE FUNCTION track_bulk_draft_recovery();
@@ -66985,6 +67805,10 @@ ALTER TABLE IF EXISTS public.deal_velocity_alerts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.deal_velocity_predictions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.demand_forecasts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.designs_inbound ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.devolucao_caso ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.devolucao_frente ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.devolucao_historico ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS public.devolucao_item ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.dialer_queue_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.dialer_queues ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.digital_signatures ENABLE ROW LEVEL SECURITY;
@@ -67286,7 +68110,7 @@ ALTER TABLE IF EXISTS public.xp_adjustments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.xp_history ENABLE ROW LEVEL SECURITY;
 
 -- ==========================================================
--- 11. POLICIES (1096)
+-- 11. POLICIES (1100)
 -- ==========================================================
 CREATE POLICY "cron_job_policy" ON cron.job AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
 CREATE POLICY "cron_job_run_details_policy" ON cron.job_run_details AS PERMISSIVE FOR ALL TO public USING ((username = CURRENT_USER));
@@ -67774,6 +68598,16 @@ CREATE POLICY "Admins and managers can insert demand forecasts" ON public.demand
 CREATE POLICY "Admins and managers can update demand forecasts" ON public.demand_forecasts AS PERMISSIVE FOR UPDATE TO public USING (is_admin_or_manager(auth.uid()));
 CREATE POLICY "Authenticated users can view demand forecasts" ON public.demand_forecasts AS PERMISSIVE FOR SELECT TO public USING (is_authenticated());
 CREATE POLICY "Admins e managers podem ler designs_inbound" ON public.designs_inbound AS PERMISSIVE FOR SELECT TO "authenticated" USING ((has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (seller_email = (auth.jwt() ->> 'email'::text))));
+CREATE POLICY "Vendedor dono ou gestao le o caso de devolucao" ON public.devolucao_caso AS PERMISSIVE FOR SELECT TO "authenticated" USING (((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid())));
+CREATE POLICY "Vendedor dono ou gestao le as frentes do caso" ON public.devolucao_frente AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM devolucao_caso c
+  WHERE ((c.id = devolucao_frente.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
+CREATE POLICY "Vendedor dono ou gestao le o historico do caso" ON public.devolucao_historico AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM devolucao_caso c
+  WHERE ((c.id = devolucao_historico.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
+CREATE POLICY "Vendedor dono ou gestao le os itens do caso" ON public.devolucao_item AS PERMISSIVE FOR SELECT TO "authenticated" USING ((EXISTS ( SELECT 1
+   FROM devolucao_caso c
+  WHERE ((c.id = devolucao_item.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(uid()))))));
 CREATE POLICY "Manage items via queue ownership" ON public.dialer_queue_items AS PERMISSIVE FOR ALL TO public USING ((EXISTS ( SELECT 1
    FROM dialer_queues q
   WHERE ((q.id = dialer_queue_items.queue_id) AND ((q.owner_id = auth.uid()) OR has_role(auth.uid(), 'admin'::app_role)))))) WITH CHECK ((EXISTS ( SELECT 1
@@ -68784,7 +69618,7 @@ CREATE POLICY "winloss_reports_owner_read" ON storage.objects AS PERMISSIVE FOR 
 CREATE POLICY "winloss_reports_owner_write" ON storage.objects AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((bucket_id = 'winloss-reports'::text) AND ((auth.uid())::text = (storage.foldername(name))[1])));
 
 -- ==========================================================
--- 12. GRANTS (2019)
+-- 12. GRANTS (2031)
 -- ==========================================================
 GRANT USAGE ON SCHEMA private TO service_role;
 GRANT USAGE ON SCHEMA public TO PUBLIC;
@@ -69100,6 +69934,10 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.demand_forecasts 
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.demand_forecasts TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.designs_inbound TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.designs_inbound TO service_role;
+GRANT SELECT ON TABLE public.devolucao_caso TO authenticated;
+GRANT SELECT ON TABLE public.devolucao_frente TO authenticated;
+GRANT SELECT ON TABLE public.devolucao_historico TO authenticated;
+GRANT SELECT ON TABLE public.devolucao_item TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queue_items TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.dialer_queue_items TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.dialer_queues TO authenticated;
@@ -70170,6 +71008,14 @@ GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.detect_renewal_risks() TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_slow_queries(_mean_ms double precision, _min_calls bigint) TO service_role;
 GRANT EXECUTE ON FUNCTION public.detect_stalled_cron_jobs() TO service_role;
+GRANT EXECUTE ON FUNCTION public.devolucao_abrir(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_chave_envio text, p_motivo_codigo text, p_coletar boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.devolucao_abrir(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_chave_envio text, p_motivo_codigo text, p_coletar boolean) TO service_role;
+GRANT EXECUTE ON FUNCTION public.devolucao_detalhar(p_caso_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.devolucao_detalhar(p_caso_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.devolucao_listar(p_order_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.devolucao_listar(p_order_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.devolucao_mudar_situacao(p_caso_id uuid, p_frente text, p_para text, p_versao integer, p_observacao text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.devolucao_mudar_situacao(p_caso_id uuid, p_frente text, p_para text, p_versao integer, p_observacao text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.devolver_cadencia_ao_uso(_cadence_id uuid) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.devolver_cadencia_ao_uso(_cadence_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.dias_uteis_entre(_de date, _ate date, _uf text) TO authenticated;
@@ -70839,9 +71685,13 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4809)
+-- 14. COMENTARIOS (4813)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
+COMMENT ON TABLE public.devolucao_caso IS 'E491: devolucao ou troca registrada pelo vendedor do pedido; andamento fica nas frentes e no historico.';
+COMMENT ON TABLE public.devolucao_frente IS 'E491: um encaminhamento por frente de cada caso (logistica, nota, reposicao).';
+COMMENT ON TABLE public.devolucao_historico IS 'E491: quem mudou, quando, de qual situacao para qual.';
+COMMENT ON TABLE public.devolucao_item IS 'E491: itens e quantidades da devolucao ou troca (nunca maior que a quantidade do pedido).';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
 COMMENT ON TABLE private.alteracao_pedido_aprovador_previsto IS 'Quem vai aprovar alteracao de pedido e ainda nao tem conta. Sai daqui sozinho quando a conta chega com o e-mail confirmado.';
 COMMENT ON TABLE private.colaborador_dp IS 'Pessoas que o Departamento Pessoal mandou e o login de cada uma aqui, quando o administrador confirmou. O DP e o dono dos dados da pessoa.';
