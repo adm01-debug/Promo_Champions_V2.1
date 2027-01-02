@@ -237,6 +237,16 @@ const ComercialApprover = React.memo(({ children }: { children: React.ReactNode 
 ));
 ComercialApprover.displayName = 'ComercialApproverWrapper';
 
+// Regras do orçamento: quem gere a regra e a Coordenação do Financeiro, que decide a fila.
+const FilaDoPedidoMinimo = React.memo(({ children }: { children: React.ReactNode }) => (
+  <ProtectedRoute
+    requiredRole={['admin', 'manager', 'coordenador_comercial', 'coordenador_financeiro']}
+  >
+    {children}
+  </ProtectedRoute>
+));
+FilaDoPedidoMinimo.displayName = 'FilaDoPedidoMinimoWrapper';
+
 // Redireciona links legados /contas/:id para o detalhe de conta canônico.
 const LegacyAccountRedirect = () => {
   const { id } = useParams<{ id: string }>();
@@ -1200,9 +1210,9 @@ export function AppRoutes() {
                         <Route
                           path="/admin/regras-do-orcamento"
                           element={
-                            <ComercialApprover>
+                            <FilaDoPedidoMinimo>
                               <RegrasDoOrcamento />
-                            </ComercialApprover>
+                            </FilaDoPedidoMinimo>
                           }
                         />
                         <Route

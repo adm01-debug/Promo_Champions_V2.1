@@ -6,6 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatBRL } from '@/lib/money';
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import {
   useDecidirExcecao,
   useExcecoes,
@@ -25,19 +27,24 @@ const TITULO = {
   pedido_minimo: 'exceções de pedido mínimo',
 } as const;
 
-/** Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */
+/** Orçamento, cliente e valor a que a exceção se refere (só existe em pedido mínimo). */
 function OrcamentoDaExcecao({ excecao }: { excecao: ExcecaoComercial }) {
+  // A Coordenação do Financeiro não abre a tela de orçamentos de outra pessoa.
+  const { canApproveCommercialDiscount } = useUserRoles();
   if (excecao.tipo !== 'pedido_minimo' || !excecao.referencia_id) return null;
   return (
     <p className="text-xs">
-      <Link
-        className="text-primary underline"
-        to={`/orcamentos?orcamento=${excecao.referencia_id}`}
-      >
-        Abrir orçamento
-      </Link>{' '}
-      de {formatBRL(Number(excecao.valor_referencia ?? 0), { decimals: 2 })}. A aprovação
-      vale para este valor ou maior.
+      Orçamento {excecao.numero} · {excecao.cliente} ·{' '}
+      {formatBRL(Number(excecao.valor_referencia ?? 0), { decimals: 2 })}. A aprovação
+      vale para este valor ou maior.{' '}
+      {canApproveCommercialDiscount && (
+        <Link
+          className="text-primary underline"
+          to={`/orcamentos?orcamento=${excecao.referencia_id}`}
+        >
+          Abrir orçamento
+        </Link>
+      )}
     </p>
   );
 }
@@ -107,7 +114,10 @@ export function FilaDeExcecoes({ tipo }: { tipo: keyof typeof TITULO }) {
                     Resposta registrada: {x.observacao}
                   </p>
                 )}
-                {decisao === 'pendente' && (
+                {decisao === 'pendente' && x.pode_decidir === false && (
+                  <p className="text-xs text-muted-foreground">{ESPERANDO_AUTORIZACAO}</p>
+                )}
+                {decisao === 'pendente' && x.pode_decidir !== false && (
                   <div className="flex items-center gap-2">
                     <Input
                       aria-label={`Observação da decisão: ${x.motivo}`}

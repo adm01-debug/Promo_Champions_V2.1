@@ -33,7 +33,10 @@ SELECT pg_temp.logar(NULL);
 SELECT pg_temp.igual((public.orcamento_preparar_envio(pg_temp.q(1))->>'bloqueado')::boolean, true, 'vencido abaixo do minimo');
 SELECT pg_temp.igual((public.orcamento_preparar_envio(pg_temp.q(2))->>'bloqueado')::boolean, true, 'rejeitado abaixo do minimo');
 SELECT pg_temp.igual((SELECT valid_until FROM public.quotes WHERE id = pg_temp.q(1)), current_date - 5, 'barrado nao mexe na validade');
-SELECT pg_temp.excecao(pg_temp.q(1), pg_temp.u(1), pg_temp.u(2));
+-- o envio barrado ja pediu a autorizacao, em nome do vendedor: a coordenacao so decide
+SELECT pg_temp.igual((SELECT count(*) FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(1) AND solicitado_por = pg_temp.u(1) AND decisao IS NULL), 1::bigint, 'uma solicitacao automatica');
+SELECT pg_temp.logar(pg_temp.u(2));
+UPDATE public.comercial_excecao SET decisao = 'aprovada' WHERE referencia_id = pg_temp.q(1);
 SELECT pg_temp.logar(NULL);
 SELECT pg_temp.igual((public.orcamento_preparar_envio(pg_temp.q(1))->>'bloqueado')::boolean, false, 'com excecao libera');
 SELECT pg_temp.igual((SELECT valid_until - (now() AT TIME ZONE 'America/Sao_Paulo')::date FROM public.quotes WHERE id = pg_temp.q(1)), 7, 'validade renovada');

@@ -288,6 +288,10 @@ export interface ExcecaoComercial {
   referencia_id: string | null;
   /** Só em `pedido_minimo`: valor do orçamento quando a exceção foi pedida. */
   valor_referencia?: number | null;
+  /** Só na fila de pedido mínimo, que vem de `pedido_minimo_fila`. */
+  numero?: string | null;
+  cliente?: string | null;
+  pode_decidir?: boolean;
   motivo: string;
   decisao: 'pendente' | 'aprovada' | 'recusada' | null;
   decidido_em: string | null;
@@ -298,18 +302,33 @@ export interface ExcecaoComercial {
 const COLUNAS_DA_EXCECAO =
   'id, tipo, referencia_id, motivo, decisao, decidido_em, observacao, created_at';
 
+/**
+ * A Coordenação do Financeiro não lê orçamento nem cliente pela RLS: número, cliente e
+ * valor vêm da função do banco, que também diz se esta pessoa pode decidir cada linha.
+ */
+async function buscarFilaDoPedidoMinimo(): Promise<ExcecaoComercial[]> {
+  const { data, error } = await supabase.rpc('pedido_minimo_fila');
+  if (error) throw error;
+  type Linha = Omit<ExcecaoComercial, 'tipo' | 'referencia_id' | 'valor_referencia'> & {
+    quote_id: string | null;
+    valor: number | null;
+  };
+  return parseRows<Linha>(data ?? []).map(({ quote_id, valor, ...linha }) => ({
+    ...linha,
+    tipo: 'pedido_minimo',
+    referencia_id: quote_id,
+    valor_referencia: valor,
+  }));
+}
+
 export function useExcecoes(tipo: 'frete' | 'prazo' | 'pedido_minimo') {
   return useQuery({
     queryKey: ['comercial-excecoes', tipo],
     queryFn: async () => {
+      if (tipo === 'pedido_minimo') return buscarFilaDoPedidoMinimo();
       const { data, error } = await supabase
         .from('comercial_excecao')
-        // `valor_referencia` só existe em pedido mínimo: as outras filas não dependem dela.
-        .select(
-          tipo === 'pedido_minimo'
-            ? `${COLUNAS_DA_EXCECAO}, valor_referencia`
-            : COLUNAS_DA_EXCECAO
-        )
+        .select(COLUNAS_DA_EXCECAO)
         .eq('tipo', tipo)
         .order('created_at', { ascending: false })
         .limit(50);

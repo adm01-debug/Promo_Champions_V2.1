@@ -178,4 +178,14 @@ describe('PedirExcecaoComercial', () => {
       solicitado_por: 'user-1',
     });
   });
+
+  it('pedido mínimo sem decisão diz quem pode autorizar', async () => {
+    estado.leitura = { data: [excecao()], error: null };
+    renderCard('pedido_minimo');
+    expect(
+      await screen.findByText(
+        'Esperando autorização do Coordenador Comercial ou da Coordenação do Financeiro'
+      )
+    ).toBeInTheDocument();
+  });
 });

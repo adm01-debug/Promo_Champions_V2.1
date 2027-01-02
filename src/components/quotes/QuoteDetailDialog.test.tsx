@@ -11,8 +11,17 @@ import type { Quote } from '@/hooks/useQuotes';
 // do CRM. Estes testes travam o comportamento do botão.
 
 const createSignedUrl = vi.fn();
+const converteu = vi.hoisted(() => vi.fn());
+const noMinimo = vi.hoisted(() => ({ situacao: 'segue' }));
+vi.mock('@/hooks/comercial/useSituacaoDoPedidoMinimo', () => ({
+  useSituacaoDoPedidoMinimo: () => async () => noMinimo.situacao,
+}));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    rpc: (...a: unknown[]) => {
+      converteu(...a);
+      return Promise.resolve({ data: { aguardando_autorizacao: true }, error: null });
+    },
     storage: {
       from: () => ({ createSignedUrl: (...a: unknown[]) => createSignedUrl(...a) }),
     },
@@ -20,7 +29,9 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 const toastError = vi.fn();
-vi.mock('sonner', () => ({ toast: { error: (...a: unknown[]) => toastError(...a) } }));
+vi.mock('sonner', () => ({
+  toast: { error: (...a: unknown[]) => toastError(...a), info: vi.fn() },
+}));
 
 // O exporter depende de jsPDF/DOM real; só o caminho "Gerar PDF" o usa.
 vi.mock('@/lib/quotePdfExporter', () => ({ generateQuotePDF: vi.fn() }));
@@ -40,7 +51,10 @@ vi.mock('./AvaliacaoDaAlcadaDoDesconto', () => ({
 }));
 
 // Tem teste próprio (ExcecaoDePedidoMinimo.test.tsx) e consulta o banco.
-vi.mock('./ExcecaoDePedidoMinimo', () => ({ ExcecaoDePedidoMinimo: () => null }));
+vi.mock('./ExcecaoDePedidoMinimo', () => ({
+  ExcecaoDePedidoMinimo: ({ pedindo }: { pedindo?: boolean }) =>
+    pedindo ? <p>motivo-da-autorizacao</p> : null,
+}));
 // Idem (CadenciaDoOrcamento.test.tsx).
 vi.mock('./CadenciaDoOrcamento', () => ({
   CadenciaDoOrcamento: () => <p>cadencia-do-orcamento</p>,
@@ -228,5 +242,37 @@ describe('QuoteDetailDialog — quando avalia a alçada do desconto', () => {
     renderComQuote({ status: 'sent', discount_amount: 150, discount_percent: 15 });
     expect(screen.queryByText('avaliacao-da-alcada')).not.toBeInTheDocument();
     expect(alcadaProps).toHaveLength(0);
+  });
+});
+
+describe('QuoteDetailDialog — converter abaixo do pedido mínimo', () => {
+  const converter = (situacao: string) => {
+    noMinimo.situacao = situacao;
+    converteu.mockClear();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <QuoteDetailDialog
+          quote={{ ...baseQuote, status: 'approved' }}
+          open
+          onOpenChange={() => {}}
+        />
+      </QueryClientProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Converter em venda' }));
+  };
+
+  it('sem solicitação: pede o motivo e não converte', async () => {
+    converter('pedir');
+    expect(await screen.findByText('motivo-da-autorizacao')).toBeInTheDocument();
+    expect(converteu).not.toHaveBeenCalled();
+  });
+
+  it('liberado: chama a conversão, e o banco é quem confere', async () => {
+    converter('segue');
+    await waitFor(() =>
+      expect(converteu).toHaveBeenCalledWith('fn_convert_quote_to_sale', {
+        _quote_id: 'quote-1',
+      })
+    );
   });
 });

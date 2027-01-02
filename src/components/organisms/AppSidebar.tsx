@@ -35,6 +35,7 @@ import {
   type MenuItem,
   type MenuGroup,
   getMainItems,
+  itemDaCoordenacao,
   getGroupedItems,
   viewModes,
   systemItems,
@@ -135,10 +136,11 @@ export const AppSidebar = memo(function AppSidebar() {
     localStorage.setItem('sidebar_view_mode', viewMode);
   }, [viewMode, availableViewModes, defaultViewMode]);
 
-  const mainItems = useMemo(
-    () => filterItemsByAccess(getMainItems(viewMode), routeAccess),
-    [viewMode, routeAccess]
-  );
+  const mainItems = useMemo(() => {
+    const itens = filterItemsByAccess(getMainItems(viewMode), routeAccess);
+    const coordenacao = currentUserRole?.role.startsWith('coordenador_');
+    return coordenacao ? [...itens, itemDaCoordenacao] : itens;
+  }, [viewMode, routeAccess, currentUserRole]);
   const groupedItems = useMemo(
     () => filterGroupsByAccess(getGroupedItems(viewMode), routeAccess),
     [viewMode, routeAccess]

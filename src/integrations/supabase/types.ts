@@ -28556,6 +28556,22 @@ export type Database = {
         Returns: string
       }
       pedido_pode_produzir: { Args: { p_pedido_id: string }; Returns: string }
+      pedido_minimo_fila: {
+        Args: never
+        Returns: {
+          cliente: string
+          created_at: string
+          decidido_em: string
+          decisao: string
+          id: string
+          motivo: string
+          numero: string
+          observacao: string
+          pode_decidir: boolean
+          quote_id: string
+          valor: number
+        }[]
+      }
       pedido_prazo_registrar: {
         Args: { _avaliacao_id: string; _order_id: string }
         Returns: Json
@@ -28586,6 +28602,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      pode_decidir_pedido_minimo: { Args: never; Returns: boolean }
       pode_gerir_cadencias: { Args: { _user_id: string }; Returns: boolean }
       pode_gerir_politica_comercial: {
         Args: { _user_id: string }
@@ -29139,7 +29156,12 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson" | "coordenador_comercial"
+      app_role:
+        | "admin"
+        | "manager"
+        | "salesperson"
+        | "coordenador_comercial"
+        | "coordenador_financeiro"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -29342,7 +29364,13 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson", "coordenador_comercial"],
+      app_role: [
+        "admin",
+        "manager",
+        "salesperson",
+        "coordenador_comercial",
+        "coordenador_financeiro",
+      ],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [

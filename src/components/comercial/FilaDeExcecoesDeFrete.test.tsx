@@ -10,11 +10,21 @@ const estado = vi.hoisted(() => ({
   colunas: '',
   filtros: [] as [string, unknown][],
   atualizacoes: [] as Record<string, unknown>[],
+  funcoes: [] as string[],
+  aprovaNoComercial: true,
+}));
+
+vi.mock('@/hooks/useUserRoles', () => ({
+  useUserRoles: () => ({ canApproveCommercialDiscount: estado.aprovaNoComercial }),
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('@/integrations/supabase/client', () => ({
   supabase: {
+    rpc: (nome: string) => {
+      estado.funcoes.push(nome);
+      return Promise.resolve(estado.leitura);
+    },
     from: () => {
       const q: Record<string, unknown> = {};
       const chain = () => q;
@@ -68,6 +78,8 @@ describe('FilaDeExcecoesDeFrete', () => {
     estado.leitura = { data: [], error: null };
     estado.filtros = [];
     estado.atualizacoes = [];
+    estado.funcoes = [];
+    estado.aprovaNoComercial = true;
   });
 
   it('fila vazia avisa que ninguém pediu exceção', async () => {
@@ -75,21 +87,51 @@ describe('FilaDeExcecoesDeFrete', () => {
     expect(await screen.findByText('Nenhuma exceção pedida.')).toBeInTheDocument();
   });
 
-  it('pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo', async () => {
-    estado.leitura = {
-      data: [
-        excecao({ tipo: 'pedido_minimo', referencia_id: 'q1', valor_referencia: 2000 }),
-      ],
-      error: null,
-    };
+  const doMinimo = (extra: Record<string, unknown> = {}) =>
+    excecao({
+      quote_id: 'q1',
+      numero: 'ORC-77',
+      cliente: 'Empresa Ficticia',
+      valor: 2000,
+      pode_decidir: true,
+      ...extra,
+    });
+
+  it('pedido mínimo: quem decide vê orçamento, cliente, valor, motivo e os dois botões', async () => {
+    estado.leitura = { data: [doMinimo()], error: null };
     renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
-    expect(await screen.findByRole('link', { name: 'Abrir orçamento' })).toHaveAttribute(
+    expect(await screen.findByText(/ORC-77 · Empresa Ficticia/)).toHaveTextContent(
+      '2.000,00'
+    );
+    expect(screen.getByText('Cliente recorrente')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Aprovar exceção/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /^Recusar exceção/ })).toBeEnabled();
+    expect(screen.getByRole('link', { name: 'Abrir orçamento' })).toHaveAttribute(
       'href',
       '/orcamentos?orcamento=q1'
     );
-    expect(screen.getByText(/2\.000,00/)).toBeInTheDocument();
-    expect(estado.filtros).toContainEqual(['tipo', 'pedido_minimo']);
-    expect(estado.colunas).toContain('valor_referencia');
+    expect(estado.funcoes).toContain('pedido_minimo_fila');
+  });
+
+  it('pedido mínimo: a Coordenação do Financeiro decide sem link para o que não abre', async () => {
+    estado.aprovaNoComercial = false;
+    estado.leitura = { data: [doMinimo()], error: null };
+    renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
+    expect(
+      await screen.findByRole('button', { name: /^Aprovar exceção/ })
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('pedido mínimo: quem não decide vê que está esperando, sem botão', async () => {
+    estado.leitura = { data: [doMinimo({ pode_decidir: false })], error: null };
+    renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
+    expect(
+      await screen.findByText(
+        'Esperando autorização do Coordenador Comercial ou da Coordenação do Financeiro'
+      )
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
   it('lê só as exceções de frete', async () => {
@@ -139,7 +181,7 @@ describe('FilaDeExcecoesDeFrete', () => {
   });
 
   it('recusa do banco aparece com o motivo, sem o código', async () => {
-    estado.leitura = { data: [excecao({ tipo: 'pedido_minimo' })], error: null };
+    estado.leitura = { data: [doMinimo()], error: null };
     renderFila(<FilaDeExcecoes tipo="pedido_minimo" />);
     const aprovar = await screen.findByRole('button', { name: /^Aprovar exceção/ });
     estado.leitura = {
