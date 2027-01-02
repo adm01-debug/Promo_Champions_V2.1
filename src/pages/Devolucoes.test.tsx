@@ -153,7 +153,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     await pessoa.click(screen.getByRole('button', { name: 'Registrar caso' }));
 
     expect(abrir).toHaveBeenCalledTimes(1);
-    const [dadosEnvio, opts] = abrir.mock.calls[0];
+    const [dadosEnvio, opts] = abrir.mock.calls[0]!;
     expect(dadosEnvio).toMatchObject({
       orderId: 'p1',
       tipo: 'devolucao',
@@ -233,7 +233,7 @@ describe('Devolucoes e trocas (E491) - tela', () => {
       </HelmetProvider>
     );
     const botoes = screen.getAllByRole('button', { name: 'Tentar de novo' });
-    await userEvent.setup().click(botoes[botoes.length - 1]);
+    await userEvent.setup().click(botoes[botoes.length - 1]!);
     expect(estado.refetchCasos).toHaveBeenCalled();
     expect(screen.getAllByRole('alert').length).toBeGreaterThan(0);
 
@@ -399,6 +399,6 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     });
     expect(within(bloco('logistica')).getByText('Concluída')).toBeInTheDocument();
     expect(within(bloco('logistica')).queryByRole('button')).not.toBeInTheDocument();
-    expect(document.body).toHaveTextContent(ROTULO_DESFECHO.resolvida);
+    expect(document.body).toHaveTextContent(ROTULO_DESFECHO.resolvida!);
   });
 });

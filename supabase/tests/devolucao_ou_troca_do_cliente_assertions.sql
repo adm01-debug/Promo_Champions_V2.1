@@ -416,6 +416,19 @@ BEGIN
     RAISE EXCEPTION 'FALHOU RETORNO parcial: %', (SELECT string_agg(erro, ' | ') FROM public.evento_inbox_erros); END IF;
 END $$;
 
+-- aviso de devolucao que o Champions nao conhece: aceito como aviso do pedido, sem erro e sem mexer em caso
+SELECT public.eventos_receber('00000000-0000-4000-8000-00000000ee09', 'devolucao.recebida', 'estoki_v2', now(),
+  '{"champions_devolucao_id":"nao-e-um-caso","champions_pedido_id":"00000000-0000-4000-8000-00000000e4f3","estoki_recebimento_id":"REC-9"}'::jsonb,
+  jsonb_build_object('recebida_em', '2027-01-01T10:00:00Z', 'completa', true, 'itens',
+    '[{"champions_item_id":"00000000-0000-4000-8000-0000000001c1","quantidade_recebida":4,"condicao":"boa"}]'::jsonb));
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.evento_inbox_erros WHERE evento_id = '00000000-0000-4000-8000-00000000ee09') THEN
+    RAISE EXCEPTION 'FALHOU RETORNO desconhecido: virou erro'; END IF;
+  IF (SELECT situacao FROM public.devolucao_frente WHERE caso_id = (SELECT caso_id FROM r_env) AND frente = 'logistica') <> 'em_andamento' THEN
+    RAISE EXCEPTION 'FALHOU RETORNO desconhecido: mexeu no caso'; END IF;
+END $$;
+
 -- o vendedor encerra as outras duas: reposicao nao se aplica, nota concluida
 SET LOCAL ROLE authenticated;
 SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0d4');
@@ -451,6 +464,38 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.devolucao_detalhar((SELECT caso_id FROM r_env))) THEN
     RAISE EXCEPTION 'FALHOU C: outro vendedor viu o caso'; END IF;
 END $$;
+
+-- ================================================================== falha num encaminhamento: nada fica gravado
+RESET ROLE;
+CREATE FUNCTION pg_temp.falha_na_nota() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN RAISE EXCEPTION 'falha simulada na frente nota'; END $$;
+CREATE TRIGGER t_falha_simulada BEFORE INSERT ON public.devolucao_frente
+  FOR EACH ROW WHEN (NEW.frente = 'nota') EXECUTE FUNCTION pg_temp.falha_na_nota();
+CREATE TEMP TABLE antes AS SELECT (SELECT count(*) FROM public.devolucao_caso) c, (SELECT count(*) FROM public.devolucao_item) i,
+  (SELECT count(*) FROM public.devolucao_frente) f, (SELECT count(*) FROM public.outbox WHERE tipo = 'devolucao.solicitada') o;
+SET LOCAL ROLE authenticated;
+SELECT pg_temp.como('00000000-0000-4000-8000-00000000c0a1');
+DO $$
+BEGIN
+  BEGIN
+    PERFORM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f1', 'devolucao',
+      '[{"item_id":"00000000-0000-4000-8000-0000000001a2","quantidade":0}]'::jsonb, 'Motivo valido qualquer', 'envio-e491-ficticio-f000', 'outro');
+    RAISE EXCEPTION 'FALHOU ATOMICO: quantidade zero aceita';
+  EXCEPTION WHEN check_violation THEN NULL; END;
+  BEGIN
+    PERFORM public.devolucao_abrir('00000000-0000-4000-8000-00000000e4f1', 'devolucao',
+      '[{"item_id":"00000000-0000-4000-8000-0000000001a1","quantidade":1}]'::jsonb, 'Motivo valido qualquer', 'envio-e491-ficticio-f001', 'outro');
+    RAISE EXCEPTION 'FALHOU ATOMICO: abriu sem a frente nota';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM NOT LIKE '%falha simulada%' THEN RAISE; END IF; END;
+END $$;
+RESET ROLE;
+DO $$
+BEGIN
+  IF (SELECT (c, i, f, o) FROM antes) IS DISTINCT FROM (SELECT ((SELECT count(*) FROM public.devolucao_caso), (SELECT count(*) FROM public.devolucao_item),
+       (SELECT count(*) FROM public.devolucao_frente), (SELECT count(*) FROM public.outbox WHERE tipo = 'devolucao.solicitada'))) THEN
+    RAISE EXCEPTION 'FALHOU ATOMICO: sobrou registro pela metade'; END IF;
+END $$;
+DROP TRIGGER t_falha_simulada ON public.devolucao_frente;
 \echo E491_OK
 
 ROLLBACK;

@@ -122,7 +122,7 @@ export function textoDaRecusa(e: unknown): string {
   if (!recusa) {
     return 'Não foi possível concluir. Atualize a página e tente de novo.';
   }
-  const [, codigo, texto] = recusa;
+  const [, codigo = '', texto = ''] = recusa;
   const conhecidas: Record<string, string> = {
     DESATUALIZADO:
       'Alguém atualizou este caso antes. Recarregue para ver a situação atual.',
