@@ -1,6 +1,6 @@
 -- SO EM BANCO DESCARTAVEL (cria orcamentos de teste). Nao entra no run-sql-tests.sh.
---   psql <url> -f supabase/migrations/20270430000000_papel_coordenador_financeiro.sql
---   psql <url> -f supabase/migrations/20270430010000_pedido_minimo_so_a_coordenacao_decide.sql
+--   psql <url> -f supabase/migrations/20270433000000_papel_coordenador_financeiro.sql
+--   psql <url> -f supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql
 --
 -- E715: abaixo do minimo so passa com o Coordenador Comercial ou a Coordenacao do Financeiro.

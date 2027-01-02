@@ -4,6 +4,6 @@
 -- Arquivo proprio: valor novo de enum so pode ser usado depois de gravado.
 -- Ninguem recebe o papel aqui.
 --
--- Desfazer: `supabase/volta/20270430000000_papel_coordenador_financeiro.volta.sql`.
+-- Desfazer: `supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql`.
 
 ALTER TYPE public.app_role ADD VALUE IF NOT EXISTS 'coordenador_financeiro';
