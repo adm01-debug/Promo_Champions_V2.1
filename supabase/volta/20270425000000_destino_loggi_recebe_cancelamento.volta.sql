@@ -1,4 +1,4 @@
--- Desfazer de 20270423000000_destino_loggi_recebe_cancelamento.sql
+-- Desfazer de 20270425000000_destino_loggi_recebe_cancelamento.sql
 -- So tira o tipo da assinatura. Nao apaga evento nem entrega.
 
 BEGIN;
