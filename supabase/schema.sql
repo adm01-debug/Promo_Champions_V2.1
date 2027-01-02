@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (739)
+-- 3.1 FUNCOES ANTES DAS TABELAS (740)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -4015,7 +4015,8 @@ CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
  SET search_path TO 'pg_catalog', 'public', 'private'
 AS $function$
 begin
-  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+  if greatest(coalesce(p_orders.sinal_valor, 0), coalesce(p_orders.sinal_percentual, 0)) > 0
+     and p_orders.sinal_pago_em is null then
     return 'sinal_nao_pago';
   end if;
 
@@ -4778,6 +4779,10 @@ begin
   select * into e from public.evento_inbox where evento_id = p_evento_id;
   if not found then
     raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  if coalesce(e.origem, '') !~* private.pedido_retorno_origem('titulo.pago') then
+    raise exception 'origem_nao_e_dono: % nao publica %', coalesce(e.origem, 'vazio'), e.tipo;
   end if;
 
   v_pedido := coalesce(
@@ -5604,12 +5609,13 @@ BEGIN
     -- Pedido nasce antes da analise: nada disto vem de quem o cria.
     NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
     NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
-    NEW.modo_fiscal_a_conferir := NULL;
+    NEW.modo_fiscal_a_conferir := NULL; NEW.sinal_pago_em := NULL;
   ELSIF auth.uid() IS NOT NULL THEN
     NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
     NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
+    NEW.sinal_pago_em := OLD.sinal_pago_em;
   END IF;
   RETURN NEW;
 END;
@@ -5627,6 +5633,26 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_pedido_fato_sinal_pago()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  update public.orders o
+     set sinal_pago_em = coalesce(nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz, new.ocorrido_em)
+    from public.evento_inbox e
+   where e.evento_id = new.evento_id
+     and e.tipo = 'titulo.pago'
+     and e.dados->>'natureza' = 'sinal'
+     and e.dados->>'quitado' = 'true'
+     and o.id = new.order_id
+     and o.sinal_pago_em is null;
+  return null;
+end
 $function$;
 
 CREATE OR REPLACE FUNCTION private.tg_pedido_teste_saida_so_fecha()
@@ -21808,7 +21834,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean DEFAULT false)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -21837,9 +21863,13 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  IF p_faturar_parcial IS NOT TRUE THEN
+    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
@@ -31559,7 +31589,8 @@ CREATE TABLE IF NOT EXISTS public.pedido_envio_parcial (
     "solicitado_em" timestamp with time zone default now() not null,
     "decidido_por" uuid,
     "decidido_em" timestamp with time zone,
-    "observacao" text
+    "observacao" text,
+    "faturar_parcial" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.pedido_fato (
     "id" bigint generated always as identity not null primary key,
@@ -34287,6 +34318,7 @@ ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_ids_check CHECK ((jsonb_typ
 ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::text));
 ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text, 'entregue'::text, 'morto'::text])));
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'completed'::text, 'expired'::text])));
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_autorizado_com_marca CHECK (((status <> 'autorizado'::text) OR faturar_parcial)) NOT VALID;
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_itens_check CHECK (((jsonb_typeof(itens) = 'array'::text) AND (jsonb_array_length(itens) > 0)));
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'autorizado'::text, 'recusado'::text, 'cancelado'::text])));
 ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_etapa_check CHECK ((etapa = ANY (ARRAY['arte_fechada'::text, 'compra_emitida'::text, 'material_aprovado'::text, 'gravado'::text, 'manuseado'::text, 'pronto_para_faturar'::text, 'faturado'::text, 'despachado'::text, 'entregue'::text])));
@@ -37423,7 +37455,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (739)
+-- 8. FUNCOES (740)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -41274,7 +41306,8 @@ CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
  SET search_path TO 'pg_catalog', 'public', 'private'
 AS $function$
 begin
-  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+  if greatest(coalesce(p_orders.sinal_valor, 0), coalesce(p_orders.sinal_percentual, 0)) > 0
+     and p_orders.sinal_pago_em is null then
     return 'sinal_nao_pago';
   end if;
 
@@ -42037,6 +42070,10 @@ begin
   select * into e from public.evento_inbox where evento_id = p_evento_id;
   if not found then
     raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
+  end if;
+
+  if coalesce(e.origem, '') !~* private.pedido_retorno_origem('titulo.pago') then
+    raise exception 'origem_nao_e_dono: % nao publica %', coalesce(e.origem, 'vazio'), e.tipo;
   end if;
 
   v_pedido := coalesce(
@@ -42863,12 +42900,13 @@ BEGIN
     -- Pedido nasce antes da analise: nada disto vem de quem o cria.
     NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
     NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
-    NEW.modo_fiscal_a_conferir := NULL;
+    NEW.modo_fiscal_a_conferir := NULL; NEW.sinal_pago_em := NULL;
   ELSIF auth.uid() IS NOT NULL THEN
     NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
     NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
+    NEW.sinal_pago_em := OLD.sinal_pago_em;
   END IF;
   RETURN NEW;
 END;
@@ -42886,6 +42924,26 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_pedido_fato_sinal_pago()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  update public.orders o
+     set sinal_pago_em = coalesce(nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz, new.ocorrido_em)
+    from public.evento_inbox e
+   where e.evento_id = new.evento_id
+     and e.tipo = 'titulo.pago'
+     and e.dados->>'natureza' = 'sinal'
+     and e.dados->>'quitado' = 'true'
+     and o.id = new.order_id
+     and o.sinal_pago_em is null;
+  return null;
+end
 $function$;
 
 CREATE OR REPLACE FUNCTION private.tg_pedido_teste_saida_so_fecha()
@@ -59067,7 +59125,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean DEFAULT false)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -59096,9 +59154,13 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  IF p_faturar_parcial IS NOT TRUE THEN
+    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
@@ -65616,7 +65678,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (405)
+-- 9. TRIGGERS (407)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -65647,7 +65709,9 @@ CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.cli
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
 CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pricing FOR EACH ROW EXECUTE FUNCTION check_price_threats();
+CREATE TRIGGER orders_campos_do_financeiro BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, credit_refusal_reason, modo_fiscal_a_conferir, sinal_pago_em ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
 CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
+CREATE TRIGGER pedido_fato_sinal_pago AFTER INSERT ON public.pedido_fato FOR EACH ROW WHEN ((new.tipo = 'titulo.pago'::text)) EXECUTE FUNCTION private.tg_pedido_fato_sinal_pago();
 CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada();
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
@@ -69747,8 +69811,8 @@ GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autor
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO service_role;
-GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO authenticated;
@@ -70044,7 +70108,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4806)
+-- 14. COMENTARIOS (4807)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
@@ -72802,6 +72866,7 @@ COMMENT ON COLUMN public.password_reset_requests.updated_at IS 'Data e hora da �
 COMMENT ON COLUMN public.password_reset_requests.user_agent IS 'User-Agent do cliente que enviou a solicitação, quando disponível.';
 COMMENT ON COLUMN public.password_reset_requests.user_email IS 'E-mail associado à solicitação de redefinição.';
 COMMENT ON COLUMN public.password_reset_requests.user_id IS 'Usuário do Supabase Auth associado à solicitação, quando identificado.';
+COMMENT ON COLUMN public.pedido_envio_parcial.faturar_parcial IS 'Marca "faturar parcial" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada.';
 COMMENT ON COLUMN public.pedido_fato.referencia IS 'De que o aviso fala (remessa, ordem, documento). Dois avisos com a mesma referencia sao o mesmo fato: conta o ultimo.';
 COMMENT ON COLUMN public.performance_bets.bet_type IS 'Coluna bet_type da tabela public.performance_bets. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (bet_type = ANY (ARRAY[''deals''::text, ''revenue''::text, ''calls''::text, ''meetings''::text, ''activities''::text])).';
 COMMENT ON COLUMN public.performance_bets.created_at IS 'Coluna created_at da tabela public.performance_bets. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
@@ -74835,7 +74900,7 @@ COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_moti
 COMMENT ON FUNCTION public.pedido_direcao_definir(p_email text, p_ativo boolean) IS 'Administrador inclui ou tira alguem da direcao, pelo e-mail.';
 COMMENT ON FUNCTION public.pedido_direcao_listar() IS 'Quem e a direcao, e se ja tem conta. So administrador.';
 COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';
-COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) IS 'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}].';
+COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) IS 'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}]. Exige a marca faturar parcial.';
 COMMENT ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) IS 'Define se o fornecedor entrega o item gravado. So antes da compra do item.';
 COMMENT ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) IS 'Null quando o pedido pode ir para producao (ou quando a trava esta desligada); senao o motivo que barra. So leitura.';
 COMMENT ON FUNCTION public.pedido_quem_grava(p_order_id uuid) IS 'Quem grava cada item do pedido, e se ainda da para mudar.';
