@@ -261,6 +261,10 @@ function FormularioDeAbertura({ onAbriu }: { onAbriu: (casoId: string) => void }
   );
 }
 
+/** Situacao do caso ou da frente em palavras: o historico guarda o codigo. */
+const rotulo = (codigo: string) =>
+  ({ ...ROTULO_SITUACAO, aberta: 'Aberta' })[codigo as SituacaoFrente] ?? codigo;
+
 function FrenteDoCaso({
   casoId,
   frente,
@@ -394,7 +398,7 @@ function DetalheDoCaso({ casoId }: { casoId: string }) {
               <li key={`${h.quando}-${i}`}>
                 {formatarQuando(h.quando)} -{' '}
                 {h.frente ? `${ROTULO_FRENTE[h.frente]}: ` : ''}
-                {h.de ? `${h.de} -> ${h.para}` : h.para}
+                {h.de ? `${rotulo(h.de)} -> ${rotulo(h.para)}` : rotulo(h.para)}
                 {h.observacao ? ` (${h.observacao})` : ''}
               </li>
             ))}
