@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8822cb2a62` · branch `main` · 2027-01-02 13:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `58cab96327` · branch `main` · 2027-01-02 14:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1012,24 +1012,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `singu_tratar_evento` | singu_alterado_em_ausente: o aviso % precisa de alterado_em | `supabase/schema.sql` |
 | `singu_tratar_evento` | singu_responsavel_invalido: responsavel_id nao e identificador | `supabase/schema.sql` |
 | `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado. | `supabase/schema.sql` |
-| `tg_excecao_pedido_minimo_confere` | [ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao. | `supabase/schema.sql` |
 | `tg_order_items_guarda_formalizado` | [PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
 | `tg_order_items_valor` | [ITEM_SEM_VALOR] O item % esta sem valor. Confirme o preco, ou peca a gestao para marcar como cortesia. | `supabase/schema.sql` |
 | `tg_orders_guarda_formalizado` | [CANCELA_COM_REGISTRO] Pedido só é cancelado pelo pedido de cancelamento, com motivo e registro. | `supabase/schema.sql` |
 | `tg_orders_guarda_formalizado` | [PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente. | `supabase/schema.sql` |
-| `tg_orders_pedido_minimo` | [ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial. | `supabase/schema.sql` |
 | `tg_pedido_teste_saida_so_fecha` | [REGISTRO_FIXO] A saida de um pedido de teste so pode ser fechada, nunca alterada ou apagada. | `supabase/schema.sql` |
 | `tg_quotes_item_sem_valor` | [CORTESIA_SO_GESTAO] So a gestao marca um item como cortesia. | `supabase/schema.sql` |
 | `tg_quotes_item_sem_valor` | [CONFIRMACAO_SO_GESTAO] So Compras, pelo Gifts, ou a gestao confirma o valor de um item. | `supabase/schema.sql` |
 | `tg_quotes_item_sem_valor` | [PROVA_DE_OUTRA_VERSAO] O orcamento mudou depois deste e-mail. Anexe a nova aprovacao do cliente. | `supabase/schema.sql` |
 | `tg_quotes_moeda_da_integracao` | [MOEDA_DA_INTEGRACAO] O orcamento e feito em reais. Outra moeda so chega pela integracao. | `supabase/schema.sql` |
 | `tg_quotes_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento. | `supabase/schema.sql` |
-| `tg_quotes_pedido_minimo` | [ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial. | `supabase/schema.sql` |
 | `tg_quotes_validade_da_proposta` | [VALIDADE_ACIMA_DO_MAXIMO] A proposta vale no maximo % dias corridos (ate %). | `supabase/schema.sql` |
 | `tg_sales_motivo_de_perda_da_lista` | [MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista de perda. | `supabase/schema.sql` |
 | `add_league_weekly_xp` | Not authorized | `supabase/schema.sql` |
@@ -1173,8 +1165,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `comercial_desconto_solicitar` | not_authenticated | `supabase/schema.sql` |
 | `comercial_desconto_solicitar` | orcamento_nao_encontrado: % | `supabase/schema.sql` |
 | `comercial_desconto_solicitar` | not_authorized | `supabase/schema.sql` |
-| `comercial_parametro_orcamento_definir` | not_authenticated | `supabase/schema.sql` |
-| `comercial_parametro_orcamento_definir` | not_authorized | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | somente_coordenador_comercial_edita | `supabase/schema.sql` |
 | `comercial_politica_nova_versao` | politica_inexistente | `supabase/schema.sql` |
 | `comercial_politica_publicar` | somente_coordenador_comercial_publica | `supabase/schema.sql` |
@@ -1229,7 +1219,17 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `devolucao_detalhar` | not_authenticated | `supabase/schema.sql` |
 | `devolucao_listar` | not_authenticated | `supabase/schema.sql` |
 | `devolucao_mudar_situacao` | not_authenticated | `supabase/schema.sql` |
-| … +289 linhas — lista completa em `context.json` | | |
+| `devolucao_mudar_situacao` | [FRENTE_INVALIDA] Frente desconhecida. | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | [CASO_NAO_ENCONTRADO] Caso nao encontrado. | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | [FRENTE_NAO_ENCONTRADA] Esta frente nao existe neste caso. | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | [DESATUALIZADO] Esta frente mudou desde que voce a carregou. Recarregue a pagina antes de tentar de novo. | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | [CASO_ENCERRADO] Este caso ja foi encerrado. | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | [PASSAGEM_INVALIDA] Da situacao % nao se pode ir para %. | `supabase/schema.sql` |
+| `devolver_cadencia_ao_uso` | sem_permissao_para_devolver_cadencia | `supabase/schema.sql` |
+| `devolver_cadencia_ao_uso` | cadencia_inexistente | `supabase/schema.sql` |
+| `duplicar_cadencia` | sem_permissao_para_duplicar_cadencia | `supabase/schema.sql` |
+| `duplicar_cadencia` | cadencia_inexistente | `supabase/schema.sql` |
+| … +290 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1628,10 +1628,12 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `situacao` | `desligado_sem_par` | compara | `src/components/settings/ColaboradoresDpCard.tsx` |
 | `situacao` | `em_andamento` | compara | `src/hooks/orders/useDevolucao.ts`<br>`src/pages/Devolucoes.tsx` |
 | `situacao` | `empatado` | compara | `src/components/activities/ActivityVersusDuel.tsx` |
+| `situacao` | `esperando` | compara | `src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx` |
 | `situacao` | `falha` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
 | `situacao` | `falhas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
 | `situacao` | `na_media` | compara | `src/pages/ClosingTimePage.tsx` |
 | `situacao` | `ok` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
+| `situacao` | `pedir` | compara | `src/components/quotes/QuoteCard.tsx`<br>`src/components/quotes/QuoteDetailDialog.tsx` |
 | `situacao` | `pendente` | compara | `src/hooks/orders/useDevolucao.ts` |
 | `situacao` | `publicada` | compara | `src/pages/PoliticaFrete.tsx`<br>`src/pages/PoliticaPrazo.tsx` |
 | `situacao` | `rascunho` | compara, escreve | `src/hooks/comercial/useComercialPoliticas.ts`<br>`src/pages/PoliticaFrete.tsx`<br>`src/pages/PoliticaPrazo.tsx` |
@@ -1721,9 +1723,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `idle` | compara, escreve | `src/components/admin/connections/SmokeTestChecklist.tsx`<br>`src/components/admin/connections/smokeTestHelpers.ts`<br>`src/components/dashboard/DevKpiDebugPanel.tsx` |
 | `status` | `ignored` | compara, escreve | `supabase/functions/run-retry-tests/index.ts` |
 | `status` | `ignored_event` | escreve | `supabase/functions/_shared/webhook-inbound-log_test.ts` |
-| `status` | `in-progress` | escreve | `supabase/functions/twilio-call-status/numeros_test.ts` |
-| `status` | `in_progress` | compara, escreve | `src/components/dashboard/MyAssignedTasks.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/customer-success/useOnboardingJourneys.ts`<br>`src/pages/AdminSolicitacoesTitular.tsx`<br>`src/pages/OnboardingTracking.tsx`<br>… +3 |
-| … +240 linhas — lista completa em `context.json` | | | |
+| … +243 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1735,7 +1735,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | activity_type | `call`, `email`, `meeting`, `linkedin`, `whatsapp`, `other`, `note` | banco |
 | activity_outcome | `connected`, `no_answer`, `scheduled`, `voicemail`, `busy`, `callback`, `not_interested`, `qualified` | banco |
 | salesperson_role | `sdr`, `closer`, `hybrid` | banco |
-| app_role | `admin`, `manager`, `salesperson`, `coordenador_comercial` | banco |
+| app_role | `admin`, `manager`, `salesperson`, `coordenador_comercial`, `coordenador_financeiro` | banco |
 | sales_league | `bronze`, `silver`, `gold`, `diamond` | banco |
 | task_difficulty | `easy`, `medium`, `hard`, `epic` | banco |
 | task_assignment_status | `pending`, `in_progress`, `submitted`, `approved`, `rejected` | banco |
@@ -1871,7 +1871,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | TerritoryHealth | excellent \| healthy \| warning \| critical | `src/hooks/useTerritoryOptimization.ts` |
 | TerritoryStatus | healthy \| underserved \| overloaded \| stagnant \| unowned | `src/hooks/useTerritoryOptimization.ts` |
 | RecommendationPriority | high \| medium \| low | `src/hooks/useTerritoryOptimization.ts` |
-| AppRole | admin \| manager \| coordenador_comercial \| salesperson | `src/hooks/useUserRoles.ts` |
+| AppRole | admin \| manager \| coordenador_comercial \| coordenador_financeiro \| salesperson | `src/hooks/useUserRoles.ts` |
 | StatusDoOutbox | pending \| processing \| delivered \| dead | `src/hooks/useWebhookOutbox.ts` |
 | TriggerType | deal_stagnant \| stage_change \| task_overdue \| no_activity \| proposal_opened \| price_clicked_repeatedly | `src/hooks/useWorkflowRules.ts` |
 | ActionType | create_task \| send_notification \| change_stage \| add_note \| call_now | `src/hooks/useWorkflowRules.ts` |
@@ -2689,6 +2689,10 @@ _nenhum item encontrado_
 - **taxaDeRecompra(vendas: VendaDoResumo[])** — `src/components/purchase-intelligence/resumoFinanceiro.ts`
   ```
   const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };
+  ```
+- **converter()** — `src/components/quotes/QuoteDetailDialog.tsx`
+  ```
+  const situacao = await situacaoNoMinimo(quote); if (situacao === 'pedir') setPedindoAutorizacao(true); else if (situacao === 'esperando') toast.info(ESPERANDO_AUTORIZACAO); else { convertToSale.mutate(quote.id, { onSuccess: r => { if (!r.aguardando_autorizacao) onOpenChange(false); }, }); }
   ```
 - **ValorEmEspera({ espera }: { espera: AprovacaoEmEspera })** — `src/components/quotes/ValorEmEspera.tsx`
   ```
@@ -5120,6 +5124,7 @@ _nenhum item encontrado_
 | `admin` | `src/hooks/useUserRoles.ts` |
 | `closer` | `src/hooks/useUserRoles.ts` |
 | `coordenador_comercial` | `src/hooks/useUserRoles.ts` |
+| `coordenador_financeiro` | `src/hooks/useUserRoles.ts` |
 | `hybrid` | `src/hooks/useUserRoles.ts` |
 | `manager` | `src/hooks/useUserRoles.ts` |
 | `role` | `src/hooks/useUserRoles.ts` |
@@ -5181,10 +5186,12 @@ _nenhum item encontrado_
 | `admin` | `supabase/migrations/20270350000000_administrador_corrige_marca_de_teste.sql` |
 | `admin` | `supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql` |
 | `admin` | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `admin` | `supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql` |
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 | `admin` | `supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql` |
+| `admin` | `supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql` |
 
-## K. Testes como especificação (5364 testes em 729 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5377 testes em 730 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5270,6 +5277,7 @@ _nenhum item encontrado_
 | `scripts/db/migration-ddl.test.mjs` | 13 | reconhece DDL de tabela, funcao, trigger, indice e policy · reconhece GRANT, REVOKE, COMMENT ON e RLS como DDL · migration so de dado, cron e backfill nao e DDL · DDL escondida dentro de DO/EXECUTE ainda conta … |
 | `scripts/graphify/graphify-utils.test.mjs` | 13 | aceita caminho dentro da raiz e recusa travessia · valida inteiro positivo · exige a versão completa e exata do Graphify · recusa arestas órfãs e ids repetidos … |
 | `src/components/purchase-intelligence/desempenhoDoPedido.test.ts` | 13 | variacaoContraMediaDosOutros · compara o total do pedido com a media dos demais pedidos do cliente · nao devolve o 12.4 da maquete quando o dado e outro · devolve null com um pedido so, em vez de inventar comparacao … |
+| `src/components/quotes/QuoteDetailDialog.test.tsx` | 13 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
 | `src/hooks/email/campaignDeliveryHelpers.test.ts` | 13 | campaignDeliveryHelpers · toFiniteNumber trata nulos, strings e NaN · normalizeDeliveryRow preenche defaults seguros · failureRate calcula sobre o total processado … |
 | `src/hooks/email/emailOptOutMetricsHelpers.test.ts` | 13 | aggregateOptOutMetrics · retorna estrutura vazia coerente sem registros · conta janelas de 7 e 30 dias corretamente · calcula delta percentual contra os 7 dias anteriores … |
 | `src/hooks/sales/useSalesEnablement.test.tsx` | 13 | useSalesEnablement — editar, arquivar e reativar materiais · lista só materiais ativos por padrão e só arquivados quando pedido · edita pelo id e grava campos vazios como null · falha ao editar quando a RLS bloqueia (0 linhas) … |
@@ -5302,6 +5310,7 @@ _nenhum item encontrado_
 | `scripts/lib/seguranca-processo.test.mjs` | 11 | resolverExecutavel devolve caminho absoluto existente igual ao do shell · resolverExecutavel lanca para comando inexistente · estaDentro aceita a raiz e subpastas · estaDentro recusa  … |
 | `src/components/activities/duelo.test.ts` | 11 | viradaDoDuelo · converte a diferença de percentual em unidades reais da atividade · divide os pontos pelo número de metas ativas · escolhe a atividade pendente que exige menos esforço … |
 | `src/components/analytics/emailEngagementFunnel.test.ts` | 11 | etapasDeEngajamento · usa as taxas reais nas tres etapas, na ordem do funil · nao devolve os valores de maquete 100 / 24.5 / 3.2 quando o dado e outro · zera tudo quando nenhum e-mail foi enviado … |
+| `src/components/comercial/FilaDeExcecoesDeFrete.test.tsx` | 11 | FilaDeExcecoesDeFrete · fila vazia avisa que ninguém pediu exceção · pedido mínimo: quem decide vê orçamento, cliente, valor, motivo e os dois botões · pedido mínimo: a Coordenação do Financeiro decide sem link para o que não abre … |
 | `src/components/dashboard/widgets/pipelineFunnel.test.ts` | 11 | etapasDoFunil · devolve as etapas na ordem do funil, nao por volume · soma quantidade e valor por etapa · status nulo entra como pending em vez de virar etapa vazia … |
 | `src/components/orders/CondicoesDoFinanceiroCard.test.tsx` | 11 | condições definidas pelo Financeiro · mostra sinal, modo fiscal e por que mudou · modo fiscal desconhecido aparece como a conferir · pedido reprovado mostra o motivo … |
 | `src/hooks/useRegistrarPerda.test.ts` | 11 | useRegistrarPerda · grava motivo, concorrente e nota, e confirma a linha · mantém a observação que a venda já tinha · zero linha com error null vira SEM_PERMISSAO … |
@@ -5332,7 +5341,7 @@ _nenhum item encontrado_
 | `src/components/competitive/GerenciarPremios.test.tsx` | 10 | GerenciarPremios · lista os prêmios com a chance real de cada ativo e marca os inativos · sem prêmios avisa que a roda não gira · mostra erro de carregamento … |
 | `src/components/customer-success/ChurnRiskDetailDialog.test.tsx` | 10 | ChurnRiskDetailDialog — fatores medidos, nao literais · mostra os fatores que a edge function calculou · nao mostra mais os tres fatores inventados · nao finge comparacao com benchmark de tier … |
 | `src/components/orders/EnvioParcialCard.test.tsx` | 10 | EnvioParcialCard · só desconta do saldo o que foi autorizado · sem a marca  · envia os itens escolhidos com o motivo e a marca … |
-| `src/components/quotes/QuoteDetailDialog.test.tsx` | 10 | QuoteDetailDialog — botão PDF Original · não abre nada quando pdf_url aponta para fora do padrão do bucket · host de terceiro com o caminho do bucket nunca é aberto: só a URL assinada do projeto · assina o caminho e abre a URL assinada quando o pdf_url é do bucket … |
+| `src/components/orders/PedirExcecaoComercial.test.tsx` | 10 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · pedido mínimo fala em orçamento, não em pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário … |
 | `src/hooks/useWebhookOutbox.test.ts` | 10 | resumirFila · conta por status · fila vazia devolve zeros · proximoPasso … |
 | `src/hooks/admin/useExternalSellerMap.test.tsx` | 10 | useExternalSellerMap · resolve o nome do vendedor do CRM no de-para · useUnmappedInboundSellers · ignora quem já tem vínculo, agrupa por e-mail e conta orçamentos … |
 | `src/hooks/auth/useMfaEnforcement.test.ts` | 10 | deveExigirCadastroDeFator — guard de 2FA obrigatorio · flag desligada nao exige nada, mesmo sem fator · enquanto carrega NAO exige — dado incompleto nao pode tirar o sistema do ar · com fator verificado nao redireciona … |
@@ -5351,12 +5360,10 @@ _nenhum item encontrado_
 | `supabase/functions/semantic-index-entity/resolve-client-owner.test.ts` | 10 | resolveClientOwner devolve o dono atual da carteira · resolveClientOwner ignora carteira apagada e pega a atribuicao mais recente · resolveClientOwner devolve null quando o cliente nao esta em carteira · resolveClientOwner falha alto em erro de leitura em vez de gravar dono nulo … |
 | `tests/e2e/core-flows.spec.ts` | 10 | Fluxos centrais · com sessão real · dashboard abre no painel de indicadores, sem cair no login · vendas lista as vendas ou diz que não há nenhuma … |
 | `src/components/analytics/ABCActionableAutomations.test.ts` | 9 | buildAbcAutomations · não gera nada sem clientes · não gera nada com receita zero, mesmo havendo clientes · classe A acima do limiar de concentração vira risco … |
-| `src/components/comercial/FilaDeExcecoesDeFrete.test.tsx` | 9 | FilaDeExcecoesDeFrete · fila vazia avisa que ninguém pediu exceção · pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo · lê só as exceções de frete … |
 | `src/components/competitive/LeagueSystem.test.tsx` | 9 | LeagueSystem · não coloca vendedores sem inscrição na Liga Bronze · sem liga cadastrada não oferece botão de entrar e explica o motivo · inscreve o vendedor logado na liga de entrada ao clicar em Entrar na Liga … |
 | `src/components/conversational/coaching/coachingHelpers.test.ts` | 9 | coberturaDoScorecard · lê as dimensões medidas gravadas pela edge function · scorecard antigo, sem o campo, tem cobertura desconhecida — não 100% · aguenta factors nulo ou com tipo errado … |
 | `src/components/engagement/EmailScore/EngagementScoreTrendCard.test.tsx` | 9 | mensagemDeErro · traduz bloqueio de RLS · cai no texto genérico sem mensagem · faixaAtual … |
 | `src/components/orders/AlteracaoPedidoCard.test.tsx` | 9 | AlteracaoPedidoCard · manda só o que mudou e mostra o total novo antes de enviar · mostra até quando as áreas decidem e avisa quando passou · sem mudança, ou com quantidade apagada, não envia … |
-| `src/components/orders/PedirExcecaoComercial.test.tsx` | 9 | PedirExcecaoComercial · pedido sem exceção mostra que não há nada pedido · pedido mínimo fala em orçamento, não em pedido · grava o pedido como exceção de prazo deste pedido, pendente e no nome do usuário … |
 | `src/components/pipeline/PipelineBoard.test.tsx` | 9 | PipelineBoard — vendas ganhas na semana · mostra a contagem real de vendas ganhas nos últimos 7 dias · não exibe o indicador fixo de Pipeline Health (92.4%) · usa singular quando há uma única venda ganha … |
 | `src/components/quotes/AvaliacaoDaAlcadaDoDesconto.test.tsx` | 9 | AvaliacaoDaAlcadaDoDesconto · pede a avaliacao ao banco quando o dialogo abre com desconto · nao chama a RPC com o dialogo fechado · nao chama a RPC sem desconto nem com percentual invalido … |
 | `src/components/reporting/EmbedTokenManagerDialog.test.tsx` | 9 | EmbedTokenManagerDialog — revogar e excluir token · pede confirmacao antes de revogar o link publico · pede confirmacao antes de excluir o token e cancelar nao apaga · EmbedTokenManagerDialog — origem obrigatória (etapa 030) … |
@@ -5431,6 +5438,7 @@ _nenhum item encontrado_
 | `src/components/playbooks/PlaybookFormDialog.test.tsx` | 7 | PlaybookFormDialog — criação de playbook · salva o playbook com etapa e título e fecha o diálogo · só oferece as 4 etapas agrupadas pelo manager · sem título o Salvar fica desabilitado e nada é inserido … |
 | `src/components/products/ProductStockHistoryDialog.test.tsx` | 7 | ProductStockHistoryDialog · mostra o histórico com variação e origem · estado vazio · estado de erro com nova tentativa … |
 | `src/components/purchase-intelligence/SeasonalityHeatmap.test.ts` | 7 | multiplicadorDoPico · compara o pico com a média das células com venda · ignora células sem receita na média · arredonda para uma casa decimal … |
+| `src/components/quotes/QuoteCard.envio.test.tsx` | 7 | envio do orçamento pelo cartão · reenvia só por e-mail; o WhatsApp aparece desligado, com o motivo · rascunho não tem envio: o primeiro envio nasce no Gifts · envio abaixo do pedido mínimo, com o bloqueio ligado … |
 | `src/components/reporting/CohortAnalysesPanel.test.tsx` | 7 | CohortAnalysesPanel · lista as análises salvas · mostra o estado vazio · mostra o erro da consulta … |
 | `src/components/settings/ColaboradoresDpCard.test.tsx` | 7 | pessoas do Departamento Pessoal · sugere, mas só liga quando o administrador confirma · desligado e sem par: o botão diz que o acesso sai · sem login parecido, precisa escolher … |
 | `src/components/win-loss/BroadcastSemAssinantePanel.test.tsx` | 7 | BroadcastSemAssinantePanel · agrupa por evento e lista cada ocorrência com o motivo · filtra pela métrica do detector e pela janela padrão de 30 dias · não corta por data quando a janela é  … |
@@ -5487,8 +5495,7 @@ _nenhum item encontrado_
 | `src/components/deal-intelligence/committee/CommitteeExtractionHistory.test.tsx` | 6 | CommitteeExtractionHistory · lê committee_extraction_runs da venda, da mais recente para a mais antiga · mostra extraídos, criados, atualizados, confiança e a gravação de origem · abre a saída bruta da IA para reconferência … |
 | `src/components/deal-workspace/InspecoesDePipelineCard.test.tsx` | 6 | InspecoesDePipelineCard · lista o histórico com snapshot, variação e próximos passos · mostra o estado vazio · mostra o erro da consulta … |
 | `src/components/engagement/MoodTrackerWidget.test.tsx` | 6 | MoodTrackerWidget · mostra que está verificando, sem dizer que já registrou · sem vendedor, avisa do cadastro e não consulta nem grava · com a consulta falhando, mostra o erro e permite tentar de novo … |
-| `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
-| … +429 linhas — lista completa em `context.json` | | |
+| … +430 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -5847,7 +5854,7 @@ _nenhum item encontrado_
 | Extracted to keep the main component below the 400-LoC limit. | `src/components/clients/Client360ViewHelpers.ts` |
 | O bloco de totais mostrava "Subtotal Bruto", "Desconto de | `src/components/clients/OrderDetailsDialog.tsx` |
 | carregam apenas a média, e só das três piores métricas de cada vendedor. | `src/components/coaching/opportunities/CoachingTeamBenchmarksCard.tsx` |
-| * Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */ | `src/components/comercial/FilaDeExcecoesDeFrete.tsx` |
+| * Orçamento, cliente e valor a que a exceção se refere (só existe em pedido mínimo). */ | `src/components/comercial/FilaDeExcecoesDeFrete.tsx` |
 | trilha: aprovar ou recusar uma exceção de prazo não deixava rastro visível de quem | `src/components/comercial/HistoricoDaExcecao.tsx` |
 | * Market Intel da Arena: mostra apenas dados reais de concorrentes | `src/components/competitive/FeatureComparison.tsx` |
 | objecao, inclusive prazo e concorrencia (N006 da auditoria de 05/12). | `src/components/conversational/NeuralSentimentTimeline.tsx` |
@@ -5868,6 +5875,7 @@ _nenhum item encontrado_
 | * Quando a tela PODE celebrar — e quando não pode. | `src/components/gamification/decidirCelebracao.ts` |
 | `payload.old` **somente a chave primária** — `total_xp` vem `undefined`. | `src/components/gamification/decidirCelebracao.ts` |
 | * Mesma regra de falha fechada do level-up: sem o valor antigo (REPLICA | `src/components/gamification/decidirCelebracao.ts` |
+| * Coordenação sem o menu de gestão: a fila de pedido abaixo do mínimo. */ | `src/components/layout/sidebar/sidebarMenuData.ts` |
 | * Criar e editar regra de roteamento de lead. | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | Sem regra, `auto_assign_lead` não tem o que aplicar e o roteamento | `src/components/lead-routing/RoutingRuleDialog.tsx` |
 | valor fá-la-ia levantar "Estratégia de regra não suportada". | `src/components/lead-routing/RoutingRuleDialog.tsx` |
@@ -5906,6 +5914,7 @@ _nenhum item encontrado_
 | domain-boundary-ok: mesmo pedido de exceção que o pedido já usa para frete e prazo. | `src/components/quotes/ExcecaoDePedidoMinimo.tsx` |
 | * Orçamento abaixo do pedido mínimo: diz a regra e, quando ela barra, abre o pedido de | `src/components/quotes/ExcecaoDePedidoMinimo.tsx` |
 | * Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */ | `src/components/quotes/QuoteCard.tsx` |
+| Barrado pelo mínimo: o banco já abriu a solicitação. | `src/components/quotes/QuoteCard.tsx` |
 | Aparece somente se houver eventos. Posicionado no rodapé, acima do MiniMap. | `src/components/race/BroadcastOverlay.tsx` |
 | * Limite máximo (em fração) para exibir o badge — padrão 5%. */ | `src/components/race/LeaderGapIndicator.tsx` |
 | * Nome do piloto em pit (mostra apenas o primeiro). */ | `src/components/race/PitLane.tsx` |
@@ -5996,6 +6005,7 @@ _nenhum item encontrado_
 | sem limite, o teto de 1000 linhas do PostgREST truncava silencioso. | `src/hooks/useQuotes.ts` |
 | Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no | `src/hooks/useQuotes.ts` |
 | a negócio SEMPRE terminava em erro vermelho na tela — embora a | `src/hooks/useQuotes.ts` |
+| * Abaixo do mínimo: a solicitação foi aberta e nada foi convertido. */ | `src/hooks/useQuotes.ts` |
 | A função no banco cuida de: lock, idempotência, autorização, validação | `src/hooks/useQuotes.ts` |
 | Hook para gerenciar configurações de rate limit | `src/hooks/useRateLimit.ts` |
 | Hook para logs de rate limit | `src/hooks/useRateLimit.ts` |
@@ -6018,6 +6028,7 @@ _nenhum item encontrado_
 | O cache de módulo não expira sozinho: no logout/troca de conta a | `src/hooks/useUnreadNotificationsCount.ts` |
 | A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só | `src/hooks/useUserRoles.ts` |
 | Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada. | `src/hooks/useUserRoles.ts` |
+| Coordenação do Financeiro: só decide pedido abaixo do mínimo. | `src/hooks/useUserRoles.ts` |
 | Falha de listagem não pode parecer "nenhuma passkey" — expõe erro. | `src/hooks/useWebAuthn.ts` |
 | verifyOtp falhando não pode ser tratado como login bem-sucedido. | `src/hooks/useWebAuthn.ts` |
 | * Antes da migration 20261208210000 os nove eventos de negócio oferecidos na | `src/hooks/useWebhookOutbox.ts` |
@@ -6058,7 +6069,7 @@ _nenhum item encontrado_
 | orcamento, prazo de 2h uteis, registro append-only) nao e reimplementada aqui. | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | * Linha em vigor ou agendada. `vigente` segue a regra do banco (CURRENT_DATE, UTC). */ | `src/hooks/comercial/useAlcadaDesconto.ts` |
 | Sem linha de volta nao houve encerramento — o toast nao pode dizer que houve. | `src/hooks/comercial/useAlcadaDesconto.ts` |
-| `valor_referencia` só existe em pedido mínimo: as outras filas não dependem dela. | `src/hooks/comercial/useComercialPoliticas.ts` |
+| * Só na fila de pedido mínimo, que vem de `pedido_minimo_fila`. */ | `src/hooks/comercial/useComercialPoliticas.ts` |
 | * Validade da proposta e pedido mínimo em vigor. Quem cobra a regra é o banco. */ | `src/hooks/comercial/useParametroOrcamento.ts` |
 | pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger | `src/hooks/comercial/usePedirExcecaoComercial.ts` |
 | * `prazo` e `frete` nascem de um pedido; `pedido_minimo`, de um orçamento em rascunho. */ | `src/hooks/comercial/usePedirExcecaoComercial.ts` |
@@ -6099,8 +6110,4 @@ _nenhum item encontrado_
 | Falha de leitura não pode virar "sem liga" nem "0 badges". | `src/hooks/gamification/useGamifiedProfile.ts` |
 | * Vendedores inscritos: liga com gente não pode ser apagada (o banco recusa). */ | `src/hooks/gamification/useLeagues.ts` |
 | RLS bloqueia sem erro: 0 linhas afetadas = sem permissão. | `src/hooks/gamification/useWeeklyChallenges.ts` |
-| na semana em que o negocio nasceu. | `src/hooks/gamification/useWeeklyRanking.ts` |
-| última compra, qual é o intervalo médio dele e qual limite disparou o alerta. | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
-| navegador. Pedir `*` faria a consulta falhar por permissão. | `src/hooks/multichannel/useChannelCredentials.ts` |
-| `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
-| … +752 linhas — lista completa em `context.json` | |
+| … +758 linhas — lista completa em `context.json` | |

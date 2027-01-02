@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
+  "sha": "58cab963272657f1eae22447b7bd11d6b1a906ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 13:24 UTC",
-  "files_total": 5357,
-  "code_files": 4887,
-  "code_lines": 709412
+  "generated_at": "2027-01-02 14:04 UTC",
+  "files_total": 5364,
+  "code_files": 4894,
+  "code_lines": 711141
  },
  "version": "1.3.2",
- "facts_hash": "2937cfbfc72a57d3",
+ "facts_hash": "510fbe392ec603f0",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1870,
-   ".ts": 1685,
-   ".sql": 1227,
+   ".tsx": 1871,
+   ".ts": 1686,
+   ".sql": 1232,
    ".mjs": 94,
    ".js": 6,
    ".py": 6,
@@ -60138,13 +60138,13 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
+    "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; v_vend_carteira uuid; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento n?o encontrado' USING ERRCODE = 'P0002'; END IF; SELECT cp.salesperson_id INTO v_vend_ca …",
     "raises": [
      "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-     "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+     "[QUOTE_NOT_FOUND] Orçamento n?o encontrado",
      "[FORBIDDEN] Você não tem permissão para converter este orçamento",
      "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
      "[INVALID_TOTAL] Valor total do orçamento inválido",
@@ -60153,6 +60153,7 @@
     ],
     "tables": [
      "audit_logs",
+     "client_portfolio",
      "edge_call_failures",
      "order_items",
      "orders",
@@ -60170,7 +60171,8 @@
      "v_quote",
      "v_sale_id",
      "v_sale_status",
-     "v_territory_id"
+     "v_territory_id",
+     "v_vend_carteira"
     ]
    },
    "backfill_orders_conversion_seq": {
@@ -65461,7 +65463,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_param record; v_valor numeric := private.valor_em_reais(NEW.total_value, NEW.currency, NEW.exchange_rate); v_antes numeric; BEGIN IF auth.uid() IS NULL OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won', 'converted') THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' THEN v_antes := private.valor_em_reais(OLD.total_value, OLD.currency, OLD.exchange_rate); IF NEW.status IS NOT DISTINCT FROM OLD.status AND v_valor = v_antes THEN RETURN NEW; END IF; IF NEW.status = 'converted' AND OLD.status IN ('approved', 'accepted', 'won', 'converted') AND v_valor >= v_antes THEN RETURN NEW; END IF; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); IF v_param.ped …",
@@ -65478,7 +65480,7 @@
     "args": "p_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_q public.quotes%ROWTYPE; v_param record; v_valor numeric; v_abaixo boolean; v_bloqueado boolean; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_teto date; BEGIN SELECT * INTO v_q FROM public.quotes WHERE id = p_quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'orcamento_nao_encontrado' USING ERRCODE = 'P0002'; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); v_valor := private.valor_em_reais(v_q.total_value, v_q.currency, v_q.exchange_rate); v_abaixo := v_valor < v_param.pedido_minimo; v_bloqueado := v_abaixo AND v_param.pedido_minimo_modo = 'bloquear' AND NOT private.pedido_minimo_liberado(p_quote_id, v_valor); IF v_q.statu …",
@@ -65810,7 +65812,7 @@
     "args": "p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb",
     "returns": "void",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata) SELECT DISTINCT r.user_id, 'excecao_pedido_minimo', p_titulo, p_texto, 'approval', 'high', p_url, p_rotulo, p_metadata FROM public.user_roles r WHERE r.user_id IS DISTINCT FROM p_menos AND (r.role::text = 'coordenador_comercial' OR (r.role::text IN ('admin', 'manager') AND NOT EXISTS (SELECT 1 FROM public.user_roles c WHERE c.role::text = 'coordenador_comercial' AND c.user_id IS DISTINCT FROM p_menos)))",
@@ -65825,7 +65827,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_q public.quotes%ROWTYPE; BEGIN IF TG_OP = 'UPDATE' THEN IF 'pedido_minimo' NOT IN (OLD.tipo, NEW.tipo) THEN RETURN NEW; END IF; IF (NEW.tipo, NEW.referencia_id, NEW.valor_referencia, NEW.solicitado_por) IS DISTINCT FROM (OLD.tipo, OLD.referencia_id, OLD.valor_referencia, OLD.solicitado_por) THEN RAISE EXCEPTION '[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.' USING ERRCODE = 'check_violation'; END IF; IF NEW.decisao IS DISTINCT FROM OLD.decisao AND OLD.solicitado_por = auth.uid() THEN RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.' USING ERRCODE = '42501'; END IF; RETURN NEW; END IF; IF NEW.tipo <> 'pedido_minimo' THE …",
@@ -65864,7 +65866,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered']; v_param record; v_moeda text; v_taxa numeric; v_valor numeric; v_texto text; BEGIN IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN RETURN NEW; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); SELECT q.currency, q.exchange_rate INTO v_moeda, v_taxa FROM public.quotes q WHERE q.id = NEW.quote_id; v_valor := private.valor_em_reais(NEW.total, v_moeda, v_taxa); IF v_param.pedido_minimo IS NULL OR v_valor >= v_param.pedido_minimo OR private.pedido_minimo_liberado(NEW …",
@@ -65892,10 +65894,10 @@
     ]
    },
    "comercial_parametro_orcamento_definir": {
-    "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text DEFAULT NULL::text, p_alteracao_aprovacao_horas integer DEFAULT NULL::integer, p_alteracao_aprovacao_modo tex …",
+    "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text DEFAULT NULL, p_alteracao_aprovacao_horas integer DEFAULT NULL, p_alteracao_aprovacao_modo text DEFAULT NULL",
     "returns": "void",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; INSERT INTO public.comercial_parametro_orcamento (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por, alteracao_aprovacao_horas, alteracao_aprovacao_modo) SELECT p_validade_dias, p_pedido_minimo, p_pedido_minimo_modo, NULLIF(btrim(COALESCE(p_motivo, '')), ''), auth.uid(), COALESCE(p_alteracao_aprovacao_horas, v.alteracao_aprovacao_horas, 4), COALESCE(p_alteracao_aprovacao_modo, v.alteracao_aprovacao_modo, 'avisar') FROM (SELECT 1) um LEFT JOIN public.comercial_param …",
@@ -69386,6 +69388,33 @@
      "orders"
     ]
    },
+   "pendentes": {
+    "args": "n int",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(n) AND decisao IS NULL",
+    "raises": [],
+    "tables": [
+     "comercial_excecao"
+    ]
+   },
+   "decidir": {
+    "args": "n int, d text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "WITH u AS (UPDATE public.comercial_excecao SET decisao = d WHERE referencia_id = pg_temp.q(n) AND tipo = 'pedido_minimo' AND decisao IS NULL RETURNING 1) SELECT count(*) FROM u",
+    "raises": [],
+    "tables": [
+     "comercial_excecao",
+     "u"
+    ]
+   },
    "produz": {
     "args": "n int, extra text DEFAULT ''",
     "returns": "text",
@@ -70099,7 +70128,8 @@
     "admin",
     "manager",
     "salesperson",
-    "coordenador_comercial"
+    "coordenador_comercial",
+    "coordenador_financeiro"
    ],
    "sales_league": [
     "bronze",
@@ -87917,6 +87947,8 @@
    "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
    "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
    "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+   "supabase/migrations/20270433000000_papel_coordenador_financeiro.sql",
+   "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87972,6 +88004,7 @@
    "supabase/tests/descartavel/orcamento_em_reais_e_convertido.sql",
    "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
    "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
+   "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
    "supabase/tests/descartavel/sete_motivos_de_perda.sql",
    "supabase/tests/descartavel/sinal_e_modo_fiscal_travam.sql",
    "supabase/tests/descartavel/sinal_pago_do_financeiro_libera.sql",
@@ -88081,6 +88114,8 @@
    "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
    "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
+   "supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql",
+   "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -104441,6 +104476,126 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.pedido_minimo_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.pedido_minimo_avisar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_excecao_pedido_minimo_confere",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_orders_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orcamento_preparar_envio",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "orcamento_preparar_envio",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_parametro_orcamento_definir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_parametro_orcamento_definir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_convert_quote_to_sale",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_convert_quote_to_sale",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -120121,6 +120276,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pedido_pode_produzir",
     "objkind": "function",
     "roles": "authenticated",
@@ -120226,6 +120389,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -122432,6 +122611,14 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "all",
     "object": "resposta",
     "objkind": "table",
@@ -123080,36 +123267,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "tg_order_items_guarda_formalizado",
     "msg": "[PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.",
     "src": "supabase/schema.sql"
@@ -123127,11 +123284,6 @@
    {
     "function": "tg_orders_guarda_formalizado",
     "msg": "[PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_orders_pedido_minimo",
-    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.",
     "src": "supabase/schema.sql"
    },
    {
@@ -123162,11 +123314,6 @@
    {
     "function": "tg_quotes_motivo_de_perda_da_lista",
     "msg": "[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_quotes_pedido_minimo",
-    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.",
     "src": "supabase/schema.sql"
    },
    {
@@ -123885,16 +124032,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "comercial_parametro_orcamento_definir",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "comercial_parametro_orcamento_definir",
-    "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "comercial_politica_nova_versao",
     "msg": "somente_coordenador_comercial_edita",
     "src": "supabase/schema.sql"
@@ -124595,11 +124732,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "orcamento_preparar_envio",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "orcamento_registrar_mudanca",
     "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
     "src": "supabase/schema.sql"
@@ -124812,6 +124944,11 @@
    {
     "function": "pedido_item_definir_gravacao",
     "msg": "[JA_COMPRADO] O item ja foi comprado: quem grava nao muda mais aqui.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_minimo_fila",
+    "msg": "not_authorized",
     "src": "supabase/schema.sql"
    },
    {
@@ -125545,41 +125682,6 @@
     "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
    },
    {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
     "function": "sinal_tratar_evento",
     "msg": "evento % nao esta na caixa de entrada",
     "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
@@ -125608,6 +125710,96 @@
     "function": "pedido_envio_parcial_solicitar",
     "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
     "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_quotes_pedido_minimo",
+    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "orcamento_preparar_envio",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_orders_pedido_minimo",
+    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento n?o encontrado",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "comercial_parametro_orcamento_definir",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "comercial_parametro_orcamento_definir",
+    "msg": "not_authorized",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
    }
   ],
   "seed": [
@@ -130430,7 +130622,7 @@
      "record_failed_login_attempt",
      "record_successful_login_attempt"
     ],
-    "deps_count": 60
+    "deps_count": 61
    },
    {
     "path": "",
@@ -131951,29 +132143,43 @@
     "file": "src/pages/PoliticaFrete.tsx",
     "component": "PoliticaFrete",
     "tables_transitive": [
+     "blocked_ips",
      "comercial_excecao",
      "comercial_excecao_historico",
      "comercial_periodo_pico",
      "comercial_politica",
      "comercial_politica_avaliacao",
      "comercial_politica_versao",
+     "ip_whitelist",
+     "known_devices",
+     "login_attempts",
      "pedido_envio_parcial",
+     "rate_limit_logs",
      "salespeople",
-     "tabela"
+     "tabela",
+     "user_roles"
     ],
-    "invokes_transitive": [],
+    "invokes_transitive": [
+     "ip-gate",
+     "registrar-dispositivo-login"
+    ],
     "rpc_transitive": [
      "comercial_politica_nova_versao",
      "comercial_politica_publicar",
      "frete_politica_simular",
+     "is_ip_blocked",
+     "is_ip_whitelisted",
      "pedido_envio_parcial_cancelar",
      "pedido_envio_parcial_decidir",
      "pedido_envio_parcial_fila",
      "pedido_envio_parcial_solicitar",
+     "pedido_minimo_fila",
      "prazo_politica_simular",
-     "prazo_pontualidade_painel"
+     "prazo_pontualidade_painel",
+     "record_failed_login_attempt",
+     "record_successful_login_attempt"
     ],
-    "deps_count": 19
+    "deps_count": 28
    },
    {
     "path": "",
@@ -131999,6 +132205,7 @@
      "pedido_envio_parcial_decidir",
      "pedido_envio_parcial_fila",
      "pedido_envio_parcial_solicitar",
+     "pedido_minimo_fila",
      "prazo_politica_simular",
      "prazo_pontualidade_painel"
     ],
@@ -133152,7 +133359,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 65
+    "deps_count": 66
    },
    {
     "path": "/agenda",
@@ -134908,7 +135115,7 @@
      "record_successful_login_attempt",
      "register_quote_client_approval"
     ],
-    "deps_count": 80
+    "deps_count": 81
    },
    {
     "path": "/perfil-gamer",
@@ -140891,7 +141098,7 @@
    },
    {
     "path": "/admin/regras-do-orcamento",
-    "component": "ComercialApprover",
+    "component": "FilaDoPedidoMinimo",
     "guard": "",
     "roles": [],
     "file": "src/routes/AppRoutes.tsx"
@@ -143529,6 +143736,10 @@
    {
     "name": "usePedirExcecaoComercial",
     "file": "src/hooks/comercial/usePedirExcecaoComercial.ts"
+   },
+   {
+    "name": "useSituacaoDoPedidoMinimo",
+    "file": "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts"
    },
    {
     "name": "useAnalyzeConversation",
@@ -147339,6 +147550,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ]
@@ -147687,7 +147902,7 @@
   {
    "module": "src/components",
    "files": 1635,
-   "lines": 245455,
+   "lines": 245735,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -148035,8 +148250,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 800,
-   "lines": 95961,
+   "files": 801,
+   "lines": 96057,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -148604,7 +148819,7 @@
   {
    "module": "src/lib",
    "files": 184,
-   "lines": 19624,
+   "lines": 19642,
    "tables": [
     "daily_metrics",
     "error_logs",
@@ -148778,8 +148993,8 @@
   },
   {
    "module": "src/pages",
-   "files": 260,
-   "lines": 60420,
+   "files": 261,
+   "lines": 60472,
    "tables": [
     "achievements",
     "activities",
@@ -148979,7 +149194,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2206,
+   "lines": 2216,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -149589,8 +149804,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1059,
-   "lines": 115362,
+   "files": 1061,
+   "lines": 116002,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -149707,8 +149922,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 123,
-   "lines": 14169,
+   "files": 124,
+   "lines": 14324,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -149799,8 +150014,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 34,
-   "lines": 2996,
+   "files": 36,
+   "lines": 3474,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -149840,7 +150055,9 @@
     "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
     "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
     "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
-    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql"
+    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
+    "supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql",
+    "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
    ]
   },
   {
@@ -151106,14 +151323,12 @@
     ]
    },
    "comercial_excecao": {
-    "ref": [
-     "src/hooks/comercial/useComercialPoliticas.ts"
+    "select": [
+     "src/hooks/comercial/useComercialPoliticas.ts",
+     "src/hooks/comercial/usePedirExcecaoComercial.ts"
     ],
     "update": [
      "src/hooks/comercial/useComercialPoliticas.ts"
-    ],
-    "select": [
-     "src/hooks/comercial/usePedirExcecaoComercial.ts"
     ],
     "insert": [
      "src/hooks/comercial/usePedirExcecaoComercial.ts"
@@ -159828,6 +160043,9 @@
    "pedido_item_definir_gravacao": [
     "src/hooks/orders/useQuemGrava.ts"
    ],
+   "pedido_minimo_fila": [
+    "src/hooks/comercial/useComercialPoliticas.ts"
+   ],
    "pedido_quem_grava": [
     "src/hooks/orders/useQuemGrava.ts"
    ],
@@ -163063,7 +163281,7 @@
    {
     "file": "src/hooks/useUserRoles.ts",
     "name": "AppRole",
-    "values": "admin | manager | coordenador_comercial | salesperson"
+    "values": "admin | manager | coordenador_comercial | coordenador_financeiro | salesperson"
    },
    {
     "file": "src/hooks/useWebhookOutbox.ts",
@@ -167797,7 +168015,7 @@
    },
    {
     "file": "src/pages/admin/RegrasDoOrcamento.tsx",
-    "msg": ">\n            <p className="
+    "msg": ">\n                <p className="
    },
    {
     "file": "src/pages/admin/WebhookAlertSettingsPage.tsx",
@@ -169503,6 +169721,10 @@
    },
    {
     "file": "src/hooks/useUserRoles.ts",
+    "value": "coordenador_financeiro"
+   },
+   {
+    "file": "src/hooks/useUserRoles.ts",
     "value": "hybrid"
    },
    {
@@ -169746,11 +169968,19 @@
     "value": "admin"
    },
    {
+    "file": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+    "value": "admin"
+   },
+   {
     "file": "supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql",
     "value": "admin"
    },
    {
     "file": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    "value": "admin"
+   },
+   {
+    "file": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "value": "admin"
    }
   ],
@@ -169933,7 +170163,7 @@
    },
    {
     "file": "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
-    "text": "* Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */"
+    "text": "* Orçamento, cliente e valor a que a exceção se refere (só existe em pedido mínimo). */"
    },
    {
     "file": "src/components/comercial/HistoricoDaExcecao.tsx",
@@ -170014,6 +170244,10 @@
    {
     "file": "src/components/gamification/decidirCelebracao.ts",
     "text": "* Mesma regra de falha fechada do level-up: sem o valor antigo (REPLICA"
+   },
+   {
+    "file": "src/components/layout/sidebar/sidebarMenuData.ts",
+    "text": "* Coordenação sem o menu de gestão: a fila de pedido abaixo do mínimo. */"
    },
    {
     "file": "src/components/lead-routing/RoutingRuleDialog.tsx",
@@ -170166,6 +170400,10 @@
    {
     "file": "src/components/quotes/QuoteCard.tsx",
     "text": "* Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.tsx",
+    "text": "Barrado pelo mínimo: o banco já abriu a solicitação."
    },
    {
     "file": "src/components/race/BroadcastOverlay.tsx",
@@ -170529,6 +170767,10 @@
    },
    {
     "file": "src/hooks/useQuotes.ts",
+    "text": "* Abaixo do mínimo: a solicitação foi aberta e nada foi convertido. */"
+   },
+   {
+    "file": "src/hooks/useQuotes.ts",
     "text": "A função no banco cuida de: lock, idempotência, autorização, validação"
    },
    {
@@ -170614,6 +170856,10 @@
    {
     "file": "src/hooks/useUserRoles.ts",
     "text": "Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada."
+   },
+   {
+    "file": "src/hooks/useUserRoles.ts",
+    "text": "Coordenação do Financeiro: só decide pedido abaixo do mínimo."
    },
    {
     "file": "src/hooks/useWebAuthn.ts",
@@ -170777,7 +171023,7 @@
    },
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
-    "text": "`valor_referencia` só existe em pedido mínimo: as outras filas não dependem dela."
+    "text": "* Só na fila de pedido mínimo, que vem de `pedido_minimo_fila`. */"
    },
    {
     "file": "src/hooks/comercial/useParametroOrcamento.ts",
@@ -171513,6 +171759,10 @@
    },
    {
     "file": "src/lib/quotes/regrasDoOrcamento.ts",
+    "text": "* O que a tela diz enquanto o pedido abaixo do mínimo não tem decisão. */"
+   },
+   {
+    "file": "src/lib/quotes/regrasDoOrcamento.ts",
     "text": "* Aviso de pedido mínimo, ou null quando o valor já atende. Outra moeda só é"
    },
    {
@@ -171814,6 +172064,10 @@
    {
     "file": "src/routes/AppRoutes.tsx",
     "text": "Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto)."
+   },
+   {
+    "file": "src/routes/AppRoutes.tsx",
+    "text": "Regras do orçamento: quem gere a regra e a Coordenação do Financeiro, que decide a fila."
    },
    {
     "file": "src/services/biService.ts",
@@ -202773,6 +203027,18 @@
     "kind": "compara"
    },
    {
+    "file": "src/components/orders/PedirExcecaoComercial.tsx",
+    "field": "tipo",
+    "value": "pedido_minimo",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/orders/PedirExcecaoComercial.tsx",
+    "field": "tipo",
+    "value": "pedido_minimo",
+    "kind": "compara"
+   },
+   {
     "file": "src/components/orders/orderHelpers.ts",
     "field": "status",
     "value": "cancelled",
@@ -203368,8 +203634,32 @@
    },
    {
     "file": "src/components/quotes/QuoteCard.tsx",
+    "field": "situacao",
+    "value": "esperando",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.tsx",
+    "field": "situacao",
+    "value": "pedir",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.tsx",
     "field": "status",
     "value": "sent",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "field": "situacao",
+    "value": "pedir",
+    "kind": "compara"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "field": "situacao",
+    "value": "esperando",
     "kind": "compara"
    },
    {
@@ -205557,6 +205847,12 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/useUserRoles.ts",
+    "field": "role",
+    "value": "coordenador_financeiro",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/useWebhookOutbox.ts",
     "field": "status",
     "value": "delivered",
@@ -206117,11 +206413,23 @@
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
     "field": "tipo",
+    "value": "pedido_minimo",
+    "kind": "escreve"
+   },
+   {
+    "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "field": "tipo",
     "value": "frete",
     "kind": "escreve"
    },
    {
     "file": "src/hooks/comercial/useComercialPoliticas.ts",
+    "field": "tipo",
+    "value": "pedido_minimo",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/comercial/usePedirExcecaoComercial.ts",
     "field": "tipo",
     "value": "pedido_minimo",
     "kind": "compara"
@@ -216593,6 +216901,12 @@
     "body": "const porCliente = new Map<string, number>(); for (const v of vendas) { const k = chaveDoCliente(v); if (!k) continue; porCliente.set(k, (porCliente.get(k) ?? 0) + 1); } const compradores = porCliente.size; const recorrentes = [...porCliente.values()].filter(n => n >= 2).length; return { compradores, recorrentes, percentual: compradores > 0 ? Math.round((recorrentes / compradores) * 100) : null, };"
    },
    {
+    "file": "src/components/quotes/QuoteDetailDialog.tsx",
+    "name": "converter",
+    "params": "",
+    "body": "const situacao = await situacaoNoMinimo(quote); if (situacao === 'pedir') setPedindoAutorizacao(true); else if (situacao === 'esperando') toast.info(ESPERANDO_AUTORIZACAO); else { convertToSale.mutate(quote.id, { onSuccess: r => { if (!r.aguardando_autorizacao) onOpenChange(false); }, }); }"
+   },
+   {
     "file": "src/components/quotes/ValorEmEspera.tsx",
     "name": "ValorEmEspera",
     "params": "{ espera }: { espera: AprovacaoEmEspera }",
@@ -224100,7 +224414,15 @@
    },
    {
     "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
-    "name": "pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo"
+    "name": "pedido mínimo: quem decide vê orçamento, cliente, valor, motivo e os dois botões"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "pedido mínimo: a Coordenação do Financeiro decide sem link para o que não abre"
+   },
+   {
+    "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+    "name": "pedido mínimo: quem não decide vê que está esperando, sem botão"
    },
    {
     "file": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
@@ -226219,6 +226541,10 @@
     "name": "no modo frete grava tipo frete e troca os rótulos da tela"
    },
    {
+    "file": "src/components/orders/PedirExcecaoComercial.test.tsx",
+    "name": "pedido mínimo sem decisão diz quem pode autorizar"
+   },
+   {
     "file": "src/components/orders/QuemGrava.test.tsx",
     "name": "quem grava o item"
    },
@@ -227095,6 +227421,22 @@
     "name": "rascunho não tem envio: o primeiro envio nasce no Gifts"
    },
    {
+    "file": "src/components/quotes/QuoteCard.envio.test.tsx",
+    "name": "envio abaixo do pedido mínimo, com o bloqueio ligado"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.envio.test.tsx",
+    "name": "sem solicitação: abre o orçamento para pedir e não envia"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.envio.test.tsx",
+    "name": "esperando decisão: diz quem decide e não envia"
+   },
+   {
+    "file": "src/components/quotes/QuoteCard.envio.test.tsx",
+    "name": "autorizado: envia"
+   },
+   {
     "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
     "name": "QuoteDetailDialog — botão PDF Original"
    },
@@ -227133,6 +227475,18 @@
    {
     "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
     "name": "cala fora do rascunho, onde o orçamento já passou pela trava"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "QuoteDetailDialog — converter abaixo do pedido mínimo"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "sem solicitação: pede o motivo e não converte"
+   },
+   {
+    "file": "src/components/quotes/QuoteDetailDialog.test.tsx",
+    "name": "liberado: chama a conversão, e o banco é quem confere"
    },
    {
     "file": "src/components/quotes/RegistrarAprovacaoDialog.test.tsx",
@@ -238921,6 +239275,18 @@
    {
     "file": "src/pages/admin/AlcadaDesconto.test.tsx",
     "name": "mostra a temporária, usa seu percentual e não oferece encerrar o que o banco recusa"
+   },
+   {
+    "file": "src/pages/admin/RegrasDoOrcamento.test.tsx",
+    "name": "RegrasDoOrcamento"
+   },
+   {
+    "file": "src/pages/admin/RegrasDoOrcamento.test.tsx",
+    "name": "Coordenação do Financeiro: só a fila, sem regra nem histórico"
+   },
+   {
+    "file": "src/pages/admin/RegrasDoOrcamento.test.tsx",
+    "name": "quem gere a regra continua vendo o histórico junto da fila"
    },
    {
     "file": "src/pages/admin/WebhooksDeadLettersAdmin.test.tsx",
@@ -263559,13 +263925,13 @@
     "args": "_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
-    "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002'; END IF; IF v_quote.status = 'converted' AND v_quote.sale_id IS NOT NU …",
+    "body": "DECLARE v_quote public.quotes%ROWTYPE; v_sale_id uuid; v_order_id uuid; v_caller uuid := auth.uid(); v_is_admin boolean; v_caller_sp uuid; v_item_count int; v_items_total numeric(15,2); v_product_desc text; v_order_number text; v_attempts int := 0; v_reused_order boolean := false; v_territory_id uuid; v_sale_status text; v_vend_carteira uuid; BEGIN IF v_caller IS NULL THEN RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501'; END IF; SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento n?o encontrado' USING ERRCODE = 'P0002'; END IF; SELECT cp.salesperson_id INTO v_vend_ca …",
     "raises": [
      "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-     "[QUOTE_NOT_FOUND] Orçamento não encontrado",
+     "[QUOTE_NOT_FOUND] Orçamento n?o encontrado",
      "[FORBIDDEN] Você não tem permissão para converter este orçamento",
      "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
      "[INVALID_TOTAL] Valor total do orçamento inválido",
@@ -263574,6 +263940,7 @@
     ],
     "tables": [
      "audit_logs",
+     "client_portfolio",
      "edge_call_failures",
      "order_items",
      "orders",
@@ -263591,7 +263958,8 @@
      "v_quote",
      "v_sale_id",
      "v_sale_status",
-     "v_territory_id"
+     "v_territory_id",
+     "v_vend_carteira"
     ]
    },
    "backfill_orders_conversion_seq": {
@@ -268882,7 +269250,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_param record; v_valor numeric := private.valor_em_reais(NEW.total_value, NEW.currency, NEW.exchange_rate); v_antes numeric; BEGIN IF auth.uid() IS NULL OR NEW.status NOT IN ('sent', 'approved', 'accepted', 'won', 'converted') THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' THEN v_antes := private.valor_em_reais(OLD.total_value, OLD.currency, OLD.exchange_rate); IF NEW.status IS NOT DISTINCT FROM OLD.status AND v_valor = v_antes THEN RETURN NEW; END IF; IF NEW.status = 'converted' AND OLD.status IN ('approved', 'accepted', 'won', 'converted') AND v_valor >= v_antes THEN RETURN NEW; END IF; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); IF v_param.ped …",
@@ -268899,7 +269267,7 @@
     "args": "p_quote_id uuid",
     "returns": "jsonb",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_q public.quotes%ROWTYPE; v_param record; v_valor numeric; v_abaixo boolean; v_bloqueado boolean; v_hoje date := (now() AT TIME ZONE 'America/Sao_Paulo')::date; v_teto date; BEGIN SELECT * INTO v_q FROM public.quotes WHERE id = p_quote_id FOR UPDATE; IF NOT FOUND THEN RAISE EXCEPTION 'orcamento_nao_encontrado' USING ERRCODE = 'P0002'; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); v_valor := private.valor_em_reais(v_q.total_value, v_q.currency, v_q.exchange_rate); v_abaixo := v_valor < v_param.pedido_minimo; v_bloqueado := v_abaixo AND v_param.pedido_minimo_modo = 'bloquear' AND NOT private.pedido_minimo_liberado(p_quote_id, v_valor); IF v_q.statu …",
@@ -269231,7 +269599,7 @@
     "args": "p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb",
     "returns": "void",
     "lang": "sql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata) SELECT DISTINCT r.user_id, 'excecao_pedido_minimo', p_titulo, p_texto, 'approval', 'high', p_url, p_rotulo, p_metadata FROM public.user_roles r WHERE r.user_id IS DISTINCT FROM p_menos AND (r.role::text = 'coordenador_comercial' OR (r.role::text IN ('admin', 'manager') AND NOT EXISTS (SELECT 1 FROM public.user_roles c WHERE c.role::text = 'coordenador_comercial' AND c.user_id IS DISTINCT FROM p_menos)))",
@@ -269246,7 +269614,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE v_q public.quotes%ROWTYPE; BEGIN IF TG_OP = 'UPDATE' THEN IF 'pedido_minimo' NOT IN (OLD.tipo, NEW.tipo) THEN RETURN NEW; END IF; IF (NEW.tipo, NEW.referencia_id, NEW.valor_referencia, NEW.solicitado_por) IS DISTINCT FROM (OLD.tipo, OLD.referencia_id, OLD.valor_referencia, OLD.solicitado_por) THEN RAISE EXCEPTION '[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.' USING ERRCODE = 'check_violation'; END IF; IF NEW.decisao IS DISTINCT FROM OLD.decisao AND OLD.solicitado_por = auth.uid() THEN RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.' USING ERRCODE = '42501'; END IF; RETURN NEW; END IF; IF NEW.tipo <> 'pedido_minimo' THE …",
@@ -269285,7 +269653,7 @@
     "args": "",
     "returns": "trigger",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "DECLARE c_formalizado constant text[] := ARRAY['confirmed', 'preparing', 'shipped', 'delivered']; v_param record; v_moeda text; v_taxa numeric; v_valor numeric; v_texto text; BEGIN IF NEW.status IS NULL OR NOT (NEW.status = ANY (c_formalizado)) THEN RETURN NEW; END IF; IF TG_OP = 'UPDATE' AND OLD.status = ANY (c_formalizado) THEN RETURN NEW; END IF; SELECT * INTO v_param FROM public.comercial_parametro_orcamento_vigente(); SELECT q.currency, q.exchange_rate INTO v_moeda, v_taxa FROM public.quotes q WHERE q.id = NEW.quote_id; v_valor := private.valor_em_reais(NEW.total, v_moeda, v_taxa); IF v_param.pedido_minimo IS NULL OR v_valor >= v_param.pedido_minimo OR private.pedido_minimo_liberado(NEW …",
@@ -269313,10 +269681,10 @@
     ]
    },
    "comercial_parametro_orcamento_definir": {
-    "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text DEFAULT NULL::text, p_alteracao_aprovacao_horas integer DEFAULT NULL::integer, p_alteracao_aprovacao_modo tex …",
+    "args": "p_validade_dias integer, p_pedido_minimo numeric, p_pedido_minimo_modo text, p_motivo text DEFAULT NULL, p_alteracao_aprovacao_horas integer DEFAULT NULL, p_alteracao_aprovacao_modo text DEFAULT NULL",
     "returns": "void",
     "lang": "plpgsql",
-    "src": "supabase/schema.sql",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
     "security_definer": true,
     "search_path": true,
     "body": "BEGIN IF auth.uid() IS NULL THEN RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000'; END IF; IF NOT public.pode_aprovar_comercial() THEN RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501'; END IF; INSERT INTO public.comercial_parametro_orcamento (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por, alteracao_aprovacao_horas, alteracao_aprovacao_modo) SELECT p_validade_dias, p_pedido_minimo, p_pedido_minimo_modo, NULLIF(btrim(COALESCE(p_motivo, '')), ''), auth.uid(), COALESCE(p_alteracao_aprovacao_horas, v.alteracao_aprovacao_horas, 4), COALESCE(p_alteracao_aprovacao_modo, v.alteracao_aprovacao_modo, 'avisar') FROM (SELECT 1) um LEFT JOIN public.comercial_param …",
@@ -272807,6 +273175,33 @@
      "orders"
     ]
    },
+   "pendentes": {
+    "args": "n int",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT count(*) FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(n) AND decisao IS NULL",
+    "raises": [],
+    "tables": [
+     "comercial_excecao"
+    ]
+   },
+   "decidir": {
+    "args": "n int, d text",
+    "returns": "bigint",
+    "lang": "sql",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "WITH u AS (UPDATE public.comercial_excecao SET decisao = d WHERE referencia_id = pg_temp.q(n) AND tipo = 'pedido_minimo' AND decisao IS NULL RETURNING 1) SELECT count(*) FROM u",
+    "raises": [],
+    "tables": [
+     "comercial_excecao",
+     "u"
+    ]
+   },
    "produz": {
     "args": "n int, extra text DEFAULT ''",
     "returns": "text",
@@ -273520,7 +273915,8 @@
     "admin",
     "manager",
     "salesperson",
-    "coordenador_comercial"
+    "coordenador_comercial",
+    "coordenador_financeiro"
    ],
    "sales_league": [
     "bronze",
@@ -273989,36 +274385,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_excecao_pedido_minimo_confere",
-    "msg": "[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "tg_order_items_guarda_formalizado",
     "msg": "[PEDIDO_FORMALIZADO] Item de pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.",
     "src": "supabase/schema.sql"
@@ -274036,11 +274402,6 @@
    {
     "function": "tg_orders_guarda_formalizado",
     "msg": "[PEDIDO_FORMALIZADO] Pedido formalizado so muda por alteracao aprovada pelas quatro areas e pelo cliente.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_orders_pedido_minimo",
-    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.",
     "src": "supabase/schema.sql"
    },
    {
@@ -274071,11 +274432,6 @@
    {
     "function": "tg_quotes_motivo_de_perda_da_lista",
     "msg": "[MOTIVO_DE_PERDA_INVALIDO] Escolha um motivo da lista para rejeitar o orcamento.",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "tg_quotes_pedido_minimo",
-    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.",
     "src": "supabase/schema.sql"
    },
    {
@@ -274794,16 +275150,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "comercial_parametro_orcamento_definir",
-    "msg": "not_authenticated",
-    "src": "supabase/schema.sql"
-   },
-   {
-    "function": "comercial_parametro_orcamento_definir",
-    "msg": "not_authorized",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "comercial_politica_nova_versao",
     "msg": "somente_coordenador_comercial_edita",
     "src": "supabase/schema.sql"
@@ -275504,11 +275850,6 @@
     "src": "supabase/schema.sql"
    },
    {
-    "function": "orcamento_preparar_envio",
-    "msg": "orcamento_nao_encontrado",
-    "src": "supabase/schema.sql"
-   },
-   {
     "function": "orcamento_registrar_mudanca",
     "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
     "src": "supabase/schema.sql"
@@ -275721,6 +276062,11 @@
    {
     "function": "pedido_item_definir_gravacao",
     "msg": "[JA_COMPRADO] O item ja foi comprado: quem grava nao muda mais aqui.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "pedido_minimo_fila",
+    "msg": "not_authorized",
     "src": "supabase/schema.sql"
    },
    {
@@ -276454,41 +276800,6 @@
     "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
    },
    {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[QUOTE_NOT_FOUND] Orçamento não encontrado",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
-    "function": "fn_convert_quote_to_sale",
-    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
-    "src": "supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql"
-   },
-   {
     "function": "sinal_tratar_evento",
     "msg": "evento % nao esta na caixa de entrada",
     "src": "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql"
@@ -276517,6 +276828,96 @@
     "function": "pedido_envio_parcial_solicitar",
     "msg": "[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.",
     "src": "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_NAO_ENCONTRADO] Orcamento nao encontrado.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_FORA_DE_FASE] Este orcamento ja virou pedido confirmado.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_excecao_pedido_minimo_confere",
+    "msg": "[ORCAMENTO_SEM_VALOR] Feche o valor do orcamento antes de pedir a excecao.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_quotes_pedido_minimo",
+    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "orcamento_preparar_envio",
+    "msg": "orcamento_nao_encontrado",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "tg_orders_pedido_minimo",
+    "msg": "[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[NOT_AUTHENTICATED] Sessão inválida ou expirada",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[QUOTE_NOT_FOUND] Orçamento n?o encontrado",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[FORBIDDEN] Você não tem permissão para converter este orçamento",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_STATUS] Orçamento precisa estar aprovado/aceito. Status atual: %",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[INVALID_TOTAL] Valor total do orçamento inválido",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[EMPTY_ITEMS] Orçamento sem itens não pode virar venda",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "fn_convert_quote_to_sale",
+    "msg": "[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "comercial_parametro_orcamento_definir",
+    "msg": "not_authenticated",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+   },
+   {
+    "function": "comercial_parametro_orcamento_definir",
+    "msg": "not_authorized",
+    "src": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
    }
   ],
   "db_generated": [
@@ -281079,6 +281480,14 @@
      "aberto": [
       "compara:src/components/experiments/RegistroDeDecisoesCard.tsx"
      ],
+     "esperando": [
+      "compara:src/components/quotes/QuoteCard.tsx",
+      "compara:src/components/quotes/QuoteDetailDialog.tsx"
+     ],
+     "pedir": [
+      "compara:src/components/quotes/QuoteCard.tsx",
+      "compara:src/components/quotes/QuoteDetailDialog.tsx"
+     ],
      "desligado_sem_par": [
       "compara:src/components/settings/ColaboradoresDpCard.tsx"
      ],
@@ -282311,7 +282720,9 @@
      "pedido_minimo": [
       "compara:src/components/comercial/FilaDeExcecoesDeFrete.tsx",
       "compara:src/components/orders/PedirExcecaoComercial.tsx",
-      "compara:src/hooks/comercial/useComercialPoliticas.ts"
+      "compara:src/hooks/comercial/useComercialPoliticas.ts",
+      "compara:src/hooks/comercial/usePedirExcecaoComercial.ts",
+      "escreve:src/hooks/comercial/useComercialPoliticas.ts"
      ],
      "xp": [
       "compara:src/components/competitive/premioForm.ts"
@@ -282642,6 +283053,9 @@
       "escreve:supabase/functions/admin-invite-user/index.ts"
      ],
      "coordenador_comercial": [
+      "compara:src/hooks/useUserRoles.ts"
+     ],
+     "coordenador_financeiro": [
       "compara:src/hooks/useUserRoles.ts"
      ],
      "gestao": [
@@ -283079,6 +283493,7 @@
    "champion",
    "closer",
    "coordenador_comercial",
+   "coordenador_financeiro",
    "create",
    "decision_maker",
    "default",
@@ -290298,6 +290713,7 @@
    "supabase/migrations/20270408000000_religa_os_giros_da_roleta.sql",
    "supabase/migrations/20270415000000_pais_bloqueado_so_para_admin.sql",
    "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+   "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -306952,6 +307368,126 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.pedido_minimo_solicitar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.pedido_minimo_avisar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_excecao_pedido_minimo_confere",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_orders_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_quotes_pedido_minimo",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "orcamento_preparar_envio",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "orcamento_preparar_envio",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "comercial_parametro_orcamento_definir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "comercial_parametro_orcamento_definir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "fn_convert_quote_to_sale",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "fn_convert_quote_to_sale",
+    "objkind": "function",
+    "roles": "authenticated, service_role",
+    "src": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -322632,6 +323168,14 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "pedido_minimo_fila",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "pedido_pode_produzir",
     "objkind": "function",
     "roles": "authenticated",
@@ -322737,6 +323281,22 @@
     "kind": "grant",
     "privs": "execute",
     "object": "pode_aprovar_comercial",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pode_decidir_pedido_minimo",
     "objkind": "function",
     "roles": "service_role",
     "src": "supabase/schema.sql"
@@ -324943,6 +325503,14 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "all",
     "object": "resposta",
     "objkind": "table",
@@ -325262,6 +325830,10 @@
    {
     "guard": "ProtectedRoute",
     "file": "src/pages/admin/WebhooksDeadLettersAdmin.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
    },
    {
     "guard": "ProtectedRoute",
@@ -327690,6 +328262,22 @@
    },
    {
     "kind": "status",
+    "msg": "valor `esperando` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/quotes/QuoteCard.tsx",
+     "compara:src/components/quotes/QuoteDetailDialog.tsx"
+    ]
+   },
+   {
+    "kind": "status",
+    "msg": "valor `pedir` para `situacao` usado no código não existe em nenhum enum do banco/TS",
+    "where": [
+     "compara:src/components/quotes/QuoteCard.tsx",
+     "compara:src/components/quotes/QuoteDetailDialog.tsx"
+    ]
+   },
+   {
+    "kind": "status",
     "msg": "valor `desligado_sem_par` para `situacao` usado no código não existe em nenhum enum do banco/TS",
     "where": [
      "compara:src/components/settings/ColaboradoresDpCard.tsx"
@@ -328974,6 +329562,13 @@
     "where": [
      "supabase/functions/receive-quote-webhook/confirmar-itens.ts",
      "supabase/functions/receive-quote-webhook/index.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `pedido_minimo_fila` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/comercial/useComercialPoliticas.ts"
     ]
    },
    {
@@ -338988,7 +339583,7 @@
   },
   "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx": {
    "path": "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
-   "lines": 186,
+   "lines": 228,
    "is_test": true,
    "errors": [
     ");\n    expect(alerta).toHaveTextContent(/Não foi possível carregar a fila de exceções/);\n    expect(screen.getByRole("
@@ -338999,7 +339594,9 @@
    "tests": [
     "FilaDeExcecoesDeFrete",
     "fila vazia avisa que ninguém pediu exceção",
-    "pedido mínimo: mostra o orçamento e o valor aprovado, e lê só esse tipo",
+    "pedido mínimo: quem decide vê orçamento, cliente, valor, motivo e os dois botões",
+    "pedido mínimo: a Coordenação do Financeiro decide sem link para o que não abre",
+    "pedido mínimo: quem não decide vê que está esperando, sem botão",
     "lê só as exceções de frete",
     "aprova com a observação digitada",
     "recusa sem observação manda observação nula, não string vazia",
@@ -339010,7 +339607,7 @@
   },
   "src/components/comercial/FilaDeExcecoesDeFrete.tsx": {
    "path": "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
-   "lines": 149,
+   "lines": 159,
    "exports": [
     "function FilaDeExcecoes",
     "const FilaDeExcecoesDeFrete"
@@ -339026,7 +339623,7 @@
     }
    ],
    "rule_comments": [
-    "* Orçamento e valor a que a exceção se refere (só existe em pedido mínimo). */"
+    "* Orçamento, cliente e valor a que a exceção se refere (só existe em pedido mínimo). */"
    ]
   },
   "src/components/comercial/HistoricoDaExcecao.test.tsx": {
@@ -345626,7 +346223,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 522,
+   "lines": 529,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -345634,6 +346231,7 @@
     "const systemItems",
     "const adminOnlyItems",
     "const viewModes",
+    "const itemDaCoordenacao",
     "function getMainItems",
     "function getGroupedItems"
    ],
@@ -345642,6 +346240,9 @@
      "name": "ViewMode",
      "values": "sdr | closer | gestao"
     }
+   ],
+   "rule_comments": [
+    "* Coordenação sem o menu de gestão: a fila de pedido abaixo do mínimo. */"
    ]
   },
   "src/components/lead-routing/CapacityDashboard.test.tsx": {
@@ -345958,7 +346559,7 @@
   },
   "src/components/mobile/MobileDrawer.tsx": {
    "path": "src/components/mobile/MobileDrawer.tsx",
-   "lines": 326,
+   "lines": 328,
    "exports": [
     "const MobileDrawer"
    ],
@@ -346068,7 +346669,7 @@
   },
   "src/components/molecules/UserRoleBadge.tsx": {
    "path": "src/components/molecules/UserRoleBadge.tsx",
-   "lines": 68,
+   "lines": 74,
    "exports": [
     "const UserRoleBadge"
    ]
@@ -346817,7 +347418,7 @@
   },
   "src/components/orders/PedirExcecaoComercial.test.tsx": {
    "path": "src/components/orders/PedirExcecaoComercial.test.tsx",
-   "lines": 182,
+   "lines": 192,
    "is_test": true,
    "errors": [
     ");\n    expect(alerta).toHaveTextContent(/Não foi possível carregar os pedidos de exceção/);\n    expect(screen.getByRole("
@@ -346831,12 +347432,13 @@
     "mostra a decisão e a resposta da gestão, e libera pedir de novo",
     "erro de leitura vira alerta com nova tentativa",
     "motivo em branco não envia nada",
-    "no modo frete grava tipo frete e troca os rótulos da tela"
+    "no modo frete grava tipo frete e troca os rótulos da tela",
+    "pedido mínimo sem decisão diz quem pode autorizar"
    ]
   },
   "src/components/orders/PedirExcecaoComercial.tsx": {
    "path": "src/components/orders/PedirExcecaoComercial.tsx",
-   "lines": 209,
+   "lines": 227,
    "exports": [
     "function PedirExcecaoComercial"
    ],
@@ -346844,6 +347446,16 @@
     " className="
    ],
    "status_values": [
+    {
+     "field": "tipo",
+     "value": "pedido_minimo",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "pedido_minimo",
+     "kind": "compara"
+    },
     {
      "field": "tipo",
      "value": "pedido_minimo",
@@ -346974,7 +347586,7 @@
   },
   "src/components/organisms/AppSidebar.tsx": {
    "path": "src/components/organisms/AppSidebar.tsx",
-   "lines": 423,
+   "lines": 425,
    "exports": [
     "const AppSidebar"
    ],
@@ -349109,7 +349721,7 @@
   },
   "src/components/quotes/ExcecaoDePedidoMinimo.tsx": {
    "path": "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
-   "lines": 46,
+   "lines": 56,
    "exports": [
     "function ExcecaoDePedidoMinimo"
    ],
@@ -349128,17 +349740,21 @@
   },
   "src/components/quotes/QuoteCard.envio.test.tsx": {
    "path": "src/components/quotes/QuoteCard.envio.test.tsx",
-   "lines": 68,
+   "lines": 133,
    "is_test": true,
    "tests": [
     "envio do orçamento pelo cartão",
     "reenvia só por e-mail; o WhatsApp aparece desligado, com o motivo",
-    "rascunho não tem envio: o primeiro envio nasce no Gifts"
+    "rascunho não tem envio: o primeiro envio nasce no Gifts",
+    "envio abaixo do pedido mínimo, com o bloqueio ligado",
+    "sem solicitação: abre o orçamento para pedir e não envia",
+    "esperando decisão: diz quem decide e não envia",
+    "autorizado: envia"
    ]
   },
   "src/components/quotes/QuoteCard.tsx": {
    "path": "src/components/quotes/QuoteCard.tsx",
-   "lines": 285,
+   "lines": 306,
    "exports": [
     "const QuoteCard"
    ],
@@ -349167,13 +349783,24 @@
      "kind": "compara"
     },
     {
+     "field": "situacao",
+     "value": "esperando",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "pedir",
+     "kind": "compara"
+    },
+    {
      "field": "status",
      "value": "sent",
      "kind": "compara"
     }
    ],
    "rule_comments": [
-    "* Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */"
+    "* Recusa pela regra do orçamento (pedido mínimo), antes de tentar os canais. */",
+    "Barrado pelo mínimo: o banco já abriu a solicitação."
    ],
    "side_effects": [
     "invoke("
@@ -349181,10 +349808,17 @@
   },
   "src/components/quotes/QuoteDetailDialog.test.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.test.tsx",
-   "lines": 233,
+   "lines": 279,
    "is_test": true,
    "rule_comments": [
     "receive-quote-sync), então o botão \"PDF Original\" não pode abrir o valor cru"
+   ],
+   "calc_fns": [
+    {
+     "name": "converter",
+     "params": "situacao: string",
+     "body": "noMinimo.situacao = situacao; converteu.mockClear(); render( <QueryClientProvider client={new QueryClient()}> <QuoteDetailDialog quote={{ ...baseQuote, status: 'approved' }} open onOpenChange={() => {}} /> </QueryClientProvider> ); fireEvent.click(screen.getByRole('button', { name: 'Converter em venda' }));"
+    }
    ],
    "tests": [
     "QuoteDetailDialog — botão PDF Original",
@@ -349196,12 +349830,15 @@
     "não avalia quando só o valor do desconto está preenchido: o banco ignora esse caso",
     "avalia com o percentual da coluna mesmo sem valor de desconto (é o que o webhook grava)",
     "não arredonda o percentual que manda ao banco",
-    "cala fora do rascunho, onde o orçamento já passou pela trava"
+    "cala fora do rascunho, onde o orçamento já passou pela trava",
+    "QuoteDetailDialog — converter abaixo do pedido mínimo",
+    "sem solicitação: pede o motivo e não converte",
+    "liberado: chama a conversão, e o banco é quem confere"
    ]
   },
   "src/components/quotes/QuoteDetailDialog.tsx": {
    "path": "src/components/quotes/QuoteDetailDialog.tsx",
-   "lines": 362,
+   "lines": 380,
    "exports": [
     "function QuoteDetailDialog"
    ],
@@ -349214,6 +349851,16 @@
    ],
    "status_values": [
     {
+     "field": "situacao",
+     "value": "pedir",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "esperando",
+     "kind": "compara"
+    },
+    {
      "field": "status",
      "value": "draft",
      "kind": "compara"
@@ -349232,6 +349879,13 @@
      "field": "status",
      "value": "draft",
      "kind": "compara"
+    }
+   ],
+   "calc_fns": [
+    {
+     "name": "converter",
+     "params": "",
+     "body": "const situacao = await situacaoNoMinimo(quote); if (situacao === 'pedir') setPedindoAutorizacao(true); else if (situacao === 'esperando') toast.info(ESPERANDO_AUTORIZACAO); else { convertToSale.mutate(quote.id, { onSuccess: r => { if (!r.aguardando_autorizacao) onOpenChange(false); }, }); }"
     }
    ]
   },
@@ -354649,7 +355303,7 @@
   },
   "src/components/settings/PermissionMatrix.tsx": {
    "path": "src/components/settings/PermissionMatrix.tsx",
-   "lines": 414,
+   "lines": 420,
    "exports": [
     "function PermissionMatrix"
    ],
@@ -354712,7 +355366,7 @@
   },
   "src/components/settings/PermissionRoleCards.tsx": {
    "path": "src/components/settings/PermissionRoleCards.tsx",
-   "lines": 123,
+   "lines": 129,
    "exports": [
     "const roleConfig",
     "const resourceLabels",
@@ -354739,7 +355393,7 @@
   },
   "src/components/settings/RoleManagement.tsx": {
    "path": "src/components/settings/RoleManagement.tsx",
-   "lines": 248,
+   "lines": 259,
    "exports": [
     "function RoleManagement"
    ]
@@ -362498,7 +363152,7 @@
   },
   "src/hooks/useQuotes.ts": {
    "path": "src/hooks/useQuotes.ts",
-   "lines": 527,
+   "lines": 537,
    "exports": [
     "interface Quote",
     "interface AprovacaoEmEspera",
@@ -362640,6 +363294,7 @@
     "sem limite, o teto de 1000 linhas do PostgREST truncava silencioso.",
     "Agora o pedido ao Coordenador Comercial (prazo de 2h uteis, calculado no",
     "a negócio SEMPRE terminava em erro vermelho na tela — embora a",
+    "* Abaixo do mínimo: a solicitação foi aberta e nada foi convertido. */",
     "A função no banco cuida de: lock, idempotência, autorização, validação"
    ],
    "hooks": [
@@ -364463,7 +365118,7 @@
   },
   "src/hooks/useUserRoles.ts": {
    "path": "src/hooks/useUserRoles.ts",
-   "lines": 207,
+   "lines": 216,
    "exports": [
     "type AppRole",
     "interface UserRole",
@@ -364506,7 +365161,7 @@
    "enums": [
     {
      "name": "AppRole",
-     "values": "admin | manager | coordenador_comercial | salesperson"
+     "values": "admin | manager | coordenador_comercial | coordenador_financeiro | salesperson"
     }
    ],
    "status_values": [
@@ -364549,12 +365204,18 @@
      "field": "role",
      "value": "coordenador_comercial",
      "kind": "compara"
+    },
+    {
+     "field": "role",
+     "value": "coordenador_financeiro",
+     "kind": "compara"
     }
    ],
    "role_checks": [
     "admin",
     "closer",
     "coordenador_comercial",
+    "coordenador_financeiro",
     "hybrid",
     "manager",
     "role",
@@ -364562,7 +365223,8 @@
    ],
    "rule_comments": [
     "A escolha era feita por `.order('role').limit(1)` — ordem alfabética, que só",
-    "Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada."
+    "Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada.",
+    "Coordenação do Financeiro: só decide pedido abaixo do mínimo."
    ],
    "hooks": [
     "useUserRoles"
@@ -370544,7 +371206,7 @@
   },
   "src/hooks/comercial/useComercialPoliticas.ts": {
    "path": "src/hooks/comercial/useComercialPoliticas.ts",
-   "lines": 398,
+   "lines": 417,
    "exports": [
     "type PoliticaTipo",
     "interface PoliticaCondicao",
@@ -370598,7 +371260,7 @@
     },
     {
      "table": "comercial_excecao",
-     "op": "ref"
+     "op": "select"
     },
     {
      "table": "comercial_excecao",
@@ -370649,7 +371311,8 @@
      "nome"
     ],
     "comercial_excecao": [
-     "id"
+     "id",
+     "tipo"
     ],
     "comercial_excecao_historico": [
      "acao",
@@ -370669,6 +371332,7 @@
     "comercial_politica_nova_versao",
     "comercial_politica_publicar",
     "frete_politica_simular",
+    "pedido_minimo_fila",
     "prazo_politica_simular",
     "prazo_pontualidade_painel"
    ],
@@ -370698,6 +371362,11 @@
     },
     {
      "field": "tipo",
+     "value": "pedido_minimo",
+     "kind": "escreve"
+    },
+    {
+     "field": "tipo",
      "value": "frete",
      "kind": "escreve"
     },
@@ -370708,7 +371377,7 @@
     }
    ],
    "rule_comments": [
-    "`valor_referencia` só existe em pedido mínimo: as outras filas não dependem dela."
+    "* Só na fila de pedido mínimo, que vem de `pedido_minimo_fila`. */"
    ],
    "hooks": [
     "usePoliticas",
@@ -370774,10 +371443,12 @@
   },
   "src/hooks/comercial/usePedirExcecaoComercial.ts": {
    "path": "src/hooks/comercial/usePedirExcecaoComercial.ts",
-   "lines": 100,
+   "lines": 112,
    "exports": [
     "type TipoDeExcecao",
     "interface ExcecaoComercialDoPedido",
+    "const chaveDaExcecaoDoPedido",
+    "function buscarExcecoesDoPedido",
     "function useExcecoesDoPedido",
     "function usePedirExcecaoComercial"
    ],
@@ -370813,6 +371484,13 @@
      "values": "prazo | frete | pedido_minimo"
     }
    ],
+   "status_values": [
+    {
+     "field": "tipo",
+     "value": "pedido_minimo",
+     "kind": "compara"
+    }
+   ],
    "rule_comments": [
     "pendente, as filas em /politica-prazo e /politica-frete decidem, o trigger",
     "* `prazo` e `frete` nascem de um pedido; `pedido_minimo`, de um orçamento em rascunho. */"
@@ -370823,6 +371501,16 @@
    ],
    "pagination": [
     "20"
+   ]
+  },
+  "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts": {
+   "path": "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts",
+   "lines": 46,
+   "exports": [
+    "function useSituacaoDoPedidoMinimo"
+   ],
+   "hooks": [
+    "useSituacaoDoPedidoMinimo"
    ]
   },
   "src/hooks/conversation-intelligence/useAnalyzeConversation.ts": {
@@ -389112,9 +389800,11 @@
   },
   "src/lib/quotes/regrasDoOrcamento.ts": {
    "path": "src/lib/quotes/regrasDoOrcamento.ts",
-   "lines": 53,
+   "lines": 71,
    "exports": [
     "interface ParametroOrcamento",
+    "const ESPERANDO_AUTORIZACAO",
+    "function situacaoDoPedidoMinimo",
     "function validadeMaxima",
     "const dataDaValidade",
     "function avisoDePedidoMinimo",
@@ -389123,6 +389813,7 @@
    "rule_comments": [
     "* Dias corridos: padrão e máximo da validade da proposta. */",
     "* Fora do prazo: só cobra quem falta, ou a área não aprova mais. */",
+    "* O que a tela diz enquanto o pedido abaixo do mínimo não tem decisão. */",
     "* Aviso de pedido mínimo, ou null quando o valor já atende. Outra moeda só é"
    ]
   },
@@ -395015,15 +395706,28 @@
     "function RaceArenaAdmin"
    ]
   },
+  "src/pages/admin/RegrasDoOrcamento.test.tsx": {
+   "path": "src/pages/admin/RegrasDoOrcamento.test.tsx",
+   "lines": 43,
+   "is_test": true,
+   "errors": [
+    ")).not.toBeInTheDocument();\n  });\n\n  it("
+   ],
+   "tests": [
+    "RegrasDoOrcamento",
+    "Coordenação do Financeiro: só a fila, sem regra nem histórico",
+    "quem gere a regra continua vendo o histórico junto da fila"
+   ]
+  },
   "src/pages/admin/RegrasDoOrcamento.tsx": {
    "path": "src/pages/admin/RegrasDoOrcamento.tsx",
-   "lines": 250,
+   "lines": 259,
    "exports": [
     "function RegrasDoOrcamento"
    ],
    "errors": [
     " className=",
-    ">\n            <p className="
+    ">\n                <p className="
    ],
    "html_constraints": [
     {
@@ -395120,7 +395824,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1346,
+   "lines": 1356,
    "exports": [
     "function AppRoutes"
    ],
@@ -396207,7 +396911,7 @@
     },
     {
      "path": "/admin/regras-do-orcamento",
-     "component": "ComercialApprover",
+     "component": "FilaDoPedidoMinimo",
      "guard": "",
      "roles": []
     },
@@ -396332,11 +397036,13 @@
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
+    "ProtectedRoute",
     "ProtectedRoute"
    ],
    "rule_comments": [
     "Regra comercial (frete, prazo): gestor e Coordenador Comercial.",
-    "Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto)."
+    "Admin, gestor ou Coordenador Comercial (TAREFA 14/12/2026: alcada de desconto).",
+    "Regras do orçamento: quem gere a regra e a Coordenação do Financeiro, que decide a fila."
    ]
   },
   "src/routes/lazyPages.ts": {
@@ -427225,6 +427931,18 @@
    "path": "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
    "lines": 101
   },
+  "supabase/migrations/20270433000000_papel_coordenador_financeiro.sql": {
+   "path": "supabase/migrations/20270433000000_papel_coordenador_financeiro.sql",
+   "lines": 10
+  },
+  "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql": {
+   "path": "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+   "lines": 630,
+   "role_checks": [
+    "admin"
+   ],
+   "uses_service_role": true
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -428113,7 +428831,7 @@
   },
   "supabase/tests/descartavel/excecao_de_pedido_minimo.sql": {
    "path": "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
-   "lines": 73,
+   "lines": 78,
    "is_test": true
   },
   "supabase/tests/descartavel/orcamento_em_reais_e_convertido.sql": {
@@ -428123,17 +428841,22 @@
   },
   "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql": {
    "path": "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
-   "lines": 54,
+   "lines": 57,
    "is_test": true
   },
   "supabase/tests/descartavel/pedido_minimo_no_pedido.sql": {
    "path": "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
-   "lines": 63,
+   "lines": 69,
    "is_test": true,
    "rule_comments": [
     ") FROM public.notifications WHERE user_id = pg_temp.u(2) AND title = 'Pedido abaixo do minimo aguardando excecao'), 2::bigint, 'gestao avisada');",
     ") FROM public.notifications WHERE user_id = pg_temp.u(2) AND title = 'Pedido confirmado abaixo do minimo'), 1::bigint, 'aviso a gestao');"
    ]
+  },
+  "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql": {
+   "path": "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+   "lines": 141,
+   "is_test": true
   },
   "supabase/tests/descartavel/sete_motivos_de_perda.sql": {
    "path": "supabase/tests/descartavel/sete_motivos_de_perda.sql",
@@ -428330,6 +429053,17 @@
   "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql": {
    "path": "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
    "lines": 12
+  },
+  "supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql": {
+   "path": "supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql",
+   "lines": 6
+  },
+  "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql": {
+   "path": "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql",
+   "lines": 472,
+   "role_checks": [
+    "admin"
+   ]
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -430586,10 +431320,54 @@
   }
  },
  "git": {
-  "sha": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
+  "sha": "58cab963272657f1eae22447b7bd11d6b1a906ba",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "58cab96",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "feat(db): pedido abaixo do mínimo só passa com o Coordenador Comercial ou o Financeiro (E715) (#2051)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
+     "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/components/mobile/MobileDrawer.tsx",
+     "src/components/molecules/UserRoleBadge.tsx",
+     "src/components/orders/PedirExcecaoComercial.test.tsx",
+     "src/components/orders/PedirExcecaoComercial.tsx",
+     "src/components/organisms/AppSidebar.tsx",
+     "src/components/quotes/ExcecaoDePedidoMinimo.tsx",
+     "src/components/quotes/QuoteCard.envio.test.tsx",
+     "src/components/quotes/QuoteCard.tsx",
+     "src/components/quotes/QuoteDetailDialog.test.tsx",
+     "src/components/quotes/QuoteDetailDialog.tsx",
+     "src/components/settings/PermissionMatrix.tsx",
+     "src/components/settings/PermissionRoleCards.tsx",
+     "src/components/settings/RoleManagement.tsx",
+     "src/hooks/comercial/useComercialPoliticas.ts",
+     "src/hooks/comercial/usePedirExcecaoComercial.ts",
+     "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts",
+     "src/hooks/useQuotes.ts",
+     "src/hooks/useUserRoles.ts",
+     "src/integrations/supabase/types.ts",
+     "src/lib/quotes/regrasDoOrcamento.ts",
+     "src/pages/admin/RegrasDoOrcamento.test.tsx",
+     "src/pages/admin/RegrasDoOrcamento.tsx",
+     "src/routes/AppRoutes.tsx",
+     "supabase/migrations/20270433000000_papel_coordenador_financeiro.sql",
+     "supabase/migrations/20270433010000_pedido_minimo_so_a_coordenacao_decide.sql",
+     "supabase/schema.sql",
+     "supabase/tests/descartavel/excecao_de_pedido_minimo.sql",
+     "supabase/tests/descartavel/pedido_minimo_em_toda_passagem.sql",
+     "supabase/tests/descartavel/pedido_minimo_no_pedido.sql",
+     "supabase/tests/descartavel/pedido_minimo_so_a_coordenacao.sql",
+     "supabase/volta/20270433000000_papel_coordenador_financeiro.volta.sql",
+     "supabase/volta/20270433010000_pedido_minimo_so_a_coordenacao_decide.volta.sql"
+    ]
+   },
    {
     "sha": "8822cb2",
     "date": "2027-01-02",
@@ -431319,68 +432097,40 @@
      "supabase/tests/bi_benchmark_sem_venda_de_teste_assertions.sql",
      "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql"
     ]
-   },
-   {
-    "sha": "b14b24e",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)",
-    "files": [
-     "docs/API.md",
-     "docs/auditoria-branches-261231.md",
-     "docs/contratos/cadencia-do-orcamento.md",
-     "inventario/estado/rotas.json",
-     "scripts/deno-typecheck-baseline.json",
-     "scripts/service-role-baseline.json",
-     "src/components/pricing/PriceElasticityChart.tsx",
-     "src/components/quotes/CadenciaDoOrcamento.test.tsx",
-     "src/components/quotes/CadenciaDoOrcamento.tsx",
-     "src/components/quotes/QuoteDetailDialog.test.tsx",
-     "src/components/quotes/QuoteDetailDialog.tsx",
-     "src/hooks/cadences/useCadenceQueries.ts",
-     "src/hooks/cadences/useQuoteCadences.ts",
-     "src/hooks/useQuotes.ts",
-     "supabase/functions/_shared/contract-registry.ts",
-     "supabase/functions/_shared/webhook-validator.ts",
-     "supabase/functions/ai-copilot/index.ts",
-     "supabase/functions/ai-copilot/pergunta_test.ts",
-     "supabase/functions/external-db-bridge/entrada_test.ts",
-     "supabase/functions/external-db-bridge/index.ts",
-     "supabase/functions/helpdesk-sync/index.ts",
-     "supabase/functions/helpdesk-sync/rotina_test.ts",
-     "supabase/functions/helpdesk-sync/vinculo.ts",
-     "supabase/functions/predict-deal-velocity/index.ts",
-     "supabase/functions/predict-deal-velocity/negocio_encerrado_test.ts",
-     "supabase/functions/pricing-intelligence/index.ts",
-     "supabase/functions/pricing-intelligence/taxa_de_ganho_test.ts",
-     "supabase/functions/push-subscribe/erros_test.ts",
-     "supabase/functions/push-subscribe/index.ts",
-     "supabase/functions/receive-quote-webhook/cadencia-escolhida.test.ts",
-     "supabase/functions/receive-quote-webhook/cadencia-escolhida.ts",
-     "supabase/functions/receive-quote-webhook/index.ts",
-     "supabase/functions/twilio-call-status/index.ts",
-     "supabase/functions/twilio-call-status/numeros_test.ts",
-     "supabase/tests/descartavel/envio_parcial.sql",
-     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    15
+    16
    ],
    [
     "src/integrations/supabase/types.ts",
-    6
+    7
    ],
    [
     "inventario/estado/rotas.json",
     6
    ],
    [
+    "src/components/layout/sidebar/sidebarMenuData.ts",
+    2
+   ],
+   [
+    "src/components/settings/PermissionMatrix.tsx",
+    2
+   ],
+   [
+    "src/pages/admin/RegrasDoOrcamento.tsx",
+    2
+   ],
+   [
+    "src/routes/AppRoutes.tsx",
+    2
+   ],
+   [
     "supabase/tests/descartavel/envio_parcial.sql",
-    3
+    2
    ],
    [
     "src/integrations/supabase/contracts.test.ts",
@@ -431419,31 +432169,15 @@
     2
    ],
    [
-    ".github/workflows/pr-checks.yml",
+    "src/components/comercial/FilaDeExcecoesDeFrete.test.tsx",
     1
    ],
    [
-    ".github/workflows/qa-exhaustive.yml",
+    "src/components/comercial/FilaDeExcecoesDeFrete.tsx",
     1
    ],
    [
-    ".github/workflows/quote-to-sale-e2e.yml",
-    1
-   ],
-   [
-    "scripts/automation.config.json",
-    1
-   ],
-   [
-    "scripts/ci/verificar-destino-e2e.mjs",
-    1
-   ],
-   [
-    "scripts/ci/verificar-destino-e2e.unit.mjs",
-    1
-   ],
-   [
-    "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+    "src/components/mobile/MobileDrawer.tsx",
     1
    ]
   ]

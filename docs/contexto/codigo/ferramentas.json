@@ -3,8 +3,8 @@
  "format_version": 2,
  "stack": {
   "linguagens": [
-   "TypeScript (3556)",
-   "SQL (1227)",
+   "TypeScript (3558)",
+   "SQL (1232)",
    "Markdown (322)",
    "JavaScript (100)",
    "JSON (41)",
@@ -2667,6 +2667,10 @@
     "ocorrencias": 1
    },
    {
+    "papel": "coordenador_financeiro",
+    "ocorrencias": 1
+   },
+   {
     "papel": "dev",
     "ocorrencias": 1
    },
@@ -2760,7 +2764,8 @@
      "salesperson",
      "coordenador_comercial",
      "coordenador_comercial",
-     "coordenador_comercial"
+     "coordenador_comercial",
+     "coordenador_financeiro"
     ]
    }
   ],

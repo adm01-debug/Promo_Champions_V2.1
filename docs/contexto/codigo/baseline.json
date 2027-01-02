@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
+  "commit": "58cab963272657f1eae22447b7bd11d6b1a906ba",
   "branch": "main",
-  "data_commit": "2027-01-02T10:23:24-03:00",
+  "data_commit": "2027-01-02T11:02:57-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "58cab96",
+    "data": "2027-01-02",
+    "assunto": "feat(db): pedido abaixo do mínimo só passa com o Coordenador Comercial ou o Financeiro (E715) (#2051)"
+   },
    {
     "sha": "8822cb2",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "968be4b",
     "data": "2026-12-31",
     "assunto": "feat(pedido): barra a producao sem sinal pago e sem modo fiscal (E378) (#1974)"
-   },
-   {
-    "sha": "14a90ab",
-    "data": "2026-12-31",
-    "assunto": "fix: lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao (#2015)"
    }
   ],
-  "arquivos_mudados_7d": 1009,
+  "arquivos_mudados_7d": 1020,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -144,11 +144,11 @@
     "mudancas": 136
    },
    {
-    "pasta": "src/components/race",
-    "mudancas": 115
+    "pasta": "supabase/schema.sql",
+    "mudancas": 116
    },
    {
-    "pasta": "supabase/schema.sql",
+    "pasta": "src/components/race",
     "mudancas": 115
    },
    {
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 77
+    "mudancas": 79
    },
    {
     "pasta": "src/components/win-loss",
@@ -185,21 +185,21 @@
    },
    {
     "pasta": "src/integrations/supabase",
-    "mudancas": 59
+    "mudancas": 60
+   },
+   {
+    "pasta": "src/components/orders",
+    "mudancas": 58
    },
    {
     "pasta": "src/components/pipeline",
     "mudancas": 58
-   },
-   {
-    "pasta": "src/hooks/race",
-    "mudancas": 57
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 115
+    "mudancas": 116
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 50
+    "mudancas": 51
    },
    {
     "arquivo": "docs/API.md",
@@ -258,6 +258,10 @@
     "mudancas": 9
    },
    {
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "mudancas": 9
+   },
+   {
     "arquivo": "src/pages/Orcamentos.tsx",
     "mudancas": 9
    },
@@ -270,11 +274,15 @@
     "mudancas": 8
    },
    {
-    "arquivo": "src/components/quotes/QuoteCard.tsx",
-    "mudancas": 8
+    "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 7
    },
    {
     "arquivo": "src/pages/Configuracoes.tsx",
+    "mudancas": 7
+   },
+   {
+    "arquivo": "src/routes/AppRoutes.tsx",
     "mudancas": 7
    },
    {
@@ -286,15 +294,7 @@
     "mudancas": 6
    },
    {
-    "arquivo": "src/components/quotes/QuoteDetailDialog.tsx",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/orders/useOrder.ts",
-    "mudancas": 6
-   },
-   {
-    "arquivo": "src/hooks/useQuotes.ts",
+    "arquivo": "src/components/layout/sidebar/sidebarMenuData.ts",
     "mudancas": 6
    }
   ],
@@ -318,21 +318,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5352,
-  "arquivos_codigo": 3660,
-  "linhas_codigo": 599229,
+  "arquivos_total": 5359,
+  "arquivos_codigo": 3662,
+  "linhas_codigo": 599713,
   "rotas": 190,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 186,
+  "itens_menu": 187,
   "modulos": 208,
   "componentes": 1463,
-  "hooks": 602,
+  "hooks": 603,
   "edge_functions": 191,
   "tabelas": 477,
-  "migrations": 1059,
+  "migrations": 1061,
   "cron_jobs": 81,
-  "testes": 887,
+  "testes": 889,
   "workflows": 35,
   "scripts": 92,
   "docs_md": 322
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1635,
-   "linhas": 245456
+   "linhas": 245736
   },
   "src/config": {
    "arquivos": 7,
@@ -675,28 +675,28 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 800,
-   "linhas": 95961
+   "arquivos": 801,
+   "linhas": 96057
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29818
+   "linhas": 29846
   },
   "src/lib": {
    "arquivos": 184,
-   "linhas": 19624
+   "linhas": 19642
   },
   "src/main.tsx": {
    "arquivos": 1,
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 260,
-   "linhas": 60420
+   "arquivos": 261,
+   "linhas": 60472
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2206
+   "linhas": 2216
   },
   "src/services": {
    "arquivos": 11,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29404
+   "linhas": 29432
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",
@@ -766,7 +766,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1346
+   "linhas": 1356
   },
   {
    "arquivo": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",

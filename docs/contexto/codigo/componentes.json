@@ -4899,11 +4899,12 @@
     "FilaDeExcecoesDeFrete"
    ],
    "export_default": null,
-   "linhas": 149,
+   "linhas": 159,
    "dominio": "components/comercial",
    "hooks_locais": [
     "useDecidirExcecao",
-    "useExcecoes"
+    "useExcecoes",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],
@@ -10704,7 +10705,7 @@
     "MobileDrawer"
    ],
    "export_default": null,
-   "linhas": 326,
+   "linhas": 328,
    "dominio": "components/mobile",
    "hooks_locais": [
     "useAuth",
@@ -10772,7 +10773,7 @@
     "UserRoleBadge"
    ],
    "export_default": null,
-   "linhas": 68,
+   "linhas": 74,
    "dominio": "components/molecules",
    "hooks_locais": [
     "useUserRoles"
@@ -11440,7 +11441,7 @@
     "PedirExcecaoComercial"
    ],
    "export_default": null,
-   "linhas": 209,
+   "linhas": 227,
    "dominio": "components/orders",
    "hooks_locais": [
     "useExcecoesDoPedido",
@@ -11474,7 +11475,7 @@
     "AppSidebar"
    ],
    "export_default": null,
-   "linhas": 423,
+   "linhas": 425,
    "dominio": "components/organisms",
    "hooks_locais": [
     "useAlerts",
@@ -12822,7 +12823,7 @@
     "ExcecaoDePedidoMinimo"
    ],
    "export_default": null,
-   "linhas": 46,
+   "linhas": 56,
    "dominio": "components/quotes",
    "hooks_locais": [
     "useParametroOrcamento"
@@ -12838,9 +12839,11 @@
     "QuoteCard"
    ],
    "export_default": null,
-   "linhas": 285,
+   "linhas": 306,
    "dominio": "components/quotes",
-   "hooks_locais": [],
+   "hooks_locais": [
+    "useSituacaoDoPedidoMinimo"
+   ],
    "tabelas": [],
    "edges": [
     "send-quote-to-client"
@@ -12854,10 +12857,11 @@
     "QuoteDetailDialog"
    ],
    "export_default": null,
-   "linhas": 362,
+   "linhas": 380,
    "dominio": "components/quotes",
    "hooks_locais": [
-    "useConvertQuoteToSale"
+    "useConvertQuoteToSale",
+    "useSituacaoDoPedidoMinimo"
    ],
    "tabelas": [],
    "edges": [],
@@ -17257,7 +17261,7 @@
     "PermissionMatrix"
    ],
    "export_default": null,
-   "linhas": 414,
+   "linhas": 420,
    "dominio": "components/settings",
    "hooks_locais": [
     "useUserRoles"
@@ -17276,7 +17280,7 @@
     "PermissionRoleCards"
    ],
    "export_default": null,
-   "linhas": 123,
+   "linhas": 129,
    "dominio": "components/settings",
    "hooks_locais": [],
    "tabelas": [],
@@ -17323,7 +17327,7 @@
     "RoleManagement"
    ],
    "export_default": null,
-   "linhas": 248,
+   "linhas": 259,
    "dominio": "components/settings",
    "hooks_locais": [
     "useSalespeople",
@@ -20738,12 +20742,13 @@
     "RegrasDoOrcamento"
    ],
    "export_default": "RegrasDoOrcamento",
-   "linhas": 250,
+   "linhas": 259,
    "dominio": "pages/admin",
    "hooks_locais": [
     "useDefinirParametroOrcamento",
     "useHistoricoParametroOrcamento",
-    "useParametroOrcamento"
+    "useParametroOrcamento",
+    "useUserRoles"
    ],
    "tabelas": [],
    "edges": [],
@@ -23644,7 +23649,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1346,
+   "linhas": 1356,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

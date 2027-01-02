@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1059,
+ "migrations": 1061,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -51,7 +51,8 @@
    "salesperson",
    "coordenador_comercial",
    "coordenador_comercial",
-   "coordenador_comercial"
+   "coordenador_comercial",
+   "coordenador_financeiro"
   ],
   "cadence_type": [
    "prospecting",
@@ -658,6 +659,7 @@
   "pedido_envio_parcial_fila",
   "pedido_envio_parcial_solicitar",
   "pedido_item_definir_gravacao",
+  "pedido_minimo_fila",
   "pedido_pode_produzir",
   "pedido_prazo_registrar",
   "pedido_quem_grava",
@@ -665,6 +667,7 @@
   "pedido_setores_ler",
   "pick_step_variant",
   "pode_aprovar_comercial",
+  "pode_decidir_pedido_minimo",
   "pode_gerir_cadencias",
   "pode_gerir_politica_comercial",
   "post_internal_edge_job",
@@ -15064,6 +15067,18 @@
     {
      "nome": "comercial_excecao_insert",
      "comando": "insert",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_excecao_minimo_select",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    },
+    {
+     "nome": "comercial_excecao_minimo_update",
+     "comando": "update",
      "para": "authenticated",
      "tipo": "permissive"
     },
@@ -58823,6 +58838,11 @@
   },
   {
    "nome": "pedido_item_definir_gravacao",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "pedido_minimo_fila",
    "definida": true,
    "usada_em": 1
   },

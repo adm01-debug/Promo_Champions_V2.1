@@ -1,8 +1,8 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "nos": 2896,
- "arestas": 12000,
+ "nos": 2897,
+ "arestas": 12012,
  "hubs": [
   {
    "arquivo": "src/components/ui/card.tsx",
@@ -114,7 +114,7 @@
   },
   {
    "arquivo": "src/hooks/useUserRoles.ts",
-   "importado_por": 60
+   "importado_por": 62
   },
   {
    "arquivo": "supabase/functions/_shared/fetch-with-timeout.ts",
@@ -295,14 +295,14 @@
    "importado_por": 3
   },
   {
+   "modulo": "hooks",
+   "depende_de": 27,
+   "importado_por": 97
+  },
+  {
    "modulo": "lib",
    "depende_de": 10,
    "importado_por": 113
-  },
-  {
-   "modulo": "hooks",
-   "depende_de": 27,
-   "importado_por": 95
   },
   {
    "modulo": "components/ui",

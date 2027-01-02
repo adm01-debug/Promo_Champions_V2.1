@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8822cb2a62` · branch `main` · 2027-01-02 13:24 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `58cab96327` · branch `main` · 2027-01-02 14:04 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -333,6 +333,8 @@
 |---|---|---|
 | status | valor `todas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
 | status | valor `falhas` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/admin/saude-operacional/WebhooksTab.tsx` |
+| status | valor `esperando` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/QuoteCard.tsx`<br>`compara:src/components/quotes/QuoteDetailDialog.tsx` |
+| status | valor `pedir` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/quotes/QuoteCard.tsx`<br>`compara:src/components/quotes/QuoteDetailDialog.tsx` |
 | status | valor `desligado_sem_par` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/ColaboradoresDpCard.tsx` |
 | status | valor `confirmado` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/components/settings/ColaboradoresDpCard.tsx`<br>`escreve:src/hooks/admin/useColaboradoresDp.ts` |
 | status | valor `abaixo` para `situacao` usado no código não existe em nenhum enum do banco/TS | `compara:src/pages/ClosingTimePage.tsx` |
@@ -518,6 +520,7 @@
 | rpc | RPC `login_lockout` chamada mas não definida nas migrations/types | `scripts/ci/inventario-rotas.unit.mjs` |
 | rpc | RPC `nome` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
 | rpc | RPC `orcamento_confirmar_itens` chamada mas não definida nas migrations/types | `supabase/functions/receive-quote-webhook/confirmar-itens.ts`<br>`supabase/functions/receive-quote-webhook/index.ts` |
+| rpc | RPC `pedido_minimo_fila` chamada mas não definida nas migrations/types | `src/hooks/comercial/useComercialPoliticas.ts` |
 | rpc | RPC `r1` chamada mas não definida nas migrations/types | `scripts/ai-context/cenarios.mjs`<br>`scripts/ci/inventario-rotas.unit.mjs` |
 | rpc | RPC `register_quote_client_approval` chamada mas não definida nas migrations/types | `src/hooks/useQuoteApprovalEvidence.ts` |
 | rpc | RPC `runtime_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
