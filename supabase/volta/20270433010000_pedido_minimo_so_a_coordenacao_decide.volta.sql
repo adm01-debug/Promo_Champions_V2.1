@@ -1,66 +1,10 @@
--- types-drift: pre-migration
--- Pedido abaixo do minimo: so o Coordenador Comercial ou a Coordenacao do Financeiro autoriza
--- (decisao do dono de 02/01/2027). Completa 20270331000000 e 20270335000000.
+-- Desfazer de 20270433010000_pedido_minimo_so_a_coordenacao_decide.sql.
 --
--- 1. Excecao do tipo 'pedido_minimo': o banco recusa decisao de qualquer outro papel, inclusive
---    admin e gestor. Frete, prazo e desconto nao mudam.
--- 2. Modo 'bloquear': converter em venda, enviar pela edge ou confirmar por integracao cria a
---    solicitacao sozinho (uma pendente por orcamento) e o pedido espera.
--- 3. Aviso aos dois papeis; admin e gestor so quando nenhum dos dois tem outra pessoa.
--- 4. 'bloquear' so e gravado quando alguem tem um dos dois papeis.
---
--- Nao troca o modo (segue 'avisar' em producao) e nao da papel a ninguem.
---
--- Desfazer: `supabase/volta/20270430010000_pedido_minimo_so_a_coordenacao_decide.volta.sql`.
-
+-- Volta as funcoes para a versao anterior e tira o que foi criado. Nenhuma linha e apagada:
+-- solicitacoes, decisoes, avisos, parametro e papeis ficam.
 BEGIN;
 SET LOCAL lock_timeout = '10s';
 
--- ------------------------------------------------------------------ apoio
-CREATE OR REPLACE FUNCTION public.pode_decidir_pedido_minimo()
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-  SELECT EXISTS (SELECT 1 FROM public.user_roles r
-                  WHERE r.user_id = auth.uid()
-                    AND r.role::text IN ('coordenador_comercial', 'coordenador_financeiro'))
-$$;
-
-COMMENT ON FUNCTION public.pode_decidir_pedido_minimo() IS
-  'Decisao de 02/01/2027: pedido abaixo do minimo so passa com o Coordenador Comercial ou a Coordenacao do Financeiro.';
-
--- Devolve true quando ha uma solicitacao esperando decisao (a que ja existia ou a criada agora).
--- Quem pede e a pessoa logada; sem usuario (edge, integracao), o vendedor do orcamento.
-CREATE OR REPLACE FUNCTION private.pedido_minimo_solicitar(p_quote_id uuid)
-RETURNS boolean
-LANGUAGE plpgsql
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-BEGIN
-  BEGIN
-    INSERT INTO public.comercial_excecao (tipo, referencia_id, motivo, solicitado_por)
-    SELECT 'pedido_minimo', q.id,
-           'Pedido automático: abaixo do mínimo e o vendedor ainda não informou o motivo.',
-           COALESCE(auth.uid(), s.auth_user_id)
-      FROM public.quotes q
-      LEFT JOIN public.salespeople s ON s.id = q.created_by
-     WHERE q.id = p_quote_id
-       AND NOT EXISTS (SELECT 1 FROM public.comercial_excecao e
-                        WHERE e.tipo = 'pedido_minimo' AND e.referencia_id = q.id
-                          AND COALESCE(e.decisao, 'pendente') = 'pendente');
-  EXCEPTION WHEN unique_violation OR check_violation OR no_data_found THEN
-    -- Sem valor fechado, ja confirmado ou pedido ao mesmo tempo: nunca derruba quem chamou.
-    RAISE WARNING 'pedido_minimo_solicitar(%): %', p_quote_id, SQLERRM;
-  END;
-  RETURN EXISTS (SELECT 1 FROM public.comercial_excecao e
-                  WHERE e.tipo = 'pedido_minimo' AND e.referencia_id = p_quote_id
-                    AND COALESCE(e.decisao, 'pendente') = 'pendente');
-END;
-$$;
 CREATE OR REPLACE FUNCTION private.pedido_minimo_avisar(
   p_menos uuid, p_titulo text, p_texto text, p_url text, p_rotulo text, p_metadata jsonb
 )
@@ -75,27 +19,13 @@ AS $$
          'approval', 'high', p_url, p_rotulo, p_metadata
     FROM public.user_roles r
    WHERE r.user_id IS DISTINCT FROM p_menos
-     AND (r.role::text IN ('coordenador_comercial', 'coordenador_financeiro')
+     AND (r.role::text = 'coordenador_comercial'
           OR (r.role::text IN ('admin', 'manager')
               AND NOT EXISTS (SELECT 1 FROM public.user_roles c
-                               WHERE c.role::text IN ('coordenador_comercial', 'coordenador_financeiro')
+                               WHERE c.role::text = 'coordenador_comercial'
                                  AND c.user_id IS DISTINCT FROM p_menos)))
 $$;
 
--- A Coordenacao do Financeiro alcanca so as excecoes de pedido minimo. Quem decide de fato e
--- o gatilho: admin e gestor continuam alcancando a linha, mas nao a decidem.
-DROP POLICY IF EXISTS comercial_excecao_minimo_select ON public.comercial_excecao;
-CREATE POLICY comercial_excecao_minimo_select ON public.comercial_excecao
-  FOR SELECT TO authenticated
-  USING (tipo = 'pedido_minimo' AND public.pode_decidir_pedido_minimo());
-
-DROP POLICY IF EXISTS comercial_excecao_minimo_update ON public.comercial_excecao;
-CREATE POLICY comercial_excecao_minimo_update ON public.comercial_excecao
-  FOR UPDATE TO authenticated
-  USING (tipo = 'pedido_minimo' AND public.pode_decidir_pedido_minimo())
-  WITH CHECK (tipo = 'pedido_minimo' AND public.pode_decidir_pedido_minimo());
-
--- ------------------------------------------------------------------ a excecao
 CREATE OR REPLACE FUNCTION private.tg_excecao_pedido_minimo_confere()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -118,21 +48,11 @@ BEGIN
       RAISE EXCEPTION '[NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir.'
         USING ERRCODE = '42501';
     END IF;
-    IF NEW.decisao IS DISTINCT FROM OLD.decisao AND NOT public.pode_decidir_pedido_minimo() THEN
-      RAISE EXCEPTION '[SO_COORDENACAO_DECIDE] Pedido abaixo do minimo so e decidido pelo %.'
-        , 'Coordenador Comercial ou pela Coordenacao do Financeiro'
-        USING ERRCODE = '42501';
-    END IF;
     RETURN NEW;
   END IF;
 
   IF NEW.tipo <> 'pedido_minimo' THEN
     RETURN NEW;
-  END IF;
-  -- Gente logada so cria pendente (policy de insert); sem usuario, vale a mesma regra.
-  IF auth.uid() IS NULL AND COALESCE(NEW.decisao, 'pendente') <> 'pendente' THEN
-    RAISE EXCEPTION '[SO_COORDENACAO_DECIDE] A excecao de pedido minimo nasce pendente.'
-      USING ERRCODE = '42501';
   END IF;
   SELECT * INTO v_q FROM public.quotes WHERE id = NEW.referencia_id;
   -- Orcamento de outro vendedor responde igual a orcamento inexistente.
@@ -146,11 +66,7 @@ BEGIN
     RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Explique por que este orcamento sai abaixo do minimo.'
       USING ERRCODE = 'check_violation';
   END IF;
-  -- Convertido com o pedido ainda esperando (integracao) continua podendo pedir. Dentro do
-  -- gatilho do pedido (profundidade 2) a linha que espera ainda nao esta gravada.
-  IF (v_q.status = 'converted' AND pg_trigger_depth() < 2
-      AND NOT EXISTS (SELECT 1 FROM public.orders o
-                       WHERE o.quote_id = v_q.id AND o.status = 'pending'))
+  IF v_q.status = 'converted'
      OR EXISTS (SELECT 1 FROM public.orders o
                  WHERE o.quote_id = v_q.id
                    AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered')) THEN
@@ -166,7 +82,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------------------------ orcamento, envio e pedido
 CREATE OR REPLACE FUNCTION private.tg_quotes_pedido_minimo()
 RETURNS trigger
 LANGUAGE plpgsql
@@ -199,7 +114,7 @@ BEGIN
   IF v_param.pedido_minimo_modo = 'bloquear'
      AND v_valor < v_param.pedido_minimo
      AND NOT private.pedido_minimo_liberado(NEW.id, v_valor) THEN
-    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial ou pela Coordenacao do Financeiro.',
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, so com excecao aprovada pelo Coordenador Comercial.',
       replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
       USING ERRCODE = 'check_violation';
   END IF;
@@ -239,10 +154,6 @@ BEGIN
       UPDATE public.quotes SET valid_until = v_teto WHERE id = p_quote_id;
       v_q.valid_until := v_teto;
     END IF;
-  END IF;
-
-  IF v_bloqueado THEN
-    PERFORM private.pedido_minimo_solicitar(p_quote_id);
   END IF;
 
   RETURN jsonb_build_object(
@@ -285,7 +196,7 @@ BEGIN
   END IF;
 
   IF v_param.pedido_minimo_modo = 'bloquear' AND auth.uid() IS NOT NULL THEN
-    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial ou pela Coordenacao do Financeiro.',
+    RAISE EXCEPTION '[ABAIXO_DO_PEDIDO_MINIMO] O pedido minimo e de R$ %. Abaixo disso, o pedido so e confirmado com excecao aprovada pelo Coordenador Comercial.',
       replace(to_char(v_param.pedido_minimo, 'FM999999999990.00'), '.', ',')
       USING ERRCODE = 'check_violation';
   END IF;
@@ -295,7 +206,6 @@ BEGIN
   IF v_param.pedido_minimo_modo = 'bloquear' THEN
     -- Integracao: segura em vez de recusar, para nao perder o pedido.
     NEW.status := CASE WHEN TG_OP = 'UPDATE' THEN OLD.status ELSE 'pending' END;
-    PERFORM private.pedido_minimo_solicitar(NEW.quote_id);
     PERFORM private.pedido_minimo_avisar(NULL, 'Pedido abaixo do minimo aguardando excecao', v_texto,
       '/acompanhamento-pedidos/' || NEW.id, 'Ver pedido',
       jsonb_build_object('order_id', NEW.id, 'quote_id', NEW.quote_id, 'segurado', true));
@@ -308,7 +218,6 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------------------------ conversao em venda
 CREATE OR REPLACE FUNCTION public.fn_convert_quote_to_sale(_quote_id uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -395,22 +304,6 @@ BEGIN
   IF ABS(v_items_total - v_quote.total_value) > 0.02 THEN
     RAISE EXCEPTION '[TOTAL_MISMATCH] Total do orçamento (%) não bate com a soma dos itens (%)',
       v_quote.total_value, v_items_total USING ERRCODE = '22023';
-  END IF;
-
-  -- Abaixo do minimo no modo 'bloquear': pede a autorizacao e para aqui, antes de criar
-  -- venda ou pedido. Sem como registrar a solicitacao, segue e o gatilho do pedido recusa.
-  IF EXISTS (SELECT 1 FROM public.comercial_parametro_orcamento_vigente() p
-              WHERE p.pedido_minimo_modo = 'bloquear'
-                AND private.valor_em_reais(v_quote.total_value, v_quote.currency, v_quote.exchange_rate)
-                    < p.pedido_minimo)
-     AND NOT private.pedido_minimo_liberado(
-           _quote_id, private.valor_em_reais(v_quote.total_value, v_quote.currency, v_quote.exchange_rate))
-     AND NOT EXISTS (SELECT 1 FROM public.orders o
-                      WHERE o.quote_id = _quote_id
-                        AND o.status IN ('confirmed', 'preparing', 'shipped', 'delivered'))
-     AND private.pedido_minimo_solicitar(_quote_id) THEN
-    RETURN jsonb_build_object('aguardando_autorizacao', true, 'sale_id', NULL, 'order_id', NULL,
-      'order_number', NULL, 'idempotent', false);
   END IF;
 
   SELECT COALESCE(string_agg(product_name || ' x' || quantity, ', ' ORDER BY created_at), v_quote.title)
@@ -537,7 +430,6 @@ BEGIN
 END;
 $function$;
 
--- ------------------------------------------------------------------ parametro
 CREATE OR REPLACE FUNCTION public.comercial_parametro_orcamento_definir(
   p_validade_dias integer,
   p_pedido_minimo numeric,
@@ -558,12 +450,6 @@ BEGIN
   IF NOT public.pode_aprovar_comercial() THEN
     RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
   END IF;
-  IF p_pedido_minimo_modo = 'bloquear'
-     AND NOT EXISTS (SELECT 1 FROM public.user_roles r
-                      WHERE r.role::text IN ('coordenador_comercial', 'coordenador_financeiro')) THEN
-    RAISE EXCEPTION '[SEM_QUEM_DECIDA] Antes de barrar, de o papel de Coordenador Comercial ou de Coordenacao do Financeiro a alguem.'
-      USING ERRCODE = 'check_violation';
-  END IF;
   INSERT INTO public.comercial_parametro_orcamento
     (validade_dias, pedido_minimo, pedido_minimo_modo, motivo, criado_por,
      alteracao_aprovacao_horas, alteracao_aprovacao_modo)
@@ -576,54 +462,10 @@ BEGIN
 END;
 $$;
 
--- ------------------------------------------------------------------ a fila de quem decide
--- A lista de quem decide. A Coordenacao do Financeiro nao le orcamento nem cliente pela RLS,
--- entao numero, cliente e valor saem daqui. Admin e gestor veem, sem decidir.
-CREATE OR REPLACE FUNCTION public.pedido_minimo_fila()
-RETURNS TABLE (id uuid, quote_id uuid, numero text, cliente text, valor numeric, motivo text,
-               decisao text, observacao text, created_at timestamptz, decidido_em timestamptz,
-               pode_decidir boolean)
-LANGUAGE plpgsql
-STABLE
-SECURITY DEFINER
-SET search_path = ''
-AS $$
-#variable_conflict use_column
-DECLARE
-  v_decide boolean := public.pode_decidir_pedido_minimo();
-BEGIN
-  IF NOT (v_decide OR COALESCE(public.pode_aprovar_comercial(), false)) THEN
-    RAISE EXCEPTION 'not_authorized' USING ERRCODE = '42501';
-  END IF;
-  RETURN QUERY
-    SELECT e.id, e.referencia_id,
-           COALESCE(NULLIF(btrim(q.quote_number), ''), q.title)::text,
-           q.client_name::text, e.valor_referencia, e.motivo,
-           COALESCE(e.decisao, 'pendente'), e.observacao, e.created_at, e.decidido_em,
-           v_decide AND COALESCE(e.decisao, 'pendente') = 'pendente'
-             AND e.solicitado_por IS DISTINCT FROM auth.uid()
-      FROM public.comercial_excecao e
-      LEFT JOIN public.quotes q ON q.id = e.referencia_id
-     WHERE e.tipo = 'pedido_minimo'
-     ORDER BY (COALESCE(e.decisao, 'pendente') = 'pendente') DESC, e.created_at DESC
-     LIMIT 100;
-END;
-$$;
-
-REVOKE ALL ON FUNCTION public.pode_decidir_pedido_minimo() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.pode_decidir_pedido_minimo() TO authenticated, service_role;
-REVOKE ALL ON FUNCTION public.pedido_minimo_fila() FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.pedido_minimo_fila() TO authenticated;
-REVOKE ALL ON FUNCTION private.pedido_minimo_solicitar(uuid) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.pedido_minimo_avisar(uuid, text, text, text, text, jsonb) FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.tg_excecao_pedido_minimo_confere() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.tg_orders_pedido_minimo() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION private.tg_quotes_pedido_minimo() FROM PUBLIC, anon, authenticated;
-REVOKE ALL ON FUNCTION public.orcamento_preparar_envio(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(uuid) TO service_role;
-REVOKE ALL ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.comercial_parametro_orcamento_definir(integer, numeric, text, text, integer, text) TO authenticated;
-REVOKE ALL ON FUNCTION public.fn_convert_quote_to_sale(uuid) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.fn_convert_quote_to_sale(uuid) TO authenticated, service_role;
+DROP POLICY IF EXISTS comercial_excecao_minimo_select ON public.comercial_excecao;
+DROP POLICY IF EXISTS comercial_excecao_minimo_update ON public.comercial_excecao;
+DROP FUNCTION IF EXISTS public.pedido_minimo_fila();
+DROP FUNCTION IF EXISTS public.pode_decidir_pedido_minimo();
+DROP FUNCTION IF EXISTS private.pedido_minimo_solicitar(uuid);
 
 COMMIT;
