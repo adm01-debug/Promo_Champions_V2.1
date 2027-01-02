@@ -279,7 +279,13 @@ describe('contratos do front com o banco', () => {
   // a migration depois do merge (auto-apply-migrations). Enquanto o RPC nao
   // entrar no types.ts gerado a entrada fica aqui; o teste acima a remove
   // sozinho quando ele entrar.
-  const PENDENTES_DE_MIGRATION = new Set<string>([]);
+  const PENDENTES_DE_MIGRATION = new Set<string>([
+    // E491 (20270427000000): devolucao ou troca do cliente
+    'devolucao_abrir',
+    'devolucao_detalhar',
+    'devolucao_listar',
+    'devolucao_mudar_situacao',
+  ]);
 
   it('PENDENTES_DE_MIGRATION nao guarda RPC que ja entrou no types.ts', () => {
     const jaGeradas = [...PENDENTES_DE_MIGRATION].filter(name => functions.has(name));
