@@ -16,6 +16,10 @@ begin
     raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
   end if;
 
+  if coalesce(e.origem, '') !~* private.pedido_retorno_origem('titulo.pago') then
+    raise exception 'origem_nao_e_dono: % nao publica %', coalesce(e.origem, 'vazio'), e.tipo;
+  end if;
+
   v_pedido := coalesce(
     nullif(btrim(coalesce(e.ids->>'pedido', '')), ''),
     nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), ''));

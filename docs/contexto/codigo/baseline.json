@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
+  "commit": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
   "branch": "main",
-  "data_commit": "2027-01-01T23:44:31-03:00",
+  "data_commit": "2027-01-02T03:02:42Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f4c65e2",
+    "data": "2027-01-02",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2045)"
+   },
    {
     "sha": "4be5cbd",
     "data": "2027-01-01",
@@ -126,11 +131,6 @@
     "sha": "7acc494",
     "data": "2026-12-31",
     "assunto": "fix: lote 2 sem banco - seis correcoes de front em uma verificacao (#2014)"
-   },
-   {
-    "sha": "098f2f7",
-    "data": "2026-12-31",
-    "assunto": "fix(bi): curva ABC para de somar venda de teste (#1987)"
    }
   ],
   "arquivos_mudados_7d": 1041,
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "pasta": "src/components/conversational",
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 113
+    "mudancas": 114
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -207,7 +207,7 @@
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
-    "mudancas": 47
+    "mudancas": 48
    },
    {
     "arquivo": "docs/API.md",
@@ -282,10 +282,6 @@
     "mudancas": 7
    },
    {
-    "arquivo": "docs/FUNCIONALIDADES_SEM_UI.md",
-    "mudancas": 6
-   },
-   {
     "arquivo": "docs/contratos/pedido-completo.md",
     "mudancas": 6
    },
@@ -296,16 +292,20 @@
    {
     "arquivo": "src/hooks/orders/useOrder.ts",
     "mudancas": 6
+   },
+   {
+    "arquivo": "src/hooks/useQuotes.ts",
+    "mudancas": 6
    }
   ],
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 334
+    "commits": 333
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",
@@ -320,7 +320,7 @@
  "contagens": {
   "arquivos_total": 5336,
   "arquivos_codigo": 3655,
-  "linhas_codigo": 597503,
+  "linhas_codigo": 597501,
   "rotas": 189,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -680,7 +680,7 @@
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29481
+   "linhas": 29479
   },
   "src/lib": {
    "arquivos": 184,
@@ -746,7 +746,7 @@
  "maiores_arquivos": [
   {
    "arquivo": "src/integrations/supabase/types.ts",
-   "linhas": 29067
+   "linhas": 29065
   },
   {
    "arquivo": "supabase/functions/winloss-webhook-dispatcher/retry_test.ts",

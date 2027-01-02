@@ -1070,3 +1070,6 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270415000000 | [20270415000000_pais_bloqueado_so_para_admin](migrations/20270415000000_20270415000000_pais_bloqueado_so_para_admin.sql) | 0 |
 | 20270417000000 | [20270417000000_destinos_supply_e_logistica_do_pedido](migrations/20270417000000_20270417000000_destinos_supply_e_logistica_do_pedido.sql) | 0 |
 | 20270419000000 | [20270419000000_e263_carteira_do_singu](migrations/20270419000000_20270419000000_e263_carteira_do_singu.sql) | 0 |
+| 20270422000000 | [20270422000000_sinal_pago_vem_do_financeiro](migrations/20270422000000_20270422000000_sinal_pago_vem_do_financeiro.sql) | 0 |
+| 20270424000000 | [20270424000000_envio_parcial_exige_faturar_parcial](migrations/20270424000000_20270424000000_envio_parcial_exige_faturar_parcial.sql) | 0 |
+| 20270425000000 | [20270425000000_destino_loggi_recebe_cancelamento](migrations/20270425000000_20270425000000_destino_loggi_recebe_cancelamento.sql) | 0 |

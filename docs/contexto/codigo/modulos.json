@@ -20494,7 +20494,7 @@
    "modulo": "integrations/supabase",
    "arquivos": 3,
    "testes": 1,
-   "linhas": 29099,
+   "linhas": 29097,
    "itens_menu": [],
    "telas": [],
    "rotas_http": [],

@@ -2,6 +2,16 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 03:14 UTC
+
+- **colunas** adicionado (1): `public.pedido_envio_parcial.faturar_parcial`
+- **constraints** adicionado (1): `public.pedido_envio_parcial.pedido_envio_parcial_autorizado_com_marca`
+- **functions** adicionado (2): `private.tg_pedido_fato_sinal_pago()`, `public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean)`
+- **functions** removido (1): `public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)`
+- **functions** alterado (8): `private.pedido_envio_parcial_conferir(p_order_id uuid, p_itens jsonb)`, `private.pedido_pode_produzir(p_orders orders)`, `private.pedido_retorno_origem(p_tipo text)`, `private.sinal_tratar_evento(p_evento_id uuid)`, `private.tg_orders_so_o_financeiro_define()`, `public.get_current_salesperson_id()`, `public.pode_aprovar_comercial()`, `public.sinal_confirmar_por_evento(p_pedido_id uuid, p_valor numeric, p_confirmado_em timestamp with time zone, p_origem text, p_evento_id uuid)`
+- **migrations** adicionado (3): `20270422000000_20270422000000_sinal_pago_vem_do_financeiro`, `20270424000000_20270424000000_envio_parcial_exige_faturar_parcial`, `20270425000000_20270425000000_destino_loggi_recebe_cancelamento`
+- **triggers** adicionado (2): `public.orders.orders_campos_do_financeiro`, `public.pedido_fato.pedido_fato_sinal_pago`
+
 ## 2027-01-02 00:28 UTC
 
 - **colunas** adicionado (14): `private.singu_responsavel_aplicado.alterado_em`, `private.singu_responsavel_aplicado.aplicado_em`, `private.singu_responsavel_aplicado.evento_id`, `private.singu_responsavel_aplicado.singu_empresa_id`, `private.singu_responsavel_aplicado.singu_responsavel_id`, `private.singu_responsavel_aplicado.vendedor_id`, `private.singu_responsavel_pendente.alterado_em`, `private.singu_responsavel_pendente.avisado_em`, `private.singu_responsavel_pendente.evento_id`, `private.singu_responsavel_pendente.motivo`, `private.singu_responsavel_pendente.recebido_em`, `private.singu_responsavel_pendente.singu_empresa_id`, `private.singu_responsavel_pendente.singu_responsavel_id`, `public.clients.singu_contato_id`

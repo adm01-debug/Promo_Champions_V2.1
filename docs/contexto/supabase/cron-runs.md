@@ -45,18 +45,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:00:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:30:00 | succeeded | 0.03 | 1 row |
 | 2027-01-02 02:00:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 01:30:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 01:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 13 · capture-rollback-snapshot-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 02:10:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:05:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 03:05:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.04 | 1 row |
 
 
 ## 14 · purge-rollback-snapshots-daily
@@ -73,27 +73,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 02:20:00 | succeeded | 0.19 | 1 row |
 | 2027-01-02 01:20:00 | succeeded | 0.17 | 1 row |
 | 2027-01-02 00:20:00 | succeeded | 0.17 | 1 row |
-| 2027-01-01 23:20:00 | succeeded | 0.16 | 1 row |
 
 
 ## 17 · detect-stalled-cron-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.09 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.14 | 1 row |
-| 2027-01-02 01:45:00 | succeeded | 0.17 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 02:45:00 | succeeded | 0.07 | 1 row |
+| 2027-01-02 02:30:00 | succeeded | 0.12 | 1 row |
 
 
 ## 29 · auto-task-queue-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:00:00 | succeeded | 0.05 | 1 row |
 | 2027-01-02 02:00:00 | succeeded | 0.03 | 1 row |
 | 2027-01-02 01:00:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 00:00:00 | succeeded | 0.03 | 1 row |
 
 
 ## 30 · detect-client-churn-alerts-hourly
@@ -109,63 +109,63 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:11:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 02:06:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:01:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:11:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:06:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:01:00 | succeeded | 0.03 | 1 row |
 
 
 ## 37 · check-v4-callback-alerts-every-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:12:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 02:07:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:02:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:07:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:02:00 | succeeded | 0.04 | 1 row |
 
 
 ## 38 · cron-failure-alerter-10min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:10:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:50:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.12 | 1 row |
+| 2027-01-02 02:50:00 | succeeded | 0.04 | 1 row |
 
 
 ## 39 · process-call-recording-ingest-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.09 | 1 row |
-| 2027-01-02 02:14:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.03 | 1 row |
 
 
 ## 40 · edge-retry-threshold-alert-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:02:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 01:47:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:32:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:02:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:47:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 02:32:00 | succeeded | 0.03 | 1 row |
 
 
 ## 41 · wal-health-alert-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:13:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:08:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:03:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:08:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:03:00 | succeeded | 0.03 | 1 row |
 
 
 ## 42 · winloss-webhook-health-monitor-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:03:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 01:48:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 01:33:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:03:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 02:48:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:33:00 | succeeded | 0.04 | 1 row |
 
 
 ## 44 · webvitals-regression-alert-daily
@@ -181,9 +181,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:10:00 | succeeded | 0.07 | 1 row |
 | 2027-01-01 03:10:00 | succeeded | 0.03 | 1 row |
 | 2026-12-31 03:10:00 | succeeded | 0.07 | 1 row |
-| 2026-12-30 03:10:00 | succeeded | 0.08 | 1 row |
 
 
 ## 47 · weekly-matchmaking
@@ -213,27 +213,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:14:00 | succeeded | 0.08 | 1 row |
-| 2027-01-02 02:09:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:04:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:09:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:04:00 | succeeded | 0.02 | 1 row |
 
 
 ## 78 · process-cadence-tasks-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.09 | 1 row |
-| 2027-01-02 02:10:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 02:05:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:05:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.10 | 1 row |
 
 
 ## 79 · process-scheduled-sends-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:04:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 01:49:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 01:34:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:04:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 02:49:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:34:00 | succeeded | 0.04 | 1 row |
 
 
 ## 80 · check-quote-expiration-daily
@@ -249,9 +249,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:05:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 01:50:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:35:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:05:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 02:50:00 | succeeded | 0.08 | 1 row |
+| 2027-01-02 02:35:00 | succeeded | 0.04 | 1 row |
 
 
 ## 82 · sdr-consecutive-alerts-daily
@@ -285,9 +285,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:12:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:07:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:02:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:07:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:02:00 | succeeded | 0.04 | 1 row |
 
 
 ## 86 · auto-reassign-inactive-daily
@@ -303,18 +303,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:00:00 | succeeded | 0.03 | 1 row |
 | 2027-01-02 02:00:00 | succeeded | 0.04 | 1 row |
 | 2027-01-02 01:00:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 00:00:00 | succeeded | 0.15 | 1 row |
 
 
 ## 88 · scheduled-reports-runner-hourly
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:10:00 | succeeded | 0.04 | 1 row |
 | 2027-01-02 02:10:00 | succeeded | 0.06 | 1 row |
 | 2027-01-02 01:10:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 00:10:00 | succeeded | 0.06 | 1 row |
 
 
 ## 95 · semantic-reindex-daily
@@ -330,27 +330,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.06 | 1 row |
-| 2027-01-02 02:14:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 02:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.04 | 1 row |
 
 
 ## 126 · credit-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 02:14:00 | succeeded | 0.08 | 1 row |
-| 2027-01-02 02:13:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.04 | 1 row |
 
 
 ## 127 · winloss-webhook-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:11:00 | succeeded | 0.09 | 1 row |
-| 2027-01-02 02:06:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 01:56:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:11:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:06:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:56:00 | succeeded | 0.04 | 1 row |
 
 
 ## 250 · deal-risk-digest-daily
@@ -366,9 +366,9 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:01:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:46:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 01:31:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:01:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 02:46:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 02:31:00 | succeeded | 0.05 | 1 row |
 
 
 ## 253 · qbr-scheduler-daily
@@ -417,36 +417,36 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:10:00 | succeeded | 0.04 | 1 row |
 | 2027-01-02 02:10:00 | succeeded | 0.03 | 1 row |
 | 2027-01-02 01:10:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 00:10:00 | succeeded | 0.06 | 1 row |
 
 
 ## 261 · engagement-score-recompute-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 02:40:00 | succeeded | 0.07 | 1 row |
 | 2027-01-01 02:40:00 | succeeded | 0.05 | 1 row |
 | 2026-12-31 02:40:00 | succeeded | 0.05 | 1 row |
-| 2026-12-30 02:40:00 | succeeded | 0.05 | 1 row |
 
 
 ## 262 · email-engagement-scorer-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 02:50:00 | succeeded | 0.04 | 1 row |
 | 2027-01-01 02:50:00 | succeeded | 0.02 | 1 row |
 | 2026-12-31 02:50:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 02:50:00 | succeeded | 0.07 | 1 row |
 
 
 ## 263 · send-time-optimizer-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:00:00 | succeeded | 0.10 | 1 row |
 | 2027-01-01 03:00:00 | succeeded | 0.05 | 1 row |
 | 2026-12-31 03:00:00 | succeeded | 0.03 | 1 row |
-| 2026-12-30 03:00:00 | succeeded | 0.07 | 1 row |
 
 
 ## 265 · calculate-committee-coverage-daily
@@ -480,18 +480,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:45:00 | succeeded | 0.13 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.11 | 1 row |
+| 2027-01-02 02:45:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 02:30:00 | succeeded | 0.05 | 1 row |
 
 
 ## 270 · webhook-outbox-drain-5min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:12:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:07:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 01:57:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:07:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:57:00 | succeeded | 0.04 | 1 row |
 
 
 ## 271 · expansion-detector-daily
@@ -543,18 +543,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 02:50:00 | succeeded | 0.08 | 1 row |
 | 2027-01-01 02:50:00 | succeeded | 0.11 | 1 row |
 | 2026-12-31 02:50:00 | succeeded | 0.09 | 1 row |
-| 2026-12-30 02:50:00 | succeeded | 0.10 | 1 row |
 
 
 ## 284 · refresh-cadence-advanced-stats-daily
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 02:55:00 | succeeded | 0.05 | 1 row |
 | 2027-01-01 02:55:00 | succeeded | 0.06 | 1 row |
 | 2026-12-31 02:55:00 | succeeded | 0.04 | 1 row |
-| 2026-12-30 02:55:00 | succeeded | 0.15 | 1 row |
 
 
 ## 286 · recompute-stage-baselines-daily
@@ -588,27 +588,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:14:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:12:00 | succeeded | 0.12 | 1 row |
-| 2027-01-02 02:10:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.08 | 1 row |
 
 
 ## 292 · webhook-deliveries-reenvio
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:10:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:05:00 | succeeded | 0.01 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:05:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 293 · error-log-alerter-10min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:10:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.10 | 1 row |
-| 2027-01-02 01:50:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 02:50:00 | succeeded | 0.05 | 1 row |
 
 
 ## 294 · csp-reports-purge-diario
@@ -620,18 +620,18 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:14:00 | succeeded | 0.08 | 1 row |
-| 2027-01-02 02:09:00 | succeeded | 0.02 | 1 row |
-| 2027-01-02 02:04:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.05 | 1 row |
+| 2027-01-02 03:09:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:04:00 | succeeded | 0.04 | 1 row |
 
 
 ## 305 · sales-dispatch-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:14:00 | succeeded | 0.08 | 1 row |
-| 2027-01-02 02:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.04 | 1 row |
 
 
 ## 306 · comissao_provisoria_vira_firme
@@ -656,27 +656,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 02:10:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:05:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.08 | 1 row |
+| 2027-01-02 03:05:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.08 | 1 row |
 
 
 ## 312 · eventos-despachante-1min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 02:14:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:14:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 03:13:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 03:12:00 | succeeded | 0.03 | 1 row |
 
 
 ## 314 · expire-pending-approval-requests
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:15:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:45:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 02:45:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 02:30:00 | succeeded | 0.04 | 1 row |
 
 
 ## 315 · follow-up-rotina-diaria
@@ -708,27 +708,27 @@ _nenhum_
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
+| 2027-01-02 03:00:00 | succeeded | 0.09 | 1 row |
+| 2027-01-02 02:30:00 | succeeded | 0.05 | 1 row |
 | 2027-01-02 02:00:00 | succeeded | 0.05 | 1 row |
-| 2027-01-02 01:30:00 | succeeded | 0.07 | 1 row |
-| 2027-01-02 01:00:00 | succeeded | 0.06 | 1 row |
 
 
 ## 319 · acesso-dp-aplicar-15min
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:07:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:52:00 | succeeded | 0.03 | 1 row |
-| 2027-01-02 01:37:00 | succeeded | 0.02 | 1 row |
+| 2027-01-02 03:07:00 | succeeded | 0.04 | 1 row |
+| 2027-01-02 02:52:00 | succeeded | 0.03 | 1 row |
+| 2027-01-02 02:37:00 | succeeded | 0.03 | 1 row |
 
 
 ## 320 · eventos-republicar-sem-destino
 
 | início (UTC) | status | duração (s) | mensagem |
 |---|---|---|---|
-| 2027-01-02 02:10:00 | succeeded | 0.04 | 1 row |
-| 2027-01-02 02:00:00 | succeeded | 0.09 | 1 row |
-| 2027-01-02 01:50:00 | succeeded | 0.06 | 1 row |
+| 2027-01-02 03:10:00 | succeeded | 0.08 | 1 row |
+| 2027-01-02 03:00:00 | succeeded | 0.07 | 1 row |
+| 2027-01-02 02:50:00 | succeeded | 0.06 | 1 row |
 
 
 ## 321 · lembrete-aprovacao-30min

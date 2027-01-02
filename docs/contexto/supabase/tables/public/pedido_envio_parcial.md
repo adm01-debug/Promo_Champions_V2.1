@@ -28,12 +28,14 @@
 | 8 | `decidido_por` | `uuid` | sim |  |  |  |
 | 9 | `decidido_em` | `timestamp with time zone` | sim |  |  |  |
 | 10 | `observacao` | `text` | sim |  |  |  |
+| 11 | `faturar_parcial` | `boolean` | não | `false` |  | Marca "faturar parcial" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada. |
 
 
 ## Constraints
 
 | nome | tipo | definição | on delete | on update | validada |
 |---|---|---|---|---|---|
+| pedido_envio_parcial_autorizado_com_marca | CHECK | `CHECK (status <> 'autorizado'::text OR faturar_parcial) NOT VALID` |  |  | não |
 | pedido_envio_parcial_decidido_por_fkey | FOREIGN KEY | `FOREIGN KEY (decidido_por) REFERENCES auth.users(id) ON DELETE SET NULL` | SET NULL | NO ACTION | sim |
 | pedido_envio_parcial_itens_check | CHECK | `CHECK (jsonb_typeof(itens) = 'array'::text AND jsonb_array_length(itens) > 0)` |  |  | sim |
 | pedido_envio_parcial_order_id_fkey | FOREIGN KEY | `FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT` | RESTRICT | NO ACTION | sim |

@@ -70,7 +70,9 @@
 
 ## Triggers
 
-_nenhum_
+| nome | timing | eventos | nível | status | função |
+|---|---|---|---|---|---|
+| pedido_fato_sinal_pago | AFTER | INSERT | ROW | enabled | private.tg_pedido_fato_sinal_pago |
 
 
 ## Grants

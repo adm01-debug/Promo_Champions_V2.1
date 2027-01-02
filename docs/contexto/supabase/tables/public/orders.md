@@ -183,6 +183,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | audit_business_changes | AFTER | DELETE OR UPDATE | ROW | enabled | public.audit_log_row_change |
+| orders_campos_do_financeiro | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_so_o_financeiro_define |
 | orders_exige_sinal_e_modo_fiscal | BEFORE | INSERT OR UPDATE | ROW | enabled | private.orders_exige_sinal_e_modo_fiscal |
 | set_updated_at | BEFORE | UPDATE | ROW | enabled | public.handle_updated_at |
 | trg_confere_minimo_na_confirmacao | BEFORE | INSERT OR UPDATE | ROW | enabled | private.tg_orders_pedido_minimo |

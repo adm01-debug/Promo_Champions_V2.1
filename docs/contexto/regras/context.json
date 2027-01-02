@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
+  "sha": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 02:45 UTC",
+  "generated_at": "2027-01-02 03:14 UTC",
   "files_total": 5341,
   "code_files": 4871,
   "code_lines": 706275
  },
  "version": "1.3.2",
- "facts_hash": "944c514efe6ef0a8",
+ "facts_hash": "20935f4fe1af6a3e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -3240,6 +3240,13 @@
      {
       "name": "eh_teste",
       "type": "boolean default false not null",
+      "fk": "",
+      "generated": "",
+      "src": "supabase/schema.sql"
+     },
+     {
+      "name": "singu_contato_id",
+      "type": "text",
       "fk": "",
       "generated": "",
       "src": "supabase/schema.sql"
@@ -79705,6 +79712,14 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "idx_clients_singu_contato_id",
+    "table": "clients",
+    "columns": "singu_contato_id",
+    "unique": false,
+    "where": "WHERE (singu_contato_id IS NOT NULL)",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "idx_clients_singu_empresa_id",
     "table": "clients",
     "columns": "singu_empresa_id",
@@ -85606,6 +85621,14 @@
     "columns": "pattern_type, label",
     "unique": true,
     "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "ux_client_singu_empresa_id",
+    "table": "clients",
+    "columns": "singu_empresa_id",
+    "unique": true,
+    "where": "WHERE ((singu_empresa_id IS NOT NULL) AND (deleted_at IS NULL))",
     "src": "supabase/schema.sql"
    },
    {
@@ -121882,41 +121905,6 @@
   ],
   "raises": [
    {
-    "function": "singu_contato_alterado",
-    "msg": "evento_ausente",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_contato_alterado",
-    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "evento_ausente",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_alterado_em_invalido",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -122289,6 +122277,41 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_invalido",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
     "src": "supabase/schema.sql"
    },
    {
@@ -272189,41 +272212,6 @@
   },
   "db_raises": [
    {
-    "function": "singu_contato_alterado",
-    "msg": "evento_ausente",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_contato_alterado",
-    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "evento_ausente",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_alterado_em_invalido",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
-    "function": "singu_tratar_evento",
-    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
-    "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
-   },
-   {
     "function": "acesso_pode",
     "msg": "acesso_pode_sem_entidade_ou_acao",
     "src": "supabase/promo-tarefas/promo_acessos_modelo.sql"
@@ -272596,6 +272584,41 @@
    {
     "function": "pedido_tratar_retorno",
     "msg": "%",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_contato_alterado",
+    "msg": "singu_empresa_ausente: o aviso de contato nao trouxe a empresa",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "evento_ausente",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_invalido",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_alterado_em_ausente: o aviso % precisa de alterado_em",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "singu_tratar_evento",
+    "msg": "singu_responsavel_invalido: responsavel_id nao e identificador",
     "src": "supabase/schema.sql"
    },
    {
@@ -428399,10 +428422,20 @@
   }
  },
  "git": {
-  "sha": "4be5cbda4c0a585e70860c8b04d056106fb3dede",
+  "sha": "f4c65e2b2faf5285ddc045cd7c92084b6d00eb9a",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "f4c65e2",
+    "date": "2027-01-02",
+    "author": "github-actions[bot]",
+    "subject": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2045)",
+    "files": [
+     "src/integrations/supabase/types.ts",
+     "supabase/schema.sql"
+    ]
+   },
    {
     "sha": "4be5cbd",
     "date": "2027-01-01",
@@ -429195,23 +429228,12 @@
     "files": [
      "docs/auditoria-branches-261231.md"
     ]
-   },
-   {
-    "sha": "571b9fc",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(crm): disjuntor da criacao de venda existe e nasce desligado (#1979)",
-    "files": [
-     ".env.example",
-     "src/hooks/sales/useSalesData.disjuntor.test.tsx",
-     "src/hooks/sales/useSalesData.ts"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    13
+    14
    ],
    [
     "inventario/estado/rotas.json",
@@ -429219,7 +429241,7 @@
    ],
    [
     "src/integrations/supabase/types.ts",
-    3
+    4
    ],
    [
     "src/components/orders/CondicoesDoFinanceiroCard.test.tsx",

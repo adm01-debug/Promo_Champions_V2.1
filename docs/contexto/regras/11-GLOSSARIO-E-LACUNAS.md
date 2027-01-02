@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `4be5cbda4c` · branch `main` · 2027-01-02 02:45 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f4c65e2b2f` · branch `main` · 2027-01-02 03:14 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -92,7 +92,7 @@
 | `client_interactions` | Tabela public.client_interactions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), client_id uuid NULLABLE, user_id uuid NULLABLE, type text NOT NULL, content text NULLABLE, metadata jsonb NULLABLE DEFAULT '{}'::jsonb, created_at timestamp with time zone NULLABLE DEFAULT now(). Relacionamentos FK: client_id → public.clients(id); user_id → auth.users(id). | 7 colunas | migration |
 | `client_portfolio` | Atribuição e acompanhamento do relacionamento entre clientes e vendedores. | 15 colunas | migration |
 | `client_renewals` | Acompanhamento de renovação de contratos de clientes. | 10 colunas | migration |
-| `clients` | Cadastro de clientes e informações de contato, relacionamento, origem e ativação. | 26 colunas | migration |
+| `clients` | Cadastro de clientes e informações de contato, relacionamento, origem e ativação. | 27 colunas | migration |
 | `coaching_actions` | Tabela public.coaching_actions. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), recording_id uuid NOT NULL, salesperson_id uuid NOT NULL, tip text NOT NULL, category text NOT NULL DEFAULT 'discovery'::text, severity text NOT NULL DEFAULT 'info'::text, timestamp_sec integer NULLABLE, quote text NULLABLE, status text NOT NULL DEFAULT 'pending'::text, manager_note text NULLABLE, accepted_at timestamp with time zone NULLABLE, created_by_ai boolean NOT NULL DEFAULT true, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: recording_id → public.call_recordings(id); salesperson_id → public.salespeople(id). | 14 colunas | migration |
 | `coaching_opportunities` | Tabela public.coaching_opportunities. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), salesperson_id uuid NOT NULL, metric_key text NOT NULL, metric_label text NOT NULL, current_value numeric NOT NULL DEFAULT 0, team_benchmark numeric NOT NULL DEFAULT 0, gap_pct numeric NULLABLE DEFAULT  CASE     WHEN (team_benchmark = (0)::numeric) THEN (0)::numeric     ELSE (((team_benchmark - current_value) / team_benchmark) * (100)::numeric) END, severity text NOT NULL DEFAULT 'low'::text, skill_focus text NOT NULL, recommended_action text NULLABLE, priority integer NOT NULL DEFAULT 1, detected_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: salesperson_id → public.salespeople(id). | 12 colunas | migration |
 | `coaching_scorecard_config` | Tabela public.coaching_scorecard_config. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), dimension_name text NOT NULL, weight integer NULLABLE DEFAULT 1, description text NULLABLE, is_active boolean NULLABLE DEFAULT true, created_at timestamp with time zone NULLABLE DEFAULT now(). | 7 colunas | migration |

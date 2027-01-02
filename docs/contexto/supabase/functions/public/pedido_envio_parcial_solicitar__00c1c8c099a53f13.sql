@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean DEFAULT false)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -27,9 +27,13 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  IF p_faturar_parcial IS NOT TRUE THEN
+    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
