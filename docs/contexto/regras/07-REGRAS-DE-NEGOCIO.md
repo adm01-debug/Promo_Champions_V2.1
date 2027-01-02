@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `447d920602` · branch `main` · 2027-01-02 10:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b8b5f6d78c` · branch `main` · 2027-01-02 10:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -311,7 +311,7 @@ _Nenhum arquivo em `manual/`. Copie `manual/TEMPLATE-regras-de-negocio.md` para 
 | `cadence_enrollment_rules` | Authenticated can view enrollment rules | SELECT | authenticated | permissive | `true` |  |
 | `cadence_enrollment_rules` | Admins/managers can manage enrollment rules | ALL | authenticated | permissive | `public.is_admin_or_manager(auth.uid())` | `public.is_admin_or_manager(auth.uid())` |
 | `cadence_ab_tests` | Authenticated can view ab tests | SELECT | authenticated | permissive | `true` |  |
-| … +901 linhas — lista completa em `context.json` | | | | | | |
+| … +905 linhas — lista completa em `context.json` | | | | | | |
 
 ## C. Restrições de dados (obrigatório / único / default / CHECK / FK / calculada)
 
@@ -1214,22 +1214,22 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `declare_step_winner` | Not authorized | `supabase/schema.sql` |
 | `declare_step_winner` | Variant not found | `supabase/schema.sql` |
 | `detect_slow_queries` | thresholds_must_be_positive | `supabase/schema.sql` |
-| `devolver_cadencia_ao_uso` | sem_permissao_para_devolver_cadencia | `supabase/schema.sql` |
-| `devolver_cadencia_ao_uso` | cadencia_inexistente | `supabase/schema.sql` |
-| `duplicar_cadencia` | sem_permissao_para_duplicar_cadencia | `supabase/schema.sql` |
-| `duplicar_cadencia` | cadencia_inexistente | `supabase/schema.sql` |
-| `enforce_status_transition` | Transição de status inválida em %: % → % | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: orçamento % não existe | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: sem permissão para este orçamento | `supabase/schema.sql` |
-| `enroll_quote_in_cadence` | enroll_quote_in_cadence: prioridade inválida (%) | `supabase/schema.sql` |
-| `eventos_destino_ativar` | parametro_invalido | `supabase/schema.sql` |
-| `eventos_destino_ativar` | destino_inexistente: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | nome_obrigatorio | `supabase/schema.sql` |
-| `eventos_destino_salvar` | url_invalida: % (https ou localhost/127.0.0.1) | `supabase/schema.sql` |
-| `eventos_destino_salvar` | tipos_obrigatorios | `supabase/schema.sql` |
-| `eventos_destino_salvar` | tipo_invalido: % | `supabase/schema.sql` |
-| `eventos_destino_salvar` | segredo_env_invalido: % | `supabase/schema.sql` |
-| … +265 linhas — lista completa em `context.json` | | |
+| `devolucao_abrir` | not_authenticated | `supabase/schema.sql` |
+| `devolucao_abrir` | [PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado. | `supabase/schema.sql` |
+| `devolucao_abrir` | [CHAVE_OBRIGATORIA] Reenvio sem chave de identificacao. | `supabase/schema.sql` |
+| `devolucao_abrir` | [CHAVE_EM_USO] Este envio ja foi usado em outro pedido. | `supabase/schema.sql` |
+| `devolucao_abrir` | [TIPO_INVALIDO] Escolha devolucao ou troca. | `supabase/schema.sql` |
+| `devolucao_abrir` | [ITENS_OBRIGATORIOS] Informe ao menos um item. | `supabase/schema.sql` |
+| `devolucao_abrir` | [MOTIVO_OBRIGATORIO] Explique o motivo da devolucao ou troca. | `supabase/schema.sql` |
+| `devolucao_abrir` | [MOTIVO_CODIGO_OBRIGATORIO] Escolha o tipo do motivo. | `supabase/schema.sql` |
+| `devolucao_abrir` | [PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca. | `supabase/schema.sql` |
+| `devolucao_abrir` | [ITEM_INVALIDO] Item repetido, de outro pedido, ou quantidade fora do limite do pedido. | `supabase/schema.sql` |
+| `devolucao_abrir` | [QUANTIDADE_JA_EM_CASO] A quantidade somada aos casos anteriores passa a do pedido. | `supabase/schema.sql` |
+| `devolucao_abrir` | [CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento. | `supabase/schema.sql` |
+| `devolucao_detalhar` | not_authenticated | `supabase/schema.sql` |
+| `devolucao_listar` | not_authenticated | `supabase/schema.sql` |
+| `devolucao_mudar_situacao` | not_authenticated | `supabase/schema.sql` |
+| … +288 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
@@ -1619,13 +1619,16 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `situacao` | `abaixo` | compara | `src/pages/ClosingTimePage.tsx` |
 | `situacao` | `aberto` | compara | `src/components/experiments/RegistroDeDecisoesCard.tsx` |
 | `situacao` | `acima` | compara, escreve | `src/pages/ClosingTimePage.tsx`<br>`src/pages/cicloDeVendas.ts` |
+| `situacao` | `concluida` | compara | `src/hooks/orders/useDevolucao.ts`<br>`src/pages/Devolucoes.tsx` |
 | `situacao` | `confirmado` | compara, escreve | `src/components/settings/ColaboradoresDpCard.tsx`<br>`src/hooks/admin/useColaboradoresDp.ts` |
 | `situacao` | `desligado_sem_par` | compara | `src/components/settings/ColaboradoresDpCard.tsx` |
+| `situacao` | `em_andamento` | compara | `src/hooks/orders/useDevolucao.ts`<br>`src/pages/Devolucoes.tsx` |
 | `situacao` | `empatado` | compara | `src/components/activities/ActivityVersusDuel.tsx` |
 | `situacao` | `falha` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
 | `situacao` | `falhas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
 | `situacao` | `na_media` | compara | `src/pages/ClosingTimePage.tsx` |
 | `situacao` | `ok` | compara | `src/components/admin/saude-operacional/MigracoesTab.tsx` |
+| `situacao` | `pendente` | compara | `src/hooks/orders/useDevolucao.ts` |
 | `situacao` | `publicada` | compara | `src/pages/PoliticaFrete.tsx`<br>`src/pages/PoliticaPrazo.tsx` |
 | `situacao` | `rascunho` | compara, escreve | `src/hooks/comercial/useComercialPoliticas.ts`<br>`src/pages/PoliticaFrete.tsx`<br>`src/pages/PoliticaPrazo.tsx` |
 | `situacao` | `todas` | compara | `src/components/admin/saude-operacional/WebhooksTab.tsx` |
@@ -1716,10 +1719,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `status` | `ignored_event` | escreve | `supabase/functions/_shared/webhook-inbound-log_test.ts` |
 | `status` | `in-progress` | escreve | `supabase/functions/twilio-call-status/numeros_test.ts` |
 | `status` | `in_progress` | compara, escreve | `src/components/dashboard/MyAssignedTasks.tsx`<br>`src/hooks/admin/useDataSubjectRequests.ts`<br>`src/hooks/customer-success/useOnboardingJourneys.ts`<br>`src/pages/AdminSolicitacoesTitular.tsx`<br>`src/pages/OnboardingTracking.tsx`<br>… +3 |
-| `status` | `inactive` | compara, filtra | `src/components/portfolio/PortfolioCloserGrid.tsx`<br>`src/hooks/crm/useClientPortfolio.ts`<br>`supabase/functions/auto-reassign-inactive/index.ts` |
-| `status` | `inativo` | compara | `src/components/admin/AdminSystemStatus.tsx` |
-| `status` | `initiated` | escreve | `supabase/functions/twilio-click-to-call/index.ts` |
-| … +236 linhas — lista completa em `context.json` | | | |
+| … +240 linhas — lista completa em `context.json` | | | |
 
 ### E.4 Enums e listas de valores
 
@@ -1924,6 +1924,9 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | StatusAlteracao | em_aprovacao \| aguardando_cliente \| aplicada \| recusada \| cancelada | `src/hooks/orders/useAlteracaoPedido.ts` |
 | AREAS | 'comercial', 'compras', 'financeiro', 'arte_final' | `src/hooks/orders/useAlteracaoPedido.ts` |
 | CaminhoDoCancelamento | direto \| gestao \| direcao \| nao_cancela | `src/hooks/orders/useCancelamentoPedido.ts` |
+| SituacaoFrente | pendente \| em_andamento \| concluida \| cancelada | `src/hooks/orders/useDevolucao.ts` |
+| TipoCaso | devolucao \| troca | `src/hooks/orders/useDevolucao.ts` |
+| FRENTES | 'logistica', 'nota', 'reposicao' | `src/hooks/orders/useDevolucao.ts` |
 | StatusEnvioParcial | pendente \| autorizado \| recusado \| cancelado | `src/hooks/orders/useEnvioParcial.ts` |
 | QuickActionId | recompute-health \| route-pending-leads \| refresh-forecast \| analyze-recent-calls | `src/hooks/pipeline-pulse/useQuickAction.ts` |
 | OrigemEstoque | ajuste \| movimentacao | `src/hooks/products/useProductStockLog.ts` |
@@ -2022,10 +2025,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | CampaignAlertSeverity | info \| warning \| critical | `supabase/functions/_shared/campaign-health.ts` |
 | CircuitState | CLOSED \| OPEN \| HALF_OPEN | `supabase/functions/_shared/circuit-breaker.ts` |
 | EstadoDeVersao | atual \| descontinuada | `supabase/functions/_shared/contract-registry.ts` |
-| DEFAULT_ALWAYS_ALERT | "critical", "fatal" | `supabase/functions/_shared/error-log-aggregate.ts` |
-| FileSignature | wav \| mp3 \| ogg \| webm \| mp4 | `supabase/functions/_shared/file-signature.ts` |
-| ErrorCode | BAD_REQUEST \| UNAUTHORIZED \| FORBIDDEN \| NOT_FOUND \| CONFLICT \| VALIDATION_ERROR \| RATE_LIMITED \| UPSTREAM_ERROR \| INTERNAL_ERROR | `supabase/functions/_shared/http-envelope.ts` |
-| … +52 linhas — lista completa em `context.json` | | |
+| … +55 linhas — lista completa em `context.json` | | |
 
 ## F. Validações de entrada
 
@@ -2953,6 +2953,10 @@ _nenhum item encontrado_
 - **avancoValido(valor: number)** — `src/hooks/gamification/useIncrementGoalProgress.ts`
   ```
   return Number.isInteger(valor) && valor >= AVANCO_MINIMO && valor <= AVANCO_MAXIMO;
+  ```
+- **invalida(qc: ReturnType<typeof useQueryClient>)** — `src/hooks/orders/useDevolucao.ts`
+  ```
+  void qc.invalidateQueries({ queryKey: CHAVE }); void qc.invalidateQueries({ queryKey: ['order'] });
   ```
 - **saldoPorItem(itens: readonly { id: string; quantity: number }[], envios: readonly Pick<EnvioParcial, 'status' | 'itens'>[])** — `src/hooks/orders/useEnvioParcial.ts`
   ```
@@ -4586,6 +4590,7 @@ _nenhum item encontrado_
 | 10 | `src/hooks/gamification/usePrizeWheel.ts` |
 | 50 | `src/hooks/gamification/useSalespersonXP.ts` |
 | 1 | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
+| 100 | `src/hooks/orders/useDevolucao.ts` |
 | 1 | `src/hooks/orders/useOrderNps.ts` |
 | 100 | `src/hooks/orders/useOrderTracking.ts` |
 | 500 | `src/hooks/orders/usePedidoFatos.ts` |
@@ -4746,8 +4751,7 @@ _nenhum item encontrado_
 | 500 | `supabase/functions/extract-committee-from-call/index.ts` |
 | 500 | `supabase/functions/extract-deal-stakeholders/index.ts` |
 | 7 | `supabase/functions/generate-executive-briefing/index.ts` |
-| 10000 | `supabase/functions/generate-revenue-forecast/index.ts` |
-| … +102 linhas — lista completa em `context.json` | |
+| … +103 linhas — lista completa em `context.json` | |
 
 ## I. Regras implícitas em mensagens de erro/validação
 
@@ -5053,7 +5057,7 @@ _nenhum item encontrado_
 | ; import { Clock, ShieldAlert, Zap, Save, Loader2 } from  | `src/components/sales/cadence/ContactFrequencyRules.tsx` |
 | Erro ao salvar regras de frequência: ${e instanceof Error ? e.message : String(e)} | `src/components/sales/cadence/ContactFrequencyRules.tsx` |
 | Erro ao salvar qualificação:  | `src/components/sdr/MQLQualificationForm.tsx` |
-| … +988 linhas — lista completa em `context.json` | |
+| … +990 linhas — lista completa em `context.json` | |
 
 ## J. Controle de acesso no código (checagens de perfil/permissão)
 
@@ -5176,7 +5180,7 @@ _nenhum item encontrado_
 | `admin` | `supabase/volta/20270409000000_venda_de_orcamento_nasce_com_categoria.volta.sql` |
 | `admin` | `supabase/volta/20270419000000_e263_carteira_do_singu.volta.sql` |
 
-## K. Testes como especificação (5353 testes em 728 arquivos — nomes completos em `context.json`)
+## K. Testes como especificação (5364 testes em 729 arquivos — nomes completos em `context.json`)
 
 | Arquivo | Testes | Exemplos do que o sistema DEVE fazer |
 |---|---|---|
@@ -5310,6 +5314,7 @@ _nenhum item encontrado_
 | `src/lib/pipeline/comiteDeCompra.test.ts` | 11 | validarMembro · aceita um membro completo · rejeita nome curto, papel, sentimento e influência inválidos · paraPayload … |
 | `src/lib/reports/coortesDeRetencao.test.ts` | 11 | validarAnalise · aceita análise válida · rejeita nome curto e janela fora do limite · payloadDaAnalise / periodosDaAnalise … |
 | `src/lib/winloss/scenarioChartKey.test.ts` | 11 | buildScenarioChartKey · retorna scenario-empty quando data vazia · retorna scenario-empty quando fitN=0 mesmo com data · retorna scenario-insufficient com fitN < 3 … |
+| `src/pages/Devolucoes.test.tsx` | 11 | Devolucoes e trocas (E491) - tela · abre o caso pela tela com pedido, item, quantidade, motivo e chave nova · nao deixa registrar sem pedido, sem item, com motivo curto ou com quantidade maior que a do pedido · mostra a recusa do banco em linguagem de gente, sem vazar o codigo … |
 | `src/pages/cicloDeVendas.test.ts` | 11 | mediaDoPipeline · devolve null sem estagio medido · ignora estagio com zero dia e arredonda a uma casa · comparativoDeEstagios … |
 | `src/services/comboService.test.ts` | 11 | comboService.getComboTier · retorna o maior tier cujo minActions foi atingido · não há gap entre tiers: todo count mapeia para algum tier · comboService.getComboTierIndex … |
 | `supabase/functions/_shared/promo-tarefas/assinatura.compativel.test.ts` | 11 | dialeto do kit: carimbo + corpo · dialeto do corpo só passa no modo transicao · aceita hex cru, sem o prefixo sha256= · recusa corpo alterado nos dois dialetos … |
@@ -5479,8 +5484,7 @@ _nenhum item encontrado_
 | `src/components/deal-workspace/InspecoesDePipelineCard.test.tsx` | 6 | InspecoesDePipelineCard · lista o histórico com snapshot, variação e próximos passos · mostra o estado vazio · mostra o erro da consulta … |
 | `src/components/engagement/MoodTrackerWidget.test.tsx` | 6 | MoodTrackerWidget · mostra que está verificando, sem dizer que já registrou · sem vendedor, avisa do cadastro e não consulta nem grava · com a consulta falhando, mostra o erro e permite tentar de novo … |
 | `src/components/navigation/BackButton.test.tsx` | 6 | BackButton · Esc volta de página numa rota interna · Esc já tratado por camada acima (Select/DropdownMenu) NÃO volta de página · Esc não volta quando há modal aberto … |
-| `src/components/orders/QuemGrava.test.tsx` | 6 | quem grava o item · não informado: avisa e deixa escolher · Compras já recebeu o item: pede para avisar · depois da compra só mostra, sem botão … |
-| … +428 linhas — lista completa em `context.json` | | |
+| … +429 linhas — lista completa em `context.json` | | |
 
 ## L. Eventos de webhook tratados (contratos com sistemas externos)
 
@@ -6095,4 +6099,4 @@ _nenhum item encontrado_
 | última compra, qual é o intervalo médio dele e qual limite disparou o alerta. | `src/hooks/intelligence/useClientIntelligenceAlerts.ts` |
 | navegador. Pedir `*` faria a consulta falhar por permissão. | `src/hooks/multichannel/useChannelCredentials.ts` |
 | `_internal_secrets` e a linha guarda apenas `internal:<chave>` | `src/hooks/multichannel/useChannelCredentials.ts` |
-| … +750 linhas — lista completa em `context.json` | |
+| … +752 linhas — lista completa em `context.json` | |

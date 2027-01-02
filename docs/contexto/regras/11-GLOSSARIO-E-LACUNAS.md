@@ -1,6 +1,6 @@
 # 11 · GLOSSÁRIO, DADOS DE REFERÊNCIA E LACUNAS
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `447d920602` · branch `main` · 2027-01-02 10:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `b8b5f6d78c` · branch `main` · 2027-01-02 10:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## Glossário do domínio (entidades do sistema)
@@ -307,7 +307,7 @@
 | `private.pedido_direcao` | Quem e a direcao: decide cancelamento de pedido com material ja comprado. Uma pessoa basta. | 3 colunas | migration |
 | `private.pedido_teste_saida` | Pedido de teste que pode sair para os outros sistemas, quem abriu e ate quando. Um por vez, uma vez na vida. | 8 colunas | migration |
 | `private.progressive_goal_sales` | _(sem COMMENT ON TABLE — significado não documentado)_ | 5 colunas | migration |
-| … +551 linhas — lista completa em `context.json` | | | |
+| … +554 linhas — lista completa em `context.json` | | | |
 
 ## Dados de referência (seed — planos, categorias, perfis fixos)
 
@@ -507,6 +507,10 @@
 | rpc | RPC `colaborador_dp_sem_par` chamada mas não definida nas migrations/types | `src/hooks/admin/useColaboradoresDp.ts` |
 | rpc | RPC `dashboard_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `demo` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/test_snapshot.py` |
+| rpc | RPC `devolucao_abrir` chamada mas não definida nas migrations/types | `src/hooks/orders/useDevolucao.ts` |
+| rpc | RPC `devolucao_detalhar` chamada mas não definida nas migrations/types | `src/hooks/orders/useDevolucao.ts` |
+| rpc | RPC `devolucao_listar` chamada mas não definida nas migrations/types | `src/hooks/orders/useDevolucao.ts` |
+| rpc | RPC `devolucao_mudar_situacao` chamada mas não definida nas migrations/types | `src/hooks/orders/useDevolucao.ts` |
 | rpc | RPC `fixture_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |
 | rpc | RPC `fn` chamada mas não definida nas migrations/types | `scripts/supabase_snapshot/snapshot.py` |
 | rpc | RPC `ghost_rpc` chamada mas não definida nas migrations/types | `scripts/ai-context/gerar.unit.mjs` |

@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 1462,
+ "total": 1463,
  "orfaos": 0,
  "nomes_duplicados": {
   "ActivityHeatmap": [
@@ -17605,7 +17605,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 140,
+   "usado_por": 141,
    "orfao": false
   },
   {
@@ -18126,7 +18126,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 636,
+   "usado_por": 637,
    "orfao": false
   },
   {
@@ -18160,7 +18160,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 673,
+   "usado_por": 674,
    "orfao": false
   },
   {
@@ -18192,7 +18192,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 818,
+   "usado_por": 819,
    "orfao": false
   },
   {
@@ -18334,7 +18334,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 256,
+   "usado_por": 257,
    "orfao": false
   },
   {
@@ -18348,7 +18348,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 208,
+   "usado_por": 209,
    "orfao": false
   },
   {
@@ -18488,7 +18488,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 187,
+   "usado_por": 188,
    "orfao": false
   },
   {
@@ -18579,7 +18579,7 @@
    "hooks_locais": [],
    "tabelas": [],
    "edges": [],
-   "usado_por": 392,
+   "usado_por": 393,
    "orfao": false
   },
   {
@@ -21895,6 +21895,27 @@
    "orfao": false
   },
   {
+   "arquivo": "src/pages/Devolucoes.tsx",
+   "exports": [
+    "Devolu"
+   ],
+   "export_default": "Devolu",
+   "linhas": 474,
+   "dominio": "pages",
+   "hooks_locais": [
+    "useAbrirDevolucao",
+    "useCasoDevolucao",
+    "useCasosDevolucao",
+    "useItensDoPedido",
+    "useMudarSituacaoDaFrente",
+    "usePedidosParaDevolucao"
+   ],
+   "tabelas": [],
+   "edges": [],
+   "usado_por": 1,
+   "orfao": false
+  },
+  {
    "arquivo": "src/pages/Docs.tsx",
    "exports": [
     "DocsPage"
@@ -23623,7 +23644,7 @@
     "AppRoutes"
    ],
    "export_default": null,
-   "linhas": 1336,
+   "linhas": 1346,
    "dominio": "routes",
    "hooks_locais": [],
    "tabelas": [],

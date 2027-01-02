@@ -8,7 +8,7 @@
   "supabase/migrations",
   "typeorm"
  ],
- "migrations": 1056,
+ "migrations": 1057,
  "seeds": [
   "supabase/seed.sql"
  ],
@@ -420,6 +420,10 @@
   "detect_renewal_risks",
   "detect_slow_queries",
   "detect_stalled_cron_jobs",
+  "devolucao_abrir",
+  "devolucao_detalhar",
+  "devolucao_listar",
+  "devolucao_mudar_situacao",
   "devolver_cadencia_ao_uso",
   "dias_uteis_entre",
   "dias_uteis_somar",
@@ -2061,6 +2065,13 @@
   },
   {
    "nome": "pedido_fato_sinal_pago",
+   "quando": "after",
+   "evento": "insert",
+   "tabela": "pedido_fato",
+   "funcao": "private"
+  },
+  {
+   "nome": "trg_devolucao_recebida_do_estoque",
    "quando": "after",
    "evento": "insert",
    "tabela": "pedido_fato",
@@ -21614,6 +21625,397 @@
    "sem_rls": false,
    "nao_usada": false
   },
+  "devolucao_caso": {
+   "colunas": {
+    "aberto_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "aberto_por": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "chave_envio": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "client_id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "clients"
+    },
+    "coletar": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "desfecho": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "eh_teste": {
+     "tipo": "boolean",
+     "nn": true,
+     "pk": false,
+     "default": "false",
+     "ref": null
+    },
+    "encerrado_em": {
+     "tipo": "timestamptz",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "motivo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "motivo_codigo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "order_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "orders"
+    },
+    "salesperson_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "salespeople"
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'aberta'",
+     "ref": null
+    },
+    "tipo": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "versao": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Vendedor dono ou gestao le o caso de devolucao",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "devolucao_caso_chave_envio_idx",
+     "colunas": "chave_envio",
+     "unico": true
+    },
+    {
+     "nome": "devolucao_caso_order_idx",
+     "colunas": "order_id",
+     "unico": false
+    },
+    {
+     "nome": "devolucao_caso_salesperson_idx",
+     "colunas": "salesperson_id",
+     "unico": false
+    },
+    {
+     "nome": "devolucao_caso_um_aberto_por_pedido_tipo_idx",
+     "colunas": "order_id, tipo",
+     "unico": true
+    }
+   ],
+   "fks": [
+    "aberto_por->auth",
+    "client_id->clients",
+    "order_id->orders",
+    "salesperson_id->salespeople"
+   ],
+   "criada_em": "20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "devolucao_frente": {
+   "colunas": {
+    "atualizado_em": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "atualizado_por": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    },
+    "caso_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "devolucao_caso"
+    },
+    "frente": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "responsavel": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": "'pendente'",
+     "ref": null
+    },
+    "versao": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": "1",
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Vendedor dono ou gestao le as frentes do caso",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "atualizado_por->auth",
+    "caso_id->devolucao_caso"
+   ],
+   "criada_em": "20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "devolucao_historico": {
+   "colunas": {
+    "caso_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "devolucao_caso"
+    },
+    "de_situacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "frente": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "observacao": {
+     "tipo": "text",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "para_situacao": {
+     "tipo": "text",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    },
+    "quando": {
+     "tipo": "timestamptz",
+     "nn": true,
+     "pk": false,
+     "default": "now()",
+     "ref": null
+    },
+    "quem": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": false,
+     "default": null,
+     "ref": "auth"
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Vendedor dono ou gestao le o historico do caso",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [
+    {
+     "nome": "devolucao_historico_caso_idx",
+     "colunas": "caso_id, quando",
+     "unico": false
+    }
+   ],
+   "fks": [
+    "caso_id->devolucao_caso",
+    "quem->auth"
+   ],
+   "criada_em": "20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
+  "devolucao_item": {
+   "colunas": {
+    "caso_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "devolucao_caso"
+    },
+    "id": {
+     "tipo": "uuid",
+     "nn": false,
+     "pk": true,
+     "default": "gen_random_uuid()",
+     "ref": null
+    },
+    "order_item_id": {
+     "tipo": "uuid",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": "order_items"
+    },
+    "quantidade": {
+     "tipo": "integer",
+     "nn": true,
+     "pk": false,
+     "default": null,
+     "ref": null
+    }
+   },
+   "rls": true,
+   "policies": [
+    {
+     "nome": "Vendedor dono ou gestao le os itens do caso",
+     "comando": "select",
+     "para": "authenticated",
+     "tipo": "permissive"
+    }
+   ],
+   "indices": [],
+   "fks": [
+    "caso_id->devolucao_caso",
+    "order_item_id->order_items"
+   ],
+   "criada_em": "20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "usada_no_front": 0,
+   "usada_em_edges": [],
+   "triggers": [],
+   "sem_rls": false,
+   "nao_usada": true
+  },
   "dialer_queue_items": {
    "colunas": {
     "added_at": {
@@ -31616,7 +32018,7 @@
     "order_id->orders"
    ],
    "criada_em": "20260422151947_37e13489-51d3-4414-8a2d-9f0b34c481b0.sql",
-   "usada_no_front": 1,
+   "usada_no_front": 2,
    "usada_em_edges": [
     "customer-success-360"
    ],
@@ -32112,7 +32514,7 @@
     "salesperson_id->salespeople"
    ],
    "criada_em": "20260422151947_37e13489-51d3-4414-8a2d-9f0b34c481b0.sql",
-   "usada_no_front": 4,
+   "usada_no_front": 5,
    "usada_em_edges": [
     "customer-success-360"
    ],
@@ -33073,7 +33475,8 @@
    "usada_no_front": 1,
    "usada_em_edges": [],
    "triggers": [
-    "pedido_fato_sinal_pago"
+    "pedido_fato_sinal_pago",
+    "trg_devolucao_recebida_do_estoque"
    ],
    "sem_rls": false,
    "nao_usada": false
@@ -57785,6 +58188,26 @@
   },
   {
    "nome": "detect_renewal_risks",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "devolucao_abrir",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "devolucao_detalhar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "devolucao_listar",
+   "definida": true,
+   "usada_em": 1
+  },
+  {
+   "nome": "devolucao_mudar_situacao",
    "definida": true,
    "usada_em": 1
   },

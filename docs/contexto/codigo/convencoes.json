@@ -3,15 +3,15 @@
  "format_version": 2,
  "onde_ficam": {
   "telas": [
-   "src/pages (184)"
+   "src/pages (185)"
   ],
   "componentes": [
    "src/components (1260)",
-   "src/pages (193)",
+   "src/pages (194)",
    "src/contexts (7)"
   ],
   "hooks": [
-   "src/hooks (580)",
+   "src/hooks (581)",
    "src/components (13)",
    "src/contexts (6)"
   ],
@@ -21,7 +21,7 @@
    "src/config (4)"
   ],
   "testes": [
-   "co-localizado (*.test) (675)",
+   "co-localizado (*.test) (676)",
    "tests/ (61)",
    "outro (24)"
   ],
@@ -47,7 +47,7 @@
  },
  "barrels_index": 9,
  "extensao_componentes": [
-  ".tsx (1462)"
+  ".tsx (1463)"
  ],
  "alias_imports": {
   "(raiz)": {
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)",
    "fix(eventos): Supply recebe o pedido formalizado com origem champions (E270) (#2044)",
    "chore: atualiza o grafo do Graphify [auto] (#2047)",
    "chore(types): sincroniza types.ts com o banco oficial [auto] (#2045)",
-   "feat(db): sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) (#2043)",
-   "chore(types): sincroniza types.ts com o banco oficial [auto] (#2041)"
+   "feat(db): sinal pago pelo Financeiro e envio parcial com faturar parcial (E378 + E376) (#2043)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

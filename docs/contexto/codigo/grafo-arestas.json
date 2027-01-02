@@ -10423,6 +10423,11 @@
    "src/hooks/orders/useAlteracaoPedido.ts",
    "src/integrations/supabase/client.ts"
   ],
+  "src/hooks/orders/useDevolucao.ts": [
+   "src/integrations/supabase/client.ts",
+   "src/integrations/supabase/types.ts",
+   "src/lib/supabase/parseRows.ts"
+  ],
   "src/hooks/orders/useEnvioParcial.ts": [
    "src/integrations/supabase/client.ts"
   ],
@@ -12878,6 +12883,17 @@
    "src/hooks/gamification/useWeeklyChallenges.ts",
    "src/hooks/useUserRoles.ts"
   ],
+  "src/pages/Devolucoes.tsx": [
+   "src/components/shared/PageHeader.tsx",
+   "src/components/ui/badge.tsx",
+   "src/components/ui/button.tsx",
+   "src/components/ui/card.tsx",
+   "src/components/ui/input.tsx",
+   "src/components/ui/label.tsx",
+   "src/components/ui/select.tsx",
+   "src/components/ui/skeleton.tsx",
+   "src/hooks/orders/useDevolucao.ts"
+  ],
   "src/pages/Docs.tsx": [
    "src/components/dashboard/StatCard.tsx",
    "src/components/navigation/NavItem.tsx",
@@ -14596,6 +14612,7 @@
    "src/pages/DealsEsquecidos.tsx",
    "src/pages/Deduplication.tsx",
    "src/pages/DesafiosSemanais.tsx",
+   "src/pages/Devolucoes.tsx",
    "src/pages/Docs.tsx",
    "src/pages/EmailAnalyticsPage.tsx",
    "src/pages/EmailEngagementScoring.tsx",

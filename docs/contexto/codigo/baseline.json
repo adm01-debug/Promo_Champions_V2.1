@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "447d9206024d03c95f671291e8264aba29f5b34f",
+  "commit": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
   "branch": "main",
-  "data_commit": "2027-01-02T07:19:39-03:00",
+  "data_commit": "2027-01-02T07:22:49-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "b8b5f6d",
+    "data": "2027-01-02",
+    "assunto": "feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)"
+   },
    {
     "sha": "447d920",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "d9c8466",
     "data": "2026-12-31",
     "assunto": "fix(bi): benchmark historico para de somar venda de teste (#2003)"
-   },
-   {
-    "sha": "b14b24e",
-    "data": "2026-12-31",
-    "assunto": "fix: lote 4 sem banco - taxa de ganho, entradas de parceiros e cadencia de follow-up (#2016)"
    }
   ],
-  "arquivos_mudados_7d": 995,
+  "arquivos_mudados_7d": 1002,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -149,7 +149,7 @@
    },
    {
     "pasta": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "pasta": "src/components/conversational",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "pasta": "src/components/pipeline",
@@ -192,18 +192,18 @@
     "mudancas": 57
    },
    {
-    "pasta": "src/components/orders",
-    "mudancas": 56
+    "pasta": "src/integrations/supabase",
+    "mudancas": 57
    }
   ],
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 114
+    "mudancas": 115
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 65
+    "mudancas": 66
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 332
+    "commits": 333
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 46
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",
@@ -318,21 +318,21 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5339,
-  "arquivos_codigo": 3655,
-  "linhas_codigo": 597509,
-  "rotas": 189,
+  "arquivos_total": 5345,
+  "arquivos_codigo": 3658,
+  "linhas_codigo": 598745,
+  "rotas": 190,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 185,
+  "itens_menu": 186,
   "modulos": 208,
-  "componentes": 1462,
-  "hooks": 601,
+  "componentes": 1463,
+  "hooks": 602,
   "edge_functions": 191,
-  "tabelas": 473,
-  "migrations": 1056,
+  "tabelas": 477,
+  "migrations": 1057,
   "cron_jobs": 81,
-  "testes": 883,
+  "testes": 885,
   "workflows": 35,
   "scripts": 91,
   "docs_md": 322
@@ -660,7 +660,7 @@
   },
   "src/components": {
    "arquivos": 1635,
-   "linhas": 245454
+   "linhas": 245456
   },
   "src/config": {
    "arquivos": 7,
@@ -675,12 +675,12 @@
    "linhas": 1209
   },
   "src/hooks": {
-   "arquivos": 799,
-   "linhas": 95633
+   "arquivos": 800,
+   "linhas": 95961
   },
   "src/integrations": {
    "arquivos": 5,
-   "linhas": 29487
+   "linhas": 29493
   },
   "src/lib": {
    "arquivos": 184,
@@ -691,12 +691,12 @@
    "linhas": 52
   },
   "src/pages": {
-   "arquivos": 258,
-   "linhas": 59531
+   "arquivos": 260,
+   "linhas": 60420
   },
   "src/routes": {
    "arquivos": 5,
-   "linhas": 2195
+   "linhas": 2206
   },
   "src/services": {
    "arquivos": 11,
@@ -766,7 +766,7 @@
   },
   {
    "arquivo": "src/routes/AppRoutes.tsx",
-   "linhas": 1336
+   "linhas": 1346
   },
   {
    "arquivo": "supabase/functions/_shared/promo-tarefas/contratos.gerado.ts",

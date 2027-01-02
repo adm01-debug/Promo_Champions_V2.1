@@ -2,11 +2,11 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "resumo": {
-  "urls": 189,
+  "urls": 190,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
-  "itens_menu": 185,
-  "lazy": 252
+  "itens_menu": 186,
+  "lazy": 253
  },
  "urls": [
   {
@@ -8502,6 +8502,59 @@
    "flags": [],
    "papeis": [],
    "arquivos_puxados": 29
+  },
+  {
+   "protegida": true,
+   "wrappers": [
+    "ProtectedRoute"
+   ],
+   "pai": null,
+   "indice": false,
+   "lazy": true,
+   "tipo": "tela",
+   "caminho": "/devolucoes",
+   "componente": "Devolucoes",
+   "arquivo": "src/pages/Devolucoes.tsx",
+   "definida_em": "src/routes/AppRoutes.tsx",
+   "redireciona": null,
+   "hooks": [
+    "useAbrirDevolucao",
+    "useCallback",
+    "useCasoDevolucao",
+    "useCasosDevolucao",
+    "useItensDoPedido",
+    "useMudarSituacaoDaFrente",
+    "useMutation",
+    "usePedidosParaDevolucao",
+    "useQuery",
+    "useQueryClient",
+    "useState"
+   ],
+   "hooks_locais": [
+    "useAbrirDevolucao",
+    "useCasoDevolucao",
+    "useCasosDevolucao",
+    "useItensDoPedido",
+    "useMudarSituacaoDaFrente",
+    "usePedidosParaDevolucao"
+   ],
+   "tabelas": [
+    "order_items",
+    "orders"
+   ],
+   "rpcs": [
+    "devolucao_abrir",
+    "devolucao_detalhar",
+    "devolucao_listar",
+    "devolucao_mudar_situacao"
+   ],
+   "edges": [],
+   "canais_realtime": [],
+   "flags": [],
+   "papeis": [
+    "alert"
+   ],
+   "arquivos_puxados": 16
   },
   {
    "protegida": false,
@@ -17352,6 +17405,15 @@
    "resolve_para": "src/pages/admin/AdminDesignInboundPage.tsx"
   },
   {
+   "rotulo": "Devoluções e trocas",
+   "destino": "/devolucoes",
+   "grupo": null,
+   "papeis": [],
+   "papeis_nao_resolvidos": null,
+   "definido_em": "src/components/layout/sidebar/sidebarMenuData.ts",
+   "resolve_para": "src/pages/Devolucoes.tsx"
+  },
+  {
    "rotulo": "Email Analytics",
    "destino": "/analytics/emails",
    "grupo": null,
@@ -18567,6 +18629,7 @@
   "DealsEsquecidos": "src/pages/DealsEsquecidos.tsx",
   "Deduplication": "src/pages/Deduplication.tsx",
   "DesafiosSemanais": "src/pages/DesafiosSemanais.tsx",
+  "Devolucoes": "src/pages/Devolucoes.tsx",
   "DiscountOptimizer": "src/components/pricing/DiscountOptimizer.tsx",
   "Docs": "src/pages/Docs.tsx",
   "EmailAnalyticsPage": "src/pages/EmailAnalyticsPage.tsx",

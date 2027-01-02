@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 601,
+ "total": 602,
  "hooks": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -6585,6 +6585,41 @@
     "src/pages/AlteracoesDePedido.tsx"
    ],
    "coberto_por_testes": 2
+  },
+  {
+   "arquivo": "src/hooks/orders/useDevolucao.ts",
+   "hooks_exportados": [
+    "useAbrirDevolucao",
+    "useCasoDevolucao",
+    "useCasosDevolucao",
+    "useItensDoPedido",
+    "useMudarSituacaoDaFrente",
+    "usePedidosParaDevolucao"
+   ],
+   "linhas": 328,
+   "dominio": "hooks/orders",
+   "tabelas": [
+    "order_items",
+    "orders"
+   ],
+   "rpcs": [
+    "devolucao_abrir",
+    "devolucao_detalhar",
+    "devolucao_listar",
+    "devolucao_mudar_situacao"
+   ],
+   "edges": [],
+   "hooks_internos": [
+    "useMutation",
+    "useQuery",
+    "useQueryClient"
+   ],
+   "canais_realtime": [],
+   "usado_por": 1,
+   "usado_por_arquivos": [
+    "src/pages/Devolucoes.tsx"
+   ],
+   "coberto_por_testes": 1
   },
   {
    "arquivo": "src/hooks/orders/useEnvioParcial.ts",

@@ -421,7 +421,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 657,
+   "usado_por": 658,
    "usado_por_modulos": [
     "components/activities",
     "components/admin",
@@ -594,7 +594,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 36,
+   "usado_por": 37,
    "usado_por_modulos": [
     "components/cadences",
     "components/customer-success",
@@ -3175,7 +3175,7 @@
    "zod_schemas": 0,
    "flags": [],
    "papeis": [],
-   "usado_por": 11,
+   "usado_por": 12,
    "usado_por_modulos": [
     "components/clients",
     "components/sales",
@@ -3184,6 +3184,7 @@
     "hooks/automation",
     "hooks/comercial",
     "hooks/conversational",
+    "hooks/orders",
     "hooks/reporting",
     "hooks/win-loss",
     "pages/admin"

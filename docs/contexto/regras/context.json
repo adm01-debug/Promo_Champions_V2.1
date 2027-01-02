@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "447d9206024d03c95f671291e8264aba29f5b34f",
+  "sha": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 10:20 UTC",
-  "files_total": 5344,
-  "code_files": 4874,
-  "code_lines": 706471
+  "generated_at": "2027-01-02 10:24 UTC",
+  "files_total": 5350,
+  "code_files": 4880,
+  "code_lines": 708834
  },
  "version": "1.3.2",
- "facts_hash": "7f50ce013215b5d3",
+ "facts_hash": "5a811e242bdfdf5e",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -469,9 +469,9 @@
   ],
   "package_manager": "npm",
   "languages": {
-   ".tsx": 1868,
-   ".ts": 1684,
-   ".sql": 1219,
+   ".tsx": 1870,
+   ".ts": 1685,
+   ".sql": 1222,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -48696,6 +48696,46 @@
     "src": "supabase/migrations/20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql"
    },
    {
+    "name": "Vendedor dono ou gestao le o caso de devolucao",
+    "table": "devolucao_caso",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le os itens do caso",
+    "table": "devolucao_item",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le as frentes do caso",
+    "table": "devolucao_frente",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le o historico do caso",
+    "table": "devolucao_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
     "name": "acesso_usuario_ler_proprio",
     "table": "acesso_usuario",
     "cmd": "SELECT",
@@ -68657,13 +68697,13 @@
     "tables": []
    },
    "como": {
-    "args": "p_uid uuid",
+    "args": "_user uuid",
     "returns": "void",
     "lang": "sql",
-    "src": "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT set_config('request.jwt.claim.sub', p_uid::text, true), set_config('request.jwt.claim.role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true), set_config('role', 'authenticated', true);",
+    "body": "SELECT set_config('request.jwt.claims', json_build_object('sub', _user, 'role', 'authenticated')::text, false); SELECT set_config('request.jwt.claim.role', 'authenticated', false);",
     "raises": [],
     "tables": []
    },
@@ -69101,6 +69141,45 @@
     "tables": [
      "b"
     ]
+   },
+   "falha_reposicao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF NEW.frente = 'reposicao' THEN RAISE EXCEPTION '[FALHA_SIMULADA] queda ao gravar reposicao'; END IF; RETURN NEW; END",
+    "raises": [
+     "[FALHA_SIMULADA] queda ao gravar reposicao"
+    ],
+    "tables": []
+   },
+   "estoque_recebeu": {
+    "args": "_evento uuid, _recebimento text, _toda boolean, _qtd int",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.eventos_receber(_evento, 'devolucao.recebida', 'estoki_v2', now(), jsonb_build_object('champions_devolucao_id', (SELECT caso_id FROM r_env), 'champions_pedido_id', '00000000-0000-4000-8000-00000000e4f3', 'estoki_recebimento_id', _recebimento), jsonb_build_object('recebida_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), 'completa', _toda, 'itens', jsonb_build_array(jsonb_build_object('champions_item_id', '00000000-0000-4000-8000-0000000001c1', 'quantidade_recebida', _qtd, 'condicao', 'erro_gravacao'))));",
+    "raises": [],
+    "tables": [
+     "r_env"
+    ]
+   },
+   "falha_na_nota": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN RAISE EXCEPTION 'falha simulada na frente nota'; END",
+    "raises": [
+     "falha simulada na frente nota"
+    ],
+    "tables": []
    },
    "enviar": {
     "args": "p_cadencia uuid",
@@ -77536,6 +77615,46 @@
     "src": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql"
    },
    {
+    "name": "devolucao_caso_chave_envio_idx",
+    "table": "devolucao_caso",
+    "columns": "chave_envio",
+    "unique": true,
+    "where": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "devolucao_caso_um_aberto_por_pedido_tipo_idx",
+    "table": "devolucao_caso",
+    "columns": "order_id, tipo",
+    "unique": true,
+    "where": "WHERE situacao IN ('aberta', 'em_andamento')",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "devolucao_caso_order_idx",
+    "table": "devolucao_caso",
+    "columns": "order_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "devolucao_caso_salesperson_idx",
+    "table": "devolucao_caso",
+    "columns": "salesperson_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "devolucao_historico_caso_idx",
+    "table": "devolucao_historico",
+    "columns": "caso_id, quando",
+    "unique": false,
+    "where": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
     "name": "chave_mestra_alvo_entidade_idx",
     "table": "chave_mestra_alvo",
     "columns": "entidade",
@@ -85344,6 +85463,30 @@
     "src": "supabase/schema.sql"
    },
    {
+    "name": "devolucao_caso_order_idx",
+    "table": "devolucao_caso",
+    "columns": "order_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_caso_salesperson_idx",
+    "table": "devolucao_caso",
+    "columns": "salesperson_id",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_historico_caso_idx",
+    "table": "devolucao_historico",
+    "columns": "caso_id, quando",
+    "unique": false,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
     "name": "account_plans_account_id_key",
     "table": "account_plans",
     "columns": "account_id",
@@ -85405,6 +85548,22 @@
     "columns": "referencia_id",
     "unique": true,
     "where": "WHERE ((tipo = 'pedido_minimo'::text) AND (COALESCE(decisao, 'pendente'::text) = 'pendente'::text))",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_caso_chave_envio_idx",
+    "table": "devolucao_caso",
+    "columns": "chave_envio",
+    "unique": true,
+    "where": "",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "name": "devolucao_caso_um_aberto_por_pedido_tipo_idx",
+    "table": "devolucao_caso",
+    "columns": "order_id, tipo",
+    "unique": true,
+    "where": "WHERE (situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text]))",
     "src": "supabase/schema.sql"
    },
    {
@@ -87433,6 +87592,7 @@
    "supabase/migrations/20270424000000_envio_parcial_exige_faturar_parcial.sql",
    "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
    "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+   "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -87496,6 +87656,7 @@
    "supabase/tests/destino_dp_da_comissao_assertions.sql",
    "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
    "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+   "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
    "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
    "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
    "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
@@ -87592,6 +87753,7 @@
    "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+   "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -88060,6 +88222,10 @@
    "private.giros_creditados": "enabled",
    "private.singu_responsavel_aplicado": "enabled",
    "private.singu_responsavel_pendente": "enabled",
+   "devolucao_caso": "enabled",
+   "devolucao_item": "enabled",
+   "devolucao_frente": "enabled",
+   "devolucao_historico": "enabled",
    "chave_mestra_registro": "enabled",
    "chave_mestra_alvo": "enabled",
    "acesso_usuario": "enabled",
@@ -103860,6 +104026,94 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.devolucao_situacoes_validas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.devolucao_encerrar_se_pronta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_devolucao_recebida_do_estoque",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -107839,6 +108093,38 @@
     "object": "designs_inbound",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_caso",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_frente",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_item",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -116404,6 +116690,70 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "devolver_cadencia_ao_uso",
     "objkind": "function",
     "roles": "authenticated",
@@ -123365,6 +123715,111 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "devolucao_abrir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CHAVE_OBRIGATORIA] Reenvio sem chave de identificacao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CHAVE_EM_USO] Este envio ja foi usado em outro pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[TIPO_INVALIDO] Escolha devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[ITENS_OBRIGATORIOS] Informe ao menos um item.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique o motivo da devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[MOTIVO_CODIGO_OBRIGATORIO] Escolha o tipo do motivo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[ITEM_INVALIDO] Item repetido, de outro pedido, ou quantidade fora do limite do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[QUANTIDADE_JA_EM_CASO] A quantidade somada aos casos anteriores passa a do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_detalhar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_listar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[FRENTE_INVALIDA] Frente desconhecida.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[CASO_NAO_ENCONTRADO] Caso nao encontrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[FRENTE_NAO_ENCONTRADA] Esta frente nao existe neste caso.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[DESATUALIZADO] Esta frente mudou desde que voce a carregou. Recarregue a pagina antes de tentar de novo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[CASO_ENCERRADO] Este caso ja foi encerrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[PASSAGEM_INVALIDA] Da situacao % nao se pode ir para %.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "devolver_cadencia_ao_uso",
     "msg": "sem_permissao_para_devolver_cadencia",
     "src": "supabase/schema.sql"
@@ -124565,6 +125020,16 @@
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
    },
    {
+    "function": "falha_reposicao",
+    "msg": "[FALHA_SIMULADA] queda ao gravar reposicao",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql"
+   },
+   {
+    "function": "falha_na_nota",
+    "msg": "falha simulada na frente nota",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql"
+   },
+   {
     "function": "confere",
     "msg": "%: esperava %, veio %",
     "src": "supabase/tests/giros_da_roleta_assertions.sql"
@@ -125045,6 +125510,10 @@
    "table:private.singu_responsavel_aplicado": "Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.",
    "table:private.singu_responsavel_pendente": "Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.",
    "column:pedido_envio_parcial.faturar_parcial": "Marca \"faturar parcial\" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada.",
+   "table:devolucao_caso": "E491: devolucao ou troca registrada pelo vendedor do pedido; andamento fica nas frentes e no historico.",
+   "table:devolucao_item": "E491: itens e quantidades da devolucao ou troca (nunca maior que a quantidade do pedido).",
+   "table:devolucao_frente": "E491: um encaminhamento por frente de cada caso (logistica, nota, reposicao).",
+   "table:devolucao_historico": "E491: quem mudou, quando, de qual situacao para qual.",
    "table:chave_mestra_registro": "Catálogo das chaves do dono (E039). Uma linha por entidade do ecossistema: qual coluna leva a chave, de que tipo e de qual sistema-dono.",
    "table:chave_mestra_alvo": "Declaração deste sistema (E039): qual tabela local é qual entidade do ecossistema. Só esta tabela muda de repo para repo.",
    "table:_internal_secrets": "Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().",
@@ -130555,6 +131024,24 @@
    },
    {
     "path": "",
+    "file": "src/pages/Devolucoes.test.tsx",
+    "component": "Devolucoes.test",
+    "tables_transitive": [
+     "order_items",
+     "orders",
+     "tabela"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "devolucao_abrir",
+     "devolucao_detalhar",
+     "devolucao_listar",
+     "devolucao_mudar_situacao"
+    ],
+    "deps_count": 17
+   },
+   {
+    "path": "",
     "file": "src/pages/EmailAnalyticsPage.tsx",
     "component": "EmailAnalyticsPage",
     "tables_transitive": [
@@ -133287,6 +133774,24 @@
      "sync_challenge_progress"
     ],
     "deps_count": 28
+   },
+   {
+    "path": "/devolucoes",
+    "file": "src/pages/Devolucoes.tsx",
+    "component": "Devolucoes",
+    "tables_transitive": [
+     "order_items",
+     "orders",
+     "tabela"
+    ],
+    "invokes_transitive": [],
+    "rpc_transitive": [
+     "devolucao_abrir",
+     "devolucao_detalhar",
+     "devolucao_listar",
+     "devolucao_mudar_situacao"
+    ],
+    "deps_count": 15
    },
    {
     "path": "/docs",
@@ -140551,6 +141056,13 @@
     "file": "src/routes/AppRoutes.tsx"
    },
    {
+    "path": "/devolucoes",
+    "component": "Devolucoes",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
     "path": "/docs",
     "component": "div",
     "guard": "",
@@ -143803,6 +144315,30 @@
     "file": "src/hooks/orders/useCancelamentoPedido.ts"
    },
    {
+    "name": "useCasosDevolucao",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
+    "name": "useCasoDevolucao",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
+    "name": "usePedidosParaDevolucao",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
+    "name": "useItensDoPedido",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
+    "name": "useAbrirDevolucao",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
+    "name": "useMudarSituacaoDaFrente",
+    "file": "src/hooks/orders/useDevolucao.ts"
+   },
+   {
     "name": "useEnviosParciaisDoPedido",
     "file": "src/hooks/orders/useEnvioParcial.ts"
    },
@@ -146419,6 +146955,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ]
@@ -146766,7 +147306,7 @@
   {
    "module": "src/components",
    "files": 1635,
-   "lines": 245453,
+   "lines": 245455,
    "tables": [
     "access_denied_logs",
     "account_contacts",
@@ -147114,8 +147654,8 @@
   },
   {
    "module": "src/hooks",
-   "files": 799,
-   "lines": 95633,
+   "files": 800,
+   "lines": 95961,
    "tables": [
     "ab_tests",
     "access_denied_logs",
@@ -147647,7 +148187,7 @@
   {
    "module": "src/integrations",
    "files": 4,
-   "lines": 414,
+   "lines": 420,
    "tables": [
     "..."
    ],
@@ -147857,8 +148397,8 @@
   },
   {
    "module": "src/pages",
-   "files": 258,
-   "lines": 59531,
+   "files": 260,
+   "lines": 60420,
    "tables": [
     "achievements",
     "activities",
@@ -148058,7 +148598,7 @@
   {
    "module": "src/routes",
    "files": 5,
-   "lines": 2195,
+   "lines": 2206,
    "tables": [],
    "exports": [
     "AppRoutes.tsx: AppRoutes",
@@ -148668,8 +149208,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1056,
-   "lines": 114613,
+   "files": 1057,
+   "lines": 115190,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -148786,8 +149326,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 121,
-   "lines": 13436,
+   "files": 122,
+   "lines": 13938,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148838,6 +149378,7 @@
     "supabase/tests/destino_dp_da_comissao_assertions.sql",
     "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
     "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+    "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
     "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
     "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
     "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
@@ -148872,14 +149413,13 @@
     "supabase/tests/porta_indicadores_360_assertions.sql",
     "supabase/tests/premio_rank_top_mesma_regra_assertions.sql",
     "supabase/tests/process_weekly_league_reset_guard_assertions.sql",
-    "supabase/tests/quem_grava_cada_item_assertions.sql",
-    "supabase/tests/quorum_aprovacao_assertions.sql"
+    "supabase/tests/quem_grava_cada_item_assertions.sql"
    ]
   },
   {
    "module": "supabase/volta",
-   "files": 31,
-   "lines": 2926,
+   "files": 32,
+   "lines": 2974,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -148916,7 +149456,8 @@
     "supabase/volta/20270422000000_sinal_pago_vem_do_financeiro.volta.sql",
     "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
     "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
-    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql"
+    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+    "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql"
    ]
   },
   {
@@ -151685,6 +152226,7 @@
    },
    "order_items": {
     "select": [
+     "src/hooks/orders/useDevolucao.ts",
      "src/hooks/orders/useOrder.ts",
      "supabase/functions/customer-success-360/index.ts"
     ]
@@ -151698,6 +152240,7 @@
     "select": [
      "scripts/verify-quote-to-sale-invariants.ts",
      "src/hooks/admin/useCreditAnalysis.ts",
+     "src/hooks/orders/useDevolucao.ts",
      "src/hooks/orders/useOrder.ts",
      "src/hooks/orders/useOrderTracking.ts",
      "src/hooks/orders/usePurchaseHistory.ts",
@@ -155716,8 +156259,11 @@
     "texto"
    ],
    "order_items": [
+    "eh_frete",
+    "id",
     "order_id",
-    "product_name"
+    "product_name",
+    "quantity"
    ],
    "order_status_events": [
     "order_id"
@@ -158358,6 +158904,18 @@
    ],
    "detect_renewal_risks": [
     "supabase/functions/renewal-automation/index.ts"
+   ],
+   "devolucao_abrir": [
+    "src/hooks/orders/useDevolucao.ts"
+   ],
+   "devolucao_detalhar": [
+    "src/hooks/orders/useDevolucao.ts"
+   ],
+   "devolucao_listar": [
+    "src/hooks/orders/useDevolucao.ts"
+   ],
+   "devolucao_mudar_situacao": [
+    "src/hooks/orders/useDevolucao.ts"
    ],
    "devolver_cadencia_ao_uso": [
     "src/hooks/cadences/useCadenceMutations.ts"
@@ -162400,6 +162958,21 @@
     "values": "direto | gestao | direcao | nao_cancela"
    },
    {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "name": "SituacaoFrente",
+    "values": "pendente | em_andamento | concluida | cancelada"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "name": "TipoCaso",
+    "values": "devolucao | troca"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "name": "FRENTES",
+    "values": "'logistica', 'nota', 'reposicao'"
+   },
+   {
     "file": "src/hooks/orders/useEnvioParcial.ts",
     "name": "StatusEnvioParcial",
     "values": "pendente | autorizado | recusado | cancelado"
@@ -166127,6 +166700,10 @@
     "msg": "Not authenticated"
    },
    {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "msg": "O caso não foi registrado."
+   },
+   {
     "file": "src/hooks/orders/useOrderTracking.ts",
     "msg": "Foi encontrado um pedido com status não suportado."
    },
@@ -166661,6 +167238,10 @@
    {
     "file": "src/pages/Deduplication.tsx",
     "msg": "Erro ao mesclar: ${error.message}"
+   },
+   {
+    "file": "src/pages/Devolucoes.tsx",
+    "msg": " className="
    },
    {
     "file": "src/pages/FeatureFlagsAdmin.tsx",
@@ -169989,6 +170570,14 @@
    {
     "file": "src/hooks/orders/useAlteracaoPedido.ts",
     "text": "Toda a regra está nas funções `alteracao_pedido_*`; aqui só se chama e se mostra."
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "text": "* Devolução ou troca do cliente (E491). A regra toda vive nas funções"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "text": "* Itens do pedido escolhido, com o máximo que pode ser devolvido em cada um. */"
    },
    {
     "file": "src/hooks/orders/useEnvioParcial.ts",
@@ -205466,6 +206055,30 @@
     "kind": "compara"
    },
    {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "field": "situacao",
+    "value": "pendente",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "field": "situacao",
+    "value": "em_andamento",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "field": "situacao",
+    "value": "em_andamento",
+    "kind": "compara"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "field": "situacao",
+    "value": "concluida",
+    "kind": "compara"
+   },
+   {
     "file": "src/hooks/orders/useEnvioParcial.ts",
     "field": "status",
     "value": "autorizado",
@@ -207149,6 +207762,30 @@
     "file": "src/pages/ConversationalIntelligence.tsx",
     "field": "status",
     "value": "ready",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Devolucoes.tsx",
+    "field": "situacao",
+    "value": "concluida",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Devolucoes.tsx",
+    "field": "situacao",
+    "value": "em_andamento",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Devolucoes.tsx",
+    "field": "tipo",
+    "value": "troca",
+    "kind": "compara"
+   },
+   {
+    "file": "src/pages/Devolucoes.tsx",
+    "field": "tipo",
+    "value": "troca",
     "kind": "compara"
    },
    {
@@ -215828,6 +216465,12 @@
     "name": "avancoValido",
     "params": "valor: number",
     "body": "return Number.isInteger(valor) && valor >= AVANCO_MINIMO && valor <= AVANCO_MAXIMO;"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "name": "invalida",
+    "params": "qc: ReturnType<typeof useQueryClient>",
+    "body": "void qc.invalidateQueries({ queryKey: CHAVE }); void qc.invalidateQueries({ queryKey: ['order'] });"
    },
    {
     "file": "src/hooks/orders/useEnvioParcial.ts",
@@ -236648,6 +237291,50 @@
     "name": "pede os desafios do vendedor autenticado, nao do primeiro da lista"
    },
    {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "Devolucoes e trocas (E491) - tela"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "abre o caso pela tela com pedido, item, quantidade, motivo e chave nova"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "nao deixa registrar sem pedido, sem item, com motivo curto ou com quantidade maior que a do pedido"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "mostra a recusa do banco em linguagem de gente, sem vazar o codigo"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "mostra carregando, erro com Tentar de novo e vazio nos casos"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "lista o caso, abre o detalhe com as tres frentes e historico"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "apos concluir, o detalhe vira selo e nao oferece mais acao na frente"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "cancelar frente manda cancelada e usa a versao da frente"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "caso encerrado mostra o desfecho e nao oferece acao"
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "caso sem dados mostra "
+   },
+   {
+    "file": "src/pages/Devolucoes.test.tsx",
+    "name": "percorre o caso inteiro: cada situacao das tres frentes ate o desfecho"
+   },
+   {
     "file": "src/pages/EmbeddedReportByTokenPage.test.tsx",
     "name": "EmbeddedReportByTokenPage"
    },
@@ -251198,6 +251885,46 @@
     "using": "(SELECT public.conta_ativa())",
     "check": "(SELECT public.conta_ativa())",
     "src": "supabase/migrations/20270357000000_situacao_da_conta_conferida_a_cada_acesso.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le o caso de devolucao",
+    "table": "devolucao_caso",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le os itens do caso",
+    "table": "devolucao_item",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le as frentes do caso",
+    "table": "devolucao_frente",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "name": "Vendedor dono ou gestao le o historico do caso",
+    "table": "devolucao_historico",
+    "cmd": "SELECT",
+    "roles": "authenticated",
+    "mode": "permissive",
+    "using": "EXISTS (SELECT 1 FROM public.devolucao_caso c WHERE c.id = caso_id AND (c.salesperson_id = public.get_current_salesperson_id() OR public.is_admin_or_manager(auth.uid())))",
+    "check": "",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
    },
    {
     "name": "acesso_usuario_ler_proprio",
@@ -271161,13 +271888,13 @@
     "tables": []
    },
    "como": {
-    "args": "p_uid uuid",
+    "args": "_user uuid",
     "returns": "void",
     "lang": "sql",
-    "src": "supabase/tests/aprovacao_orcamento_email_rn24_assertions.sql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT set_config('request.jwt.claim.sub', p_uid::text, true), set_config('request.jwt.claim.role', 'authenticated', true), set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true), set_config('role', 'authenticated', true);",
+    "body": "SELECT set_config('request.jwt.claims', json_build_object('sub', _user, 'role', 'authenticated')::text, false); SELECT set_config('request.jwt.claim.role', 'authenticated', false);",
     "raises": [],
     "tables": []
    },
@@ -271605,6 +272332,45 @@
     "tables": [
      "b"
     ]
+   },
+   "falha_reposicao": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN IF NEW.frente = 'reposicao' THEN RAISE EXCEPTION '[FALHA_SIMULADA] queda ao gravar reposicao'; END IF; RETURN NEW; END",
+    "raises": [
+     "[FALHA_SIMULADA] queda ao gravar reposicao"
+    ],
+    "tables": []
+   },
+   "estoque_recebeu": {
+    "args": "_evento uuid, _recebimento text, _toda boolean, _qtd int",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT public.eventos_receber(_evento, 'devolucao.recebida', 'estoki_v2', now(), jsonb_build_object('champions_devolucao_id', (SELECT caso_id FROM r_env), 'champions_pedido_id', '00000000-0000-4000-8000-00000000e4f3', 'estoki_recebimento_id', _recebimento), jsonb_build_object('recebida_em', to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), 'completa', _toda, 'itens', jsonb_build_array(jsonb_build_object('champions_item_id', '00000000-0000-4000-8000-0000000001c1', 'quantidade_recebida', _qtd, 'condicao', 'erro_gravacao'))));",
+    "raises": [],
+    "tables": [
+     "r_env"
+    ]
+   },
+   "falha_na_nota": {
+    "args": "",
+    "returns": "trigger",
+    "lang": "plpgsql",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN RAISE EXCEPTION 'falha simulada na frente nota'; END",
+    "raises": [
+     "falha simulada na frente nota"
+    ],
+    "tables": []
    },
    "enviar": {
     "args": "p_cadencia uuid",
@@ -273681,6 +274447,111 @@
     "src": "supabase/schema.sql"
    },
    {
+    "function": "devolucao_abrir",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[PEDIDO_NAO_ENCONTRADO] Pedido nao encontrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CHAVE_OBRIGATORIA] Reenvio sem chave de identificacao.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CHAVE_EM_USO] Este envio ja foi usado em outro pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[TIPO_INVALIDO] Escolha devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[ITENS_OBRIGATORIOS] Informe ao menos um item.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[MOTIVO_OBRIGATORIO] Explique o motivo da devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[MOTIVO_CODIGO_OBRIGATORIO] Escolha o tipo do motivo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[PEDIDO_CANCELADO] Pedido cancelado nao aceita devolucao ou troca.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[ITEM_INVALIDO] Item repetido, de outro pedido, ou quantidade fora do limite do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[QUANTIDADE_JA_EM_CASO] A quantidade somada aos casos anteriores passa a do pedido.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_abrir",
+    "msg": "[CASO_ABERTO] Este pedido ja tem um caso deste tipo em andamento.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_detalhar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_listar",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "not_authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[FRENTE_INVALIDA] Frente desconhecida.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[CASO_NAO_ENCONTRADO] Caso nao encontrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[FRENTE_NAO_ENCONTRADA] Esta frente nao existe neste caso.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[DESATUALIZADO] Esta frente mudou desde que voce a carregou. Recarregue a pagina antes de tentar de novo.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[CASO_ENCERRADO] Este caso ja foi encerrado.",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "function": "devolucao_mudar_situacao",
+    "msg": "[PASSAGEM_INVALIDA] Da situacao % nao se pode ir para %.",
+    "src": "supabase/schema.sql"
+   },
+   {
     "function": "devolver_cadencia_ao_uso",
     "msg": "sem_permissao_para_devolver_cadencia",
     "src": "supabase/schema.sql"
@@ -274881,6 +275752,16 @@
     "src": "supabase/tests/descartavel/validade_e_pedido_minimo.sql"
    },
    {
+    "function": "falha_reposicao",
+    "msg": "[FALHA_SIMULADA] queda ao gravar reposicao",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql"
+   },
+   {
+    "function": "falha_na_nota",
+    "msg": "falha simulada na frente nota",
+    "src": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql"
+   },
+   {
     "function": "confere",
     "msg": "%: esperava %, veio %",
     "src": "supabase/tests/giros_da_roleta_assertions.sql"
@@ -275866,6 +276747,10 @@
    {
     "file": "src/hooks/intelligence/useClientIntelligenceAlerts.ts",
     "limit": "1"
+   },
+   {
+    "file": "src/hooks/orders/useDevolucao.ts",
+    "limit": "100"
    },
    {
     "file": "src/hooks/orders/useOrderNps.ts",
@@ -279617,6 +280502,17 @@
       "compara:src/pages/PoliticaPrazo.tsx",
       "escreve:src/hooks/comercial/useComercialPoliticas.ts"
      ],
+     "pendente": [
+      "compara:src/hooks/orders/useDevolucao.ts"
+     ],
+     "em_andamento": [
+      "compara:src/hooks/orders/useDevolucao.ts",
+      "compara:src/pages/Devolucoes.tsx"
+     ],
+     "concluida": [
+      "compara:src/hooks/orders/useDevolucao.ts",
+      "compara:src/pages/Devolucoes.tsx"
+     ],
      "abaixo": [
       "compara:src/pages/ClosingTimePage.tsx"
      ],
@@ -280877,6 +281773,9 @@
      ],
      "indefinida": [
       "escreve:src/lib/security/visitorPrivacy.ts"
+     ],
+     "troca": [
+      "compara:src/pages/Devolucoes.tsx"
      ],
      "Vendas": [
       "escreve:src/pages/Relatorios.tsx"
@@ -305339,6 +306238,94 @@
    {
     "kind": "revoke",
     "privs": "all",
+    "object": "private.devolucao_situacoes_validas",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.devolucao_encerrar_se_pronta",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "private.tg_devolucao_recebida_do_estoque",
+    "objkind": "function",
+    "roles": "PUBLIC, anon, authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "PUBLIC, anon",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql"
+   },
+   {
+    "kind": "revoke",
+    "privs": "all",
     "object": "chaves_mestras_aplicar",
     "objkind": "function",
     "roles": "public, anon, authenticated",
@@ -309318,6 +310305,38 @@
     "object": "designs_inbound",
     "objkind": "table",
     "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_caso",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_frente",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_historico",
+    "objkind": "table",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "select",
+    "object": "devolucao_item",
+    "objkind": "table",
+    "roles": "authenticated",
     "src": "supabase/schema.sql"
    },
    {
@@ -317883,6 +318902,70 @@
    {
     "kind": "grant",
     "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_abrir",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_detalhar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_listar",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "authenticated",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "devolucao_mudar_situacao",
+    "objkind": "function",
+    "roles": "service_role",
+    "src": "supabase/schema.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
     "object": "devolver_cadencia_ao_uso",
     "objkind": "function",
     "roles": "authenticated",
@@ -323552,6 +324635,10 @@
    },
    {
     "guard": "ProtectedRoute",
+    "file": "src/routes/AppRoutes.tsx"
+   },
+   {
+    "guard": "ProtectedRoute",
     "file": "supabase/migrations/20261220240000_revoga_anon_competitive_ranking.sql"
    }
   ],
@@ -323583,6 +324670,13 @@
     "guard": "ProtectedRoute",
     "roles": [],
     "file": "scripts/ai-context/gerar.unit.mjs"
+   },
+   {
+    "path": "/devolucoes",
+    "component": "Devolucoes",
+    "guard": "ProtectedRoute",
+    "roles": [],
+    "file": "src/routes/AppRoutes.tsx"
    },
    {
     "path": "/meus-pedidos/:id",
@@ -327120,6 +328214,34 @@
     "msg": "RPC `demo` chamada mas não definida nas migrations/types",
     "where": [
      "scripts/supabase_snapshot/test_snapshot.py"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `devolucao_abrir` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/orders/useDevolucao.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `devolucao_detalhar` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/orders/useDevolucao.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `devolucao_listar` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/orders/useDevolucao.ts"
+    ]
+   },
+   {
+    "kind": "rpc",
+    "msg": "RPC `devolucao_mudar_situacao` chamada mas não definida nas migrations/types",
+    "where": [
+     "src/hooks/orders/useDevolucao.ts"
     ]
    },
    {
@@ -343793,7 +344915,7 @@
   },
   "src/components/layout/sidebar/sidebarMenuData.ts": {
    "path": "src/components/layout/sidebar/sidebarMenuData.ts",
-   "lines": 520,
+   "lines": 522,
    "exports": [
     "interface MenuItem",
     "interface MenuGroup",
@@ -375208,6 +376330,131 @@
     "useDefinirDirecao"
    ]
   },
+  "src/hooks/orders/useDevolucao.ts": {
+   "path": "src/hooks/orders/useDevolucao.ts",
+   "lines": 328,
+   "exports": [
+    "const FRENTES",
+    "type Frente",
+    "const ROTULO_FRENTE",
+    "type SituacaoFrente",
+    "type TipoCaso",
+    "const ROTULO_SITUACAO",
+    "const ROTULO_DESFECHO",
+    "interface ItemDoCaso",
+    "interface FrenteDoCaso",
+    "interface HistoricoDoCaso",
+    "interface CasoDevolucao",
+    "interface CasoAberto",
+    "const MOTIVOS",
+    "type MotivoCodigo",
+    "interface ItemParaAbrir",
+    "function textoDaRecusa",
+    "function useCasosDevolucao",
+    "function useCasoDevolucao",
+    "function usePedidosParaDevolucao",
+    "function useItensDoPedido",
+    "interface AberturaDeCaso",
+    "function useAbrirDevolucao",
+    "interface MudancaNaFrente",
+    "function useMudarSituacaoDaFrente",
+    "function proximaAcao",
+    "function rotuloDaAcao"
+   ],
+   "tables": [
+    {
+     "table": "orders",
+     "op": "select"
+    },
+    {
+     "table": "order_items",
+     "op": "select"
+    }
+   ],
+   "table_cols": {
+    "orders": [
+     "created_at",
+     "id",
+     "order_number",
+     "status",
+     "total"
+    ],
+    "order_items": [
+     "eh_frete",
+     "id",
+     "order_id",
+     "product_name",
+     "quantity"
+    ]
+   },
+   "rpc": [
+    "devolucao_abrir",
+    "devolucao_detalhar",
+    "devolucao_listar",
+    "devolucao_mudar_situacao"
+   ],
+   "errors": [
+    "O caso não foi registrado."
+   ],
+   "enums": [
+    {
+     "name": "SituacaoFrente",
+     "values": "pendente | em_andamento | concluida | cancelada"
+    },
+    {
+     "name": "TipoCaso",
+     "values": "devolucao | troca"
+    },
+    {
+     "name": "FRENTES",
+     "values": "'logistica', 'nota', 'reposicao'"
+    }
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "pendente",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "em_andamento",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "em_andamento",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "concluida",
+     "kind": "compara"
+    }
+   ],
+   "rule_comments": [
+    "* Devolução ou troca do cliente (E491). A regra toda vive nas funções",
+    "* Itens do pedido escolhido, com o máximo que pode ser devolvido em cada um. */"
+   ],
+   "hooks": [
+    "useCasosDevolucao",
+    "useCasoDevolucao",
+    "usePedidosParaDevolucao",
+    "useItensDoPedido",
+    "useAbrirDevolucao",
+    "useMudarSituacaoDaFrente"
+   ],
+   "calc_fns": [
+    {
+     "name": "invalida",
+     "params": "qc: ReturnType<typeof useQueryClient>",
+     "body": "void qc.invalidateQueries({ queryKey: CHAVE }); void qc.invalidateQueries({ queryKey: ['order'] });"
+    }
+   ],
+   "pagination": [
+    "100"
+   ]
+  },
   "src/hooks/orders/useEnvioParcial.ts": {
    "path": "src/hooks/orders/useEnvioParcial.ts",
    "lines": 146,
@@ -383908,7 +385155,7 @@
   },
   "src/integrations/supabase/contracts.test.ts": {
    "path": "src/integrations/supabase/contracts.test.ts",
-   "lines": 343,
+   "lines": 349,
    "is_test": true,
    "tables": [
     {
@@ -390065,6 +391312,62 @@
     "transition={{ delay: index * 0.05 }}"
    ]
   },
+  "src/pages/Devolucoes.test.tsx": {
+   "path": "src/pages/Devolucoes.test.tsx",
+   "lines": 415,
+   "is_test": true,
+   "errors": [
+    ")).toHaveTextContent(",
+    ")).toHaveTextContent(\n      ",
+    ").length).toBeGreaterThan(0);\n\n    estado.casos = ",
+    ").textContent).not.toContain("
+   ],
+   "tests": [
+    "Devolucoes e trocas (E491) - tela",
+    "abre o caso pela tela com pedido, item, quantidade, motivo e chave nova",
+    "nao deixa registrar sem pedido, sem item, com motivo curto ou com quantidade maior que a do pedido",
+    "mostra a recusa do banco em linguagem de gente, sem vazar o codigo",
+    "mostra carregando, erro com Tentar de novo e vazio nos casos",
+    "lista o caso, abre o detalhe com as tres frentes e historico",
+    "apos concluir, o detalhe vira selo e nao oferece mais acao na frente",
+    "cancelar frente manda cancelada e usa a versao da frente",
+    "caso encerrado mostra o desfecho e nao oferece acao",
+    "caso sem dados mostra ",
+    "percorre o caso inteiro: cada situacao das tres frentes ate o desfecho"
+   ]
+  },
+  "src/pages/Devolucoes.tsx": {
+   "path": "src/pages/Devolucoes.tsx",
+   "lines": 474,
+   "exports": [
+    "function Devoluções"
+   ],
+   "errors": [
+    " className="
+   ],
+   "status_values": [
+    {
+     "field": "situacao",
+     "value": "concluida",
+     "kind": "compara"
+    },
+    {
+     "field": "situacao",
+     "value": "em_andamento",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "troca",
+     "kind": "compara"
+    },
+    {
+     "field": "tipo",
+     "value": "troca",
+     "kind": "compara"
+    }
+   ]
+  },
   "src/pages/Docs.tsx": {
    "path": "src/pages/Docs.tsx",
    "lines": 228,
@@ -393106,7 +394409,7 @@
   },
   "src/routes/AppRoutes.tsx": {
    "path": "src/routes/AppRoutes.tsx",
-   "lines": 1336,
+   "lines": 1346,
    "exports": [
     "function AppRoutes"
    ],
@@ -394288,6 +395591,12 @@
      "roles": []
     },
     {
+     "path": "/devolucoes",
+     "component": "Devolucoes",
+     "guard": "ProtectedRoute",
+     "roles": []
+    },
+    {
      "path": "/acesso-negado",
      "component": "AccessDenied",
      "guard": "",
@@ -394311,6 +395620,7 @@
     "ProtectedRoute",
     "ProtectedRoute",
     "ProtectedRoute",
+    "ProtectedRoute",
     "ProtectedRoute"
    ],
    "rule_comments": [
@@ -394320,7 +395630,7 @@
   },
   "src/routes/lazyPages.ts": {
    "path": "src/routes/lazyPages.ts",
-   "lines": 414,
+   "lines": 415,
    "exports": [
     "const Index",
     "const Auth",
@@ -425192,6 +426502,10 @@
    ],
    "uses_service_role": true
   },
+  "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql": {
+   "path": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "lines": 577
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -425538,6 +426852,11 @@
    "lines": 120,
    "is_test": true,
    "uses_service_role": true
+  },
+  "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql": {
+   "path": "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+   "lines": 502,
+   "is_test": true
   },
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql": {
    "path": "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
@@ -426270,6 +427589,10 @@
     "or (e.status = 'enviando' and e.reservado_em < now() - interval '5 minutes')"
    ],
    "uses_service_role": true
+  },
+  "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql": {
+   "path": "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
+   "lines": 48
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -428526,10 +429849,30 @@
   }
  },
  "git": {
-  "sha": "447d9206024d03c95f671291e8264aba29f5b34f",
+  "sha": "b8b5f6d78ce14c6f50b24a7efb9f879ee3b9fd3b",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "b8b5f6d",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)",
+    "files": [
+     "inventario/estado/rotas.json",
+     "src/components/layout/sidebar/sidebarMenuData.ts",
+     "src/hooks/orders/useDevolucao.ts",
+     "src/integrations/supabase/contracts.test.ts",
+     "src/pages/Devolucoes.test.tsx",
+     "src/pages/Devolucoes.tsx",
+     "src/routes/AppRoutes.tsx",
+     "src/routes/lazyPages.ts",
+     "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+     "supabase/schema.sql",
+     "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
+     "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql"
+    ]
+   },
    {
     "sha": "447d920",
     "date": "2027-01-02",
@@ -429326,30 +430669,19 @@
      "supabase/tests/origem_de_embed_permitida_assertions.sql",
      "supabase/tests/quote_to_sale_audit_failure_assertions.sql"
     ]
-   },
-   {
-    "sha": "d18bdf3",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)",
-    "files": [
-     "supabase/migrations/20270390000000_destino_dp_da_comissao.sql",
-     "supabase/tests/destino_dp_da_comissao_assertions.sql",
-     "supabase/volta/20270390000000_destino_dp_da_comissao.volta.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    15
-   ],
-   [
-    "src/integrations/supabase/types.ts",
-    5
+    16
    ],
    [
     "inventario/estado/rotas.json",
+    6
+   ],
+   [
+    "src/integrations/supabase/types.ts",
     5
    ],
    [
@@ -429401,23 +430733,23 @@
     2
    ],
    [
-    "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
+    "src/components/layout/sidebar/sidebarMenuData.ts",
     1
    ],
    [
-    "supabase/tests/origem_do_envelope_para_o_supply_assertions.sql",
+    "src/hooks/orders/useDevolucao.ts",
     1
    ],
    [
-    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
+    "src/integrations/supabase/contracts.test.ts",
     1
    ],
    [
-    "src/components/orders/EnvioParcialCard.test.tsx",
+    "src/pages/Devolucoes.test.tsx",
     1
    ],
    [
-    "src/components/orders/EnvioParcialCard.tsx",
+    "src/pages/Devolucoes.tsx",
     1
    ]
   ]

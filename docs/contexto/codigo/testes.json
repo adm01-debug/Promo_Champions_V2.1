@@ -5,18 +5,18 @@
   "vitest",
   "playwright"
  ],
- "total": 883,
+ "total": 885,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 693
+  "unit": 694
  },
  "onde_ficam": [
   {
    "padrao": "co-localizado (*.test)",
-   "arquivos": 675
+   "arquivos": 676
   },
   {
    "padrao": "tests/",
@@ -4467,7 +4467,7 @@
   {
    "arquivo": "src/integrations/supabase/contracts.test.ts",
    "tipo": "contrato",
-   "linhas": 343,
+   "linhas": 349,
    "testa": [],
    "casos": 11
   },
@@ -5508,6 +5508,16 @@
     "src/pages/DesafiosSemanais.tsx"
    ],
    "casos": 1
+  },
+  {
+   "arquivo": "src/pages/Devolucoes.test.tsx",
+   "tipo": "unit",
+   "linhas": 415,
+   "testa": [
+    "src/hooks/orders/useDevolucao.ts",
+    "src/pages/Devolucoes.tsx"
+   ],
+   "casos": 10
   },
   {
    "arquivo": "src/pages/EmbeddedReportByTokenPage.test.tsx",
@@ -6945,6 +6955,7 @@
   "supabase/tests/destino_dp_da_comissao_assertions.sql",
   "supabase/tests/destinos_supply_e_logistica_do_pedido_assertions.sql",
   "supabase/tests/destinos_supply_e_logistica_levam_data_do_evento_assertions.sql",
+  "supabase/tests/devolucao_ou_troca_do_cliente_assertions.sql",
   "supabase/tests/envio_parcial_sai_para_logistica_assertions.sql",
   "supabase/tests/escolher_cadencia_so_quando_ha_escolha_assertions.sql",
   "supabase/tests/estoque_reconhece_venda_completed_assertions.sql",
@@ -7404,6 +7415,7 @@
   "src/hooks/multichannel/useChannelCredentials.ts": 1,
   "src/hooks/orders/useAlteracaoPedido.ts": 1,
   "src/hooks/orders/useCancelamentoPedido.ts": 2,
+  "src/hooks/orders/useDevolucao.ts": 1,
   "src/hooks/orders/useEnvioParcial.ts": 1,
   "src/hooks/orders/useOrder.ts": 3,
   "src/hooks/orders/useOrderTracking.ts": 1,
@@ -7625,6 +7637,7 @@
   "src/pages/CommissionRules.tsx": 1,
   "src/pages/DealVelocityPage.tsx": 1,
   "src/pages/DesafiosSemanais.tsx": 1,
+  "src/pages/Devolucoes.tsx": 1,
   "src/pages/EmbeddedReportByTokenPage.tsx": 1,
   "src/pages/Estoque.tsx": 1,
   "src/pages/EvolutionCurvesPage.tsx": 1,
