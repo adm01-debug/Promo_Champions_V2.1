@@ -15517,7 +15517,11 @@ begin
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
-             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao,
+             -- E270: o receptor de Compras so aceita `champions` (nome curto, como os demais
+             -- emissores dele). So o envelope do `supply` muda; a outbox segue como nasceu.
+             'origem', case when d.nome = 'supply' and o.origem = 'promo_champions'
+                            then 'champions' else o.origem end,
              'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
          ) order by o.ocorrido_em), '[]'::jsonb)
     into v
@@ -53182,7 +53186,11 @@ begin
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
-             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao,
+             -- E270: o receptor de Compras so aceita `champions` (nome curto, como os demais
+             -- emissores dele). So o envelope do `supply` muda; a outbox segue como nasceu.
+             'origem', case when d.nome = 'supply' and o.origem = 'promo_champions'
+                            then 'champions' else o.origem end,
              'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
          ) order by o.ocorrido_em), '[]'::jsonb)
     into v
