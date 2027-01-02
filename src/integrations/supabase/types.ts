@@ -4588,6 +4588,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean | null
           ramo_atividade: string | null
+          singu_contato_id: string | null
           singu_empresa_id: string | null
           total_value: number
           updated_at: string
@@ -4617,6 +4618,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_contato_id?: string | null
           singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
@@ -4645,6 +4647,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_contato_id?: string | null
           singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string

@@ -34,6 +34,7 @@ declare
   v_res        jsonb;
   v_cli_sem_carteira uuid;
   v_cli_excluido     uuid;
+  v_clientes         text;
   v_prova            uuid := gen_random_uuid();
   v_prova2           uuid := gen_random_uuid();
   v_prova3           uuid := gen_random_uuid();
@@ -137,6 +138,8 @@ BEGIN
 
   -- 6) Vazio: mensagem sem identificador da empresa -> recusada, sem alteracao
   -- (a caixa de entrada registra a recusa em evento_inbox_erros e nao toca em nada)
+  -- Compara a tabela antes e depois: o banco real tem clientes sem vinculo.
+  select md5(coalesce(string_agg(md5(c::text), '' order by c.id), '')) into v_clientes from public.clients c;
   begin
     insert into public.evento_inbox (evento_id, tipo, origem, ocorrido_em, ids, dados)
     values ('00000000-0000-4000-8000-0000000000e8', 'responsavel.alterado', 'singu', now(),
@@ -148,7 +151,7 @@ BEGIN
                     and erro ilike '%empresa_ausente%') then
     raise exception 'vazio: evento sem empresa deveria ter sido recusado e registrado';
   end if;
-  if (select count(*) from public.clients where singu_empresa_id is null or singu_empresa_id = '') <> 0 then
+  if (select md5(coalesce(string_agg(md5(c::text), '' order by c.id), '')) from public.clients c) <> v_clientes then
     raise exception 'vazio: nenhum cliente deveria ficar sem vinculo ou mudar';
   end if;
 
