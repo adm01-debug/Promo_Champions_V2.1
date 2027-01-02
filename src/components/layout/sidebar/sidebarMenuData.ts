@@ -498,6 +498,13 @@ export const viewModes: {
   { mode: 'gestao', label: 'Gestão / Admin', icon: Building2, color: 'text-primary' },
 ];
 
+/** Coordenação sem o menu de gestão: a fila de pedido abaixo do mínimo. */
+export const itemDaCoordenacao: MenuItem = {
+  title: 'Autorizações de pedido mínimo',
+  url: '/admin/regras-do-orcamento',
+  icon: FileText,
+};
+
 export function getMainItems(viewMode: ViewMode): MenuItem[] {
   switch (viewMode) {
     case 'sdr':

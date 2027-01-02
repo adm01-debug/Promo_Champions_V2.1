@@ -27,6 +27,9 @@ import { QUOTE_STATUSES, type Quote } from '@/hooks/useQuotes';
 import { supabase } from '@/integrations/supabase/client';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useSituacaoDoPedidoMinimo } from '@/hooks/comercial/useSituacaoDoPedidoMinimo';
+import { chaveDaExcecaoDoPedido } from '@/hooks/comercial/usePedirExcecaoComercial';
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
 import { toast } from 'sonner';
 import { differenceInCalendarDays } from 'date-fns';
 import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
@@ -73,11 +76,22 @@ export const QuoteCard = React.memo(function QuoteCard({
 }: QuoteCardProps) {
   const queryClient = useQueryClient();
   const [sending, setSending] = useState(false);
+  const situacaoNoMinimo = useSituacaoDoPedidoMinimo();
   const statusConfig = getStatusConfig(quote.status);
 
   const handleSend = async () => {
     setSending(true);
     try {
+      const situacao = await situacaoNoMinimo(quote);
+      if (situacao === 'esperando') {
+        toast.info(ESPERANDO_AUTORIZACAO);
+        return;
+      }
+      if (situacao === 'pedir') {
+        toast.info('Abaixo do pedido mínimo: peça a autorização antes de enviar.');
+        onView(quote);
+        return;
+      }
       const { data, error } = await supabase.functions.invoke('send-quote-to-client', {
         body: { quote_id: quote.id, channels: ['email'] },
       });
@@ -101,6 +115,13 @@ export const QuoteCard = React.memo(function QuoteCard({
         toast.error(
           `Orçamento não enviado — ${res?.motivo || detail || 'sem canal de contato'}`
         );
+        // Barrado pelo mínimo: o banco já abriu a solicitação.
+        if (res?.motivo?.startsWith('abaixo do pedido mínimo')) {
+          toast.info(ESPERANDO_AUTORIZACAO);
+          queryClient.invalidateQueries({
+            queryKey: chaveDaExcecaoDoPedido('pedido_minimo', quote.id),
+          });
+        }
         return;
       }
       const sent = Object.entries(res?.channels ?? {})

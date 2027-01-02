@@ -13,6 +13,24 @@ export interface ParametroOrcamento {
   alteracao_aprovacao_modo: 'avisar' | 'bloquear';
 }
 
+/** O que a tela diz enquanto o pedido abaixo do mínimo não tem decisão. */
+export const ESPERANDO_AUTORIZACAO =
+  'Esperando autorização do Coordenador Comercial ou da Coordenação do Financeiro';
+
+/**
+ * O que fazer ao enviar ou converter: seguir, pedir a autorização ou esperar a decisão.
+ * `excecoes` vêm da mais recente para a mais antiga. O banco confere de novo.
+ */
+export function situacaoDoPedidoMinimo(
+  abaixo: boolean,
+  p: ParametroOrcamento | null | undefined,
+  excecoes: readonly { decisao: string }[]
+): 'segue' | 'pedir' | 'esperando' {
+  if (!abaixo || p?.pedido_minimo_modo !== 'bloquear') return 'segue';
+  if (excecoes.some(x => x.decisao === 'pendente')) return 'esperando';
+  return excecoes.some(x => x.decisao === 'aprovada') ? 'segue' : 'pedir';
+}
+
 /** Última data aceita para a proposta, em 'AAAA-MM-DD'. O banco confere de novo. */
 export function validadeMaxima(dias: number, hoje: Date = new Date()): string {
   return format(addDays(hoje, dias), 'yyyy-MM-dd');
@@ -39,7 +57,7 @@ export function avisoDePedidoMinimo(
   if (emReais >= p.pedido_minimo) return null;
   const minimo = formatBRL(p.pedido_minimo, { decimals: 2 });
   return p.pedido_minimo_modo === 'bloquear'
-    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar, mas o envio e o pedido só seguem com exceção aprovada pelo Coordenador Comercial.`
+    ? `Abaixo do pedido mínimo de ${minimo}: dá para salvar, mas o envio e o pedido só seguem com exceção aprovada pelo Coordenador Comercial ou pela Coordenação do Financeiro.`
     : `Abaixo do pedido mínimo de ${minimo}.`;
 }
 

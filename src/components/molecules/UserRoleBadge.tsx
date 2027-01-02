@@ -27,6 +27,12 @@ const roleConfig: Record<
     description:
       'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
+  coordenador_financeiro: {
+    label: 'Coordenação do Financeiro',
+    icon: Target,
+    color: 'bg-success/20 text-success border-success/30',
+    description: 'Autoriza ou recusa pedido abaixo do mínimo',
+  },
   salesperson: {
     label: 'Vendedor',
     icon: User,

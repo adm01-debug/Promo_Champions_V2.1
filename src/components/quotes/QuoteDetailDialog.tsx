@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,6 +24,8 @@ import {
 import { format, differenceInCalendarDays } from 'date-fns';
 import { dataDaValidade } from '@/lib/quotes/regrasDoOrcamento';
 import { ExcecaoDePedidoMinimo } from './ExcecaoDePedidoMinimo';
+import { useSituacaoDoPedidoMinimo } from '@/hooks/comercial/useSituacaoDoPedidoMinimo';
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
 import { CadenciaDoOrcamento } from './CadenciaDoOrcamento';
 import { ptBR } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
@@ -40,7 +43,22 @@ interface QuoteDetailDialogProps {
 
 export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDialogProps) {
   const convertToSale = useConvertQuoteToSale();
+  const situacaoNoMinimo = useSituacaoDoPedidoMinimo();
+  const [pedindoAutorizacao, setPedindoAutorizacao] = useState(false);
   if (!quote) return null;
+
+  const converter = async () => {
+    const situacao = await situacaoNoMinimo(quote);
+    if (situacao === 'pedir') setPedindoAutorizacao(true);
+    else if (situacao === 'esperando') toast.info(ESPERANDO_AUTORIZACAO);
+    else {
+      convertToSale.mutate(quote.id, {
+        onSuccess: r => {
+          if (!r.aguardando_autorizacao) onOpenChange(false);
+        },
+      });
+    }
+  };
 
   const items = parseQuoteItems(quote.items);
   const statusConfig =
@@ -171,11 +189,7 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
                   size="sm"
                   className="gap-1"
                   disabled={convertToSale.isPending}
-                  onClick={() =>
-                    convertToSale.mutate(quote.id, {
-                      onSuccess: () => onOpenChange(false),
-                    })
-                  }
+                  onClick={converter}
                 >
                   {convertToSale.isPending ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -344,7 +358,11 @@ export function QuoteDetailDialog({ quote, open, onOpenChange }: QuoteDetailDial
           )}
         </Card>
 
-        <ExcecaoDePedidoMinimo quote={quote} />
+        <ExcecaoDePedidoMinimo
+          quote={quote}
+          pedindo={pedindoAutorizacao}
+          onPedindoChange={setPedindoAutorizacao}
+        />
 
         {quote.status === 'draft' && <CadenciaDoOrcamento key={quote.id} quote={quote} />}
 

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
 
 /**
  * Pedido de exceção da política comercial, feito a partir de um pedido.
@@ -30,8 +31,29 @@ const erroDe = (e: unknown, padrao: string) => {
   return mensagem.replace(/^\[[A-Z_]+\]\s*/, '') || padrao;
 };
 
-const chaveDoPedido = (tipo: TipoDeExcecao, pedidoId: string | null | undefined) =>
-  ['comercial-excecao-do-pedido', tipo, pedidoId ?? null] as const;
+export const chaveDaExcecaoDoPedido = (
+  tipo: TipoDeExcecao,
+  pedidoId: string | null | undefined
+) => ['comercial-excecao-do-pedido', tipo, pedidoId ?? null] as const;
+
+export async function buscarExcecoesDoPedido(
+  tipo: TipoDeExcecao,
+  pedidoId: string
+): Promise<ExcecaoComercialDoPedido[]> {
+  const { data, error } = await supabase
+    .from('comercial_excecao')
+    .select('id, motivo, decisao, observacao, decidido_em, created_at')
+    .eq('tipo', tipo)
+    .eq('referencia_id', pedidoId)
+    .order('created_at', { ascending: false })
+    .limit(20);
+  if (error) throw error;
+  return (data ?? []).map(linha => ({
+    ...linha,
+    // O banco deixa `decisao` nula enquanto ninguém decidiu; a UI fala "pendente".
+    decisao: (linha.decisao ?? 'pendente') as ExcecaoComercialDoPedido['decisao'],
+  }));
+}
 
 /** Exceções já pedidas para este pedido, da mais recente para a mais antiga. */
 export function useExcecoesDoPedido(
@@ -39,24 +61,10 @@ export function useExcecoesDoPedido(
   pedidoId: string | null | undefined
 ) {
   return useQuery({
-    queryKey: chaveDoPedido(tipo, pedidoId),
+    queryKey: chaveDaExcecaoDoPedido(tipo, pedidoId),
     enabled: !!pedidoId,
     staleTime: 30_000,
-    queryFn: async (): Promise<ExcecaoComercialDoPedido[]> => {
-      const { data, error } = await supabase
-        .from('comercial_excecao')
-        .select('id, motivo, decisao, observacao, decidido_em, created_at')
-        .eq('tipo', tipo)
-        .eq('referencia_id', pedidoId!)
-        .order('created_at', { ascending: false })
-        .limit(20);
-      if (error) throw error;
-      return (data ?? []).map(linha => ({
-        ...linha,
-        // O banco deixa `decisao` nula enquanto ninguém decidiu; a UI fala "pendente".
-        decisao: (linha.decisao ?? 'pendente') as ExcecaoComercialDoPedido['decisao'],
-      }));
-    },
+    queryFn: () => buscarExcecoesDoPedido(tipo, pedidoId!),
   });
 }
 
@@ -89,10 +97,14 @@ export function usePedirExcecaoComercial() {
       if (error) throw error;
     },
     onSuccess: (_resultado, { tipo, pedidoId }) => {
-      qc.invalidateQueries({ queryKey: chaveDoPedido(tipo, pedidoId) });
+      qc.invalidateQueries({ queryKey: chaveDaExcecaoDoPedido(tipo, pedidoId) });
       qc.invalidateQueries({ queryKey: ['comercial-excecoes'] });
       qc.invalidateQueries({ queryKey: ['prazo-pontualidade'] });
-      toast.success('Pedido de exceção enviado para a gestão comercial');
+      toast.success(
+        tipo === 'pedido_minimo'
+          ? ESPERANDO_AUTORIZACAO
+          : 'Pedido de exceção enviado para a gestão comercial'
+      );
     },
     onError: e => toast.error(erroDe(e, 'Não foi possível pedir a exceção')),
   });

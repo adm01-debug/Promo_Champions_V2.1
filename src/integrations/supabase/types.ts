@@ -29139,7 +29139,12 @@ export type Database = {
         | "whatsapp"
         | "other"
         | "note"
-      app_role: "admin" | "manager" | "salesperson" | "coordenador_comercial"
+      app_role:
+        | "admin"
+        | "manager"
+        | "salesperson"
+        | "coordenador_comercial"
+        | "coordenador_financeiro"
       cadence_type: "prospecting" | "quote_followup"
       cs_survey_type: "csat" | "ces"
       deal_status:
@@ -29342,7 +29347,13 @@ export const Constants = {
         "other",
         "note",
       ],
-      app_role: ["admin", "manager", "salesperson", "coordenador_comercial"],
+      app_role: [
+        "admin",
+        "manager",
+        "salesperson",
+        "coordenador_comercial",
+        "coordenador_financeiro",
+      ],
       cadence_type: ["prospecting", "quote_followup"],
       cs_survey_type: ["csat", "ces"],
       deal_status: [

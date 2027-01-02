@@ -4,10 +4,10 @@
   "resumo": {
     "urls": 199,
     "paginas_distintas": 187,
-    "itens_de_menu": 238,
+    "itens_de_menu": 239,
     "urls_fora_do_menu": 18,
     "urls_com_atalho": 27,
-    "hooks_distintos": 1111,
+    "hooks_distintos": 1112,
     "problemas": 0
   },
   "urls": [
@@ -265,7 +265,7 @@
       "redireciona": null,
       "menu": [],
       "atalhos": [],
-      "arquivos_lidos": 51,
+      "arquivos_lidos": 52,
       "hooks": [
         {
           "nome": "useAlteracoesPedido",
@@ -2102,12 +2102,17 @@
     },
     {
       "caminho": "/admin/regras-do-orcamento",
-      "componente": "ComercialApprover",
+      "componente": "FilaDoPedidoMinimo",
       "arquivo": "src/routes/AppRoutes.tsx",
       "protegida": true,
       "acesso": "autenticado",
       "redireciona": null,
       "menu": [
+        {
+          "rotulo": "Autorizações de pedido mínimo",
+          "perfil": "admin",
+          "grupo": null
+        },
         {
           "rotulo": "Regras do orçamento",
           "perfil": "gestao",
@@ -12371,7 +12376,7 @@
         }
       ],
       "atalhos": [],
-      "arquivos_lidos": 57,
+      "arquivos_lidos": 58,
       "hooks": [
         {
           "nome": "useAuth",
@@ -12472,6 +12477,10 @@
         {
           "nome": "useRegrasDoOrcamento",
           "arquivo": "src/hooks/pricing/useRegrasDoOrcamento.ts"
+        },
+        {
+          "nome": "useSituacaoDoPedidoMinimo",
+          "arquivo": "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts"
         },
         {
           "nome": "useSolicitarDesconto",
@@ -24034,6 +24043,12 @@
       "arquivo": "src/hooks/useICPData.ts",
       "urls": [
         "/icp"
+      ]
+    },
+    "useSituacaoDoPedidoMinimo": {
+      "arquivo": "src/hooks/comercial/useSituacaoDoPedidoMinimo.ts",
+      "urls": [
+        "/orcamentos"
       ]
     },
     "useSituacaoRegistro": {

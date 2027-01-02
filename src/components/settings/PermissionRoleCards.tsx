@@ -30,6 +30,12 @@ export const roleConfig: Record<AppRole, RoleConfig> = {
     description:
       'Gere a regra comercial de frete e prazo e aprove desconto acima da alcada do vendedor',
   },
+  coordenador_financeiro: {
+    label: 'Coordenação do Financeiro',
+    icon: <Target className="h-4 w-4" />,
+    color: 'bg-success/20 text-success border-success/30',
+    description: 'Autoriza ou recusa pedido abaixo do mínimo',
+  },
   salesperson: {
     label: 'Vendedor',
     icon: <Users className="h-4 w-4" />,

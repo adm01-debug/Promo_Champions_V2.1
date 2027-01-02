@@ -62,11 +62,16 @@ INSERT INTO public.quotes (id, client_name, title, total_value, status, created_
 SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(5), pg_temp.u(1), pg_temp.u(2))$$, 'ORCAMENTO_SEM_VALOR');
 SET LOCAL ROLE authenticated;
 
--- quem pede nao decide, qualquer que seja o papel; outra pessoa da gestao decide
+-- quem pede nao decide, qualquer que seja o papel; so a outra coordenacao decide
+RESET ROLE;
+INSERT INTO auth.users (id, email) VALUES (pg_temp.u(5), 'financeiro@teste.local');
+INSERT INTO public.user_roles (user_id, role) VALUES (pg_temp.u(5), 'coordenador_financeiro');
+SET LOCAL ROLE authenticated;
 SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(3), pg_temp.u(2), pg_temp.u(2))$$, 'NAO_DECIDE_O_PROPRIO');
 SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(4), pg_temp.u(4), pg_temp.u(4))$$, 'NAO_DECIDE_O_PROPRIO');
-SELECT pg_temp.excecao(pg_temp.q(3), pg_temp.u(2), pg_temp.u(4));
-SELECT pg_temp.igual((SELECT decisao FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(3)), 'aprovada', 'outra pessoa decide');
+SELECT pg_temp.deve_falhar($$SELECT pg_temp.excecao(pg_temp.q(3), pg_temp.u(2), pg_temp.u(4))$$, 'SO_COORDENACAO_DECIDE');
+SELECT pg_temp.excecao(pg_temp.q(3), pg_temp.u(2), pg_temp.u(5));
+SELECT pg_temp.igual((SELECT decisao FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(3)), 'aprovada', 'outra coordenacao decide');
 RESET ROLE;
 ROLLBACK;
 \echo 'excecao_de_pedido_minimo: ok'

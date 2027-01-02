@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
 import { CalendarClock, Coins, Truck } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -72,6 +73,9 @@ interface PedirExcecaoComercialProps {
   /** Id do pedido; em `pedido_minimo`, id do orçamento. */
   pedidoId: string;
   numeroDoPedido: string;
+  /** Aberto de fora: quem tentou enviar ou converter cai direto no motivo. */
+  aberto?: boolean;
+  onAbertoChange?: (aberto: boolean) => void;
 }
 
 /**
@@ -85,8 +89,15 @@ export function PedirExcecaoComercial({
   tipo,
   pedidoId,
   numeroDoPedido,
+  aberto: abertoDeFora,
+  onAbertoChange,
 }: PedirExcecaoComercialProps) {
-  const [aberto, setAberto] = useState(false);
+  const [abertoAqui, setAbertoAqui] = useState(false);
+  const aberto = abertoDeFora ?? abertoAqui;
+  const setAberto = (valor: boolean) => {
+    setAbertoAqui(valor);
+    onAbertoChange?.(valor);
+  };
   const [motivo, setMotivo] = useState('');
   const { data: excecoes, isError, refetch } = useExcecoesDoPedido(tipo, pedidoId);
   const pedir = usePedirExcecaoComercial();
@@ -145,7 +156,11 @@ export function PedirExcecaoComercial({
             <div key={x.id} className="space-y-1 border-b pb-2 last:border-b-0">
               <div className="flex items-start justify-between gap-2">
                 <p className="whitespace-pre-wrap">{x.motivo}</p>
-                <Badge variant={DECISAO_TOM[x.decisao]}>{DECISAO_LABEL[x.decisao]}</Badge>
+                <Badge variant={DECISAO_TOM[x.decisao]}>
+                  {tipo === 'pedido_minimo' && x.decisao === 'pendente'
+                    ? ESPERANDO_AUTORIZACAO
+                    : DECISAO_LABEL[x.decisao]}
+                </Badge>
               </div>
               <p className="text-xs text-muted-foreground">
                 Pedida em {new Date(x.created_at).toLocaleString('pt-BR')}
@@ -171,7 +186,10 @@ export function PedirExcecaoComercial({
             <DialogHeader>
               <DialogTitle>{texto.acao}</DialogTitle>
               <DialogDescription>
-                O {documento} #{numeroDoPedido} vai para a fila da gestão comercial, que
+                O {documento} #{numeroDoPedido} vai para a fila{' '}
+                {tipo === 'pedido_minimo'
+                  ? 'do Coordenador Comercial e da Coordenação do Financeiro, e um dos dois'
+                  : 'da gestão comercial, que'}{' '}
                 aprova ou recusa. Nada muda enquanto não houver decisão.
               </DialogDescription>
             </DialogHeader>

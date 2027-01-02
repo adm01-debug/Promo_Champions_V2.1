@@ -16,6 +16,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { FilaDeExcecoes } from '@/components/comercial/FilaDeExcecoesDeFrete';
 import { formatBRL } from '@/lib/money';
+import { useUserRoles } from '@/hooks/useUserRoles';
 import type { ParametroOrcamento } from '@/lib/quotes/regrasDoOrcamento';
 import {
   useDefinirParametroOrcamento,
@@ -181,6 +182,8 @@ function Formulario({ vigente }: { vigente: ParametroOrcamento }) {
 }
 
 export default function RegrasDoOrcamento() {
+  // A Coordenação do Financeiro entra aqui só para decidir a fila.
+  const { canManageCommercialPolicy } = useUserRoles();
   const vigente = useParametroOrcamento();
   const historico = useHistoricoParametroOrcamento();
 
@@ -195,55 +198,61 @@ export default function RegrasDoOrcamento() {
         subtitle="Validade da proposta, pedido mínimo e prazo das aprovações, definidos pelo Coordenador Comercial."
       />
 
-      {vigente.isLoading && <Skeleton className="h-56 w-full" />}
-      {!vigente.isLoading && !vigente.data && (
-        <Card>
-          <CardContent className="space-y-3 pt-6" role="alert">
-            <p className="text-sm text-destructive">
-              Não foi possível carregar as regras em vigor.
-            </p>
-            <Button size="sm" variant="outline" onClick={() => vigente.refetch()}>
-              Tentar de novo
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-      {vigente.data && (
-        <Formulario key={JSON.stringify(vigente.data)} vigente={vigente.data} />
+      {canManageCommercialPolicy && (
+        <>
+          {vigente.isLoading && <Skeleton className="h-56 w-full" />}
+          {!vigente.isLoading && !vigente.data && (
+            <Card>
+              <CardContent className="space-y-3 pt-6" role="alert">
+                <p className="text-sm text-destructive">
+                  Não foi possível carregar as regras em vigor.
+                </p>
+                <Button size="sm" variant="outline" onClick={() => vigente.refetch()}>
+                  Tentar de novo
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+          {vigente.data && (
+            <Formulario key={JSON.stringify(vigente.data)} vigente={vigente.data} />
+          )}
+        </>
       )}
 
       <FilaDeExcecoes tipo="pedido_minimo" />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Histórico (nada é apagado)</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2 text-sm">
-          {historico.isLoading && <Skeleton className="h-10 w-full" />}
-          {historico.isError && (
-            <p role="alert" className="text-destructive">
-              Não foi possível carregar o histórico.
-            </p>
-          )}
-          {historico.data?.length === 0 && (
-            <p className="text-muted-foreground">Sem mudanças registradas.</p>
-          )}
-          {historico.data?.map(h => (
-            <div key={h.id} className="flex flex-wrap items-center gap-3 border-b pb-2">
-              <span>{h.validade_dias} dias</span>
-              <span>mínimo {formatBRL(Number(h.pedido_minimo), { decimals: 2 })}</span>
-              <Badge variant="secondary">
-                {MODO_LABEL[h.pedido_minimo_modo] ?? h.pedido_minimo_modo}
-              </Badge>
-              <span>aprovação em {h.alteracao_aprovacao_horas} h úteis</span>
-              <span className="text-muted-foreground">
-                {new Date(h.criado_em).toLocaleString('pt-BR')}
-                {h.motivo ? ` · ${h.motivo}` : ''}
-              </span>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      {canManageCommercialPolicy && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Histórico (nada é apagado)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 text-sm">
+            {historico.isLoading && <Skeleton className="h-10 w-full" />}
+            {historico.isError && (
+              <p role="alert" className="text-destructive">
+                Não foi possível carregar o histórico.
+              </p>
+            )}
+            {historico.data?.length === 0 && (
+              <p className="text-muted-foreground">Sem mudanças registradas.</p>
+            )}
+            {historico.data?.map(h => (
+              <div key={h.id} className="flex flex-wrap items-center gap-3 border-b pb-2">
+                <span>{h.validade_dias} dias</span>
+                <span>mínimo {formatBRL(Number(h.pedido_minimo), { decimals: 2 })}</span>
+                <Badge variant="secondary">
+                  {MODO_LABEL[h.pedido_minimo_modo] ?? h.pedido_minimo_modo}
+                </Badge>
+                <span>aprovação em {h.alteracao_aprovacao_horas} h úteis</span>
+                <span className="text-muted-foreground">
+                  {new Date(h.criado_em).toLocaleString('pt-BR')}
+                  {h.motivo ? ` · ${h.motivo}` : ''}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
