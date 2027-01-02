@@ -1,6 +1,6 @@
 -- schema.sql - schema de producao do Promo_Champions_V2.1
 -- Gerado por introspeccao de catalogo do banco oficial (ref usyxfpqlsspldubptrdl)
--- em 2027-01-01. NAO e um pg_dump: e montado a partir de information_schema,
+-- em 2027-01-02. NAO e um pg_dump: e montado a partir de information_schema,
 -- pg_get_constraintdef, pg_get_indexdef, pg_get_functiondef, pg_get_triggerdef,
 -- pg_get_viewdef e pg_policies.
 --
@@ -164,7 +164,7 @@ CREATE SEQUENCE IF NOT EXISTS public.pedido_fato_id_seq AS bigint INCREMENT BY 1
 CREATE SEQUENCE IF NOT EXISTS public.plan_rollback_ddl_id_seq AS bigint INCREMENT BY 1 MINVALUE 1 MAXVALUE 9223372036854775807 START WITH 1 CACHE 1;
 
 -- ==========================================================
--- 3.1 FUNCOES ANTES DAS TABELAS (739)
+-- 3.1 FUNCOES ANTES DAS TABELAS (745)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -4015,7 +4015,8 @@ CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
  SET search_path TO 'pg_catalog', 'public', 'private'
 AS $function$
 begin
-  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+  if greatest(coalesce(p_orders.sinal_valor, 0), coalesce(p_orders.sinal_percentual, 0)) > 0
+     and p_orders.sinal_pago_em is null then
     return 'sinal_nao_pago';
   end if;
 
@@ -4780,6 +4781,10 @@ begin
     raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
   end if;
 
+  if coalesce(e.origem, '') !~* private.pedido_retorno_origem('titulo.pago') then
+    raise exception 'origem_nao_e_dono: % nao publica %', coalesce(e.origem, 'vazio'), e.tipo;
+  end if;
+
   v_pedido := coalesce(
     nullif(btrim(coalesce(e.ids->>'pedido', '')), ''),
     nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), ''));
@@ -4865,6 +4870,343 @@ BEGIN
         VALUES (p_territory_id, v_top_salesperson_id, COALESCE(v_top_revenue, 0),
                 COALESCE(v_top_deals, 0), now());
     END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_carteira_aplicar(p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamp with time zone, p_evento uuid, p_telefone text DEFAULT NULL::text, p_email text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_cliente uuid;
+  v_n       integer;
+  v_de      uuid;
+  v_antes   text;
+  v_jantes  timestamptz;
+  v_de_quando timestamptz;
+  v_fone    text;
+  v_email   text;
+BEGIN
+  SELECT count(*) INTO v_n FROM public.clients c
+   WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL;
+  IF v_n >= 1 THEN
+    SELECT c.id INTO v_cliente FROM public.clients c
+     WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL
+     ORDER BY c.id LIMIT 1;
+  END IF;
+
+  -- Cliente ainda sem vinculo com o Singu: casa por telefone ou e-mail, SOMENTE
+  -- se houver um unico candidato. Zero ou varios: nao vincula, fica pendencia.
+  IF v_n = 0 THEN
+    v_fone := nullif(regexp_replace(coalesce(p_telefone, ''), '[^0-9]', '', 'g'), '');
+    v_email := lower(nullif(btrim(coalesce(p_email, '')), ''));
+    IF v_fone IS NOT NULL OR v_email IS NOT NULL THEN
+      SELECT count(*) INTO v_n
+        FROM public.clients c
+       WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+         AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+           OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email));
+      IF v_n = 1 THEN
+        SELECT c.id INTO v_cliente FROM public.clients c
+         WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+           AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+             OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email))
+         LIMIT 1;
+      END IF;
+      IF v_n > 1 THEN
+        INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+        VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
+        ON CONFLICT DO NOTHING;
+        PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_ambiguo', COALESCE(p_responsavel, ''));
+        RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_ambiguo', 'clientes', v_n);
+      END IF;
+      IF v_n = 1 THEN
+        UPDATE public.clients c SET singu_empresa_id = p_empresa
+         WHERE c.id = v_cliente AND c.singu_empresa_id IS NULL;
+        IF NOT FOUND THEN
+          v_n := 0; v_cliente := NULL;
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+
+  IF v_n > 1 THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_ambiguo', COALESCE(p_responsavel, ''));
+    RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_ambiguo', 'clientes', v_n);
+  END IF;
+
+  IF v_cliente IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_sem_vinculo', p_evento, p_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_sem_vinculo', COALESCE(p_responsavel, ''));
+    RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_sem_vinculo');
+  END IF;
+
+  SELECT p.salesperson_id, p.assigned_at INTO v_de, v_de_quando
+    FROM public.client_portfolio p
+   WHERE p.client_id = v_cliente AND p.is_active IS TRUE
+   ORDER BY p.assigned_at DESC, p.id DESC
+   LIMIT 1;
+  SELECT d.singu_responsavel_id, d.alterado_em INTO v_antes, v_jantes
+    FROM private.singu_responsavel_aplicado d
+   WHERE d.singu_empresa_id = p_empresa;
+  IF v_jantes IS NOT NULL AND v_jantes > p_quando THEN
+    RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
+  END IF;
+  -- Aviso do Singu so vale para a carteira que ja existia quando ele aconteceu.
+  -- Carteira criada depois do aviso (manual ou pelo proprio tratador, se o evento
+  -- chegou fora de ordem) nao e desfeita por um aviso mais antigo que ela.
+  IF v_de IS DISTINCT FROM p_vendedor
+     AND v_de IS NOT NULL
+     AND v_de_quando > p_quando THEN
+    RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_carteira_atual');
+  END IF;
+  IF v_de = p_vendedor THEN
+    INSERT INTO private.singu_responsavel_aplicado AS d (singu_empresa_id, singu_responsavel_id, vendedor_id, alterado_em, evento_id, aplicado_em)
+    VALUES (p_empresa, p_responsavel, p_vendedor, p_quando, p_evento, now())
+    ON CONFLICT (singu_empresa_id) DO UPDATE
+      SET singu_responsavel_id = EXCLUDED.singu_responsavel_id,
+          vendedor_id = EXCLUDED.vendedor_id,
+          alterado_em = EXCLUDED.alterado_em,
+          evento_id = EXCLUDED.evento_id
+    WHERE d.alterado_em < EXCLUDED.alterado_em;
+    RETURN jsonb_build_object('carteira', 'ja_era', 'client_id', v_cliente, 'vendedor', p_vendedor);
+  END IF;
+
+  -- A carteira e uma so por cliente: fecha o que ate entao era o responsavel
+  -- (o desenho antigo permitia linhas ativas duplicadas) e abre a do vendedor
+  -- do Singu. O fechado e preservado como historico.
+  UPDATE public.client_portfolio p
+     SET is_active = false, updated_at = now()
+   WHERE p.client_id = v_cliente AND p.is_active IS TRUE AND p.salesperson_id IS DISTINCT FROM p_vendedor;
+
+  INSERT INTO public.client_portfolio AS p (client_id, salesperson_id, status, assigned_at, source, is_active, updated_at)
+  VALUES (v_cliente, p_vendedor, 'active', p_quando, 'singu', true, now())
+  ON CONFLICT (client_id, salesperson_id) DO UPDATE
+    SET is_active = true,
+        status = CASE WHEN p.status IN ('inactive', 'churned') THEN 'active' ELSE p.status END,
+        assigned_at = p_quando,
+        source = COALESCE(p.source, 'singu'),
+        deleted_at = NULL,
+        deleted_by = NULL,
+        delete_reason = NULL,
+        updated_at = now();
+
+  INSERT INTO public.lead_routing_log (client_id, from_salesperson_id, to_salesperson_id, routing_reason, notes, created_at)
+  VALUES (v_cliente, v_de, p_vendedor, 'singu_responsavel_alterado',
+          left('Troca de responsavel definida pelo Singu (empresa ' || p_empresa || ')', 500), p_quando);
+
+  INSERT INTO private.singu_responsavel_aplicado AS d (singu_empresa_id, singu_responsavel_id, vendedor_id, alterado_em, evento_id, aplicado_em)
+  VALUES (p_empresa, p_responsavel, p_vendedor, p_quando, p_evento, now())
+  ON CONFLICT (singu_empresa_id) DO UPDATE
+    SET singu_responsavel_id = EXCLUDED.singu_responsavel_id,
+        vendedor_id = EXCLUDED.vendedor_id,
+        alterado_em = EXCLUDED.alterado_em,
+        evento_id = EXCLUDED.evento_id,
+        aplicado_em = now()
+  WHERE d.alterado_em < EXCLUDED.alterado_em;
+
+  RETURN jsonb_build_object('carteira', 'aplicada', 'client_id', v_cliente, 'de', v_de, 'para', p_vendedor,
+                            'responsavel_anterior', v_antes);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_contato_alterado(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e          public.evento_inbox%ROWTYPE;
+  v_empresa  text;
+  v_contato  text;
+  v_cliente  uuid;
+  v_n        integer;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'evento_ausente' USING ERRCODE = '22023';
+  END IF;
+  v_empresa := nullif(btrim(coalesce(e.ids->>'singu_empresa_id', e.dados->>'singu_empresa_id', '')), '');
+  v_contato := nullif(btrim(coalesce(e.ids->>'singu_contato_id', e.dados->>'singu_contato_id', '')), '');
+  IF v_empresa IS NULL THEN
+    RAISE EXCEPTION 'singu_empresa_ausente: o aviso de contato nao trouxe a empresa' USING ERRCODE = '22023';
+  END IF;
+  IF v_contato IS NULL THEN
+    RETURN jsonb_build_object('contato', 'ignorado', 'motivo', 'contato_ausente');
+  END IF;
+
+  -- A empresa tem um cliente so (ux_client_singu_empresa_id). Anotar o contato
+  -- nao cria cliente novo: contato e da empresa, e varios contatos usam o mesmo cliente.
+  SELECT c.id INTO v_cliente FROM public.clients c
+   WHERE c.singu_empresa_id = v_empresa AND c.deleted_at IS NULL
+   ORDER BY c.id LIMIT 1;
+  IF v_cliente IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, COALESCE(e.dados->>'responsavel_id', ''), 'cliente_sem_vinculo', p_evento_id, coalesce(e.ocorrido_em, now()))
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'cliente_sem_vinculo', COALESCE(e.dados->>'responsavel_id', ''));
+    RETURN jsonb_build_object('contato', 'nao_aplicado', 'motivo', 'cliente_sem_vinculo');
+  END IF;
+
+  UPDATE public.clients c
+     SET singu_contato_id = COALESCE(c.singu_contato_id, v_contato), updated_at = now()
+   WHERE c.id = v_cliente AND c.singu_contato_id IS NULL;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN jsonb_build_object('contato', CASE WHEN v_n = 1 THEN 'anotado' ELSE 'ja_existia' END, 'client_id', v_cliente);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_responsavel_avisar(p_empresa text, p_motivo text, p_responsavel text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_corpo text;
+BEGIN
+  v_corpo := CASE p_motivo
+    WHEN 'vendedor_desconhecido' THEN 'O responsavel do Singu ainda nao tem cadastro de vendedor aqui. A carteira ficou como estava.'
+    WHEN 'vendedor_inativo' THEN 'O responsavel do Singu esta inativo aqui. A carteira ficou como estava.'
+    WHEN 'cliente_sem_vinculo' THEN 'Nenhum cliente daqui esta ligado a esta empresa do Singu. A carteira ficou como estava.'
+    WHEN 'cliente_ambiguo' THEN 'Ha mais de um cliente daqui ligado a esta empresa do Singu. Nenhum foi trocado.'
+    ELSE 'O aviso de responsavel do Singu nao pode ser aplicado. A carteira ficou como estava.'
+  END;
+  INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+  SELECT r.user_id, 'singu_responsavel_pendente', 'sales', 'high',
+         'O Singu trocou o responsavel por uma empresa e o Champions nao conseguiu aplicar',
+         v_corpo, '/crm/clientes?pendencia=singu',
+         jsonb_build_object('singu_empresa_id', p_empresa, 'singu_responsavel_id', p_responsavel, 'motivo', p_motivo)
+    FROM public.user_roles r
+   WHERE r.role::text = 'admin'
+     AND NOT EXISTS (
+       SELECT 1 FROM public.notifications n
+        WHERE n.user_id = r.user_id AND n.type = 'singu_responsavel_pendente'
+          AND n.metadata->>'singu_empresa_id' = p_empresa
+          AND n.metadata->>'singu_responsavel_id' = p_responsavel
+          AND n.metadata->>'motivo' = p_motivo);
+  UPDATE private.singu_responsavel_pendente u
+     SET avisado_em = now()
+   WHERE u.singu_empresa_id = p_empresa AND u.singu_responsavel_id = p_responsavel
+     AND u.motivo = p_motivo AND u.avisado_em IS NULL;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_tratar_evento(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e          public.evento_inbox%ROWTYPE;
+  v_empresa  text;
+  v_resp     text;
+  v_quando   timestamptz;
+  v_vendedor uuid;
+  v_ativo    boolean;
+  v_ja       timestamptz;
+  v_sing_j   jsonb;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'evento_ausente' USING ERRCODE = '22023';
+  END IF;
+
+  v_empresa := nullif(btrim(coalesce(e.ids->>'singu_empresa_id', e.dados->>'singu_empresa_id', '')), '');
+  IF v_empresa IS NULL THEN
+    RAISE EXCEPTION 'singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id', e.tipo USING ERRCODE = '22023';
+  END IF;
+  v_resp := nullif(btrim(coalesce(e.dados->>'responsavel_id', e.ids->>'responsavel_id', '')), '');
+  -- A regua de ordem e alterado_em. Sem ela nao ha como saber se este aviso e
+  -- mais novo ou mais velho que o que ja esta aplicado: recusa em vez de chutar.
+  BEGIN
+    v_quando := coalesce(nullif(btrim(coalesce(e.dados->>'alterado_em', '')), '')::timestamptz, e.ocorrido_em);
+  EXCEPTION WHEN others THEN
+    RAISE EXCEPTION 'singu_alterado_em_invalido' USING ERRCODE = '22023';
+  END;
+  IF v_quando IS NULL THEN
+    RAISE EXCEPTION 'singu_alterado_em_ausente: o aviso % precisa de alterado_em', e.tipo USING ERRCODE = '22023';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('carteira_singu:' || v_empresa, 0));
+
+  IF e.tipo = 'contato.alterado' THEN
+    RETURN private.singu_contato_alterado(p_evento_id);
+  END IF;
+
+  -- Sem responsavel no aviso: a empresa ficou sem responsavel no Singu. A regra
+  -- desta lacuna nao esta definida; a carteira fica como esta e o admin e avisado.
+  IF v_resp IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, '', 'evento_invalido', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'evento_invalido', '');
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'sem_responsavel');
+  END IF;
+
+  IF v_resp !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RAISE EXCEPTION 'singu_responsavel_invalido: responsavel_id nao e identificador' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT d.alterado_em INTO v_ja FROM private.singu_responsavel_aplicado d WHERE d.singu_empresa_id = v_empresa;
+  IF v_ja IS NOT NULL AND v_ja > v_quando THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
+  END IF;
+  IF v_ja IS NOT NULL AND v_ja = v_quando THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'ja_aplicado', 'evento_id', p_evento_id);
+  END IF;
+
+  v_vendedor := private.singu_vendedor_por_responsavel(v_resp);
+  IF v_vendedor IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, v_resp, 'vendedor_desconhecido', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'vendedor_desconhecido', v_resp);
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'vendedor_desconhecido');
+  END IF;
+  SELECT s.is_active INTO v_ativo FROM public.salespeople s WHERE s.id = v_vendedor;
+  IF v_ativo IS NOT TRUE THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, v_resp, 'vendedor_inativo', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'vendedor_inativo', v_resp);
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'vendedor_inativo');
+  END IF;
+
+  v_sing_j := private.singu_carteira_aplicar(v_empresa, v_resp, v_vendedor, v_quando, p_evento_id,
+    coalesce(e.dados->>'telefone', e.ids->>'telefone'), coalesce(e.dados->>'email', e.ids->>'email'));
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'evento_id', p_evento_id) || v_sing_j;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_vendedor_por_responsavel(p_responsavel text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_id uuid;
+BEGIN
+  IF p_responsavel IS NULL OR p_responsavel !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN NULL;
+  END IF;
+  SELECT s.id INTO v_id
+    FROM public.salespeople s
+   WHERE s.auth_user_id = p_responsavel::uuid
+     AND s.eh_teste IS FALSE
+   ORDER BY s.is_active DESC, s.created_at ASC
+   LIMIT 1;
+  RETURN v_id;
 END;
 $function$;
 
@@ -5604,12 +5946,13 @@ BEGIN
     -- Pedido nasce antes da analise: nada disto vem de quem o cria.
     NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
     NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
-    NEW.modo_fiscal_a_conferir := NULL;
+    NEW.modo_fiscal_a_conferir := NULL; NEW.sinal_pago_em := NULL;
   ELSIF auth.uid() IS NOT NULL THEN
     NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
     NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
+    NEW.sinal_pago_em := OLD.sinal_pago_em;
   END IF;
   RETURN NEW;
 END;
@@ -5627,6 +5970,26 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_pedido_fato_sinal_pago()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  update public.orders o
+     set sinal_pago_em = coalesce(nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz, new.ocorrido_em)
+    from public.evento_inbox e
+   where e.evento_id = new.evento_id
+     and e.tipo = 'titulo.pago'
+     and e.dados->>'natureza' = 'sinal'
+     and e.dados->>'quitado' = 'true'
+     and o.id = new.order_id
+     and o.sinal_pago_em is null;
+  return null;
+end
 $function$;
 
 CREATE OR REPLACE FUNCTION private.tg_pedido_teste_saida_so_fecha()
@@ -15154,7 +15517,11 @@ begin
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
-             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao,
+             -- E270: o receptor de Compras so aceita `champions` (nome curto, como os demais
+             -- emissores dele). So o envelope do `supply` muda; a outbox segue como nasceu.
+             'origem', case when d.nome = 'supply' and o.origem = 'promo_champions'
+                            then 'champions' else o.origem end,
              'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
          ) order by o.ocorrido_em), '[]'::jsonb)
     into v
@@ -15331,6 +15698,10 @@ begin
 
   if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
     return private.dp_tratar_evento(p_evento_id);
+  end if;
+
+  if e.tipo in ('responsavel.alterado', 'contato.alterado') then
+    return private.singu_tratar_evento(p_evento_id);
   end if;
 
   if e.tipo in ('acesso.revogar', 'acesso.provisionar') then
@@ -16518,6 +16889,7 @@ DECLARE
   v_reused_order boolean := false;
   v_territory_id uuid;
   v_sale_status  text;
+  v_vend_carteira uuid;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
@@ -16525,8 +16897,20 @@ BEGIN
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento n?o encontrado' USING ERRCODE = 'P0002';
   END IF;
+
+
+  -- E263: o vendedor do pedido e o da CARTA (carteira ativa do cliente), venha o
+  -- pedido de qualquer site, inclusive Sicoob. So o created_by do orcamento nao e
+  -- dono do pedido: quem manda e o responsavel definido no Singu.
+  SELECT cp.salesperson_id INTO v_vend_carteira
+    FROM public.client_portfolio cp
+   WHERE cp.client_id = v_quote.client_id
+     AND cp.is_active IS TRUE
+     AND cp.deleted_at IS NULL
+   ORDER BY cp.assigned_at DESC, cp.id DESC
+   LIMIT 1;
 
   -- Ja convertido. Ter venda ligada nao basta: o orcamento que vem do Gifts ja nasce com a
   -- venda do funil, e o pedido dele so e confirmado aqui.
@@ -16627,6 +17011,7 @@ BEGIN
            total    = v_quote.total_value,
            subtotal = COALESCE(v_quote.subtotal, v_quote.total_value),
            user_id  = COALESCE(user_id, v_caller),
+           salesperson_id = COALESCE(v_vend_carteira, salesperson_id, v_quote.created_by),
            metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
              'sale_id', v_sale_id,
              'converted_by', v_caller,
@@ -16645,7 +17030,7 @@ BEGIN
           quote_id, client_id, salesperson_id, user_id, notes, metadata)
         VALUES (v_order_number, 'confirmed',
           COALESCE(v_quote.subtotal, v_quote.total_value), 0, v_quote.total_value,
-          _quote_id, v_quote.client_id, v_quote.created_by, v_caller, v_quote.notes,
+          _quote_id, v_quote.client_id, COALESCE(v_vend_carteira, v_quote.created_by), v_caller, v_quote.notes,
           jsonb_build_object('source','quote_conversion','sale_id',v_sale_id,
             'quote_number',v_quote.quote_number,'converted_by',v_caller,'converted_at',now()))
         RETURNING id INTO v_order_id;
@@ -28357,7 +28742,7 @@ $function$;
 
 
 -- ==========================================================
--- 4. TABELAS (462)
+-- 4. TABELAS (464)
 -- ==========================================================
 CREATE TABLE IF NOT EXISTS private.acesso_dp (
     "evento_id" uuid not null primary key,
@@ -28481,6 +28866,24 @@ CREATE TABLE IF NOT EXISTS private.progressive_goal_sales (
     "amount" numeric not null,
     "created_at" timestamp with time zone default now() not null,
     "updated_at" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.singu_responsavel_aplicado (
+    "singu_empresa_id" text not null primary key,
+    "singu_responsavel_id" text,
+    "vendedor_id" uuid,
+    "alterado_em" timestamp with time zone not null,
+    "evento_id" uuid not null,
+    "aplicado_em" timestamp with time zone default now() not null
+);
+CREATE TABLE IF NOT EXISTS private.singu_responsavel_pendente (
+    "singu_empresa_id" text not null,
+    "singu_responsavel_id" text not null,
+    "motivo" text not null,
+    "evento_id" uuid not null,
+    "alterado_em" timestamp with time zone not null,
+    "avisado_em" timestamp with time zone,
+    "recebido_em" timestamp with time zone default now() not null,
+    PRIMARY KEY ("singu_empresa_id", "motivo", "evento_id")
 );
 CREATE TABLE IF NOT EXISTS private.territorios_antes_20270348 (
     "id" uuid,
@@ -29551,7 +29954,8 @@ CREATE TABLE IF NOT EXISTS public.clients (
     "cnpj" text,
     "lead_score" integer,
     "singu_empresa_id" text,
-    "eh_teste" boolean default false not null
+    "eh_teste" boolean default false not null,
+    "singu_contato_id" text
 );
 CREATE TABLE IF NOT EXISTS public.coaching_actions (
     "id" uuid default gen_random_uuid() not null primary key,
@@ -31559,7 +31963,8 @@ CREATE TABLE IF NOT EXISTS public.pedido_envio_parcial (
     "solicitado_em" timestamp with time zone default now() not null,
     "decidido_por" uuid,
     "decidido_em" timestamp with time zone,
-    "observacao" text
+    "observacao" text,
+    "faturar_parcial" boolean default false not null
 );
 CREATE TABLE IF NOT EXISTS public.pedido_fato (
     "id" bigint generated always as identity not null primary key,
@@ -33996,6 +34401,7 @@ ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_email_chec
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_aberta_por_check CHECK ((length(btrim(aberta_por)) >= 3));
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_motivo_check CHECK ((length(btrim(motivo)) >= 5));
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_prazo CHECK (((vale_ate > aberta_em) AND (vale_ate <= (aberta_em + '24:00:00'::interval))));
+ALTER TABLE ONLY private.singu_responsavel_pendente ADD CONSTRAINT singu_responsavel_pendente_motivo_check CHECK ((motivo = ANY (ARRAY['vendedor_desconhecido'::text, 'vendedor_inativo'::text, 'cliente_sem_vinculo'::text, 'cliente_ambiguo'::text, 'evento_invalido'::text])));
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decisao_completa_check CHECK (((decision IS NULL) OR ((length(btrim(COALESCE(learnings, ''::text))) >= 10) AND (decided_at IS NOT NULL)))) NOT VALID;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decision_check CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['adotar'::text, 'descartar'::text, 'repetir'::text])))) NOT VALID;
 ALTER TABLE ONLY public.account_contacts ADD CONSTRAINT account_contacts_buying_role_check CHECK ((buying_role = ANY (ARRAY['decision_maker'::text, 'champion'::text, 'influencer'::text, 'blocker'::text, 'user'::text, 'technical'::text])));
@@ -34287,6 +34693,7 @@ ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_ids_check CHECK ((jsonb_typ
 ALTER TABLE ONLY public.outbox ADD CONSTRAINT outbox_tipo_check CHECK ((tipo ~ '^[a-z0-9_]+(\.[a-z0-9_]+)+$'::text));
 ALTER TABLE ONLY public.outbox_entregas ADD CONSTRAINT outbox_entregas_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'enviando'::text, 'erro'::text, 'entregue'::text, 'morto'::text])));
 ALTER TABLE ONLY public.password_reset_requests ADD CONSTRAINT password_reset_requests_status_check CHECK ((status = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text, 'completed'::text, 'expired'::text])));
+ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_autorizado_com_marca CHECK (((status <> 'autorizado'::text) OR faturar_parcial)) NOT VALID;
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_itens_check CHECK (((jsonb_typeof(itens) = 'array'::text) AND (jsonb_array_length(itens) > 0)));
 ALTER TABLE ONLY public.pedido_envio_parcial ADD CONSTRAINT pedido_envio_parcial_status_check CHECK ((status = ANY (ARRAY['pendente'::text, 'autorizado'::text, 'recusado'::text, 'cancelado'::text])));
 ALTER TABLE ONLY public.pedido_fato ADD CONSTRAINT pedido_fato_etapa_check CHECK ((etapa = ANY (ARRAY['arte_fechada'::text, 'compra_emitida'::text, 'material_aprovado'::text, 'gravado'::text, 'manuseado'::text, 'pronto_para_faturar'::text, 'faturado'::text, 'despachado'::text, 'entregue'::text])));
@@ -34532,6 +34939,7 @@ ALTER TABLE ONLY private.pedido_cancelamento ADD CONSTRAINT pedido_cancelamento_
 ALTER TABLE ONLY private.pedido_direcao ADD CONSTRAINT pedido_direcao_registrado_por_fkey FOREIGN KEY (registrado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.pedido_teste_saida ADD CONSTRAINT pedido_teste_saida_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
 ALTER TABLE ONLY private.progressive_goal_sales ADD CONSTRAINT progressive_goal_sales_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
+ALTER TABLE ONLY private.singu_responsavel_aplicado ADD CONSTRAINT singu_responsavel_aplicado_vendedor_id_fkey FOREIGN KEY (vendedor_id) REFERENCES salespeople(id) ON DELETE SET NULL;
 ALTER TABLE ONLY private.vendedor_dp ADD CONSTRAINT vendedor_dp_salesperson_id_fkey FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE CASCADE;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_cadence_ab_test_id_fkey FOREIGN KEY (cadence_ab_test_id) REFERENCES cadence_ab_tests(id) ON DELETE SET NULL;
 ALTER TABLE ONLY public.ab_tests ADD CONSTRAINT ab_tests_decided_by_fkey FOREIGN KEY (decided_by) REFERENCES auth.users(id) ON DELETE SET NULL;
@@ -36459,7 +36867,7 @@ WITH monthly_sales AS (
 
 
 -- ==========================================================
--- 7.2 INDEXES (960)
+-- 7.2 INDEXES (962)
 -- ==========================================================
 CREATE INDEX acesso_dp_a_aplicar ON private.acesso_dp USING btree (vale_de) WHERE (aplicado_em IS NULL);
 CREATE INDEX acesso_dp_por_colaborador ON private.acesso_dp USING btree (dp_colaborador_id, vale_de DESC);
@@ -36672,6 +37080,7 @@ CREATE INDEX idx_clients_lat_lng ON public.clients USING btree (lat, lng) WHERE 
 CREATE INDEX idx_clients_name_search ON public.clients USING gin (to_tsvector('portuguese'::regconfig, name));
 CREATE INDEX idx_clients_name_trgm ON public.clients USING gin (name gin_trgm_ops);
 CREATE INDEX idx_clients_phone ON public.clients USING btree (phone);
+CREATE INDEX idx_clients_singu_contato_id ON public.clients USING btree (singu_contato_id) WHERE (singu_contato_id IS NOT NULL);
 CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_clients_total_value ON public.clients USING btree (total_value DESC);
 CREATE INDEX idx_clients_user_id ON public.clients USING btree (user_id);
@@ -37410,6 +37819,7 @@ CREATE UNIQUE INDEX uq_inbound_reply_events_provider_message_id ON public.inboun
 CREATE UNIQUE INDEX uq_pab_salesperson_date ON public.personal_assistant_briefings USING btree (salesperson_id, briefing_date);
 CREATE UNIQUE INDEX uq_sla_violations_abertas ON public.sla_violations USING btree (sale_id, stage) WHERE (resolved_at IS NULL);
 CREATE UNIQUE INDEX uq_wlp_type_label ON public.win_loss_patterns USING btree (pattern_type, label);
+CREATE UNIQUE INDEX ux_client_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE ((singu_empresa_id IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_clients_email ON public.clients USING btree (lower(email)) WHERE ((email IS NOT NULL) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_clients_phone ON public.clients USING btree (phone) WHERE ((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL));
 CREATE UNIQUE INDEX ux_orders_quote_id ON public.orders USING btree (quote_id) WHERE (quote_id IS NOT NULL);
@@ -37423,7 +37833,7 @@ CREATE UNIQUE INDEX ux_webhook_allowed_domains_pattern ON public.webhook_allowed
 CREATE UNIQUE INDEX ux_webhook_inbound_dedupe_key ON public.webhook_inbound_dedupe USING btree (correlation_key);
 
 -- ==========================================================
--- 8. FUNCOES (739)
+-- 8. FUNCOES (745)
 -- ==========================================================
 CREATE OR REPLACE FUNCTION private.acesso_aplicar(p_agora timestamp with time zone DEFAULT now())
  RETURNS integer
@@ -41274,7 +41684,8 @@ CREATE OR REPLACE FUNCTION private.pedido_pode_produzir(p_orders orders)
  SET search_path TO 'pg_catalog', 'public', 'private'
 AS $function$
 begin
-  if coalesce(p_orders.sinal_valor, 0) > 0 and p_orders.sinal_pago_em is null then
+  if greatest(coalesce(p_orders.sinal_valor, 0), coalesce(p_orders.sinal_percentual, 0)) > 0
+     and p_orders.sinal_pago_em is null then
     return 'sinal_nao_pago';
   end if;
 
@@ -42039,6 +42450,10 @@ begin
     raise exception 'evento % nao esta na caixa de entrada', p_evento_id using errcode = '22023';
   end if;
 
+  if coalesce(e.origem, '') !~* private.pedido_retorno_origem('titulo.pago') then
+    raise exception 'origem_nao_e_dono: % nao publica %', coalesce(e.origem, 'vazio'), e.tipo;
+  end if;
+
   v_pedido := coalesce(
     nullif(btrim(coalesce(e.ids->>'pedido', '')), ''),
     nullif(btrim(coalesce(e.ids->>'champions_pedido_id', '')), ''));
@@ -42124,6 +42539,343 @@ BEGIN
         VALUES (p_territory_id, v_top_salesperson_id, COALESCE(v_top_revenue, 0),
                 COALESCE(v_top_deals, 0), now());
     END IF;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_carteira_aplicar(p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamp with time zone, p_evento uuid, p_telefone text DEFAULT NULL::text, p_email text DEFAULT NULL::text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_cliente uuid;
+  v_n       integer;
+  v_de      uuid;
+  v_antes   text;
+  v_jantes  timestamptz;
+  v_de_quando timestamptz;
+  v_fone    text;
+  v_email   text;
+BEGIN
+  SELECT count(*) INTO v_n FROM public.clients c
+   WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL;
+  IF v_n >= 1 THEN
+    SELECT c.id INTO v_cliente FROM public.clients c
+     WHERE c.singu_empresa_id = p_empresa AND c.deleted_at IS NULL
+     ORDER BY c.id LIMIT 1;
+  END IF;
+
+  -- Cliente ainda sem vinculo com o Singu: casa por telefone ou e-mail, SOMENTE
+  -- se houver um unico candidato. Zero ou varios: nao vincula, fica pendencia.
+  IF v_n = 0 THEN
+    v_fone := nullif(regexp_replace(coalesce(p_telefone, ''), '[^0-9]', '', 'g'), '');
+    v_email := lower(nullif(btrim(coalesce(p_email, '')), ''));
+    IF v_fone IS NOT NULL OR v_email IS NOT NULL THEN
+      SELECT count(*) INTO v_n
+        FROM public.clients c
+       WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+         AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+           OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email));
+      IF v_n = 1 THEN
+        SELECT c.id INTO v_cliente FROM public.clients c
+         WHERE c.singu_empresa_id IS NULL AND c.deleted_at IS NULL
+           AND ((v_fone IS NOT NULL AND regexp_replace(coalesce(c.phone, ''), '[^0-9]', '', 'g') = v_fone)
+             OR (v_email IS NOT NULL AND lower(btrim(coalesce(c.email, ''))) = v_email))
+         LIMIT 1;
+      END IF;
+      IF v_n > 1 THEN
+        INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+        VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
+        ON CONFLICT DO NOTHING;
+        PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_ambiguo', COALESCE(p_responsavel, ''));
+        RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_ambiguo', 'clientes', v_n);
+      END IF;
+      IF v_n = 1 THEN
+        UPDATE public.clients c SET singu_empresa_id = p_empresa
+         WHERE c.id = v_cliente AND c.singu_empresa_id IS NULL;
+        IF NOT FOUND THEN
+          v_n := 0; v_cliente := NULL;
+        END IF;
+      END IF;
+    END IF;
+  END IF;
+
+  IF v_n > 1 THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_ambiguo', p_evento, p_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_ambiguo', COALESCE(p_responsavel, ''));
+    RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_ambiguo', 'clientes', v_n);
+  END IF;
+
+  IF v_cliente IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (p_empresa, COALESCE(p_responsavel, ''), 'cliente_sem_vinculo', p_evento, p_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(p_empresa, 'cliente_sem_vinculo', COALESCE(p_responsavel, ''));
+    RETURN jsonb_build_object('carteira', 'nao_aplicada', 'motivo', 'cliente_sem_vinculo');
+  END IF;
+
+  SELECT p.salesperson_id, p.assigned_at INTO v_de, v_de_quando
+    FROM public.client_portfolio p
+   WHERE p.client_id = v_cliente AND p.is_active IS TRUE
+   ORDER BY p.assigned_at DESC, p.id DESC
+   LIMIT 1;
+  SELECT d.singu_responsavel_id, d.alterado_em INTO v_antes, v_jantes
+    FROM private.singu_responsavel_aplicado d
+   WHERE d.singu_empresa_id = p_empresa;
+  IF v_jantes IS NOT NULL AND v_jantes > p_quando THEN
+    RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
+  END IF;
+  -- Aviso do Singu so vale para a carteira que ja existia quando ele aconteceu.
+  -- Carteira criada depois do aviso (manual ou pelo proprio tratador, se o evento
+  -- chegou fora de ordem) nao e desfeita por um aviso mais antigo que ela.
+  IF v_de IS DISTINCT FROM p_vendedor
+     AND v_de IS NOT NULL
+     AND v_de_quando > p_quando THEN
+    RETURN jsonb_build_object('carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_carteira_atual');
+  END IF;
+  IF v_de = p_vendedor THEN
+    INSERT INTO private.singu_responsavel_aplicado AS d (singu_empresa_id, singu_responsavel_id, vendedor_id, alterado_em, evento_id, aplicado_em)
+    VALUES (p_empresa, p_responsavel, p_vendedor, p_quando, p_evento, now())
+    ON CONFLICT (singu_empresa_id) DO UPDATE
+      SET singu_responsavel_id = EXCLUDED.singu_responsavel_id,
+          vendedor_id = EXCLUDED.vendedor_id,
+          alterado_em = EXCLUDED.alterado_em,
+          evento_id = EXCLUDED.evento_id
+    WHERE d.alterado_em < EXCLUDED.alterado_em;
+    RETURN jsonb_build_object('carteira', 'ja_era', 'client_id', v_cliente, 'vendedor', p_vendedor);
+  END IF;
+
+  -- A carteira e uma so por cliente: fecha o que ate entao era o responsavel
+  -- (o desenho antigo permitia linhas ativas duplicadas) e abre a do vendedor
+  -- do Singu. O fechado e preservado como historico.
+  UPDATE public.client_portfolio p
+     SET is_active = false, updated_at = now()
+   WHERE p.client_id = v_cliente AND p.is_active IS TRUE AND p.salesperson_id IS DISTINCT FROM p_vendedor;
+
+  INSERT INTO public.client_portfolio AS p (client_id, salesperson_id, status, assigned_at, source, is_active, updated_at)
+  VALUES (v_cliente, p_vendedor, 'active', p_quando, 'singu', true, now())
+  ON CONFLICT (client_id, salesperson_id) DO UPDATE
+    SET is_active = true,
+        status = CASE WHEN p.status IN ('inactive', 'churned') THEN 'active' ELSE p.status END,
+        assigned_at = p_quando,
+        source = COALESCE(p.source, 'singu'),
+        deleted_at = NULL,
+        deleted_by = NULL,
+        delete_reason = NULL,
+        updated_at = now();
+
+  INSERT INTO public.lead_routing_log (client_id, from_salesperson_id, to_salesperson_id, routing_reason, notes, created_at)
+  VALUES (v_cliente, v_de, p_vendedor, 'singu_responsavel_alterado',
+          left('Troca de responsavel definida pelo Singu (empresa ' || p_empresa || ')', 500), p_quando);
+
+  INSERT INTO private.singu_responsavel_aplicado AS d (singu_empresa_id, singu_responsavel_id, vendedor_id, alterado_em, evento_id, aplicado_em)
+  VALUES (p_empresa, p_responsavel, p_vendedor, p_quando, p_evento, now())
+  ON CONFLICT (singu_empresa_id) DO UPDATE
+    SET singu_responsavel_id = EXCLUDED.singu_responsavel_id,
+        vendedor_id = EXCLUDED.vendedor_id,
+        alterado_em = EXCLUDED.alterado_em,
+        evento_id = EXCLUDED.evento_id,
+        aplicado_em = now()
+  WHERE d.alterado_em < EXCLUDED.alterado_em;
+
+  RETURN jsonb_build_object('carteira', 'aplicada', 'client_id', v_cliente, 'de', v_de, 'para', p_vendedor,
+                            'responsavel_anterior', v_antes);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_contato_alterado(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e          public.evento_inbox%ROWTYPE;
+  v_empresa  text;
+  v_contato  text;
+  v_cliente  uuid;
+  v_n        integer;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'evento_ausente' USING ERRCODE = '22023';
+  END IF;
+  v_empresa := nullif(btrim(coalesce(e.ids->>'singu_empresa_id', e.dados->>'singu_empresa_id', '')), '');
+  v_contato := nullif(btrim(coalesce(e.ids->>'singu_contato_id', e.dados->>'singu_contato_id', '')), '');
+  IF v_empresa IS NULL THEN
+    RAISE EXCEPTION 'singu_empresa_ausente: o aviso de contato nao trouxe a empresa' USING ERRCODE = '22023';
+  END IF;
+  IF v_contato IS NULL THEN
+    RETURN jsonb_build_object('contato', 'ignorado', 'motivo', 'contato_ausente');
+  END IF;
+
+  -- A empresa tem um cliente so (ux_client_singu_empresa_id). Anotar o contato
+  -- nao cria cliente novo: contato e da empresa, e varios contatos usam o mesmo cliente.
+  SELECT c.id INTO v_cliente FROM public.clients c
+   WHERE c.singu_empresa_id = v_empresa AND c.deleted_at IS NULL
+   ORDER BY c.id LIMIT 1;
+  IF v_cliente IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, COALESCE(e.dados->>'responsavel_id', ''), 'cliente_sem_vinculo', p_evento_id, coalesce(e.ocorrido_em, now()))
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'cliente_sem_vinculo', COALESCE(e.dados->>'responsavel_id', ''));
+    RETURN jsonb_build_object('contato', 'nao_aplicado', 'motivo', 'cliente_sem_vinculo');
+  END IF;
+
+  UPDATE public.clients c
+     SET singu_contato_id = COALESCE(c.singu_contato_id, v_contato), updated_at = now()
+   WHERE c.id = v_cliente AND c.singu_contato_id IS NULL;
+  GET DIAGNOSTICS v_n = ROW_COUNT;
+  RETURN jsonb_build_object('contato', CASE WHEN v_n = 1 THEN 'anotado' ELSE 'ja_existia' END, 'client_id', v_cliente);
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_responsavel_avisar(p_empresa text, p_motivo text, p_responsavel text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_corpo text;
+BEGIN
+  v_corpo := CASE p_motivo
+    WHEN 'vendedor_desconhecido' THEN 'O responsavel do Singu ainda nao tem cadastro de vendedor aqui. A carteira ficou como estava.'
+    WHEN 'vendedor_inativo' THEN 'O responsavel do Singu esta inativo aqui. A carteira ficou como estava.'
+    WHEN 'cliente_sem_vinculo' THEN 'Nenhum cliente daqui esta ligado a esta empresa do Singu. A carteira ficou como estava.'
+    WHEN 'cliente_ambiguo' THEN 'Ha mais de um cliente daqui ligado a esta empresa do Singu. Nenhum foi trocado.'
+    ELSE 'O aviso de responsavel do Singu nao pode ser aplicado. A carteira ficou como estava.'
+  END;
+  INSERT INTO public.notifications (user_id, type, category, priority, title, message, action_url, metadata)
+  SELECT r.user_id, 'singu_responsavel_pendente', 'sales', 'high',
+         'O Singu trocou o responsavel por uma empresa e o Champions nao conseguiu aplicar',
+         v_corpo, '/crm/clientes?pendencia=singu',
+         jsonb_build_object('singu_empresa_id', p_empresa, 'singu_responsavel_id', p_responsavel, 'motivo', p_motivo)
+    FROM public.user_roles r
+   WHERE r.role::text = 'admin'
+     AND NOT EXISTS (
+       SELECT 1 FROM public.notifications n
+        WHERE n.user_id = r.user_id AND n.type = 'singu_responsavel_pendente'
+          AND n.metadata->>'singu_empresa_id' = p_empresa
+          AND n.metadata->>'singu_responsavel_id' = p_responsavel
+          AND n.metadata->>'motivo' = p_motivo);
+  UPDATE private.singu_responsavel_pendente u
+     SET avisado_em = now()
+   WHERE u.singu_empresa_id = p_empresa AND u.singu_responsavel_id = p_responsavel
+     AND u.motivo = p_motivo AND u.avisado_em IS NULL;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_tratar_evento(p_evento_id uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  e          public.evento_inbox%ROWTYPE;
+  v_empresa  text;
+  v_resp     text;
+  v_quando   timestamptz;
+  v_vendedor uuid;
+  v_ativo    boolean;
+  v_ja       timestamptz;
+  v_sing_j   jsonb;
+BEGIN
+  SELECT * INTO e FROM public.evento_inbox WHERE evento_id = p_evento_id;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'evento_ausente' USING ERRCODE = '22023';
+  END IF;
+
+  v_empresa := nullif(btrim(coalesce(e.ids->>'singu_empresa_id', e.dados->>'singu_empresa_id', '')), '');
+  IF v_empresa IS NULL THEN
+    RAISE EXCEPTION 'singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id', e.tipo USING ERRCODE = '22023';
+  END IF;
+  v_resp := nullif(btrim(coalesce(e.dados->>'responsavel_id', e.ids->>'responsavel_id', '')), '');
+  -- A regua de ordem e alterado_em. Sem ela nao ha como saber se este aviso e
+  -- mais novo ou mais velho que o que ja esta aplicado: recusa em vez de chutar.
+  BEGIN
+    v_quando := coalesce(nullif(btrim(coalesce(e.dados->>'alterado_em', '')), '')::timestamptz, e.ocorrido_em);
+  EXCEPTION WHEN others THEN
+    RAISE EXCEPTION 'singu_alterado_em_invalido' USING ERRCODE = '22023';
+  END;
+  IF v_quando IS NULL THEN
+    RAISE EXCEPTION 'singu_alterado_em_ausente: o aviso % precisa de alterado_em', e.tipo USING ERRCODE = '22023';
+  END IF;
+
+  PERFORM pg_advisory_xact_lock(hashtextextended('carteira_singu:' || v_empresa, 0));
+
+  IF e.tipo = 'contato.alterado' THEN
+    RETURN private.singu_contato_alterado(p_evento_id);
+  END IF;
+
+  -- Sem responsavel no aviso: a empresa ficou sem responsavel no Singu. A regra
+  -- desta lacuna nao esta definida; a carteira fica como esta e o admin e avisado.
+  IF v_resp IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, '', 'evento_invalido', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'evento_invalido', '');
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'sem_responsavel');
+  END IF;
+
+  IF v_resp !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RAISE EXCEPTION 'singu_responsavel_invalido: responsavel_id nao e identificador' USING ERRCODE = '22023';
+  END IF;
+
+  SELECT d.alterado_em INTO v_ja FROM private.singu_responsavel_aplicado d WHERE d.singu_empresa_id = v_empresa;
+  IF v_ja IS NOT NULL AND v_ja > v_quando THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'ignorada', 'motivo', 'mais_antiga_que_a_aplicada');
+  END IF;
+  IF v_ja IS NOT NULL AND v_ja = v_quando THEN
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'ja_aplicado', 'evento_id', p_evento_id);
+  END IF;
+
+  v_vendedor := private.singu_vendedor_por_responsavel(v_resp);
+  IF v_vendedor IS NULL THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, v_resp, 'vendedor_desconhecido', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'vendedor_desconhecido', v_resp);
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'vendedor_desconhecido');
+  END IF;
+  SELECT s.is_active INTO v_ativo FROM public.salespeople s WHERE s.id = v_vendedor;
+  IF v_ativo IS NOT TRUE THEN
+    INSERT INTO private.singu_responsavel_pendente (singu_empresa_id, singu_responsavel_id, motivo, evento_id, alterado_em)
+    VALUES (v_empresa, v_resp, 'vendedor_inativo', p_evento_id, v_quando)
+    ON CONFLICT DO NOTHING;
+    PERFORM private.singu_responsavel_avisar(v_empresa, 'vendedor_inativo', v_resp);
+    RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'carteira', 'preservada', 'motivo', 'vendedor_inativo');
+  END IF;
+
+  v_sing_j := private.singu_carteira_aplicar(v_empresa, v_resp, v_vendedor, v_quando, p_evento_id,
+    coalesce(e.dados->>'telefone', e.ids->>'telefone'), coalesce(e.dados->>'email', e.ids->>'email'));
+  RETURN jsonb_build_object('tratador', 'champions', 'tipo', e.tipo, 'evento_id', p_evento_id) || v_sing_j;
+END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.singu_vendedor_por_responsavel(p_responsavel text)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_id uuid;
+BEGIN
+  IF p_responsavel IS NULL OR p_responsavel !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    RETURN NULL;
+  END IF;
+  SELECT s.id INTO v_id
+    FROM public.salespeople s
+   WHERE s.auth_user_id = p_responsavel::uuid
+     AND s.eh_teste IS FALSE
+   ORDER BY s.is_active DESC, s.created_at ASC
+   LIMIT 1;
+  RETURN v_id;
 END;
 $function$;
 
@@ -42863,12 +43615,13 @@ BEGIN
     -- Pedido nasce antes da analise: nada disto vem de quem o cria.
     NEW.sinal_percentual := NULL; NEW.sinal_valor := NULL; NEW.modo_fiscal := NULL; NEW.modo_fiscal_versao := NULL;
     NEW.modo_fiscal_em := NULL; NEW.modo_fiscal_motivo := NULL; NEW.credit_refusal_reason := NULL;
-    NEW.modo_fiscal_a_conferir := NULL;
+    NEW.modo_fiscal_a_conferir := NULL; NEW.sinal_pago_em := NULL;
   ELSIF auth.uid() IS NOT NULL THEN
     NEW.sinal_percentual := OLD.sinal_percentual; NEW.sinal_valor := OLD.sinal_valor;
     NEW.modo_fiscal := OLD.modo_fiscal; NEW.modo_fiscal_versao := OLD.modo_fiscal_versao;
     NEW.modo_fiscal_em := OLD.modo_fiscal_em; NEW.modo_fiscal_motivo := OLD.modo_fiscal_motivo;
     NEW.credit_refusal_reason := OLD.credit_refusal_reason; NEW.modo_fiscal_a_conferir := OLD.modo_fiscal_a_conferir;
+    NEW.sinal_pago_em := OLD.sinal_pago_em;
   END IF;
   RETURN NEW;
 END;
@@ -42886,6 +43639,26 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$function$;
+
+CREATE OR REPLACE FUNCTION private.tg_pedido_fato_sinal_pago()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+begin
+  update public.orders o
+     set sinal_pago_em = coalesce(nullif(btrim(coalesce(e.dados->>'pago_em', '')), '')::timestamptz, new.ocorrido_em)
+    from public.evento_inbox e
+   where e.evento_id = new.evento_id
+     and e.tipo = 'titulo.pago'
+     and e.dados->>'natureza' = 'sinal'
+     and e.dados->>'quitado' = 'true'
+     and o.id = new.order_id
+     and o.sinal_pago_em is null;
+  return null;
+end
 $function$;
 
 CREATE OR REPLACE FUNCTION private.tg_pedido_teste_saida_so_fecha()
@@ -52413,7 +53186,11 @@ begin
            'segredo_env', d.segredo_env,
            'nome_chave', d.nome_chave,
            'envelope', jsonb_build_object(
-             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao, 'origem', o.origem,
+             'evento_id', o.evento_id, 'tipo', o.tipo, 'versao', o.versao,
+             -- E270: o receptor de Compras so aceita `champions` (nome curto, como os demais
+             -- emissores dele). So o envelope do `supply` muda; a outbox segue como nasceu.
+             'origem', case when d.nome = 'supply' and o.origem = 'promo_champions'
+                            then 'champions' else o.origem end,
              'ocorrido_em', o.ocorrido_em, 'ids', o.ids, 'dados', o.dados)
          ) order by o.ocorrido_em), '[]'::jsonb)
     into v
@@ -52590,6 +53367,10 @@ begin
 
   if e.tipo in ('colaborador.criado', 'colaborador.atualizado', 'colaborador.desligado', 'comissao.percentual.definido') then
     return private.dp_tratar_evento(p_evento_id);
+  end if;
+
+  if e.tipo in ('responsavel.alterado', 'contato.alterado') then
+    return private.singu_tratar_evento(p_evento_id);
   end if;
 
   if e.tipo in ('acesso.revogar', 'acesso.provisionar') then
@@ -53777,6 +54558,7 @@ DECLARE
   v_reused_order boolean := false;
   v_territory_id uuid;
   v_sale_status  text;
+  v_vend_carteira uuid;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
@@ -53784,8 +54566,20 @@ BEGIN
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento n?o encontrado' USING ERRCODE = 'P0002';
   END IF;
+
+
+  -- E263: o vendedor do pedido e o da CARTA (carteira ativa do cliente), venha o
+  -- pedido de qualquer site, inclusive Sicoob. So o created_by do orcamento nao e
+  -- dono do pedido: quem manda e o responsavel definido no Singu.
+  SELECT cp.salesperson_id INTO v_vend_carteira
+    FROM public.client_portfolio cp
+   WHERE cp.client_id = v_quote.client_id
+     AND cp.is_active IS TRUE
+     AND cp.deleted_at IS NULL
+   ORDER BY cp.assigned_at DESC, cp.id DESC
+   LIMIT 1;
 
   -- Ja convertido. Ter venda ligada nao basta: o orcamento que vem do Gifts ja nasce com a
   -- venda do funil, e o pedido dele so e confirmado aqui.
@@ -53886,6 +54680,7 @@ BEGIN
            total    = v_quote.total_value,
            subtotal = COALESCE(v_quote.subtotal, v_quote.total_value),
            user_id  = COALESCE(user_id, v_caller),
+           salesperson_id = COALESCE(v_vend_carteira, salesperson_id, v_quote.created_by),
            metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
              'sale_id', v_sale_id,
              'converted_by', v_caller,
@@ -53904,7 +54699,7 @@ BEGIN
           quote_id, client_id, salesperson_id, user_id, notes, metadata)
         VALUES (v_order_number, 'confirmed',
           COALESCE(v_quote.subtotal, v_quote.total_value), 0, v_quote.total_value,
-          _quote_id, v_quote.client_id, v_quote.created_by, v_caller, v_quote.notes,
+          _quote_id, v_quote.client_id, COALESCE(v_vend_carteira, v_quote.created_by), v_caller, v_quote.notes,
           jsonb_build_object('source','quote_conversion','sale_id',v_sale_id,
             'quote_number',v_quote.quote_number,'converted_by',v_caller,'converted_at',now()))
         RETURNING id INTO v_order_id;
@@ -59067,7 +59862,7 @@ BEGIN
 END;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text)
+CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean DEFAULT false)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -59096,9 +59891,13 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
+  IF p_faturar_parcial IS NOT TRUE THEN
+    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
+      USING ERRCODE = 'check_violation';
+  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
@@ -65616,7 +66415,7 @@ $function$;
 
 
 -- ==========================================================
--- 9. TRIGGERS (405)
+-- 9. TRIGGERS (407)
 -- ==========================================================
 CREATE CONSTRAINT TRIGGER trg_publica_pedido_formalizado AFTER INSERT OR UPDATE OF status ON public.orders DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN ((new.status = ANY (ARRAY['confirmed'::text, 'preparing'::text, 'shipped'::text, 'delivered'::text]))) EXECUTE FUNCTION tg_publica_pedido_formalizado();
 CREATE TRIGGER audit_activities_trigger AFTER UPDATE ON public.activities FOR EACH ROW EXECUTE FUNCTION audit_activity_changes();
@@ -65647,7 +66446,9 @@ CREATE TRIGGER log_clients_access AFTER INSERT OR DELETE OR UPDATE ON public.cli
 CREATE TRIGGER on_asset_ai_activation AFTER UPDATE OF view_count ON public.sales_enablement_assets FOR EACH ROW EXECUTE FUNCTION notify_asset_ai_status();
 CREATE TRIGGER on_asset_influence_boost AFTER INSERT ON public.asset_usage_logs FOR EACH ROW EXECUTE FUNCTION notify_asset_influence_boost();
 CREATE TRIGGER on_competitor_price_update AFTER INSERT ON public.competitors_pricing FOR EACH ROW EXECUTE FUNCTION check_price_threats();
+CREATE TRIGGER orders_campos_do_financeiro BEFORE INSERT OR UPDATE OF sinal_percentual, sinal_valor, modo_fiscal, modo_fiscal_versao, modo_fiscal_em, modo_fiscal_motivo, credit_refusal_reason, modo_fiscal_a_conferir, sinal_pago_em ON public.orders FOR EACH ROW EXECUTE FUNCTION private.tg_orders_so_o_financeiro_define();
 CREATE TRIGGER orders_exige_sinal_e_modo_fiscal BEFORE INSERT OR UPDATE OF status ON public.orders FOR EACH ROW EXECUTE FUNCTION private.orders_exige_sinal_e_modo_fiscal();
+CREATE TRIGGER pedido_fato_sinal_pago AFTER INSERT ON public.pedido_fato FOR EACH ROW WHEN ((new.tipo = 'titulo.pago'::text)) EXECUTE FUNCTION private.tg_pedido_fato_sinal_pago();
 CREATE TRIGGER quotes_trava_desconto_acima_da_alcada BEFORE INSERT OR UPDATE OF discount_percent, status ON public.quotes FOR EACH ROW EXECUTE FUNCTION quotes_trava_desconto_acima_da_alcada();
 CREATE TRIGGER refresh_monthly_summary_on_sale AFTER INSERT OR DELETE OR UPDATE ON public.sales FOR EACH ROW EXECUTE FUNCTION private.trigger_refresh_monthly_summary();
 CREATE TRIGGER sales_status_no_vocabulario_trg BEFORE INSERT OR UPDATE OF status ON public.sales FOR EACH ROW EXECUTE FUNCTION sales_status_no_vocabulario();
@@ -66041,6 +66842,8 @@ ALTER TABLE IF EXISTS private.pedido_cancelamento ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.pedido_direcao ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.pedido_teste_saida ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.progressive_goal_sales ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.singu_responsavel_aplicado ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS private.singu_responsavel_pendente ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.territorios_antes_20270348 ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS private.vendedor_dp ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public._internal_secrets ENABLE ROW LEVEL SECURITY;
@@ -69747,8 +70550,8 @@ GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autor
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_fila() TO service_role;
-GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) TO authenticated;
@@ -70044,7 +70847,7 @@ REVOKE EXECUTE ON FUNCTION public.tg_quotes_herda_marca_de_teste() FROM PUBLIC;
 REVOKE EXECUTE ON FUNCTION public.tg_quotes_propaga_data_evento() FROM PUBLIC;
 
 -- ==========================================================
--- 14. COMENTARIOS (4806)
+-- 14. COMENTARIOS (4809)
 -- ==========================================================
 COMMENT ON SCHEMA public IS 'standard public schema';
 COMMENT ON TABLE private.acesso_dp IS 'Avisos de acesso do Departamento Pessoal e o que o Champions fez com cada um.';
@@ -70065,6 +70868,8 @@ COMMENT ON VIEW private.quotes_reais IS 'Orcamentos sem marca de teste, com a ch
 COMMENT ON VIEW private.quotes_visiveis IS 'Orcamentos que quem consulta pode ver. Ver private.sales_visiveis.';
 COMMENT ON VIEW private.sales_reais IS 'Vendas sem marca de teste, com a chave ligada ou nao. Ranking, premio e rotina leem daqui.';
 COMMENT ON VIEW private.sales_visiveis IS 'Vendas que quem consulta pode ver: as reais e, para o administrador com a chave ligada, as de demonstracao. Todo relatorio com acesso do dono le daqui.';
+COMMENT ON TABLE private.singu_responsavel_aplicado IS 'Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.';
+COMMENT ON TABLE private.singu_responsavel_pendente IS 'Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.';
 COMMENT ON TABLE private.territorios_antes_20270348 IS 'Dono e totais de cada territorio antes de a migration 20270348000000 recalcular so com venda real. Serve para voltar.';
 COMMENT ON TABLE private.vendedor_dp IS 'Vendedor do Champions = colaborador do DP. So os eventos do DP gravam.';
 COMMENT ON TABLE public._internal_secrets IS 'Tabela public._internal_secrets. Estrutura registrada no catálogo do PostgreSQL: key text NOT NULL, value text NOT NULL, updated_at timestamp with time zone NOT NULL DEFAULT now().';
@@ -72802,6 +73607,7 @@ COMMENT ON COLUMN public.password_reset_requests.updated_at IS 'Data e hora da �
 COMMENT ON COLUMN public.password_reset_requests.user_agent IS 'User-Agent do cliente que enviou a solicitação, quando disponível.';
 COMMENT ON COLUMN public.password_reset_requests.user_email IS 'E-mail associado à solicitação de redefinição.';
 COMMENT ON COLUMN public.password_reset_requests.user_id IS 'Usuário do Supabase Auth associado à solicitação, quando identificado.';
+COMMENT ON COLUMN public.pedido_envio_parcial.faturar_parcial IS 'Marca "faturar parcial" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada.';
 COMMENT ON COLUMN public.pedido_fato.referencia IS 'De que o aviso fala (remessa, ordem, documento). Dois avisos com a mesma referencia sao o mesmo fato: conta o ultimo.';
 COMMENT ON COLUMN public.performance_bets.bet_type IS 'Coluna bet_type da tabela public.performance_bets. Tipo PostgreSQL: text. Não aceita NULL. Validação CHECK: CHECK (bet_type = ANY (ARRAY[''deals''::text, ''revenue''::text, ''calls''::text, ''meetings''::text, ''activities''::text])).';
 COMMENT ON COLUMN public.performance_bets.created_at IS 'Coluna created_at da tabela public.performance_bets. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
@@ -74835,7 +75641,7 @@ COMMENT ON FUNCTION public.pedido_cancelamento_solicitar(p_order_id uuid, p_moti
 COMMENT ON FUNCTION public.pedido_direcao_definir(p_email text, p_ativo boolean) IS 'Administrador inclui ou tira alguem da direcao, pelo e-mail.';
 COMMENT ON FUNCTION public.pedido_direcao_listar() IS 'Quem e a direcao, e se ja tem conta. So administrador.';
 COMMENT ON FUNCTION public.pedido_envio_parcial_decidir(p_id uuid, p_autorizar boolean, p_observacao text) IS 'Coordenador Comercial (ou gestao) autoriza ou recusa; quem pediu nao decide.';
-COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text) IS 'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}].';
+COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(p_order_id uuid, p_itens jsonb, p_motivo text, p_faturar_parcial boolean) IS 'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}]. Exige a marca faturar parcial.';
 COMMENT ON FUNCTION public.pedido_item_definir_gravacao(p_item_id uuid, p_externa boolean) IS 'Define se o fornecedor entrega o item gravado. So antes da compra do item.';
 COMMENT ON FUNCTION public.pedido_pode_produzir(p_pedido_id uuid) IS 'Null quando o pedido pode ir para producao (ou quando a trava esta desligada); senao o motivo que barra. So leitura.';
 COMMENT ON FUNCTION public.pedido_quem_grava(p_order_id uuid) IS 'Quem grava cada item do pedido, e se ainda da para mudar.';

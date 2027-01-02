@@ -10,7 +10,7 @@
 -- Atencao: uma proxima versao do kit de eventos que reescreva esta funcao precisa manter o
 -- `case` (a suite `origem_do_envelope_para_o_supply_assertions.sql` reprova se sumir).
 --
--- Desfazer: `supabase/volta/20270425000000_origem_do_envelope_para_o_supply.volta.sql`.
+-- Desfazer: `supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql`.
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';

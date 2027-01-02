@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (position('E270' in prosrc) > 0)::int FROM pg_proc WHERE oid = 'public.eventos_reservar_lote(integer)'::regprocedure
--- Assercoes da 20270425000000 (E270): so o envelope do `supply` sai com origem `champions`; o
+-- Assercoes da 20270426000000 (E270): so o envelope do `supply` sai com origem `champions`; o
 -- identificador e os `ids` sao os mesmos para todos; repetir a publicacao nao duplica; recusa do
 -- destino nao conta como entrega; usuario comum nao reserva lote.
 -- O id do pedido aqui nao tem formato de uuid de proposito: aviso de pedido inexistente fica retido.
