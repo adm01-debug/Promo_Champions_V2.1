@@ -1,4 +1,4 @@
--- Desfazer de 20270420000000_motivo_de_perda_em_todo_orcamento_perdido.sql
+-- Desfazer de 20270430000000_motivo_de_perda_em_todo_orcamento_perdido.sql
 --
 -- Volta os dois gatilhos e a sincronizacao do orcamento com a venda para a versao de 20270355000000
 -- (que traz a de 20270339000000). Nenhum motivo gravado e apagado: o desfazer so deixa de cobrar

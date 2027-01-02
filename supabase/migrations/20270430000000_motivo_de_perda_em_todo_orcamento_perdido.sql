@@ -31,7 +31,7 @@
 -- A lista espelha supabase/functions/_shared/motivos-de-perda.ts; o teste
 -- src/components/pipeline/motivosDePerdaNoBanco.guard.test.ts reprova se divergir.
 --
--- Rollback: supabase/volta/20270420000000_motivo_de_perda_em_todo_orcamento_perdido.volta.sql
+-- Rollback: supabase/volta/20270430000000_motivo_de_perda_em_todo_orcamento_perdido.volta.sql
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';

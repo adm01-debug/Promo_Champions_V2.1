@@ -3,7 +3,7 @@
 --   psql <url> -f supabase/schema.sql   (duas passadas: ha dependencia de ordem)
 --   psql <url> -f supabase/migrations/20270330000000_sete_motivos_de_perda_no_banco.sql
 --   psql <url> -f supabase/migrations/20270339000000_orcamento_vencido_sai_com_motivo.sql
---   psql <url> -f supabase/migrations/20270420000000_motivo_de_perda_em_todo_orcamento_perdido.sql
+--   psql <url> -f supabase/migrations/20270430000000_motivo_de_perda_em_todo_orcamento_perdido.sql
 --   psql <url> -v ON_ERROR_STOP=1 -f supabase/tests/descartavel/sete_motivos_de_perda.sql
 BEGIN;
 CREATE FUNCTION pg_temp.logar(p uuid) RETURNS void LANGUAGE sql AS $$
@@ -102,7 +102,7 @@ DO $$ BEGIN
 END $$;
 
 
--- ── E390 (20270420000000): motivo obrigatorio pra TODA sessao, inclusive sem
+-- ── E390 (20270430000000): motivo obrigatorio pra TODA sessao, inclusive sem
 -- usuario logado (integracao/Gifts), e a trava da venda de orcamento indo para
 -- Perdido pelo caminho canonico (transition_sale_status) e pelo lote.
 -- Texto vazio/espacos e tratado como sem motivo.
