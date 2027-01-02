@@ -60,6 +60,7 @@
 
 | tabela | constraint | colunas | on delete |
 |---|---|---|---|
+| public.devolucao_item | devolucao_item_order_item_id_fkey | order_item_id | RESTRICT |
 | public.pedido_fato | pedido_fato_order_item_id_fkey | order_item_id | CASCADE |
 
 

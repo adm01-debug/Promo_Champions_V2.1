@@ -87,6 +87,7 @@
 | public.deal_chat_history | deal_chat_history_salesperson_id_fkey | salesperson_id | SET NULL |
 | public.deal_outcomes | deal_outcomes_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.deal_risk_signals | deal_risk_signals_resolved_by_fkey | resolved_by | SET NULL |
+| public.devolucao_caso | devolucao_caso_salesperson_id_fkey | salesperson_id | RESTRICT |
 | public.digital_signatures | digital_signatures_created_by_fkey | created_by | SET NULL |
 | public.email_tracking_events | email_tracking_events_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.expansion_opportunities | expansion_opportunities_owner_salesperson_id_fkey | owner_salesperson_id | SET NULL |

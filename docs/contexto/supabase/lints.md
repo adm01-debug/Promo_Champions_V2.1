@@ -32,6 +32,11 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | fk_without_index | public.comercial_politica_avaliacao.comercial_politica_avaliacao_versao_id_fkey | FK sem índice nas colunas ['versao_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.comercial_politica_versao.comercial_politica_versao_created_by_fkey | FK sem índice nas colunas ['created_by']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.comercial_politica_versao.comercial_politica_versao_publicada_por_fkey | FK sem índice nas colunas ['publicada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.devolucao_caso.devolucao_caso_aberto_por_fkey | FK sem índice nas colunas ['aberto_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.devolucao_caso.devolucao_caso_client_id_fkey | FK sem índice nas colunas ['client_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.devolucao_frente.devolucao_frente_atualizado_por_fkey | FK sem índice nas colunas ['atualizado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.devolucao_historico.devolucao_historico_quem_fkey | FK sem índice nas colunas ['quem']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | public.devolucao_item.devolucao_item_order_item_id_fkey | FK sem índice nas colunas ['order_item_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.orcamento_mudanca.orcamento_mudanca_registrado_por_fkey | FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.orcamento_mudanca.orcamento_mudanca_task_id_fkey | FK sem índice nas colunas ['task_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.order_items.order_items_gravacao_definida_por_fkey | FK sem índice nas colunas ['gravacao_definida_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
@@ -314,6 +319,10 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | policy_auth_fn_not_wrapped | public.demand_forecasts.Admins and managers can insert demand forecasts | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.demand_forecasts.Admins and managers can update demand forecasts | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.designs_inbound.Admins e managers podem ler designs_inbound | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
+| BAIXA | policy_auth_fn_not_wrapped | public.devolucao_caso.Vendedor dono ou gestao le o caso de devolucao | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
+| BAIXA | policy_auth_fn_not_wrapped | public.devolucao_frente.Vendedor dono ou gestao le as frentes do caso | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
+| BAIXA | policy_auth_fn_not_wrapped | public.devolucao_historico.Vendedor dono ou gestao le o historico do caso | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
+| BAIXA | policy_auth_fn_not_wrapped | public.devolucao_item.Vendedor dono ou gestao le os itens do caso | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.dialer_queue_items.Manage items via queue ownership | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.dialer_queue_items.View items via queue ownership | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |
 | BAIXA | policy_auth_fn_not_wrapped | public.dialer_queues.Owners manage own queues | Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect. |

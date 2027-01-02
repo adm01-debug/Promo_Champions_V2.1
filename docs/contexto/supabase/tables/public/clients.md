@@ -70,6 +70,7 @@
 | public.consent_records | consent_records_subject_client_id_fkey | subject_client_id | SET NULL |
 | public.cs_tickets | cs_tickets_client_id_fkey | client_id | CASCADE |
 | public.data_subject_requests | data_subject_requests_subject_client_id_fkey | subject_client_id | SET NULL |
+| public.devolucao_caso | devolucao_caso_client_id_fkey | client_id | SET NULL |
 | public.icp_data | icp_data_client_id_fkey | client_id | CASCADE |
 | public.lead_detailed_logs | lead_detailed_logs_client_id_fkey | client_id | CASCADE |
 | public.lead_routing_log | lead_routing_log_client_id_fkey | client_id | SET NULL |

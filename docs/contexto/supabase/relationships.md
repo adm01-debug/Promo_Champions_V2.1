@@ -186,6 +186,16 @@
 | public.deal_velocity_alerts | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.deal_velocity_predictions | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.demand_forecasts | product_id | public.products | id | CASCADE | NO ACTION |
+| public.devolucao_caso | aberto_por | auth.users | id | RESTRICT | NO ACTION |
+| public.devolucao_caso | client_id | public.clients | id | SET NULL | NO ACTION |
+| public.devolucao_caso | order_id | public.orders | id | RESTRICT | NO ACTION |
+| public.devolucao_caso | salesperson_id | public.salespeople | id | RESTRICT | NO ACTION |
+| public.devolucao_frente | atualizado_por | auth.users | id | SET NULL | NO ACTION |
+| public.devolucao_frente | caso_id | public.devolucao_caso | id | CASCADE | NO ACTION |
+| public.devolucao_historico | caso_id | public.devolucao_caso | id | CASCADE | NO ACTION |
+| public.devolucao_historico | quem | auth.users | id | SET NULL | NO ACTION |
+| public.devolucao_item | caso_id | public.devolucao_caso | id | CASCADE | NO ACTION |
+| public.devolucao_item | order_item_id | public.order_items | id | RESTRICT | NO ACTION |
 | public.dialer_queue_items | queue_id | public.dialer_queues | id | CASCADE | NO ACTION |
 | public.dialer_queue_items | sale_id | public.sales | id | CASCADE | NO ACTION |
 | public.digital_signatures | created_by | public.salespeople | id | SET NULL | NO ACTION |

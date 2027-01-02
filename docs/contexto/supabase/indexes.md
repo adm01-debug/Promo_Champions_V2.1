@@ -533,6 +533,17 @@ Uso e tamanho em `stats.md`.
 | public.designs_inbound | idx_designs_inbound_product_sku | btree | product_sku | não | sim |  |
 | public.designs_inbound | idx_designs_inbound_received_at | btree | received_at | não | sim |  |
 | public.designs_inbound | idx_designs_inbound_seller_email | btree | seller_email | não | sim |  |
+| public.devolucao_caso | devolucao_caso_chave_envio_idx | btree | chave_envio | sim | sim |  |
+| public.devolucao_caso | devolucao_caso_order_idx | btree | order_id | não | sim |  |
+| public.devolucao_caso | devolucao_caso_pkey | btree | id | sim | sim |  |
+| public.devolucao_caso | devolucao_caso_salesperson_idx | btree | salesperson_id | não | sim |  |
+| public.devolucao_caso | devolucao_caso_um_aberto_por_pedido_tipo_idx | btree | order_id, tipo | sim | sim | `(situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text]))` |
+| public.devolucao_frente | devolucao_frente_caso_id_frente_key | btree | caso_id, frente | sim | sim |  |
+| public.devolucao_frente | devolucao_frente_pkey | btree | id | sim | sim |  |
+| public.devolucao_historico | devolucao_historico_caso_idx | btree | caso_id, quando | não | sim |  |
+| public.devolucao_historico | devolucao_historico_pkey | btree | id | sim | sim |  |
+| public.devolucao_item | devolucao_item_caso_id_order_item_id_key | btree | caso_id, order_item_id | sim | sim |  |
+| public.devolucao_item | devolucao_item_pkey | btree | id | sim | sim |  |
 | public.dialer_queue_items | dialer_queue_items_pkey | btree | id | sim | sim |  |
 | public.dialer_queue_items | dialer_queue_items_queue_id_sale_id_key | btree | queue_id, sale_id | sim | sim |  |
 | public.dialer_queue_items | idx_champ_dialer_queue_items_sale_id | btree | sale_id | não | sim |  |

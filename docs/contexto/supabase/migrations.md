@@ -1073,3 +1073,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270422000000 | [20270422000000_sinal_pago_vem_do_financeiro](migrations/20270422000000_20270422000000_sinal_pago_vem_do_financeiro.sql) | 0 |
 | 20270424000000 | [20270424000000_envio_parcial_exige_faturar_parcial](migrations/20270424000000_20270424000000_envio_parcial_exige_faturar_parcial.sql) | 0 |
 | 20270425000000 | [20270425000000_destino_loggi_recebe_cancelamento](migrations/20270425000000_20270425000000_destino_loggi_recebe_cancelamento.sql) | 0 |
+| 20270426000000 | [20270426000000_origem_do_envelope_para_o_supply](migrations/20270426000000_20270426000000_origem_do_envelope_para_o_supply.sql) | 0 |
+| 20270427000000 | [20270427000000_devolucao_ou_troca_do_cliente](migrations/20270427000000_20270427000000_devolucao_ou_troca_do_cliente.sql) | 0 |

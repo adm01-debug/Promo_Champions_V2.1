@@ -99,6 +99,7 @@
 | public.alteracao_pedido | alteracao_pedido_order_id_fkey | order_id | RESTRICT |
 | public.commissions | commissions_pedido_id_fkey | pedido_id | SET NULL |
 | public.credit_outbox | credit_outbox_order_id_fkey | order_id | CASCADE |
+| public.devolucao_caso | devolucao_caso_order_id_fkey | order_id | RESTRICT |
 | public.order_items | order_items_order_id_fkey | order_id | CASCADE |
 | public.order_status_events | order_status_events_order_id_fkey | order_id | CASCADE |
 | public.pedido_envio_parcial | pedido_envio_parcial_order_id_fkey | order_id | RESTRICT |

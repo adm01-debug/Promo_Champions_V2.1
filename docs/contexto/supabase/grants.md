@@ -315,6 +315,14 @@ Roles da API: `anon` (sem login), `authenticated` (logado), `service_role` (bypa
 | public.demand_forecasts | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.designs_inbound | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.designs_inbound | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.devolucao_caso | authenticated | SELECT |
+| public.devolucao_caso | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.devolucao_frente | authenticated | SELECT |
+| public.devolucao_frente | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.devolucao_historico | authenticated | SELECT |
+| public.devolucao_historico | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
+| public.devolucao_item | authenticated | SELECT |
+| public.devolucao_item | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.dialer_queue_items | authenticated | DELETE, INSERT, SELECT, UPDATE |
 | public.dialer_queue_items | service_role | DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE |
 | public.dialer_queues | authenticated | DELETE, INSERT, SELECT, UPDATE |

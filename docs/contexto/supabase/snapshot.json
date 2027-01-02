@@ -26578,6 +26578,500 @@
         "type": "timestamp with time zone"
       },
       {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "client_id",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "salesperson_id",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "tipo",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 6,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo_codigo",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "coletar",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "'aberta'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "situacao",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "desfecho",
+        "nullable": true,
+        "position": 10,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aberto_por",
+        "nullable": false,
+        "position": 11,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aberto_em",
+        "nullable": false,
+        "position": 12,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "encerrado_em",
+        "nullable": true,
+        "position": 13,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "atualizado_em",
+        "nullable": false,
+        "position": 14,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "versao",
+        "nullable": false,
+        "position": 15,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "chave_envio",
+        "nullable": false,
+        "position": 16,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "false",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "eh_teste",
+        "nullable": false,
+        "position": 17,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "caso_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "frente",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "'pendente'::text",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "situacao",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "responsavel",
+        "nullable": true,
+        "position": 5,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "observacao",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "atualizado_por",
+        "nullable": true,
+        "position": 7,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "atualizado_em",
+        "nullable": false,
+        "position": 8,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "versao",
+        "nullable": false,
+        "position": 9,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "integer"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "caso_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "frente",
+        "nullable": true,
+        "position": 3,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "de_situacao",
+        "nullable": true,
+        "position": 4,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "para_situacao",
+        "nullable": false,
+        "position": 5,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quem",
+        "nullable": true,
+        "position": 6,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quando",
+        "nullable": false,
+        "position": 7,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "observacao",
+        "nullable": true,
+        "position": 8,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": "gen_random_uuid()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "id",
+        "nullable": false,
+        "position": 1,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "caso_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "order_item_id",
+        "nullable": false,
+        "position": 3,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "quantidade",
+        "nullable": false,
+        "position": 4,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "integer"
+      },
+      {
         "comment": "Coluna id da tabela public.dialer_queue_items. Tipo PostgreSQL: uuid. Participa da chave primária. Não aceita NULL. Valor padrão: gen_random_uuid().",
         "default": "gen_random_uuid()",
         "generated": null,
@@ -80677,6 +81171,470 @@
       },
       {
         "columns": [
+          "aberto_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (aberto_por) REFERENCES auth.users(id) ON DELETE RESTRICT",
+        "name": "devolucao_caso_aberto_por_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "chave_envio"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (char_length(btrim(chave_envio)) >= 8)",
+        "name": "devolucao_caso_chave_envio_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "client_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE SET NULL",
+        "name": "devolucao_caso_client_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "clients",
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "desfecho"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (desfecho IS NULL OR (desfecho = ANY (ARRAY['resolvida'::text, 'recusada'::text, 'cancelada'::text])))",
+        "name": "devolucao_caso_desfecho_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "motivo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (char_length(btrim(motivo)) >= 5)",
+        "name": "devolucao_caso_motivo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "motivo_codigo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (motivo_codigo = ANY (ARRAY['defeito_fabricacao'::text, 'erro_gravacao'::text, 'item_errado'::text, 'quantidade_errada'::text, 'avaria_transporte'::text, 'atraso'::text, 'desistencia'::text, 'outro'::text]))",
+        "name": "devolucao_caso_motivo_codigo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT",
+        "name": "devolucao_caso_order_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "orders",
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "devolucao_caso_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (salesperson_id) REFERENCES salespeople(id) ON DELETE RESTRICT",
+        "name": "devolucao_caso_salesperson_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "situacao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text, 'concluida'::text, 'cancelada'::text]))",
+        "name": "devolucao_caso_situacao_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "tipo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (tipo = ANY (ARRAY['devolucao'::text, 'troca'::text]))",
+        "name": "devolucao_caso_tipo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_caso",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "atualizado_por"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (atualizado_por) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "devolucao_frente_atualizado_por_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "caso_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE",
+        "name": "devolucao_frente_caso_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "devolucao_caso",
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "caso_id",
+          "frente"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (caso_id, frente)",
+        "name": "devolucao_frente_caso_id_frente_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "frente"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (frente = ANY (ARRAY['logistica'::text, 'nota'::text, 'reposicao'::text]))",
+        "name": "devolucao_frente_frente_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "devolucao_frente_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "situacao"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (situacao = ANY (ARRAY['pendente'::text, 'em_andamento'::text, 'concluida'::text, 'cancelada'::text]))",
+        "name": "devolucao_frente_situacao_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_frente",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "caso_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE",
+        "name": "devolucao_historico_caso_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "devolucao_caso",
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "frente"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (frente IS NULL OR (frente = ANY (ARRAY['logistica'::text, 'nota'::text, 'reposicao'::text])))",
+        "name": "devolucao_historico_frente_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "devolucao_historico_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quem"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (quem) REFERENCES auth.users(id) ON DELETE SET NULL",
+        "name": "devolucao_historico_quem_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "auth",
+        "ref_table": "users",
+        "schema": "public",
+        "table": "devolucao_historico",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "caso_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (caso_id) REFERENCES devolucao_caso(id) ON DELETE CASCADE",
+        "name": "devolucao_item_caso_id_fkey",
+        "on_delete": "CASCADE",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "devolucao_caso",
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "caso_id",
+          "order_item_id"
+        ],
+        "deferrable": false,
+        "definition": "UNIQUE (caso_id, order_item_id)",
+        "name": "devolucao_item_caso_id_order_item_id_key",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "UNIQUE",
+        "validated": true
+      },
+      {
+        "columns": [
+          "order_item_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (order_item_id) REFERENCES order_items(id) ON DELETE RESTRICT",
+        "name": "devolucao_item_order_item_id_fkey",
+        "on_delete": "RESTRICT",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "order_items",
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (id)",
+        "name": "devolucao_item_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "quantidade"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (quantidade >= 1)",
+        "name": "devolucao_item_quantidade_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "public",
+        "table": "devolucao_item",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
           "id"
         ],
         "deferrable": false,
@@ -99877,6 +100835,81 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_caso_id uuid, p_quem uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+              "hits": 2
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.tg_devolucao_recebida_do_estoque",
+            "public.devolucao_mudar_situacao"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "f4aa223bf06494aa",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "devolucao_encerrar_se_pronta",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_frente text, p_de text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.devolucao_mudar_situacao"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "ee3b65c35b4738d2",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "sql",
+        "leakproof": false,
+        "name": "devolucao_situacoes_validas",
+        "owner": "postgres",
+        "returns": "text[]",
+        "schema": "private",
+        "security_definer": false,
+        "strict": false,
+        "volatility": "immutable"
+      },
+      {
         "args": "p_evento_id uuid",
         "callers": {
           "code": [
@@ -104002,6 +105035,43 @@
         "language": "plpgsql",
         "leakproof": false,
         "name": "tg_commissions_de_teste",
+        "owner": "postgres",
+        "returns": "trigger",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [
+            "public.pedido_fato.trg_devolucao_recebida_do_estoque"
+          ],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "dede794f6026faef",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": true,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "tg_devolucao_recebida_do_estoque",
         "owner": "postgres",
         "returns": "trigger",
         "schema": "private",
@@ -112271,6 +113341,146 @@
         "volatility": "volatile"
       },
       {
+        "args": "p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_chave_envio text, p_motivo_codigo text, p_coletar boolean",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useDevolucao.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "206958a71029e8df",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "devolucao_abrir",
+        "owner": "postgres",
+        "returns": "TABLE(caso_id uuid, numero text, tipo text, situacao text, desfecho text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, motivo text, vendedor text, ja_existia boolean, itens jsonb, frentes jsonb, historico jsonb)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_caso_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useDevolucao.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "84cfbdeb58ce0bd6",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "devolucao_detalhar",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, historico jsonb, posso_mudar boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_order_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useDevolucao.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "c491832416ea6378",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "devolucao_listar",
+        "owner": "postgres",
+        "returns": "TABLE(id uuid, order_id uuid, numero text, cliente text, vendedor text, tipo text, situacao text, desfecho text, motivo text, aberto_em timestamp with time zone, encerrado_em timestamp with time zone, itens jsonb, frentes jsonb, posso_mudar boolean)",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
+      },
+      {
+        "args": "p_caso_id uuid, p_frente text, p_para text, p_versao integer, p_observacao text",
+        "callers": {
+          "code": [
+            {
+              "file": "src/hooks/orders/useDevolucao.ts",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "409ff990085e7979",
+        "execute_api_roles": "authenticated, service_role",
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "devolucao_mudar_situacao",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "public",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
         "args": "_cadence_id uuid",
         "callers": {
           "code": [
@@ -113181,12 +114391,17 @@
             {
               "file": "supabase/migrations/20270388000000_confere_funcao_ausente_barra_a_conferencia.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 8,
+          "code_total_files": 9,
           "cron": [],
           "db": [
             "private.champions_fato_publicar",
+            "public.devolucao_abrir",
             "public.eventos_republicar_sem_destino"
           ],
           "triggers": [],
@@ -113480,7 +114695,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "19a685f6f3628d99",
+        "definition_sha": "ae803e1121bc8189",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -116888,7 +118103,7 @@
               "hits": 5
             }
           ],
-          "code_total_files": 122,
+          "code_total_files": 123,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -116914,6 +118129,10 @@
             "public.compute_forecast_rollup",
             "public.create_activities_from_action_items",
             "public.create_agent_run",
+            "public.devolucao_abrir",
+            "public.devolucao_detalhar",
+            "public.devolucao_listar",
+            "public.devolucao_mudar_situacao",
             "public.enroll_quote_in_cadence",
             "public.get_client_purchase_heatmap",
             "public.get_purchase_intelligence_summary",
@@ -119200,7 +120419,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 255,
+          "code_total_files": 256,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -119225,6 +120444,10 @@
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
             "public.decide_commercial_approval",
+            "public.devolucao_abrir",
+            "public.devolucao_detalhar",
+            "public.devolucao_listar",
+            "public.devolucao_mudar_situacao",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
             "public.get_deleted_records",
@@ -119412,7 +120635,7 @@
               "hits": 1
             }
           ],
-          "code_total_files": 255,
+          "code_total_files": 256,
           "cron": [],
           "db": [
             "private.add_salesperson_xp",
@@ -119437,6 +120660,10 @@
             "public.create_agent_run",
             "public.data_subject_requests_guard_payload",
             "public.decide_commercial_approval",
+            "public.devolucao_abrir",
+            "public.devolucao_detalhar",
+            "public.devolucao_listar",
+            "public.devolucao_mudar_situacao",
             "public.enroll_quote_in_cadence",
             "public.fn_icp_sincronizar_faltantes",
             "public.get_deleted_records",
@@ -130946,6 +132173,54 @@
           "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
           "schema": "public",
           "table": "designs_inbound"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "devolucao_caso"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "devolucao_caso"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "devolucao_frente"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "devolucao_frente"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "devolucao_historico"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "devolucao_historico"
+        },
+        {
+          "grantee": "authenticated",
+          "privileges": "SELECT",
+          "schema": "public",
+          "table": "devolucao_item"
+        },
+        {
+          "grantee": "service_role",
+          "privileges": "DELETE, INSERT, REFERENCES, SELECT, TRIGGER, TRUNCATE, UPDATE",
+          "schema": "public",
+          "table": "devolucao_item"
         },
         {
           "grantee": "authenticated",
@@ -142499,6 +143774,164 @@
         "predicate": null,
         "schema": "public",
         "table": "designs_inbound"
+      },
+      {
+        "columns": [
+          "chave_envio"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_caso_chave_envio_idx ON public.devolucao_caso USING btree (chave_envio)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_caso_chave_envio_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_caso"
+      },
+      {
+        "columns": [
+          "order_id"
+        ],
+        "definition": "CREATE INDEX devolucao_caso_order_idx ON public.devolucao_caso USING btree (order_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_caso_order_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_caso"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_caso_pkey ON public.devolucao_caso USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_caso_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_caso"
+      },
+      {
+        "columns": [
+          "salesperson_id"
+        ],
+        "definition": "CREATE INDEX devolucao_caso_salesperson_idx ON public.devolucao_caso USING btree (salesperson_id)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_caso_salesperson_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_caso"
+      },
+      {
+        "columns": [
+          "order_id",
+          "tipo"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_caso_um_aberto_por_pedido_tipo_idx ON public.devolucao_caso USING btree (order_id, tipo) WHERE (situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text]))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_caso_um_aberto_por_pedido_tipo_idx",
+        "predicate": "(situacao = ANY (ARRAY['aberta'::text, 'em_andamento'::text]))",
+        "schema": "public",
+        "table": "devolucao_caso"
+      },
+      {
+        "columns": [
+          "caso_id",
+          "frente"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_frente_caso_id_frente_key ON public.devolucao_frente USING btree (caso_id, frente)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_frente_caso_id_frente_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_frente"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_frente_pkey ON public.devolucao_frente USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_frente_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_frente"
+      },
+      {
+        "columns": [
+          "caso_id",
+          "quando"
+        ],
+        "definition": "CREATE INDEX devolucao_historico_caso_idx ON public.devolucao_historico USING btree (caso_id, quando)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_historico_caso_idx",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_historico"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_historico_pkey ON public.devolucao_historico USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_historico_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_historico"
+      },
+      {
+        "columns": [
+          "caso_id",
+          "order_item_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_item_caso_id_order_item_id_key ON public.devolucao_item USING btree (caso_id, order_item_id)",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_item_caso_id_order_item_id_key",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_item"
+      },
+      {
+        "columns": [
+          "id"
+        ],
+        "definition": "CREATE UNIQUE INDEX devolucao_item_pkey ON public.devolucao_item USING btree (id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "devolucao_item_pkey",
+        "predicate": null,
+        "schema": "public",
+        "table": "devolucao_item"
       },
       {
         "columns": [
@@ -157428,6 +158861,36 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['aberto_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.devolucao_caso.devolucao_caso_aberto_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['client_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.devolucao_caso.devolucao_caso_client_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['atualizado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.devolucao_frente.devolucao_frente_atualizado_por_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['quem']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.devolucao_historico.devolucao_historico_quem_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['order_item_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "public.devolucao_item.devolucao_item_order_item_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.orcamento_mudanca.orcamento_mudanca_registrado_por_fkey",
         "severity": "BAIXA"
@@ -159116,6 +160579,30 @@
         "code": "policy_auth_fn_not_wrapped",
         "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
         "object": "public.designs_inbound.Admins e managers podem ler designs_inbound",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.devolucao_caso.Vendedor dono ou gestao le o caso de devolucao",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.devolucao_frente.Vendedor dono ou gestao le as frentes do caso",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.devolucao_historico.Vendedor dono ou gestao le o historico do caso",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "policy_auth_fn_not_wrapped",
+        "detail": "Policy chama auth.uid()/jwt() sem `(select ...)`: é reavaliada por linha; envolva em subselect.",
+        "object": "public.devolucao_item.Vendedor dono ou gestao le os itens do caso",
         "severity": "BAIXA"
       },
       {
@@ -168608,6 +170095,16 @@
         "name": "20270425000000_destino_loggi_recebe_cancelamento",
         "statements": null,
         "version": "20270425000000"
+      },
+      {
+        "name": "20270426000000_origem_do_envelope_para_o_supply",
+        "statements": null,
+        "version": "20270426000000"
+      },
+      {
+        "name": "20270427000000_devolucao_ou_troca_do_cliente",
+        "statements": null,
+        "version": "20270427000000"
       }
     ],
     "policies": [
@@ -172691,6 +174188,54 @@
         "schema": "public",
         "table": "designs_inbound",
         "using": "(has_role(auth.uid(), 'admin'::app_role) OR has_role(auth.uid(), 'manager'::app_role) OR (seller_email = (auth.jwt() ->> 'email'::text)))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Vendedor dono ou gestao le o caso de devolucao",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "devolucao_caso",
+        "using": "((salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid()))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Vendedor dono ou gestao le as frentes do caso",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "devolucao_frente",
+        "using": "(EXISTS ( SELECT 1\n   FROM devolucao_caso c\n  WHERE ((c.id = devolucao_frente.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Vendedor dono ou gestao le o historico do caso",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "devolucao_historico",
+        "using": "(EXISTS ( SELECT 1\n   FROM devolucao_caso c\n  WHERE ((c.id = devolucao_historico.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
+        "with_check": null
+      },
+      {
+        "cmd": "SELECT",
+        "name": "Vendedor dono ou gestao le os itens do caso",
+        "permissive": "PERMISSIVE",
+        "roles": [
+          "authenticated"
+        ],
+        "schema": "public",
+        "table": "devolucao_item",
+        "using": "(EXISTS ( SELECT 1\n   FROM devolucao_caso c\n  WHERE ((c.id = devolucao_item.caso_id) AND ((c.salesperson_id = get_current_salesperson_id()) OR is_admin_or_manager(auth.uid())))))",
         "with_check": null
       },
       {
@@ -185089,6 +186634,66 @@
         "schema": "public"
       },
       {
+        "comment": "E491: devolucao ou troca registrada pelo vendedor do pedido; andamento fica nas frentes e no historico.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "devolucao_caso",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "E491: um encaminhamento por frente de cada caso (logistica, nota, reposicao).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "devolucao_frente",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "E491: quem mudou, quando, de qual situacao para qual.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "devolucao_historico",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
+        "comment": "E491: itens e quantidades da devolucao ou troca (nunca maior que a quantidade do pedido).",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "devolucao_item",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "public"
+      },
+      {
         "comment": "Tabela public.dialer_queue_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), queue_id uuid NOT NULL, sale_id uuid NOT NULL, score numeric NOT NULL DEFAULT 0, queue_position integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT 'pending'::text, snooze_until timestamp with time zone NULLABLE, added_at timestamp with time zone NOT NULL DEFAULT now(), completed_at timestamp with time zone NULLABLE. Relacionamentos FK: queue_id → public.dialer_queues(id); sale_id → public.sales(id).",
         "from_extension": false,
         "is_partition": false,
@@ -191946,6 +193551,17 @@
         "function": "private.tg_pedido_fato_sinal_pago",
         "level": "ROW",
         "name": "pedido_fato_sinal_pago",
+        "schema": "public",
+        "status": "enabled",
+        "table": "pedido_fato",
+        "timing": "AFTER"
+      },
+      {
+        "definition": "CREATE TRIGGER trg_devolucao_recebida_do_estoque AFTER INSERT ON pedido_fato FOR EACH ROW WHEN (new.tipo = 'devolucao.recebida'::text) EXECUTE FUNCTION private.tg_devolucao_recebida_do_estoque()",
+        "events": "INSERT",
+        "function": "private.tg_devolucao_recebida_do_estoque",
+        "level": "ROW",
+        "name": "trg_devolucao_recebida_do_estoque",
         "schema": "public",
         "status": "enabled",
         "table": "pedido_fato",

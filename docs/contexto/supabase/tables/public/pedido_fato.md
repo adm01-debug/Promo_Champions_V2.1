@@ -73,6 +73,7 @@
 | nome | timing | eventos | nível | status | função |
 |---|---|---|---|---|---|
 | pedido_fato_sinal_pago | AFTER | INSERT | ROW | enabled | private.tg_pedido_fato_sinal_pago |
+| trg_devolucao_recebida_do_estoque | AFTER | INSERT | ROW | enabled | private.tg_devolucao_recebida_do_estoque |
 
 
 ## Grants
