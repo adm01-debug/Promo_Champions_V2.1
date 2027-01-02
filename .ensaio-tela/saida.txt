@@ -1,0 +1,28 @@
+logistica -> Em andamento -> Concluída (na tela)
+nota -> Em andamento -> Concluída (na tela)
+reposicao -> Em andamento -> Concluída (na tela)
+desfecho Resolvida visivel; botoes nas frentes: 0
+vendedor B ve o pedido de A na tela: 0
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_abrir -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-a devolucao_mudar_situacao -> ok
+vendedor-a devolucao_listar -> ok
+vendedor-a devolucao_detalhar -> ok
+vendedor-b devolucao_listar -> ok

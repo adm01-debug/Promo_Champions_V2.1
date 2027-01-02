@@ -393,6 +393,15 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     expect(within(bloco('reposicao')).getByText('Cancelada')).toBeInTheDocument();
     expect(within(bloco('nota')).getByRole('button', { name: 'Cancelar frente' }));
     await passo('concluida', 'concluida', 'cancelada', {
+      historico: [
+        {
+          frente: 'logistica',
+          de: 'em_andamento',
+          para: 'concluida',
+          quando: '2026-12-03T12:00:00Z',
+          observacao: null,
+        },
+      ],
       situacao: 'concluida',
       desfecho: 'resolvida',
       posso_mudar: false,
@@ -400,5 +409,6 @@ describe('Devolucoes e trocas (E491) - tela', () => {
     expect(within(bloco('logistica')).getByText('Concluída')).toBeInTheDocument();
     expect(within(bloco('logistica')).queryByRole('button')).not.toBeInTheDocument();
     expect(document.body).toHaveTextContent(ROTULO_DESFECHO.resolvida!);
+    expect(document.body).toHaveTextContent('Logística: Em andamento -> Concluída');
   });
 });

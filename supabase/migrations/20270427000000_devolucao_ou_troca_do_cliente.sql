@@ -197,7 +197,7 @@ BEGIN
                  FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = v_existe.id), '[]'::jsonb),
       COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
                  FROM public.devolucao_frente f WHERE f.caso_id = v_existe.id), '[]'::jsonb),
-      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando, (h.frente IS NULL))
                  FROM public.devolucao_historico h WHERE h.caso_id = v_existe.id), '[]'::jsonb)
       FROM public.salespeople s WHERE s.id = v_existe.salesperson_id;
     RETURN;
@@ -298,7 +298,7 @@ BEGIN
                  FROM public.devolucao_item i JOIN public.order_items oi ON oi.id = i.order_item_id WHERE i.caso_id = c.id), '[]'::jsonb),
       COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', f.frente, 'situacao', f.situacao, 'observacao', f.observacao, 'versao', f.versao) ORDER BY f.frente)
                  FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
-      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando)
+      COALESCE((SELECT jsonb_agg(jsonb_build_object('frente', h.frente, 'de', h.de_situacao, 'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao) ORDER BY h.quando, (h.frente IS NULL))
                  FROM public.devolucao_historico h WHERE h.caso_id = c.id), '[]'::jsonb)
     FROM public.devolucao_caso c JOIN public.salespeople s ON s.id = c.salesperson_id
    WHERE c.id = v_id;
@@ -457,7 +457,7 @@ BEGIN
    WHERE id = v_frente.id
    RETURNING * INTO v_frente;
   INSERT INTO public.devolucao_historico (caso_id, frente, de_situacao, para_situacao, quem, observacao)
-  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, COALESCE(v_obs, 'Frente ' || p_frente || ': ' || p_para));
+  VALUES (p_caso_id, p_frente, v_de, p_para, v_uid, v_obs);
   UPDATE public.devolucao_caso
      SET situacao = CASE WHEN p_para = 'em_andamento' THEN 'em_andamento' ELSE situacao END,
          atualizado_em = now(), versao = versao + 1
@@ -544,7 +544,7 @@ BEGIN
                                    ORDER BY f.frente)
                      FROM public.devolucao_frente f WHERE f.caso_id = c.id), '[]'::jsonb),
          COALESCE((SELECT jsonb_agg(jsonb_build_object('id', h.id, 'frente', h.frente, 'de', h.de_situacao,
-                     'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao, 'quem', pr.nome) ORDER BY h.quando)
+                     'para', h.para_situacao, 'quando', h.quando, 'observacao', h.observacao, 'quem', pr.nome) ORDER BY h.quando, (h.frente IS NULL))
                      FROM public.devolucao_historico h
                      LEFT JOIN LATERAL (SELECT COALESCE(u.raw_user_meta_data->>'name', u.email) AS nome FROM auth.users u WHERE u.id = h.quem) pr ON true
                     WHERE h.caso_id = c.id), '[]'::jsonb),

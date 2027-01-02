@@ -11,7 +11,7 @@ const sql = (uid, q) => {
 };
 const feitas = [];
 async function abreComo(browser, uid, nome) {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 1500 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 1500 }, serviceWorkers: 'block' });
   const user = { id: uid, aud: 'authenticated', role: 'authenticated', email: `${nome}@ficticio.invalid`, app_metadata: {}, user_metadata: { name: nome }, created_at: '2027-01-01T00:00:00Z' };
   const jwt = ['{"alg":"HS256"}', JSON.stringify({ sub: uid, exp: 4102444800, role: 'authenticated' }), 'x'].map(s => Buffer.from(s).toString('base64url')).join('.');
   await page.addInitScript(([u, t]) => {
@@ -22,8 +22,7 @@ async function abreComo(browser, uid, nome) {
   await page.route('**/*', async route => {
     const req = route.request(), url = new URL(req.url());
     if (url.origin === APP) return route.continue();
-    if (/devolucao|orders|roles/.test(url.pathname)) console.log('REQ', req.method(), url.host, url.pathname);
-    if (url.port !== '54999') return route.abort();
+    if (url.hostname !== 'ensaio-local.supabase.co') return route.abort();
     const json = (body, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, body: JSON.stringify(body) });
     if (req.method() === 'OPTIONS') return json({});
     if (url.pathname.startsWith('/auth/v1/')) return json(url.pathname.endsWith('/user') ? user : {});
@@ -50,7 +49,6 @@ async function abreComo(browser, uid, nome) {
       return json({ message: m, code: 'P0001' }, 400);
     }
   });
-  page.on('console', m => { if (/devolu|CORS|Failed to load|fetch/i.test(m.text())) console.log('CONSOLE', m.text().slice(0, 200)); });
   await page.goto(`${APP}/devolucoes`, { waitUntil: 'domcontentloaded' });
   return page;
 }
