@@ -362,6 +362,71 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION private.amostra_conferir_itens(p_order_id uuid, p_itens jsonb)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_item record;
+  v_linha jsonb;
+  v_qtd integer;
+  v_achou boolean;
+BEGIN
+  IF p_itens IS NULL OR jsonb_typeof(p_itens) <> 'array' OR jsonb_array_length(p_itens) = 0 THEN
+    RAISE EXCEPTION '[ITENS_OBRIGATORIOS] Informe ao menos um item da amostra.' USING ERRCODE = 'check_violation';
+  END IF;
+  FOR v_linha IN SELECT jsonb_array_elements(p_itens) LOOP
+    IF jsonb_typeof(v_linha) <> 'object' THEN
+      RAISE EXCEPTION '[ITEM_INVALIDO] Item da amostra em formato invalido.' USING ERRCODE = '22023';
+    END IF;
+    IF (v_linha->>'item_id') IS NULL OR (v_linha->>'item_id') = '' THEN
+      RAISE EXCEPTION '[ITEM_OBRIGATORIO] Item da amostra sem identificacao.' USING ERRCODE = 'check_violation';
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM public.order_items oi WHERE oi.id = (v_linha->>'item_id')::uuid AND oi.order_id = p_order_id) THEN
+      RAISE EXCEPTION '[ITEM_DE_OUTRO_PEDIDO] Item nao pertence a este orcamento.' USING ERRCODE = 'check_violation';
+    END IF;
+    IF (v_linha->>'quantidade') IS NULL OR (v_linha->>'quantidade') !~ '^[0-9]+$' THEN
+      RAISE EXCEPTION '[QUANTIDADE_INVALIDA] A quantidade da amostra deve ser um numero inteiro maior que zero.' USING ERRCODE = 'check_violation';
+    END IF;
+    v_qtd := (v_linha->>'quantidade')::integer;
+    IF v_qtd <= 0 THEN
+      RAISE EXCEPTION '[QUANTIDADE_INVALIDA] A quantidade da amostra deve ser maior que zero.' USING ERRCODE = 'check_violation';
+    END IF;
+    SELECT oi.id, oi.quantity, oi.eh_frete INTO v_item
+      FROM public.order_items oi WHERE oi.id = (v_linha->>'item_id')::uuid;
+    v_achou := v_item.id IS NOT NULL;
+    IF NOT v_achou OR v_item.eh_frete THEN
+      RAISE EXCEPTION '[ITEM_INVALIDO] Frete ou linha de valor nao entra na amostra.' USING ERRCODE = 'check_violation';
+    END IF;
+    IF v_qtd > v_item.quantity THEN
+      RAISE EXCEPTION '[QUANTIDADE_ACIMA_DO_PEDIDO] A amostra nao pode ser maior do que a quantidade do pedido.' USING ERRCODE = 'check_violation';
+    END IF;
+  END LOOP;
+  IF EXISTS (SELECT 1 FROM jsonb_array_elements(p_itens) x
+              GROUP BY (x->>'item_id')::uuid HAVING count(*) > 1) THEN
+    RAISE EXCEPTION '[ITEM_REPETIDO] Item repetido na amostra: informe cada item uma unica vez, com a quantidade total.' USING ERRCODE = 'check_violation';
+  END IF;
+END;
+$function$;
+
+
+CREATE OR REPLACE FUNCTION private.amostra_aviso_limite(p_itens jsonb, p_enderecos integer)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+  SELECT NULLIF(concat_ws(' ',
+    CASE WHEN (SELECT COALESCE(sum((x->>'quantidade')::integer), 0) FROM jsonb_array_elements(p_itens) x) > 10
+      THEN 'Acima de 10 unidades (limite a confirmar com o dono).' END,
+    CASE WHEN COALESCE(p_enderecos, 0) > 3
+      THEN 'Acima de 3 enderecos de coleta (limite a confirmar com o dono).' END
+  ), '');
+$function$;
+
 CREATE OR REPLACE FUNCTION private.alteracao_pedido_areas_de(p_user uuid)
  RETURNS text[]
  LANGUAGE sql
@@ -22081,6 +22146,220 @@ BEGIN
 END;
 $function$;
 
+
+CREATE OR REPLACE FUNCTION public.orcamento_amostra_concluir(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_a public.orcamento_amostra%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_a FROM public.orcamento_amostra WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL THEN
+    RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT COALESCE(v_a.solicitado_por = v_uid, false)
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
+                       AND o.salesperson_id = public.get_current_salesperson_id()) THEN
+    RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so acompanha amostra dos seus orcamentos.' USING ERRCODE = '42501';
+  END IF;
+  IF v_a.status <> 'enviada' THEN
+    RAISE EXCEPTION '[NAO_ENVIADA] So conclui amostra que ja saiu.' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE public.orcamento_amostra SET status = 'concluida' WHERE id = p_id;
+END;
+$function$;
+
+
+
+CREATE OR REPLACE FUNCTION public.orcamento_amostra_decidir(p_id uuid, p_aprovar boolean, p_motivo_recusa text DEFAULT NULL::text)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_a public.orcamento_amostra%ROWTYPE;
+  v_motivo text := NULLIF(btrim(COALESCE(p_motivo_recusa, '')), '');
+  v_ok boolean;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT public.has_role(v_uid, 'admin'::public.app_role) INTO v_ok;
+  IF NOT COALESCE(v_ok, false) THEN
+    RAISE EXCEPTION '[SOMENTE_DIRETOR] So o Diretor aprova ou recusa amostra.' USING ERRCODE = '42501';
+  END IF;
+  IF p_aprovar IS NULL THEN
+    RAISE EXCEPTION '[DECISAO_INVALIDA] Informe se aprova ou recusa.' USING ERRCODE = '22023';
+  END IF;
+  SELECT * INTO v_a FROM public.orcamento_amostra WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL THEN
+    RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF v_a.status <> 'aguardando_aprovacao' THEN
+    RAISE EXCEPTION '[JA_DECIDIDA] Esta amostra nao esta mais aguardando aprovacao.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_a.solicitado_por = v_uid THEN
+    RAISE EXCEPTION '[NAO_DECIDE_A_PROPRIA] Quem registrou a amostra nao pode aprova-la.' USING ERRCODE = '42501';
+  END IF;
+  IF NOT p_aprovar AND v_motivo IS NULL THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Diga por que recusou.' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE public.orcamento_amostra
+     SET status = CASE WHEN p_aprovar THEN 'aprovada' ELSE 'recusada' END,
+         aprovado_por = CASE WHEN p_aprovar THEN v_uid END,
+         aprovado_em = CASE WHEN p_aprovar THEN now() END,
+         recusado_por = CASE WHEN NOT p_aprovar THEN v_uid END,
+         recusado_em = CASE WHEN NOT p_aprovar THEN now() END,
+         motivo_recusa = CASE WHEN NOT p_aprovar THEN v_motivo END
+   WHERE id = p_id;
+  IF v_a.solicitado_por IS NOT NULL THEN
+    INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+    SELECT v_a.solicitado_por, 'amostra',
+           CASE WHEN p_aprovar THEN 'Amostra aprovada pelo Diretor' ELSE 'Amostra recusada pelo Diretor' END,
+           COALESCE('Amostra ' || v_a.tipo || COALESCE(': ' || v_motivo, ''), ''),
+           'approval', 'high', '/acompanhamento-pedidos/' || v_a.order_id, 'Ver pedido',
+           jsonb_build_object('order_id', v_a.order_id, 'amostra_id', p_id)
+      FROM public.orders o WHERE o.id = v_a.order_id;
+  END IF;
+END;
+$function$;
+
+
+
+CREATE OR REPLACE FUNCTION public.orcamento_amostra_iniciar_envio(p_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_a public.orcamento_amostra%ROWTYPE;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_a FROM public.orcamento_amostra WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL THEN
+    RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT COALESCE(v_a.solicitado_por = v_uid, false)
+     AND NOT EXISTS (SELECT 1 FROM public.orders o WHERE o.id = v_a.order_id
+                       AND COALESCE(o.salesperson_id = public.get_current_salesperson_id(), false)) THEN
+    RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so acompanha amostra dos seus orcamentos.' USING ERRCODE = '42501';
+  END IF;
+  IF v_a.status = 'aguardando_aprovacao' THEN
+    RAISE EXCEPTION '[SEM_APROVACAO] A amostra so avanca depois da aprovacao do Diretor.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_a.status <> 'aprovada' THEN
+    RAISE EXCEPTION '[JA_ENCAMINHADA] Esta amostra nao esta pronta para envio.' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE public.orcamento_amostra SET status = 'enviada' WHERE id = p_id;
+END;
+$function$;
+
+
+
+CREATE OR REPLACE FUNCTION public.orcamento_amostra_registrar(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_enderecos integer DEFAULT 1)
+ RETURNS uuid
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_uid uuid := auth.uid();
+  v_pedido record;
+  v_amostra_id uuid;
+BEGIN
+  IF v_uid IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  IF p_tipo IS NULL OR p_tipo NOT IN ('foto', 'enviada') THEN
+    RAISE EXCEPTION '[TIPO_INVALIDO] Escolha se a amostra e por foto ou enviada.' USING ERRCODE = '22023';
+  END IF;
+  IF NULLIF(btrim(COALESCE(p_motivo, '')), '') IS NULL THEN
+    RAISE EXCEPTION '[MOTIVO_OBRIGATORIO] Informe o motivo da amostra.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF p_enderecos IS NULL OR p_enderecos < 1 THEN
+    RAISE EXCEPTION '[ENDERECOS_INVALIDOS] Informe ao menos um endereco de coleta.' USING ERRCODE = '22023';
+  END IF;
+  SELECT o.id, o.status, o.salesperson_id, o.eh_teste INTO v_pedido
+    FROM public.orders o WHERE o.id = p_order_id FOR SHARE;
+  IF v_pedido.id IS NULL THEN
+    RAISE EXCEPTION '[PEDIDO_NAO_ENCONTRADO] Orcamento nao encontrado.' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF NOT COALESCE(v_pedido.salesperson_id = public.get_current_salesperson_id(), false)
+     AND NOT COALESCE(public.is_admin_or_manager(v_uid), false) THEN
+    RAISE EXCEPTION '[NAO_E_DO_VENDEDOR] Voce so registra amostra dos seus proprios orcamentos.' USING ERRCODE = '42501';
+  END IF;
+  IF v_pedido.eh_teste AND NOT public.is_admin_or_manager(v_uid) THEN
+    RAISE EXCEPTION '[PEDIDO_DE_TESTE] Pedido de teste nao recebe amostra.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_pedido.status IN ('cancelled', 'canceled', 'archived') THEN
+    RAISE EXCEPTION '[PEDIDO_ENCERRADO] Orcamento cancelado nao recebe amostra.' USING ERRCODE = 'check_violation';
+  END IF;
+  PERFORM private.amostra_conferir_itens(p_order_id, p_itens);
+  INSERT INTO public.orcamento_amostra (order_id, tipo, itens, enderecos, motivo,
+                                        solicitado_por, solicitado_em, aviso_limite)
+  VALUES (p_order_id, p_tipo, p_itens, p_enderecos, btrim(p_motivo), v_uid, now(),
+          private.amostra_aviso_limite(p_itens, p_enderecos))
+  RETURNING id INTO v_amostra_id;
+  -- salespeople.id nao e auth.users.id: a notificacao vai para o usuario do vendedor.
+  IF v_pedido.salesperson_id IS NOT NULL THEN
+    INSERT INTO public.notifications (user_id, type, title, message, category, priority, action_url, action_label, metadata)
+    SELECT u.auth_user_id, 'amostra', 'Amostra aguardando aprovacao do Diretor',
+           'Pedido ' || o.order_number || ' (' || p_tipo || ')',
+           'approval', 'high', '/acompanhamento-pedidos/' || o.id, 'Ver pedido',
+           jsonb_build_object('order_id', o.id, 'amostra_id', v_amostra_id)
+      FROM public.orders o
+      JOIN public.salespeople u ON u.id = o.salesperson_id
+     WHERE o.id = p_order_id AND u.auth_user_id IS NOT NULL;
+  END IF;
+  RETURN v_amostra_id;
+END;
+$function$;
+
+
+
+CREATE OR REPLACE FUNCTION public.orcamento_amostra_registrar_cobranca(p_id uuid, p_cobranca_id uuid)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+DECLARE
+  v_a public.orcamento_amostra%ROWTYPE;
+BEGIN
+  IF auth.uid() IS NULL THEN
+    RAISE EXCEPTION 'not_authenticated' USING ERRCODE = '28000';
+  END IF;
+  SELECT * INTO v_a FROM public.orcamento_amostra WHERE id = p_id FOR UPDATE;
+  IF v_a.id IS NULL THEN
+    RAISE EXCEPTION '[AMOSTRA_NAO_ENCONTRADA] Amostra nao encontrada.' USING ERRCODE = 'no_data_found';
+  END IF;
+  IF v_a.status = 'recusada' OR v_a.status = 'aguardando_aprovacao' THEN
+    RAISE EXCEPTION '[SEM_APROVACAO] A amostra so gera cobranca depois da aprovacao.' USING ERRCODE = 'check_violation';
+  END IF;
+  IF v_a.cobranca_status = 'pendente_regra' THEN
+    RAISE EXCEPTION '[REGRA_DE_COBRANCA_PENDENTE] A regra de cobranca da amostra ainda nao foi escrita pelo dono (Q037); nenhuma cobranca foi gerada.' USING ERRCODE = 'feature_not_supported';
+  END IF;
+  IF v_a.cobranca_id IS NOT NULL THEN
+    IF v_a.cobranca_id = p_cobranca_id THEN RETURN; END IF;
+    RAISE EXCEPTION '[JA_COBRADA] Esta amostra ja tem cobranca.' USING ERRCODE = 'check_violation';
+  END IF;
+  UPDATE public.orcamento_amostra SET cobranca_status = 'cobrada', cobranca_id = p_cobranca_id WHERE id = p_id;
+END;
+$function$;
+
 CREATE OR REPLACE FUNCTION public.orcamento_situacao_do_gifts(p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -32300,6 +32579,27 @@ CREATE TABLE IF NOT EXISTS public.orders (
     "sem_evento" boolean default false not null,
     "sinal_pago_em" timestamp with time zone
 );
+
+CREATE TABLE IF NOT EXISTS public.orcamento_amostra (
+    "id" uuid default gen_random_uuid() not null primary key,
+    "order_id" uuid not null,
+    "tipo" text not null,
+    "itens" jsonb not null,
+    "enderecos" integer default 1 not null,
+    "motivo" text,
+    "status" text default 'aguardando_aprovacao'::text not null,
+    "solicitado_por" uuid,
+    "solicitado_em" timestamp with time zone default now() not null,
+    "aprovado_por" uuid,
+    "aprovado_em" timestamp with time zone,
+    "recusado_por" uuid,
+    "recusado_em" timestamp with time zone,
+    "motivo_recusa" text,
+    "aviso_limite" text,
+    "cobranca_status" text default 'pendente_regra'::text not null,
+    "cobranca_id" uuid,
+    "observacao" text
+);
 CREATE TABLE IF NOT EXISTS public.outbound_messages (
     "id" uuid default gen_random_uuid() not null primary key,
     "owner_id" uuid not null,
@@ -35111,6 +35411,17 @@ ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_canal
 ALTER TABLE ONLY public.orcamento_mudanca ADD CONSTRAINT orcamento_mudanca_texto_check CHECK (((length(btrim(texto)) >= 3) AND (length(btrim(texto)) <= 2000)));
 ALTER TABLE ONLY public.order_items ADD CONSTRAINT order_items_fornecimento_check CHECK ((fornecimento = ANY (ARRAY['liso'::text, 'fabricado'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_credit_refusal_reason_check CHECK ((credit_refusal_reason = ANY (ARRAY['credito'::text, 'margem'::text, 'outro'::text])));
+
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_aprovado_por_fkey FOREIGN KEY (aprovado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_cobranca_check CHECK ((cobranca_status = ANY (ARRAY['pendente_regra'::text, 'cobrada'::text, 'isenta'::text])));
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_enderecos_check CHECK (((enderecos >= 1) AND (enderecos <= 100)));
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_itens_check CHECK (((jsonb_typeof(itens) = 'array'::text) AND (jsonb_array_length(itens) > 0)));
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_order_id_fkey FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE RESTRICT;
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_pkey PRIMARY KEY (id);
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_recusado_por_fkey FOREIGN KEY (recusado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_solicitado_por_fkey FOREIGN KEY (solicitado_por) REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_status_check CHECK ((status = ANY (ARRAY['aguardando_aprovacao'::text, 'aprovada'::text, 'recusada'::text, 'enviada'::text, 'concluida'::text])));
+ALTER TABLE ONLY public.orcamento_amostra ADD CONSTRAINT orcamento_amostra_tipo_check CHECK ((tipo = ANY (ARRAY['foto'::text, 'enviada'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_credit_status_check CHECK ((credit_status = ANY (ARRAY['nao_aplicavel'::text, 'aguardando_credito'::text, 'aprovado'::text, 'reprovado'::text])));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_entregas_check CHECK ((jsonb_typeof(entregas) = 'array'::text));
 ALTER TABLE ONLY public.orders ADD CONSTRAINT orders_modo_fiscal_check CHECK ((modo_fiscal = ANY (ARRAY['remessa_e_venda_apos_entrega'::text, 'venda_na_saida'::text])));
@@ -37795,6 +38106,9 @@ CREATE INDEX idx_orders_salesperson_id ON public.orders USING btree (salesperson
 CREATE INDEX idx_orders_singu_empresa_id ON public.orders USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL);
 CREATE INDEX idx_orders_status_created ON public.orders USING btree (status, created_at DESC);
 CREATE INDEX idx_orders_user ON public.orders USING btree (user_id);
+
+CREATE INDEX orcamento_amostra_order_idx ON public.orcamento_amostra USING btree (order_id, solicitado_em DESC);
+CREATE INDEX orcamento_amostra_pendente_idx ON public.orcamento_amostra USING btree (order_id) WHERE (status = 'aguardando_aprovacao'::text);
 CREATE INDEX idx_outbound_messages_enrollment ON public.outbound_messages USING btree (enrollment_id, created_at DESC);
 CREATE INDEX idx_outbound_messages_owner ON public.outbound_messages USING btree (owner_id, created_at DESC);
 CREATE INDEX idx_outbound_messages_provider_msg ON public.outbound_messages USING btree (provider_message_id) WHERE (provider_message_id IS NOT NULL);
@@ -67922,6 +68236,8 @@ ALTER TABLE IF EXISTS public.orders ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.outbound_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.outbox_entregas ENABLE ROW LEVEL SECURITY;
+
+ALTER TABLE IF EXISTS public.orcamento_amostra ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.page_analytics ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_history ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS public.password_reset_requests ENABLE ROW LEVEL SECURITY;
@@ -68941,6 +69257,13 @@ CREATE POLICY "Salespeople view assigned orders" ON public.orders AS PERMISSIVE 
 CREATE POLICY "So dado real, salvo demonstracao ligada" ON public.orders AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT eh_teste) OR ( SELECT ve_demonstracao() AS ve_demonstracao)));
 CREATE POLICY "Users insert own orders" ON public.orders AS PERMISSIVE FOR INSERT TO public WITH CHECK ((auth.uid() = user_id));
 CREATE POLICY "Users view own orders" ON public.orders AS PERMISSIVE FOR SELECT TO "authenticated" USING ((auth.uid() = user_id));
+
+CREATE POLICY "orcamento_amostra_restrict_teste" ON public.orcamento_amostra AS RESTRICTIVE FOR SELECT TO "authenticated" USING (((NOT (EXISTS ( SELECT 1
+   FROM orders o
+  WHERE ((o.id = orcamento_amostra.order_id) AND (o.eh_teste = true))))) OR is_admin_or_manager(auth.uid())));
+CREATE POLICY "orcamento_amostra_select" ON public.orcamento_amostra AS PERMISSIVE FOR SELECT TO "authenticated" USING (((solicitado_por = ( SELECT auth.uid() AS uid)) OR is_admin_or_manager(auth.uid()) OR (EXISTS ( SELECT 1
+   FROM orders o
+  WHERE ((o.id = orcamento_amostra.order_id) AND (o.salesperson_id = get_current_salesperson_id()))))));
 CREATE POLICY "Owners can insert their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR INSERT TO "authenticated" WITH CHECK (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Owners can update their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR UPDATE TO "authenticated" USING (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
 CREATE POLICY "Owners can view their outbound messages" ON public.outbound_messages AS PERMISSIVE FOR SELECT TO "authenticated" USING (((owner_id = auth.uid()) OR is_admin_or_manager(auth.uid())));
@@ -70162,6 +70485,11 @@ GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.order_status_even
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.order_status_events TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.orders TO authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER, MAINTAIN ON TABLE public.orders TO service_role;
+
+REVOKE ALL ON TABLE public.orcamento_amostra FROM PUBLIC, anon, authenticated;
+GRANT SELECT ON TABLE public.orcamento_amostra TO authenticated;
+GRANT SELECT ON TABLE public.orcamento_amostra TO service_role;
+GRANT ALL ON TABLE public.orcamento_amostra TO service_role;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO authenticated;
 GRANT SELECT, UPDATE, USAGE ON SEQUENCE public.orders_conversion_seq TO service_role;
 GRANT SELECT, INSERT, UPDATE, DELETE, MAINTAIN ON TABLE public.outbound_messages TO authenticated;
@@ -71380,6 +71708,17 @@ GRANT EXECUTE ON FUNCTION public.orcamento_preparar_envio(p_quote_id uuid) TO se
 GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.orcamento_registrar_mudanca(p_quote_id uuid, p_texto text, p_canal text) TO service_role;
 GRANT EXECUTE ON FUNCTION public.orcamento_situacao_do_gifts(p_external_quote_id text, p_status text, p_old_status text, p_ocorrido_em timestamp with time zone) TO service_role;
+
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_concluir(p_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_concluir(p_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_decidir(p_id uuid, p_aprovar boolean, p_motivo_recusa text) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_decidir(p_id uuid, p_aprovar boolean, p_motivo_recusa text) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_iniciar_envio(p_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_iniciar_envio(p_id uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_registrar(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_enderecos integer) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_registrar(p_order_id uuid, p_tipo text, p_itens jsonb, p_motivo text, p_enderecos integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_registrar_cobranca(p_id uuid, p_cobranca_id uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.orcamento_amostra_registrar_cobranca(p_id uuid, p_cobranca_id uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.origem_de_embed_permitida(_permitidos text[], _origem text, _em_iframe boolean) TO service_role;
 GRANT EXECUTE ON FUNCTION public.override_quote_approval_free_email(p_evidence_id uuid, p_justificativa text) TO authenticated;
@@ -71968,6 +72307,11 @@ COMMENT ON TABLE public.objections_library IS 'Biblioteca de objeções comercia
 COMMENT ON TABLE public.onboarding_journeys IS 'Jornadas de onboarding de contas, com progresso e responsável.';
 COMMENT ON TABLE public.onboarding_steps IS 'Tabela public.onboarding_steps. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), journey_id uuid NOT NULL, title text NOT NULL, description text NULLABLE, order_index integer NOT NULL DEFAULT 0, status text NOT NULL DEFAULT ''pending''::text, due_date date NULLABLE, completed_at timestamp with time zone NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: journey_id → public.onboarding_journeys(id).';
 COMMENT ON TABLE public.orcamento_mudanca IS 'Mudanca que o cliente pediu no orcamento enviado. Fica aberta (resolvida_em vazia) ate a proposta ser enviada de novo, aprovada ou recusada.';
+COMMENT ON TABLE public.orcamento_amostra IS 'Amostra por foto e amostra enviada registradas no orcamento (E463). Exige aprovacao do Diretor; cobranca pendente de regra escrita (Q037).';
+
+COMMENT ON TABLE public.orcamento_amostra IS 'Amostra por foto e amostra enviada registradas no orcamento (E463). Exige aprovacao do Diretor; cobranca pendente de regra escrita (Q037).';
+COMMENT ON COLUMN public.orcamento_amostra.aviso_limite IS 'Textos dos limites 10 unidades / 3 enderecos (C21-35) NAO confirmados pelo dono; aviso que nao bloqueia.';
+COMMENT ON COLUMN public.orcamento_amostra.cobranca_status IS 'pendente_regra enquanto o dono nao escrever a regra de cobranca da amostra; cobrada/isenta so por amostra_registrar_cobranca.';
 COMMENT ON TABLE public.order_items IS 'Tabela public.order_items. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, product_name text NOT NULL, quantity integer NOT NULL DEFAULT 1, unit_price numeric(12,2) NOT NULL DEFAULT 0, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.order_status_events IS 'Tabela public.order_status_events. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), order_id uuid NOT NULL, status text NOT NULL, description text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(). Relacionamentos FK: order_id → public.orders(id).';
 COMMENT ON TABLE public.orders IS 'Tabela public.orders. Estrutura registrada no catálogo do PostgreSQL: id uuid NOT NULL DEFAULT gen_random_uuid(), user_id uuid NULLABLE, order_number text NOT NULL, status text NOT NULL DEFAULT ''pending''::text, subtotal numeric(12,2) NOT NULL DEFAULT 0, shipping numeric(12,2) NOT NULL DEFAULT 0, total numeric(12,2) NOT NULL DEFAULT 0, cancellation_reason text NULLABLE, created_at timestamp with time zone NOT NULL DEFAULT now(), updated_at timestamp with time zone NOT NULL DEFAULT now(), quote_id uuid NULLABLE, client_id uuid NULLABLE, salesperson_id uuid NULLABLE, notes text NULLABLE, metadata jsonb NULLABLE DEFAULT ''{}''::jsonb. Relacionamentos FK: client_id → public.clients(id); quote_id → public.quotes(id); salesperson_id → public.salespeople(id).';
@@ -74354,6 +74698,8 @@ COMMENT ON COLUMN public.onboarding_steps.title IS 'Coluna title da tabela publi
 COMMENT ON COLUMN public.orcamento_mudanca.canal IS 'Por onde o cliente respondeu: whatsapp, email, telefone ou reuniao.';
 COMMENT ON COLUMN public.orcamento_mudanca.resolvida_em IS 'Quando o pedido se resolveu. Vazia = em aberto. So o banco grava.';
 COMMENT ON COLUMN public.orcamento_mudanca.task_id IS 'Tarefa aberta para o vendedor do orcamento.';
+COMMENT ON COLUMN public.orcamento_amostra.aviso_limite IS 'Textos dos limites 10 unidades / 3 enderecos (C21-35) NAO confirmados pelo dono; aviso que nao bloqueia.';
+COMMENT ON COLUMN public.orcamento_amostra.cobranca_status IS 'pendente_regra enquanto o dono nao escrever a regra de cobranca da amostra; cobrada/isenta so por amostra_registrar_cobranca.';
 COMMENT ON COLUMN public.orcamento_mudanca.texto IS 'O que o cliente pediu, nas palavras dele.';
 COMMENT ON COLUMN public.order_items.cortesia IS 'Brinde dado de graca de proposito. Vem do orcamento.';
 COMMENT ON COLUMN public.order_items.created_at IS 'Coluna created_at da tabela public.order_items. Tipo PostgreSQL: timestamp with time zone. Não aceita NULL. Valor padrão: now().';
