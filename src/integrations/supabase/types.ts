@@ -13329,6 +13329,7 @@ export type Database = {
         Row: {
           decidido_em: string | null
           decidido_por: string | null
+          faturar_parcial: boolean
           id: string
           itens: NonNullable<Json>
           motivo: string
@@ -13342,6 +13343,7 @@ export type Database = {
         Insert: {
           decidido_em?: string | null
           decidido_por?: string | null
+          faturar_parcial?: boolean
           id?: string
           itens: NonNullable<Json>
           motivo: string
@@ -13354,6 +13356,7 @@ export type Database = {
         Update: {
           decidido_em?: string | null
           decidido_por?: string | null
+          faturar_parcial?: boolean
           id?: string
           itens?: NonNullable<Json>
           motivo?: string
