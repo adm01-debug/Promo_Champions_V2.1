@@ -103180,9 +103180,13 @@
             {
               "file": "supabase/migrations/20270365000000_avisos_antigos_ficam_como_historico.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [
             "private.aviso_fica_guardado",
@@ -103882,9 +103886,13 @@
             {
               "file": "supabase/migrations/20270363000000_saida_de_um_pedido_de_teste.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -114285,9 +114293,13 @@
             {
               "file": "supabase/migrations/20270342000000_barramento_kit_0231.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
+              "hits": 2
             }
           ],
-          "code_total_files": 2,
+          "code_total_files": 3,
           "cron": [],
           "db": [],
           "triggers": [],
@@ -170105,6 +170117,16 @@
         "name": "20270427000000_devolucao_ou_troca_do_cliente",
         "statements": null,
         "version": "20270427000000"
+      },
+      {
+        "name": "20270428000000_liga_supply_e_logistica_no_pedido_formalizado",
+        "statements": null,
+        "version": "20270428000000"
+      },
+      {
+        "name": "20270429000000_pedido_de_teste_da_ligacao_do_pedido",
+        "statements": null,
+        "version": "20270429000000"
       }
     ],
     "policies": [
@@ -196127,9 +196149,19 @@
     ],
     "vault": [
       {
+        "created_at": "2027-01-02T11:42:40.391052+00:00",
+        "description": "Endereco da porta de eventos (G, dono, 02/01/2027)",
+        "name": "promo_url_inbox_logistica"
+      },
+      {
         "created_at": "2026-12-24T01:57:58.494400+00:00",
         "description": "",
         "name": "promo_url_inbox_singu"
+      },
+      {
+        "created_at": "2027-01-02T11:42:39.983203+00:00",
+        "description": "Endereco da porta de eventos (G, dono, 02/01/2027)",
+        "name": "promo_url_inbox_supply"
       },
       {
         "created_at": "2026-12-24T01:57:57.983623+00:00",

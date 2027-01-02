@@ -2,6 +2,12 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 12:16 UTC
+
+- **functions** alterado (3): `private.pedido_de_teste_retido(p_order_id uuid)`, `private.pedido_teste_abrir_saida(p_order_number text, p_horas integer, p_quem text, p_motivo text)`, `public.eventos_destino_salvar(p_nome text, p_url text, p_tipos text[], p_segredo_env text, p_ativo boolean, p_max_tentativas integer)`
+- **migrations** adicionado (2): `20270428000000_20270428000000_liga_supply_e_logistica_no_pedido_formalizado`, `20270429000000_20270429000000_pedido_de_teste_da_ligacao_do_pedido`
+- **vault secrets (nomes)** adicionado (2): `promo_url_inbox_logistica`, `promo_url_inbox_supply`
+
 ## 2027-01-02 11:10 UTC
 
 - **colunas** adicionado (38): `public.devolucao_caso.aberto_em`, `public.devolucao_caso.aberto_por`, `public.devolucao_caso.atualizado_em`, `public.devolucao_caso.chave_envio`, `public.devolucao_caso.client_id`, `public.devolucao_caso.coletar`, `public.devolucao_caso.desfecho`, `public.devolucao_caso.eh_teste`, `public.devolucao_caso.encerrado_em`, `public.devolucao_caso.id`, `public.devolucao_caso.motivo`, `public.devolucao_caso.motivo_codigo`, `public.devolucao_caso.order_id`, `public.devolucao_caso.salesperson_id`, `public.devolucao_caso.situacao`, `public.devolucao_caso.tipo`, `public.devolucao_caso.versao`, `public.devolucao_frente.atualizado_em`, `public.devolucao_frente.atualizado_por`, `public.devolucao_frente.caso_id`, `public.devolucao_frente.frente`, `public.devolucao_frente.id`, `public.devolucao_frente.observacao`, `public.devolucao_frente.responsavel`, `public.devolucao_frente.situacao`, `public.devolucao_frente.versao`, `public.devolucao_historico.caso_id`, `public.devolucao_historico.de_situacao`, `public.devolucao_historico.frente`, `public.devolucao_historico.id`, `public.devolucao_historico.observacao`, `public.devolucao_historico.para_situacao`, `public.devolucao_historico.quando`, `public.devolucao_historico.quem`, `public.devolucao_item.caso_id`, `public.devolucao_item.id`, `public.devolucao_item.order_item_id`, `public.devolucao_item.quantidade`

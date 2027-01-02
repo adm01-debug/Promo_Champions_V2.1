@@ -1075,3 +1075,5 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270425000000 | [20270425000000_destino_loggi_recebe_cancelamento](migrations/20270425000000_20270425000000_destino_loggi_recebe_cancelamento.sql) | 0 |
 | 20270426000000 | [20270426000000_origem_do_envelope_para_o_supply](migrations/20270426000000_20270426000000_origem_do_envelope_para_o_supply.sql) | 0 |
 | 20270427000000 | [20270427000000_devolucao_ou_troca_do_cliente](migrations/20270427000000_20270427000000_devolucao_ou_troca_do_cliente.sql) | 0 |
+| 20270428000000 | [20270428000000_liga_supply_e_logistica_no_pedido_formalizado](migrations/20270428000000_20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql) | 0 |
+| 20270429000000 | [20270429000000_pedido_de_teste_da_ligacao_do_pedido](migrations/20270429000000_20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql) | 0 |
