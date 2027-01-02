@@ -1,4 +1,4 @@
--- E463: amostra por foto e amostra enviada no orcamento (migration 20270416000000).
+-- E463: amostra por foto e amostra enviada no orcamento (migration 20270431000000).
 -- Roda no banco descartavel (pg-descartavel) com o schema da main + a migration.
 -- Cobre: registro, aprovacao do Diretor, recusa com motivo, limites como aviso,
 -- integridade de item/quantidade, permissoes e cobranca bloqueada (Q037 sem regra).
@@ -15,6 +15,14 @@ END $$;
 CREATE FUNCTION pg_temp.u(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('e4630000-0000-4000-8000-0000000000' || lpad(n::text, 2, '0'))::uuid $$;
 CREATE FUNCTION pg_temp.o(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('e4630000-0000-4000-8000-0000000001' || lpad(n::text, 2, '0'))::uuid $$;
 CREATE FUNCTION pg_temp.i(n int) RETURNS uuid LANGUAGE sql AS $$ SELECT ('e4630000-0000-4000-8000-0000000002' || lpad(n::text, 2, '0'))::uuid $$;
+CREATE FUNCTION pg_temp.item_repetido(p_tipo text, p_motivo text) RETURNS text LANGUAGE plpgsql AS $$
+BEGIN
+  PERFORM public.orcamento_amostra_registrar(pg_temp.o(10), p_tipo,
+    ('[{"item_id":"' || pg_temp.i(1) || '","quantidade":60},{"item_id":"' || pg_temp.i(1) || '","quantidade":60}]')::jsonb, p_motivo);
+  RETURN 'SEM_ERRO';
+EXCEPTION WHEN OTHERS THEN
+  RETURN SQLERRM;
+END $$;
 -- entra(n) = usuario logado como authenticated (RLS e grants de verdade).
 CREATE FUNCTION pg_temp.entra(p uuid) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -239,11 +247,10 @@ SELECT pg_temp.entra(pg_temp.u(1));
 SELECT public.orcamento_amostra_iniciar_envio(pg_temp.id_de('trava de dono no envio'));
 SELECT pg_temp.exige((SELECT status = 'enviada' FROM public.orcamento_amostra WHERE motivo = 'trava de dono no envio'), 'dono avanca a propria amostra');
 -- 15.5 Item repetido no JSON: o mesmo item listado duas vezes e' barrado.
+SELECT pg_temp.entra(pg_temp.u(1));
+SELECT pg_temp.exige(position('ITEM_REPETIDO' IN pg_temp.item_repetido('foto', 'item repetido')) > 0, 'item repetido na amostra por foto e barrado');
+SELECT pg_temp.exige(position('ITEM_REPETIDO' IN pg_temp.item_repetido('enviada', 'item repetido 2')) > 0, 'item repetido na amostra enviada e barrado');
 SELECT pg_temp.entra(NULL);
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'foto', %L::jsonb, 'item repetido')$$, pg_temp.o(10),
-  '[{"item_id":"' || pg_temp.i(1) || '","quantidade":60},{"item_id":"' || pg_temp.i(1) || '","quantidade":60}]'), 'ITEM_REPETIDO');
-SELECT pg_temp.recusa(format($$SELECT public.orcamento_amostra_registrar(%L, 'enviada', %L::jsonb, 'item repetido 2')$$, pg_temp.o(10),
-  '[{"item_id":"' || pg_temp.i(1) || '","quantidade":10},{"item_id":"' || pg_temp.i(1) || '","quantidade":10}]'), 'ITEM_REPETIDO');
 SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.orcamento_amostra WHERE motivo LIKE 'item repetido%'), 'item repetido nao grava amostra');
 -- 15.6 A notificacao vai para o usuario do vendedor (auth.users), nao para o id de salespeople.
 SELECT pg_temp.exige(NOT EXISTS (SELECT 1 FROM public.notifications WHERE user_id = pg_temp.u(21)), 'id de vendedor nao e user_id de notificacao');

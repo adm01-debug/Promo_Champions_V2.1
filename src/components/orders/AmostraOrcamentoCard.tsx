@@ -48,7 +48,8 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
   // Frete e linha de valor, nao peca: nao entra na amostra.
   const itens = linhas.filter(i => !i.eh_frete);
   const { user } = useAuth();
-  const { isAdminOrManager } = useUserRoles();
+  // Somente o Diretor decide: gerente nao aprova amostra (backend recusa so_Diretor).
+  const { isAdmin } = useUserRoles();
   const [aberto, setAberto] = useState(false);
   const [tipo, setTipo] = useState<TipoAmostra>('foto');
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
@@ -70,10 +71,14 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
     .map(i => ({ item_id: i.id, quantidade: Number(quantidades[i.id] || 0) }))
     .filter(i => i.quantidade !== 0);
   const quantidadesOk = escolhidos.every(
-    i => Number.isInteger(i.quantidade) && i.quantidade > 0 && i.quantidade <= (itens.find(x => x.id === i.item_id)?.quantity ?? 0)
+    i =>
+      Number.isInteger(i.quantidade) &&
+      i.quantidade > 0 &&
+      i.quantidade <= (itens.find(x => x.id === i.item_id)?.quantity ?? 0)
   );
   const enderecosNum = Number(enderecos);
-  const enderecosOk = Number.isInteger(enderecosNum) && enderecosNum >= 1 && enderecosNum <= 100;
+  const enderecosOk =
+    Number.isInteger(enderecosNum) && enderecosNum >= 1 && enderecosNum <= 100;
   const podeRegistrar =
     escolhidos.length > 0 &&
     quantidadesOk &&
@@ -110,7 +115,9 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
         {amostras.isLoading && <Skeleton className="h-10 w-full" />}
         {amostras.isError && (
           <div role="alert" className="space-y-2">
-            <p className="text-destructive">Nao foi possivel carregar as amostras deste orcamento.</p>
+            <p className="text-destructive">
+              Nao foi possivel carregar as amostras deste orcamento.
+            </p>
             <Button size="sm" variant="outline" onClick={() => amostras.refetch()}>
               Tentar de novo
             </Button>
@@ -129,15 +136,15 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
                   </li>
                 ))}
               </ul>
-              <Badge variant={STATUS_AMOSTRA[a.status].tom}>{STATUS_AMOSTRA[a.status].rotulo}</Badge>
+              <Badge variant={STATUS_AMOSTRA[a.status].tom}>
+                {STATUS_AMOSTRA[a.status].rotulo}
+              </Badge>
             </div>
             <p className="text-xs text-muted-foreground">
               {formatarQuando(a.solicitado_em)} - {a.motivo} ({a.enderecos}{' '}
               {a.enderecos === 1 ? 'endereco' : 'enderecos'})
             </p>
-            {a.aviso_limite && (
-              <p className="text-xs text-amber-700">{a.aviso_limite}</p>
-            )}
+            {a.aviso_limite && <p className="text-xs text-amber-700">{a.aviso_limite}</p>}
             {a.aprovado_em && (
               <p className="text-xs text-muted-foreground">
                 Aprovada em {formatarQuando(a.aprovado_em)}
@@ -159,7 +166,7 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
               </p>
             )}
             {a.status === 'aguardando_aprovacao' &&
-              isAdminOrManager &&
+              isAdmin &&
               a.solicitado_por !== user?.id &&
               !encerrado && (
                 <div className="flex items-center gap-2">
@@ -181,13 +188,22 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
                 </div>
               )}
             {a.status === 'aprovada' && !encerrado && (
-              <Button size="sm" disabled={iniciar.isPending} onClick={() => iniciar.mutate({ id: a.id })}>
+              <Button
+                size="sm"
+                disabled={iniciar.isPending}
+                onClick={() => iniciar.mutate({ id: a.id })}
+              >
                 <PackageCheck className="mr-1 h-4 w-4" />
                 Marcar como enviada
               </Button>
             )}
             {a.status === 'enviada' && !encerrado && (
-              <Button size="sm" variant="outline" disabled={concluir.isPending} onClick={() => concluir.mutate({ id: a.id })}>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={concluir.isPending}
+                onClick={() => concluir.mutate({ id: a.id })}
+              >
                 Concluir amostra
               </Button>
             )}
@@ -195,7 +211,9 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
         ))}
 
         {encerrado ? (
-          <p className="text-xs text-muted-foreground">Orcamento encerrado nao recebe amostra.</p>
+          <p className="text-xs text-muted-foreground">
+            Orcamento encerrado nao recebe amostra.
+          </p>
         ) : amostras.isSuccess ? (
           <Dialog open={aberto} onOpenChange={abrir}>
             <DialogTrigger asChild>
@@ -207,8 +225,8 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
               <DialogHeader>
                 <DialogTitle>Registrar amostra</DialogTitle>
                 <DialogDescription>
-                  A amostra so avanca depois da aprovacao do Diretor. Nada e cobrado nem enviado
-                  aqui.
+                  A amostra so avanca depois da aprovacao do Diretor. Nada e cobrado nem
+                  enviado aqui.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3">
@@ -240,7 +258,9 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
                       max={i.quantity}
                       step={1}
                       value={quantidades[i.id] ?? ''}
-                      onChange={e => setQuantidades(q => ({ ...q, [i.id]: e.target.value }))}
+                      onChange={e =>
+                        setQuantidades(q => ({ ...q, [i.id]: e.target.value }))
+                      }
                     />
                   </div>
                 ))}
@@ -306,7 +326,9 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
           <DialogContent>
             <DialogHeader>
               <DialogTitle>Recusar amostra</DialogTitle>
-              <DialogDescription>Diga o motivo da recusa para o vendedor.</DialogDescription>
+              <DialogDescription>
+                Diga o motivo da recusa para o vendedor.
+              </DialogDescription>
             </DialogHeader>
             <Textarea
               aria-label="Motivo da recusa"
@@ -323,7 +345,11 @@ export function AmostraOrcamentoCard({ pedidoId, statusDoPedido, itens: linhas }
                 disabled={motivoRecusa.trim().length < 3 || decidir.isPending}
                 onClick={() =>
                   decidir.mutate(
-                    { id: recusando as string, aprovar: false, motivoRecusa: motivoRecusa.trim() },
+                    {
+                      id: recusando as string,
+                      aprovar: false,
+                      motivoRecusa: motivoRecusa.trim(),
+                    },
                     { onSuccess: () => fecharRecusa(false) }
                   )
                 }

@@ -22,12 +22,16 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
       `${Number(pedido.sinal_percentual).toLocaleString('pt-BR')}%`,
     pedido.sinal_valor != null && formatBRL(Number(pedido.sinal_valor)),
   ].filter(Boolean);
+  // Valor ou percentual: o barramento do Financeiro só leva o percentual (mesma regra do banco).
+  const exigeSinal =
+    Number(pedido.sinal_valor ?? 0) > 0 || Number(pedido.sinal_percentual ?? 0) > 0;
+  const semDecisao = credito === 'reprovado' ? null : 'Sem decisão do Financeiro';
   const linhas: [string, string | null][] = [
     ['Análise', creditStatusLabel(credito)],
-    ['Sinal', sinal.length > 0 ? sinal.join(' · ') : null],
+    ['Sinal', sinal.length > 0 ? sinal.join(' · ') : semDecisao],
     [
       'Sinal pago',
-      pedido.sinal_valor != null && Number(pedido.sinal_valor) > 0
+      exigeSinal
         ? pedido.sinal_pago_em
           ? `Confirmado em ${formatDateTime(pedido.sinal_pago_em)}`
           : 'Ainda nao confirmado pelo Financeiro'
@@ -35,7 +39,9 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
     ],
     [
       'Modo fiscal',
-      pedido.modo_fiscal ? (MODO_FISCAL[pedido.modo_fiscal] ?? pedido.modo_fiscal) : null,
+      pedido.modo_fiscal
+        ? (MODO_FISCAL[pedido.modo_fiscal] ?? pedido.modo_fiscal)
+        : semDecisao,
     ],
     [
       'Motivo da recusa',
@@ -75,10 +81,7 @@ export function CondicoesDoFinanceiroCard({ pedido }: { pedido: OrderRow }) {
             {pedido.modo_fiscal_a_conferir}".
           </p>
         )}
-        {(!pedido.modo_fiscal ||
-          (pedido.sinal_valor != null &&
-            Number(pedido.sinal_valor) > 0 &&
-            !pedido.sinal_pago_em)) && (
+        {(!pedido.modo_fiscal || (exigeSinal && !pedido.sinal_pago_em)) && (
           <p className="text-status-warning">
             Este pedido nao vai para producao enquanto o que falta aqui nao for resolvido.
           </p>

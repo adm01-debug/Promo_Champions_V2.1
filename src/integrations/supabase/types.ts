@@ -4588,6 +4588,7 @@ export type Database = {
           phone: string | null
           phone_verified: boolean | null
           ramo_atividade: string | null
+          singu_contato_id: string | null
           singu_empresa_id: string | null
           total_value: number
           updated_at: string
@@ -4617,6 +4618,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_contato_id?: string | null
           singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
@@ -4645,6 +4647,7 @@ export type Database = {
           phone?: string | null
           phone_verified?: boolean | null
           ramo_atividade?: string | null
+          singu_contato_id?: string | null
           singu_empresa_id?: string | null
           total_value?: number
           updated_at?: string
@@ -8206,6 +8209,262 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      devolucao_caso: {
+        Row: {
+          aberto_em: string
+          aberto_por: string
+          atualizado_em: string
+          chave_envio: string
+          client_id: string | null
+          coletar: boolean
+          desfecho: string | null
+          eh_teste: boolean
+          encerrado_em: string | null
+          id: string
+          motivo: string
+          motivo_codigo: string
+          order_id: string
+          salesperson_id: string
+          situacao: string
+          tipo: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          aberto_em?: string
+          aberto_por: string
+          atualizado_em?: string
+          chave_envio: string
+          client_id?: string | null
+          coletar?: boolean
+          desfecho?: string | null
+          eh_teste?: boolean
+          encerrado_em?: string | null
+          id?: string
+          motivo: string
+          motivo_codigo: string
+          order_id: string
+          salesperson_id: string
+          situacao?: string
+          tipo: string
+          versao?: number
+        }
+        Update: {
+          aberto_em?: string
+          aberto_por?: string
+          atualizado_em?: string
+          chave_envio?: string
+          client_id?: string | null
+          coletar?: boolean
+          desfecho?: string | null
+          eh_teste?: boolean
+          encerrado_em?: string | null
+          id?: string
+          motivo?: string
+          motivo_codigo?: string
+          order_id?: string
+          salesperson_id?: string
+          situacao?: string
+          tipo?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devolucao_caso_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "client_purchase_seasonality"
+            referencedColumns: ["client_id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "clients_active"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_active_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_client_id_fkey"
+            columns: ["client_id"]
+            isOneToOne: false
+            referencedRelation: "v_deleted_clients"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "vw_pedidos_reais"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "mv_competitive_ranking"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_caso_salesperson_id_fkey"
+            columns: ["salesperson_id"]
+            isOneToOne: false
+            referencedRelation: "salespeople_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      devolucao_frente: {
+        Row: {
+          atualizado_em: string
+          atualizado_por: string | null
+          caso_id: string
+          frente: string
+          id: string
+          observacao: string | null
+          responsavel: string | null
+          situacao: string
+          versao: number
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          caso_id: string
+          frente: string
+          id?: string
+          observacao?: string | null
+          responsavel?: string | null
+          situacao?: string
+          versao?: number
+        }
+        Update: {
+          atualizado_em?: string
+          atualizado_por?: string | null
+          caso_id?: string
+          frente?: string
+          id?: string
+          observacao?: string | null
+          responsavel?: string | null
+          situacao?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devolucao_frente_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "devolucao_caso"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      devolucao_historico: {
+        Row: {
+          caso_id: string
+          de_situacao: string | null
+          frente: string | null
+          id: string
+          observacao: string | null
+          para_situacao: string
+          quando: string
+          quem: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          caso_id: string
+          de_situacao?: string | null
+          frente?: string | null
+          id?: string
+          observacao?: string | null
+          para_situacao: string
+          quando?: string
+          quem?: string | null
+        }
+        Update: {
+          caso_id?: string
+          de_situacao?: string | null
+          frente?: string | null
+          id?: string
+          observacao?: string | null
+          para_situacao?: string
+          quando?: string
+          quem?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devolucao_historico_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "devolucao_caso"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      devolucao_item: {
+        Row: {
+          caso_id: string
+          id: string
+          order_item_id: string
+          quantidade: number
+        }
+        ComputedFields: never
+        Insert: {
+          caso_id: string
+          id?: string
+          order_item_id: string
+          quantidade: number
+        }
+        Update: {
+          caso_id?: string
+          id?: string
+          order_item_id?: string
+          quantidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devolucao_item_caso_id_fkey"
+            columns: ["caso_id"]
+            isOneToOne: false
+            referencedRelation: "devolucao_caso"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "devolucao_item_order_item_id_fkey"
+            columns: ["order_item_id"]
+            isOneToOne: false
+            referencedRelation: "order_items"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dialer_queue_items: {
         Row: {
@@ -13326,6 +13585,7 @@ export type Database = {
         Row: {
           decidido_em: string | null
           decidido_por: string | null
+          faturar_parcial: boolean
           id: string
           itens: NonNullable<Json>
           motivo: string
@@ -13339,6 +13599,7 @@ export type Database = {
         Insert: {
           decidido_em?: string | null
           decidido_por?: string | null
+          faturar_parcial?: boolean
           id?: string
           itens: NonNullable<Json>
           motivo: string
@@ -13351,6 +13612,7 @@ export type Database = {
         Update: {
           decidido_em?: string | null
           decidido_por?: string | null
+          faturar_parcial?: boolean
           id?: string
           itens?: NonNullable<Json>
           motivo?: string
@@ -27059,6 +27321,81 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      devolucao_abrir: {
+        Args: {
+          p_chave_envio: string
+          p_coletar?: boolean
+          p_itens: Json
+          p_motivo: string
+          p_motivo_codigo: string
+          p_order_id: string
+          p_tipo: string
+        }
+        Returns: {
+          aberto_em: string
+          caso_id: string
+          desfecho: string
+          encerrado_em: string
+          frentes: Json
+          historico: Json
+          itens: Json
+          ja_existia: boolean
+          motivo: string
+          numero: string
+          situacao: string
+          tipo: string
+          vendedor: string
+        }[]
+      }
+      devolucao_detalhar: {
+        Args: { p_caso_id: string }
+        Returns: {
+          aberto_em: string
+          cliente: string
+          desfecho: string
+          encerrado_em: string
+          frentes: Json
+          historico: Json
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          order_id: string
+          posso_mudar: boolean
+          situacao: string
+          tipo: string
+          vendedor: string
+        }[]
+      }
+      devolucao_listar: {
+        Args: { p_order_id?: string }
+        Returns: {
+          aberto_em: string
+          cliente: string
+          desfecho: string
+          encerrado_em: string
+          frentes: Json
+          id: string
+          itens: Json
+          motivo: string
+          numero: string
+          order_id: string
+          posso_mudar: boolean
+          situacao: string
+          tipo: string
+          vendedor: string
+        }[]
+      }
+      devolucao_mudar_situacao: {
+        Args: {
+          p_caso_id: string
+          p_frente: string
+          p_observacao?: string
+          p_para: string
+          p_versao: number
+        }
+        Returns: Json
+      }
       devolver_cadencia_ao_uso: { Args: { _cadence_id: string }; Returns: Json }
       dias_uteis_entre: {
         Args: { _ate: string; _de: string; _uf?: string }
@@ -28304,7 +28641,12 @@ export type Database = {
         }[]
       }
       pedido_envio_parcial_solicitar: {
-        Args: { p_itens: Json; p_motivo: string; p_order_id: string }
+        Args: {
+          p_faturar_parcial?: boolean
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+        }
         Returns: string
       }
       pedido_item_definir_gravacao: {

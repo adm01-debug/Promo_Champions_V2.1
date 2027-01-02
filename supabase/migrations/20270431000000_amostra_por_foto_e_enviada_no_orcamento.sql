@@ -18,7 +18,7 @@
 --     Funcao public.amostra_registrar_cobranca() fica bloqueada ate a regra existir.
 --   * escrita so pelas funcoes; nada e apagado.
 --
--- Desfazer: supabase/volta/20270416000000_amostra_por_foto_e_enviada_no_orcamento.volta.sql
+-- Desfazer: supabase/volta/20270431000000_amostra_por_foto_e_enviada_no_orcamento.volta.sql
 -- (nao apaga dado: recusa se houver amostra registrada).
 
 CREATE TABLE IF NOT EXISTS public.orcamento_amostra (
