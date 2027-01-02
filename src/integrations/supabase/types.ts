@@ -28212,7 +28212,12 @@ export type Database = {
         }[]
       }
       pedido_envio_parcial_solicitar: {
-        Args: { p_itens: Json; p_motivo: string; p_order_id: string }
+        Args: {
+          p_faturar_parcial?: boolean
+          p_itens: Json
+          p_motivo: string
+          p_order_id: string
+        }
         Returns: string
       }
       pedido_item_definir_gravacao: {
