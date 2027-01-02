@@ -1,5 +1,5 @@
 -- pre-migration: SELECT (to_regclass('private.colaborador_dp_ferias') IS NOT NULL)::int
--- Assercoes da migration 20270421000000 (ferias e desligamento do Departamento Pessoal).
+-- Assercoes da migration 20270432000000 (ferias e desligamento do Departamento Pessoal).
 --
 -- Transacional (BEGIN ... ROLLBACK): nao deixa dado. Feito para Postgres DESCARTavel
 -- (supabase/postgres + supabase/schema.sql, duas passadas).
