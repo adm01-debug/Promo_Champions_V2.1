@@ -41,6 +41,11 @@ const roleConfig: Record<
     icon: Target,
     color: 'bg-success/20 text-success border-success/30',
   },
+  coordenador_financeiro: {
+    label: 'Coordenação do Financeiro',
+    icon: Target,
+    color: 'bg-accent text-accent-foreground',
+  },
   salesperson: {
     label: 'Vendedor',
     icon: User,
@@ -194,6 +199,12 @@ export function RoleManagement() {
                             <div className="flex items-center gap-2">
                               <Target className="h-4 w-4 text-success" />
                               Coordenador Comercial
+                            </div>
+                          </SelectItem>
+                          <SelectItem value="coordenador_financeiro">
+                            <div className="flex items-center gap-2">
+                              <Target className="h-4 w-4 text-success" />
+                              Coordenação do Financeiro
                             </div>
                           </SelectItem>
                           <SelectItem value="salesperson">

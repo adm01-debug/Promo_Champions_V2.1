@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/collapsible';
 import {
   getMainItems,
+  itemDaCoordenacao,
   getGroupedItems,
   viewModes,
   adminOnlyItems,
@@ -90,10 +91,11 @@ export const MobileDrawer: FC<MobileDrawerProps> = ({ isOpen, onClose }) => {
     }
   }, [viewMode, isAdminOrManager, defaultViewMode]);
 
-  const mainItems = useMemo(
-    () => filterItemsByAccess(getMainItems(viewMode), routeAccess),
-    [viewMode, routeAccess]
-  );
+  const mainItems = useMemo(() => {
+    const itens = filterItemsByAccess(getMainItems(viewMode), routeAccess);
+    const coordenacao = currentUserRole?.role.startsWith('coordenador_');
+    return coordenacao ? [...itens, itemDaCoordenacao] : itens;
+  }, [viewMode, routeAccess, currentUserRole]);
   const groupedItems = useMemo(
     () => filterGroupsByAccess(getGroupedItems(viewMode), routeAccess),
     [viewMode, routeAccess]

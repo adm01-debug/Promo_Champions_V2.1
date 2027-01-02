@@ -395,8 +395,11 @@ interface ConvertQuoteResult {
   items_count?: number;
   idempotent: boolean;
   reused_order?: boolean;
+  /** Abaixo do mínimo: a solicitação foi aberta e nada foi convertido. */
+  aguardando_autorizacao?: boolean;
 }
 
+import { ESPERANDO_AUTORIZACAO } from '@/lib/quotes/regrasDoOrcamento';
 import {
   CONVERT_QUOTE_ERROR_MESSAGES,
   parseConvertQuoteError,
@@ -486,6 +489,8 @@ export function useConvertQuoteToSale() {
         throw new Error(message);
       }
 
+      if (result.aguardando_autorizacao) return result;
+
       void dispatchConversionNotification({
         quote_id: quoteId,
         sale_id: result.sale_id,
@@ -503,6 +508,11 @@ export function useConvertQuoteToSale() {
       return result;
     },
     onSuccess: result => {
+      if (result.aguardando_autorizacao) {
+        qc.invalidateQueries({ queryKey: ['comercial-excecao-do-pedido'] });
+        toast.info(ESPERANDO_AUTORIZACAO);
+        return;
+      }
       qc.invalidateQueries({ queryKey: ['quotes'] });
       qc.invalidateQueries({ queryKey: ['quotes-summary'] });
       qc.invalidateQueries({ queryKey: ['sales'] });

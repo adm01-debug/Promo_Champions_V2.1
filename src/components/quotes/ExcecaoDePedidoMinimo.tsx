@@ -9,10 +9,18 @@ const ENCERRADO = ['converted', 'rejected'];
 
 /**
  * Orçamento abaixo do pedido mínimo: diz a regra e, quando ela barra, abre o pedido de
- * exceção ao Coordenador Comercial. Vale até virar pedido, porque a mesma exceção
- * libera o envio e a confirmação.
+ * autorização ao Coordenador Comercial ou à Coordenação do Financeiro. Vale até virar
+ * pedido, porque a mesma exceção libera o envio e a confirmação.
  */
-export function ExcecaoDePedidoMinimo({ quote }: { quote: Quote }) {
+export function ExcecaoDePedidoMinimo({
+  quote,
+  pedindo,
+  onPedindoChange,
+}: {
+  quote: Quote;
+  pedindo?: boolean;
+  onPedindoChange?: (pedindo: boolean) => void;
+}) {
   const { data: parametro } = useParametroOrcamento();
   const barra = parametro?.pedido_minimo_modo === 'bloquear';
   const aberto = barra
@@ -38,6 +46,8 @@ export function ExcecaoDePedidoMinimo({ quote }: { quote: Quote }) {
           tipo="pedido_minimo"
           pedidoId={quote.id}
           numeroDoPedido={quote.quote_number ?? quote.title}
+          aberto={pedindo}
+          onAbertoChange={onPedindoChange}
         />
       )}
     </div>

@@ -17,9 +17,12 @@ UPDATE public.quotes q SET status = 'approved', approval_evidence_id = e.id
 SELECT pg_temp.igual((SELECT count(*) FROM public.orders o JOIN public.quotes q ON q.id = o.quote_id WHERE q.title LIKE 'gifts %' AND o.status = 'pending'), 5::bigint, 'pedidos nascem pendentes');
 CREATE FUNCTION pg_temp.situacao(n int) RETURNS text LANGUAGE sql AS $$ SELECT status FROM public.orders WHERE quote_id = pg_temp.q(n) $$;
 
--- vendedor convertendo na tela: recusa com o motivo, nada fica pela metade
+-- vendedor convertendo na tela: pede a autorizacao sozinho e espera, sem nada pela metade
 SELECT pg_temp.logar(pg_temp.u(1));
-SELECT pg_temp.deve_falhar($$SELECT public.fn_convert_quote_to_sale(pg_temp.q(1))$$, 'ABAIXO_DO_PEDIDO_MINIMO');
+SELECT pg_temp.igual((public.fn_convert_quote_to_sale(pg_temp.q(1))->>'aguardando_autorizacao')::boolean, true, 'espera autorizacao');
+SELECT pg_temp.igual((public.fn_convert_quote_to_sale(pg_temp.q(1))->>'aguardando_autorizacao')::boolean, true, 'de novo segue esperando');
+SELECT pg_temp.igual((SELECT count(*) FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(1) AND solicitado_por = pg_temp.u(1) AND decisao IS NULL), 1::bigint, 'uma solicitacao, em nome do vendedor');
+SELECT pg_temp.igual((SELECT status FROM public.quotes WHERE id = pg_temp.q(1)), 'approved', 'orcamento nao converte');
 SELECT pg_temp.igual(pg_temp.situacao(1), 'pending', 'segue pendente');
 SELECT pg_temp.igual((SELECT count(*) FROM public.sales WHERE client_name = 'C' AND source = 'quote_conversion'), 0::bigint, 'nenhuma venda criada');
 -- admin mudando o pedido direto tambem nao passa
@@ -34,8 +37,11 @@ INSERT INTO public.orders (id, order_number, status, total, quote_id) VALUES ('e
 SELECT pg_temp.igual((SELECT status FROM public.orders WHERE order_number = 'PED-DIRETO'), 'pending', 'pedido direto tambem espera');
 SELECT pg_temp.igual((SELECT count(*) FROM public.notifications WHERE user_id = pg_temp.u(2) AND title = 'Pedido abaixo do minimo aguardando excecao'), 2::bigint, 'gestao avisada');
 SELECT pg_temp.igual((SELECT count(*) FROM public.order_status_events e JOIN public.orders o ON o.id = e.order_id WHERE o.quote_id = pg_temp.q(2) AND e.status = 'confirmed'), 0::bigint, 'trilha nao registra o que nao valeu');
+-- integracao segurada tambem pede a autorizacao, em nome do vendedor do orcamento
+SELECT pg_temp.igual((SELECT count(*) FROM public.comercial_excecao WHERE referencia_id = pg_temp.q(2) AND solicitado_por = pg_temp.u(1) AND decisao IS NULL), 1::bigint, 'integracao gera a solicitacao');
 -- a mesma excecao aprovada libera
-SELECT pg_temp.excecao(pg_temp.q(1), pg_temp.u(1), pg_temp.u(2));
+SELECT pg_temp.logar(pg_temp.u(2));
+UPDATE public.comercial_excecao SET decisao = 'aprovada' WHERE referencia_id = pg_temp.q(1);
 SELECT pg_temp.logar(pg_temp.u(1));
 SELECT public.fn_convert_quote_to_sale(pg_temp.q(1));
 SELECT pg_temp.igual(pg_temp.situacao(1), 'confirmed', 'confirmado com excecao');

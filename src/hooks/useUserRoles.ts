@@ -4,7 +4,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { CONFIG_QUERY_OPTIONS } from '@/config/queryOptions';
 
-export type AppRole = 'admin' | 'manager' | 'coordenador_comercial' | 'salesperson';
+export type AppRole =
+  | 'admin'
+  | 'manager'
+  | 'coordenador_comercial'
+  | 'coordenador_financeiro'
+  | 'salesperson';
 
 export interface UserRole {
   id: string;
@@ -24,6 +29,7 @@ const ROLE_PRECEDENCE: readonly AppRole[] = [
   'admin',
   'manager',
   'coordenador_comercial',
+  'coordenador_financeiro',
   'salesperson',
 ];
 
@@ -171,6 +177,8 @@ export function useUserRoles() {
   const isAdminOrManager = isAdmin || isManager;
   // Coordenador Comercial gere a regra comercial (frete, prazo) e aprova desconto acima da alcada.
   const isCoordenadorComercial = currentUserRole?.role === 'coordenador_comercial';
+  // Coordenação do Financeiro: só decide pedido abaixo do mínimo.
+  const isCoordenadorFinanceiro = currentUserRole?.role === 'coordenador_financeiro';
   const canManageCommercialPolicy = isAdminOrManager || isCoordenadorComercial;
   const canApproveCommercialDiscount = isAdminOrManager || isCoordenadorComercial;
 
@@ -195,6 +203,7 @@ export function useUserRoles() {
     isHybrid,
     isAdminOrManager,
     isCoordenadorComercial,
+    isCoordenadorFinanceiro,
     canManageCommercialPolicy,
     canApproveCommercialDiscount,
     hasRole,
