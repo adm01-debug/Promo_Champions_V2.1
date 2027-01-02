@@ -1,4 +1,4 @@
--- Desfazer de 20270425000000_origem_do_envelope_para_o_supply.sql
+-- Desfazer de 20270426000000_origem_do_envelope_para_o_supply.sql
 --
 -- Devolve `eventos_reservar_lote` ao corpo da 20270342000000 (envelope com a origem da outbox).
 -- Nao apaga linha nenhuma. Depois disto o Supply volta a recusar `pedido.formalizado` com 422,
