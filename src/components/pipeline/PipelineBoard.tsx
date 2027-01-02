@@ -141,6 +141,7 @@ export const PipelineBoard = () => {
           id: deal.id,
           nome: deal.client_name || deal.product_name || '',
           notes: null,
+          expectedVersion: deal.version,
         }),
     });
 
@@ -401,12 +402,35 @@ export const PipelineBoard = () => {
         </DndContext>
 
         {/* Única entrada de sales.loss_reason / competitor_name no sistema.
-            Abre depois da transição, então fechar sem responder não trava nada.
+            Abre antes de mover (o banco recusa orçamento indo a Perdido sem
+            motivo); fechar sem responder deixa o cartão onde estava.
             O lote do kanban usa o mesmo diálogo antes de mover (D026). */}
         <MotivoDePerdaUnico
           perda={perdaPendente}
+          moverDeal={(dealId, motivo, versao) =>
+            moverDeal(dealId, 'lost', versao, motivo)
+          }
           onFechar={() => setPerdaPendente(null)}
         />
+        <MotivoDePerdaUnico
+          perda={
+            bulk.perdaEmMassa
+              ? {
+                  id: bulk.perdaEmMassa.ids[0]!,
+                  nome: `${bulk.perdaEmMassa.ids.length} negócios selecionados`,
+                }
+              : null
+          }
+          moverEmMassa={registro =>
+            bulk.aplicarTransferencia('lost', {
+              motivo: registro.motivo,
+              concorrente: registro.concorrente ?? '',
+              observacao: registro.observacao ?? '',
+            })
+          }
+          onFechar={() => bulk.cancelarMotivoEmMassa()}
+        />
+
         <VendedorDaVendaDialog {...vendedorDaVenda} />
       </div>
     </TooltipProvider>

@@ -141,12 +141,15 @@ export const useMoveDealMultiPipeline = () => {
       newStage,
       pipelineId,
       expectedVersion,
+      lossReason,
     }: {
       dealId: string;
       newStage: string;
       pipelineId: string;
       /** Versão lida do deal (optimistic locking) — quando presente, exige casar. */
       expectedVersion?: number;
+      /** Motivo da lista (E390), obrigatório para orçamento indo a Perdido. */
+      lossReason?: string;
     }) => {
       // Transição via RPC da máquina de estados (valida status_origem -> destino);
       // p_expected_version aplica optimistic locking quando informado.
@@ -157,6 +160,7 @@ export const useMoveDealMultiPipeline = () => {
           p_new_status: newStage,
           p_pipeline_id: pipelineId,
           p_expected_version: expectedVersion ?? null,
+          p_loss_reason: lossReason ?? null,
         } as never
       );
       if (error) {

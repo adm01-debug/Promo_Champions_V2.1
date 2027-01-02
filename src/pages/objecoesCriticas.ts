@@ -23,7 +23,7 @@
  * Módulo puro, para ter teste próprio.
  */
 
-import { motivoCanonico } from '@/components/pipeline/motivoDePerda';
+import { MOTIVOS_DE_PERDA, motivoCanonico } from '@/components/pipeline/motivoDePerda';
 
 /**
  * Uma perda contada no relatório, venha de onde vier:
@@ -67,15 +67,17 @@ function normalizar(v: string | null): string | null {
 }
 
 /**
- * Motivos de perda do período, do mais frequente para o menos.
+ * Motivos de perda do período: sempre os 7 da lista do dono, do mais frequente
+ * para o menos, com os que não tiveram nenhuma perda valendo zero.
  *
  * Agrupa pela lista do dono (7 motivos):
  * perda gravada com a lista antiga ("Preço", "Prazo de entrega"…) é contada no
  * motivo novo correspondente, sem regravar nada no banco (`motivoCanonico`).
  *
- * Perda sem motivo registrado não entra: contá-la como "outros" daria peso a
- * uma categoria que não existe, e o percentual dos motivos reais ficaria
- * diluído por falta de preenchimento, não por comportamento do mercado.
+ * Perda sem motivo registrado não entra nesta lista: contá-la como "outros"
+ * daria peso a uma categoria que não existe, e o percentual dos motivos reais
+ * ficaria diluído por falta de preenchimento, não por comportamento do mercado.
+ * Ela aparece em `perdasSemMotivo`, ao lado, para o total fechar.
  */
 export function motivosDePerda(
   perdidas: VendaPerdida[],
@@ -83,24 +85,41 @@ export function motivosDePerda(
   dias = 30
 ): MotivoDePerda[] {
   const janela = perdidas.filter(v => naJanela(v.data, agora, dias));
-  const porMotivo = new Map<string, number>();
+  const porMotivo = new Map<string, number>(MOTIVOS_DE_PERDA.map(m => [m, 0]));
   for (const v of janela) {
     const m = motivoCanonico(v.loss_reason);
     if (!m) continue;
     porMotivo.set(m, (porMotivo.get(m) ?? 0) + 1);
   }
   const total = [...porMotivo.values()].reduce((s, n) => s + n, 0);
-  if (total === 0) return [];
   return [...porMotivo.entries()]
     .map(([motivo, perdas]) => ({
       motivo,
       perdas,
-      percentual: Math.round((perdas / total) * 100),
+      percentual: total === 0 ? 0 : Math.round((perdas / total) * 100),
     }))
     .sort((a, b) => b.perdas - a.perdas || a.motivo.localeCompare(b.motivo));
 }
 
+/** Perdidas do período que entraram sem motivo registrado (histórico antigo). */
+export interface PerdasSemMotivo {
+  /** Quantas perdidas do período vieram sem motivo. */
+  perdas: number;
+  /** Todas as perdidas do período, com e sem motivo. */
+  totalPerdidas: number;
+}
+
+export function perdasSemMotivo(
+  perdidas: VendaPerdida[],
+  agora: number,
+  dias = 30
+): PerdasSemMotivo {
+  const janela = perdidas.filter(v => naJanela(v.data, agora, dias));
+  const sem = janela.filter(v => !motivoCanonico(v.loss_reason)).length;
+  return { perdas: sem, totalPerdidas: janela.length };
+}
 /** Concorrente mais citado nas perdas do período, com a variação medida. */
+
 export function concorrenteMaisCitado(
   perdidas: VendaPerdida[],
   agora: number,

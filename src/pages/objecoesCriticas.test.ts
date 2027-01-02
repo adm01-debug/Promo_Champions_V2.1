@@ -2,9 +2,11 @@ import { describe, it, expect } from 'vitest';
 import {
   concorrenteMaisCitado,
   motivosDePerda,
+  perdasSemMotivo,
   usoDaBiblioteca,
   type VendaPerdida,
 } from './objecoesCriticas';
+import { MOTIVOS_DE_PERDA } from '@/components/pipeline/motivoDePerda';
 
 const AGORA = new Date('2026-12-02T12:00:00.000Z').getTime();
 const DIA = 24 * 60 * 60 * 1000;
@@ -18,12 +20,23 @@ const perda = (over: Partial<VendaPerdida> = {}): VendaPerdida => ({
 });
 
 describe('motivosDePerda', () => {
-  it('lista vazia sem perda no periodo', () => {
-    expect(motivosDePerda([], AGORA)).toEqual([]);
+  it('traz os 7 motivos da lista mesmo sem perda no periodo, todos zerados', () => {
+    const saida = motivosDePerda([], AGORA);
+    expect(saida).toHaveLength(7);
+    expect(saida.every(m => m.perdas === 0 && m.percentual === 0)).toBe(true);
+    expect(saida.map(m => m.motivo).sort()).toEqual([...MOTIVOS_DE_PERDA].sort());
   });
 
-  it('ignora perda sem motivo registrado', () => {
-    expect(motivosDePerda([perda(), perda({ loss_reason: '   ' })], AGORA)).toEqual([]);
+  it('mantem os 7 motivos com zero quando so um tem perda', () => {
+    const saida = motivosDePerda([perda({ loss_reason: 'Prazo' })], AGORA);
+    expect(saida).toHaveLength(7);
+    expect(saida[0]).toEqual({ motivo: 'Prazo', perdas: 1, percentual: 100 });
+    expect(saida.filter(m => m.perdas === 0)).toHaveLength(6);
+  });
+
+  it('nao conta perda sem motivo registrado nos motivos', () => {
+    const saida = motivosDePerda([perda(), perda({ loss_reason: '   ' })], AGORA);
+    expect(saida.every(m => m.perdas === 0 && m.percentual === 0)).toBe(true);
   });
 
   it('ordena por frequencia e calcula a fatia', () => {
@@ -36,10 +49,9 @@ describe('motivosDePerda', () => {
       ],
       AGORA
     );
-    expect(saida).toEqual([
-      { motivo: 'Valor', perdas: 3, percentual: 75 },
-      { motivo: 'Prazo', perdas: 1, percentual: 25 },
-    ]);
+    expect(saida[0]).toEqual({ motivo: 'Valor', perdas: 3, percentual: 75 });
+    expect(saida[1]).toEqual({ motivo: 'Prazo', perdas: 1, percentual: 25 });
+    expect(saida.slice(2).every(m => m.perdas === 0)).toBe(true);
   });
 
   it('conta o motivo antigo no motivo novo do dono, sem perder o texto desconhecido', () => {
@@ -56,7 +68,7 @@ describe('motivosDePerda', () => {
       ],
       AGORA
     );
-    expect(saida).toEqual([
+    expect(saida.slice(0, 6)).toEqual([
       { motivo: 'Valor', perdas: 3, percentual: 38 },
       { motivo: 'Atendimento', perdas: 1, percentual: 13 },
       { motivo: 'Desistiu da compra', perdas: 1, percentual: 13 },
@@ -64,6 +76,7 @@ describe('motivosDePerda', () => {
       { motivo: 'Prazo', perdas: 1, percentual: 13 },
       { motivo: 'Sem resposta', perdas: 1, percentual: 13 },
     ]);
+    expect(saida[6]).toMatchObject({ perdas: 0, percentual: 0 });
   });
 
   it('descarta perda fora da janela', () => {
@@ -74,7 +87,8 @@ describe('motivosDePerda', () => {
       ],
       AGORA
     );
-    expect(saida).toEqual([{ motivo: 'Prazo', perdas: 1, percentual: 100 }]);
+    expect(saida[0]).toEqual({ motivo: 'Prazo', perdas: 1, percentual: 100 });
+    expect(saida[1]?.perdas).toBe(0);
   });
 
   it('percentual nao depende de perda sem motivo', () => {
@@ -86,6 +100,29 @@ describe('motivosDePerda', () => {
   });
 });
 
+describe('perdasSemMotivo', () => {
+  it('conta as perdidas do periodo sem motivo e o total', () => {
+    expect(
+      perdasSemMotivo(
+        [
+          perda({ loss_reason: 'Valor' }),
+          perda({ loss_reason: null }),
+          perda({ loss_reason: '   ' }),
+          perda({ loss_reason: null, data: haDias(90) }),
+        ],
+        AGORA
+      )
+    ).toEqual({ perdas: 2, totalPerdidas: 3 });
+  });
+
+  it('zero quando todas tem motivo e no periodo vazio', () => {
+    expect(perdasSemMotivo([perda({ loss_reason: 'Prazo' })], AGORA)).toEqual({
+      perdas: 0,
+      totalPerdidas: 1,
+    });
+    expect(perdasSemMotivo([], AGORA)).toEqual({ perdas: 0, totalPerdidas: 0 });
+  });
+});
 describe('concorrenteMaisCitado', () => {
   it('null sem concorrente citado', () => {
     expect(concorrenteMaisCitado([perda()], AGORA)).toBeNull();

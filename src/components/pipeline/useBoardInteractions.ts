@@ -10,7 +10,8 @@ interface BoardInteractions {
   moverDeal: (
     dealId: string,
     stageId: string,
-    expectedVersion: number | undefined
+    expectedVersion: number | undefined,
+    lossReason?: string
   ) => void;
   encontrarDeal: (dealId: string) => Deal | undefined;
   stages: { id: string }[];

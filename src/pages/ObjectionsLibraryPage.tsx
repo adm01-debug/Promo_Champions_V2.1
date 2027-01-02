@@ -8,6 +8,7 @@ import { useUsoDaBiblioteca, useVendasPerdidas } from '@/hooks/useObjecoesCritic
 import {
   concorrenteMaisCitado,
   motivosDePerda,
+  perdasSemMotivo,
   usoDaBiblioteca,
 } from './objecoesCriticas';
 import { PageHeader } from '@/components/shared/PageHeader';
@@ -27,6 +28,7 @@ export default function ObjectionsLibraryPage() {
   const { data: itensDaBiblioteca = [] } = useUsoDaBiblioteca();
   const agora = Date.now();
   const motivos = motivosDePerda(perdidas, agora);
+  const semMotivo = perdasSemMotivo(perdidas, agora);
   const concorrente = concorrenteMaisCitado(perdidas, agora);
   const uso = usoDaBiblioteca(itensDaBiblioteca);
   const motivoPrincipal = motivos[0];
@@ -80,14 +82,13 @@ export default function ObjectionsLibraryPage() {
                   {carregandoPerdas && (
                     <p className="text-xs text-muted-foreground">Medindo as perdas…</p>
                   )}
-                  {!carregandoPerdas && !motivoPrincipal && !concorrente && (
+                  {semMotivo.totalPerdidas === 0 && !concorrente && (
                     <p className="text-xs text-muted-foreground leading-relaxed">
-                      Nenhuma perda dos últimos 30 dias tem motivo ou concorrente
-                      registrado. Preencher esses campos ao marcar a venda como perdida é
-                      o que alimenta este painel.
+                      Nenhuma perda nos últimos 30 dias. Perdas com motivo ou concorrente
+                      registrados alimentam este painel.
                     </p>
                   )}
-                  {motivoPrincipal && (
+                  {!carregandoPerdas && motivoPrincipal && motivoPrincipal.perdas > 0 && (
                     <div className="p-3 rounded-lg bg-status-error/10 border border-status-error/20">
                       <p className="text-xs font-semibold text-status-error uppercase mb-1">
                         {motivoPrincipal.motivo}
@@ -99,17 +100,41 @@ export default function ObjectionsLibraryPage() {
                       </p>
                     </div>
                   )}
-                  {motivos.slice(1, 3).map(m => (
-                    <div
-                      key={m.motivo}
-                      className="flex items-center justify-between p-2 rounded-lg bg-muted/20"
+                  {!carregandoPerdas && motivos.length > 0 && (
+                    <ul
+                      aria-label="Motivos de perda dos últimos 30 dias"
+                      className="space-y-1.5"
                     >
-                      <span className="text-xs font-medium">{m.motivo}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {m.percentual}% · {m.perdas} perda(s)
-                      </span>
-                    </div>
-                  ))}
+                      {motivos.map(m => (
+                        <li
+                          key={m.motivo}
+                          className="flex items-center justify-between p-2 rounded-lg bg-muted/20"
+                        >
+                          <span className="text-xs font-medium">{m.motivo}</span>
+                          <span className="text-xs text-muted-foreground">
+                            {m.percentual}% · {m.perdas} perda(s)
+                          </span>
+                        </li>
+                      ))}
+                      {semMotivo.perdas > 0 && (
+                        <li className="flex items-center justify-between p-2 rounded-lg bg-muted/10">
+                          <span className="text-xs font-medium italic text-muted-foreground">
+                            Sem motivo registrado (perdas antigas)
+                          </span>
+                          <span className="text-xs text-muted-foreground">
+                            {semMotivo.perdas} perda(s)
+                          </span>
+                        </li>
+                      )}
+                    </ul>
+                  )}
+                  {!carregandoPerdas && semMotivo.perdas > 0 && (
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {semMotivo.perdas} de {semMotivo.totalPerdidas} perdas nos últimos
+                      30 dias entraram sem motivo registrado. Elas não entram no
+                      percentual e aparecem à parte.
+                    </p>
+                  )}{' '}
                   {concorrente && (
                     <div className="p-3 rounded-lg bg-status-warning/10 border border-status-warning/20">
                       <p className="text-xs font-semibold text-status-warning uppercase mb-1">
