@@ -1,7 +1,7 @@
 {
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
- "total": 91,
+ "total": 92,
  "scripts": [
   {
    "arquivo": "scripts/ai-context/cenarios.mjs",
@@ -330,6 +330,19 @@
    "env": [],
    "npm_scripts": [],
    "workflows": [],
+   "orfao": false
+  },
+  {
+   "arquivo": "scripts/ci/verificar-destino-e2e.mjs",
+   "descricao": "* Trava de destino dos testes E2E (Playwright).",
+   "linhas": 93,
+   "env": [],
+   "npm_scripts": [],
+   "workflows": [
+    "pr-checks.yml",
+    "qa-exhaustive.yml",
+    "quote-to-sale-e2e.yml"
+   ],
    "orfao": false
   },
   {

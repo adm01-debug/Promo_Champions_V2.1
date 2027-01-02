@@ -23,13 +23,13 @@
   "testes": [
    "co-localizado (*.test) (676)",
    "tests/ (61)",
-   "outro (24)"
+   "outro (25)"
   ],
   "edge_functions": "supabase/functions",
   "migrations": "supabase/migrations",
   "scripts": [
    "scripts/graphify (9)",
-   "scripts/ci (5)",
+   "scripts/ci (6)",
    "scripts/inventario (5)"
   ],
   "docs": [
@@ -58,11 +58,11 @@
  "commits": {
   "convencao": "commitlint",
   "exemplos": [
+   "test(e230): prova que venda de teste fica fora de metas, ranking e painel + trava de destino dos E2E (#2032)",
    "test(e376): recusa envio parcial vazio, quantidade nula e item nulo (#2033)",
    "feat(db): liga Supply e Logística ao pedido formalizado e cria um pedido de teste (E270) (#2049)",
    "chore(types): tipos e retrato de permissões com as tabelas de devolução (#2050)",
-   "feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)",
-   "fix(eventos): Supply recebe o pedido formalizado com origem champions (E270) (#2044)"
+   "feat(db): devolução ou troca do cliente, do registro ao desfecho (E491) (#2046)"
   ]
  },
  "pr_template": ".github/pull_request_template.md",

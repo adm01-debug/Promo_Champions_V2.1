@@ -5,13 +5,13 @@
   "vitest",
   "playwright"
  ],
- "total": 885,
+ "total": 887,
  "por_tipo": {
   "contrato": 9,
   "e2e": 56,
   "pytest": 2,
   "qa": 2,
-  "unit": 694
+  "unit": 695
  },
  "onde_ficam": [
   {
@@ -24,7 +24,7 @@
   },
   {
    "padrao": "outro",
-   "arquivos": 24
+   "arquivos": 25
   },
   {
    "padrao": "co-localizado (__tests__)",
@@ -179,6 +179,15 @@
     "scripts/types-sync/validar.mjs"
    ],
    "casos": 4
+  },
+  {
+   "arquivo": "scripts/ci/verificar-destino-e2e.unit.mjs",
+   "tipo": "unit",
+   "linhas": 66,
+   "testa": [
+    "scripts/ci/verificar-destino-e2e.mjs"
+   ],
+   "casos": 6
   },
   {
    "arquivo": "scripts/codemod-typography.test.mjs",
@@ -7017,6 +7026,7 @@
   "supabase/tests/troca_de_dado_pessoal_assertions.sql",
   "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
   "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
+  "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
   "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
   "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
   "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
@@ -7030,6 +7040,7 @@
   "scripts/check-public-surface.mjs": 1,
   "scripts/check-rls-policies-diff.mjs": 1,
   "scripts/ci/check-workflow-pins-resolvem.mjs": 1,
+  "scripts/ci/verificar-destino-e2e.mjs": 1,
   "scripts/db-audit/gen-migration-probes.mjs": 1,
   "scripts/db/migration-ddl.mjs": 1,
   "scripts/generate-role-permissions-seed.mjs": 1,

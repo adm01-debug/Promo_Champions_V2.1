@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "e92ec16955b62e07e905f7edeffb7fb720694346",
+  "commit": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
   "branch": "main",
-  "data_commit": "2027-01-02T10:19:57-03:00",
+  "data_commit": "2027-01-02T10:23:24-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "8822cb2",
+    "data": "2027-01-02",
+    "assunto": "test(e230): prova que venda de teste fica fora de metas, ranking e painel + trava de destino dos E2E (#2032)"
+   },
    {
     "sha": "e92ec16",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "14a90ab",
     "data": "2026-12-31",
     "assunto": "fix: lote 3 de design - fontes, espacamento e cabecalho unico em uma verificacao (#2015)"
-   },
-   {
-    "sha": "91f0343",
-    "data": "2026-12-31",
-    "assunto": "infra(ci): disparador de migration nao espera mais o aplicador (#2017)"
    }
   ],
-  "arquivos_mudados_7d": 1006,
+  "arquivos_mudados_7d": 1009,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -144,11 +144,11 @@
     "mudancas": 136
    },
    {
-    "pasta": "supabase/schema.sql",
-    "mudancas": 116
+    "pasta": "src/components/race",
+    "mudancas": 115
    },
    {
-    "pasta": "src/components/race",
+    "pasta": "supabase/schema.sql",
     "mudancas": 115
    },
    {
@@ -199,7 +199,7 @@
   "arquivos_mais_mudados_90d": [
    {
     "arquivo": "supabase/schema.sql",
-    "mudancas": 116
+    "mudancas": 115
    },
    {
     "arquivo": "inventario/estado/rotas.json",
@@ -230,16 +230,16 @@
     "mudancas": 13
    },
    {
+    "arquivo": ".github/workflows/pr-checks.yml",
+    "mudancas": 12
+   },
+   {
     "arquivo": "scripts/run-sql-tests.sh",
-    "mudancas": 13
+    "mudancas": 12
    },
    {
     "arquivo": "src/pages/AcompanhamentoPedidoDetalhe.tsx",
     "mudancas": 12
-   },
-   {
-    "arquivo": ".github/workflows/pr-checks.yml",
-    "mudancas": 11
    },
    {
     "arquivo": "docs/estado/policies-snapshot.json",
@@ -266,12 +266,12 @@
     "mudancas": 9
    },
    {
-    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "arquivo": "scripts/automation.config.json",
     "mudancas": 8
    },
    {
-    "arquivo": "scripts/automation.config.json",
-    "mudancas": 7
+    "arquivo": "src/components/quotes/QuoteCard.tsx",
+    "mudancas": 8
    },
    {
     "arquivo": "src/pages/Configuracoes.tsx",
@@ -318,9 +318,9 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5349,
-  "arquivos_codigo": 3658,
-  "linhas_codigo": 599070,
+  "arquivos_total": 5352,
+  "arquivos_codigo": 3660,
+  "linhas_codigo": 599229,
   "rotas": 190,
   "rotas_http_backend": 12,
   "vistas_por_id": 0,
@@ -332,9 +332,9 @@
   "tabelas": 477,
   "migrations": 1059,
   "cron_jobs": 81,
-  "testes": 885,
+  "testes": 887,
   "workflows": 35,
-  "scripts": 91,
+  "scripts": 92,
   "docs_md": 322
  },
  "por_pasta": {
@@ -471,8 +471,8 @@
    "linhas": 103
   },
   "scripts/ci": {
-   "arquivos": 14,
-   "linhas": 1688
+   "arquivos": 16,
+   "linhas": 1847
   },
   "scripts/codemod-money.mjs": {
    "arquivos": 1,
@@ -847,7 +847,7 @@
  ],
  "qualidade": {
   "any": 13,
-  "console_log": 220,
+  "console_log": 223,
   "ts_ignore": 0,
   "eslint_disable": 9,
   "todos": 10,

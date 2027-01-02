@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "e92ec16955b62e07e905f7edeffb7fb720694346",
+  "sha": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 13:20 UTC",
-  "files_total": 5354,
-  "code_files": 4884,
-  "code_lines": 709026
+  "generated_at": "2027-01-02 13:24 UTC",
+  "files_total": 5357,
+  "code_files": 4887,
+  "code_lines": 709412
  },
  "version": "1.3.2",
- "facts_hash": "c28f1ce2b493f008",
+ "facts_hash": "2937cfbfc72a57d3",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,8 +471,8 @@
   "languages": {
    ".tsx": 1870,
    ".ts": 1685,
-   ".sql": 1226,
-   ".mjs": 92,
+   ".sql": 1227,
+   ".mjs": 94,
    ".js": 6,
    ".py": 6,
    ".cjs": 1
@@ -68852,10 +68852,10 @@
     "args": "n int",
     "returns": "uuid",
     "lang": "sql",
-    "src": "supabase/tests/telas_so_dado_real_assertions.sql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT ('a5000000-0000-4000-8000-00000000000' || n)::uuid",
+    "body": "SELECT ('e2300000-0000-4000-8000-00000000000' || n)::uuid",
     "raises": [],
     "tables": []
    },
@@ -69950,6 +69950,30 @@
      "clients",
      "data_subject_requests"
     ]
+   },
+   "chave": {
+    "args": "liga boolean",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT set_config('request.headers', CASE WHEN liga THEN '{\"x-demonstracao\":\"1\"}' ELSE '{}' END, true)",
+    "raises": [],
+    "tables": []
+   },
+   "sem_gravar": {
+    "args": "fn text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('transaction_read_only', 'on', true); EXECUTE fn; RAISE EXCEPTION 'fim-sem-gravar' USING ERRCODE = 'P0001'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'fim-sem-gravar' THEN RAISE; END IF; PERFORM set_config('transaction_read_only', 'off', true); END",
+    "raises": [
+     "fim-sem-gravar"
+    ],
+    "tables": []
    },
    "pedido_pode_produzir": {
     "args": "p_orders public.orders",
@@ -88018,6 +88042,7 @@
    "supabase/tests/troca_de_dado_pessoal_assertions.sql",
    "supabase/tests/v4_callback_contrato_gifts_assertions.sql",
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
+   "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "supabase/tests/vendedor_e_pedido_de_teste_assertions.sql",
    "supabase/tests/vendedor_ve_o_que_e_dele_assertions.sql",
@@ -122535,6 +122560,22 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "bi_abc_vendas",
     "objkind": "table",
@@ -125372,6 +125413,11 @@
     "function": "recusa",
     "msg": "falhou: aceitou o que devia recusar com %",
     "src": "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql"
+   },
+   {
+    "function": "sem_gravar",
+    "msg": "fim-sem-gravar",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
    },
    {
     "function": "exige",
@@ -147384,8 +147430,8 @@
   },
   {
    "module": "scripts",
-   "files": 118,
-   "lines": 29233,
+   "files": 120,
+   "lines": 29392,
    "tables": [
     "a",
     "achievements",
@@ -147446,6 +147492,7 @@
     "check-workflow-pins-resolvem.mjs: lerPinDaLinha, coletarPins, commitDaTag, verificarPins",
     "inventario-rotas.unit.mjs: AppRoutes, adminOnlyItems, ACL_ALERTS_TABLE, f, handlerA, handlerB",
     "lint-ratchet.mjs: eslintCommandArguments, scopeBaseline, compareBaseline",
+    "verificar-destino-e2e.mjs: REF_DE_PRODUCAO, avaliarDestino",
     "generate-schema-sql.py: q, esc",
     "migration-ddl.mjs: MARCADOR_SEM_DDL, semComentarios, declaraDdl, pediuIsencao, avaliarIsencao",
     "gen-migration-probes.mjs: collectProbes, collectDrops, suppressKey, suppressDropped",
@@ -147592,13 +147639,13 @@
     "scripts/ci/supabase-snapshot.unit.mjs",
     "scripts/ci/typecheck-ratchet.mjs",
     "scripts/ci/types-sync.unit.mjs",
+    "scripts/ci/verificar-destino-e2e.mjs",
+    "scripts/ci/verificar-destino-e2e.unit.mjs",
     "scripts/db/check-schema-sql-fresh.mjs",
     "scripts/db/generate-schema-sql.py",
     "scripts/db/migration-ddl.mjs",
     "scripts/db/migration-ddl.test.mjs",
-    "scripts/db/simulate-migrations-via-mcp.ts",
-    "scripts/db-audit/check-migration-drift.mjs",
-    "scripts/db-audit/gen-migration-probes.mjs"
+    "scripts/db/simulate-migrations-via-mcp.ts"
    ]
   },
   {
@@ -149660,8 +149707,8 @@
   },
   {
    "module": "supabase/tests",
-   "files": 122,
-   "lines": 13942,
+   "files": 123,
+   "lines": 14169,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -158307,6 +158354,7 @@
    ],
    "PATH": [
     "scripts/ci/contexto-publicacao.unit.mjs",
+    "scripts/ci/verificar-destino-e2e.unit.mjs",
     "scripts/deno-test-suite.test.mjs",
     "scripts/graphify-local.unit.mjs",
     "scripts/lib/seguranca-processo.mjs",
@@ -272225,10 +272273,10 @@
     "args": "n int",
     "returns": "uuid",
     "lang": "sql",
-    "src": "supabase/tests/telas_so_dado_real_assertions.sql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
     "security_definer": false,
     "search_path": false,
-    "body": "SELECT ('a5000000-0000-4000-8000-00000000000' || n)::uuid",
+    "body": "SELECT ('e2300000-0000-4000-8000-00000000000' || n)::uuid",
     "raises": [],
     "tables": []
    },
@@ -273323,6 +273371,30 @@
      "clients",
      "data_subject_requests"
     ]
+   },
+   "chave": {
+    "args": "liga boolean",
+    "returns": "void",
+    "lang": "sql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "SELECT set_config('request.headers', CASE WHEN liga THEN '{\"x-demonstracao\":\"1\"}' ELSE '{}' END, true)",
+    "raises": [],
+    "tables": []
+   },
+   "sem_gravar": {
+    "args": "fn text",
+    "returns": "void",
+    "lang": "plpgsql",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+    "security_definer": false,
+    "search_path": false,
+    "body": "BEGIN PERFORM set_config('transaction_read_only', 'on', true); EXECUTE fn; RAISE EXCEPTION 'fim-sem-gravar' USING ERRCODE = 'P0001'; EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'fim-sem-gravar' THEN RAISE; END IF; PERFORM set_config('transaction_read_only', 'off', true); END",
+    "raises": [
+     "fim-sem-gravar"
+    ],
+    "tables": []
    },
    "pedido_pode_produzir": {
     "args": "p_orders public.orders",
@@ -276250,6 +276322,11 @@
     "function": "recusa",
     "msg": "falhou: aceitou o que devia recusar com %",
     "src": "supabase/tests/saida_de_um_pedido_de_teste_assertions.sql"
+   },
+   {
+    "function": "sem_gravar",
+    "msg": "fim-sem-gravar",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
    },
    {
     "function": "exige",
@@ -290269,6 +290346,7 @@
    "supabase/tests/telas_so_dado_real_assertions.sql",
    "supabase/tests/troca_de_dado_pessoal_assertions.sql",
    "supabase/tests/varredura_so_pelo_servidor_assertions.sql",
+   "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
    "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "supabase/volta/20270405000000_bi_benchmark_sem_venda_de_teste.volta.sql",
    "supabase/volta/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.volta.sql",
@@ -324993,6 +325071,22 @@
    },
    {
     "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
+   },
+   {
+    "kind": "grant",
+    "privs": "execute",
+    "object": "pg_temp",
+    "objkind": "functions",
+    "roles": "authenticated",
+    "src": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
+   },
+   {
+    "kind": "grant",
     "privs": "select",
     "object": "bi_abc_vendas",
     "objkind": "table",
@@ -331596,6 +331690,31 @@
    "path": "scripts/ci/types-sync.unit.mjs",
    "lines": 67,
    "doc": "Contrato de scripts/types-sync/validar.mjs: o types.ts gerado do banco oficial so substitui o commitado se tiver cara de ser do mesmo projeto. Tudo offline (sem CLI, banco ou token)."
+  },
+  "scripts/ci/verificar-destino-e2e.mjs": {
+   "path": "scripts/ci/verificar-destino-e2e.mjs",
+   "lines": 93,
+   "exports": [
+    "const REF_DE_PRODUCAO",
+    "function avaliarDestino"
+   ],
+   "params": [
+    {
+     "name": "REF_DE_PRODUCAO",
+     "value": "'usyxfpqlsspldubptrdl'"
+    }
+   ],
+   "rule_comments": [
+    "* Os testes de tela criam e apagam orcamento, pedido, venda e comissao. Este"
+   ],
+   "doc": "!/usr/bin/env node"
+  },
+  "scripts/ci/verificar-destino-e2e.unit.mjs": {
+   "path": "scripts/ci/verificar-destino-e2e.unit.mjs",
+   "lines": 66,
+   "env": [
+    "PATH"
+   ]
   },
   "scripts/db/check-schema-sql-fresh.mjs": {
    "path": "scripts/db/check-schema-sql-fresh.mjs",
@@ -427909,6 +428028,16 @@
    ],
    "uses_service_role": true
   },
+  "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql": {
+   "path": "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
+   "lines": 227,
+   "is_test": true,
+   "temporal": [
+    "((date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month') AT TIME ZONE 'America/Sao_Paulo') + interval '30 minutes',",
+    "((date_trunc('month', now() AT TIME ZONE 'America/Sao_Paulo') + interval '1 month') AT TIME ZONE 'America/Sao_Paulo') - interval '1 second', now(), true);"
+   ],
+   "uses_service_role": true
+  },
   "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql": {
    "path": "supabase/tests/venda_de_teste_fora_do_dinheiro_assertions.sql",
    "lines": 120,
@@ -430457,10 +430586,25 @@
   }
  },
  "git": {
-  "sha": "e92ec16955b62e07e905f7edeffb7fb720694346",
+  "sha": "8822cb2a627b7e9d3e2d17017c53e562eb3cf75c",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "8822cb2",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "test(e230): prova que venda de teste fica fora de metas, ranking e painel + trava de destino dos E2E (#2032)",
+    "files": [
+     ".github/workflows/pr-checks.yml",
+     ".github/workflows/qa-exhaustive.yml",
+     ".github/workflows/quote-to-sale-e2e.yml",
+     "scripts/automation.config.json",
+     "scripts/ci/verificar-destino-e2e.mjs",
+     "scripts/ci/verificar-destino-e2e.unit.mjs",
+     "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql"
+    ]
+   },
    {
     "sha": "e92ec16",
     "date": "2027-01-02",
@@ -431219,24 +431363,12 @@
      "supabase/tests/descartavel/envio_parcial.sql",
      "supabase/tests/premio_rank_top_mesma_regra_assertions.sql"
     ]
-   },
-   {
-    "sha": "da1a200",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(bi): as cinco funcoes de BI param de somar venda de teste (#1992)",
-    "files": [
-     "supabase/migrations/20270402000000_bi_funcoes_sem_venda_de_teste.sql",
-     "supabase/schema.sql",
-     "supabase/tests/bi_funcoes_sem_venda_de_teste_assertions.sql",
-     "supabase/volta/20270402000000_bi_funcoes_sem_venda_de_teste.volta.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    16
+    15
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -431287,31 +431419,31 @@
     2
    ],
    [
-    "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
+    ".github/workflows/pr-checks.yml",
     1
    ],
    [
-    "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+    ".github/workflows/qa-exhaustive.yml",
     1
    ],
    [
-    "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
+    ".github/workflows/quote-to-sale-e2e.yml",
     1
    ],
    [
-    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
+    "scripts/automation.config.json",
     1
    ],
    [
-    "docs/estado/policies-snapshot.json",
+    "scripts/ci/verificar-destino-e2e.mjs",
     1
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
+    "scripts/ci/verificar-destino-e2e.unit.mjs",
     1
    ],
    [
-    "src/hooks/orders/useDevolucao.ts",
+    "supabase/tests/venda_de_teste_fora_de_metas_ranking_painel_assertions.sql",
     1
    ]
   ]

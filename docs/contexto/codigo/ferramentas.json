@@ -4,9 +4,9 @@
  "stack": {
   "linguagens": [
    "TypeScript (3556)",
-   "SQL (1226)",
+   "SQL (1227)",
    "Markdown (322)",
-   "JavaScript (98)",
+   "JavaScript (100)",
    "JSON (41)",
    "YAML (37)",
    "Shell (8)",
@@ -885,6 +885,7 @@
     "scripts/check-public-surface.mjs",
     "scripts/ci/check-claude-md-integrity.mjs",
     "scripts/ci/check-workflow-pins-resolvem.mjs",
+    "scripts/ci/verificar-destino-e2e.mjs",
     "scripts/db/check-schema-sql-fresh.mjs",
     "scripts/deno-test-suite.mjs",
     "scripts/flaky-report.mjs"
@@ -1133,7 +1134,8 @@
     "contents: read"
    ],
    "scripts_usados": [
-    "scripts/check-bundle-budget.mjs"
+    "scripts/check-bundle-budget.mjs",
+    "scripts/ci/verificar-destino-e2e.mjs"
    ],
    "npm_scripts": [
     "build",
@@ -1170,6 +1172,7 @@
     "actions: write"
    ],
    "scripts_usados": [
+    "scripts/ci/verificar-destino-e2e.mjs",
     "scripts/verify-quote-to-sale-invariants.ts"
    ],
    "npm_scripts": [
@@ -1940,11 +1943,11 @@
     "arquivos": 10
    },
    {
-    "host": "exemplo.test",
-    "arquivos": 8
+    "host": "usyxfpqlsspldubptrdl.supabase.co",
+    "arquivos": 9
    },
    {
-    "host": "usyxfpqlsspldubptrdl.supabase.co",
+    "host": "exemplo.test",
     "arquivos": 8
    },
    {
@@ -2033,6 +2036,10 @@
    },
    {
     "host": "ex.com",
+    "arquivos": 2
+   },
+   {
+    "host": "exemplo.com",
     "arquivos": 2
    },
    {
@@ -2136,6 +2143,10 @@
     "arquivos": 1
    },
    {
+    "host": "db.exemplo.com",
+    "arquivos": 1
+   },
+   {
     "host": "destino.invalid",
     "arquivos": 1
    },
@@ -2157,10 +2168,6 @@
    },
    {
     "host": "example.supabase.co",
-    "arquivos": 1
-   },
-   {
-    "host": "exemplo.com",
     "arquivos": 1
    },
    {
@@ -2240,6 +2247,10 @@
     "arquivos": 1
    },
    {
+    "host": "outroprojeto.supabase.co",
+    "arquivos": 1
+   },
+   {
     "host": "p.supabase.co",
     "arquivos": 1
    },
@@ -2269,6 +2280,10 @@
    },
    {
     "host": "projeto.supabase.co",
+    "arquivos": 1
+   },
+   {
+    "host": "promo-champions.vercel.app",
     "arquivos": 1
    },
    {

@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `e92ec16955` · branch `main` · 2027-01-02 13:20 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `8822cb2a62` · branch `main` · 2027-01-02 13:24 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -1229,7 +1229,7 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `devolucao_detalhar` | not_authenticated | `supabase/schema.sql` |
 | `devolucao_listar` | not_authenticated | `supabase/schema.sql` |
 | `devolucao_mudar_situacao` | not_authenticated | `supabase/schema.sql` |
-| … +288 linhas — lista completa em `context.json` | | |
+| … +289 linhas — lista completa em `context.json` | | |
 
 ## E. Estados, máquinas de estado e transições
 
