@@ -3,6 +3,7 @@ import { PackageOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -40,6 +41,7 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Pr
   const [aberto, setAberto] = useState(false);
   const [quantidades, setQuantidades] = useState<Record<string, string>>({});
   const [motivo, setMotivo] = useState('');
+  const [faturarParcial, setFaturarParcial] = useState(false);
   const envios = useEnviosParciaisDoPedido(pedidoId);
   const solicitar = useSolicitarEnvioParcial();
   const cancelar = useCancelarEnvioParcial();
@@ -62,6 +64,7 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Pr
     escolhidos.length > 0 &&
     quantidadesOk &&
     motivo.trim().length >= 5 &&
+    faturarParcial &&
     !solicitar.isPending;
 
   const abrir = (valor: boolean) => {
@@ -69,6 +72,7 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Pr
     if (valor) {
       setQuantidades({});
       setMotivo('');
+      setFaturarParcial(false);
     }
   };
 
@@ -181,6 +185,19 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Pr
                     onChange={e => setMotivo(e.target.value)}
                   />
                 </div>
+                <div className="flex items-start gap-2">
+                  <Checkbox
+                    id="faturar-parcial"
+                    checked={faturarParcial}
+                    onCheckedChange={v => setFaturarParcial(v === true)}
+                  />
+                  <Label htmlFor="faturar-parcial">
+                    Faturar parcial
+                    <span className="block text-xs text-muted-foreground">
+                      Obrigatório para mandar só uma parte do pedido.
+                    </span>
+                  </Label>
+                </div>
               </div>
               <DialogFooter>
                 <Button variant="ghost" onClick={() => setAberto(false)}>
@@ -190,7 +207,7 @@ export function EnvioParcialCard({ pedidoId, statusDoPedido, itens: linhas }: Pr
                   disabled={!podeEnviar}
                   onClick={() =>
                     solicitar.mutate(
-                      { orderId: pedidoId, itens: escolhidos, motivo },
+                      { orderId: pedidoId, itens: escolhidos, motivo, faturarParcial },
                       { onSuccess: () => setAberto(false) }
                     )
                   }
