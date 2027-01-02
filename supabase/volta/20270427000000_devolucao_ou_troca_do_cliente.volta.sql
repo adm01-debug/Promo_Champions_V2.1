@@ -17,6 +17,9 @@ BEGIN
     RAISE NOTICE 'nada a desfazer: tabelas da E491 nao existem';
     RETURN;
   END IF;
+  -- Trava antes de contar: caso em gravacao termina primeiro, e nenhum novo entra ate o COMMIT.
+  LOCK TABLE public.pedido_fato, public.devolucao_caso, public.devolucao_item,
+             public.devolucao_frente, public.devolucao_historico IN ACCESS EXCLUSIVE MODE;
   SELECT count(*) INTO v_casos FROM public.devolucao_caso;
   SELECT count(*) INTO v_itens FROM public.devolucao_item;
   SELECT count(*) INTO v_frentes FROM public.devolucao_frente;
