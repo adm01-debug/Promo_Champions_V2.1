@@ -8,10 +8,13 @@ import type { OrderItemRow } from '@/hooks/orders/useOrder';
 function personalizacaoDoItem(item: OrderItemRow): string | null {
   const partes: string[] = [];
   if (item.color_name) partes.push(`Cor: ${item.color_name}`);
+  if (item.tamanho) partes.push(`Tamanho: ${item.tamanho}`);
   if (item.tecnica) partes.push(`Técnica: ${item.tecnica}`);
   if (item.local_aplicacao) partes.push(`Local: ${item.local_aplicacao}`);
   if (item.quantidade_personalizada)
     partes.push(`${item.quantidade_personalizada} personalizadas`);
+  if (item.numero_cores) partes.push(`${item.numero_cores} ${item.numero_cores === 1 ? 'cor' : 'cores'}`);
+  if (item.grupo_producao) partes.push(`Grupo de produção: ${item.grupo_producao}`);
   return partes.length > 0 ? partes.join(' · ') : null;
 }
 

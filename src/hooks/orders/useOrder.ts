@@ -49,9 +49,24 @@ export interface OrderItemRow {
   // Opcionais até o types-sync regenerar types.ts.
   sku?: string | null;
   color_name?: string | null;
+  tamanho?: string | null;
   tecnica?: string | null;
   local_aplicacao?: string | null;
   quantidade_personalizada?: number | null;
+  // Grupo de produção (P18/DD-61) e número de cores da gravação: vêm do orçamento.
+  // Item sem grupo entra como "pronta-entrega liso a confirmar".
+  grupo_producao?: string | null;
+  numero_cores?: number | null;
+  // Lista das gravações do item (técnica, local, cores, quantidade).
+  gravacoes?: GravacaoDoItem[] | null;
+}
+
+export interface GravacaoDoItem {
+  tecnica?: string | null;
+  local?: string | null;
+  cores?: number | null;
+  quantidade?: number | null;
+  gravacao_externa?: boolean | null;
 }
 
 export interface OrderEventRow {

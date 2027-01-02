@@ -12918,9 +12918,12 @@ export type Database = {
           gravacao_definida_em: string | null
           gravacao_definida_por: string | null
           gravacao_externa: boolean | null
+          gravacoes: Json | null
+          grupo_producao: string | null
           id: string
           local_aplicacao: string | null
           ncm: string | null
+          numero_cores: number | null
           order_id: string
           personalizacao: Json | null
           pessoas: Json | null
@@ -12947,9 +12950,12 @@ export type Database = {
           gravacao_definida_em?: string | null
           gravacao_definida_por?: string | null
           gravacao_externa?: boolean | null
+          gravacoes?: Json | null
+          grupo_producao?: string | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
+          numero_cores?: number | null
           order_id: string
           personalizacao?: Json | null
           pessoas?: Json | null
@@ -12975,9 +12981,12 @@ export type Database = {
           gravacao_definida_em?: string | null
           gravacao_definida_por?: string | null
           gravacao_externa?: boolean | null
+          gravacoes?: Json | null
+          grupo_producao?: string | null
           id?: string
           local_aplicacao?: string | null
           ncm?: string | null
+          numero_cores?: number | null
           order_id?: string
           personalizacao?: Json | null
           pessoas?: Json | null
