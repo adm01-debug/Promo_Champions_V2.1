@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
+  "commit": "21eb1a2a9bfd01afb223e5caf63cbbedcbe738da",
   "branch": "main",
-  "data_commit": "2027-01-02T08:39:21-03:00",
+  "data_commit": "2027-01-02T08:51:46-03:00",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "21eb1a2",
+    "data": "2027-01-02",
+    "assunto": "feat(db): liga Supply e Logística ao pedido formalizado e cria um pedido de teste (E270) (#2049)"
+   },
    {
     "sha": "d6abfdc",
     "data": "2027-01-02",
@@ -126,14 +131,9 @@
     "sha": "5a46cf1",
     "data": "2026-12-31",
     "assunto": "fix: lote sem banco - guard de paginacao, hooks paginados e deps (substitui #2007) (#2019)"
-   },
-   {
-    "sha": "f71642f",
-    "data": "2026-12-31",
-    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2018)"
    }
   ],
-  "arquivos_mudados_7d": 1002,
+  "arquivos_mudados_7d": 1006,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -169,7 +169,7 @@
    },
    {
     "pasta": "src/pages/admin",
-    "mudancas": 78
+    "mudancas": 77
    },
    {
     "pasta": "src/components/win-loss",
@@ -181,7 +181,7 @@
    },
    {
     "pasta": "inventario/estado/rotas.json",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "pasta": "src/integrations/supabase",
@@ -203,7 +203,7 @@
    },
    {
     "arquivo": "inventario/estado/rotas.json",
-    "mudancas": 66
+    "mudancas": 65
    },
    {
     "arquivo": "src/integrations/supabase/types.ts",
@@ -318,7 +318,7 @@
   ]
  },
  "contagens": {
-  "arquivos_total": 5345,
+  "arquivos_total": 5349,
   "arquivos_codigo": 3658,
   "linhas_codigo": 599070,
   "rotas": 190,
@@ -330,7 +330,7 @@
   "hooks": 602,
   "edge_functions": 191,
   "tabelas": 477,
-  "migrations": 1057,
+  "migrations": 1059,
   "cron_jobs": 81,
   "testes": 885,
   "workflows": 35,

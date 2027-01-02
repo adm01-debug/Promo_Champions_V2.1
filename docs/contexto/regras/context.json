@@ -1,15 +1,15 @@
 {
  "meta": {
-  "sha": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
+  "sha": "21eb1a2a9bfd01afb223e5caf63cbbedcbe738da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
-  "generated_at": "2027-01-02 11:40 UTC",
-  "files_total": 5350,
-  "code_files": 4880,
-  "code_lines": 708828
+  "generated_at": "2027-01-02 11:52 UTC",
+  "files_total": 5354,
+  "code_files": 4884,
+  "code_lines": 709022
  },
  "version": "1.3.2",
- "facts_hash": "6dffe9f15ebfea30",
+ "facts_hash": "d336fbb4defa44e8",
  "stack": {
   "frameworks": [
    "React + Vite",
@@ -471,7 +471,7 @@
   "languages": {
    ".tsx": 1870,
    ".ts": 1685,
-   ".sql": 1222,
+   ".sql": 1226,
    ".mjs": 92,
    ".js": 6,
    ".py": 6,
@@ -87891,6 +87891,8 @@
    "supabase/migrations/20270425000000_destino_loggi_recebe_cancelamento.sql",
    "supabase/migrations/20270426000000_origem_do_envelope_para_o_supply.sql",
    "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
+   "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
+   "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
    "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "supabase/promo-tarefas/promo_acessos_modelo.sql",
    "supabase/promo-tarefas/promo_eventos_modelo.sql",
@@ -88052,6 +88054,8 @@
    "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
    "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
    "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
+   "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
+   "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
    "src/integrations/supabase/types.ts"
   ],
   "rls": {
@@ -149538,8 +149542,8 @@
   },
   {
    "module": "supabase/migrations",
-   "files": 1057,
-   "lines": 115190,
+   "files": 1059,
+   "lines": 115362,
    "tables": [
     "competitive_ranking",
     "user_permissions_cache"
@@ -149748,8 +149752,8 @@
   },
   {
    "module": "supabase/volta",
-   "files": 32,
-   "lines": 2974,
+   "files": 34,
+   "lines": 2996,
    "tables": [],
    "exports": [],
    "docs": [],
@@ -149787,7 +149791,9 @@
     "supabase/volta/20270424000000_envio_parcial_exige_faturar_parcial.volta.sql",
     "supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql",
     "supabase/volta/20270426000000_origem_do_envelope_para_o_supply.volta.sql",
-    "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql"
+    "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
+    "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
+    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql"
    ]
   },
   {
@@ -427092,6 +427098,14 @@
    "path": "supabase/migrations/20270427000000_devolucao_ou_troca_do_cliente.sql",
    "lines": 577
   },
+  "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql": {
+   "path": "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
+   "lines": 71
+  },
+  "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql": {
+   "path": "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+   "lines": 101
+  },
   "supabase/promo-tarefas/modelo_chaves_mestras.sql": {
    "path": "supabase/promo-tarefas/modelo_chaves_mestras.sql",
    "lines": 183,
@@ -428179,6 +428193,14 @@
   "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql": {
    "path": "supabase/volta/20270427000000_devolucao_ou_troca_do_cliente.volta.sql",
    "lines": 48
+  },
+  "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql": {
+   "path": "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
+   "lines": 10
+  },
+  "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql": {
+   "path": "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
+   "lines": 12
   },
   "tests/a11y/axe-sweep.spec.ts": {
    "path": "tests/a11y/axe-sweep.spec.ts",
@@ -430435,10 +430457,22 @@
   }
  },
  "git": {
-  "sha": "d6abfdccf6b8dd3f03b314c933be7ccc6f818e2b",
+  "sha": "21eb1a2a9bfd01afb223e5caf63cbbedcbe738da",
   "branch": "main",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "commits": [
+   {
+    "sha": "21eb1a2",
+    "date": "2027-01-02",
+    "author": "adm01-debug",
+    "subject": "feat(db): liga Supply e Logística ao pedido formalizado e cria um pedido de teste (E270) (#2049)",
+    "files": [
+     "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
+     "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
+     "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
+     "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql"
+    ]
+   },
    {
     "sha": "d6abfdc",
     "date": "2027-01-02",
@@ -431240,24 +431274,12 @@
      "src/test/sale-status.test.ts",
      "supabase/functions/_shared/sale-statuses.ts"
     ]
-   },
-   {
-    "sha": "098f2f7",
-    "date": "2026-12-31",
-    "author": "adm01-debug",
-    "subject": "fix(bi): curva ABC para de somar venda de teste (#1987)",
-    "files": [
-     "supabase/migrations/20270391000000_bi_abc_sem_venda_de_teste.sql",
-     "supabase/schema.sql",
-     "supabase/tests/bi_abc_sem_venda_de_teste_assertions.sql",
-     "supabase/volta/20270391000000_bi_abc_sem_venda_de_teste.volta.sql"
-    ]
    }
   ],
   "hot_files": [
    [
     "supabase/schema.sql",
-    17
+    16
    ],
    [
     "src/integrations/supabase/types.ts",
@@ -431320,19 +431342,19 @@
     2
    ],
    [
-    "docs/estado/policies-snapshot.json",
+    "supabase/migrations/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.sql",
     1
    ],
    [
-    "src/components/layout/sidebar/sidebarMenuData.ts",
+    "supabase/migrations/20270429000000_pedido_de_teste_da_ligacao_do_pedido.sql",
     1
    ],
    [
-    "src/hooks/orders/useDevolucao.ts",
+    "supabase/volta/20270428000000_liga_supply_e_logistica_no_pedido_formalizado.volta.sql",
     1
    ],
    [
-    "src/pages/Devolucoes.test.tsx",
+    "supabase/volta/20270429000000_pedido_de_teste_da_ligacao_do_pedido.volta.sql",
     1
    ]
   ]
