@@ -4600,6 +4600,175 @@
         "generated": null,
         "identity": null,
         "is_enum": false,
+        "name": "singu_empresa_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_responsavel_id",
+        "nullable": true,
+        "position": 2,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "vendedor_id",
+        "nullable": true,
+        "position": 3,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alterado_em",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "aplicado_em",
+        "nullable": false,
+        "position": 6,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_empresa_id",
+        "nullable": false,
+        "position": 1,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_responsavel_id",
+        "nullable": false,
+        "position": 2,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "motivo",
+        "nullable": false,
+        "position": 3,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "text"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "evento_id",
+        "nullable": false,
+        "position": 4,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "uuid"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "alterado_em",
+        "nullable": false,
+        "position": 5,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "avisado_em",
+        "nullable": true,
+        "position": 6,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "recebido_em",
+        "nullable": false,
+        "position": 7,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "timestamp with time zone"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
         "name": "id",
         "nullable": true,
         "position": 1,
@@ -16917,6 +17086,19 @@
         "schema": "public",
         "table": "clients",
         "type": "boolean"
+      },
+      {
+        "comment": null,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "is_enum": false,
+        "name": "singu_contato_id",
+        "nullable": true,
+        "position": 27,
+        "schema": "public",
+        "table": "clients",
+        "type": "text"
       },
       {
         "comment": null,
@@ -71193,6 +71375,78 @@
       },
       {
         "columns": [
+          "singu_empresa_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (singu_empresa_id)",
+        "name": "singu_responsavel_aplicado_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "vendedor_id"
+        ],
+        "deferrable": false,
+        "definition": "FOREIGN KEY (vendedor_id) REFERENCES salespeople(id) ON DELETE SET NULL",
+        "name": "singu_responsavel_aplicado_vendedor_id_fkey",
+        "on_delete": "SET NULL",
+        "on_update": "NO ACTION",
+        "ref_columns": [
+          "id"
+        ],
+        "ref_schema": "public",
+        "ref_table": "salespeople",
+        "schema": "private",
+        "table": "singu_responsavel_aplicado",
+        "type": "FOREIGN KEY",
+        "validated": true
+      },
+      {
+        "columns": [
+          "motivo"
+        ],
+        "deferrable": false,
+        "definition": "CHECK (motivo = ANY (ARRAY['vendedor_desconhecido'::text, 'vendedor_inativo'::text, 'cliente_sem_vinculo'::text, 'cliente_ambiguo'::text, 'evento_invalido'::text]))",
+        "name": "singu_responsavel_pendente_motivo_check",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "CHECK",
+        "validated": true
+      },
+      {
+        "columns": [
+          "singu_empresa_id",
+          "motivo",
+          "evento_id"
+        ],
+        "deferrable": false,
+        "definition": "PRIMARY KEY (evento_id, singu_empresa_id, motivo)",
+        "name": "singu_responsavel_pendente_pkey",
+        "on_delete": null,
+        "on_update": null,
+        "ref_columns": [],
+        "ref_schema": null,
+        "ref_table": null,
+        "schema": "private",
+        "table": "singu_responsavel_pendente",
+        "type": "PRIMARY KEY",
+        "validated": true
+      },
+      {
+        "columns": [
           "salesperson_id"
         ],
         "deferrable": false,
@@ -97777,9 +98031,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -99101,9 +99359,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 3,
+          "code_total_files": 4,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -99606,9 +99868,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -102450,9 +102716,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 5,
+          "code_total_files": 6,
           "cron": [],
           "db": [
             "private.pedido_tratar_retorno",
@@ -102616,9 +102886,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 4,
+          "code_total_files": 5,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -103143,9 +103417,13 @@
             {
               "file": "supabase/migrations/20270406000000_sinal_e_modo_fiscal_travam_o_pedido.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 1,
+          "code_total_files": 2,
           "cron": [],
           "db": [
             "public.eventos_tratador_do_sistema"
@@ -103226,6 +103504,193 @@
         "security_definer": true,
         "strict": false,
         "volatility": "volatile"
+      },
+      {
+        "args": "p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamp with time zone, p_evento uuid, p_telefone text, p_email text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.singu_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "2ee2cb3c9974aa6a",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "singu_carteira_aplicar",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.singu_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "43761b5b4486a51f",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "singu_contato_alterado",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_empresa text, p_motivo text, p_responsavel text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 7
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.singu_carteira_aplicar",
+            "private.singu_contato_alterado",
+            "private.singu_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "8fc00ff057c89ae9",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "singu_responsavel_avisar",
+        "owner": "postgres",
+        "returns": "void",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_evento_id uuid",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "public.eventos_tratador_do_sistema"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "ca89e198613c7c1a",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "singu_tratar_evento",
+        "owner": "postgres",
+        "returns": "jsonb",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "volatile"
+      },
+      {
+        "args": "p_responsavel text",
+        "callers": {
+          "code": [
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
+            }
+          ],
+          "code_total_files": 1,
+          "cron": [],
+          "db": [
+            "private.singu_tratar_evento"
+          ],
+          "triggers": [],
+          "views": []
+        },
+        "comment": null,
+        "config": [
+          "search_path=\"\""
+        ],
+        "definition": null,
+        "definition_sha": "acdb4e08cfd90c26",
+        "execute_api_roles": null,
+        "execute_public": false,
+        "is_trigger_fn": false,
+        "kind": "function",
+        "language": "plpgsql",
+        "leakproof": false,
+        "name": "singu_vendedor_por_responsavel",
+        "owner": "postgres",
+        "returns": "uuid",
+        "schema": "private",
+        "security_definer": true,
+        "strict": false,
+        "volatility": "stable"
       },
       {
         "args": "_season_id uuid",
@@ -113064,7 +113529,7 @@
           "search_path=\"\""
         ],
         "definition": null,
-        "definition_sha": "52e1945f88537662",
+        "definition_sha": "2c4b3d2b7914fa9c",
         "execute_api_roles": "service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -114338,7 +114803,7 @@
           "search_path=public"
         ],
         "definition": null,
-        "definition_sha": "e7bacbb2c8de9eb5",
+        "definition_sha": "6cf9e4ea9d00b92b",
         "execute_api_roles": "authenticated, service_role",
         "execute_public": false,
         "is_trigger_fn": false,
@@ -117922,7 +118387,7 @@
               "hits": 10
             }
           ],
-          "code_total_files": 185,
+          "code_total_files": 186,
           "cron": [],
           "db": [
             "private.auto_promote_sequence_winners",
@@ -119429,9 +119894,13 @@
             {
               "file": "supabase/migrations/20270409000000_venda_de_orcamento_nasce_com_categoria.sql",
               "hits": 1
+            },
+            {
+              "file": "supabase/migrations/20270419000000_e263_carteira_do_singu.sql",
+              "hits": 1
             }
           ],
-          "code_total_files": 10,
+          "code_total_files": 11,
           "cron": [],
           "db": [
             "public.enforce_status_transition",
@@ -134770,6 +135239,36 @@
       },
       {
         "columns": [
+          "singu_empresa_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX singu_responsavel_aplicado_pkey ON private.singu_responsavel_aplicado USING btree (singu_empresa_id)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "singu_responsavel_aplicado_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "singu_responsavel_aplicado"
+      },
+      {
+        "columns": [
+          "evento_id",
+          "singu_empresa_id",
+          "motivo"
+        ],
+        "definition": "CREATE UNIQUE INDEX singu_responsavel_pendente_pkey ON private.singu_responsavel_pendente USING btree (evento_id, singu_empresa_id, motivo)",
+        "is_primary": true,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "singu_responsavel_pendente_pkey",
+        "predicate": null,
+        "schema": "private",
+        "table": "singu_responsavel_pendente"
+      },
+      {
+        "columns": [
           "dp_colaborador_id"
         ],
         "definition": "CREATE INDEX vendedor_dp_colaborador_idx ON private.vendedor_dp USING btree (dp_colaborador_id)",
@@ -138798,6 +139297,20 @@
       },
       {
         "columns": [
+          "singu_contato_id"
+        ],
+        "definition": "CREATE INDEX idx_clients_singu_contato_id ON public.clients USING btree (singu_contato_id) WHERE (singu_contato_id IS NOT NULL)",
+        "is_primary": false,
+        "is_unique": false,
+        "is_valid": true,
+        "method": "btree",
+        "name": "idx_clients_singu_contato_id",
+        "predicate": "(singu_contato_id IS NOT NULL)",
+        "schema": "public",
+        "table": "clients"
+      },
+      {
+        "columns": [
           "singu_empresa_id"
         ],
         "definition": "CREATE INDEX idx_clients_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE (singu_empresa_id IS NOT NULL)",
@@ -138835,6 +139348,20 @@
         "method": "btree",
         "name": "idx_clients_user_id",
         "predicate": null,
+        "schema": "public",
+        "table": "clients"
+      },
+      {
+        "columns": [
+          "singu_empresa_id"
+        ],
+        "definition": "CREATE UNIQUE INDEX ux_client_singu_empresa_id ON public.clients USING btree (singu_empresa_id) WHERE ((singu_empresa_id IS NOT NULL) AND (deleted_at IS NULL))",
+        "is_primary": false,
+        "is_unique": true,
+        "is_valid": true,
+        "method": "btree",
+        "name": "ux_client_singu_empresa_id",
+        "predicate": "((singu_empresa_id IS NOT NULL) AND (deleted_at IS NULL))",
         "schema": "public",
         "table": "clients"
       },
@@ -156715,6 +157242,12 @@
       },
       {
         "code": "fk_without_index",
+        "detail": "FK sem índice nas colunas ['vendedor_id']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
+        "object": "private.singu_responsavel_aplicado.singu_responsavel_aplicado_vendedor_id_fkey",
+        "severity": "BAIXA"
+      },
+      {
+        "code": "fk_without_index",
         "detail": "FK sem índice nas colunas ['encerrada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos.",
         "object": "public.alteracao_pedido.alteracao_pedido_encerrada_por_fkey",
         "severity": "BAIXA"
@@ -167965,6 +168498,11 @@
         "name": "20270417000000_destinos_supply_e_logistica_do_pedido",
         "statements": null,
         "version": "20270417000000"
+      },
+      {
+        "name": "20270419000000_e263_carteira_do_singu",
+        "statements": null,
+        "version": "20270419000000"
       }
     ],
     "policies": [
@@ -182171,6 +182709,36 @@
         "is_partition": false,
         "kind": "table",
         "name": "progressive_goal_sales",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
+        "comment": "Ultimo aviso de responsavel do Singu aplicado em cada empresa. Serve para ordem (alterado_em) e para nao repetir efeito.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "singu_responsavel_aplicado",
+        "owner": "postgres",
+        "parent": null,
+        "partition_bound": null,
+        "partition_key": null,
+        "replica_identity": "default",
+        "rls_enabled": true,
+        "rls_forced": false,
+        "schema": "private"
+      },
+      {
+        "comment": "Avisos de responsavel do Singu que o Champions nao conseguiu aplicar (vendedor sem par, cliente sem vinculo ou ambiguo). A carteira fica como estava e o administrador e avisado.",
+        "from_extension": false,
+        "is_partition": false,
+        "kind": "table",
+        "name": "singu_responsavel_pendente",
         "owner": "postgres",
         "parent": null,
         "partition_bound": null,

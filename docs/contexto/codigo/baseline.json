@@ -2,11 +2,16 @@
  "aviso": "GERADO AUTOMATICAMENTE por scripts/ai-context/gerar.mjs — não editar à mão; será sobrescrito.",
  "format_version": 2,
  "git": {
-  "commit": "2241461509f625911a3cef8ae2a2a2c340c07b82",
+  "commit": "f057b478611d52a6ec8194a68bb22059158ea7c7",
   "branch": "main",
-  "data_commit": "2027-01-01T20:38:59-03:00",
+  "data_commit": "2027-01-01T23:55:12Z",
   "remote": "https://github.com/adm01-debug/Promo_Champions_V2.1",
   "ultimos_commits": [
+   {
+    "sha": "f057b47",
+    "data": "2027-01-01",
+    "assunto": "chore(types): sincroniza types.ts com o banco oficial [auto] (#2041)"
+   },
    {
     "sha": "2241461",
     "data": "2027-01-01",
@@ -126,14 +131,9 @@
     "sha": "0b01dbb",
     "data": "2026-12-31",
     "assunto": "test(db): seis testes de banco pulados em silencio voltam a rodar (#1989)"
-   },
-   {
-    "sha": "d18bdf3",
-    "data": "2026-12-31",
-    "assunto": "feat(comissao): resgata o destino DP que se perdeu com o fechamento da #1957 (#1983)"
    }
   ],
-  "arquivos_mudados_7d": 1037,
+  "arquivos_mudados_7d": 1033,
   "pastas_mais_mudadas_30d": [
    {
     "pasta": "supabase/functions/_shared",
@@ -301,11 +301,11 @@
   "autores_30d": [
    {
     "autor": "adm01-debug",
-    "commits": 334
+    "commits": 333
    },
    {
     "autor": "github-actions[bot]",
-    "commits": 44
+    "commits": 45
    },
    {
     "autor": "dependabot[bot]",

@@ -1069,3 +1069,4 @@ SQL em `migrations/<versao>_<nome>.sql`. Mudanças feitas pelo Dashboard/SQL Edi
 | 20270414000000 | [20270414000000_limite_da_consulta_de_bloqueio](migrations/20270414000000_20270414000000_limite_da_consulta_de_bloqueio.sql) | 0 |
 | 20270415000000 | [20270415000000_pais_bloqueado_so_para_admin](migrations/20270415000000_20270415000000_pais_bloqueado_so_para_admin.sql) | 0 |
 | 20270417000000 | [20270417000000_destinos_supply_e_logistica_do_pedido](migrations/20270417000000_20270417000000_destinos_supply_e_logistica_do_pedido.sql) | 0 |
+| 20270419000000 | [20270419000000_e263_carteira_do_singu](migrations/20270419000000_20270419000000_e263_carteira_do_singu.sql) | 0 |

@@ -52,6 +52,7 @@
 |---|---|---|---|
 | private.giros_creditados | giros_creditados_salesperson_id_fkey | salesperson_id | CASCADE |
 | private.progressive_goal_sales | progressive_goal_sales_salesperson_id_fkey | salesperson_id | CASCADE |
+| private.singu_responsavel_aplicado | singu_responsavel_aplicado_vendedor_id_fkey | vendedor_id | SET NULL |
 | private.vendedor_dp | vendedor_dp_salesperson_id_fkey | salesperson_id | CASCADE |
 | public.account_activities | account_activities_salesperson_id_fkey | salesperson_id | SET NULL |
 | public.accounts | accounts_owner_id_fkey | owner_id | SET NULL |

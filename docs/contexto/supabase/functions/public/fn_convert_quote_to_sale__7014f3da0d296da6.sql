@@ -19,6 +19,7 @@ DECLARE
   v_reused_order boolean := false;
   v_territory_id uuid;
   v_sale_status  text;
+  v_vend_carteira uuid;
 BEGIN
   IF v_caller IS NULL THEN
     RAISE EXCEPTION '[NOT_AUTHENTICATED] Sessão inválida ou expirada' USING ERRCODE = '42501';
@@ -26,8 +27,20 @@ BEGIN
 
   SELECT * INTO v_quote FROM public.quotes WHERE id = _quote_id FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento não encontrado' USING ERRCODE = 'P0002';
+    RAISE EXCEPTION '[QUOTE_NOT_FOUND] Orçamento n?o encontrado' USING ERRCODE = 'P0002';
   END IF;
+
+
+  -- E263: o vendedor do pedido e o da CARTA (carteira ativa do cliente), venha o
+  -- pedido de qualquer site, inclusive Sicoob. So o created_by do orcamento nao e
+  -- dono do pedido: quem manda e o responsavel definido no Singu.
+  SELECT cp.salesperson_id INTO v_vend_carteira
+    FROM public.client_portfolio cp
+   WHERE cp.client_id = v_quote.client_id
+     AND cp.is_active IS TRUE
+     AND cp.deleted_at IS NULL
+   ORDER BY cp.assigned_at DESC, cp.id DESC
+   LIMIT 1;
 
   -- Ja convertido. Ter venda ligada nao basta: o orcamento que vem do Gifts ja nasce com a
   -- venda do funil, e o pedido dele so e confirmado aqui.
@@ -128,6 +141,7 @@ BEGIN
            total    = v_quote.total_value,
            subtotal = COALESCE(v_quote.subtotal, v_quote.total_value),
            user_id  = COALESCE(user_id, v_caller),
+           salesperson_id = COALESCE(v_vend_carteira, salesperson_id, v_quote.created_by),
            metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object(
              'sale_id', v_sale_id,
              'converted_by', v_caller,
@@ -146,7 +160,7 @@ BEGIN
           quote_id, client_id, salesperson_id, user_id, notes, metadata)
         VALUES (v_order_number, 'confirmed',
           COALESCE(v_quote.subtotal, v_quote.total_value), 0, v_quote.total_value,
-          _quote_id, v_quote.client_id, v_quote.created_by, v_caller, v_quote.notes,
+          _quote_id, v_quote.client_id, COALESCE(v_vend_carteira, v_quote.created_by), v_caller, v_quote.notes,
           jsonb_build_object('source','quote_conversion','sale_id',v_sale_id,
             'quote_number',v_quote.quote_number,'converted_by',v_caller,'converted_at',now()))
         RETURNING id INTO v_order_id;

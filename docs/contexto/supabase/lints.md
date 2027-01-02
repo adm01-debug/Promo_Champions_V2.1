@@ -16,6 +16,7 @@ Verificações objetivas feitas no catálogo. Um agente deve ler isto antes de p
 | BAIXA | fk_without_index | private.pedido_cancelamento.pedido_cancelamento_decidido_por_fkey | FK sem índice nas colunas ['decidido_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | private.pedido_cancelamento.pedido_cancelamento_solicitado_por_fkey | FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | private.pedido_direcao.pedido_direcao_registrado_por_fkey | FK sem índice nas colunas ['registrado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
+| BAIXA | fk_without_index | private.singu_responsavel_aplicado.singu_responsavel_aplicado_vendedor_id_fkey | FK sem índice nas colunas ['vendedor_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_encerrada_por_fkey | FK sem índice nas colunas ['encerrada_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_prova_cliente_id_fkey | FK sem índice nas colunas ['prova_cliente_id']: joins e DELETE/UPDATE na tabela pai ficam lentos. |
 | BAIXA | fk_without_index | public.alteracao_pedido.alteracao_pedido_solicitado_por_fkey | FK sem índice nas colunas ['solicitado_por']: joins e DELETE/UPDATE na tabela pai ficam lentos. |

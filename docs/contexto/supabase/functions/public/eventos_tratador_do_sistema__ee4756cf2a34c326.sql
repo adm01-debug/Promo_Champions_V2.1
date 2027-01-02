@@ -85,6 +85,10 @@ begin
     return private.dp_tratar_evento(p_evento_id);
   end if;
 
+  if e.tipo in ('responsavel.alterado', 'contato.alterado') then
+    return private.singu_tratar_evento(p_evento_id);
+  end if;
+
   if e.tipo in ('acesso.revogar', 'acesso.provisionar') then
     return private.acesso_tratar_evento(p_evento_id);
   end if;

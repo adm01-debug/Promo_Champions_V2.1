@@ -1,6 +1,6 @@
 # 07 · REGRAS DE NEGÓCIO
 
-> Gerado automaticamente por AI Context Sync v1.3.2 · commit `2241461509` · branch `main` · 2027-01-01 23:39 UTC
+> Gerado automaticamente por AI Context Sync v1.3.2 · commit `f057b47861` · branch `main` · 2027-01-02 00:28 UTC
 > Não edite à mão — regras humanas vão em `manual/`.
 
 ## A. Regras escritas por humanos (`manual/` — prioridade máxima, nunca sobrescrito)
@@ -929,6 +929,13 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 
 | Função | Mensagem | Origem |
 |---|---|---|
+| `singu_contato_alterado` | evento_ausente | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_contato_alterado` | singu_empresa_ausente: o aviso de contato nao trouxe a empresa | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_tratar_evento` | evento_ausente | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_tratar_evento` | singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_tratar_evento` | singu_alterado_em_invalido | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_tratar_evento` | singu_alterado_em_ausente: o aviso % precisa de alterado_em | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
+| `singu_tratar_evento` | singu_responsavel_invalido: responsavel_id nao e identificador | `supabase/migrations/20270419000000_e263_carteira_do_singu.sql` |
 | `acesso_pode` | acesso_pode_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_pode` | acesso_pode_escopo_invalido: % | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
 | `acesso_auditar` | auditoria_sem_entidade_ou_acao | `supabase/promo-tarefas/promo_acessos_modelo.sql` |
@@ -1006,13 +1013,6 @@ Erros lançados por funções SQL (`RAISE EXCEPTION` = regra de negócio no banc
 | `pedido_tratar_retorno` | % | `supabase/schema.sql` |
 | `sinal_tratar_evento` | evento % nao esta na caixa de entrada | `supabase/schema.sql` |
 | `sinal_tratar_evento` | [SINAL_SEM_PEDIDO] O evento % chegou sem o identificador do pedido. | `supabase/schema.sql` |
-| `singu_contato_alterado` | evento_ausente | `supabase/schema.sql` |
-| `singu_contato_alterado` | singu_empresa_ausente: o aviso de contato nao trouxe a empresa | `supabase/schema.sql` |
-| `singu_tratar_evento` | evento_ausente | `supabase/schema.sql` |
-| `singu_tratar_evento` | singu_empresa_ausente: o aviso % nao trouxe ids.singu_empresa_id | `supabase/schema.sql` |
-| `singu_tratar_evento` | singu_alterado_em_invalido | `supabase/schema.sql` |
-| `singu_tratar_evento` | singu_alterado_em_ausente: o aviso % precisa de alterado_em | `supabase/schema.sql` |
-| `singu_tratar_evento` | singu_responsavel_invalido: responsavel_id nao e identificador | `supabase/schema.sql` |
 | `tg_commissions_de_teste` | Comissão de teste não é aprovada nem paga. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [EXCECAO_NAO_MUDA] A excecao vale para o orcamento e o valor em que foi pedida. | `supabase/schema.sql` |
 | `tg_excecao_pedido_minimo_confere` | [NAO_DECIDE_O_PROPRIO] Quem pediu a excecao nao pode decidir. | `supabase/schema.sql` |

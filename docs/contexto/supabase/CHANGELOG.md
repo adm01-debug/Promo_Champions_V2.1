@@ -2,6 +2,17 @@
 
 Diff semântico gerado a cada coleta em que algo mudou.
 
+## 2027-01-02 00:28 UTC
+
+- **colunas** adicionado (14): `private.singu_responsavel_aplicado.alterado_em`, `private.singu_responsavel_aplicado.aplicado_em`, `private.singu_responsavel_aplicado.evento_id`, `private.singu_responsavel_aplicado.singu_empresa_id`, `private.singu_responsavel_aplicado.singu_responsavel_id`, `private.singu_responsavel_aplicado.vendedor_id`, `private.singu_responsavel_pendente.alterado_em`, `private.singu_responsavel_pendente.avisado_em`, `private.singu_responsavel_pendente.evento_id`, `private.singu_responsavel_pendente.motivo`, `private.singu_responsavel_pendente.recebido_em`, `private.singu_responsavel_pendente.singu_empresa_id`, `private.singu_responsavel_pendente.singu_responsavel_id`, `public.clients.singu_contato_id`
+- **constraints** adicionado (4): `private.singu_responsavel_aplicado.singu_responsavel_aplicado_pkey`, `private.singu_responsavel_aplicado.singu_responsavel_aplicado_vendedor_id_fkey`, `private.singu_responsavel_pendente.singu_responsavel_pendente_motivo_check`, `private.singu_responsavel_pendente.singu_responsavel_pendente_pkey`
+- **functions** adicionado (5): `private.singu_carteira_aplicar(p_empresa text, p_responsavel text, p_vendedor uuid, p_quando timestamp with time zone, p_evento uuid, p_telefone text, p_email text)`, `private.singu_contato_alterado(p_evento_id uuid)`, `private.singu_responsavel_avisar(p_empresa text, p_motivo text, p_responsavel text)`, `private.singu_tratar_evento(p_evento_id uuid)`, `private.singu_vendedor_por_responsavel(p_responsavel text)`
+- **functions** alterado (10): `private.acesso_tratar_evento(p_evento_id uuid)`, `private.cliente_respondeu_tratar(p_evento_id uuid)`, `private.dp_tratar_evento(p_evento_id uuid)`, `private.pedido_retorno_origem(p_tipo text)`, `private.pedido_tratar_retorno(p_evento_id uuid)`, `private.sinal_tratar_evento(p_evento_id uuid)`, `public.eventos_tratador_do_sistema(p_evento_id uuid)`, `public.fn_convert_quote_to_sale(_quote_id uuid)`, `public.has_role(_user_id uuid, _role app_role)`, `public.is_valid_status_transition(p_entity text, p_origem text, p_destino text)`
+- **indexes** adicionado (4): `private.singu_responsavel_aplicado_pkey`, `private.singu_responsavel_pendente_pkey`, `public.idx_clients_singu_contato_id`, `public.ux_client_singu_empresa_id`
+- **lints** adicionado (1): `fk_without_index:private.singu_responsavel_aplicado.singu_responsavel_aplicado_vendedor_id_fkey`
+- **migrations** adicionado (1): `20270419000000_20270419000000_e263_carteira_do_singu`
+- **tabelas** adicionado (2): `private.singu_responsavel_aplicado`, `private.singu_responsavel_pendente`
+
 ## 2027-01-01 13:12 UTC
 
 - **migrations** adicionado (1): `20270417000000_20270417000000_destinos_supply_e_logistica_do_pedido`

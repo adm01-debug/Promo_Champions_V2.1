@@ -28,6 +28,8 @@ Uso e tamanho em `stats.md`.
 | private.pedido_teste_saida | pedido_teste_saida_pkey | btree | order_id | sim | sim |  |
 | private.progressive_goal_sales | idx_progressive_goal_sales_salesperson_id | btree | salesperson_id | não | sim |  |
 | private.progressive_goal_sales | progressive_goal_sales_pkey | btree | sale_id | sim | sim |  |
+| private.singu_responsavel_aplicado | singu_responsavel_aplicado_pkey | btree | singu_empresa_id | sim | sim |  |
+| private.singu_responsavel_pendente | singu_responsavel_pendente_pkey | btree | evento_id, singu_empresa_id, motivo | sim | sim |  |
 | private.vendedor_dp | vendedor_dp_colaborador_idx | btree | dp_colaborador_id | não | sim |  |
 | private.vendedor_dp | vendedor_dp_pkey | btree | salesperson_id | sim | sim |  |
 | public._internal_secrets | _internal_secrets_pkey | btree | key | sim | sim |  |
@@ -312,9 +314,11 @@ Uso e tamanho em `stats.md`.
 | public.clients | idx_clients_name_search | gin |  | não | sim |  |
 | public.clients | idx_clients_name_trgm | gin | name | não | sim |  |
 | public.clients | idx_clients_phone | btree | phone | não | sim |  |
+| public.clients | idx_clients_singu_contato_id | btree | singu_contato_id | não | sim | `(singu_contato_id IS NOT NULL)` |
 | public.clients | idx_clients_singu_empresa_id | btree | singu_empresa_id | não | sim | `(singu_empresa_id IS NOT NULL)` |
 | public.clients | idx_clients_total_value | btree | total_value | não | sim |  |
 | public.clients | idx_clients_user_id | btree | user_id | não | sim |  |
+| public.clients | ux_client_singu_empresa_id | btree | singu_empresa_id | sim | sim | `((singu_empresa_id IS NOT NULL) AND (deleted_at IS NULL))` |
 | public.clients | ux_clients_email | btree |  | sim | sim | `((email IS NOT NULL) AND (deleted_at IS NULL))` |
 | public.clients | ux_clients_phone | btree | phone | sim | sim | `((phone IS NOT NULL) AND (phone <> ''::text) AND (deleted_at IS NULL))` |
 | public.coaching_actions | coaching_actions_pkey | btree | id | sim | sim |  |
