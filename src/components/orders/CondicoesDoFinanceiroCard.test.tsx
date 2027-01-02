@@ -86,4 +86,24 @@ describe('condições definidas pelo Financeiro', () => {
       )
     ).toBeInTheDocument();
   });
+
+  it('sinal so em percentual aparece como ainda nao pago e avisa que nao produz', () => {
+    mostra({
+      credit_status: 'aprovado',
+      sinal_percentual: 50,
+      modo_fiscal: 'venda_na_saida',
+    });
+    expect(screen.getByText('Ainda nao confirmado pelo Financeiro')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        /nao vai para producao enquanto o que falta aqui nao for resolvido/
+      )
+    ).toBeInTheDocument();
+  });
+
+  it('sem decisao do Financeiro diz isso no sinal e no modo fiscal, sem exibir zero', () => {
+    mostra({ credit_status: 'aguardando_credito' });
+    expect(screen.getAllByText('Sem decisão do Financeiro')).toHaveLength(2);
+    expect(screen.queryByText(/0%|R\$/)).not.toBeInTheDocument();
+  });
 });

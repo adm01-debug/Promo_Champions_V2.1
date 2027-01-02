@@ -116,11 +116,13 @@ export const useSolicitarEnvioParcial = () =>
       orderId: string;
       itens: { item_id: string; quantidade: number }[];
       motivo: string;
+      faturarParcial: boolean;
     }) =>
       supabase.rpc('pedido_envio_parcial_solicitar', {
         p_order_id: v.orderId,
         p_itens: v.itens,
         p_motivo: v.motivo,
+        p_faturar_parcial: v.faturarParcial,
       }),
     'Pedido de envio parcial enviado ao Coordenador Comercial'
   );
