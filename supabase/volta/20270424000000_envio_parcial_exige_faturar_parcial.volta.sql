@@ -1,32 +1,18 @@
--- E376: envio parcial exige a marca "faturar parcial" (plano-D17).
+-- Desfazer de 20270424000000_envio_parcial_exige_faturar_parcial.sql
 --
--- Quem pede declara a marca junto com o pedido; sem ela a parcial e recusada e nada e gravado.
--- A restricao NOT VALID impede que um pendente antigo, sem a marca, seja autorizado.
--- A autorizacao continua sendo do Coordenador Comercial e o aviso a Logistica nao muda.
---
--- Volta: supabase/volta/20270422000000_envio_parcial_exige_faturar_parcial.volta.sql
+-- Volta a funcao de pedir para os 3 argumentos da 20270332000000 e tira a restricao.
+-- Nao apaga dado: a coluna faturar_parcial fica, com o que ja foi declarado.
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
 
-ALTER TABLE public.pedido_envio_parcial
-  ADD COLUMN IF NOT EXISTS faturar_parcial boolean NOT NULL DEFAULT false;
-COMMENT ON COLUMN public.pedido_envio_parcial.faturar_parcial IS
-  'Marca "faturar parcial" declarada por quem pediu. Sem ela a parcial nao e pedida nem autorizada.';
-
 ALTER TABLE public.pedido_envio_parcial DROP CONSTRAINT IF EXISTS pedido_envio_parcial_autorizado_com_marca;
-ALTER TABLE public.pedido_envio_parcial
-  ADD CONSTRAINT pedido_envio_parcial_autorizado_com_marca
-  CHECK (status <> 'autorizado' OR faturar_parcial) NOT VALID;
-
--- Sai a assinatura de 3 argumentos: as duas juntas deixariam a chamada ambigua.
-DROP FUNCTION IF EXISTS public.pedido_envio_parcial_solicitar(uuid, jsonb, text);
+DROP FUNCTION IF EXISTS public.pedido_envio_parcial_solicitar(uuid, jsonb, text, boolean);
 
 CREATE OR REPLACE FUNCTION public.pedido_envio_parcial_solicitar(
   p_order_id uuid,
   p_itens jsonb,
-  p_motivo text,
-  p_faturar_parcial boolean DEFAULT false
+  p_motivo text
 )
 RETURNS uuid
 LANGUAGE plpgsql
@@ -56,13 +42,9 @@ BEGIN
   END IF;
 
   v_itens := private.pedido_envio_parcial_conferir(p_order_id, p_itens);
-  IF p_faturar_parcial IS NOT TRUE THEN
-    RAISE EXCEPTION '[SEM_MARCA_FATURAR_PARCIAL] Marque "faturar parcial" para pedir o envio parcial.'
-      USING ERRCODE = 'check_violation';
-  END IF;
   BEGIN
-    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por, faturar_parcial)
-    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid, true)
+    INSERT INTO public.pedido_envio_parcial (order_id, itens, motivo, solicitado_por)
+    VALUES (p_order_id, v_itens, btrim(p_motivo), v_uid)
     RETURNING id INTO v_id;
   EXCEPTION WHEN unique_violation THEN
     RAISE EXCEPTION '[JA_EXISTE_PENDENTE] Ja ha um envio parcial aguardando decisao neste pedido.'
@@ -85,10 +67,10 @@ BEGIN
 END;
 $$;
 
-COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text, boolean) IS
-  'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}]. Exige a marca faturar parcial.';
-REVOKE ALL ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text, boolean) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text, boolean) TO authenticated;
+COMMENT ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text) IS
+  'Vendedor do pedido pede envio parcial. p_itens: [{"item_id": uuid, "quantidade": int}].';
+REVOKE ALL ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.pedido_envio_parcial_solicitar(uuid, jsonb, text) TO authenticated;
 
 NOTIFY pgrst, 'reload schema';
 COMMIT;

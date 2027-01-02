@@ -5,7 +5,7 @@
 -- So acrescenta o tipo: o destino continua como esta (desligado), sem url nem senha novas.
 -- SEM DDL: INTENCIONAL
 --
--- Volta: supabase/volta/20270423000000_destino_loggi_recebe_cancelamento.volta.sql
+-- Volta: supabase/volta/20270425000000_destino_loggi_recebe_cancelamento.volta.sql
 
 BEGIN;
 SET LOCAL lock_timeout = '10s';
